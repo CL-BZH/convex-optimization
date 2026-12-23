@@ -1,0 +1,634 @@
+% Solutions to the exercises of Chapter 7: Lagrangian Duality
+\solchapter{ch:lagrangian}{Lagrangian Duality}
+
+In this chapter of solutions, ``the problem
+(\ref*{book-lagrangian:eq:problem})'' is the convex problem of
+Definition~\ref*{book-lagrangian:def:problem}, $\Lag$ is its Lagrangian,
+$\varphi$ its dual function, $p_\star$ and $d_\star$ its primal and dual
+values (Definition~\ref*{book-lagrangian:def:dual}), and $v$ its value
+function (Definition~\ref*{book-lagrangian:def:value}).
+
+% ---------------------------------------------------------------------
+\solution{lagrangian:exr:quadratic}
+\emph{Idea.} The Lagrangian is a convex quadratic function of $x$,
+which is minimised by setting its gradient to $0$; the dual function is
+then a concave quadratic function of $\lambda$.
+
+Here $f_0(x)=(x_1-1)^2+(x_2-2)^2$ and $f_1(x)=x_1+2x_2-2$, so
+\[
+  \Lag(x,\lambda)=(x_1-1)^2+(x_2-2)^2+\lambda(x_1+2x_2-2).
+\]
+
+\emph{(i) The dual function.} Fix $\lambda\ge0$. The function
+$x\mapsto\Lag(x,\lambda)$ is convex and differentiable, with gradient
+$\bigl(2(x_1-1)+\lambda,\ 2(x_2-2)+2\lambda\bigr)$. By
+Theorem~\ref*{book-functions:thm:local-global}(iv) its minimizers are
+the points where the gradient is $0$: the single point
+\[
+  x(\lambda)=\Bigl(1-\frac\lambda2,\ 2-\lambda\Bigr).
+\]
+At this point $x_1-1=-\frac\lambda2$, $x_2-2=-\lambda$ and
+$x_1+2x_2-2=1-\frac\lambda2+4-2\lambda-2=3-\frac52\lambda$, so
+\[
+  \varphi(\lambda)=\frac{\lambda^2}4+\lambda^2
+  +\lambda\Bigl(3-\frac52\lambda\Bigr)
+  =3\lambda-\frac54\lambda^2 .
+\]
+Completing the square,
+$\frac54\bigl(\lambda-\frac65\bigr)^2
+=\frac54\lambda^2-3\lambda+\frac95$, so
+$\varphi(\lambda)=\frac95-\frac54\bigl(\lambda-\frac65\bigr)^2$. The
+maximum over $\lambda\ge0$ is attained at $\lambda_\star=\frac65$ only,
+and $d_\star=\frac95$.
+
+\emph{(ii) The primal solution.} For $\lambda_\star=\frac65$,
+$x(\lambda_\star)=\bigl(1-\frac35,\ 2-\frac65\bigr)
+=\bigl(\frac25,\frac45\bigr)$. This point is feasible:
+$\frac25+2\cdot\frac45=\frac25+\frac85=2\le2$. Its cost is
+\[
+  f_0\bigl(\tfrac25,\tfrac45\bigr)=\bigl(-\tfrac35\bigr)^2
+  +\bigl(-\tfrac65\bigr)^2=\tfrac9{25}+\tfrac{36}{25}=\tfrac{45}{25}
+  =\tfrac95=d_\star .
+\]
+By weak duality (Theorem~\ref*{book-lagrangian:thm:weak}),
+$d_\star\le p_\star\le f_0\bigl(\frac25,\frac45\bigr)=d_\star$. Hence
+$p_\star=\frac95$, the point $\bigl(\frac25,\frac45\bigr)$ is a
+solution, and $\lambda_\star=\frac65$ is a Lagrange multiplier.
+
+\emph{(iii) The value function.} A point $x$ is admissible for $u$ if
+$x_1+2x_2\le2+u$. The cost $f_0$ is the squared distance to the point
+$(1,2)$, for which $x_1+2x_2=5$.
+
+\emph{Case $u\ge3$.} The point $(1,2)$ is admissible ($5\le2+u$) and
+$f_0\ge0=f_0(1,2)$: $v(u)=0$.
+
+\emph{Case $u<3$.} Let $x$ be admissible. Then
+$(1-x_1)+2(2-x_2)=5-(x_1+2x_2)\ge5-(2+u)=3-u>0$. By the Cauchy--Schwarz
+inequality applied to the vectors $(1,2)$ and $(1-x_1,2-x_2)$,
+\[
+  (1-x_1)+2(2-x_2)\le\sqrt{1^2+2^2}\,\sqrt{(1-x_1)^2+(2-x_2)^2}
+  =\sqrt5\,\sqrt{f_0(x)} .
+\]
+Hence $\sqrt5\sqrt{f_0(x)}\ge3-u>0$, that is
+$f_0(x)\ge\frac{(3-u)^2}5$. The point
+$x=(1,2)-\frac{3-u}5(1,2)$ satisfies
+$x_1+2x_2=5-\frac{3-u}5\cdot5=2+u$, so it is admissible, and
+$f_0(x)=\bigl(\frac{3-u}5\bigr)^2(1^2+2^2)=\frac{(3-u)^2}5$. So
+\[
+  v(u)=\frac{(3-u)^2}5\ \text{ for }u<3,\qquad v(u)=0\ \text{ for }u\ge3 .
+\]
+\emph{The derivative.} Near $u=0$, $v(u)=\frac15(3-u)^2$, so
+$v'(u)=-\frac25(3-u)$ and $v'(0)=-\frac65=-\lambda_\star$, as
+Proposition~\ref*{book-lagrangian:prop:sensitivity}(iii) says. Also
+$v(0)=\frac95=p_\star$.
+
+% ---------------------------------------------------------------------
+\solution{lagrangian:exr:lp}
+\emph{Idea.} The Lagrangian is affine in $x$; its infimum over $\R^n$ is
+$-\infty$ unless the coefficient of $x$ vanishes.
+
+\emph{(i)} The problem has the form
+(\ref*{book-lagrangian:eq:problem}) with $f_0(x)=\inner cx$, the $p=n$
+inequality constraints $f_i(x)=-x_i\le0$, and the equality $Ax=b$. For
+$\lambda\in\R^n$ and $\nu\in\R^q$,
+\[
+  \Lag(x,\lambda,\nu)=\inner cx-\sum_{i=1}^n\lambda_ix_i+\inner\nu{Ax-b}
+  =\inner{c-\lambda+A\tp\nu}x-\inner b\nu .
+\]
+Let $r=c-\lambda+A\tp\nu$. If $r\ne0$, the points $x=-tr$ give
+$\Lag(x,\lambda,\nu)=-t\norm r^2-\inner b\nu\to-\infty$ as
+$t\to+\infty$. If $r=0$, the Lagrangian is the constant
+$-\inner b\nu$. Hence, for $\lambda\ge0$,
+\[
+  \varphi(\lambda,\nu)=-\inner b\nu\ \text{ if }\lambda=c+A\tp\nu,
+  \qquad\varphi(\lambda,\nu)=-\infty\ \text{ otherwise.}
+\]
+A pair $(\lambda,\nu)$ is dual feasible if and only if
+$\lambda=c+A\tp\nu$ and $\lambda\ge0$. Such a $\lambda$ exists for a
+given $\nu$ exactly when $A\tp\nu+c\ge0$, it is then determined by
+$\nu$, and the value $-\inner b\nu$ depends on $\nu$ only. So
+\[
+  d_\star=\sup\{-\inner b\nu:\nu\in\R^q,\ A\tp\nu+c\ge0\}:
+\]
+the dual problem is to maximise $-\inner b\nu$ subject to
+$A\tp\nu+c\ge0$.
+
+\emph{(ii)} The functions are differentiable, with
+$\nabla f_0=c$ and $\nabla f_i=-e_i$. The KKT conditions of
+Theorem~\ref*{book-lagrangian:thm:kkt} for $(x,\lambda,\nu)$ are
+\[
+  x\ge0,\ Ax=b;\qquad\lambda\ge0;\qquad\lambda_ix_i=0\ \ (i=1,\dots,n);
+  \qquad c-\lambda+A\tp\nu=0 .
+\]
+Eliminating $\lambda=c+A\tp\nu$: $x\ge0$, $Ax=b$, $A\tp\nu+c\ge0$, and
+$x_i\,(A\tp\nu+c)_i=0$ for every $i$.
+
+\emph{(iii)} The problem is: minimise $x_1+2x_2$ subject to $x_1+x_2=1$,
+$x_1\ge0$, $x_2\ge0$.
+
+\emph{Primal.} A feasible point is $x=(x_1,1-x_1)$ with
+$0\le x_1\le1$, and its cost is $x_1+2(1-x_1)=2-x_1$, which is smallest
+for $x_1=1$. So the solution is $\xs=(1,0)$ and $p_\star=1$.
+
+\emph{Dual.} Here $A\tp\nu+c=(\nu+1,\nu+2)$ for $\nu\in\R$, and the dual
+problem is to maximise $-\nu$ subject to $\nu+1\ge0$ and $\nu+2\ge0$,
+that is, subject to $\nu\ge-1$. The solution is $\nu_\star=-1$ and
+$d_\star=1=p_\star$.
+
+\emph{KKT.} With $\lambda=c+A\tp\nu_\star=(0,1)$: $\xs=(1,0)\ge0$ and
+$1+0=1$; $\lambda\ge0$; $\lambda_1(\xs)_1=0\cdot1=0$ and
+$\lambda_2(\xs)_2=1\cdot0=0$; and
+$c-\lambda+A\tp\nu_\star=(1-0-1,\ 2-1-1)=(0,0)$. All the conditions
+hold.
+
+% ---------------------------------------------------------------------
+\solution{lagrangian:exr:ball}
+Here $f_0(x)=\inner cx$ and $f_1(x)=\norm x^2-1$, both convex with real
+values, and $\Lag(x,\lambda)=\inner cx+\lambda(\norm x^2-1)$.
+
+\emph{(i) The dual function.} For $\lambda=0$,
+$\Lag(x,0)=\inner cx$, and the points $x=-tc$ give
+$-t\norm c^2\to-\infty$ because $c\ne0$: $\varphi(0)=-\infty$. For
+$\lambda>0$, the function $x\mapsto\Lag(x,\lambda)$ is convex and
+differentiable with gradient $c+2\lambda x$, so its only minimizer is
+$x(\lambda)=-\frac c{2\lambda}$
+(Theorem~\ref*{book-functions:thm:local-global}(iv)), and
+\[
+  \varphi(\lambda)=-\frac{\norm c^2}{2\lambda}
+  +\lambda\Bigl(\frac{\norm c^2}{4\lambda^2}-1\Bigr)
+  =-\frac{\norm c^2}{4\lambda}-\lambda .
+\]
+\emph{The dual value.} For $\lambda>0$, the inequality
+$a+b\ge2\sqrt{ab}$ for $a,b>0$ (which is $(\sqrt a-\sqrt b)^2\ge0$,
+with equality if and only if $a=b$) gives
+\[
+  \frac{\norm c^2}{4\lambda}+\lambda\ge2\sqrt{\frac{\norm c^2}4}
+  =\norm c,
+\]
+with equality if and only if $\frac{\norm c^2}{4\lambda}=\lambda$, that
+is $\lambda=\frac{\norm c}2$. Hence $\varphi(\lambda)\le-\norm c$ for
+all $\lambda\ge0$, with equality only at
+$\lambda_\star=\frac{\norm c}2$: $d_\star=-\norm c$.
+
+\emph{(ii) The KKT conditions.} The functions are differentiable, with
+$\nabla f_0(x)=c$ and $\nabla f_1(x)=2x$. The conditions are
+\[
+  \norm x^2\le1,\qquad\lambda\ge0,\qquad\lambda(\norm x^2-1)=0,\qquad
+  c+2\lambda x=0 .
+\]
+If $\lambda=0$, the last equation gives $c=0$, which is excluded; so
+$\lambda>0$. Then complementary slackness gives $\norm x=1$, and
+stationarity gives $x=-\frac c{2\lambda}$; taking norms,
+$1=\frac{\norm c}{2\lambda}$, so
+\[
+  \lambda=\frac{\norm c}2,\qquad x=-\frac c{\norm c}.
+\]
+Conversely this pair satisfies the four conditions. By
+Theorem~\ref*{book-lagrangian:thm:kkt}(i), $\xs=-\frac c{\norm c}$ is a
+solution, $\lambda_\star=\frac{\norm c}2$ is a Lagrange multiplier, and
+$p_\star=\inner c\xs=-\frac{\norm c^2}{\norm c}=-\norm c=d_\star$, in
+agreement with (i). The point $\tilde x=0$ has $f_1(0)=-1<0$, so
+Slater's condition holds, and by
+Theorem~\ref*{book-lagrangian:thm:kkt}(iii) every solution comes with a
+solution of the KKT conditions; since these have only one solution, the
+primal solution is unique.
+
+\emph{(iii) The case $c=0$.} Then $f_0=0$ and $p_\star=0$. For
+$\lambda\ge0$,
+$\varphi(\lambda)=\inf_x\lambda(\norm x^2-1)=-\lambda$ (the infimum is
+at $x=0$). A Lagrange multiplier is a $\lambda\ge0$ with
+$\varphi(\lambda)=p_\star$, that is $-\lambda=0$: the only Lagrange
+multiplier is $\lambda=0$. The constraint has the price $0$, because
+the cost does not depend on $x$.
+
+% ---------------------------------------------------------------------
+\solution{lagrangian:exr:conjugate}
+\emph{(i)} Here $p=0$ and $\Lag(x,\nu)=f_0(x)+\inner\nu{Ax-b}
+=f_0(x)+\inner{A\tp\nu}x-\inner b\nu$ for $x\in\dom f_0$. Hence
+\[
+  \varphi(\nu)=\inf_{x\in\dom f_0}\bigl(f_0(x)+\inner{A\tp\nu}x\bigr)
+  -\inner b\nu
+  =-\sup_{x\in\dom f_0}\bigl(\inner{-A\tp\nu}x-f_0(x)\bigr)-\inner b\nu .
+\]
+For $x\notin\dom f_0$ the number $\inner{-A\tp\nu}x-f_0(x)$ is
+$-\infty$, so the supremum over $\dom f_0$ is the supremum over $\R^n$,
+which is $\cj{f_0}(-A\tp\nu)$ by
+Definition~\ref*{book-conjugates:def:conjugate}. So
+$\varphi(\nu)=-\cj{f_0}(-A\tp\nu)-\inner b\nu$.
+
+\emph{(ii)} For $f_0=\norm\cdot$, the conjugate is the indicator
+function of the unit ball of the dual norm
+(Example~\ref*{book-conjugates:ex:norm}): $\cj{f_0}(g)=0$ if
+$\dnorm g\le1$ and $+\infty$ otherwise. Since
+$\dnorm{-A\tp\nu}=\dnorm{A\tp\nu}$, part (i) gives
+\[
+  \varphi(\nu)=-\inner b\nu\ \text{ if }\dnorm{A\tp\nu}\le1,\qquad
+  \varphi(\nu)=-\infty\ \text{ otherwise.}
+\]
+The dual problem is to maximise $-\inner b\nu$ subject to
+$\dnorm{A\tp\nu}\le1$.
+
+\emph{No duality gap.} Assume $A\tilde x=b$ for some $\tilde x$. The
+cost $\norm\cdot$ is finite on $\R^n$, so $\ri\dom f_0=\R^n$, and there
+is no inequality constraint: $\tilde x$ is a Slater point
+(Definition~\ref*{book-lagrangian:def:slater}). The optimal value is
+finite, because $0\le p_\star\le\norm{\tilde x}$. By
+Theorem~\ref*{book-lagrangian:thm:slater}(i) there is a Lagrange
+multiplier: $d_\star=p_\star$, and the dual problem has a solution.
+
+\emph{(iii)} The dual norm of the Euclidean norm is the Euclidean norm.
+With $A=(3\ \ 4)$, $A\tp\nu=(3\nu,4\nu)$ for $\nu\in\R$.
+
+\emph{Primal:} minimise $\norm x$ subject to $3x_1+4x_2=10$. For a
+feasible $x$, the Cauchy--Schwarz inequality gives
+$10=\inner{(3,4)}x\le\norm{(3,4)}\norm x=5\norm x$, so $\norm x\ge2$.
+The point $\xs=\frac{10}{25}(3,4)=\bigl(\frac65,\frac85\bigr)$ is
+feasible, $3\cdot\frac65+4\cdot\frac85=\frac{18+32}5=10$, and
+$\norm{\xs}=\frac{10}{25}\cdot5=2$. So $p_\star=2$.
+
+\emph{Dual:} maximise $-10\nu$ subject to
+$\norm{(3\nu,4\nu)}=5\abs\nu\le1$, that is $-\frac15\le\nu\le\frac15$.
+The maximum is at $\nu_\star=-\frac15$, and
+$d_\star=-10\cdot\bigl(-\frac15\bigr)=2=p_\star$.
+
+% ---------------------------------------------------------------------
+\solution{lagrangian:exr:gap}
+\emph{Idea.} As in the example ``A convex problem with a duality gap''
+(p.~\pageref*{book-lagrangian:ex:gap} of the book), the constraint
+function $f_1(x)=\norm x-x_2$ is non-negative and becomes very small
+far away in the direction of $x_2$; this time the cost $x_1$ is
+unbounded below.
+
+\emph{The inequality of the hint.} For $x\in\R^2$ with $x_2>0$,
+multiplying and dividing by $\norm x+x_2>0$,
+\[
+  \norm x-x_2=\frac{\norm x^2-x_2^2}{\norm x+x_2}
+  =\frac{x_1^2}{\norm x+x_2}\le\frac{x_1^2}{2x_2},
+\]
+because $\norm x\ge x_2$.
+
+\emph{(i)} For every $x$, $\norm x\ge\abs{x_2}\ge x_2$, so
+$f_1(x)\ge0$; and $f_1(x)\le0$ if and only if $\norm x=x_2$, that is,
+$x_2\ge0$ and $x_1^2+x_2^2=x_2^2$, that is, $x_1=0$ and $x_2\ge0$. The
+constraint set is the half-line $C=\{(0,x_2):x_2\ge0\}$. On $C$ the
+cost is $x_1=0$: $p_\star=0$.
+
+\emph{(ii)} Let $\lambda\ge0$. For $t>0$ let $x^{(t)}=(-t,t^2)$. By the
+inequality of the hint, $f_1(x^{(t)})\le\frac{t^2}{2t^2}=\frac12$, so
+\[
+  \Lag(x^{(t)},\lambda)=-t+\lambda f_1(x^{(t)})\le-t+\frac\lambda2
+  \longrightarrow-\infty\quad\text{as }t\to+\infty .
+\]
+Hence $\varphi(\lambda)=-\infty$ for every $\lambda\ge0$, and
+$d_\star=-\infty$: the duality gap $p_\star-d_\star$ is $+\infty$.
+
+\emph{(iii)} A point $x$ is admissible for $u$ if $f_1(x)\le u$.
+
+\emph{Case $u<0$.} No point is admissible, since $f_1\ge0$:
+$v(u)=+\infty$.
+
+\emph{Case $u=0$.} $v(0)=p_\star=0$.
+
+\emph{Case $u>0$.} For $t>0$, the point $\bigl(-t,\frac{t^2}{2u}\bigr)$
+is admissible: by the hint,
+$f_1\le\frac{t^2}{2\cdot t^2/(2u)}=u$. Its cost is $-t$, which tends to
+$-\infty$: $v(u)=-\infty$.
+
+So $v$ takes the value $-\infty$: it is not a function with values in
+$\Rx$. This agrees with
+Proposition~\ref*{book-lagrangian:prop:value}(iii): a dual feasible
+pair would give a real lower bound of $v(u)$ for every $u$, and there
+is none.
+
+\emph{(iv)} The optimal value $p_\star=0$ is finite, so this hypothesis
+holds. What fails is the existence of a Slater point: no point has
+$f_1(x)<0$, and $f_1$ is not affine, so the refined condition does not
+apply either.
+
+% ---------------------------------------------------------------------
+\solution{lagrangian:exr:simplex-cone}
+\emph{(i)} The simplex is the constraint set
+$C=\{x\in\R^n:f_i(x)\le0\ (i=1,\dots,n),\ Ax=b\}$ with $f_i(x)=-x_i$,
+$A=(1\ \cdots\ 1)$ and $b=1$. All the functions $f_i$ are affine, so
+with $J=\{1,\dots,n\}$ the hypothesis of
+Proposition~\ref*{book-lagrangian:prop:normal-cone} only asks for a
+point $\tilde x$ with $A\tilde x=b$ and $f_i(\tilde x)\le0$ for all
+$i$, that is, a point of the simplex; $\tilde x=e_1$ is one. Let
+$x\in\simplex n$. The active indices are those with $-x_i=0$:
+$I(x)=Z(x)$. The gradients are $\nabla f_i(x)=-e_i$, and
+$A\tp\nu=(\nu,\dots,\nu)$ for $\nu\in\R$. The proposition gives
+\[
+  \ncone{\simplex n}x=\Bigl\{(\nu,\dots,\nu)-\sum_{i\in Z(x)}\lambda_ie_i:
+  \ \nu\in\R,\ \lambda_i\ge0\text{ for }i\in Z(x)\Bigr\}.
+\]
+Let $N$ be the set of the statement.
+
+\emph{The normal cone is contained in $N$.} Let
+$\xi=(\nu,\dots,\nu)-\sum_{i\in Z(x)}\lambda_ie_i$. Then $\xi_i=\nu$ for
+$i\notin Z(x)$ and $\xi_i=\nu-\lambda_i\le\nu$ for $i\in Z(x)$. Since
+$\sum_ix_i=1$, some coordinate of $x$ is positive: there is an index
+outside $Z(x)$, where $\xi$ takes the value $\nu$. So
+$\max_j\xi_j=\nu$, and $\xi_i=\max_j\xi_j$ for every $i\notin Z(x)$: $\xi\in N$.
+
+\emph{$N$ is contained in the normal cone.} Let $\xi\in N$ and
+$M=\max_j\xi_j$. Put $\nu=M$ and $\lambda_i=M-\xi_i\ge0$ for $i\in Z(x)$.
+For $i\notin Z(x)$, $\xi_i=M=\nu$; for $i\in Z(x)$,
+$\xi_i=M-\lambda_i=\nu-\lambda_i$. So
+$\xi=(\nu,\dots,\nu)-\sum_{i\in Z(x)}\lambda_ie_i$ is in the normal
+cone.
+
+\emph{(ii)} The point $x$ minimises $\inner cx$ over the simplex if and
+only if $x$ maximises $\inner{-c}\cdot$ over the simplex, that is, by
+Proposition~\ref*{book-separation:prop:normal-cone}(iv), if and only if
+$-c\in\ncone{\simplex n}x$. By (i) this means
+$-c_i=\max_j(-c_j)=-\min_jc_j$ for every $i$ with $x_i>0$: every index
+$i$ with $x_i>0$ has $c_i=\min_jc_j$. In other words, $x_i=0$ for
+every $i$ with $c_i>\min_jc_j$: an optimal probability vector puts all
+its mass on the coordinates of smallest cost.
+
+\emph{(iii)} For $n=3$:
+\begin{itemize}
+  \item at $e_1=(1,0,0)$, $Z=\{2,3\}$:
+        $\ncone{\simplex3}{e_1}=\{\xi:\xi_1=\max_j\xi_j\}
+        =\{\xi:\xi_1\ge \xi_2,\ \xi_1\ge \xi_3\}$;
+  \item at $(\frac12,\frac12,0)$, $Z=\{3\}$: the normal cone is
+        $\{\xi:\xi_1=\xi_2\ge \xi_3\}$, a half-plane;
+  \item at $(\frac13,\frac13,\frac13)$, $Z=\varnothing$: the normal
+        cone is $\{\xi:\xi_1=\xi_2=\xi_3\}$, the line spanned by $(1,1,1)$.
+\end{itemize}
+The smaller the set of the active constraints, the smaller the normal
+cone.
+
+% ---------------------------------------------------------------------
+\solution{lagrangian:exr:penalty}
+\emph{(i)} Let $\tau=h(\bar x)$. The point $\bar x$ is feasible for the
+constrained problem, since $h(\bar x)\le\tau$. Let $x$ be any feasible
+point: $h(x)\le\tau=h(\bar x)$. Since $\bar x$ minimises
+$f+\lambda h$, and since $\lambda\ge0$,
+\[
+  f(\bar x)+\lambda h(\bar x)\le f(x)+\lambda h(x)
+  \le f(x)+\lambda h(\bar x).
+\]
+Subtracting the real number $\lambda h(\bar x)$:
+$f(\bar x)\le f(x)$. So $\bar x$ is a solution of the constrained
+problem. (No hypothesis on the constraint is used.)
+
+\emph{(ii)} The constrained problem is the convex problem
+(\ref*{book-lagrangian:eq:problem}) with $f_0=f$, one inequality
+constraint $f_1=h-\tau$ and no equality. The function $f$ is finite, so
+$\ri\dom f_0=\R^n$, and $f_1(\tilde x)=h(\tilde x)-\tau<0$: the point
+$\tilde x$ is a Slater point. By
+Theorem~\ref*{book-lagrangian:thm:kkt}(iii), since $\bar x$ is a
+solution, there is $\lambda\ge0$ such that $(\bar x,\lambda)$ satisfies
+the KKT conditions. By stationarity and
+Lemma~\ref*{book-lagrangian:lem:stationarity}, $\bar x$ minimises
+$\Lag(\,\cdot\,,\lambda)=f+\lambda(h-\tau)$ over $\R^n$. This function
+differs from $f+\lambda h$ by the constant $\lambda\tau$, so $\bar x$
+minimises $f+\lambda h$.
+
+\emph{(iii) The constrained problem:} minimise $(x-3)^2$ subject to
+$\abs x\le\tau$, with $\tau>0$. The feasible set is $[-\tau,\tau]$, and
+$(x-3)^2$ decreases on $(-\infty,3]$.
+\begin{itemize}
+  \item If $\tau\ge3$, the point $3$ is feasible and the solution is
+        $\bar x=3$. The KKT conditions hold with $\lambda=0$:
+        $2(\bar x-3)+0=0$.
+  \item If $0<\tau<3$, the cost decreases on $[-\tau,\tau]$ and the
+        solution is $\bar x=\tau$. The constraint is active. At
+        $\bar x=\tau>0$ the absolute value is differentiable with
+        derivative $1$, and stationarity reads $2(\tau-3)+\lambda=0$:
+        $\lambda=2(3-\tau)>0$.
+\end{itemize}
+\emph{The penalised problem:} minimise
+$F_\lambda(x)=(x-3)^2+\lambda\abs x$, $\lambda\ge0$. By Fermat's rule
+(Proposition~\ref*{book-subgradients:prop:optimality}) and the sum rule
+(Theorem~\ref*{book-subgradients:thm:sum}(ii); both functions are
+finite), $x$ is a minimizer if and only if
+$0\in2(x-3)+\lambda\,\subd\abs{\,\cdot\,}(x)$, with
+$\subd\abs{\,\cdot\,}(x)$ given by
+Example~\ref*{book-subgradients:ex:abs}.
+\begin{itemize}
+  \item $x>0$: the condition is $2(x-3)+\lambda=0$, that is
+        $x=3-\frac\lambda2$, which is positive if and only if
+        $\lambda<6$.
+  \item $x=0$: the condition is $0\in-6+\lambda[-1,1]$, that is
+        $\lambda\ge6$.
+  \item $x<0$: the condition is $2(x-3)-\lambda=0$, that is
+        $x=3+\frac\lambda2>0$, a contradiction.
+\end{itemize}
+So the minimizer is $x(\lambda)=\max\bigl\{3-\frac\lambda2,0\bigr\}$.
+
+\emph{Comparison.} For $0<\tau<3$, the multiplier $\lambda=2(3-\tau)$
+is in $(0,6)$ and $x(\lambda)=3-\frac\lambda2=\tau$: the two problems
+have the same solution, as (ii) says. For $\tau\ge3$ the multiplier is
+$0$ and $x(0)=3$. In the other direction, as in (i): for
+$0\le\lambda<6$ the minimizer $x(\lambda)$ solves the constrained
+problem with $\tau=3-\frac\lambda2$, and for every $\lambda\ge6$ the
+minimizer is $0$, the solution for $\tau=0$. The correspondence
+between $\tau$ and $\lambda$ is decreasing, and it is not one-to-one at
+the two ends: all the budgets $\tau\ge3$ have the multiplier $0$, and
+all the penalties $\lambda\ge6$ give the budget $0$.
+
+\emph{(iv)} For $f(x)=x$, $h(x)=x^2$ and $\tau=0$, the only feasible
+point is $0$, so $\bar x=0$ is the solution of the constrained problem.
+For $\lambda=0$, $f+\lambda h=x$ has no minimizer. For $\lambda>0$,
+$x+\lambda x^2$ has the derivative $1+2\lambda x$, which is $1\ne0$ at
+$x=0$: the point $0$ is not a minimizer (the minimizer is
+$-\frac1{2\lambda}$). So no $\lambda\ge0$ makes $\bar x=0$ a minimizer
+of $f+\lambda h$. Here no point satisfies $h(\tilde x)<0$: without this
+hypothesis, (ii) fails. This is the example ``No duality gap, and no
+Lagrange multiplier'' (p.~\pageref*{book-lagrangian:ex:no-multiplier}
+of the book).
+
+% ---------------------------------------------------------------------
+\solution{lagrangian:exr:entropy}
+\emph{Idea.} By Proposition~\ref*{book-lagrangian:prop:entropy}, when
+$0<m<2$ the solution is $\softmax(-\nu_\star a)$, where $\nu_\star$
+satisfies the mean equation
+$\inner a{\softmax(-\nu_\star a)}=m$. With $r=e^{-\nu}>0$,
+\[
+  \softmax(-\nu a)=\frac{(1,r,r^2)}{1+r+r^2},\qquad
+  \inner a{\softmax(-\nu a)}=\frac{r+2r^2}{1+r+r^2},
+\]
+because $a=(0,1,2)$ and $e^{-\nu a_i}=r^{a_i}$.
+
+\emph{(i) $m=1$.} The mean equation is $r+2r^2=1+r+r^2$, that is
+$r^2=1$, whose only positive solution is $r=1$. So $\nu_\star=-\log1=0$
+is the only number that satisfies the mean equation; by
+Proposition~\ref*{book-lagrangian:prop:entropy}(ii) the dual solution is
+$\nu_\star=0$, and by (iii) of the same proposition the solution is
+$\xs=\softmax(0)=\bigl(\frac13,\frac13,\frac13\bigr)$, the uniform
+distribution. Its mean is indeed $\frac13(0+1+2)=1$.
+
+\emph{(ii) $m=\frac32$.} The mean equation is
+$r+2r^2=\frac32(1+r+r^2)$, that is $2r+4r^2=3+3r+3r^2$, that is
+\[
+  r^2-r-3=0,\qquad r=\frac{1\pm\sqrt{13}}2 .
+\]
+Only the root $r=\frac{1+\sqrt{13}}2\approx2.3028$ is positive. By
+Proposition~\ref*{book-lagrangian:prop:entropy}, the dual solution is
+$\nu_\star=-\log r\approx-0.8341$, and the solution is
+\[
+  \xs=\frac{(1,r,r^2)}{1+r+r^2}\approx(0.1162,\ 0.2676,\ 0.6162),
+\]
+where $r^2=r+3\approx5.3028$ and $1+r+r^2\approx8.6056$. Check of the
+mean: $0.2676+2\cdot0.6162=1.5000$. The multiplier is negative: the
+mean has to be raised above its value $1$ under the uniform
+distribution.
+
+\emph{(iii) No constraint.} By
+Example~\ref*{book-conjugates:ex:entropy} with the vector $0$ in the
+place of $x$: the supremum of $-\psi(p)$ over $p\in\simplex3$ is
+$\lse(0)=\log3$, attained at the single point
+$\softmax(0)=\bigl(\frac13,\frac13,\frac13\bigr)$. So the uniform
+distribution is the only minimizer of $\psi$, with the value $-\log3$.
+Its mean is $1$: for $m=1$ the constrained problem has the same
+solution, found in (i). The multiplier is $0$ because the constraint
+costs nothing: the minimizer of $\psi$ without constraint already
+satisfies it, so $\varphi(0)=\inf\psi=-\log3=p_\star$, which says that
+$\nu=0$ is a Lagrange multiplier. In terms of the value function:
+$v(w)\ge v(0)$ for every $w$, since $v(0)$ is the minimum of $\psi$
+over the whole simplex; so $0\in\subd v(0)$, in agreement with
+Proposition~\ref*{book-lagrangian:prop:value}(iv).
+
+% ---------------------------------------------------------------------
+\solution{lagrangian:exr:minimax}
+\emph{(i) The hypotheses.} The sets $X=[0,2]$ and $Y=[-1,1]$ are
+non-empty, compact and convex, and $K(x,y)=(x-1)^2+xy-y^2$ is a
+polynomial, hence continuous. For a fixed $y$, $x\mapsto K(x,y)$ has
+the second derivative $2>0$: convex. For a fixed $x$,
+$y\mapsto K(x,y)$ has the second derivative $-2<0$: concave.
+
+\emph{The function $\overline K$.} For a fixed $x\in[0,2]$, the
+concave function $y\mapsto K(x,y)$ has the derivative $x-2y$, which
+vanishes at $y=\frac x2\in[0,1]\subset Y$; a concave differentiable
+function is largest where its derivative vanishes. So
+\[
+  \overline K(x)=K\bigl(x,\tfrac x2\bigr)=(x-1)^2+\frac{x^2}2
+  -\frac{x^2}4=(x-1)^2+\frac{x^2}4 .
+\]
+This convex function has the derivative $2(x-1)+\frac x2$, which
+vanishes at $x=\frac45\in X$:
+\[
+  \min_{x\in X}\overline K(x)=\overline K\bigl(\tfrac45\bigr)
+  =\frac1{25}+\frac{16}{100}=\frac1{25}+\frac4{25}=\frac15 .
+\]
+\emph{The function $\underline K$.} For a fixed $y\in[-1,1]$, the
+convex function $x\mapsto K(x,y)$ has the derivative $2(x-1)+y$, which
+vanishes at $x=1-\frac y2\in\bigl[\frac12,\frac32\bigr]\subset X$. So
+\[
+  \underline K(y)=K\bigl(1-\tfrac y2,y\bigr)=\frac{y^2}4
+  +\Bigl(1-\frac y2\Bigr)y-y^2=y-\frac54y^2 .
+\]
+This concave function has the derivative $1-\frac52y$, which vanishes
+at $y=\frac25\in Y$:
+\[
+  \max_{y\in Y}\underline K(y)=\underline K\bigl(\tfrac25\bigr)
+  =\frac25-\frac54\cdot\frac4{25}=\frac25-\frac15=\frac15 .
+\]
+\emph{The saddle point.} The two values are equal, as
+Theorem~\ref*{book-lagrangian:thm:minimax} says. By Step~4 of its
+proof, a minimizer of $\overline K$ and a maximizer of $\underline K$
+form a saddle point: $(\xs,y_\star)=\bigl(\frac45,\frac25\bigr)$, with
+the value
+$K\bigl(\frac45,\frac25\bigr)=\frac1{25}+\frac8{25}-\frac4{25}
+=\frac15$.
+
+\emph{(ii)} For each $x\in\{0,1\}$, the choice $y=x$ gives
+$\max_yK(x,y)=1$; so $\min_x\max_yK=1$. For each $y$, the choice
+$x\ne y$ gives $\min_xK(x,y)=-1$; so $\max_y\min_xK=-1$. The two
+values differ. The sets $X=Y=\{0,1\}$ are compact but not convex: this
+hypothesis of the theorem fails.
+
+\emph{(iii)} The events $\{x=1\}$ and $\{y=1\}$ are independent with
+probabilities $s$ and $t$. The probability of $\{x=y\}$ is
+$st+(1-s)(1-t)$, and the probability of $\{x\ne y\}$ is
+$s(1-t)+(1-s)t$. Hence
+\[
+  \hat K(s,t)=st+(1-s)(1-t)-s(1-t)-(1-s)t=4st-2s-2t+1=(2s-1)(2t-1).
+\]
+For a fixed $t$, $\hat K$ is an affine function of $s$, hence convex;
+for a fixed $s$, an affine function of $t$, hence concave; $\hat K$ is
+continuous, and $[0,1]$ is non-empty, compact and convex.
+Theorem~\ref*{book-lagrangian:thm:minimax} applies on $[0,1]^2$. For a
+fixed $s$, the maximum over $t\in[0,1]$ of $(2s-1)(2t-1)$ is
+$\abs{2s-1}$ (take $t=1$ if $2s-1\ge0$ and $t=0$ otherwise), and the
+minimum of $\abs{2s-1}$ over $s$ is $0$, at $s=\frac12$. In the same
+way the minimum over $s$ is $-\abs{2t-1}$, whose maximum is $0$, at
+$t=\frac12$. The saddle point is $\bigl(\frac12,\frac12\bigr)$, with
+the value $0$: indeed
+$\hat K\bigl(\frac12,t\bigr)=0=\hat K\bigl(s,\frac12\bigr)$ for all
+$s,t$. Each player tosses a fair coin, and then neither can gain by
+changing alone. Allowing probabilities has made the sets of strategies
+convex.
+
+% ---------------------------------------------------------------------
+\solution{lagrangian:exr:alternative}
+\emph{Idea.} Statement (i) says that the convex function
+$\max_if_i$ takes a negative value. If not, its infimum is $\ge0$, and
+a Lagrange multiplier of the problem ``minimise the maximum'' is the
+vector $\lambda$ of (ii).
+
+\emph{Step 1: (i) and (ii) cannot both hold.} Let $x$ be as in (i) and
+$\lambda$ as in (ii). Every term $\lambda_if_i(x)$ is $\le0$, because
+$\lambda_i\ge0$ and $f_i(x)<0$; and since $\lambda\ne0$, some
+$\lambda_i$ is positive, and the term $\lambda_if_i(x)$ is then
+negative. So $\sum_i\lambda_if_i(x)<0$, which contradicts (ii).
+
+\emph{Step 2: an auxiliary problem.} Assume that (i) fails: for every
+$x\in\R^n$ there is an index $i$ with $f_i(x)\ge0$, that is,
+$\max_if_i(x)\ge0$. On $\R^n\times\R$, with the variable $(x,s)$,
+consider
+\[
+  \text{minimise }s\quad\text{subject to}\quad
+  f_i(x)-s\le0\ \ (i=1,\dots,p).
+\]
+The cost $(x,s)\mapsto s$ is linear, and the constraint functions
+$(x,s)\mapsto f_i(x)-s$ are convex with real values (the convex
+function $f_i$ composed with the linear map $(x,s)\mapsto x$, plus a
+linear function;
+Proposition~\ref*{book-functions:prop:operations}(i),(ii)). So this is
+a convex problem (\ref*{book-lagrangian:eq:problem}), with no equality
+constraint.
+
+\emph{Its value.} A point $(x,s)$ is feasible if and only if
+$s\ge\max_if_i(x)$. So every feasible point has $s\ge0$, by the
+assumption; and the point $(0,\max_if_i(0))$ is feasible. Hence the
+optimal value $p_\star$ is a real number and $p_\star\ge0$.
+
+\emph{A Slater point.} The point
+$(\tilde x,\tilde s)=(0,\max_if_i(0)+1)$ satisfies
+$f_i(\tilde x)-\tilde s\le-1<0$ for every $i$, and the cost is finite
+everywhere: it is a Slater point.
+
+\emph{Step 3: the multiplier.} By
+Theorem~\ref*{book-lagrangian:thm:slater}(i) there is
+$\lambda\in\R^p$, $\lambda\ge0$, with $\varphi(\lambda)=p_\star\ge0$,
+where
+\[
+  \varphi(\lambda)=\inf_{(x,s)}\Bigl(s+\sum_{i=1}^p\lambda_i
+  \bigl(f_i(x)-s\bigr)\Bigr)
+  =\inf_{(x,s)}\Bigl(\Bigl(1-\sum_{i=1}^p\lambda_i\Bigr)s
+  +\sum_{i=1}^p\lambda_if_i(x)\Bigr).
+\]
+If $1-\sum_i\lambda_i\ne0$, fix $x=0$ and let $s$ tend to $-\infty$ or
+to $+\infty$, according to the sign of this number: the expression
+tends to $-\infty$, so $\varphi(\lambda)=-\infty$, which is not
+$p_\star$. Hence $\sum_i\lambda_i=1$; in particular $\lambda\ne0$.
+Then the term in $s$ disappears and
+\[
+  \inf_{x\in\R^n}\sum_{i=1}^p\lambda_if_i(x)=\varphi(\lambda)
+  =p_\star\ge0 .
+\]
+So $\sum_i\lambda_if_i(x)\ge0$ for every $x$: statement (ii) holds.
+With Step~1, exactly one of the two statements holds.
+
+\emph{Step 4: the example.} $f_1(x)=x^2-1<0$ means $-1<x<1$, and
+$f_2(x)=(x-3)^2-1<0$ means $2<x<4$. No $x$ satisfies both: (i) fails,
+so (ii) holds. For instance $\lambda=(1,1)$:
+\[
+  f_1(x)+f_2(x)=x^2-1+x^2-6x+9-1=2x^2-6x+7
+  =2\Bigl(x-\frac32\Bigr)^2+\frac52\ge\frac52>0
+\]
+for every $x\in\R$. The vector $\lambda=(1,1)$ is a certificate that
+the two intervals $(-1,1)$ and $(2,4)$ do not meet.

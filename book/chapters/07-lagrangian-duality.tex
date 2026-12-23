@@ -1,6 +1,3518 @@
+% Chapter 7: Lagrangian Duality
 \chapter{Lagrangian Duality}
 \label{ch:lagrangian}
+\chaptersubtitle{Prices for constraints, and what they reveal}
 
-\begin{chapterplan}
-See \texttt{PLAN.md} for the planned contents.
-\end{chapterplan}
+\begin{chapterintro}
+A constrained problem can be attacked from below. Instead of forbidding
+the points that violate a constraint $f_i(x)\le0$, charge them a price
+$\lambda_i\ge0$ per unit of violation and minimise the total cost over
+all points. Whatever the prices are, the minimum of the total cost is a
+lower bound of the optimal value of the constrained problem; the best
+lower bound is the optimal value of a second problem, the \emph{dual},
+whose variables are the prices. For linear programs the two values are
+equal as soon as one of them is finite (\cref{ch:linear}). This chapter
+treats convex problems: the two values can differ, and one condition on
+the constraints, Slater's condition, makes them equal. The best prices
+then have a meaning: they are the rates at which the optimal value
+changes when the constraints are moved.
+
+You will learn:
+\begin{itemize}
+  \item the Lagrangian, the dual function and the dual problem, and
+        weak duality: the dual value never exceeds the primal value;
+  \item the value function $v$, which records the optimal value when
+        the right-hand sides of the constraints are moved, and the
+        picture that explains everything else: a dual solution without
+        gap is a subgradient of $v$ at the origin, with the sign
+        changed;
+  \item Slater's condition and strong duality, with a convex problem
+        that has a duality gap and one that has no gap but no optimal
+        prices;
+  \item the Karush--Kuhn--Tucker conditions without differentiability,
+        and the formula for the normal cone of a set of constraints
+        promised in \cref{ch:subgradients};
+  \item multipliers as sensitivities, saddle points of the Lagrangian,
+        and a minimax theorem;
+  \item four problems solved by these conditions: the least-norm
+        solution of a linear system, the projection on the simplex,
+        water-filling, and entropy maximisation.
+\end{itemize}
+\prerequisites{Relative interiors (\cref{ch:sets}), separation of
+convex sets and normal cones (\cref{ch:separation}), convex functions
+(\cref{ch:functions}), subgradients and their calculus
+(\cref{ch:subgradients}), conjugate functions for one example and one
+remark (\cref{ch:conjugates}). Linear programs (\cref{ch:linear}) are
+used for comparison only.}
+\end{chapterintro}
+
+\input{figures/lagrangian-data}%
+
+Throughout the chapter, $\inner xy$ is the inner product of $\R^n$ and
+$\norm x$ the Euclidean norm. For two vectors $u,\tilde u$ of $\R^p$,
+the inequality $u\le\tilde u$ means $u_i\le\tilde u_i$ for every
+$i=1,\dots,p$, and $u\ge0$ means $u_i\ge0$ for every $i$. The vectors
+$e_1,e_2,\dots$ are the vectors of the canonical basis of the space at
+hand ($\R^p$, $\R^n$ or $\R^k$). The infimum of the empty set is
+$+\infty$ and its supremum is $-\infty$.
+
+% =====================================================================
+\section{Convex problems and their Lagrangian}
+\label{lagrangian:sec:problem}
+% =====================================================================
+
+\Cref{ch:subgradients} minimised a convex function over a convex set
+$C$ given abstractly, and the answer involved the normal cone of $C$.
+In practice the set $C$ is described by inequalities and equalities,
+and one wants conditions written with the functions of this
+description. We fix the form of the problems once and for all.
+
+\begin{definition}[Convex problem]
+\label{lagrangian:def:problem}
+Let $p\ge0$ and $q\ge0$ be integers, let $f_0:\R^n\to\Rx$ be a proper
+convex function, let $f_1,\dots,f_p:\R^n\to\R$ be convex functions with
+real values, let $A$ be a real $q\times n$ matrix and $b\in\R^q$. The
+\emph{convex problem} with these data is
+\begin{equation}
+\label{lagrangian:eq:problem}
+  \text{minimise } f_0(x)\quad\text{subject to}\quad
+  f_i(x)\le0\ \ (i=1,\dots,p),\qquad Ax=b .
+\end{equation}
+\begin{enumerate}
+  \item The \emph{constraint set} is
+        $C=\{x\in\R^n:f_i(x)\le0\text{ for }i=1,\dots,p,\ Ax=b\}$. A
+        point $x$ is \emph{feasible} if $x\in C\cap\dom f_0$, and the
+        problem is \emph{feasible} if $C\cap\dom f_0\ne\varnothing$.
+  \item The \emph{optimal value}, or \emph{primal value}, is
+        \[
+          p_\star=\inf\{f_0(x):x\in C\cap\dom f_0\}\in[-\infty,+\infty],
+        \]
+        which is $+\infty$ when the problem is not feasible.
+  \item A \emph{solution}, or \emph{primal solution}, is a feasible
+        point $x$ with $f_0(x)=p_\star$.
+  \item The inequality constraint $i$ is \emph{active} at a point
+        $x\in C$ if $f_i(x)=0$; the set of the active indices is
+        $I(x)=\{i\in\{1,\dots,p\}:f_i(x)=0\}$.
+\end{enumerate}
+When $p=0$ there is no inequality constraint, and when $q=0$ there is no
+equality constraint: the corresponding conditions, sums and variables
+are then absent from every formula of the chapter.
+\end{definition}
+
+The symbol $p_\star$ is one symbol, the optimal value; the letter $p$
+alone is always the number of inequality constraints. The problem is
+called \emph{convex} because of the next fact, and because $f_0$ is
+convex: one minimises a convex function over a convex set.
+
+\begin{lemma}[The constraint set]
+\label{lagrangian:lem:constraint-set}
+The constraint set $C$ of \cref{lagrangian:def:problem} is a closed
+convex subset of $\R^n$ (possibly empty).
+\end{lemma}
+
+\begin{proof}
+For $i=1,\dots,p$, the function $f_i$ is convex with real values;
+therefore, by \cref{functions:thm:continuity}, $f_i$ is continuous on
+$\R^n$. The set $C_i=\{x:f_i(x)\le0\}$ is the preimage of the closed
+set $(-\infty,0]$ by $f_i$; therefore, by \topo{Theorem~7.6}(iii), $C_i$
+is closed. The set $C_i$ is a sublevel set of the convex function
+$f_i$; therefore, by \cref{functions:prop:epigraph}(ii), $C_i$ is
+convex. The set $C_0=\{x:Ax=b\}$ is the preimage of the closed convex
+set $\{b\}$ by the linear map $x\mapsto Ax$, which is continuous; so
+$C_0$ is closed (\topo{Theorem~7.6}(iii)) and convex
+(\cref{sets:prop:operations}(vi)). Finally
+$C=C_0\cap C_1\cap\dots\cap C_p$ is an intersection of closed convex
+sets; therefore, by \cref{sets:prop:operations}(i) and
+\topo{Theorem~4.8}(iv), $C$ is convex and closed.
+\end{proof}
+
+\begin{remark}[What the form \eqref{lagrangian:eq:problem} covers]
+\label{lagrangian:rem:form}
+(a) \emph{A constraint $x\in X$.} To minimise a convex function $f$
+over the points of a convex set $X$ that satisfy the constraints, take
+$f_0=f+\chf X$, where $\chf X$ is the indicator function of $X$
+(\cref{functions:ex:first}(iii)): then $\dom f_0=X\cap\dom f$, and the
+feasible points are the points of $X\cap\dom f$ that are in $C$. This is
+why $f_0$ is allowed the value $+\infty$.
+
+(b) \emph{Other inequalities.} A constraint $h(x)\le c$ is $f_i(x)\le0$
+with $f_i=h-c$, and $h(x)\ge c$ with $h$ concave is $f_i(x)\le0$ with
+$f_i=c-h$. An equality constraint must be affine: the set
+$\{x:h(x)=0\}$ is not convex for a general convex function $h$ (for
+$h(x)=x^2-1$ on $\R$ this set is $\{-1,1\}$).
+
+(c) \emph{Maximisation.} To maximise a concave function $h$ is to
+minimise the convex function $-h$; the optimal value changes sign.
+\end{remark}
+
+\begin{example}[The running example]
+\label{lagrangian:ex:running}
+On $\R^2$, with $p=1$ and $q=0$, let
+\[
+  f_0(x)=x_1^2+x_2^2,\qquad f_1(x)=2-x_1-x_2 .
+\]
+The problem is to find the point of the half-plane
+$C=\{x:x_1+x_2\ge2\}$ closest to the origin
+(\cref{lagrangian:fig:running}). For every $x\in\R^2$,
+$2(x_1^2+x_2^2)-(x_1+x_2)^2=x_1^2+x_2^2-2x_1x_2=(x_1-x_2)^2\ge0$, so
+\[
+  f_0(x)=x_1^2+x_2^2\ge\frac{(x_1+x_2)^2}2\ge\frac{2^2}2=2
+  \qquad\text{for every }x\in C,
+\]
+where the second inequality uses $x_1+x_2\ge2>0$. The point $(1,1)$ is
+in $C$ and $f_0(1,1)=2$. Hence $p_\star=2$, and $\xs=(1,1)$ is a
+solution; the constraint is active at $\xs$, since $f_1(1,1)=0$. (A
+search on a grid of the feasible set, in
+\texttt{tools/lagrangian\_data.py}, finds the minimum $\lagrunprimal$.)
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.5]
+  \clip (-2.75,-0.85) rectangle (3.6,3.05);
+  \fill[bookaccent!12] (-1,3) -- (3.2,-1.2) -- (3.6,-1.2) -- (3.6,3.2)
+    -- (-1,3.2) -- cycle;
+  \draw[bookaccent, thick] (-1.05,3.05) -- (2.85,-0.85);
+  \draw[->, black!60] (-2.6,0) -- (3.45,0) node[above left, font=\small]
+    {$x_1$};
+  \draw[->, black!60] (0,-0.8) -- (0,2.95) node[below right,
+    font=\small] {$x_2$};
+  \draw[black!45] (0,0) circle (0.7071);
+  \draw[black, thick] (0,0) circle (1.4142);
+  \draw[black!45] (0,0) circle (2.1213);
+  \fill (1,1) circle (1.3pt);
+  \node[font=\scriptsize, anchor=west] at (1.22,1.3)
+    {$\xs=(1,1)$};
+  \draw[black!60, very thin] (1.04,1.04) -- (1.22,1.26);
+  \node[bookaccent, font=\small] at (2.9,2.5) {$C$};
+  \node[black!55, font=\scriptsize, anchor=south] at (-0.38,0.6)
+    {$f_0=\frac12$};
+  \node[font=\scriptsize, anchor=east] at (-1.02,1.05) {$f_0=2$};
+  \node[black!55, font=\scriptsize, anchor=east] at (-1.55,1.55)
+    {$f_0=\frac92$};
+\end{tikzpicture}
+\caption{The running example (\cref{lagrangian:ex:running}): the
+constraint set $C$ is the blue half-plane, bounded by the blue line
+$x_1+x_2=2$. The level sets of $f_0$ are circles centred at the origin:
+$f_0=\frac12$ and $f_0=\frac92$ in grey, and $f_0=2$ in black, the
+smallest circle that meets $C$; it touches $C$ at the solution
+$\xs=(1,1)$ (black dot).}
+\label{lagrangian:fig:running}
+\end{figure}
+
+\paragraph{Prices.} Here is the idea of the chapter on this example.
+Allow every point $x\in\R^2$, but charge $\lambda\ge0$ for each unit of
+violation of the constraint: the cost of $x$ becomes
+$f_0(x)+\lambda f_1(x)$. A point that satisfies the constraint has
+$f_1(x)\le0$ and pays at most $f_0(x)$; so the smallest cost over all
+points is at most the smallest value of $f_0$ over $C$, that is
+$p_\star$. A price thus gives a lower bound of $p_\star$, obtained by
+solving a problem \emph{without constraint}. For an equality
+constraint, both signs of the violation must be charged, and the price
+can have any sign.
+
+\begin{definition}[Lagrangian, dual function, dual problem]
+\label{lagrangian:def:dual}
+Consider the convex problem \eqref{lagrangian:eq:problem}.
+\begin{enumerate}
+  \item The \emph{Lagrangian} is the function
+        $\Lag:\dom f_0\times\R^p\times\R^q\to\R$,
+        \[
+          \Lag(x,\lambda,\nu)=f_0(x)+\sum_{i=1}^p\lambda_if_i(x)
+          +\inner\nu{Ax-b}.
+        \]
+        The numbers $\lambda_1,\dots,\lambda_p$ and
+        $\nu_1,\dots,\nu_q$ are the \emph{multipliers}, or
+        \emph{dual variables}.
+  \item The \emph{dual function} is the function
+        $\varphi:\R^p\times\R^q\to[-\infty,+\infty]$,
+        \[
+          \varphi(\lambda,\nu)=\inf_{x\in\dom f_0}\Lag(x,\lambda,\nu)
+          \quad\text{if }\lambda\ge0,\qquad
+          \varphi(\lambda,\nu)=-\infty\quad\text{otherwise.}
+        \]
+  \item The \emph{dual problem} is to maximise $\varphi$ over
+        $\R^p\times\R^q$. The \emph{dual value} is
+        \[
+          d_\star=\sup\{\varphi(\lambda,\nu):
+          \lambda\in\R^p,\ \lambda\ge0,\ \nu\in\R^q\}
+          \in[-\infty,+\infty].
+        \]
+        A pair $(\lambda,\nu)$ is \emph{dual feasible} if $\lambda\ge0$
+        and $\varphi(\lambda,\nu)>-\infty$, and a \emph{dual solution}
+        if $\lambda\ge0$ and $\varphi(\lambda,\nu)=d_\star$ with
+        $d_\star$ finite.
+\end{enumerate}
+The problem \eqref{lagrangian:eq:problem} is then called the
+\emph{primal problem}.
+\end{definition}
+
+The symbol $d_\star$, like $p_\star$, is one symbol. The infimum that
+defines $\varphi$ is over the points where $f_0$ is finite, and
+\emph{not} over the feasible points: the constraints have been moved
+into the cost. The multipliers of the inequalities must be
+non-negative, those of the equalities are free. The dual function is
+always a well-behaved function of the multipliers, even when $f_0$ is
+not:
+
+\begin{proposition}[The dual function is concave]
+\label{lagrangian:prop:concave}
+For the convex problem \eqref{lagrangian:eq:problem}:
+\begin{enumerate}
+  \item $\varphi(\lambda,\nu)<+\infty$ for every
+        $(\lambda,\nu)\in\R^p\times\R^q$;
+  \item the function $-\varphi:\R^p\times\R^q\to\Rx$ is convex and
+        closed; in other words, $\varphi$ is concave
+        (\cref{functions:def:convex}(iv)) and the set
+        $\{(\lambda,\nu):\varphi(\lambda,\nu)\ge\alpha\}$ is closed and
+        convex for every $\alpha\in\R$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The idea: for a fixed $x$, the Lagrangian is an affine function of the
+multipliers, and an infimum of affine functions is concave.
+
+\emph{Step 1: (i).} The function $f_0$ is proper: there is a point
+$x_0\in\dom f_0$. If $\lambda\ge0$, the infimum over $\dom f_0$ is at
+most the value at $x_0$: $\varphi(\lambda,\nu)\le\Lag(x_0,\lambda,\nu)$,
+a real number. Otherwise $\varphi(\lambda,\nu)=-\infty$.
+
+\emph{Step 2: a supremum of affine functions.} For $x\in\dom f_0$ let
+\[
+  a_x(\lambda,\nu)=-\Lag(x,\lambda,\nu)
+  =-f_0(x)-\sum_{i=1}^pf_i(x)\,\lambda_i-\inner{Ax-b}\nu .
+\]
+The numbers $f_0(x)$, $f_i(x)$ and the vector $Ax-b$ do not depend on
+$(\lambda,\nu)$, so $a_x$ is an affine function on $\R^p\times\R^q$ with
+real values: $a_x$ is convex (\cref{functions:ex:first}(i)) and, being
+continuous, closed (\cref{functions:lem:closed-continuous}). Let
+$\Theta(\lambda,\nu)=\sup_{x\in\dom f_0}a_x(\lambda,\nu)$. The index set
+$\dom f_0$ is not empty; therefore, by
+\cref{functions:prop:operations}(iii), $\Theta:\R^p\times\R^q\to\Rx$ is
+convex and closed.
+
+\emph{Step 3: the constraint $\lambda\ge0$.} The set
+$\Lambda=\{(\lambda,\nu)\in\R^p\times\R^q:\lambda\ge0\}$ is an intersection of
+$p$ closed half-spaces, hence closed and convex; therefore its indicator
+function $\chf\Lambda$ is convex (\cref{functions:ex:first}(iii)) and closed
+(\cref{functions:ex:indicator-closed}). For $(\lambda,\nu)\in\Lambda$,
+\[
+  -\varphi(\lambda,\nu)=-\inf_{x\in\dom f_0}\Lag(x,\lambda,\nu)
+  =\sup_{x\in\dom f_0}\bigl(-\Lag(x,\lambda,\nu)\bigr)=\Theta(\lambda,\nu)
+  =\Theta(\lambda,\nu)+\chf\Lambda(\lambda,\nu),
+\]
+and for $(\lambda,\nu)\notin\Lambda$,
+$-\varphi(\lambda,\nu)=+\infty=\Theta(\lambda,\nu)+\chf\Lambda(\lambda,\nu)$,
+because $\Theta(\lambda,\nu)>-\infty$. So $-\varphi=\Theta+\chf\Lambda$,
+a sum of two closed convex functions; therefore, by
+\cref{functions:prop:operations}(i), $-\varphi$ is convex and closed.
+Finally $\{\varphi\ge\alpha\}=\{-\varphi\le-\alpha\}$ is a sublevel set
+of $-\varphi$: this set is convex by \cref{functions:prop:epigraph}(ii)
+and closed by \cref{functions:prop:closed}.
+\end{proof}
+
+So the dual problem is always the minimisation of a closed convex
+function, $-\varphi$, whatever the primal problem is. The function
+$-\varphi$ can be identically $+\infty$: this happens exactly when no
+pair is dual feasible, and then $d_\star=-\infty$.
+
+\begin{theorem}[Weak duality]
+\label{lagrangian:thm:weak}
+For the convex problem \eqref{lagrangian:eq:problem}, let $x$ be a
+feasible point, $\lambda\in\R^p$ with $\lambda\ge0$, and $\nu\in\R^q$.
+Then
+\[
+  \varphi(\lambda,\nu)\le\Lag(x,\lambda,\nu)\le f_0(x).
+\]
+Consequently $d_\star\le p_\star$, as elements of $[-\infty,+\infty]$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the two inequalities.} The point $x$ is in $\dom f_0$, and
+$\varphi(\lambda,\nu)$ is the infimum of $\Lag(\,\cdot\,,\lambda,\nu)$
+over $\dom f_0$; hence $\varphi(\lambda,\nu)\le\Lag(x,\lambda,\nu)$.
+Since $x\in C$: for every $i$, $f_i(x)\le0$ and $\lambda_i\ge0$, so
+$\lambda_if_i(x)\le0$; and $Ax-b=0$, so $\inner\nu{Ax-b}=0$. Hence
+\[
+  \Lag(x,\lambda,\nu)=f_0(x)+\sum_{i=1}^p\lambda_if_i(x)+\inner\nu{Ax-b}
+  \le f_0(x)+0+0 .
+\]
+
+\emph{Step 2: the values.} If the problem is not feasible,
+$p_\star=+\infty$ and $d_\star\le p_\star$. Otherwise, Step~1 gives
+$\varphi(\lambda,\nu)\le f_0(x)$ for every feasible $x$ and every
+$(\lambda,\nu)$ with $\lambda\ge0$. Taking the infimum over the
+feasible points $x$: $\varphi(\lambda,\nu)\le p_\star$. Taking then the
+supremum over the pairs $(\lambda,\nu)$ with $\lambda\ge0$:
+$d_\star\le p_\star$.
+\end{proof}
+
+\begin{definition}[Duality gap, strong duality]
+\label{lagrangian:def:gap}
+For a feasible convex problem with $p_\star>-\infty$, the number
+$p_\star-d_\star\in[0,+\infty]$ is the \emph{duality gap}. The problem
+has \emph{no duality gap}, or \emph{strong duality holds}, if
+$d_\star=p_\star$. A \emph{Lagrange multiplier} of the problem is a
+pair $(\lambda,\nu)\in\R^p\times\R^q$ with
+\[
+  \lambda\ge0\qquad\text{and}\qquad\varphi(\lambda,\nu)=p_\star,
+  \quad p_\star\text{ finite.}
+\]
+\end{definition}
+
+By weak duality, a Lagrange multiplier $(\lambda,\nu)$ satisfies
+$p_\star=\varphi(\lambda,\nu)\le d_\star\le p_\star$: the problem has
+no duality gap and $(\lambda,\nu)$ is a dual solution. Conversely, if
+$p_\star=d_\star$ is finite, every dual solution is a Lagrange
+multiplier. So \emph{the Lagrange multipliers are the dual solutions
+of the problems without duality gap}. The two requirements are
+different: \cref{lagrangian:sec:value} gives a convex problem with a
+gap, and one without gap and without Lagrange multiplier.
+
+\begin{intuition}
+Every pair $(\lambda,\nu)$ with $\lambda\ge0$ is a \emph{certificate}:
+the number $\varphi(\lambda,\nu)$ is a proven lower bound of the
+optimal value, and it is computed by a minimisation without
+constraints. If a feasible point $x$ and a pair $(\lambda,\nu)$ satisfy
+$f_0(x)=\varphi(\lambda,\nu)$, then both are optimal, since
+$\varphi(\lambda,\nu)\le d_\star\le p_\star\le f_0(x)$. More generally
+$f_0(x)-\varphi(\lambda,\nu)$ bounds the error of $x$:
+$f_0(x)-p_\star\le f_0(x)-\varphi(\lambda,\nu)$. The algorithms of
+\cref{ch:interior,ch:splitting} stop on this criterion.
+\end{intuition}
+
+
+\begin{example}[The dual of the running example]
+\label{lagrangian:ex:running-dual}
+For the problem of \cref{lagrangian:ex:running}, $\dom f_0=\R^2$ and
+\[
+  \Lag(x,\lambda)=x_1^2+x_2^2+\lambda(2-x_1-x_2).
+\]
+\emph{The dual function.} Fix $\lambda\ge0$. The function
+$x\mapsto\Lag(x,\lambda)$ is convex (a sum of the convex function $f_0$
+and of an affine function) and differentiable, with gradient
+$(2x_1-\lambda,\,2x_2-\lambda)$. By
+\cref{functions:thm:local-global}(iv), its minimizers are the points
+where this gradient is $0$: the single point
+$x(\lambda)=(\frac\lambda2,\frac\lambda2)$. Hence
+\[
+  \varphi(\lambda)=\Lag\bigl(x(\lambda),\lambda\bigr)
+  =\frac{\lambda^2}4+\frac{\lambda^2}4+\lambda(2-\lambda)
+  =2\lambda-\frac{\lambda^2}2 .
+\]
+\emph{Lower bounds.} The price $\lambda=1$ gives
+$\varphi(1)=2-\frac12=\frac32$: this proves $p_\star\ge\frac32$ without
+knowing the solution. The price $\lambda=3$ gives
+$\varphi(3)=6-\frac92=\frac32$ as well.
+
+\emph{The dual problem.} Since
+$\varphi(\lambda)=2-\frac12(\lambda-2)^2$, the maximum of $\varphi$ over
+$\lambda\ge0$ is attained at $\lambda=2$ only, and $d_\star=2$. So
+$d_\star=p_\star$: there is no duality gap, and $\lambda_\star=2$ is the
+Lagrange multiplier (on a grid of $\lambda$, the script finds the
+maximum $\lagrundual$ at $\lambda=\lagrundualarg$). Moreover the
+minimizer of the Lagrangian for the optimal price is $x(2)=(1,1)$, the
+primal solution: \cref{lagrangian:sec:kkt} shows that this is a general
+fact.
+\end{example}
+
+\bookroom{24\baselineskip}
+\Cref{lagrangian:fig:running-dual} shows the two sides of this
+computation: the minimizers of the Lagrangian in the plane of $x$, and
+the lower bounds $\varphi(\lambda)$ as a function of the price.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[scale=1.5]
+  \clip (-0.85,-0.85) rectangle (3.05,3.05);
+  \fill[bookaccent!12] (-1,3) -- (3.2,-1.2) -- (3.2,3.2) -- (-1,3.2)
+    -- cycle;
+  \draw[bookaccent, thick] (-1,3) -- (3,-1);
+  \draw[->, black!60] (-0.8,0) -- (2.95,0) node[above left, font=\small]
+    {$x_1$};
+  \draw[->, black!60] (0,-0.8) -- (0,2.95) node[below right,
+    font=\small] {$x_2$};
+  \draw[black!35, dashed] (-0.6,-0.6) -- (2.3,2.3);
+  \fill (1,1) circle (1.3pt);
+  \fill[bookexample] (0.5,0.5) circle (1.3pt);
+  \fill[bookexample] (1.5,1.5) circle (1.3pt);
+  \node[font=\scriptsize, anchor=west] at (1.08,0.94) {$x(2)=\xs$};
+  \node[bookexample, font=\scriptsize, anchor=west] at (0.58,0.44)
+    {$x(1)$};
+  \node[bookexample, font=\scriptsize, anchor=west] at (1.58,1.44)
+    {$x(3)$};
+  \node[bookaccent, font=\small] at (2.3,2.6) {$C$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.2cm, height=6.4cm, xmin=0, xmax=4.3, ymin=-0.2,
+    ymax=2.6, xlabel={$\lambda$}, xtick={0,1,2,3,4},
+    ytick={0,1,1.5,2}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=101]
+  \addplot[bookpitfall, thick, dashed, domain=0:4.3] {2};
+  \addplot[bookaccent, very thick, domain=0:4.1] {2*x-x^2/2};
+  \addplot[only marks, mark=*, mark size=1.5pt, bookexample]
+    coordinates {(1,1.5) (3,1.5)};
+  \addplot[only marks, mark=*, mark size=1.5pt] coordinates {(2,2)};
+  \node[font=\scriptsize, bookpitfall, anchor=south west]
+    at (axis cs:0.05,2) {$p_\star=2$};
+  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:3.3,0.55)
+    {$\varphi$};
+  \node[font=\scriptsize, anchor=north] at (axis cs:2,1.93)
+    {$d_\star=\varphi(2)$};
+\end{axis}
+\end{tikzpicture}
+\caption{The dual of the running example
+(\cref{lagrangian:ex:running-dual}). Left: the minimizers
+$x(\lambda)=(\frac\lambda2,\frac\lambda2)$ of the Lagrangian move along
+the dashed diagonal as the price $\lambda$ grows. For $\lambda=1$ the
+price is too low: the minimizer $x(1)$ (orange dot) is outside the
+constraint set $C$ (blue). For $\lambda=3$ it is too high: $x(3)$
+(orange dot) is inside $C$, away from its boundary. For $\lambda=2$ the
+minimizer is the solution $\xs$ (black dot). Right: the dual function
+$\varphi(\lambda)=2\lambda-\frac12\lambda^2$ (blue) stays below
+$p_\star=2$ (dashed red) and reaches this value at $\lambda=2$ (black
+dot); the orange dots are $\varphi(1)=\varphi(3)=\frac32$.}
+\label{lagrangian:fig:running-dual}
+\end{figure}
+
+\begin{example}[The least-norm solution of a linear system]
+\label{lagrangian:ex:least-norm}
+Let $A$ be a $q\times n$ matrix of rank $q$ and $b\in\R^q$. Among the
+solutions of $Ax=b$, we look for the one of smallest Euclidean norm:
+\[
+  \text{minimise }\tfrac12\norm x^2\quad\text{subject to}\quad Ax=b .
+\]
+Here $p=0$, $f_0(x)=\frac12\norm x^2$ and
+$\Lag(x,\nu)=\frac12\norm x^2+\inner\nu{Ax-b}
+=\frac12\norm x^2+\inner{A\tp\nu}x-\inner\nu b$.
+
+\emph{The dual function.} For a fixed $\nu\in\R^q$, the function
+$x\mapsto\Lag(x,\nu)$ is convex and differentiable with gradient
+$x+A\tp\nu$; by \cref{functions:thm:local-global}(iv) its only minimizer
+is $x(\nu)=-A\tp\nu$. Hence
+\[
+  \varphi(\nu)=\tfrac12\norm{A\tp\nu}^2-\norm{A\tp\nu}^2-\inner\nu b
+  =-\tfrac12\norm{A\tp\nu}^2-\inner b\nu .
+\]
+\emph{The dual problem.} The function $-\varphi$ is convex and
+differentiable with gradient $AA\tp\nu+b$, so $\nu$ maximises $\varphi$
+if and only if $AA\tp\nu=-b$
+(\cref{functions:thm:local-global}(iv)). The columns of $A\tp$ are
+linearly independent, because $A$ has rank $q$; therefore, by
+\cref{sets:lem:left-inverse} applied to the matrix $A\tp$, the matrix
+$AA\tp$ is invertible. So the dual problem has the unique solution
+$\nu_\star=-(AA\tp)^{-1}b$, and, using $\norm{A\tp\nu_\star}^2
+=\inner{AA\tp\nu_\star}{\nu_\star}=-\inner b{\nu_\star}$,
+\[
+  d_\star=\varphi(\nu_\star)=\tfrac12\inner b{\nu_\star}
+  -\inner b{\nu_\star}=-\tfrac12\inner b{\nu_\star}
+  =\tfrac12\inner b{(AA\tp)^{-1}b}.
+\]
+\emph{Back to the primal problem.} The point
+$\xs=x(\nu_\star)=A\tp(AA\tp)^{-1}b$ satisfies
+$A\xs=AA\tp(AA\tp)^{-1}b=b$, so $\xs$ is feasible, and
+$\frac12\norm{\xs}^2=\frac12\norm{A\tp\nu_\star}^2
+=-\frac12\inner b{\nu_\star}=d_\star$. By weak duality,
+$d_\star\le p_\star\le f_0(\xs)=d_\star$: the point $\xs$ is a
+solution, and there is no duality gap.
+
+\emph{With numbers.} Let
+$A=\begin{pmatrix}1&1&0\\0&1&1\end{pmatrix}$ and $b=(3,3)$. Then
+$AA\tp=\begin{pmatrix}2&1\\1&2\end{pmatrix}$, with inverse
+$\frac13\begin{pmatrix}2&-1\\-1&2\end{pmatrix}$, so
+$(AA\tp)^{-1}b=\frac13(6-3,\,-3+6)=(1,1)$, $\nu_\star=(-1,-1)$ and
+\[
+  \xs=A\tp(1,1)=(1,2,1),\qquad
+  p_\star=\tfrac12(1+4+1)=3,\qquad
+  d_\star=\tfrac12\inner{(3,3)}{(1,1)}=3 .
+\]
+Indeed $A\xs=(1+2,\,2+1)=(3,3)$. Another solution of the system, such
+as $(3,0,3)$, has the larger value $\frac12(9+0+9)=9$.
+\end{example}
+
+\begin{example}[The dual of a linear program]
+\label{lagrangian:ex:lp}
+Let $c\in\R^n$, let $G$ be a $p\times n$ matrix, and let
+$\varrho\in\R^p$. The linear program
+\[
+  \text{minimise }\inner cx\quad\text{subject to}\quad Gx\le\varrho
+\]
+is the convex problem with $f_0(x)=\inner cx$,
+$f_i(x)=(Gx)_i-\varrho_i$ and $q=0$. Since
+$\sum_i\lambda_i(Gx)_i=\inner\lambda{Gx}=\inner{G\tp\lambda}x$, its
+Lagrangian is
+\[
+  \Lag(x,\lambda)=\inner cx+\sum_{i=1}^p\lambda_i
+  \bigl((Gx)_i-\varrho_i\bigr)
+  =\inner{c+G\tp\lambda}x-\inner\varrho\lambda ,
+\]
+an affine function of $x$. If $c+G\tp\lambda\ne0$, the point
+$x=-t(c+G\tp\lambda)$ gives
+$\Lag(x,\lambda)=-t\norm{c+G\tp\lambda}^2-\inner\varrho\lambda$, which
+tends to $-\infty$ as $t\to+\infty$; if $c+G\tp\lambda=0$, the
+Lagrangian is the constant $-\inner\varrho\lambda$. Hence, for
+$\lambda\ge0$,
+\[
+  \varphi(\lambda)=
+  \begin{cases}
+    -\inner\varrho\lambda&\text{if }G\tp\lambda+c=0,\\
+    -\infty&\text{otherwise,}
+  \end{cases}
+\]
+and the dual problem is again a linear program:
+\[
+  \text{maximise }-\inner\varrho\lambda\quad\text{subject to}\quad
+  G\tp\lambda+c=0,\ \ \lambda\ge0 .
+\]
+The condition $G\tp\lambda+c=0$, which was not written anywhere in
+\cref{lagrangian:def:dual}, appears by itself: it describes the pairs
+that are dual feasible. \Cref{ch:linear} defines the dual of a linear
+program directly (\cref{linear:def:dual}) and proves that the two
+values are equal when one of them is finite
+(\cref{linear:thm:strong}); \cref{lagrangian:thm:slater} proves this
+equality again.
+\end{example}
+
+% =====================================================================
+\section{The value function}
+\label{lagrangian:sec:value}
+% =====================================================================
+
+Weak duality compares two numbers. To understand when they are equal,
+and what a Lagrange multiplier means, we embed the problem in a family:
+the same problem with the right-hand sides of the constraints moved,
+$f_i(x)\le u_i$ in the place of $f_i(x)\le0$ and $Ax-b=w$ in the place
+of $Ax-b=0$. The optimal value becomes a function of $(u,w)$, and the
+whole theory of duality is the study of this one function near the
+origin.
+
+\begin{definition}[Value function, achievable triples]
+\label{lagrangian:def:value}
+Consider the convex problem \eqref{lagrangian:eq:problem}. For
+$(u,w)\in\R^p\times\R^q$, a point $x$ is \emph{admissible for $(u,w)$}
+if
+\[
+  x\in\dom f_0,\qquad f_i(x)\le u_i\ \ (i=1,\dots,p),\qquad Ax-b=w .
+\]
+The \emph{value function} of the problem is the function
+$v:\R^p\times\R^q\to[-\infty,+\infty]$,
+\[
+  v(u,w)=\inf\{f_0(x):x\text{ admissible for }(u,w)\},
+\]
+and the set of the \emph{achievable triples} is
+\[
+  \mathcal E=\bigl\{(u,w,s)\in\R^p\times\R^q\times\R:
+  \text{there is $x$ admissible for $(u,w)$ with }f_0(x)\le s\bigr\}.
+\]
+\end{definition}
+
+A triple $(u,w,s)$ is achievable when some point reaches a cost at most
+$s$ with the right-hand sides $(u,w)$. The admissible points for
+$(0,0)$ are the feasible points, so $v(0,0)=p_\star$. The value
+$v(u,w)=+\infty$ means that no point is admissible for $(u,w)$, and
+$v(u,w)=-\infty$ that the cost is unbounded below on the admissible
+points. The set $\mathcal E$ is nearly the epigraph of $v$, and has
+the advantage of being a set of points with real coordinates:
+
+\begin{lemma}[The set of achievable triples]
+\label{lagrangian:lem:achievable}
+For the convex problem \eqref{lagrangian:eq:problem}:
+\begin{enumerate}
+  \item $\mathcal E$ is a non-empty convex subset of
+        $\R^p\times\R^q\times\R$;
+  \item if $(u,w,s)\in\mathcal E$, $\tilde u\ge u$ and $\tilde s\ge s$,
+        then $(\tilde u,w,\tilde s)\in\mathcal E$;
+  \item for every $(u,w)\in\R^p\times\R^q$ and every real number $s$:
+        if $s>v(u,w)$ then $(u,w,s)\in\mathcal E$, and if
+        $(u,w,s)\in\mathcal E$ then $s\ge v(u,w)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: non-empty.} Let $x_0\in\dom f_0$ ($f_0$ is proper). The
+point $x_0$ is admissible for $u_i=f_i(x_0)$, $w=Ax_0-b$, so
+$(f_1(x_0),\dots,f_p(x_0),Ax_0-b,f_0(x_0))\in\mathcal E$.
+
+\emph{Step 2: convex.} Let $(u,w,s)$ and
+$(\tilde u,\tilde w,\tilde s)$ be in $\mathcal E$, with points $x$ and
+$y$ as in the definition: $x$ is admissible for $(u,w)$ with
+$f_0(x)\le s$, and $y$ is admissible for $(\tilde u,\tilde w)$ with
+$f_0(y)\le\tilde s$. Let $t\in[0,1]$ and $z=(1-t)x+ty$. Since $\dom
+f_0$ is convex (\cref{functions:prop:domain}), $z\in\dom f_0$. By
+convexity of $f_i$ and of $f_0$,
+\[
+  f_i(z)\le(1-t)f_i(x)+tf_i(y)\le(1-t)u_i+t\tilde u_i,\qquad
+  f_0(z)\le(1-t)f_0(x)+tf_0(y)\le(1-t)s+t\tilde s,
+\]
+and $Az-b=(1-t)(Ax-b)+t(Ay-b)=(1-t)w+t\tilde w$. So $z$ is admissible
+for $\bigl((1-t)u+t\tilde u,(1-t)w+t\tilde w\bigr)$ with
+$f_0(z)\le(1-t)s+t\tilde s$: the point
+$(1-t)(u,w,s)+t(\tilde u,\tilde w,\tilde s)$ is in $\mathcal E$.
+
+\emph{Step 3: (ii).} If $x$ is admissible for $(u,w)$ with
+$f_0(x)\le s$, then $f_i(x)\le u_i\le\tilde u_i$ and
+$f_0(x)\le s\le\tilde s$: the same point $x$ shows that
+$(\tilde u,w,\tilde s)\in\mathcal E$.
+
+\emph{Step 4: (iii).} If $s>v(u,w)$, the number $s$ is not a lower bound
+of the set $\{f_0(x):x\text{ admissible for }(u,w)\}$, whose infimum is
+$v(u,w)$: there is an admissible $x$ with $f_0(x)<s$, and
+$(u,w,s)\in\mathcal E$. If $(u,w,s)\in\mathcal E$, there is an
+admissible $x$ with $f_0(x)\le s$, and $v(u,w)\le f_0(x)\le s$.
+\end{proof}
+
+\begin{proposition}[The value function]
+\label{lagrangian:prop:value}
+Let $v$ be the value function of the convex problem
+\eqref{lagrangian:eq:problem}.
+\begin{enumerate}
+  \item \emph{Monotone.} If $u\le\tilde u$, then
+        $v(\tilde u,w)\le v(u,w)$.
+  \item \emph{Convex.} Let $z,\tilde z\in\R^p\times\R^q$, $t\in[0,1]$,
+        and let $s,\tilde s$ be real numbers with $s>v(z)$ and
+        $\tilde s>v(\tilde z)$. Then
+        $v\bigl((1-t)z+t\tilde z\bigr)\le(1-t)s+t\tilde s$.
+        Consequently, if $v(z)>-\infty$ for every $z$, then
+        $v:\R^p\times\R^q\to\Rx$ is a proper convex function.
+  \item \emph{The dual function read on $\mathcal E$.} For every
+        $\lambda\in\R^p$ with $\lambda\ge0$ and every $\nu\in\R^q$,
+        \[
+          \varphi(\lambda,\nu)=\inf\bigl\{s+\inner\lambda u+\inner\nu w:
+          (u,w,s)\in\mathcal E\bigr\},
+        \]
+        and
+        \begin{equation}
+        \label{lagrangian:eq:global}
+          v(u,w)\ge\varphi(\lambda,\nu)-\inner\lambda u-\inner\nu w
+          \qquad\text{for all }(u,w)\in\R^p\times\R^q .
+        \end{equation}
+  \item \emph{Multipliers are subgradients.} Assume that $p_\star$ is
+        finite, and let $(\lambda,\nu)\in\R^p\times\R^q$. Then
+        $(\lambda,\nu)$ is a Lagrange multiplier if and only if
+        \begin{equation}
+        \label{lagrangian:eq:subgradient}
+          v(u,w)\ge v(0,0)-\inner\lambda u-\inner\nu w
+          \qquad\text{for all }(u,w)\in\R^p\times\R^q .
+        \end{equation}
+        In this case $v$ is a proper convex function with values in
+        $\Rx$, and \eqref{lagrangian:eq:subgradient} says that
+        $-(\lambda,\nu)\in\subd v(0,0)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: (i).} Let $u\le\tilde u$. A point admissible for $(u,w)$
+satisfies $f_i(x)\le u_i\le\tilde u_i$, so this point is admissible for
+$(\tilde u,w)$. The infimum $v(\tilde u,w)$ is taken over a larger set
+of points than $v(u,w)$; hence $v(\tilde u,w)\le v(u,w)$.
+
+\emph{Step 2: (ii).} By \cref{lagrangian:lem:achievable}(iii),
+$(z,s)\in\mathcal E$ and $(\tilde z,\tilde s)\in\mathcal E$. The set
+$\mathcal E$ is convex (\cref{lagrangian:lem:achievable}(i)), so
+$\bigl((1-t)z+t\tilde z,(1-t)s+t\tilde s\bigr)\in\mathcal E$; therefore,
+by \cref{lagrangian:lem:achievable}(iii),
+$v((1-t)z+t\tilde z)\le(1-t)s+t\tilde s$. Assume now $v>-\infty$
+everywhere. The set $\mathcal E$ is not empty, so $v(z)<+\infty$ for
+some $z$ (\cref{lagrangian:lem:achievable}(iii)): $v$ is proper. Let
+$z,\tilde z\in\dom v$ and $t\in(0,1)$. For every integer $k\ge1$, the
+real numbers $s=v(z)+\frac1k$ and $\tilde s=v(\tilde z)+\frac1k$
+satisfy the hypothesis, so
+$v((1-t)z+t\tilde z)\le(1-t)v(z)+tv(\tilde z)+\frac1k$. Letting
+$k\to\infty$ gives the convexity inequality for points of the domain;
+therefore, by \cref{functions:prop:domain}, $v$ is convex.
+
+\emph{Step 3: the formula of (iii).} Let $\lambda\ge0$ and $\nu$ be
+given, and let $\beta$ be the infimum on the right.
+
+\emph{$\beta\le\varphi(\lambda,\nu)$.} Let $x\in\dom f_0$. As in Step~1
+of the proof of \cref{lagrangian:lem:achievable}, the triple with
+$u_i=f_i(x)$, $w=Ax-b$ and $s=f_0(x)$ is in $\mathcal E$, and for this
+triple
+$s+\inner\lambda u+\inner\nu w=f_0(x)+\sum_i\lambda_if_i(x)
++\inner\nu{Ax-b}=\Lag(x,\lambda,\nu)$. Hence
+$\beta\le\Lag(x,\lambda,\nu)$ for every $x\in\dom f_0$, and so
+$\beta\le\varphi(\lambda,\nu)$.
+
+\emph{$\beta\ge\varphi(\lambda,\nu)$.} Let $(u,w,s)\in\mathcal E$, with
+a point $x$ admissible for $(u,w)$ such that $f_0(x)\le s$. Since
+$\lambda_i\ge0$ and $u_i\ge f_i(x)$, we have
+$\lambda_iu_i\ge\lambda_if_i(x)$; and $w=Ax-b$. Hence
+\[
+  s+\inner\lambda u+\inner\nu w
+  \ge f_0(x)+\sum_{i=1}^p\lambda_if_i(x)+\inner\nu{Ax-b}
+  =\Lag(x,\lambda,\nu)\ge\varphi(\lambda,\nu).
+\]
+Taking the infimum over the triples of $\mathcal E$:
+$\beta\ge\varphi(\lambda,\nu)$.
+
+\emph{Step 4: inequality \eqref{lagrangian:eq:global}.} Let
+$(u,w)\in\R^p\times\R^q$. If $v(u,w)=+\infty$ there is nothing to
+prove. Otherwise let $s$ be a real number with $s>v(u,w)$. By
+\cref{lagrangian:lem:achievable}(iii), $(u,w,s)\in\mathcal E$, and by
+Step~3, $s+\inner\lambda u+\inner\nu w\ge\varphi(\lambda,\nu)$, that is
+$s\ge\varphi(\lambda,\nu)-\inner\lambda u-\inner\nu w$. This holds for
+every real $s>v(u,w)$; hence
+$v(u,w)\ge\varphi(\lambda,\nu)-\inner\lambda u-\inner\nu w$ (if
+$v(u,w)=-\infty$, this forces $\varphi(\lambda,\nu)=-\infty$).
+
+\emph{Step 5: (iv), from a multiplier to
+\eqref{lagrangian:eq:subgradient}.} Let $(\lambda,\nu)$ be a Lagrange
+multiplier: $\lambda\ge0$ and $\varphi(\lambda,\nu)=p_\star=v(0,0)$.
+Then \eqref{lagrangian:eq:global} is
+\eqref{lagrangian:eq:subgradient}.
+
+\emph{Step 6: (iv), from \eqref{lagrangian:eq:subgradient} to a
+multiplier.} Assume \eqref{lagrangian:eq:subgradient}. First,
+$\lambda\ge0$: if $\lambda_i<0$ for some $i$, then
+\eqref{lagrangian:eq:subgradient} at the point $(u,w)=(e_i,0)$ gives
+$v(e_i,0)\ge v(0,0)-\lambda_i>v(0,0)$, while (i) gives
+$v(e_i,0)\le v(0,0)$ because $e_i\ge0$; this is a contradiction (recall
+that $v(0,0)=p_\star$ is a real number). Next, let
+$(u,w,s)\in\mathcal E$. By \cref{lagrangian:lem:achievable}(iii) and
+\eqref{lagrangian:eq:subgradient},
+$s\ge v(u,w)\ge p_\star-\inner\lambda u-\inner\nu w$, that is
+$s+\inner\lambda u+\inner\nu w\ge p_\star$. Taking the infimum over
+$\mathcal E$ and using (iii): $\varphi(\lambda,\nu)\ge p_\star$. By weak
+duality (\cref{lagrangian:thm:weak}),
+$\varphi(\lambda,\nu)\le p_\star$. So $\varphi(\lambda,\nu)=p_\star$:
+the pair $(\lambda,\nu)$ is a Lagrange multiplier.
+
+\emph{Step 7: the last sentence of (iv).} If
+\eqref{lagrangian:eq:subgradient} holds, its right side is a real
+number for every $(u,w)$, so $v>-\infty$ everywhere, and by (ii) $v$ is
+a proper convex function with values in $\Rx$. With $g=-(\lambda,\nu)$
+and $z=(u,w)$, \eqref{lagrangian:eq:subgradient} reads
+$v(z)\ge v(0)+\inner g{z-0}$ for all $z$, which is the definition of
+$g\in\subd v(0,0)$ (\cref{subgradients:def:subgradient}).
+\end{proof}
+
+\bookroom{26\baselineskip}
+Part (iii) has a geometric reading, which is the picture to keep in
+mind for the rest of the chapter. \Cref{lagrangian:fig:value} shows it
+for the running example, whose set $\mathcal E$ and value function are
+computed in \cref{lagrangian:ex:value} below.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm, height=6.6cm, xmin=-1.3, xmax=3.4, ymin=-0.9,
+    ymax=4.6, xlabel={$u$}, ylabel={$s$}, xtick={-1,0,1,2,3},
+    ytick={0,1.5,2,4}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=101, axis on top]
+  \addplot[draw=none, fill=bookaccent!12, domain=-1.3:2]
+    {(2-x)^2/2} -- (axis cs:3.4,0) -- (axis cs:3.4,4.6)
+    -- (axis cs:-1.3,4.6) -- cycle;
+  \draw[black!50, thin] (axis cs:0,-0.9) -- (axis cs:0,4.6);
+  \addplot[black, very thick, domain=-1.03:2] {(2-x)^2/2};
+  \addplot[black, very thick, domain=2:3.4] {0};
+  \addplot[bookexample, thick, domain=-1.3:2.4] {1.5-x};
+  \addplot[bookpitfall, thick, domain=-1.3:1.45] {2-2*x};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookpitfall]
+    coordinates {(0,2)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookexample]
+    coordinates {(0,1.5) (1,0.5)};
+  \node[bookaccent, font=\small] at (axis cs:2.3,2.6) {$\mathcal E$};
+  \node[font=\scriptsize, anchor=south] at (axis cs:2.9,0.05) {$v$};
+  \node[font=\scriptsize, bookpitfall, anchor=west] at (axis cs:0.06,2.2)
+    {$p_\star=\varphi(2)=2$};
+  \node[font=\scriptsize, bookexample, anchor=east]
+    at (axis cs:-0.07,1.3) {$\varphi(1)=\frac32$};
+  \node[font=\scriptsize, bookexample, anchor=west]
+    at (axis cs:2.5,-0.5) {slope $-1$};
+  \node[font=\scriptsize, bookpitfall, anchor=west]
+    at (axis cs:0.06,0.3) {slope $-2$};
+\end{axis}
+\end{tikzpicture}
+\caption{The picture of duality for the running example
+(\cref{lagrangian:ex:value}). The set $\mathcal E$ of the achievable
+pairs $(u,s)$ is the blue region; its lower boundary is the graph of
+the value function $v$ (black), equal to $\frac12(2-u)^2$ for $u\le2$
+and to $0$ for $u\ge2$. The orange line has the slope $-1$: it touches
+the graph at the orange dot $(1,\frac12)$ and crosses the axis $u=0$ at
+the height $\varphi(1)=\frac32$ (orange dot on the axis). The red line
+has the slope $-2$: it touches the graph at the point $(0,2)$ of the
+axis (red dot), so $\varphi(2)=2=p_\star$, and $-2$ is the derivative of
+$v$ at $0$.}
+\label{lagrangian:fig:value}
+\end{figure}
+
+\begin{intuition}[The picture of duality]
+\pagelabel{lagrangian:rem:picture}
+Take one inequality constraint and no equality, so that $\mathcal E$ is
+a subset of the plane of the pairs $(u,s)$, as in
+\cref{lagrangian:fig:value}. By (ii) of
+\cref{lagrangian:lem:achievable}, $\mathcal E$ contains, with each of
+its points, the quarter-plane to the right of and above this point; its
+lower boundary is the graph of $v$. The primal value $p_\star=v(0)$ is
+the height at which this boundary crosses the vertical axis $u=0$. For
+a price $\lambda\ge0$, the lines $s+\lambda u=\text{constant}$ have the
+slope $-\lambda$, and such a line crosses the vertical axis at the
+height of its constant. By (iii), $\varphi(\lambda)$ is the largest
+constant for which $\mathcal E$ is above the line: \emph{the dual
+function at $\lambda$ is the height at which the line of slope
+$-\lambda$, pushed up from below until it touches $\mathcal E$, crosses
+the vertical axis}. Weak duality is visible: a line below the graph of
+$v$ crosses the axis below $v(0)$. There is no duality gap when lines
+below $\mathcal E$ cross the axis arbitrarily close to $v(0)$, and
+there is a Lagrange multiplier when one of them passes through the
+point $(0,v(0))$: its slope is then a subgradient of $v$ at $0$.
+\end{intuition}
+
+\begin{example}[The value function of the running example]
+\label{lagrangian:ex:value}
+For the problem of \cref{lagrangian:ex:running}, a point $x$ is
+admissible for $u\in\R$ if $2-x_1-x_2\le u$, that is $x_1+x_2\ge2-u$.
+
+\emph{Case $u\ge2$.} The origin is admissible, and $f_0\ge0=f_0(0)$:
+$v(u)=0$.
+
+\emph{Case $u<2$.} For an admissible $x$, the computation of
+\cref{lagrangian:ex:running}, with $2-u>0$ in the place of $2$, gives
+$f_0(x)\ge\frac12(x_1+x_2)^2\ge\frac12(2-u)^2$, and the admissible point
+$x=\bigl(\frac{2-u}2,\frac{2-u}2\bigr)$ has
+$f_0(x)=2\cdot\frac{(2-u)^2}4=\frac12(2-u)^2$. So
+$v(u)=\frac12(2-u)^2$.
+
+\emph{Checking \eqref{lagrangian:eq:global}.} Recall
+$\varphi(\lambda)=2\lambda-\frac12\lambda^2$
+(\cref{lagrangian:ex:running-dual}). For $\lambda=1$ the inequality is
+$v(u)\ge\frac32-u$. For $u<2$,
+$v(u)-\bigl(\frac32-u\bigr)=2-2u+\frac12u^2-\frac32+u
+=\frac12-u+\frac12u^2=\frac12(u-1)^2\ge0$, with equality at $u=1$; for
+$u\ge2$, $v(u)-\bigl(\frac32-u\bigr)=u-\frac32>0$. For $\lambda=2$ the
+inequality is $v(u)\ge2-2u$: for $u<2$,
+$v(u)-(2-2u)=2-2u+\frac12u^2-2+2u=\frac12u^2\ge0$, with equality at
+$u=0$; for $u\ge2$, $v(u)-(2-2u)=2u-2>0$. So the line of slope $-2$
+through $(0,2)=(0,v(0))$ is below the graph of $v$: by
+\cref{lagrangian:prop:value}(iv), $\lambda=2$ is a Lagrange multiplier,
+as \cref{lagrangian:ex:running-dual} found. Here $v$ is differentiable
+at $0$, with $v'(0)=-(2-0)=-2$.
+\end{example}
+
+\begin{remark}[The dual function is a conjugate]
+\label{lagrangian:rem:conjugate}
+Assume that some pair is dual feasible. By
+\eqref{lagrangian:eq:global}, $v>-\infty$ everywhere, so $v$ is a proper
+convex function (\cref{lagrangian:prop:value}(ii)). Its conjugate
+(\cref{conjugates:def:conjugate}) at the point $(-\lambda,-\nu)$ is
+\[
+  \cj v(-\lambda,-\nu)=\sup_{(u,w)}\bigl(-\inner\lambda u-\inner\nu w
+  -v(u,w)\bigr)=-\inf_{(u,w)}\bigl(v(u,w)+\inner\lambda u+\inner\nu w
+  \bigr).
+\]
+\emph{For $\lambda\ge0$}, the last infimum is $\varphi(\lambda,\nu)$:
+it is at least $\varphi(\lambda,\nu)$ by \eqref{lagrangian:eq:global},
+and at most $\varphi(\lambda,\nu)$ because every triple
+$(u,w,s)\in\mathcal E$ has $s\ge v(u,w)$
+(\cref{lagrangian:lem:achievable}(iii)), so that the infimum of
+\cref{lagrangian:prop:value}(iii) is taken over larger numbers.
+\emph{For $\lambda$ with some $\lambda_i<0$}, take a point $(u,w)$ with
+$v(u,w)$ finite; by \cref{lagrangian:prop:value}(i),
+$v(u+te_i,w)\le v(u,w)$ for $t\ge0$, so
+$v(u+te_i,w)+\inner\lambda{u+te_i}+\inner\nu w\le
+v(u,w)+\inner\lambda u+\inner\nu w+t\lambda_i\to-\infty$ as
+$t\to+\infty$: the infimum is $-\infty=\varphi(\lambda,\nu)$. In both
+cases
+\[
+  \varphi(\lambda,\nu)=-\cj v(-\lambda,-\nu)\qquad
+  \text{for all }(\lambda,\nu)\in\R^p\times\R^q .
+\]
+This explains the sign condition $\lambda\ge0$ of
+\cref{lagrangian:def:dual}: it is the condition for $-\lambda$ to be the
+slope of an affine minorant of a function that is non-increasing in
+$u$. Taking the supremum over $(\lambda,\nu)$, with $g=-(\lambda,\nu)$,
+\[
+  d_\star=\sup_g\bigl(\inner g0-\cj v(g)\bigr)=v^{**}(0,0):
+\]
+the dual value is the value at the origin of the biconjugate of $v$
+(\cref{conjugates:def:biconjugate}; $v$ has an affine minorant by
+\eqref{lagrangian:eq:global}), which is the largest closed convex
+minorant of $v$ (\cref{conjugates:thm:biconjugate}). There is no duality
+gap exactly when $v^{**}(0,0)=v(0,0)$.
+\end{remark}
+
+The two examples that follow show the two ways in which a convex
+problem can fail to have a Lagrange multiplier. In the first one, $v$
+is not closed at the origin, and $v^{**}(0)<v(0)$: a gap. In the second
+one, $v$ is closed but its graph leaves the origin vertically: no gap,
+and no subgradient.
+
+\begin{example*}[A convex problem with a duality gap]
+\pagelabel{lagrangian:ex:gap}
+On $\R^2$, with $p=1$ and $q=0$, let
+\[
+  f_0(x)=e^{-x_1},\qquad f_1(x)=\norm x-x_2=\sqrt{x_1^2+x_2^2}-x_2 .
+\]
+Both functions are convex with real values: $f_0$ is the convex function
+$t\mapsto e^{-t}$ composed with a linear map, and $f_1$ is the sum of a
+norm and of a linear function
+(\cref{functions:ex:first,functions:prop:operations}).
+
+\emph{The primal problem.} For every $x$,
+$\norm x\ge\abs{x_2}\ge x_2$, so $f_1(x)\ge0$. A point $x$ satisfies
+$f_1(x)\le0$ if and only if $\norm x=x_2$, that is, $x_2\ge0$ and
+$x_1^2+x_2^2=x_2^2$: the constraint set is the half-line
+$C=\{(0,x_2):x_2\ge0\}$. On $C$, $f_0=e^0=1$. So $p_\star=1$, and every
+feasible point is a solution.
+
+\emph{The dual function.} Let $\lambda\ge0$. Since $f_0>0$ and
+$f_1\ge0$, $\Lag(x,\lambda)=e^{-x_1}+\lambda f_1(x)>0$ for all $x$, so
+$\varphi(\lambda)\ge0$. Now take the points $x^{(t)}=(t,t^3)$ for
+$t>0$. Multiplying and dividing by $\norm x+x_2$,
+\[
+  f_1(x^{(t)})=\frac{\norm{x^{(t)}}^2-t^6}{\norm{x^{(t)}}+t^3}
+  =\frac{t^2}{\sqrt{t^2+t^6}+t^3}\le\frac{t^2}{2t^3}=\frac1{2t},
+\]
+so $\Lag(x^{(t)},\lambda)\le e^{-t}+\frac\lambda{2t}\to0$ as
+$t\to+\infty$. Hence $\varphi(\lambda)=0$ for every $\lambda\ge0$, and
+\[
+  d_\star=0<1=p_\star .
+\]
+The duality gap is $1$. The table shows the cost and the violation of
+the constraint at some of the points $x^{(t)}$: both tend to $0$.
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$t$ & $x^{(t)}=(t,t^3)$ & cost $f_0(x^{(t)})=e^{-t}$ &
+violation $f_1(x^{(t)})$\\
+\midrule
+$2$ & $(2,8)$ & $\laggapftwo$ & $\laggapctwo$\\
+$5$ & $(5,125)$ & $\laggapffive$ & $\laggapcfive$\\
+$10$ & $(10,1000)$ & $\laggapften$ & $\laggapcten$\\
+$20$ & $(20,8000)$ & $\laggapftwenty$ & $\laggapctwenty$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{The value function.} For $u<0$ no point is admissible, because
+$f_1\ge0$: $v(u)=+\infty$. For $u=0$, $v(0)=p_\star=1$. For $u>0$, the
+point $x^{(t)}$ is admissible as soon as $\frac1{2t}\le u$, and
+$f_0(x^{(t)})=e^{-t}\to0$, while $f_0>0$: $v(u)=0$, and this infimum is
+not attained. So
+\[
+  v(u)=+\infty\ \text{ for }u<0,\qquad v(0)=1,\qquad
+  v(u)=0\ \text{ for }u>0 .
+\]
+The function $v$ is convex (\cref{lagrangian:prop:value}(ii), since
+$v>-\infty$) and not closed: it is not lower semicontinuous at $0$,
+where its value $1$ is larger than its limit $0$ from the right. An
+arbitrarily small relaxation of the constraint makes the optimal value
+drop from $1$ to $0$. Every affine function below $v$ is $\le0$ on
+$(0,+\infty)$, hence $\le0$ at $0$ by continuity: no line below the
+graph crosses the vertical axis above the height $0$.
+\end{example*}
+
+\bookroom{24\baselineskip}
+\Cref{lagrangian:fig:gap} shows the two sides of this example: in the
+plane of $x$, the sets of the admissible points, which open up as soon
+as $u>0$; and in the plane of $(u,s)$, the value function with its jump
+at the origin.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7cm, height=5.8cm, xmin=-3.2, xmax=3.2, ymin=-1.2,
+    ymax=4.6, xlabel={$x_1$}, ylabel={$x_2$}, xtick={-2,0,2},
+    ytick={0,2,4}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=101, axis on top]
+  \addplot[draw=none, fill=bookexample!14, domain=-3.2:3.2]
+    {(x^2-1)/2} -- (axis cs:3.2,4.6) -- (axis cs:-3.2,4.6) -- cycle;
+  \addplot[draw=none, fill=bookexample!32, domain=-1.83:1.83]
+    {(x^2-0.04)/0.4} -- (axis cs:1.83,4.6) -- (axis cs:-1.83,4.6)
+    -- cycle;
+  \addplot[bookexample, thick, domain=-3.2:3.2] {(x^2-1)/2};
+  \addplot[bookexample, thick, domain=-1.37:1.37] {(x^2-0.04)/0.4};
+  \addplot[bookaccent, line width=1.8pt] coordinates {(0,0) (0,4.6)};
+  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:-0.08,3.3)
+    {$C$};
+  \node[font=\scriptsize, bookexample!70!black, anchor=west]
+    at (axis cs:1.3,2.5) {$u=1$};
+  \node[font=\scriptsize, bookexample!70!black, anchor=west]
+    at (axis cs:0.1,4.1) {$u=\frac15$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7cm, height=5.8cm, xmin=-1.1, xmax=2.2, ymin=-0.45,
+    ymax=1.6, xlabel={$u$}, ylabel={$s$}, xtick={-1,0,1,2},
+    ytick={0,1}, tick label style={font=\scriptsize},
+    label style={font=\small}, axis on top]
+  \fill[bookaccent!12] (axis cs:0,0) rectangle (axis cs:2.2,1.6);
+  \draw[black!50, thin] (axis cs:0,-0.45) -- (axis cs:0,1.6);
+  \addplot[black, very thick] coordinates {(0,0) (2.2,0)};
+  \addplot[only marks, mark=*, mark size=1.8pt] coordinates {(0,1)};
+  \addplot[only marks, mark=o, mark size=1.8pt, thick]
+    coordinates {(0,0)};
+  \addplot[bookpitfall, thick, dashed] coordinates {(-1.1,0) (0,0)};
+  \node[font=\scriptsize, anchor=west] at (axis cs:0.07,1.05)
+    {$v(0)=p_\star=1$};
+  \node[font=\scriptsize, anchor=south] at (axis cs:1.4,0.03)
+    {$v=0$};
+  \node[font=\scriptsize, anchor=center] at (axis cs:-0.55,0.9)
+    {$v=+\infty$};
+  \node[font=\scriptsize, bookpitfall, anchor=north west]
+    at (axis cs:-1.05,-0.04) {$d_\star=0$};
+  \node[bookaccent, font=\small] at (axis cs:1.5,1.1) {$\mathcal E$};
+\end{axis}
+\end{tikzpicture}
+\caption{The example with a duality gap. Left: the constraint set
+$C$ is the blue half-line; the sets $\{f_1\le u\}$ of the points
+admissible for $u=\frac15$ (dark orange, labelled $u=\frac15$) and
+for $u=1$ (light and dark orange together, labelled $u=1$) are the
+regions above the parabolas $x_2=\frac{x_1^2-u^2}{2u}$, which
+contain points with $x_1$ as large as one wishes. Right: the value
+function $v$ (black): the value $1$ at $u=0$ (black dot), $0$ for $u>0$
+(thick line; the circle marks the excluded endpoint) and $+\infty$ for
+$u<0$. The set $\mathcal E$ is the blue region together with the part
+of the axis $u=0$ above the black dot. The best line below
+$\mathcal E$ is horizontal at the height $d_\star=0$ (the dashed red
+line shows its part on the left of the axis).}
+\label{lagrangian:fig:gap}
+\end{figure}
+
+\begin{example*}[No duality gap, and no Lagrange multiplier]
+\pagelabel{lagrangian:ex:no-multiplier}
+On $\R$, with $p=1$ and $q=0$, minimise $f_0(x)=x$ subject to
+$f_1(x)=x^2\le0$. The only feasible point is $x=0$: $p_\star=0$, and
+$\xs=0$ is the solution.
+
+\emph{The dual function.} For $\lambda>0$, the function
+$x\mapsto x+\lambda x^2$ is convex and differentiable with derivative
+$1+2\lambda x$, so its minimizer is $x=-\frac1{2\lambda}$
+(\cref{functions:thm:local-global}(iv)), and
+$\varphi(\lambda)=-\frac1{2\lambda}+\frac\lambda{4\lambda^2}
+=-\frac1{4\lambda}$. For $\lambda=0$,
+$\varphi(0)=\inf_xx=-\infty$. So
+\[
+  d_\star=\sup_{\lambda>0}\Bigl(-\frac1{4\lambda}\Bigr)=0=p_\star,
+\]
+but the supremum is not attained: $\varphi(1)=\lagnomultone$,
+$\varphi(10)=\lagnomultten$, $\varphi(100)=\lagnomulthundred$, and
+$\varphi(\lambda)<0$ for every $\lambda\ge0$. There is no duality gap
+and no dual solution, hence no Lagrange multiplier: no finite price
+makes the solution $0$ of the constrained problem a minimizer of the
+Lagrangian.
+
+\emph{The value function.} A point $x$ is admissible for $u$ if
+$x^2\le u$. For $u<0$ there is none, and for $u\ge0$ the admissible
+points are those of $[-\sqrt u,\sqrt u]$, on which $f_0(x)=x$ is
+smallest at $x=-\sqrt u$:
+\[
+  v(u)=-\sqrt u\ \text{ for }u\ge0,\qquad v(u)=+\infty\ \text{ for }u<0 .
+\]
+This is the function of the example ``A convex function with no
+subgradient at a point'' (p.~\pageref{subgradients:ex:sqrt}): it is
+closed and convex, and $\subd v(0)=\varnothing$, in agreement with
+\cref{lagrangian:prop:value}(iv). The line of slope $-\lambda$ that
+touches the graph crosses the vertical axis at the height
+$-\frac1{4\lambda}$, which tends to $0=v(0)$ only when the line tends
+to the vertical.
+\end{example*}
+
+\bookroom{22\baselineskip}
+\Cref{lagrangian:fig:no-multiplier} shows the picture of duality for
+this example: the lines below $\mathcal E$ cross the vertical axis
+below the origin, closer and closer as they become steeper.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=6cm, xmin=-0.45, xmax=1.75,
+    ymin=-1.55, ymax=0.35, xlabel={$u$}, ylabel={$s$},
+    xtick={0,0.25,1}, xticklabels={$0$,$\frac14$,$1$},
+    ytick={-1,-0.5,-0.25,0},
+    yticklabels={$-1$,$-\frac12$,$-\frac14$,$0$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=201, axis on top]
+  \addplot[draw=none, fill=bookaccent!12, domain=0:1.75]
+    {-sqrt(x)} -- (axis cs:1.75,0.35) -- (axis cs:0,0.35) -- cycle;
+  \draw[black!50, thin] (axis cs:0,-1.55) -- (axis cs:0,0.35);
+  \addplot[black, very thick, domain=0:1.75] {-sqrt(x)};
+  \addplot[bookexample, thick, domain=-0.45:1.75] {-0.5-0.5*x};
+  \addplot[bookpitfall, thick, domain=-0.3:1.3] {-0.25-x};
+  \addplot[bookkey, thick, domain=-0.12:0.7125] {-0.125-2*x};
+  \addplot[only marks, mark=*, mark size=1.5pt, bookexample]
+    coordinates {(0,-0.5) (1,-1)};
+  \addplot[only marks, mark=*, mark size=1.5pt, bookpitfall]
+    coordinates {(0,-0.25) (0.25,-0.5)};
+  \addplot[only marks, mark=*, mark size=1.5pt, bookkey]
+    coordinates {(0,-0.125) (0.0625,-0.25)};
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates {(0,0)};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:0.03,0.03)
+    {$v(0)=0$};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:1.45,-1.17)
+    {$v$};
+  \node[bookaccent, font=\small] at (axis cs:1.2,-0.4) {$\mathcal E$};
+  \node[font=\scriptsize, bookexample, anchor=east]
+    at (axis cs:1.58,-1.47) {$\lambda=\frac12$};
+  \node[font=\scriptsize, bookpitfall, anchor=east]
+    at (axis cs:1.12,-1.44) {$\lambda=1$};
+  \node[font=\scriptsize, bookkey, anchor=east]
+    at (axis cs:0.6,-1.44) {$\lambda=2$};
+\end{axis}
+\end{tikzpicture}
+\caption{No Lagrange multiplier: the value function $v(u)=-\sqrt u$
+(black) of the problem ``minimise $x$ subject to $x^2\le0$'', and the
+set $\mathcal E$ (blue). The lines of slopes $-\frac12$ (orange), $-1$
+(red) and $-2$ (purple) that touch the graph cross the vertical axis at
+the heights $\varphi(\frac12)=-\frac12$, $\varphi(1)=-\frac14$ and
+$\varphi(2)=-\frac18$ (dots on the axis; the other dot of each colour
+is the point of contact, at $u=\frac1{4\lambda^2}$). These heights
+tend to $v(0)=0$ (black dot) as the lines become vertical, and no
+non-vertical line below $\mathcal E$ passes through $(0,0)$.}
+\label{lagrangian:fig:no-multiplier}
+\end{figure}
+
+% =====================================================================
+\section{Slater's condition and strong duality}
+\label{lagrangian:sec:slater}
+% =====================================================================
+
+In the two examples above, the constraint set has no room: the
+constraint function is nowhere negative. The next theorem says that
+this is the only obstruction. If some point of the domain satisfies the
+inequality constraints \emph{strictly}, there is a Lagrange multiplier.
+The reason can be seen on the picture of duality: when the constraints
+can be tightened a little and still be satisfied, $v$ is finite on both
+sides of the origin, and a convex function has a non-vertical
+supporting line at such a point. For constraints that are affine,
+strictness is not needed.
+
+\begin{definition}[Slater's condition]
+\label{lagrangian:def:slater}
+Consider the convex problem \eqref{lagrangian:eq:problem}, and let
+$J\subset\{1,\dots,p\}$ be a set of indices $i$ for which the function
+$f_i$ is affine. A point $\tilde x\in\R^n$ is a \emph{Slater point
+relative to $J$} if
+\[
+  \tilde x\in\ri\dom f_0,\qquad A\tilde x=b,\qquad
+  f_i(\tilde x)<0\ \text{ for }i\notin J,\qquad
+  f_i(\tilde x)\le0\ \text{ for }i\in J .
+\]
+A Slater point relative to $J=\varnothing$ is called a \emph{Slater
+point}: $\tilde x\in\ri\dom f_0$, $A\tilde x=b$ and $f_i(\tilde x)<0$
+for every $i=1,\dots,p$. The problem satisfies \emph{Slater's
+condition} if it has a Slater point, and the \emph{refined Slater
+condition} if it has a Slater point relative to some set $J$ of indices
+of affine constraints.
+\end{definition}
+
+A Slater point is a feasible point. When $f_0$ is finite on $\R^n$,
+$\ri\dom f_0=\R^n$, and Slater's condition asks for a point with
+$A\tilde x=b$ and $f_i(\tilde x)<0$ for all $i$. When every $f_i$ is
+affine one can take $J=\{1,\dots,p\}$: the refined condition then asks
+only for a feasible point in $\ri\dom f_0$.
+
+\begin{theorem}[Strong duality under Slater's condition]
+\label{lagrangian:thm:slater}
+Consider the convex problem \eqref{lagrangian:eq:problem}, and assume
+that its optimal value $p_\star$ is finite.
+\begin{enumerate}
+  \item If the problem has a Slater point, then it has a Lagrange
+        multiplier: there are $\lambda\in\R^p$ with $\lambda\ge0$ and
+        $\nu\in\R^q$ such that
+        \[
+          \varphi(\lambda,\nu)=p_\star .
+        \]
+        In particular $d_\star=p_\star$, and the dual problem has a
+        solution.
+  \item The same conclusion holds under the refined Slater condition:
+        it is enough that the problem has a Slater point relative to a
+        set $J$ of indices of affine constraints.
+\end{enumerate}
+\end{theorem}
+
+If $p_\star=-\infty$, weak duality gives $d_\star=-\infty$: there is no
+gap either, and no pair is dual feasible. The proof of (i) separates
+two convex sets; the proof of (ii) reduces to (i) by induction on the
+number of elements of $J$.
+
+\bookroom{28\baselineskip}
+\begin{proof}[Proof of (i)]
+The idea is the picture of duality: a Lagrange multiplier is a
+hyperplane through the point $(0,0,p_\star)$ that has the set
+$\mathcal E$ of \cref{lagrangian:def:value} on one side and is not
+vertical. A separation theorem gives the hyperplane; the Slater point
+shows that it is not vertical (\cref{lagrangian:fig:slater}).
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7cm, height=5.8cm, xmin=-1.3, xmax=3, ymin=-0.9,
+    ymax=4.3, xlabel={$u$}, ylabel={$s$}, xtick={-1,0,1,2},
+    ytick={0,2,4}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=101, axis on top]
+  \addplot[draw=none, fill=bookaccent!12, domain=-1.3:2]
+    {(2-x)^2/2} -- (axis cs:3,0) -- (axis cs:3,4.3)
+    -- (axis cs:-1.3,4.3) -- cycle;
+  \addplot[black, thick, domain=-0.94:2] {(2-x)^2/2};
+  \addplot[black, thick, domain=2:3] {0};
+  \addplot[bookkey, line width=1.8pt] coordinates {(0,-0.9) (0,2)};
+  \addplot[bookpitfall, thick, domain=-1.1:1.45] {2-2*x};
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates {(0,2)};
+  \node[bookaccent, font=\small] at (axis cs:2,2.6) {$\mathcal E$};
+  \node[bookkey, font=\scriptsize, anchor=east] at (axis cs:-0.08,0.5)
+    {$\mathcal R$};
+  \node[font=\scriptsize, anchor=west] at (axis cs:0.08,2.15)
+    {$(0,p_\star)$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7cm, height=5.8cm, xmin=-0.6, xmax=1.75, ymin=-1.45,
+    ymax=0.45, xlabel={$u$}, ylabel={$s$}, xtick={0,1},
+    ytick={-1,0}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=201, axis on top]
+  \addplot[draw=none, fill=bookaccent!12, domain=0:1.75]
+    {-sqrt(x)} -- (axis cs:1.75,0.45) -- (axis cs:0,0.45) -- cycle;
+  \addplot[black, thick, domain=0:1.75] {-sqrt(x)};
+  \addplot[bookpitfall, thick] coordinates {(0,-1.45) (0,0.45)};
+  \addplot[bookkey, line width=1.8pt] coordinates {(0,-1.45) (0,0)};
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates {(0,0)};
+  \node[bookaccent, font=\small] at (axis cs:1.15,-0.3) {$\mathcal E$};
+  \node[bookkey, font=\scriptsize, anchor=east] at (axis cs:-0.06,-0.8)
+    {$\mathcal R$};
+  \node[font=\scriptsize, anchor=south east] at (axis cs:-0.03,0.01)
+    {$(0,p_\star)$};
+\end{axis}
+\end{tikzpicture}
+\caption{The proof of \cref{lagrangian:thm:slater}(i), with one
+inequality constraint. In both panels the set $\mathcal E$ is blue,
+the half-line $\mathcal R$ below the point $(0,p_\star)$ (black dot) is
+purple, and a line that separates them is red. Left: the running
+example, which has Slater points, so that $\mathcal E$ contains points
+with $u<0$; the separating line is not vertical ($\omega>0$), and minus
+its slope is the multiplier $\lambda=2$. Right: the problem ``minimise
+$x$ subject to $x^2\le0$'', which has no Slater point; $\mathcal E$ has
+no point with $u<0$, the only separating line is the vertical axis
+($\omega=0$), which carries the purple half-line, and there is no
+multiplier.}
+\label{lagrangian:fig:slater}
+\end{figure}
+
+\emph{Step 1: two disjoint convex sets.} In $\R^p\times\R^q\times\R$,
+consider $\mathcal E$ and the open half-line below the point
+$(0,0,p_\star)$,
+\[
+  \mathcal R=\{(0,0,s):s\in\R,\ s<p_\star\}.
+\]
+The set $\mathcal E$ is convex and non-empty
+(\cref{lagrangian:lem:achievable}(i)); the set $\mathcal R$ is convex
+(a half-line) and non-empty, because $p_\star$ is a real number. They
+are disjoint: if $(0,0,s)\in\mathcal E$, then
+$s\ge v(0,0)=p_\star$ by \cref{lagrangian:lem:achievable}(iii), so
+$(0,0,s)\notin\mathcal R$.
+
+\emph{Step 2: separation.} By \cref{separation:cor:disjoint}, the sets
+$\mathcal R$ and $\mathcal E$ are properly separated: there are a
+vector $(\lambda,\nu,\omega)\in\R^p\times\R^q\times\R$, not zero, and a
+real number $\beta$ such that
+\begin{align}
+  \omega s&\le\beta&&\text{for all }s<p_\star,
+  \label{lagrangian:eq:sep-r}\\
+  \inner\lambda u+\inner\nu w+\omega s&\ge\beta
+  &&\text{for all }(u,w,s)\in\mathcal E,
+  \label{lagrangian:eq:sep-e}
+\end{align}
+and such that the hyperplane
+$\{(u,w,s):\inner\lambda u+\inner\nu w+\omega s=\beta\}$ does not contain
+both $\mathcal R$ and $\mathcal E$
+(\cref{separation:def:separation}(ii)). (Here $\omega$ is a real number,
+the last coordinate of the normal vector of the hyperplane.)
+
+\emph{Step 3: $\lambda\ge0$ and $\omega\ge0$.} Fix a triple
+$(u,w,s)\in\mathcal E$. For every $t\ge0$ and every $i$, the triples
+$(u+te_i,w,s)$ and $(u,w,s+t)$ are in $\mathcal E$
+(\cref{lagrangian:lem:achievable}(ii)), and
+\eqref{lagrangian:eq:sep-e} for them reads
+\[
+  \inner\lambda u+\inner\nu w+\omega s+t\lambda_i\ge\beta,\qquad
+  \inner\lambda u+\inner\nu w+\omega s+t\omega\ge\beta .
+\]
+If $\lambda_i$ were negative, the first left side would tend to
+$-\infty$ as $t\to+\infty$; so $\lambda_i\ge0$. For the same reason
+$\omega\ge0$.
+
+\emph{Step 4: two consequences.} Letting $s$ increase to $p_\star$ in
+\eqref{lagrangian:eq:sep-r} gives
+\begin{equation}
+\label{lagrangian:eq:sep-p}
+  \omega\,p_\star\le\beta .
+\end{equation}
+For every $x\in\dom f_0$, the triple
+$(f_1(x),\dots,f_p(x),Ax-b,f_0(x))$ is in $\mathcal E$ (the point $x$
+is admissible for these right-hand sides); so
+\eqref{lagrangian:eq:sep-e} gives
+\begin{equation}
+\label{lagrangian:eq:sep-x}
+  \sum_{i=1}^p\lambda_if_i(x)+\inner\nu{Ax-b}+\omega f_0(x)\ge\beta
+  \qquad\text{for all }x\in\dom f_0 .
+\end{equation}
+
+\emph{Step 5: the case $\omega>0$.} Divide \eqref{lagrangian:eq:sep-x} and
+\eqref{lagrangian:eq:sep-p} by $\omega$, and put
+$\bar\lambda=\lambda/\omega\ge0$ and $\bar\nu=\nu/\omega$:
+\[
+  \Lag(x,\bar\lambda,\bar\nu)=f_0(x)+\sum_{i=1}^p\bar\lambda_if_i(x)
+  +\inner{\bar\nu}{Ax-b}\ge\frac\beta\omega\ge p_\star
+  \qquad\text{for all }x\in\dom f_0 .
+\]
+Taking the infimum over $x\in\dom f_0$:
+$\varphi(\bar\lambda,\bar\nu)\ge p_\star$. By weak duality
+(\cref{lagrangian:thm:weak}),
+$\varphi(\bar\lambda,\bar\nu)\le d_\star\le p_\star$. Hence
+$\varphi(\bar\lambda,\bar\nu)=d_\star=p_\star$: the pair
+$(\bar\lambda,\bar\nu)$ is a Lagrange multiplier, and the theorem is
+proved in this case.
+
+\emph{Step 6: the case $\omega=0$ is impossible.} Assume $\omega=0$. Then
+\eqref{lagrangian:eq:sep-p} gives $\beta\ge0$. Let $\tilde x$ be a
+Slater point. Inequality \eqref{lagrangian:eq:sep-x} at $x=\tilde x$,
+where $A\tilde x-b=0$, reads
+\[
+  \sum_{i=1}^p\lambda_if_i(\tilde x)\ge\beta\ge0 .
+\]
+Each term $\lambda_if_i(\tilde x)$ is $\le0$, because $\lambda_i\ge0$
+and $f_i(\tilde x)<0$. A sum of non-positive numbers that is $\ge0$ has
+all its terms equal to $0$: $\lambda_if_i(\tilde x)=0$, and since
+$f_i(\tilde x)\ne0$, $\lambda_i=0$ for every $i$. The same line then
+gives $0\ge\beta\ge0$, so $\beta=0$. Inequality
+\eqref{lagrangian:eq:sep-x} has become
+\[
+  \inner\nu{Ax-b}\ge0\quad\text{for all }x\in\dom f_0,
+  \qquad\text{with equality at }x=\tilde x .
+\]
+In other words, $\inner{-A\tp\nu}x\le-\inner\nu b$ for all
+$x\in\dom f_0$, with equality at the point $\tilde x$, which is in
+$\ri\dom f_0$. Therefore, by \cref{separation:lem:touch} (applied to the
+convex set $\dom f_0$), equality holds at every point of $\dom f_0$:
+\[
+  \inner\nu{Ax-b}=0\qquad\text{for all }x\in\dom f_0 .
+\]
+Now let $(u,w,s)\in\mathcal E$, with a point $x\in\dom f_0$ admissible
+for $(u,w)$; then $w=Ax-b$ and, since $\lambda=0$ and $\omega=0$,
+\[
+  \inner\lambda u+\inner\nu w+\omega s=\inner\nu{Ax-b}=0=\beta .
+\]
+So $\mathcal E$ is contained in the hyperplane of Step~2. For a point
+$(0,0,s)$ of $\mathcal R$,
+$\inner\lambda0+\inner\nu0+\omega s=0=\beta$: the set $\mathcal R$ is
+contained in the same hyperplane. This contradicts Step~2. Hence
+$\omega>0$, and Step~5 concludes.
+\end{proof}
+
+\begin{proof}[Proof of (ii)]
+The idea: an affine constraint that cannot be satisfied strictly is in
+fact an equality on the feasible set; turn it into an equality
+constraint, which needs no strictness, and repair the sign of its
+multiplier afterwards.
+
+Let $r$ be the number of elements of $J$. We prove by induction on $r$
+the statement $\mathcal S(r)$: \emph{every convex problem
+\eqref{lagrangian:eq:problem} (with any data $n$, $p$, $q$, $f_0$,
+$f_i$, $A$, $b$) that has a finite optimal value and a Slater point
+relative to a set $J$ of $r$ indices of affine constraints has a
+Lagrange multiplier.} By \cref{lagrangian:def:gap} and the definition of
+$\varphi$, a Lagrange multiplier is a pair $(\lambda,\nu)$ with
+$\lambda\ge0$ and
+\begin{equation}
+\label{lagrangian:eq:mult}
+  f_0(x)+\sum_{i=1}^p\lambda_if_i(x)+\inner\nu{Ax-b}\ge p_\star
+  \qquad\text{for all }x\in\dom f_0 ;
+\end{equation}
+indeed \eqref{lagrangian:eq:mult} says
+$\varphi(\lambda,\nu)\ge p_\star$, and
+$\varphi(\lambda,\nu)\le p_\star$ always holds
+(\cref{lagrangian:thm:weak}).
+
+\emph{Step 1: $\mathcal S(0)$.} A Slater point relative to
+$J=\varnothing$ is a Slater point, and $\mathcal S(0)$ is part (i).
+
+\emph{Step 2: the induction, first case.} Let $r\ge1$, assume
+$\mathcal S(r-1)$, and consider a problem with a finite value
+$p_\star$ and a Slater point $\tilde x$ relative to a set $J$ of $r$
+elements. Let $F=C\cap\dom f_0$ be the set of its feasible points; $F$
+is convex, as the intersection of the convex sets $C$
+(\cref{lagrangian:lem:constraint-set}) and $\dom f_0$, and
+$\tilde x\in F$.
+
+Assume first that for every $j\in J$ there is a point $x^{(j)}\in F$
+with $f_j(x^{(j)})<0$. Let $\bar x=\frac1r\sum_{j\in J}x^{(j)}$, a
+convex combination of points of $F$; so $\bar x\in F$
+(\cref{sets:lem:combinations}). For $k\in J$ the function $f_k$ is
+affine, so
+$f_k(\bar x)=\frac1r\sum_{j\in J}f_k(x^{(j)})$; all the terms are
+$\le0$ (the points $x^{(j)}$ are feasible) and the term $j=k$ is
+$<0$; hence $f_k(\bar x)<0$. Now let
+$\hat x=\frac12\tilde x+\frac12\bar x$. Then:
+\begin{itemize}
+  \item $\hat x\in\ri\dom f_0$, by the segment principle
+        (\cref{sets:prop:ri-segment}) with $\tilde x\in\ri\dom f_0$,
+        $\bar x\in\dom f_0$ and $t=\frac12$;
+  \item $A\hat x=\frac12A\tilde x+\frac12A\bar x=b$;
+  \item for $i\notin J$, by convexity,
+        $f_i(\hat x)\le\frac12f_i(\tilde x)+\frac12f_i(\bar x)<0$,
+        because $f_i(\tilde x)<0$ and $f_i(\bar x)\le0$;
+  \item for $k\in J$,
+        $f_k(\hat x)=\frac12f_k(\tilde x)+\frac12f_k(\bar x)<0$,
+        because $f_k(\tilde x)\le0$ and $f_k(\bar x)<0$.
+\end{itemize}
+So $\hat x$ is a Slater point, and part (i) gives a Lagrange
+multiplier.
+
+\emph{Step 3: the induction, second case.} Otherwise there is an index
+$j\in J$ such that $f_j(x)=0$ for every $x\in F$. Write
+$f_j(x)=\inner{c_j}x-\delta_j$ with $c_j\in\R^n$ and $\delta_j\in\R$.
+We use two auxiliary problems, each with the $r-1$ affine inequality
+constraints of $J\setminus\{j\}$.
+
+\emph{Problem 1: the constraint $j$ as an equality.} Minimise $f_0(x)$
+subject to $f_i(x)\le0$ for $i\ne j$, to $Ax=b$ and to
+$\inner{c_j}x=\delta_j$. This is a convex problem
+\eqref{lagrangian:eq:problem}, with one more row in the matrix of the
+equalities. Its feasible points are the points $x\in\dom f_0$ with
+$f_i(x)\le0$ for $i\ne j$, $Ax=b$ and $f_j(x)=0$. Such a point is in
+$F$; conversely every point of $F$ satisfies $f_j(x)=0$ by the choice
+of $j$. So the feasible set of Problem~1 is $F$, and its optimal value
+is $p_\star$. The point $\tilde x$ is a Slater point of Problem~1
+relative to $J\setminus\{j\}$: $\tilde x\in\ri\dom f_0$,
+$A\tilde x=b$, $f_j(\tilde x)=0$ because $\tilde x\in F$, and the
+inequalities for $i\ne j$ hold as before. By $\mathcal S(r-1)$ and
+\eqref{lagrangian:eq:mult}, there are numbers $\lambda_i\ge0$
+($i\ne j$), a vector $\nu\in\R^q$ and a real number $\tau$ (the
+multiplier of the new equality) with
+\begin{equation}
+\label{lagrangian:eq:aux-one}
+  f_0(x)+\sum_{i\ne j}\lambda_if_i(x)+\tau f_j(x)+\inner\nu{Ax-b}
+  \ge p_\star\qquad\text{for all }x\in\dom f_0 .
+\end{equation}
+If $\tau\ge0$, then \eqref{lagrangian:eq:aux-one} is
+\eqref{lagrangian:eq:mult} with $\lambda_j=\tau$, and the original
+problem has a Lagrange multiplier.
+
+\emph{Problem 2: the constraint $j$ as a cost.} Assume $\tau<0$.
+Minimise $f_j(x)+\chf{\dom f_0}(x)$ subject to $f_i(x)\le0$ for
+$i\ne j$ and to $Ax=b$. The cost $f_j+\chf{\dom f_0}$ is a proper
+convex function with domain $\dom f_0$ (the sum of an affine function
+and of the indicator function of a non-empty convex set), so this is a
+convex problem \eqref{lagrangian:eq:problem}. Let $x$ be one of its
+feasible points: $x\in\dom f_0$, $f_i(x)\le0$ for $i\ne j$, $Ax=b$. If
+$f_j(x)<0$, then $x\in F$ and $f_j(x)\ne0$, which contradicts the
+choice of $j$; so $f_j(x)\ge0$. The point $\tilde x$ is feasible for
+Problem~2 and $f_j(\tilde x)=0$. So the optimal value of Problem~2 is
+$0$. The point $\tilde x$ is a Slater point of Problem~2 relative to
+$J\setminus\{j\}$, since the domain of its cost is $\dom f_0$. By
+$\mathcal S(r-1)$ and \eqref{lagrangian:eq:mult}, there are numbers
+$\alpha_i\ge0$ ($i\ne j$) and a vector $\kappa\in\R^q$ with
+\begin{equation}
+\label{lagrangian:eq:aux-two}
+  f_j(x)+\sum_{i\ne j}\alpha_if_i(x)+\inner\kappa{Ax-b}\ge0
+  \qquad\text{for all }x\in\dom f_0 .
+\end{equation}
+
+\emph{Combination.} Multiply \eqref{lagrangian:eq:aux-two} by the
+positive number $-\tau$ and add \eqref{lagrangian:eq:aux-one}: the
+terms $\tau f_j(x)$ and $-\tau f_j(x)$ cancel, and for all
+$x\in\dom f_0$,
+\[
+  f_0(x)+\sum_{i\ne j}(\lambda_i-\tau\alpha_i)f_i(x)
+  +\inner{\nu-\tau\kappa}{Ax-b}\ge p_\star .
+\]
+This is \eqref{lagrangian:eq:mult} for the original problem, with the
+multipliers $\lambda_i-\tau\alpha_i\ge0$ for $i\ne j$, the multiplier
+$0$ for the constraint $j$, and the vector $\nu-\tau\kappa$. In all
+cases the original problem has a Lagrange multiplier: $\mathcal S(r)$
+holds.
+\end{proof}
+
+\begin{example}[Slater's condition on the examples]
+\label{lagrangian:ex:slater}
+(a) \emph{The running example.} The point $\tilde x=(2,2)$ has
+$f_1(\tilde x)=2-4=-2<0$, and $\dom f_0=\R^2$: it is a Slater point.
+\Cref{lagrangian:thm:slater}(i) promises a Lagrange multiplier;
+\cref{lagrangian:ex:running-dual} found $\lambda_\star=2$.
+
+(b) \emph{Least norm.} In \cref{lagrangian:ex:least-norm} there is no
+inequality, and a Slater point is a point with $A\tilde x=b$; one
+exists because $A$ has rank $q$. The theorem gives a multiplier, in
+agreement with the computation.
+
+(c) \emph{Linear programs.} In \cref{lagrangian:ex:lp} all the
+constraints are affine and $\dom f_0=\R^n$: every feasible point is a
+Slater point relative to $J=\{1,\dots,p\}$. By
+\cref{lagrangian:thm:slater}(ii), a linear program that is feasible and
+has a finite value has no duality gap, and its dual has a solution.
+This is the strong duality theorem of linear programming
+(\cref{linear:thm:strong}), proved there with Farkas' lemma. Part (i)
+alone would not give it: the linear program ``minimise $x$ subject to
+$x\le0$ and $-x\le0$'' on $\R$ has the single feasible point $0$ and no
+Slater point. Its dual function is
+$\varphi(\lambda)=\inf_x(1+\lambda_1-\lambda_2)x$, equal to $0$ if
+$\lambda_2=1+\lambda_1$ and to $-\infty$ otherwise; so
+$d_\star=0=p_\star$, attained for instance at $\lambda=(0,1)$.
+
+(d) \emph{The two counterexamples.} In the example ``A convex problem
+with a duality gap'' (p.~\pageref{lagrangian:ex:gap}),
+$f_1(x)=\norm x-x_2\ge0$ everywhere, and in ``No duality gap, and no
+Lagrange multiplier'' (p.~\pageref{lagrangian:ex:no-multiplier}),
+$f_1(x)=x^2\ge0$ everywhere: neither problem has a Slater point, and
+neither function $f_1$ is affine. They show that the strict
+inequalities cannot be dropped from \cref{lagrangian:thm:slater}(i),
+and that the word ``affine'' cannot be dropped from (ii).
+\end{example}
+
+\begin{example*}[The relative interior of the domain matters]
+\pagelabel{lagrangian:ex:ri-matters}
+On $\R$, let $f_0(x)=-\sqrt x$ for $x\ge0$ and $f_0(x)=+\infty$ for
+$x<0$, a proper convex function (p.~\pageref{subgradients:ex:sqrt}),
+and take the single affine constraint $f_1(x)=x\le0$. The only
+feasible point is $0$, so $p_\star=f_0(0)=0$. For $\lambda>0$, the
+function $x\mapsto-\sqrt x+\lambda x$ on $[0,+\infty)$ has the
+derivative $-\frac1{2\sqrt x}+\lambda$ for $x>0$, negative for
+$x<\frac1{4\lambda^2}$ and positive after; its minimum is at
+$x=\frac1{4\lambda^2}$ and equals
+$-\frac1{2\lambda}+\frac1{4\lambda}=-\frac1{4\lambda}$. For
+$\lambda=0$, $\inf_{x\ge0}(-\sqrt x)=-\infty$. So
+$\varphi(\lambda)=-\frac1{4\lambda}<0$ for $\lambda>0$,
+$\varphi(0)=-\infty$, and $d_\star=0=p_\star$ is not attained: there is
+no Lagrange multiplier, although the constraint is affine and the
+problem is feasible. The feasible point $0$ is in $\dom f_0$ but not
+in $\ri\dom f_0=(0,+\infty)$: the problem has no Slater point relative
+to $J=\{1\}$. The requirement $\tilde x\in\ri\dom f_0$ of
+\cref{lagrangian:def:slater} cannot be weakened to
+$\tilde x\in\dom f_0$.
+\end{example*}
+
+% =====================================================================
+\section{The Karush--Kuhn--Tucker conditions}
+\label{lagrangian:sec:kkt}
+% =====================================================================
+
+A Lagrange multiplier turns the constrained problem into a problem
+without constraint: the solutions of the primal problem are among the
+minimizers of the Lagrangian. Minimizers of a convex function are
+described by Fermat's rule $0\in\subd(\,\cdot\,)$
+(\cref{subgradients:prop:optimality}), and the sum rule computes the
+subdifferential of the Lagrangian. The result is a system of conditions
+on a point and a pair of multipliers, which needs no differentiability.
+
+For a set $S\subset\R^n$ and a real number $\alpha$, we write
+$\alpha S=\{\alpha g:g\in S\}$, and for a vector $\nu\in\R^q$ the
+vector $A\tp\nu\in\R^n$ is added to a set as the set $\{A\tp\nu\}$. We
+first identify the minimizers of the Lagrangian.
+
+\begin{lemma}[Minimizers of the Lagrangian]
+\label{lagrangian:lem:stationarity}
+Consider the convex problem \eqref{lagrangian:eq:problem}, and let
+$x\in\dom f_0$, $\lambda\in\R^p$ with $\lambda\ge0$, and $\nu\in\R^q$.
+The following are equivalent:
+\begin{enumerate}
+  \item $\Lag(x,\lambda,\nu)\le\Lag(y,\lambda,\nu)$ for all
+        $y\in\dom f_0$, that is,
+        $\varphi(\lambda,\nu)=\Lag(x,\lambda,\nu)$;
+  \item $0\in\subd f_0(x)+\sum_{i=1}^p\lambda_i\,\subd f_i(x)+A\tp\nu$:
+        there are $g_0\in\subd f_0(x)$ and $g_i\in\subd f_i(x)$,
+        $i=1,\dots,p$, with
+        \[
+          g_0+\sum_{i=1}^p\lambda_ig_i+A\tp\nu=0 .
+        \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The idea: extend the Lagrangian by $+\infty$ outside $\dom f_0$, and
+apply Fermat's rule and the sum rule to this convex function.
+
+\emph{Step 1: a convex function on $\R^n$.} Let
+$I_+=\{i:\lambda_i>0\}$ and, for $y\in\R^n$,
+\[
+  \pi(y)=\inner\nu{Ay-b}=\inner{A\tp\nu}y-\inner\nu b,\qquad
+  \Psi(y)=f_0(y)+\sum_{i\in I_+}\lambda_if_i(y)+\pi(y)\in\Rx .
+\]
+The terms with $\lambda_i=0$ contribute nothing to the Lagrangian, so
+$\Psi(y)=\Lag(y,\lambda,\nu)$ for $y\in\dom f_0$, and
+$\Psi(y)=+\infty$ for $y\notin\dom f_0$. Hence (i) says that $x$
+minimises $\Psi$ over $\R^n$. The function $\Psi$ is proper, since
+$\Psi(x)$ is finite; therefore, by
+\cref{subgradients:prop:optimality}, (i) holds if and only if
+$0\in\subd\Psi(x)$.
+
+\emph{Step 2: the sum rule.} The functions $f_0$, $\lambda_if_i$
+($i\in I_+$) and $\pi$ are proper and convex, and the functions
+$\lambda_if_i$ and $\pi$ are finite on $\R^n$, so the relative interior
+of their domains is $\R^n$. The set $\dom f_0$ is convex and non-empty,
+so $\ri\dom f_0\ne\varnothing$ (\cref{sets:thm:ri-nonempty}). The
+relative interiors of the domains of all these functions thus have a
+common point; therefore, by \cref{subgradients:cor:sum},
+\[
+  \subd\Psi(x)=\subd f_0(x)+\sum_{i\in I_+}\subd(\lambda_if_i)(x)
+  +\subd\pi(x).
+\]
+
+\emph{Step 3: the terms.} For $i\in I_+$,
+$\subd(\lambda_if_i)(x)=\lambda_i\,\subd f_i(x)$ by
+\cref{subgradients:prop:scaling}. The function $\pi$ is affine, hence
+convex and differentiable on $\R^n$ with gradient $A\tp\nu$; therefore,
+by \cref{subgradients:prop:differentiable}(i),
+$\subd\pi(x)=\{A\tp\nu\}$. For $i\notin I_+$, $\lambda_i=0$, and
+$\subd f_i(x)$ is not empty because $f_i$ is finite on $\R^n$
+(\cref{subgradients:thm:existence}(ii)); so
+$\lambda_i\,\subd f_i(x)=\{0\}$, and adding these sets changes nothing.
+Hence
+\[
+  \subd\Psi(x)=\subd f_0(x)+\sum_{i=1}^p\lambda_i\,\subd f_i(x)+A\tp\nu,
+\]
+and $0\in\subd\Psi(x)$ is condition (ii).
+\end{proof}
+
+\begin{theorem}[Karush--Kuhn--Tucker conditions]
+\label{lagrangian:thm:kkt}
+Consider the convex problem \eqref{lagrangian:eq:problem}. For
+$x\in\R^n$, $\lambda\in\R^p$ and $\nu\in\R^q$, the
+\emph{Karush--Kuhn--Tucker conditions}, or \emph{KKT conditions}, are:
+\begin{align*}
+  &\text{\emph{primal feasibility:}}
+  &&x\in\dom f_0,\quad f_i(x)\le0\ \ (i=1,\dots,p),\quad Ax=b;\\
+  &\text{\emph{dual feasibility:}}
+  &&\lambda\ge0;\\
+  &\text{\emph{complementary slackness:}}
+  &&\lambda_if_i(x)=0\ \ (i=1,\dots,p);\\
+  &\text{\emph{stationarity:}}
+  &&0\in\subd f_0(x)+\sum_{i=1}^p\lambda_i\,\subd f_i(x)+A\tp\nu .
+\end{align*}
+\begin{enumerate}
+  \item \emph{Sufficient, always.} If $(x,\lambda,\nu)$ satisfies the
+        KKT conditions, then $x$ is a solution of the primal problem,
+        $(\lambda,\nu)$ is a Lagrange multiplier, and
+        $p_\star=d_\star=f_0(x)=\varphi(\lambda,\nu)$.
+  \item \emph{Necessary, when a multiplier exists.} If $x$ is a
+        solution of the primal problem and $(\lambda,\nu)$ is a
+        Lagrange multiplier, then $(x,\lambda,\nu)$ satisfies the KKT
+        conditions.
+  \item \emph{Under Slater's condition.} Assume that the problem
+        satisfies the refined Slater condition
+        (\cref{lagrangian:def:slater}). Then a point $x$ is a solution
+        of the primal problem if and only if there are
+        $\lambda\in\R^p$ and $\nu\in\R^q$ such that $(x,\lambda,\nu)$
+        satisfies the KKT conditions.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: (i).} Let $(x,\lambda,\nu)$ satisfy the KKT conditions.
+By stationarity and \cref{lagrangian:lem:stationarity},
+$\varphi(\lambda,\nu)=\Lag(x,\lambda,\nu)$. By complementary slackness
+and $Ax=b$,
+\[
+  \Lag(x,\lambda,\nu)=f_0(x)+\sum_{i=1}^p\lambda_if_i(x)+\inner\nu{Ax-b}
+  =f_0(x)+0+0 .
+\]
+So $\varphi(\lambda,\nu)=f_0(x)$. The point $x$ is feasible and
+$\lambda\ge0$; therefore, by the definitions of $p_\star$ and $d_\star$
+and by weak duality (\cref{lagrangian:thm:weak}),
+\[
+  f_0(x)=\varphi(\lambda,\nu)\le d_\star\le p_\star\le f_0(x).
+\]
+All these numbers are equal, and they are finite because $f_0(x)$ is:
+$x$ is a solution, and $\varphi(\lambda,\nu)=p_\star$ says that
+$(\lambda,\nu)$ is a Lagrange multiplier.
+
+\emph{Step 2: (ii).} Let $x$ be a solution and $(\lambda,\nu)$ a
+Lagrange multiplier. Then $x$ is feasible, $f_0(x)=p_\star$,
+$\lambda\ge0$ and $\varphi(\lambda,\nu)=p_\star$: primal and dual
+feasibility hold. By \cref{lagrangian:thm:weak},
+\[
+  p_\star=\varphi(\lambda,\nu)\le\Lag(x,\lambda,\nu)\le f_0(x)=p_\star,
+\]
+so both inequalities are equalities. The first equality,
+$\varphi(\lambda,\nu)=\Lag(x,\lambda,\nu)$, gives stationarity by
+\cref{lagrangian:lem:stationarity}. The second one,
+$\Lag(x,\lambda,\nu)=f_0(x)$, reads
+$\sum_{i=1}^p\lambda_if_i(x)=0$, because $\inner\nu{Ax-b}=0$. Each term
+$\lambda_if_i(x)$ is $\le0$ ($\lambda_i\ge0$ and $f_i(x)\le0$), and
+their sum is $0$; hence every term is $0$: complementary slackness.
+
+\emph{Step 3: (iii).} If $(x,\lambda,\nu)$ satisfies the KKT conditions,
+$x$ is a solution by (i). Conversely, let $x$ be a solution. Then
+$p_\star=f_0(x)$ is finite, and by \cref{lagrangian:thm:slater}(ii) the
+problem has a Lagrange multiplier $(\lambda,\nu)$; by (ii),
+$(x,\lambda,\nu)$ satisfies the KKT conditions.
+\end{proof}
+
+\begin{intuition}
+Complementary slackness says that a constraint that is not active has
+the price $0$: $f_i(x)<0$ forces $\lambda_i=0$, and $\lambda_i>0$
+forces $f_i(x)=0$. Stationarity then says that some subgradient of the
+cost at $x$ is balanced by a combination, with non-negative
+coefficients, of subgradients of the \emph{active} constraints, and by a
+vector $A\tp\nu$ orthogonal to the kernel of $A$, that is, to the
+directions along which $Ax=b$ is kept. When the functions are
+differentiable at $x$, the subdifferentials are single gradients
+(\cref{subgradients:prop:differentiable}) and stationarity is the
+equation
+\[
+  \nabla f_0(x)+\sum_{i=1}^p\lambda_i\nabla f_i(x)+A\tp\nu=0 .
+\]
+\end{intuition}
+
+\begin{example}[A minimizer at a kink, again]
+\label{lagrangian:ex:kkt-disc}
+\Cref{subgradients:ex:constrained} minimised $\abs{y_1}+2y_2$ over the
+unit disc. In the form \eqref{lagrangian:eq:problem}: $n=2$, $p=1$,
+$q=0$,
+\[
+  f_0(x)=\abs{x_1}+2x_2,\qquad f_1(x)=x_1^2+x_2^2-1 .
+\]
+The point $\tilde x=0$ has $f_1(0)=-1<0$: Slater's condition holds, so
+by \cref{lagrangian:thm:kkt}(iii) the solutions are the points $x$ for
+which the KKT conditions have a solution $\lambda$. The function $f_0$
+is not differentiable at the points with $x_1=0$.
+
+\emph{Trying $x=(0,-1)$.} Primal feasibility: $f_1(0,-1)=0\le0$; the
+constraint is active, so complementary slackness holds for every
+$\lambda$. By \cref{subgradients:ex:constrained},
+$\subd f_0(0,-1)=[-1,1]\times\{2\}$, and
+$\nabla f_1(x)=(2x_1,2x_2)=(0,-2)$ at this point. Stationarity asks for
+$\sigma\in[-1,1]$ and $\lambda\ge0$ with
+\[
+  (\sigma,2)+\lambda(0,-2)=(0,0),
+\]
+that is $\sigma=0$ and $\lambda=1$. The KKT conditions hold with
+$\lambda=1$: the point $(0,-1)$ is a solution, $p_\star=f_0(0,-1)=-2$,
+and $\lambda=1$ is a Lagrange multiplier. As a check, the Lagrangian for
+$\lambda=1$ is
+\[
+  \Lag(x,1)=\abs{x_1}+2x_2+x_1^2+x_2^2-1
+  =\abs{x_1}+x_1^2+(x_2+1)^2-2\ge-2,
+\]
+with equality exactly at $x=(0,-1)$: so $\varphi(1)=-2=p_\star$ (the
+script finds the minimum $\lagdiscdual$ of $\Lag(\,\cdot\,,1)$ on a
+grid).
+
+\emph{No other solution.} At a feasible point with $f_1(x)<0$,
+complementary slackness gives $\lambda=0$, and stationarity would be
+$0\in\subd f_0(x)$; but every subgradient of $f_0$ has the second
+coordinate $2$ (the first coordinate is $\sign(x_1)$ if $x_1\ne0$, by
+differentiability, or an element of $[-1,1]$ if $x_1=0$). At a point of
+the circle with $x_1\ne0$, stationarity is
+$(\sign(x_1),2)+\lambda(2x_1,2x_2)=0$, so
+$\lambda=-\frac{\sign(x_1)}{2x_1}=-\frac1{2\abs{x_1}}<0$, which is not
+allowed. At $(0,1)$ it is $(\sigma,2)+\lambda(0,2)=0$, so $\lambda=-1$,
+not allowed. The solution is unique.
+\end{example}
+
+\begin{example*}[A solution with no KKT multipliers]
+\pagelabel{lagrangian:ex:no-kkt}
+For the problem ``minimise $x$ subject to $x^2\le0$''
+(p.~\pageref{lagrangian:ex:no-multiplier}), the solution is $x=0$. The
+functions are differentiable, and stationarity at $x=0$ reads
+$1+\lambda\cdot2x=1+\lambda\cdot0=0$, which no $\lambda$ satisfies. The
+KKT conditions are sufficient for optimality, but without a condition
+such as Slater's they are not necessary: here the solution exists and
+the multiplier does not. Part (ii) of \cref{lagrangian:thm:kkt} is not
+contradicted, because this problem has no Lagrange multiplier.
+\end{example*}
+
+\subsection*{The normal cone of a set of constraints}
+
+\Cref{subgradients:thm:constrained} gave the optimality condition
+$0\in\subd f_0(x)+\ncone Cx$ for the minimum of $f_0$ over a convex set
+$C$, and announced that, for a set $C$ described by constraints, the
+normal cone is generated by the gradients of the active constraints
+under a condition on the constraints. The condition is Slater's.
+
+\begin{proposition}[Normal cone of a constraint set]
+\label{lagrangian:prop:normal-cone}
+Let $f_1,\dots,f_p:\R^n\to\R$ be convex, $A$ a $q\times n$ matrix,
+$b\in\R^q$, and
+\[
+  C=\{x\in\R^n:f_i(x)\le0\ \ (i=1,\dots,p),\ Ax=b\}.
+\]
+Assume that there are a set $J\subset\{1,\dots,p\}$ of indices of
+affine functions $f_i$ and a point $\tilde x$ with
+\[
+  A\tilde x=b,\qquad f_i(\tilde x)<0\ \text{ for }i\notin J,\qquad
+  f_i(\tilde x)\le0\ \text{ for }i\in J .
+\]
+Then, for every $x\in C$, with $I(x)=\{i:f_i(x)=0\}$ the set of the
+active indices,
+\[
+  \ncone Cx=\Bigl\{\sum_{i\in I(x)}\lambda_ig_i+A\tp\nu:\
+  \lambda_i\ge0,\ g_i\in\subd f_i(x)\text{ for }i\in I(x),\
+  \nu\in\R^q\Bigr\},
+\]
+where the sum over the empty set is $0$. In particular, if the active
+functions $f_i$, $i\in I(x)$, are differentiable at $x$,
+\[
+  \ncone Cx=\Bigl\{\sum_{i\in I(x)}\lambda_i\nabla f_i(x)+A\tp\nu:\
+  \lambda_i\ge0,\ \nu\in\R^q\Bigr\}:
+\]
+the normal cone is generated by the gradients of the active inequality
+constraints, together with the rows of $A$ and their opposites.
+\end{proposition}
+
+\begin{proof}
+Let $x\in C$ and let $N$ be the set on the right of the first formula.
+
+\emph{Step 1: $N\subset\ncone Cx$.} Let
+$\xi=\sum_{i\in I(x)}\lambda_ig_i+A\tp\nu\in N$ and $y\in C$. For
+$i\in I(x)$, the subgradient inequality
+\eqref{subgradients:eq:subgradient} for $f_i$ at $x$, with $f_i(x)=0$
+and $f_i(y)\le0$, gives
+$\inner{g_i}{y-x}\le f_i(y)-f_i(x)=f_i(y)\le0$. Moreover
+$\inner{A\tp\nu}{y-x}=\inner\nu{Ay-Ax}=\inner\nu{b-b}=0$. Since
+$\lambda_i\ge0$,
+\[
+  \inner\xi{y-x}=\sum_{i\in I(x)}\lambda_i\inner{g_i}{y-x}
+  +\inner{A\tp\nu}{y-x}\le0 .
+\]
+This holds for every $y\in C$; therefore, by
+\cref{separation:def:normal-cone}, $\xi\in\ncone Cx$. (This step uses no
+hypothesis on the constraints.)
+
+\emph{Step 2: $\ncone Cx\subset N$.} Let $\xi\in\ncone Cx$. By
+\cref{separation:prop:normal-cone}(iv), $x$ maximises the linear
+function $\inner\xi\cdot$ over $C$; in other words, $x$ is a solution of
+the convex problem
+\[
+  \text{minimise }f_0(y)=-\inner\xi y\quad\text{subject to}\quad
+  f_i(y)\le0\ \ (i=1,\dots,p),\quad Ay=b .
+\]
+For this problem $\dom f_0=\R^n=\ri\dom f_0$, so the point $\tilde x$
+of the hypothesis is a Slater point relative to $J$. By
+\cref{lagrangian:thm:kkt}(iii), there are $\lambda\in\R^p$ and
+$\nu\in\R^q$ such that $(x,\lambda,\nu)$ satisfies the KKT conditions.
+Here $\subd f_0(x)=\{-\xi\}$ (\cref{subgradients:prop:differentiable}(i)),
+so stationarity gives $g_i\in\subd f_i(x)$ with
+\[
+  -\xi+\sum_{i=1}^p\lambda_ig_i+A\tp\nu=0 .
+\]
+By complementary slackness, $\lambda_i=0$ for every $i$ with
+$f_i(x)<0$, that is, for $i\notin I(x)$. Hence
+$\xi=\sum_{i\in I(x)}\lambda_ig_i+A\tp\nu$ with $\lambda_i\ge0$: $\xi\in N$.
+
+\emph{Step 3: the differentiable case.} If $f_i$ is differentiable at
+$x$, then $\subd f_i(x)=\{\nabla f_i(x)\}$
+(\cref{subgradients:prop:differentiable}(i)), and the first formula
+becomes the second one. Finally
+$A\tp\nu=\sum_{j=1}^q\nu_ja_j$, where $a_1,\dots,a_q$ are the rows of
+$A$ written as vectors of $\R^n$, and a real number $\nu_j$ is
+$\nu_j^+-\nu_j^-$ with $\nu_j^+,\nu_j^-\ge0$: the vectors $A\tp\nu$ are
+the conic combinations of the vectors $a_j$ and $-a_j$.
+\end{proof}
+
+For a polyhedron, where all the constraints are affine, the hypothesis
+is that $C$ is not empty, and the formula is the one of
+\cref{separation:prop:polyhedron-normal}. With this proposition, the
+condition $0\in\subd f_0(x)+\ncone Cx$ of
+\cref{subgradients:thm:constrained} unfolds into stationarity and
+complementary slackness: a vector of $\ncone Cx$ is
+$\sum_{i=1}^p\lambda_ig_i+A\tp\nu$ with $\lambda_i=0$ for the
+constraints that are not active.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[scale=1.35]
+  \clip (-2.55,-1.85) rectangle (2.55,2.5);
+  \begin{scope}
+    \clip (1,0) circle (1.4142);
+    \fill[bookaccent!14] (-1,0) circle (1.4142);
+  \end{scope}
+  \draw[bookaccent, thick] (1,0) circle (1.4142);
+  \draw[bookaccent, thick] (-1,0) circle (1.4142);
+  \fill[bookexample!22] (0,1) -- (-1.3,2.3) -- (1.3,2.3) -- cycle;
+  \draw[bookexample, thick, -{Stealth}] (0,1) -- (-1,2);
+  \draw[bookexample, thick, -{Stealth}] (0,1) -- (1,2);
+  \draw[bookpitfall, thick, -{Stealth}] (0,1) -- (0,1.95);
+  \fill (0,1) circle (1.4pt);
+  \fill (1,0) circle (0.9pt);
+  \fill (-1,0) circle (0.9pt);
+  \node[bookaccent, font=\small] at (0,-0.1) {$C$};
+  \node[font=\scriptsize, anchor=north] at (0,0.92) {$x$};
+  \node[bookexample, font=\scriptsize, anchor=east] at (-1.02,2)
+    {$\frac12\nabla f_1(x)$};
+  \node[bookexample, font=\scriptsize, anchor=west] at (1.02,2)
+    {$\frac12\nabla f_2(x)$};
+  \node[bookpitfall, font=\scriptsize, anchor=west] at (0.03,1.62)
+    {$\xi$};
+  \node[bookaccent, font=\scriptsize] at (1.55,-0.7) {$f_1\le0$};
+  \node[bookaccent, font=\scriptsize] at (-1.55,-0.7) {$f_2\le0$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=1.35]
+  \clip (-2.2,-1.85) rectangle (2.2,2.5);
+  \draw[bookaccent, thick] (1,0) circle (1);
+  \draw[bookaccent, thick] (-1,0) circle (1);
+  \draw[bookexample, thick, -{Stealth}] (0,0) -- (-1,0);
+  \draw[bookexample, thick, -{Stealth}] (0,0) -- (1,0);
+  \draw[bookpitfall, thick, -{Stealth}] (0,0) -- (0,0.95);
+  \fill (0,0) circle (1.4pt);
+  \node[font=\scriptsize, anchor=north west] at (0.02,-0.05) {$C=\{0\}$};
+  \node[bookexample, font=\scriptsize, anchor=south] at (-0.62,0.03)
+    {$\frac12\nabla f_1(0)$};
+  \node[bookexample, font=\scriptsize, anchor=south] at (0.62,0.03)
+    {$\frac12\nabla f_2(0)$};
+  \node[bookpitfall, font=\scriptsize, anchor=west] at (0.05,0.8)
+    {$\xi$};
+  \node[bookaccent, font=\scriptsize] at (1.15,-0.5) {$f_1\le0$};
+  \node[bookaccent, font=\scriptsize] at (-1.15,-0.5) {$f_2\le0$};
+\end{tikzpicture}
+\caption{\Cref{lagrangian:ex:lens} and the counterexample that follows
+it. Left: the set $C$ (light blue) is the intersection of two discs of
+radius $\sqrt2$ (blue circles, with their centres as small dots). At
+the corner $x=(0,1)$ the normal cone, drawn from $x$, is the orange
+angle generated by the two gradients (orange arrows, at half their
+length); the red arrow is the normal vector $\xi=(0,1)$. Right: two
+discs of radius $1$ that touch at the origin, so that $C=\{0\}$. The
+gradients at $0$ (orange arrows, at half their length) are opposite,
+and generate only the horizontal axis, while every vector, for instance
+the red vector $\xi=(0,1)$, is normal to $C$.}
+\label{lagrangian:fig:normal-cone}
+\end{figure}
+
+\begin{example}[The corner of a lens]
+\label{lagrangian:ex:lens}
+In $\R^2$ let $C$ be the intersection of the two discs of radius
+$\sqrt2$ centred at $(1,0)$ and $(-1,0)$
+(\cref{lagrangian:fig:normal-cone}, left):
+\[
+  f_1(x)=(x_1-1)^2+x_2^2-2,\qquad f_2(x)=(x_1+1)^2+x_2^2-2 .
+\]
+The point $\tilde x=0$ has $f_1(0)=f_2(0)=1-2=-1<0$: the hypothesis of
+\cref{lagrangian:prop:normal-cone} holds. At $x=(0,1)$ both
+constraints are active, $f_1(x)=f_2(x)=1+1-2=0$, with the gradients
+\[
+  \nabla f_1(x)=\bigl(2(x_1-1),2x_2\bigr)=(-2,2),\qquad
+  \nabla f_2(x)=\bigl(2(x_1+1),2x_2\bigr)=(2,2).
+\]
+Hence
+$\ncone C{(0,1)}=\{\lambda_1(-2,2)+\lambda_2(2,2):\lambda_1,\lambda_2
+\ge0\}=\{\xi:\xi_2\ge\abs{\xi_1}\}$, a right angle. (Indeed
+$\xi=\lambda_1(-2,2)+\lambda_2(2,2)$ has
+$\xi_2=2(\lambda_1+\lambda_2)$ and $\xi_1=2(\lambda_2-\lambda_1)$, so
+$\xi_2\ge\abs{\xi_1}$; conversely $\xi_2\ge\abs{\xi_1}$ gives
+$\lambda_1=\frac{\xi_2-\xi_1}4\ge0$ and
+$\lambda_2=\frac{\xi_2+\xi_1}4\ge0$.)
+For example $\xi=(0,1)=\frac14(-2,2)+\frac14(2,2)$ is normal to $C$ at
+$(0,1)$: by \cref{separation:prop:normal-cone}(iv), the point $(0,1)$
+maximises $x_2$ over $C$, and the multipliers of this problem are
+$\lambda_1=\lambda_2=\frac14$. At the point $x=(\sqrt2-1,0)$ only $f_2$
+is active, with $\nabla f_2(x)=(2\sqrt2,0)$: the normal cone is the
+half-line $\{(t,0):t\ge0\}$. At $x=0$ no constraint is active and
+$\ncone C0=\{0\}$.
+\end{example}
+
+\begin{example*}[Without a Slater point the gradients do not generate
+the normal cone]
+\pagelabel{lagrangian:ex:normal-fails}
+Replace the radius $\sqrt2$ by $1$:
+$f_1(x)=(x_1-1)^2+x_2^2-1$ and $f_2(x)=(x_1+1)^2+x_2^2-1$. Adding the
+two inequalities $f_1(x)\le0$ and $f_2(x)\le0$ gives
+$2x_1^2+2x_2^2\le0$, so $C=\{0\}$
+(\cref{lagrangian:fig:normal-cone}, right), and
+$\ncone C0=\R^2$: the condition $\inner\xi{y-0}\le0$ for all $y\in C$ is
+$0\le0$. Both constraints are active at $0$, with
+$\nabla f_1(0)=(-2,0)$ and $\nabla f_2(0)=(2,0)$, and
+\[
+  \{\lambda_1(-2,0)+\lambda_2(2,0):\lambda_1,\lambda_2\ge0\}
+  =\R\times\{0\}\ne\R^2 .
+\]
+The vector $\xi=(0,1)$ is normal to $C$ at $0$ and is not a combination
+of the gradients. No point satisfies $f_1<0$ and $f_2<0$, and the
+functions are not affine: the hypothesis of
+\cref{lagrangian:prop:normal-cone} fails. The inclusion of Step~1 of
+its proof still holds.
+\end{example*}
+
+\begin{remark}[Relation with the theorems of Advanced Calculus]
+\label{lagrangian:rem:acml}
+\acml{Theorem~11.9} is the Karush--Kuhn--Tucker theorem for functions
+of class $C^1$ without any convexity: at a \emph{local} minimum $a$
+that is a \emph{regular} point, there are multipliers with
+stationarity, sign and complementary slackness. Regular means that the
+differentials at $a$ of the equality constraints and of the active
+inequality constraints are linearly independent. \acml{Theorem~11.10}
+adds that, when the cost and the inequality constraints are convex and
+differentiable and the equality constraints are affine, a feasible
+point that satisfies these conditions is a global minimum. In that
+book the equality constraints are written $g(x)=0$ with a multiplier
+called $\lambda$, and the inequality constraints $h_j(x)\le0$ with
+multipliers called $\mu_j$; here the multipliers of the inequalities
+are $\lambda_i$ and those of the equalities are $\nu_j$.
+
+For convex problems, \cref{lagrangian:thm:kkt} contains and extends
+both statements. Part (i) is \acml{Theorem~11.10} without
+differentiability, gradients being replaced by subgradients. Part
+(iii) gives the necessity of the conditions under Slater's condition
+in the place of regularity. Slater's condition is a property of the
+problem, which can be checked at any convenient point, whereas
+regularity is a property of the unknown minimizer. And Slater's
+condition can hold where regularity fails: the linear program
+``minimise $-x$ subject to $x\le0$ and $2x\le0$'' on $\R$ has the
+solution $0$, where both constraints are active with the derivatives
+$1$ and $2$, which are not linearly independent; so $0$ is not a
+regular point and \acml{Theorem~11.9} does not apply. The constraints
+are affine, so the refined Slater condition holds and
+\cref{lagrangian:thm:kkt}(iii) applies: stationarity reads
+$-1+\lambda_1+2\lambda_2=0$, and the multipliers are the points
+$\lambda\ge0$ of this line, a whole segment from $(1,0)$ to
+$(0,\frac12)$. At a regular point, on the contrary, the multipliers
+are unique, because the stationarity equation expresses a given vector
+in terms of linearly independent ones.
+\end{remark}
+
+% =====================================================================
+\section{Three problems solved by the KKT conditions}
+\label{lagrangian:sec:applications}
+% =====================================================================
+
+The KKT conditions are a system of equations and inequalities. When the
+system can be solved by hand, part (i) of \cref{lagrangian:thm:kkt}
+certifies the answer, with no need to know in advance that a solution
+exists. The three problems of this section have the same structure, a
+separable cost, sign constraints and one linear equality, and the same
+kind of answer: each coordinate is given by a formula with one unknown
+number, the multiplier of the equality, which is found by solving one
+equation in one variable.
+
+\subsection*{Projection on the simplex}
+
+The projection of a point $z\in\R^n$ on the simplex
+$\simplex n=\{x\in\R^n:x\ge0,\ \sum_ix_i=1\}$ is needed at every step of
+projected gradient methods on probability vectors
+(\cref{ch:descent}). For $\nu\in\R$ let
+\[
+  S(\nu)=\sum_{i=1}^n\max\{z_i-\nu,0\} .
+\]
+
+\begin{proposition}[Projection on the simplex]
+\label{lagrangian:prop:simplex}
+Let $z\in\R^n$ and $z_{\max}=\max_iz_i$.
+\begin{enumerate}
+  \item The equation $S(\nu)=1$ has exactly one solution
+        $\nu_\star$, and $z_{\max}-1\le\nu_\star<z_{\max}$.
+  \item The projection of $z$ on $\simplex n$ is the point with
+        coordinates
+        \[
+          \proj{\simplex n}(z)_i=\max\{z_i-\nu_\star,0\}\qquad
+          (i=1,\dots,n).
+        \]
+  \item \emph{Algorithm.} Sort the coordinates of $z$ in
+        non-increasing order, $z_{(1)}\ge z_{(2)}\ge\dots\ge z_{(n)}$,
+        and let
+        \[
+          t_k=\frac1k\Bigl(\sum_{j=1}^kz_{(j)}-1\Bigr)\qquad
+          (k=1,\dots,n).
+        \]
+        Let $\rho$ be the largest $k$ with $z_{(k)}>t_k$. Then
+        $\nu_\star=t_\rho$, and $\rho$ is the number of positive
+        coordinates of the projection.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The idea: write the KKT conditions of the problem ``minimise
+$\frac12\norm{x-z}^2$ over the simplex'', solve them up to the
+multiplier $\nu$ of the constraint $\sum_ix_i=1$, and determine $\nu$
+by this constraint.
+
+\emph{Step 1: the function $S$.} Each function
+$\nu\mapsto\max\{z_i-\nu,0\}$ is continuous and non-increasing, so $S$
+is continuous and non-increasing. For $\nu\ge z_{\max}$ every term is
+$0$: $S(\nu)=0$. Let $i_0$ be an index with $z_{i_0}=z_{\max}$. For
+$\nu<\nu'\le z_{\max}$, the term of index $i_0$ is
+$z_{\max}-\nu>z_{\max}-\nu'$ at $\nu$ and at $\nu'$, and the other terms
+do not increase; hence $S(\nu)>S(\nu')$: $S$ is strictly decreasing on
+$(-\infty,z_{\max}]$.
+
+\emph{Step 2: (i).} The term of index $i_0$ gives
+$S(z_{\max}-1)\ge z_{\max}-(z_{\max}-1)=1$, and $S(z_{\max})=0$. If
+$S(z_{\max}-1)=1$, put $\nu_\star=z_{\max}-1$. Otherwise the number $1$
+is strictly between $S(z_{\max})=0$ and $S(z_{\max}-1)$, and by the
+intermediate value theorem (\realan{Theorem~6.21}) there is
+$\nu_\star\in(z_{\max}-1,z_{\max})$ with $S(\nu_\star)=1$. In both cases
+$z_{\max}-1\le\nu_\star<z_{\max}$. A solution $\nu$ of $S(\nu)=1$ is
+$<z_{\max}$, since $S=0$ on $[z_{\max},+\infty)$; and $S$ is strictly
+decreasing, hence injective, on $(-\infty,z_{\max}]$. So the solution is
+unique.
+
+\emph{Step 3: the KKT conditions.} The projection is the solution of
+the convex problem \eqref{lagrangian:eq:problem} with
+\[
+  f_0(x)=\tfrac12\norm{x-z}^2,\qquad f_i(x)=-x_i\ \ (i=1,\dots,n),\qquad
+  A=(1\ \ 1\ \cdots\ 1),\quad b=1,
+\]
+so $p=n$ and $q=1$. All the functions are differentiable:
+$\nabla f_0(x)=x-z$, $\nabla f_i(x)=-e_i$, and $A\tp\nu=(\nu,\dots,\nu)$
+for $\nu\in\R$. The KKT conditions for $(x,\lambda,\nu)$ are
+\[
+  x\ge0,\quad\sum_{i=1}^nx_i=1,\qquad\lambda\ge0,\qquad
+  \lambda_ix_i=0,\qquad x_i-z_i-\lambda_i+\nu=0\quad(i=1,\dots,n).
+\]
+
+\emph{Step 4: a solution of the KKT conditions.} Put
+\[
+  x_i=\max\{z_i-\nu_\star,0\},\qquad
+  \lambda_i=\max\{\nu_\star-z_i,0\},\qquad\nu=\nu_\star .
+\]
+Then $x\ge0$ and $\lambda\ge0$; $\sum_ix_i=S(\nu_\star)=1$; for each $i$,
+either $z_i>\nu_\star$ and $\lambda_i=0$, or $z_i\le\nu_\star$ and
+$x_i=0$, so $\lambda_ix_i=0$; and, since
+$\max\{t,0\}-\max\{-t,0\}=t$ for every real $t$,
+\[
+  x_i-\lambda_i=\max\{z_i-\nu_\star,0\}-\max\{-(z_i-\nu_\star),0\}
+  =z_i-\nu_\star,
+\]
+which is stationarity. By \cref{lagrangian:thm:kkt}(i), $x$ minimises
+$\frac12\norm{\,\cdot\,-z}^2$ over $\simplex n$: $x$ is the projection of
+$z$. This proves (ii).
+
+\emph{Step 5: (iii).} For $k\in\{1,\dots,n\}$, the terms of
+$S(z_{(k)})$ with $j\le k$ are $z_{(j)}-z_{(k)}\ge0$ and the terms with
+$j>k$ are $0$, because $z_{(j)}\le z_{(k)}$. Hence
+$S(z_{(k)})=\sum_{j=1}^kz_{(j)}-kz_{(k)}$, and
+\[
+  z_{(k)}>t_k\iff kz_{(k)}>\sum_{j=1}^kz_{(j)}-1
+  \iff S(z_{(k)})<1 .
+\]
+Next, $S(z_{(k)})<1$ if and only if $z_{(k)}>\nu_\star$: if
+$z_{(k)}>\nu_\star$, both numbers are in $(-\infty,z_{\max}]$, where
+$S$ is strictly decreasing, so $S(z_{(k)})<S(\nu_\star)=1$; if
+$z_{(k)}\le\nu_\star$, then $S(z_{(k)})\ge S(\nu_\star)=1$ because $S$
+is non-increasing. So the set of the indices $k$ with $z_{(k)}>t_k$
+is the set of the $k$ with $z_{(k)}>\nu_\star$. Since the $z_{(k)}$ are
+sorted, this set is $\{1,\dots,\rho\}$, where $\rho$ is the number of
+coordinates of $z$ larger than $\nu_\star$, that is, by (ii), the number
+of positive coordinates of the projection; and $\rho\ge1$ because
+$z_{(1)}=z_{\max}>\nu_\star$. So $\rho$ is the largest $k$ with
+$z_{(k)}>t_k$. Finally the equation $S(\nu_\star)=1$ reads
+$\sum_{j=1}^\rho(z_{(j)}-\nu_\star)=1$, that is
+$\nu_\star=\frac1\rho\bigl(\sum_{j=1}^\rho z_{(j)}-1\bigr)=t_\rho$.
+\end{proof}
+
+\bookroom{22\baselineskip}
+The proposition can be read in two ways: as the solution of the
+equation $S(\nu)=1$, and as a threshold applied to the coordinates of
+$z$. \Cref{lagrangian:fig:simplex} shows both for the point $z$ of
+\cref{lagrangian:ex:simplex}, which runs the algorithm on it.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.3cm, height=5.6cm, xmin=-0.45, xmax=1.0, ymin=-0.15,
+    ymax=2.3, xlabel={$\nu$}, xtick={-0.2,0.1,0.5,0.8},
+    xticklabels={$-0.2$,$0.1$,$0.5$,$0.8$}, ytick={0,1,2},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[bookpitfall, thick, dashed] coordinates {(-0.45,1) (1,1)};
+  \addplot[black!50, thin, dotted] coordinates {(0.15,-0.15) (0.15,1)};
+  \addplot[bookaccent, very thick] coordinates
+    {(-0.45,3.0) (-0.2,2.0) (0.1,1.1) (0.5,0.3) (0.8,0) (1,0)};
+  \addplot[only marks, mark=*, mark size=1.2pt, bookaccent] coordinates
+    {(-0.2,2.0) (0.1,1.1) (0.5,0.3) (0.8,0)};
+  \addplot[only marks, mark=*, mark size=1.7pt] coordinates {(0.15,1)};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:-0.12,1.85)
+    {$S(\nu)$};
+  \node[font=\scriptsize, bookpitfall, anchor=south east]
+    at (axis cs:0.98,1) {level $1$};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:0.16,0.02)
+    {$\nu_\star=0.15$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.3cm, height=5.6cm, xmin=0.4, xmax=4.6, ymin=-0.35,
+    ymax=1.0, xlabel={$i$}, xtick={1,2,3,4}, ytick={-0.2,0,0.15,0.5,0.8},
+    yticklabels={$-0.2$,$0$,$0.15$,$0.5$,$0.8$},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[ybar, bar width=14pt, draw=black!60, fill=black!12]
+    coordinates {(1,0.8) (2,0.5) (3,0.1) (4,-0.2)};
+  \fill[bookexample!55] (axis cs:0.78,0.15) rectangle (axis cs:1.22,0.8);
+  \fill[bookexample!55] (axis cs:1.78,0.15) rectangle (axis cs:2.22,0.5);
+  \addplot[bookpitfall, thick, dashed] coordinates {(0.4,0.15) (4.6,0.15)};
+  \draw[black!60] (axis cs:0.4,0) -- (axis cs:4.6,0);
+  \node[font=\scriptsize, bookpitfall, anchor=south east]
+    at (axis cs:4.58,0.15) {$\nu_\star$};
+  \node[font=\scriptsize, bookexample!80!black, anchor=west]
+    at (axis cs:1.24,0.62) {$x_1=0.65$};
+  \node[font=\scriptsize, bookexample!80!black, anchor=west]
+    at (axis cs:2.24,0.36) {$x_2=0.35$};
+\end{axis}
+\end{tikzpicture}
+\caption{Projection of $z=(0.8,0.5,0.1,-0.2)$ on the simplex
+(\cref{lagrangian:ex:simplex}). Left: the function $S$ (blue), piecewise
+affine with kinks at the coordinates of $z$ (blue dots), crosses the
+level $1$ (dashed red) at $\nu_\star=0.15$ (black dot). Right: the
+coordinates $z_i$ (grey bars) and the threshold $\nu_\star$ (dashed
+red); the projection keeps the parts of the bars above the threshold
+(orange), of heights $x_1=0.65$ and $x_2=0.35$, and $x_3=x_4=0$.}
+\label{lagrangian:fig:simplex}
+\end{figure}
+
+\begin{example}[A projection on the simplex of $\R^4$]
+\label{lagrangian:ex:simplex}
+Let $z=(0.8,\,0.5,\,0.1,\,-0.2)$, already sorted. The algorithm
+computes:
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$k$ & $z_{(k)}$ & $\sum_{j\le k}z_{(j)}$ & $t_k$ &
+$z_{(k)}-t_k$\\
+\midrule
+$1$ & $0.8$ & $0.8$ & $\lagsimthra$ & $\lagsimgapa$\\
+$2$ & $0.5$ & $1.3$ & $\lagsimthrb$ & $\lagsimgapb$\\
+$3$ & $0.1$ & $1.4$ & $\lagsimthrc$ & $\lagsimgapc$\\
+$4$ & $-0.2$ & $1.2$ & $\lagsimthrd$ & $\lagsimgapd$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column is positive for $k=1,2$ only: $\rho=\lagsimrho$ and
+$\nu_\star=t_2=\frac{1.3-1}2=\lagsimnu$. The projection is
+\[
+  x=(0.8-0.15,\ 0.5-0.15,\ 0,\ 0)=(\lagsimx),
+\]
+with the multipliers $\lambda_i=\max\{\nu_\star-z_i,0\}$:
+$\lambda=(\lagsimlam)$. The two small coordinates are set to $0$, and
+the two others are lowered by the same amount $\nu_\star$. One half of
+the squared distance is
+$\frac12(0.15^2+0.15^2+0.1^2+0.2^2)=\lagsimdist$; among $\lagsimtrials$
+random points of the simplex, the script finds none closer to $z$ (the
+smallest value found is $\lagsimsearch$).
+\end{example}
+
+
+\subsection*{Water-filling}
+
+A transmitter shares a total power $B>0$ between $n$ channels. Channel
+$i$ has a noise level $\alpha_i>0$, and the rate obtained with the power
+$x_i\ge0$ is $\log(\alpha_i+x_i)$, up to a constant. The best allocation
+solves
+\[
+  \text{maximise }\sum_{i=1}^n\log(\alpha_i+x_i)\quad\text{subject to}
+  \quad x\ge0,\quad\sum_{i=1}^nx_i=B .
+\]
+The same problem appears whenever a budget is shared between
+activities with decreasing returns.
+
+\begin{example}[Water-filling]
+\label{lagrangian:ex:water}
+\emph{The convex problem.} Let $f_0(x)=-\sum_i\log(\alpha_i+x_i)$ if
+$x_i>-\alpha_i$ for all $i$, and $f_0(x)=+\infty$ otherwise. This
+function is proper and convex: $t\mapsto-\log t$, extended by $+\infty$
+for $t\le0$, is convex (\cref{functions:ex:first}(iv)), and $f_0$ is a
+sum of such functions composed with the affine maps
+$x\mapsto\alpha_i+x_i$ (\cref{functions:prop:operations}(i),(ii)). Its
+domain is open, and $f_0$ is differentiable there with
+$\partial_if_0(x)=-\frac1{\alpha_i+x_i}$. The constraints are
+$f_i(x)=-x_i\le0$ and $\sum_ix_i=B$, as for the simplex. To maximise
+the rate is to minimise $f_0$.
+
+\emph{The KKT conditions.} For $(x,\lambda,\nu)\in\R^n\times\R^n\times\R$
+with $x$ in the domain:
+\[
+  x\ge0,\quad\sum_ix_i=B,\qquad\lambda\ge0,\qquad\lambda_ix_i=0,\qquad
+  -\frac1{\alpha_i+x_i}-\lambda_i+\nu=0\quad(i=1,\dots,n).
+\]
+\emph{Solving them.} If $x_i>0$, then $\lambda_i=0$ and
+$\nu=\frac1{\alpha_i+x_i}$, so $\nu>0$ and $x_i=\frac1\nu-\alpha_i$. If
+$x_i=0$, then $\lambda_i=\nu-\frac1{\alpha_i}\ge0$, so
+$\frac1\nu\le\alpha_i$ (and $\nu>0$ again). With the \emph{level}
+$\ell=\frac1\nu$, both cases read
+\[
+  x_i=\max\{\ell-\alpha_i,0\},\qquad\text{and}\qquad
+  W(\ell)=\sum_{i=1}^n\max\{\ell-\alpha_i,0\}=B .
+\]
+The function $W$ is continuous and non-decreasing, equal to $0$ for
+$\ell\le\alpha_{\min}=\min_i\alpha_i$, strictly increasing on
+$[\alpha_{\min},+\infty)$ (the term of an index with
+$\alpha_i=\alpha_{\min}$ is $\ell-\alpha_{\min}$ there), and
+$W(\alpha_{\min}+B)\ge B$. If $W(\alpha_{\min}+B)=B$, put
+$\ell_\star=\alpha_{\min}+B$; otherwise $B$ is strictly between
+$W(\alpha_{\min})=0$ and $W(\alpha_{\min}+B)$, and the intermediate
+value theorem (\realan{Theorem~6.21}) gives a level
+$\ell_\star\in(\alpha_{\min},\alpha_{\min}+B)$ with
+$W(\ell_\star)=B$. Since $W$ is strictly increasing on
+$[\alpha_{\min},+\infty)$ and equal to $0$ before, $\ell_\star$ is the
+only level with $W(\ell_\star)=B$.
+Conversely, put
+\[
+  x_i=\max\{\ell_\star-\alpha_i,0\},\qquad\nu=\frac1{\ell_\star},\qquad
+  \lambda_i=\max\Bigl\{\frac1{\ell_\star}-\frac1{\alpha_i},0\Bigr\}.
+\]
+If $\alpha_i<\ell_\star$: $x_i=\ell_\star-\alpha_i>0$, $\lambda_i=0$
+and $\frac1{\alpha_i+x_i}=\frac1{\ell_\star}=\nu$. If
+$\alpha_i\ge\ell_\star$: $x_i=0$ and
+$\lambda_i=\nu-\frac1{\alpha_i}\ge0$. In both cases
+$-\frac1{\alpha_i+x_i}-\lambda_i+\nu=0$ and $\lambda_ix_i=0$; and
+$\sum_ix_i=W(\ell_\star)=B$. The KKT conditions hold; therefore, by
+\cref{lagrangian:thm:kkt}(i), $x$ is an optimal allocation.
+
+\emph{With numbers.} Let $\alpha=(1,2,5)$ and $B=3$. If the level is
+between $2$ and $5$, $W(\ell)=(\ell-1)+(\ell-2)=2\ell-3$, and
+$2\ell-3=3$ gives $\ell_\star=3$, which is indeed between $2$ and $5$.
+So
+\[
+  x=(2,1,0),\qquad\nu=\tfrac13,\qquad
+  \lambda=\bigl(0,0,\tfrac13-\tfrac15\bigr)=\bigl(0,0,\tfrac2{15}\bigr).
+\]
+The optimal rate is $\log3+\log3+\log5=\log45\approx\lagwaterbest$,
+while the uniform allocation $(1,1,1)$ gives
+$\log2+\log3+\log6=\log36\approx\lagwateruniform$. (Among
+$\lagwatertrials$ random allocations, the script finds none better; the
+best value found is $\lagwatersearch$.)
+\end{example}
+
+\bookroom{18\baselineskip}
+The name of the method comes from a picture. Draw the noise levels
+$\alpha_i$ as the heights of the floors of $n$ vessels of width $1$,
+and pour a quantity $B$ of water: the water rises to the common level
+$\ell_\star$, and $x_i$ is the depth of the water above the floor $i$.
+Channels whose floor is above the level get nothing.
+\Cref{lagrangian:fig:water} shows the numerical example.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[xscale=1.5, yscale=0.72]
+  \fill[bookaccent!30] (0,1) rectangle (1,3);
+  \fill[bookaccent!30] (1,2) rectangle (2,3);
+  \fill[black!22] (0,0) rectangle (1,1);
+  \fill[black!22] (1,0) rectangle (2,2);
+  \fill[black!22] (2,0) rectangle (3,5);
+  \draw[black!70] (0,0) rectangle (1,1);
+  \draw[black!70] (1,0) rectangle (2,2);
+  \draw[black!70] (2,0) rectangle (3,5);
+  \draw[bookaccent, thick] (0,3) -- (2,3);
+  \draw[bookaccent, thick, dashed] (2,3) -- (3.25,3);
+  \draw[->, black!60] (-0.1,0) -- (3.5,0);
+  \draw[->, black!60] (0,-0.1) -- (0,5.6);
+  \foreach \y in {1,2,3,5} {
+    \draw[black!60] (-0.05,\y) -- (0.05,\y);
+    \node[font=\scriptsize, anchor=east] at (-0.08,\y) {$\y$};
+  }
+  \node[font=\scriptsize] at (0.5,-0.4) {channel $1$};
+  \node[font=\scriptsize] at (1.5,-0.4) {channel $2$};
+  \node[font=\scriptsize] at (2.5,-0.4) {channel $3$};
+  \node[font=\scriptsize] at (0.5,0.5) {$\alpha_1=1$};
+  \node[font=\scriptsize] at (1.5,1.0) {$\alpha_2=2$};
+  \node[font=\scriptsize] at (2.5,2.0) {$\alpha_3=5$};
+  \node[font=\scriptsize, bookaccent!70!black] at (0.5,2.0) {$x_1=2$};
+  \node[font=\scriptsize, bookaccent!70!black] at (1.5,2.5) {$x_2=1$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (3.3,3)
+    {level $\ell_\star=3$};
+\end{tikzpicture}
+\caption{Water-filling for the noise levels $\alpha=(1,2,5)$ and the
+budget $B=3$ (\cref{lagrangian:ex:water}). The grey columns are the
+floors, of heights $\alpha_i$; the water (blue) fills the first two
+vessels up to the level $\ell_\star=3$ (blue line, dashed over the third
+vessel), with the depths $x_1=2$ and $x_2=1$, whose sum is $B$. The
+floor of the third channel is above the level: $x_3=0$.}
+\label{lagrangian:fig:water}
+\end{figure}
+
+\subsection*{Entropy maximisation}
+
+Among the probability vectors $x\in\simplex n$ that give a prescribed
+mean $m$ to a quantity taking the values $a_1,\dots,a_n$, which one is
+the least informative, that is, has the largest entropy
+$-\sum_ix_i\log x_i$? Let $\psi$ be the negative entropy of
+\cref{conjugates:ex:entropy}: $\psi(x)=\sum_ix_i\log x_i$ for
+$x\in\simplex n$ (with $0\log0=0$) and $\psi(x)=+\infty$ outside the
+simplex. With $a=(a_1,\dots,a_n)$, the problem is
+\begin{equation}
+\label{lagrangian:eq:maxent}
+  \text{minimise }\psi(x)\quad\text{subject to}\quad\inner ax=m .
+\end{equation}
+It has the form \eqref{lagrangian:eq:problem} with $f_0=\psi$, $p=0$,
+$q=1$, $A=a\tp$ and $b=m$: the constraints $x\ge0$ and $\sum_ix_i=1$
+are in the domain of the cost. Recall the functions
+$\lse(y)=\log\sum_ie^{y_i}$ and
+$\softmax(y)=\bigl(e^{y_i}/\sum_je^{y_j}\bigr)_i$ of \cref{ch:conjugates}.
+
+\begin{proposition}[Entropy maximisation]
+\label{lagrangian:prop:entropy}
+Let $a\in\R^n$ and $m\in\R$ with $\min_ia_i<m<\max_ia_i$.
+\begin{enumerate}
+  \item The dual function of \eqref{lagrangian:eq:maxent} is
+        $\varphi(\nu)=-\lse(-\nu a)-\nu m$ for $\nu\in\R$, and for
+        every $\nu$ the Lagrangian $\Lag(\,\cdot\,,\nu)$ has the single
+        minimizer $\softmax(-\nu a)$.
+  \item The dual problem has a solution $\nu_\star$, and
+        $\nu_\star$ satisfies $\inner a{\softmax(-\nu_\star a)}=m$.
+  \item The point $\xs=\softmax(-\nu_\star a)$, with coordinates
+        \[
+          (\xs)_i=\frac{e^{-\nu_\star a_i}}
+          {\sum_{j=1}^ne^{-\nu_\star a_j}},
+        \]
+        is the unique solution of \eqref{lagrangian:eq:maxent}, and
+        $p_\star=d_\star=\varphi(\nu_\star)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: (i).} For $x\in\dom\psi=\simplex n$ and $\nu\in\R$,
+$\Lag(x,\nu)=\psi(x)+\nu(\inner ax-m)$, so
+\[
+  \varphi(\nu)=\inf_{x\in\simplex n}\bigl(\psi(x)+\inner{\nu a}x\bigr)
+  -\nu m=-\sup_{x\in\simplex n}\bigl(\inner{-\nu a}x-\psi(x)\bigr)-\nu m
+  =-\cj\psi(-\nu a)-\nu m .
+\]
+By \cref{conjugates:ex:entropy}, $\cj\psi=\lse$, and the supremum that
+defines $\cj\psi(y)$ is attained at the single point $\softmax(y)$.
+With $y=-\nu a$ this gives (i).
+
+\emph{Step 2: a Slater point.} By \cref{sets:ex:ri-simplex},
+$\ri\dom\psi=\ri\simplex n$ is the set of the points of the simplex
+with all coordinates positive. Let $i_1$ and $i_2$ be indices with
+$a_{i_1}=\min_ia_i$ and $a_{i_2}=\max_ia_i$, let
+$c=(\frac1n,\dots,\frac1n)$ be the centre of the simplex and
+$m_c=\inner ac=\frac1n\sum_ia_i$, so that $a_{i_1}\le m_c\le a_{i_2}$.
+For $t\in[0,1)$ and an index $i$, the point $(1-t)c+te_i$ is in the
+simplex, its coordinates are all at least $\frac{1-t}n>0$, and
+$\inner a{(1-t)c+te_i}=(1-t)m_c+ta_i$.
+\begin{itemize}
+  \item If $m\le m_c$, then $a_{i_1}<m\le m_c$; take $i=i_1$ and
+        $t=\frac{m_c-m}{m_c-a_{i_1}}\in[0,1)$. Then
+        $(1-t)m_c+ta_{i_1}=m_c-t(m_c-a_{i_1})=m$.
+  \item If $m>m_c$, then $m_c<m<a_{i_2}$; take $i=i_2$ and
+        $t=\frac{m-m_c}{a_{i_2}-m_c}\in(0,1)$. Then
+        $(1-t)m_c+ta_{i_2}=m_c+t(a_{i_2}-m_c)=m$.
+\end{itemize}
+In both cases $\tilde x=(1-t)c+te_i$ is in $\ri\dom\psi$ and satisfies
+$\inner a{\tilde x}=m$: it is a Slater point.
+
+\emph{Step 3: (ii).} By \cref{conjugates:lem:entropy-closed},
+$\psi\ge-\log n$ on the simplex; so $p_\star\ge-\log n$, and
+$p_\star\le\psi(\tilde x)<+\infty$: $p_\star$ is finite. By
+\cref{lagrangian:thm:slater}(i) there is a Lagrange multiplier
+$\nu_\star$: $\varphi(\nu_\star)=p_\star=d_\star$. In particular
+$\nu_\star$ maximises $\varphi$ over $\R$. The function $\varphi$ is
+differentiable; by the chain rule and $\nabla\lse=\softmax$
+(\cref{conjugates:ex:entropy}),
+\[
+  \varphi'(\nu)=-\inner{\softmax(-\nu a)}{-a}-m
+  =\inner a{\softmax(-\nu a)}-m .
+\]
+At a maximizer of a differentiable function on $\R$ the derivative is
+$0$: $\inner a{\softmax(-\nu_\star a)}=m$.
+
+\emph{Step 4: (iii).} Let $\xs=\softmax(-\nu_\star a)$. Then
+$\xs\in\simplex n=\dom\psi$ and $\inner a\xs=m$ by (ii): $\xs$ is
+feasible. By (i), $\xs$ minimises $\Lag(\,\cdot\,,\nu_\star)$, so
+$\varphi(\nu_\star)=\Lag(\xs,\nu_\star)=\psi(\xs)+\nu_\star\cdot0
+=\psi(\xs)$. Hence $\psi(\xs)=\varphi(\nu_\star)=p_\star$: $\xs$ is a
+solution. If $y$ is another solution, then $y$ is feasible and
+$\Lag(y,\nu_\star)=\psi(y)=p_\star=\varphi(\nu_\star)$, so $y$ is a
+minimizer of $\Lag(\,\cdot\,,\nu_\star)$; by (i), $y=\xs$.
+\end{proof}
+
+The solution has the form $x_i\propto e^{-\nu a_i}$: an
+\emph{exponential family}, or Gibbs distribution, in which the
+multiplier $\nu$ of the mean constraint plays the role of an inverse
+temperature. The dual problem has one variable whatever $n$ is.
+
+\begin{example}[A die with mean $4.5$]
+\label{lagrangian:ex:die}
+A die has the faces $a=(1,2,3,4,5,6)$. The uniform distribution has the
+mean $3.5$ and the entropy $\log6\approx\lagdieuniform$. Suppose that
+the observed mean is $m=4.5$. Since $1<4.5<6$,
+\cref{lagrangian:prop:entropy} applies: the distribution of largest
+entropy with this mean is $x_i\propto e^{-\nu_\star i}$, where
+$\nu_\star$ maximises $\varphi(\nu)=-\log\sum_{i=1}^6e^{-\nu i}-4.5\,\nu$.
+The script solves $\varphi'(\nu)=0$ by bisection and finds
+\[
+  \nu_\star\approx\lagdienu,\qquad
+  \xs\approx(\lagdiepa,\ \lagdiepb,\ \lagdiepc,\ \lagdiepd,\
+  \lagdiepe,\ \lagdiepf),
+\]
+with mean $\lagdiemean$ and entropy $-\psi(\xs)\approx\lagdieentropy$.
+The multiplier is negative because the mean must be raised above
+$3.5$: each face is $e^{-\nu_\star}\approx\lagdieratio$ times more likely than
+the previous one. The dual value is
+$\varphi(\nu_\star)\approx\lagdiedual=\psi(\xs)$: no duality gap. As
+a check, the script draws
+$\lagdietrials$ random distributions with mean $4.5$; their largest
+entropy is $\lagdiesearch$, below $\lagdieentropy$.
+\end{example}
+
+\bookroom{21\baselineskip}
+\Cref{lagrangian:fig:entropy} shows the solution for the die and the
+dual function whose maximizer gives it.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.2cm, height=5.6cm, xmin=0.3, xmax=6.7, ymin=0,
+    ymax=0.4, xlabel={face $i$}, xtick={1,2,3,4,5,6},
+    ytick={0,0.1,0.1667,0.3}, yticklabels={$0$,$0.1$,$\frac16$,$0.3$},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[ybar, bar width=12pt, draw=bookaccent, fill=bookaccent!30]
+    coordinates {(1,\lagdiepa) (2,\lagdiepb) (3,\lagdiepc)
+    (4,\lagdiepd) (5,\lagdiepe) (6,\lagdiepf)};
+  \addplot[bookpitfall, thick, dashed] coordinates
+    {(0.3,0.1667) (6.7,0.1667)};
+  \node[font=\scriptsize, bookpitfall, anchor=south west]
+    at (axis cs:0.35,0.1667) {uniform};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.2cm, height=5.6cm, xmin=-1.2, xmax=0.6, ymin=-2.5,
+    ymax=-1.45, xlabel={$\nu$}, xtick={-1,\lagdienu,0,0.5},
+    xticklabels={$-1$,$\nu_\star$,$0$,$0.5$},
+    ytick={-2.4,-2.1,\lagdieneguniform,\lagdiedual},
+    yticklabels={$-2.4$,$-2.1$,$-\log6$,$p_\star$},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[bookpitfall, thick, dashed] coordinates
+    {(-1.2,\lagdiedual) (0.6,\lagdiedual)};
+  \addplot[bookaccent, very thick] table[x=nu, y=dual]
+    {figures/lagrangian-entropy-dual.dat};
+  \addplot[only marks, mark=*, mark size=1.7pt] coordinates
+    {(\lagdienu,\lagdiedual)};
+  \addplot[only marks, mark=*, mark size=1.4pt, bookaccent] coordinates
+    {(0,\lagdieneguniform)};
+  \node[font=\scriptsize, bookaccent, anchor=east]
+    at (axis cs:0.18,-2.25) {$\varphi$};
+\end{axis}
+\end{tikzpicture}
+\caption{The die of \cref{lagrangian:ex:die}. Left: the distribution of
+largest entropy with mean $4.5$ (blue bars), which increases
+geometrically with the face, and the uniform distribution (dashed red,
+height $\frac16$). Right: the dual function $\varphi$ (blue), a concave
+function of the single multiplier $\nu$; its maximum, at
+$\nu_\star\approx\lagdienu$ (black dot), is the primal value
+$p_\star\approx\lagdiedual$ (dashed red). At $\nu=0$ (blue dot) the
+lower bound is $\varphi(0)=-\log6$, the negative entropy of the uniform
+distribution.}
+\label{lagrangian:fig:entropy}
+\end{figure}
+
+\begin{example*}[A mean on the boundary: no multiplier]
+\pagelabel{lagrangian:ex:entropy-boundary}
+Keep the die and ask for the mean $m=6$. The only probability vector
+with $\inner ax=6$ is $x=e_6$, so $p_\star=\psi(e_6)=0$. The dual
+function is
+\[
+  \varphi(\nu)=-\log\sum_{i=1}^6e^{-\nu i}-6\nu
+  =-\log\sum_{i=1}^6e^{\nu(6-i)}=-\log\bigl(1+e^{\nu}+\dots+e^{5\nu}
+  \bigr)<0
+\]
+for every $\nu$, and $\varphi(\nu)\to0$ as $\nu\to-\infty$. So
+$d_\star=0=p_\star$ without a Lagrange multiplier. The hypothesis
+$m<\max_ia_i$ of \cref{lagrangian:prop:entropy} fails, and so does
+Slater's condition: the only feasible point $e_6$ is not in
+$\ri\simplex6$.
+\end{example*}
+
+% =====================================================================
+\section{Multipliers as sensitivities}
+\label{lagrangian:sec:sensitivity}
+% =====================================================================
+
+A Lagrange multiplier was introduced as a price. The value function
+makes the word precise: $\lambda_i$ is the rate at which the optimal
+value decreases when the constraint $i$ is relaxed. This is what one
+needs to decide whether a constraint is worth relaxing, and it costs
+nothing: the multipliers come with the solution.
+
+\begin{proposition}[Sensitivity]
+\label{lagrangian:prop:sensitivity}
+Consider the convex problem \eqref{lagrangian:eq:problem} with a finite
+optimal value $p_\star$, let $v$ be its value function
+(\cref{lagrangian:def:value}), and assume that the problem has a
+Lagrange multiplier.
+\begin{enumerate}
+  \item \emph{Global bound.} For every Lagrange multiplier
+        $(\lambda,\nu)$ and every $(u,w)\in\R^p\times\R^q$,
+        \[
+          v(u,w)\ge p_\star-\sum_{i=1}^p\lambda_iu_i
+          -\sum_{j=1}^q\nu_jw_j .
+        \]
+  \item \emph{The set of the multipliers.} The function $v$ is proper
+        and convex with values in $\Rx$, and the set of the Lagrange
+        multipliers is $-\subd v(0,0)=\{-g:g\in\subd v(0,0)\}$, a
+        non-empty closed convex set. This set is bounded if and only if
+        $(0,0)\in\intr\dom v$.
+  \item \emph{Local sensitivity.} If $v$ is differentiable at $(0,0)$,
+        the Lagrange multiplier $(\lambda,\nu)$ is unique and
+        \[
+          \lambda_i=-\frac{\partial v}{\partial u_i}(0,0)\quad
+          (i=1,\dots,p),\qquad
+          \nu_j=-\frac{\partial v}{\partial w_j}(0,0)\quad(j=1,\dots,q).
+        \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: (i) and the first part of (ii).} By
+\cref{lagrangian:prop:value}(iv), a pair $(\lambda,\nu)$ is a Lagrange
+multiplier if and only if inequality
+\eqref{lagrangian:eq:subgradient} holds, which is the inequality of (i)
+because $v(0,0)=p_\star$; and, since a multiplier exists, $v$ is a
+proper convex function with values in $\Rx$, and the multipliers are
+the pairs $(\lambda,\nu)$ with $-(\lambda,\nu)\in\subd v(0,0)$. So the
+set of the multipliers is $-\subd v(0,0)$. It is not empty by
+hypothesis, and it is closed and convex because $\subd v(0,0)$ is
+(\cref{subgradients:prop:closed-convex}) and $g\mapsto-g$ is linear
+and continuous with a continuous inverse.
+
+\emph{Step 2: boundedness.} By \cref{subgradients:thm:existence},
+applied to the proper convex function $v$ at the point
+$(0,0)\in\dom v$: the set $\subd v(0,0)$ is non-empty and compact if
+and only if $(0,0)\in\intr\dom v$. Here $\subd v(0,0)$ is non-empty
+and closed, so it is compact if and only if it is bounded
+(\topo{Theorem~11.7}). Hence $\subd v(0,0)$, and with it the set of the
+multipliers, is bounded if and only if $(0,0)\in\intr\dom v$.
+
+\emph{Step 3: (iii).} If $v$ is differentiable at $(0,0)$, then $v$ is
+finite on a neighbourhood of $(0,0)$, so $(0,0)\in\intr\dom v$, and by
+\cref{subgradients:prop:differentiable}(i),
+$\subd v(0,0)=\{\nabla v(0,0)\}$. By (ii) the only Lagrange multiplier
+is $(\lambda,\nu)=-\nabla v(0,0)$, which is the formula of (iii).
+\end{proof}
+
+\begin{intuition}
+Read (i) with $w=0$ and one coordinate of $u$ at a time.
+\emph{Tightening} the constraint $i$ by $t>0$ ($u_i=-t$) increases the
+optimal value by at least $\lambda_it$: a large multiplier marks a
+constraint that is expensive to tighten. \emph{Relaxing} the constraint
+by $t>0$ ($u_i=t$) decreases the optimal value by at most
+$\lambda_it$: a small multiplier marks a constraint whose relaxation
+brings little, and a constraint with $\lambda_i=0$ brings nothing to
+first order. By complementary slackness, the constraints that are not
+active at a solution are of this kind. The bound (i) is global but
+one-sided; (iii) is two-sided but local. In economic terms $\lambda_i$
+is the \emph{shadow price} of the resource $i$: the largest price worth
+paying for one more unit of right-hand side.
+\end{intuition}
+
+\begin{example}[Sensitivity of the running example]
+\label{lagrangian:ex:sensitivity}
+For the problem of \cref{lagrangian:ex:running},
+$v(u)=\frac12(2-u)^2$ for $u\le2$ (\cref{lagrangian:ex:value}), which is
+differentiable at $0$ with $v'(0)=-2$: the multiplier is
+$\lambda_\star=2=-v'(0)$, as \cref{lagrangian:prop:sensitivity}(iii)
+says. Relax the constraint to $x_1+x_2\ge1.9$, that is $u=0.1$. The
+bound (i) predicts $v(0.1)\ge2-2\cdot0.1=1.8$, and the true value is
+$v(0.1)=\frac12\cdot1.9^2=\lagrunvtenth$: the optimal value decreases by
+$0.195$, a little less than $\lambda_\star u=0.2$. Tighten the
+constraint to $x_1+x_2\ge3$, that is $u=-1$: the bound gives
+$v(-1)\ge2+2=4$, and the true value is $v(-1)=\frac12\cdot3^2=4.5$.
+\end{example}
+
+\begin{example*}[A kink of the value function: several multipliers]
+\pagelabel{lagrangian:ex:kink}
+On $\R$, minimise $f_0(x)=\max\{-x,-2x\}$ subject to $f_1(x)=x\le0$.
+The function $f_0$ is convex (a maximum of two linear functions),
+equal to $-2x$ for $x\le0$ and to $-x$ for $x\ge0$, and decreasing. A
+point is admissible for $u$ if $x\le u$, and $f_0$ is smallest at
+$x=u$: the value function is $v(u)=f_0(u)=\max\{-u,-2u\}$, and
+$p_\star=v(0)=0$ with the solution $\xs=0$. By
+\cref{subgradients:thm:max}, $\subd v(0)=\conv\{-1,-2\}=[-2,-1]$. By
+\cref{lagrangian:prop:sensitivity}(ii), the Lagrange multipliers are
+the numbers $\lambda\in[1,2]$. Directly:
+$\Lag(x,\lambda)=\max\{-x,-2x\}+\lambda x$ equals $(\lambda-2)x$ for
+$x\le0$ and $(\lambda-1)x$ for $x\ge0$; its infimum over $\R$ is $0$ if
+$1\le\lambda\le2$ and $-\infty$ otherwise. The two ends of the interval
+are the two one-sided rates: relaxing the constraint by $t>0$ gains
+$v(0)-v(t)=t$, the smallest multiplier times $t$, and tightening it by
+$t$ costs $v(-t)-v(0)=2t$, the largest multiplier times $t$
+(\cref{lagrangian:fig:kink}).
+\end{example*}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=6.4cm, xmin=-1.3, xmax=3,
+    ymin=-3, ymax=2.5, xlabel={$u$}, ylabel={$s$}, xtick={-1,0,1,2},
+    ytick={-2,0,2}, tick label style={font=\scriptsize},
+    label style={font=\small}, axis on top]
+  \fill[bookaccent!12] (axis cs:-1.25,2.5) -- (axis cs:0,0)
+    -- (axis cs:3,-3) -- (axis cs:3,2.5) -- cycle;
+  \draw[black!50, thin] (axis cs:0,-3) -- (axis cs:0,2.5);
+  \addplot[bookexample, thick] coordinates {(-1.3,1.3) (3,-3)};
+  \addplot[bookpitfall, thick] coordinates {(-1.25,2.5) (1.5,-3)};
+  \addplot[bookkey, thick] coordinates {(-1.3,1.95) (2,-3)};
+  \addplot[black, very thick] coordinates {(-1.25,2.5) (0,0) (3,-3)};
+  \addplot[only marks, mark=*, mark size=1.7pt] coordinates {(0,0)};
+  \node[bookaccent, font=\small] at (axis cs:1.5,1.2) {$\mathcal E$};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:1.45,-1.4)
+    {$v$};
+  \node[font=\scriptsize, bookexample, anchor=west]
+    at (axis cs:-1.27,0.5) {slope $-1$};
+  \node[font=\scriptsize, bookkey, anchor=west]
+    at (axis cs:2.05,-2.78) {slope $-\frac32$};
+  \node[font=\scriptsize, bookpitfall, anchor=west]
+    at (axis cs:0.05,-1.85) {slope $-2$};
+\end{axis}
+\end{tikzpicture}
+\caption{A value function with a kink at the origin,
+$v(u)=\max\{-u,-2u\}$ (black), and the set $\mathcal E$ (blue). Every
+line through the origin (black dot) with a slope between $-2$ and $-1$
+stays below the graph: the lines of slopes $-1$ (orange, which
+coincides with the graph for $u\ge0$), $-\frac32$ (purple) and $-2$
+(red, which coincides with the graph for $u\le0$) are drawn. The
+Lagrange multipliers are all the numbers of $[1,2]$.}
+\label{lagrangian:fig:kink}
+\end{figure}
+
+% =====================================================================
+\section{Saddle points and a minimax theorem}
+\label{lagrangian:sec:saddle}
+% =====================================================================
+
+The primal and the dual problem are the two halves of one symmetric
+statement about the Lagrangian. The dual value is, by definition,
+obtained by minimising $\Lag$ in $x$ first and maximising in the
+multipliers next. The primal value is obtained in the other order:
+
+\begin{lemma}[The primal problem as a min--max]
+\label{lagrangian:lem:penalty}
+Consider the convex problem \eqref{lagrangian:eq:problem}, with
+constraint set $C$, and let $x\in\dom f_0$. Then
+\[
+  \sup\bigl\{\Lag(x,\lambda,\nu):\lambda\in\R^p,\ \lambda\ge0,\
+  \nu\in\R^q\bigr\}=
+  \begin{cases}
+    f_0(x)&\text{if }x\in C,\\
+    +\infty&\text{if }x\notin C .
+  \end{cases}
+\]
+Consequently
+\[
+  p_\star=\inf_{x\in\dom f_0}\ \sup_{\lambda\ge0,\ \nu}
+  \Lag(x,\lambda,\nu),\qquad
+  d_\star=\sup_{\lambda\ge0,\ \nu}\ \inf_{x\in\dom f_0}
+  \Lag(x,\lambda,\nu).
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Case $x\in C$.} For $\lambda\ge0$ and $\nu\in\R^q$,
+$\Lag(x,\lambda,\nu)\le f_0(x)$ (Step~1 of the proof of
+\cref{lagrangian:thm:weak}), and $\Lag(x,0,0)=f_0(x)$. So the supremum
+is $f_0(x)$.
+
+\emph{Case $x\notin C$.} Either $f_i(x)>0$ for some $i$: then
+$\Lag(x,te_i,0)=f_0(x)+tf_i(x)\to+\infty$ as $t\to+\infty$. Or
+$Ax\ne b$: then, with $\nu=t(Ax-b)$,
+$\Lag(x,0,\nu)=f_0(x)+t\norm{Ax-b}^2\to+\infty$ as $t\to+\infty$. In
+both cases the supremum is $+\infty$.
+
+\emph{The two formulas.} By the first part, the infimum over
+$x\in\dom f_0$ of the supremum is the infimum of $f_0$ over
+$C\cap\dom f_0$, which is $p_\star$ (it is $+\infty$ if this set is
+empty). The formula for $d_\star$ is its definition
+(\cref{lagrangian:def:dual}).
+\end{proof}
+
+A point that violates a constraint is punished by an infinite cost when
+the prices are chosen after the point. Weak duality,
+$d_\star\le p_\star$, is thus an instance of a general fact about the
+order of a minimisation and a maximisation, in which no convexity is
+involved.
+
+\begin{lemma}[Max--min inequality]
+\label{lagrangian:lem:maxmin}
+Let $X$ and $Y$ be non-empty sets and $K:X\times Y\to\R$ a function.
+Then
+\[
+  \sup_{y\in Y}\ \inf_{x\in X}K(x,y)\le\inf_{x\in X}\ \sup_{y\in Y}K(x,y),
+\]
+as elements of $[-\infty,+\infty]$.
+\end{lemma}
+
+\begin{proof}
+Let $x_0\in X$ and $y_0\in Y$. Then
+$\inf_{x\in X}K(x,y_0)\le K(x_0,y_0)\le\sup_{y\in Y}K(x_0,y)$. The left
+side does not depend on $x_0$, so it is a lower bound of the numbers
+$\sup_{y}K(x_0,y)$, $x_0\in X$:
+$\inf_xK(x,y_0)\le\inf_{x_0}\sup_yK(x_0,y)$. The right side of this
+inequality does not depend on $y_0$; taking the supremum over
+$y_0\in Y$ gives the claim.
+\end{proof}
+
+\begin{intuition}
+Two players: the first one chooses $x$ and wants $K(x,y)$ small, the
+second one chooses $y$ and wants it large. On the right side of the
+inequality the first player moves first and the second one answers
+knowing $x$; on the left side the order is reversed. Moving second can
+only help: the player who minimises gets a value that is smaller or
+equal when moving second. Equality means that the order does not
+matter, and this happens exactly when the game has an equilibrium.
+\end{intuition}
+
+\begin{definition}[Saddle point]
+\label{lagrangian:def:saddle}
+Let $X$ and $Y$ be non-empty sets and $K:X\times Y\to\R$. A pair
+$(\xs,y_\star)\in X\times Y$ is a \emph{saddle point} of $K$ on
+$X\times Y$ if
+\[
+  K(\xs,y)\le K(\xs,y_\star)\le K(x,y_\star)\qquad
+  \text{for all }x\in X\text{ and }y\in Y .
+\]
+A \emph{saddle point of the Lagrangian} of the convex problem
+\eqref{lagrangian:eq:problem} is a saddle point
+$(\xs,(\lambda_\star,\nu_\star))$ of $\Lag$ on
+$X=\dom f_0$ and $Y=\{(\lambda,\nu)\in\R^p\times\R^q:\lambda\ge0\}$.
+\end{definition}
+
+At a saddle point, $\xs$ minimises $K(\,\cdot\,,y_\star)$ and $y_\star$
+maximises $K(\xs,\,\cdot\,)$: neither player gains by changing alone.
+
+\begin{theorem}[Saddle points of the Lagrangian]
+\label{lagrangian:thm:saddle}
+Consider the convex problem \eqref{lagrangian:eq:problem}, and let
+$\xs\in\dom f_0$, $\lambda_\star\in\R^p$ with $\lambda_\star\ge0$, and
+$\nu_\star\in\R^q$. The following are equivalent:
+\begin{enumerate}
+  \item $(\xs,(\lambda_\star,\nu_\star))$ is a saddle point of the
+        Lagrangian;
+  \item $\xs$ is a solution of the primal problem and
+        $(\lambda_\star,\nu_\star)$ is a Lagrange multiplier (that is,
+        a dual solution, with $p_\star=d_\star$);
+  \item $(\xs,\lambda_\star,\nu_\star)$ satisfies the KKT conditions of
+        \cref{lagrangian:thm:kkt}.
+\end{enumerate}
+In this case
+$\Lag(\xs,\lambda_\star,\nu_\star)=p_\star=d_\star$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: (i) implies (ii).} Let
+$\gamma=\Lag(\xs,\lambda_\star,\nu_\star)$, a real number. The left
+inequality of the saddle point says that
+$\sup_{\lambda\ge0,\nu}\Lag(\xs,\lambda,\nu)\le\gamma<+\infty$, and the
+supremum is at least $\gamma$ (take
+$(\lambda,\nu)=(\lambda_\star,\nu_\star)$). By
+\cref{lagrangian:lem:penalty}, a finite supremum means $\xs\in C$, and
+the supremum is $f_0(\xs)$: so $\xs$ is feasible and $f_0(\xs)=\gamma$.
+The right inequality says that $\xs$ minimises
+$\Lag(\,\cdot\,,\lambda_\star,\nu_\star)$ over $\dom f_0$:
+$\varphi(\lambda_\star,\nu_\star)=\gamma$. By weak duality
+(\cref{lagrangian:thm:weak}),
+\[
+  \gamma=\varphi(\lambda_\star,\nu_\star)\le d_\star\le p_\star
+  \le f_0(\xs)=\gamma .
+\]
+So $f_0(\xs)=p_\star$ and
+$\varphi(\lambda_\star,\nu_\star)=p_\star$: (ii) holds, and
+$\gamma=p_\star=d_\star$.
+
+\emph{Step 2: (ii) implies (iii).} This is
+\cref{lagrangian:thm:kkt}(ii).
+
+\emph{Step 3: (iii) implies (i).} Assume the KKT conditions. By
+stationarity and \cref{lagrangian:lem:stationarity},
+$\Lag(\xs,\lambda_\star,\nu_\star)\le\Lag(x,\lambda_\star,\nu_\star)$
+for all $x\in\dom f_0$: the right inequality. By complementary
+slackness and $A\xs=b$,
+$\Lag(\xs,\lambda_\star,\nu_\star)=f_0(\xs)$; and for $\lambda\ge0$ and
+$\nu\in\R^q$, since $\xs\in C$,
+$\Lag(\xs,\lambda,\nu)\le f_0(\xs)$ (Step~1 of the proof of
+\cref{lagrangian:thm:weak}). Hence
+$\Lag(\xs,\lambda,\nu)\le\Lag(\xs,\lambda_\star,\nu_\star)$: the left
+inequality.
+\end{proof}
+
+\begin{example}[The saddle point of the running example]
+\label{lagrangian:ex:saddle}
+For $\Lag(x,\lambda)=x_1^2+x_2^2+\lambda(2-x_1-x_2)$, the solution
+$\xs=(1,1)$ and the multiplier $\lambda_\star=2$ give
+$\Lag(\xs,\lambda)=2+\lambda\cdot0=2$ for every $\lambda\ge0$, and
+\[
+  \Lag(x,2)=x_1^2+x_2^2+4-2x_1-2x_2=(x_1-1)^2+(x_2-1)^2+2\ge2 .
+\]
+So $\Lag(\xs,\lambda)\le\Lag(\xs,2)=2\le\Lag(x,2)$ for all $x\in\R^2$
+and $\lambda\ge0$: a saddle point, with the value $2=p_\star=d_\star$.
+\end{example}
+
+By \cref{lagrangian:thm:saddle}, strong duality with attainment on both
+sides is the existence of a saddle point of the Lagrangian. For general
+functions $K$, the existence of a saddle point is the subject of
+minimax theorems. The one below is for compact convex sets. A function
+$\chi:X\to\R$ on a convex set $X\subset\R^n$ is called \emph{convex
+on $X$} if $\chi((1-t)x+ty)\le(1-t)\chi(x)+t\chi(y)$ for all
+$x,y\in X$ and $t\in[0,1]$, that is, if its extension by $+\infty$
+outside $X$ is convex (\cref{functions:prop:domain}); and
+\emph{concave on $X$} if $-\chi$ is convex on $X$.
+
+\begin{theorem}[Minimax theorem]
+\label{lagrangian:thm:minimax}
+Let $X\subset\R^n$ and $Y\subset\R^l$ be non-empty compact convex sets,
+and let $K:X\times Y\to\R$ be a function such that
+\begin{itemize}
+  \item for every $y\in Y$, the function $K(\,\cdot\,,y)$ is convex and
+        continuous on $X$;
+  \item for every $x\in X$, the function $K(x,\,\cdot\,)$ is concave
+        and continuous on $Y$.
+\end{itemize}
+(In particular, $K$ may be any continuous function on $X\times Y$ that
+is convex in $x$ and concave in $y$.) Then $K$ has a saddle point
+$(\xs,y_\star)$ on $X\times Y$, and
+\[
+  \min_{x\in X}\ \max_{y\in Y}K(x,y)=K(\xs,y_\star)
+  =\max_{y\in Y}\ \min_{x\in X}K(x,y),
+\]
+where all the minima and maxima are attained.
+\end{theorem}
+
+\begin{proof}
+The idea: for finitely many strategies $y_1,\dots,y_k$ of the second
+player, a separation argument produces one mixture of them that is as
+good against every $x$ as the whole finite set is; compactness of $X$
+then passes from finite sets to all of $Y$.
+
+For $x\in X$ and $y\in Y$, the functions $K(x,\,\cdot\,)$ and
+$K(\,\cdot\,,y)$ are continuous on non-empty compact sets, so they
+attain their maximum and their minimum (\topo{Corollary~11.9}). Let
+\[
+  \overline K(x)=\max_{y\in Y}K(x,y),\qquad
+  \underline K(y)=\min_{x\in X}K(x,y),\qquad
+  \gamma=\sup_{y\in Y}\underline K(y).
+\]
+By \cref{lagrangian:lem:maxmin},
+$\gamma\le\inf_{x\in X}\overline K(x)$; in particular $\gamma$ is a
+real number.
+
+\emph{Step 1: finitely many $y$.} Let $y_1,\dots,y_k\in Y$. We show
+that there is a point $x\in X$ with
+\begin{equation}
+\label{lagrangian:eq:finite}
+  K(x,y_j)\le\gamma\qquad\text{for }j=1,\dots,k .
+\end{equation}
+The function $x\mapsto\max_jK(x,y_j)$ is continuous on the compact set
+$X$ (a maximum of finitely many continuous functions), so it attains
+its minimum $\alpha$ at some point $x_\alpha\in X$
+(\topo{Corollary~11.9}). It is enough to prove $\alpha\le\gamma$: then
+$x=x_\alpha$ satisfies \eqref{lagrangian:eq:finite}. Consider the two
+subsets of $\R^k$
+\begin{align*}
+  \mathcal M&=\{\zeta\in\R^k:\text{there is }x\in X\text{ with }
+  K(x,y_j)\le\zeta_j\text{ for all }j=1,\dots,k\},\\
+  \mathcal T&=\{\zeta\in\R^k:\zeta_j<\alpha\text{ for all }
+  j=1,\dots,k\}.
+\end{align*}
+\emph{Both are convex and non-empty.} $\mathcal T$ is an intersection of
+open half-spaces and contains $(\alpha-1,\dots,\alpha-1)$. $\mathcal M$
+contains $(K(x,y_1),\dots,K(x,y_k))$ for any $x\in X$; and if
+$\zeta,\tilde\zeta\in\mathcal M$ with points $x,\tilde x\in X$, and
+$t\in[0,1]$, then $(1-t)x+t\tilde x\in X$ and, by convexity of
+$K(\,\cdot\,,y_j)$,
+$K((1-t)x+t\tilde x,y_j)\le(1-t)K(x,y_j)+tK(\tilde x,y_j)
+\le(1-t)\zeta_j+t\tilde\zeta_j$, so
+$(1-t)\zeta+t\tilde\zeta\in\mathcal M$.
+
+\emph{They are disjoint.} If $\zeta\in\mathcal M\cap\mathcal T$, there
+is $x\in X$ with $K(x,y_j)\le\zeta_j<\alpha$ for all $j$, so
+$\max_jK(x,y_j)<\alpha$, which contradicts the definition of $\alpha$
+as a minimum.
+
+\emph{Separation.} By \cref{separation:cor:disjoint}, there are
+$\theta\in\R^k$, $\theta\ne0$, and $\beta\in\R$ with
+\[
+  \inner\theta\zeta\le\beta\ \text{ for all }\zeta\in\mathcal T,
+  \qquad
+  \inner\theta\zeta\ge\beta\ \text{ for all }\zeta\in\mathcal M .
+\]
+\emph{$\theta\ge0$.} If $\theta_j<0$ for some $j$, the points
+$\zeta=(\alpha-1,\dots,\alpha-1)-te_j$, $t\ge0$, are in $\mathcal T$ and
+$\inner\theta\zeta=(\alpha-1)\sum_i\theta_i-t\theta_j\to+\infty$ as
+$t\to+\infty$, which contradicts $\inner\theta\zeta\le\beta$. So
+$\theta\ge0$, and $\sum_j\theta_j>0$ because $\theta\ne0$. Dividing
+$\theta$ and $\beta$ by $\sum_j\theta_j$, we may assume
+$\sum_j\theta_j=1$.
+
+\emph{$\beta\ge\alpha$.} For $\eps>0$ the point
+$(\alpha-\eps,\dots,\alpha-\eps)$ is in $\mathcal T$, so
+$\alpha-\eps=\sum_j\theta_j(\alpha-\eps)\le\beta$; letting
+$\eps\to0$, $\alpha\le\beta$.
+
+\emph{A mixture.} Let $\bar y=\sum_j\theta_jy_j$, a convex combination
+of points of $Y$, so $\bar y\in Y$ (\cref{sets:lem:combinations}). Let
+$x\in X$. The point $(K(x,y_1),\dots,K(x,y_k))$ is in $\mathcal M$, so
+$\sum_j\theta_jK(x,y_j)\ge\beta\ge\alpha$. The function
+$-K(x,\,\cdot\,)$, extended by $+\infty$ outside $Y$, is convex;
+therefore, by Jensen's inequality (\cref{functions:prop:jensen}),
+$-K(x,\bar y)\le-\sum_j\theta_jK(x,y_j)$, that is
+\[
+  K(x,\bar y)\ge\sum_{j=1}^k\theta_jK(x,y_j)\ge\alpha .
+\]
+This holds for every $x\in X$, so $\underline K(\bar y)\ge\alpha$, and
+$\gamma\ge\underline K(\bar y)\ge\alpha$.
+
+\emph{Step 2: all $y$ at once.} For $y\in Y$ let
+$X_y=\{x\in X:K(x,y)\le\gamma\}$. Since $K(\,\cdot\,,y)$ is continuous
+on $X$, the set $X_y$ is a closed subset of the metric space $X$
+(\topo{Theorem~7.6}(iii)). By Step~1, every finite family
+$X_{y_1},\dots,X_{y_k}$ has a common point. The space $X$ is compact;
+therefore, by \topo{Theorem~11.3} (a family of closed subsets of a
+compact space whose finite subfamilies have common points has a common
+point), there is a point $\xs\in\bigcap_{y\in Y}X_y$:
+\[
+  K(\xs,y)\le\gamma\qquad\text{for all }y\in Y .
+\]
+Hence $\overline K(\xs)\le\gamma$. With
+$\gamma\le\inf_x\overline K(x)\le\overline K(\xs)$ this gives
+\[
+  \overline K(\xs)=\min_{x\in X}\overline K(x)=\gamma .
+\]
+
+\emph{Step 3: the other player.} The function
+$\tilde K(y,x)=-K(x,y)$ on $Y\times X$ satisfies the hypotheses of the
+theorem with the roles of the two sets exchanged: it is convex and
+continuous in its first variable $y$, concave and continuous in its
+second variable $x$. Steps~1 and~2 applied to $\tilde K$ give a point
+$y_\star\in Y$ at which $y\mapsto\max_{x\in X}\tilde K(y,x)
+=-\underline K(y)$ attains its minimum, and say that this minimum is
+equal to $\sup_{x\in X}\min_{y\in Y}\tilde K(y,x)
+=\sup_{x}\bigl(-\overline K(x)\bigr)=-\inf_x\overline K(x)=-\gamma$.
+So $\underline K(y_\star)=\max_{y\in Y}\underline K(y)=\gamma$.
+
+\emph{Step 4: the saddle point.} By Steps~2 and~3, for all $x\in X$ and
+$y\in Y$,
+\[
+  K(\xs,y)\le\overline K(\xs)=\gamma=\underline K(y_\star)\le
+  K(x,y_\star).
+\]
+Taking $y=y_\star$ on the left and $x=\xs$ on the right:
+$K(\xs,y_\star)\le\gamma\le K(\xs,y_\star)$, so
+$K(\xs,y_\star)=\gamma$, and the display says that $(\xs,y_\star)$ is a
+saddle point. The three numbers of the statement are
+$\min_x\overline K(x)=\gamma$, $K(\xs,y_\star)=\gamma$ and
+$\max_y\underline K(y)=\gamma$.
+\end{proof}
+
+\begin{example}[A convex--concave function on a square]
+\label{lagrangian:ex:minimax}
+Let $X=Y=[-1,1]$ and $K(x,y)=x^2-2xy-y^2$. For a fixed $y$, the function
+$x\mapsto K(x,y)$ has the second derivative $2>0$: convex. For a fixed
+$x$, $y\mapsto K(x,y)$ has the second derivative $-2<0$: concave. The
+hypotheses of \cref{lagrangian:thm:minimax} hold.
+
+\emph{First player first.} For a fixed $x$, the concave function
+$y\mapsto K(x,y)$ has the derivative $-2x-2y$, which vanishes at
+$y=-x\in[-1,1]$: $\overline K(x)=K(x,-x)=x^2+2x^2-x^2=2x^2$. Its
+minimum over $X$ is $0$, at $x=0$.
+
+\emph{Second player first.} For a fixed $y$, the convex function
+$x\mapsto K(x,y)$ has the derivative $2x-2y$, which vanishes at
+$x=y\in[-1,1]$: $\underline K(y)=K(y,y)=y^2-2y^2-y^2=-2y^2$. Its
+maximum over $Y$ is $0$, at $y=0$.
+
+So $\min_x\max_yK=0=\max_y\min_xK$, and $(0,0)$ is a saddle point:
+$K(0,y)=-y^2\le0=K(0,0)\le x^2=K(x,0)$.
+\end{example}
+
+\bookroom{18\baselineskip}
+\Cref{lagrangian:fig:minimax} draws the two functions of this example
+on the same axis: the first player's worst cases $\overline K$, and the
+second player's worst cases $\underline K$.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=8.4cm, height=5.2cm, xmin=-1.05, xmax=1.05, ymin=-2.3,
+    ymax=2.3, xlabel={$x$ (blue curve), $y$ (orange curve)},
+    xtick={-1,0,1}, ytick={-2,0,2}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=81]
+  \addplot[bookaccent, very thick, domain=-1:1] {2*x^2};
+  \addplot[bookexample, very thick, domain=-1:1] {-2*x^2};
+  \addplot[only marks, mark=*, mark size=1.7pt] coordinates {(0,0)};
+  \node[font=\scriptsize, bookaccent, anchor=north]
+    at (axis cs:0,1.75) {$\overline K(x)=2x^2$};
+  \node[font=\scriptsize, bookexample, anchor=south]
+    at (axis cs:0,-1.75) {$\underline K(y)=-2y^2$};
+\end{axis}
+\end{tikzpicture}
+\caption{\Cref{lagrangian:ex:minimax}: for $K(x,y)=x^2-2xy-y^2$ on
+$[-1,1]^2$, the functions $\overline K(x)=\max_yK(x,y)$ (blue) and
+$\underline K(y)=\min_xK(x,y)$ (orange), drawn on the same horizontal
+axis. The minimum of the blue curve and the maximum of the orange one
+are both $0$, at the saddle point (black dot).}
+\label{lagrangian:fig:minimax}
+\end{figure}
+
+\begin{example*}[Without concavity, or without compactness]
+\pagelabel{lagrangian:ex:minimax-fails}
+(a) \emph{No concavity.} Let $X=Y=[0,1]$ and $K(x,y)=(x-y)^2$, which is
+continuous, convex in $x$, and convex (not concave) in $y$. For a fixed
+$x$, the convex function $y\mapsto(x-y)^2$ is largest at an end of
+$[0,1]$: $\overline K(x)=\max\{x^2,(1-x)^2\}$, whose minimum is
+$\frac14$, at $x=\frac12$. For a fixed $y$, the choice $x=y$ gives
+$\underline K(y)=0$. So
+\[
+  \max_y\min_xK=0<\tfrac14=\min_x\max_yK
+\]
+(on a grid the script finds $\lagmmmaxmin$ and $\lagmmminmax$). There
+is no saddle point: the
+player who moves second, knowing the other's choice, has a real
+advantage.
+
+(b) \emph{No compactness.} Let $X=Y=\R$ and $K(x,y)=x+y$, which is
+linear in each variable. Then $\sup_yK(x,y)=+\infty$ for every $x$ and
+$\inf_xK(x,y)=-\infty$ for every $y$:
+$\sup_y\inf_xK=-\infty<+\infty=\inf_x\sup_yK$.
+
+(c) \emph{Lagrangians.} The Lagrangian of a convex problem is convex in
+$x$ (for $\lambda\ge0$) and affine, hence concave, in $(\lambda,\nu)$,
+but the set of the multipliers $\{(\lambda,\nu):\lambda\ge0\}$ is not
+compact. \Cref{lagrangian:thm:minimax} does not apply, and the example
+``A convex problem with a duality gap'' (p.~\pageref{lagrangian:ex:gap})
+shows that its conclusion can fail:
+$\sup\inf\Lag=d_\star=0<1=p_\star=\inf\sup\Lag$
+(\cref{lagrangian:lem:penalty}). For Lagrangians, Slater's condition
+plays the part of compactness.
+\end{example*}
+
+\bookroom{18\baselineskip}
+\Cref{lagrangian:fig:minimax-fails} shows the two functions of part (a)
+of this example: they do not meet.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=8.4cm, height=5.2cm, xmin=-0.05, xmax=1.05,
+    ymin=-0.15, ymax=1.1, xlabel={$x$ (blue curve), $y$ (orange line)},
+    xtick={0,0.5,1}, ytick={0,0.25,1},
+    yticklabels={$0$,$\frac14$,$1$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=81]
+  \addplot[bookaccent, very thick, domain=0:0.5] {(1-x)^2};
+  \addplot[bookaccent, very thick, domain=0.5:1] {x^2};
+  \addplot[bookexample, very thick, domain=0:1] {0};
+  \addplot[black!50, thin, dotted] coordinates {(0.5,0) (0.5,0.25)};
+  \addplot[only marks, mark=*, mark size=1.7pt] coordinates
+    {(0.5,0.25)};
+  \node[font=\scriptsize, bookaccent, anchor=south]
+    at (axis cs:0.5,0.62) {$\overline K(x)=\max\{x^2,(1-x)^2\}$};
+  \node[font=\scriptsize, bookexample, anchor=south]
+    at (axis cs:0.82,0.02) {$\underline K(y)=0$};
+\end{axis}
+\end{tikzpicture}
+\caption{Part (a) of the example: for $K(x,y)=(x-y)^2$ on $[0,1]^2$,
+which is not concave in $y$, the function
+$\overline K(x)=\max_yK(x,y)$ (blue) has the minimum $\frac14$ (black
+dot), while $\underline K(y)=\min_xK(x,y)$ (orange) is $0$ for every
+$y$: the two values differ.}
+\label{lagrangian:fig:minimax-fails}
+\end{figure}
+
+\begin{remark}[Matrix games]
+\label{lagrangian:rem:games}
+For an $n\times l$ matrix $M$, the function $K(x,y)=\inner x{My}$ on
+$\simplex n\times\simplex l$ is linear in each variable, and the
+simplices are compact and convex: \cref{lagrangian:thm:minimax} gives
+$\min_x\max_y\inner x{My}=\max_y\min_x\inner x{My}$. This is von
+Neumann's theorem on matrix games, which \cref{linear:thm:minimax}
+obtains from the duality of linear programs.
+\end{remark}
+
+% =====================================================================
+\begin{mlthread}[Duality in machine learning]
+\textbf{Support vector machines.} The maximum-margin classifier
+minimises $\frac12\norm w^2$ under one affine constraint per data
+point. All the constraints are affine, so the refined Slater condition
+holds as soon as the data are separable, and the KKT conditions
+characterise the solution (\cref{lagrangian:thm:kkt}(iii)).
+Complementary slackness says that only the points whose constraint is
+active, the \emph{support vectors}, have a non-zero multiplier; and the
+dual problem involves the data only through inner products, which is
+what makes kernels possible. \Cref{ch:models} carries this out.
+
+\textbf{Softmax and exponential families.} The solution of the
+entropy problem is $x_i\propto e^{-\nu a_i}$
+(\cref{lagrangian:prop:entropy}). With several linear constraints
+$\inner{a^{(k)}}x=m_k$ the same computation gives
+$x=\softmax\bigl(-\sum_k\nu_ka^{(k)}\bigr)$: the softmax layer of a
+classifier is the distribution of largest entropy among those that
+reproduce given averages of the features, and the weights of the layer
+are Lagrange multipliers.
+
+\textbf{Constraints and penalties.} A model can be regularised by a
+constraint, $\norm x_1\le\tau$, or by a penalty, $+\lambda\norm x_1$.
+A minimizer of the penalised problem always solves the constrained
+problem for some budget $\tau$, and under Slater's condition a solution
+of the constrained problem minimises the penalised problem for some
+$\lambda\ge0$, the penalty parameter being a Lagrange multiplier of the
+constraint (\cref{lagrangian:exr:penalty}); by
+\cref{lagrangian:prop:sensitivity}, $\lambda$ bounds the rate at which
+the training loss decreases when the budget $\tau$ grows.
+
+\textbf{Minimax training.} Adversarial training and generative
+adversarial networks minimise over the parameters of one model a
+maximum over a perturbation or over a second model. When the function
+is convex--concave on compact convex sets,
+\cref{lagrangian:thm:minimax} guarantees an equilibrium and the order
+of the two players is irrelevant. For networks the function is neither
+convex nor concave, the theorem does not apply, and the two orders can
+give different values, as in the example ``Without concavity, or without
+compactness'' (p.~\pageref{lagrangian:ex:minimax-fails}).
+
+\textbf{Algorithms.} The dual function is concave whatever the primal
+problem is, and its value gives a certificate of the quality of a
+point. Dual ascent, the method of multipliers and ADMM
+(\cref{ch:splitting}) maximise it; interior-point methods
+(\cref{ch:interior}) follow a path of approximate KKT points.
+\end{mlthread}
+
+\begin{sources}
+Boyd--Vandenberghe, Chapter~5, is the reference for this chapter:
+Sections~5.1.1 to~5.1.3 (Lagrangian, dual function, lower bound), 5.1.5
+(the least-norm problem and linear programs), 5.1.6 (dual function and
+conjugates), 5.2.2 and~5.2.3 (weak duality, Slater's condition, stated
+there with the refinement for affine inequalities and without proof of
+it), 5.3.1 and~5.3.2 (the geometric interpretation, and a proof of
+strong duality under the additional assumptions that the domain has a
+non-empty interior and that $A$ has full row rank), 5.4 (saddle
+points), 5.5.2 and~5.5.3 (complementary slackness and KKT conditions,
+for differentiable functions; water-filling is Example~5.2), 5.5.5
+(entropy maximisation, Example~5.3), 5.6 (perturbation and
+sensitivity). Their Exercise~5.21 is a convex problem with a duality
+gap, with a constraint function that is not finite everywhere; the
+example with a gap given here has finite functions. Beck states the KKT
+conditions with subgradients in Theorem~3.78 (Section~3.7; inequality
+constraints, Slater's condition) and quotes the strong duality theorem
+with affine constraints and relative interiors, Theorem~A.1 of his
+Appendix~A, from Bertsekas, Nedi\'c and Ozdaglar, \emph{Convex Analysis
+and Optimization} (Proposition~6.4.4, as cited by Beck; that book was
+not consulted); the projection on the simplex
+is his Corollary~6.29. Nesterov, Theorem~3.1.26, gives the KKT theorem
+under Slater's condition, and Section~3.1.8 several minimax theorems
+(Theorems~3.1.29 and~3.1.30). Gallier--Quaintance treats the
+differentiable case in Sections~14.3 (KKT conditions, Theorem~14.2),
+14.7 (saddle points, Theorem~14.4), 14.8 (weak and strong duality) and
+14.9 (equality constraints, Theorem~14.6). Krantz, Section~6.1, proves
+Sion's minimax theorem, which is more general than
+\cref{lagrangian:thm:minimax}. Moklyachuk, Section~6.6, calls the
+Lagrange multipliers Kuhn--Tucker vectors and discusses the value
+function (Section~6.6.4) and its economic interpretation
+(Section~6.6.5). The proofs given here are organised differently: the
+value function comes first; strong duality is proved with the proper
+separation theorem of \cref{ch:separation}, which avoids the
+assumptions on the interior of the domain and on the rank of $A$; the
+refinement for affine constraints is proved by induction on their
+number; the KKT conditions are obtained from the sum rule of
+\cref{ch:subgradients}; and the minimax theorem is proved by
+separation in $\R^k$ and the finite intersection property.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item The dual function
+        $\varphi(\lambda,\nu)=\inf_x\Lag(x,\lambda,\nu)$ is concave and
+        gives lower bounds: $\varphi(\lambda,\nu)\le p_\star$ for
+        $\lambda\ge0$, so $d_\star\le p_\star$
+        (\cref{lagrangian:def:dual,lagrangian:prop:concave,%
+lagrangian:thm:weak}).
+  \item The value function $v(u,w)$ is convex and non-increasing in
+        $u$; $\varphi(\lambda,\nu)$ is the height at which the
+        hyperplane of slope $-(\lambda,\nu)$ below the achievable
+        triples crosses the vertical axis; the Lagrange multipliers are
+        the vectors $(\lambda,\nu)$ with $-(\lambda,\nu)\in\subd v(0,0)$
+        (\cref{lagrangian:def:value,lagrangian:prop:value}).
+  \item A convex problem can have a duality gap, or no gap and no
+        multiplier (p.~\pageref{lagrangian:ex:gap} and
+        p.~\pageref{lagrangian:ex:no-multiplier}). If $p_\star$ is
+        finite and there is a point of $\ri\dom f_0$ that satisfies the
+        equalities, the affine inequalities, and the other inequalities
+        strictly, then a Lagrange multiplier exists
+        (\cref{lagrangian:thm:slater}).
+  \item KKT conditions: primal feasibility, $\lambda\ge0$,
+        $\lambda_if_i(x)=0$, and
+        $0\in\subd f_0(x)+\sum_i\lambda_i\subd f_i(x)+A\tp\nu$. They are
+        always sufficient, and necessary when a multiplier exists, in
+        particular under Slater's condition
+        (\cref{lagrangian:thm:kkt}).
+  \item Under Slater's condition, the normal cone of a constraint set
+        is generated by the subgradients of the active inequality
+        constraints and the vectors $A\tp\nu$
+        (\cref{lagrangian:prop:normal-cone}).
+  \item Projection on the simplex: $x_i=\max\{z_i-\nu_\star,0\}$;
+        water-filling: $x_i=\max\{\ell_\star-\alpha_i,0\}$; maximum
+        entropy with a given mean: $x=\softmax(-\nu_\star a)$
+        (\cref{lagrangian:prop:simplex,lagrangian:ex:water,%
+lagrangian:prop:entropy}).
+  \item Multipliers are sensitivities:
+        $v(u,w)\ge p_\star-\inner\lambda u-\inner\nu w$, and
+        $(\lambda,\nu)=-\nabla v(0,0)$ when $v$ is differentiable at the
+        origin (\cref{lagrangian:prop:sensitivity}).
+  \item $(\xs,\lambda_\star,\nu_\star)$ is a saddle point of the
+        Lagrangian if and only if $\xs$ is a primal solution and
+        $(\lambda_\star,\nu_\star)$ a Lagrange multiplier. A function
+        that is convex--concave and continuous on a product of compact
+        convex sets has a saddle point, and
+        $\min_x\max_yK=\max_y\min_xK$
+        (\cref{lagrangian:thm:saddle,lagrangian:thm:minimax}).
+\end{itemize}
+\end{chaptersummary}
+
+% =====================================================================
+\section*{Exercises}
+% =====================================================================
+
+\begin{exercise}[A quadratic problem with one constraint]
+\label{lagrangian:exr:quadratic}
+On $\R^2$, minimise $f_0(x)=(x_1-1)^2+(x_2-2)^2$ subject to
+$x_1+2x_2\le2$.
+\begin{enumerate}
+  \item Compute the dual function $\varphi(\lambda)$ for
+        $\lambda\ge0$, and solve the dual problem.
+  \item Find the minimizer $x(\lambda)$ of the Lagrangian for the
+        optimal $\lambda$; check that it is feasible and deduce
+        $p_\star$ and the solution.
+  \item Compute the value function $v(u)$ for all $u\in\R$ and check
+        that $v'(0)=-\lambda_\star$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[The dual of a linear program in standard form]
+\label{lagrangian:exr:lp}
+Let $c\in\R^n$, $A$ a $q\times n$ matrix and $b\in\R^q$, and consider
+the linear program: minimise $\inner cx$ subject to $Ax=b$ and
+$x\ge0$.
+\begin{enumerate}
+  \item Write the problem in the form \eqref{lagrangian:eq:problem},
+        compute the dual function, and show that the dual problem is:
+        maximise $-\inner b\nu$ subject to $A\tp\nu+c\ge0$.
+  \item Write the KKT conditions.
+  \item For $n=2$, $q=1$, $c=(1,2)$, $A=(1\ \ 1)$ and $b=1$, solve the
+        primal and the dual problem and check the KKT conditions.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[A linear function on a ball]
+\label{lagrangian:exr:ball}
+Let $c\in\R^n$ with $c\ne0$. Minimise $\inner cx$ subject to
+$\norm x^2\le1$.
+\begin{enumerate}
+  \item Compute the dual function and the dual value.
+  \item Solve the KKT conditions, and give the solution and the
+        Lagrange multiplier.
+  \item What are the Lagrange multipliers when $c=0$?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Equality constraints and conjugates]
+\label{lagrangian:exr:conjugate}
+Let $f_0:\R^n\to\Rx$ be proper and convex, $A$ a $q\times n$ matrix and
+$b\in\R^q$.
+\begin{enumerate}
+  \item Show that the dual function of the problem ``minimise $f_0(x)$
+        subject to $Ax=b$'' is
+        $\varphi(\nu)=-\cj{f_0}(-A\tp\nu)-\inner b\nu$.
+  \item Let $\norm\cdot$ be any norm on $\R^n$, with dual norm
+        $\dnorm\cdot$. Show that the dual of ``minimise $\norm x$
+        subject to $Ax=b$'' is: maximise $-\inner b\nu$ subject to
+        $\dnorm{A\tp\nu}\le1$. If the system $Ax=b$ has a solution, why
+        is there no duality gap?
+  \item For the Euclidean norm, $n=2$, $A=(3\ \ 4)$ and $b=10$,
+        solve both problems.
+\end{enumerate}
+\hint{For (ii), use \cref{conjugates:ex:norm}.}
+\end{exercise}
+
+\begin{exercise}[An infinite duality gap]
+\label{lagrangian:exr:gap}
+On $\R^2$, minimise $f_0(x)=x_1$ subject to
+$f_1(x)=\norm x-x_2\le0$.
+\begin{enumerate}
+  \item Find the constraint set and $p_\star$.
+  \item Show that $\varphi(\lambda)=-\infty$ for every $\lambda\ge0$,
+        so that $d_\star=-\infty$.
+  \item Compute the value function $v(u)$ for every $u\in\R$. Is $v$ a
+        function with values in $\Rx$?
+  \item Which hypothesis of \cref{lagrangian:thm:slater} fails?
+\end{enumerate}
+\hint{For (ii) and (iii), use the points $(-t,s)$ with $s$ large, and
+the inequality $\norm x-x_2\le\frac{x_1^2}{2x_2}$ for $x_2>0$.}
+\end{exercise}
+
+\begin{exercise}[The normal cone of the simplex]
+\label{lagrangian:exr:simplex-cone}
+Let $x\in\simplex n$ and let $Z(x)=\{i:x_i=0\}$.
+\begin{enumerate}
+  \item Using \cref{lagrangian:prop:normal-cone}, show that
+        \[
+          \ncone{\simplex n}x=\Bigl\{\xi\in\R^n:\ \xi_i=\max_j\xi_j
+          \text{ for every }i\notin Z(x)\Bigr\}.
+        \]
+  \item Deduce that a point $x\in\simplex n$ minimises $\inner cx$
+        over the simplex if and only if $x_i=0$ for every $i$ with
+        $c_i>\min_jc_j$.
+  \item For $n=3$, describe the normal cone at the vertex $e_1$, at
+        $(\frac12,\frac12,0)$ and at $(\frac13,\frac13,\frac13)$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Constraints and penalties]
+\label{lagrangian:exr:penalty}
+Let $f,h:\R^n\to\R$ be convex functions.
+\begin{enumerate}
+  \item Let $\lambda\ge0$ and let $\bar x$ be a minimizer of
+        $f+\lambda h$ over $\R^n$. Show that $\bar x$ is a solution of
+        the problem ``minimise $f(x)$ subject to $h(x)\le\tau$'' for
+        $\tau=h(\bar x)$.
+  \item Conversely, let $\tau\in\R$ be such that $h(\tilde x)<\tau$ for
+        some $\tilde x$, and let $\bar x$ be a solution of ``minimise
+        $f(x)$ subject to $h(x)\le\tau$''. Show that there is
+        $\lambda\ge0$ such that $\bar x$ minimises $f+\lambda h$ over
+        $\R^n$.
+  \item For $n=1$, $f(x)=(x-3)^2$ and $h(x)=\abs x$: for each
+        $\tau>0$, find the solution of the constrained problem and the
+        corresponding $\lambda$; for each $\lambda\ge0$, find the
+        minimizer of $f+\lambda h$. Compare.
+  \item Show on the example $f(x)=x$, $h(x)=x^2$, $\tau=0$ that the
+        hypothesis $h(\tilde x)<\tau$ cannot be dropped from (ii).
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Entropy with three outcomes]
+\label{lagrangian:exr:entropy}
+Let $n=3$ and $a=(0,1,2)$, and consider the problem
+\eqref{lagrangian:eq:maxent} of maximal entropy with the mean $m$.
+\begin{enumerate}
+  \item For $m=1$, show that the solution is the uniform distribution
+        and that $\nu_\star=0$.
+  \item For $m=\frac32$, show that the solution is
+        $\xs=\frac1{1+r+r^2}(1,r,r^2)$ with $r=\frac{1+\sqrt{13}}2$,
+        and give $\nu_\star$.
+  \item Without any constraint on the mean (minimise $\psi$ over
+        $\R^3$), what is the solution? Which value of $m$ gives the
+        same solution, and why is the multiplier then $0$?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[A saddle point, and a game without one]
+\label{lagrangian:exr:minimax}
+\begin{enumerate}
+  \item Let $X=[0,2]$, $Y=[-1,1]$ and $K(x,y)=(x-1)^2+xy-y^2$. Check
+        the hypotheses of \cref{lagrangian:thm:minimax}, compute
+        $\overline K(x)=\max_yK(x,y)$ and
+        $\underline K(y)=\min_xK(x,y)$, and find the saddle point and
+        its value.
+  \item Let $X=Y=\{0,1\}$ and $K(x,y)=1$ if $x=y$, $K(x,y)=-1$ if
+        $x\ne y$. Compute $\min_x\max_yK$ and $\max_y\min_xK$. Which
+        hypothesis of \cref{lagrangian:thm:minimax} fails?
+  \item In (ii), let the players choose probabilities: for
+        $s,t\in[0,1]$ let $\hat K(s,t)$ be the mean of $K(x,y)$ when
+        $x=1$ with probability $s$ and $y=1$ with probability $t$,
+        independently. Compute $\hat K$, show that the minimax theorem
+        applies on $[0,1]^2$, and find the saddle point.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[A theorem of the alternative for convex inequalities]
+\label{lagrangian:exr:alternative}
+Let $f_1,\dots,f_p:\R^n\to\R$ be convex functions, $p\ge1$. Show that
+exactly one of the following two statements holds:
+\begin{enumerate}
+  \item there is $x\in\R^n$ with $f_i(x)<0$ for every $i=1,\dots,p$;
+  \item there is $\lambda\in\R^p$ with $\lambda\ge0$,
+        $\lambda\ne0$, and
+        $\sum_{i=1}^p\lambda_if_i(x)\ge0$ for every $x\in\R^n$.
+\end{enumerate}
+Then apply the result to the two functions $f_1(x)=x^2-1$ and
+$f_2(x)=(x-3)^2-1$ on $\R$: which statement holds, and with which
+$x$ or $\lambda$?
+\hint{The two statements cannot both hold: evaluate the sum at the
+point of (i). If (i) fails, consider the problem in the variables
+$(x,s)\in\R^n\times\R$: minimise $s$ subject to $f_i(x)-s\le0$ for all
+$i$. Show that its value is finite and non-negative, and that it has a
+Slater point.}
+\end{exercise}
