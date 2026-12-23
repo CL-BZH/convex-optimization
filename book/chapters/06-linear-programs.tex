@@ -8,7 +8,8 @@ first duality theorem}
 A linear program asks for the smallest value of a linear function on a
 polyhedron. It is the simplest constrained problem of the book, and the
 one in which everything can be computed by hand: the feasible set has
-finitely many corners, an optimal solution sits at one of them, and
+finitely many corners; once the problem is written in a suitable form,
+an optimal solution, if there is one, sits at one of them; and
 optimality is proved by a finite list of multipliers, one per
 constraint. These multipliers solve a second linear program, the
 \emph{dual}, and the two programs have the same value. This is the
@@ -108,7 +109,7 @@ more than $23$.
   \draw[->, black!50] (0,-0.5) -- (0,4.4) node[below left] {$x_2$};
   % constraint lines
   \draw[bookdef, thick] (1.8,4.4) -- (4.3,-0.6);
-  \draw[bookexample, thick] (-0.3,3.65) -- (7.6,-0.3);
+  \draw[bookexample, thick] (-0.3,3.65) -- (7.3,-0.15);
   \draw[bookkey, line width=1.1pt] (-0.3,3) -- (5.8,3);
   \draw[bookaccent, very thick] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3)
     -- cycle;
@@ -232,7 +233,11 @@ inequalities $Ax\le b$, $-Ax\le-b$, so
   \tilde G=\begin{pmatrix}G\\A\\-A\end{pmatrix},\qquad
   \tilde h=\begin{pmatrix}h\\b\\-b\end{pmatrix},
 \end{equation}
-a system of $p+2q$ inequalities. Hence $P$ is closed and convex. Third,
+a system of $p+2q$ inequalities. (If $p=q=0$ there is no constraint
+and $P=\R^n$, which is also a polyhedron:
+$\R^n=\{x\in\R^n:\inner0x\le0\}$.) Hence $P$ is closed and convex, as
+every polyhedron is (see the paragraph that follows
+\cref{separation:def:polyhedron}). Third,
 an optimal solution need not exist, and when one exists it need not be
 unique; \cref{linear:ex:strip} below shows each case.
 
@@ -669,7 +674,8 @@ uses: an extreme point is obtained by choosing some columns of $A$,
 setting the other variables to zero, and solving a square system.
 
 In this section the program is in standard form
-\eqref{linear:eq:standard}, $a_1,\dots,a_n\in\R^q$ are the columns of
+\eqref{linear:eq:standard} with at least one equation ($q\ge1$),
+$a_1,\dots,a_n\in\R^q$ are the columns of
 the $q\times n$ matrix $A$, so that $Ax=\sum_{j=1}^nx_ja_j$, and
 \[
   P=\{x\in\R^n:Ax=b,\ x\ge0\}
@@ -775,21 +781,22 @@ example, a triangle in $\R^3$, which the next example computes.
   \node[bookpitfall, anchor=south west] at (1.0,0.03) {$(0,1,0)$};
   \node[bookpitfall, anchor=west] at (0.04,1.02) {$(0,0,1)$};
   \node[anchor=north west] at (0.2,-0.24) {$(\frac12,\frac12,0)$};
-  \node[anchor=south west] at (0.15,0.2)
+  \node[anchor=south] at (0.127,0.22)
     {$(\frac13,\frac13,\frac13)$};
-  \node[bookdef, font=\small, anchor=south east] at (-0.2,-0.3)
-    {$+\delta$};
-  \node[bookdef, font=\small, anchor=south] at (0.5,-0.05)
-    {$-\delta$};
-  \node[bookaccent] at (-0.12,0.18) {$P$};
+  \node[bookdef, font=\small, anchor=south] at (-0.04,-0.24)
+    {$+\frac14\delta$};
+  \node[bookdef, font=\small, anchor=south] at (0.47,-0.07)
+    {$-\frac14\delta$};
+  \node[bookaccent] at (-0.06,0.55) {$P$};
 \end{tikzpicture}
 \caption{\Cref{linear:ex:triangle}. The feasible set $P$ of
 $x_1+x_2+x_3=1$, $x\ge0$ is the blue triangle. The three red corners
 are its extreme points: each has one positive coordinate. From the
 black point $(\frac12,\frac12,0)$ the two green arrows show the moves
-$\pm\frac14\delta$ with $\delta=(1,-1,0)$, which stay in $P$: this point
-is not extreme. The black point $(\frac13,\frac13,\frac13)$, inside the
-triangle, is not extreme either.}
+$+\frac14\delta$ and $-\frac14\delta$ with $\delta=(1,-1,0)$, which
+stay in $P$: this point is not extreme. The black point
+$(\frac13,\frac13,\frac13)$, inside the triangle, is not extreme
+either.}
 \label{linear:fig:triangle}
 \end{figure}
 
@@ -848,8 +855,8 @@ matrix has $A_Bu=0$ only for $u=A_B^{-1}0=0$).
 
 \begin{definition}[Basis, basic solution, basic feasible solution]
 \label{linear:def:basic}
-Let $A$ be a $q\times n$ matrix of rank $q$, with columns
-$a_1,\dots,a_n$, and $b\in\R^q$.
+Let $q\ge1$, let $A$ be a $q\times n$ matrix of rank $q$, with columns
+$a_1,\dots,a_n$, and let $b\in\R^q$.
 \begin{enumerate}
   \item A \emph{basis} is a set $B\subset\{1,\dots,n\}$ of $q$ indices
         such that the columns $a_j$, $j\in B$, are linearly
@@ -1141,8 +1148,8 @@ trying the finitely many bases. The simplex method
 \bookroom{4.5cm}
 \begin{corollary}[Inequalities with sign constraints]
 \label{linear:cor:vertex-inequality}
-Let $G$ be a $p\times n$ matrix, $h\in\R^p$ and $c\in\R^n$. If the
-program
+Let $p\ge1$, $G$ a $p\times n$ matrix, $h\in\R^p$ and $c\in\R^n$. If
+the program
 \[
   \text{minimize}\quad\inner cx\qquad\text{subject to}\quad
   Gx\le h,\ x\ge0
@@ -1174,9 +1181,9 @@ solutions; their costs $-5x_1-4x_2$ are
   (4,0,0,3,3):\ -20,\\
   &(0,3,5,1,0):\ -12,\qquad (0,0,8,7,3):\ 0 .
 \end{align*}
-The value $p_\star$ is finite (the feasible set is bounded, by
-\cref{linear:ex:production}, since each slack is determined by
-$(x_1,x_2)$); therefore, by \cref{linear:thm:vertices}(iii), the
+The value $p_\star$ is finite (the feasible set is not empty, and
+it is bounded, by \cref{linear:ex:production}, since each slack is
+determined by $(x_1,x_2)$); therefore, by \cref{linear:thm:vertices}(iii), the
 smallest of these five numbers is $p_\star$: $p_\star=-23$, attained at
 $(3,2,0,0,1)$. No picture was used.
 \end{example}
@@ -1235,7 +1242,7 @@ one corner of the production polygon.
   \node[bookexample, font=\small, anchor=south west] at (5.6,0.75)
     {$s_2=0$};
   \node[bookkey, font=\small, anchor=west] at (5.25,3) {$s_3=0$};
-  \node[bookpitfall, font=\small, anchor=west] at (4.9,0.28)
+  \node[bookpitfall, font=\small, anchor=north west] at (5.55,-0.22)
     {$s_4=0$};
 \end{tikzpicture}
 \caption{A degenerate corner. The dashed red line $x_1+x_2=5$ (that
@@ -1668,14 +1675,18 @@ with $i\in I=\{i:\inner{g_i}{\bar x}=h_i\}$, and all the rows $\rho_k$
 and $-\rho_k$, because $A\bar x=b$ gives
 $\inner{\rho_k}{\bar x}=b_k$ and $\inner{-\rho_k}{\bar x}=-b_k$.
 Therefore, by \cref{separation:prop:polyhedron-normal}, there are
-numbers $\lambda_i\ge0$ ($i\in I$), $\alpha_k\ge0$ and $\beta_k\ge0$
+numbers $\lambda_i\ge0$ ($i\in I$), $\nu^+_k\ge0$ and $\nu^-_k\ge0$
 ($k=1,\dots,q$) with
 \[
-  -c=\sum_{i\in I}\lambda_ig_i+\sum_{k=1}^q\alpha_k\rho_k
-  +\sum_{k=1}^q\beta_k(-\rho_k) .
+  -c=\sum_{i\in I}\lambda_ig_i+\sum_{k=1}^q\nu^+_k\rho_k
+  +\sum_{k=1}^q\nu^-_k(-\rho_k)
+  =\sum_{i\in I}\lambda_ig_i+\sum_{k=1}^q(\nu^+_k-\nu^-_k)\,\rho_k .
 \]
 Let $\lambda_i=0$ for $i\notin I$, so that $\lambda\in\R^p$ and
-$\lambda\ge0$, and let $\nu=\alpha-\beta\in\R^q$. Since
+$\lambda\ge0$, and let $\nu=\nu^+-\nu^-\in\R^q$, where $\nu^+$ and
+$\nu^-$ are the vectors of coordinates $\nu^+_k$ and $\nu^-_k$ (the
+equality $A\bar x=b$, written as two inequalities, has two non-negative
+multipliers, and their difference is a multiplier of any sign). Since
 $G\tp\lambda=\sum_{i=1}^p\lambda_ig_i$ and
 $A\tp\nu=\sum_{k=1}^q\nu_k\rho_k$, the displayed relation is
 $-c=G\tp\lambda+A\tp\nu$: the pair $(\lambda,\nu)$ is dual feasible.
@@ -1691,15 +1702,15 @@ $\lambda_i=0$ for $i\notin I$ and $b=A\bar x$:
 \emph{Step 2: if the primal is infeasible and the dual feasible, then
 $d_\star=+\infty$.} The system $\tilde Gx\le\tilde h$ has no solution.
 Therefore, by \cref{separation:cor:gale}, there is a vector
-$(\mu,\alpha,\beta)\in\R^p\times\R^q\times\R^q$ with
-$(\mu,\alpha,\beta)\ge0$,
-\[
-  \tilde G\tp\begin{pmatrix}\mu\\\alpha\\\beta\end{pmatrix}
-  =G\tp\mu+A\tp\alpha-A\tp\beta=0
-  \qquad\text{and}\qquad
-  \inner h\mu+\inner b\alpha-\inner b\beta<0 .
-\]
-Let $\omega=\alpha-\beta$; then $G\tp\mu+A\tp\omega=0$ and
+$(\mu,\omega^+,\omega^-)\in\R^p\times\R^q\times\R^q$ with
+$(\mu,\omega^+,\omega^-)\ge0$,
+\begin{align*}
+  \tilde G\tp\begin{pmatrix}\mu\\\omega^+\\\omega^-\end{pmatrix}
+  &=G\tp\mu+A\tp\omega^+-A\tp\omega^-=0,\\
+  \inner{\tilde h}{(\mu,\omega^+,\omega^-)}
+  &=\inner h\mu+\inner b{\omega^+}-\inner b{\omega^-}<0 .
+\end{align*}
+Let $\omega=\omega^+-\omega^-$; then $G\tp\mu+A\tp\omega=0$ and
 $\inner h\mu+\inner b\omega<0$. Let $(\lambda,\nu)$ be dual feasible
 and $t\ge0$. The pair $(\lambda+t\mu,\nu+t\omega)$ is dual feasible:
 $\lambda+t\mu\ge0$ and
@@ -1719,12 +1730,14 @@ $p_\star=-\infty$.} Let $M=\begin{pmatrix}G\tp&A\tp&-A\tp\end{pmatrix}$,
 a matrix with $n$ rows and $p+2q$ columns. We claim that the dual is
 feasible if and only if there is $w\in\R^{p+2q}$ with $Mw=-c$ and
 $w\ge0$. If $(\lambda,\nu)$ is dual feasible, let
-$\alpha_k=\max(\nu_k,0)$ and $\beta_k=\max(-\nu_k,0)$, so that
-$\alpha\ge0$, $\beta\ge0$ and $\alpha-\beta=\nu$; then
-$w=(\lambda,\alpha,\beta)\ge0$ and
-$Mw=G\tp\lambda+A\tp\alpha-A\tp\beta=G\tp\lambda+A\tp\nu=-c$.
-Conversely, if $w=(\lambda,\alpha,\beta)\ge0$ and $Mw=-c$, the pair
-$(\lambda,\alpha-\beta)$ is dual feasible.
+$\nu^+_k=\max(\nu_k,0)$ and $\nu^-_k=\max(-\nu_k,0)$, so that
+$\nu^+\ge0$, $\nu^-\ge0$ and $\nu^+-\nu^-=\nu$; then
+$w=(\lambda,\nu^+,\nu^-)\ge0$ and
+$Mw=G\tp\lambda+A\tp\nu^+-A\tp\nu^-=G\tp\lambda+A\tp\nu=-c$.
+Conversely, if $w=(\lambda,\nu^+,\nu^-)\ge0$ and $Mw=-c$, then
+$\lambda\ge0$ and
+$G\tp\lambda+A\tp(\nu^+-\nu^-)+c=Mw+c=0$: the pair
+$(\lambda,\nu^+-\nu^-)$ is dual feasible.
 
 Since the dual is infeasible, the system $Mw=-c$, $w\ge0$ has no
 solution. Therefore, by \cref{separation:thm:farkas} (for the matrix
@@ -1767,6 +1780,27 @@ feasible, $d_\star=-\infty$ and $p_\star=-\infty$ by (iii). If neither
 is feasible, $p_\star=+\infty$ and $d_\star=-\infty$ by the
 definitions.
 \end{proof}
+
+\paragraph{The case without constraint.}%
+\pagelabel{linear:par:no-constraint}%
+The hypothesis $p+q\ge1$ is there because the proof applies Farkas'
+lemma and \cref{separation:prop:polyhedron-normal} to a system that has
+at least one row. Nothing is lost: for $p=q=0$ the three statements are
+checked by hand. The primal is then ``minimize $\inner cx$ over
+$x\in\R^n$''. The dual \eqref{linear:eq:dual} has no unknown, its
+objective is $0$ (a sum without terms), and its only constraint is
+$c=0$. If $c=0$, every $x$ is an optimal solution of the primal and
+$p_\star=0$, the dual is feasible and $d_\star=0$: this is (i). If
+$c\ne0$, the points $x=-tc$, $t\ge0$, have the cost $-t\norm c^2$,
+which tends to $-\infty$ as $t\to\infty$, so $p_\star=-\infty$, and
+the dual is infeasible, so $d_\star=-\infty$: this is the second half
+of (iii). The first half of (iii) says nothing here, since the primal
+is feasible, and (ii) follows from the two cases: $p_\star$ or
+$d_\star$ is finite only when $c=0$. The results below that rest on
+\cref{linear:thm:strong}
+(\cref{linear:prop:cases,linear:thm:slackness,linear:cor:optimality,%
+linear:prop:sensitivity}) repeat the hypothesis $p+q\ge1$ for the same
+reason, and are checked in the same way when $p=q=0$.
 
 \begin{example}[Step~1 on the production problem]
 \label{linear:ex:strong}
@@ -1988,7 +2022,7 @@ $x_1+2x_2\le7$, $x_2\le3$, $x\ge0$'': the production problem
 multipliers of the buyer's problem.
 \end{example}
 
-\bookroom{11cm}
+\bookroom{3cm}
 \subsection{Complementary slackness}
 
 The duality gap \eqref{linear:eq:gap} is a sum of products
@@ -1997,6 +2031,7 @@ multiplier and the slack of its constraint. The gap is zero exactly
 when every product is zero. This turns optimality into a system of
 equations.
 
+\bookroom{5.2cm}
 \begin{theorem}[Complementary slackness]
 \label{linear:thm:slackness}
 Let $x$ be feasible for the linear program in general form
@@ -2071,6 +2106,7 @@ The same implication shows that every dual optimal solution has the
 three properties.
 \end{proof}
 
+\bookroom{2.8cm}
 \begin{intuition}
 A resource that is not used up has price zero; a resource with a
 positive price is used up. For a given feasible $x$, the conditions of
@@ -2460,14 +2496,17 @@ feasible solution $\tilde x$ has the cost
 $\inner c{\tilde x}=\inner cx+t_\star r_k$
 (\cref{linear:prop:simplex-step}(v)). The basis $\tilde B$ is
 feasible, so the method can go on. Since $x$ is non-degenerate by
-hypothesis, $t_\star>0$, and $r_k<0$; hence
-$\inner c{\tilde x}<\inner cx$.
+hypothesis, $t_\star>0$ (\cref{linear:prop:simplex-step}(v)), and
+$r_k<0$ by the choice of $k$ at step~3; hence
+$t_\star r_k<0$ and $\inner c{\tilde x}<\inner cx$.
 
 The basic solution of a basis is determined by the basis, so its cost
 is too. Along the run of the method these costs decrease strictly;
-therefore the bases met are pairwise different. There are at most
+therefore the bases met are pairwise different (a basis met twice
+would have a cost strictly smaller than itself). There are at most
 $\binom nq$ sets of $q$ indices, hence at most $\binom nq$ bases in
-the run and at most $\binom nq-1$ changes of basis. So the method
+the run; a run that meets $N$ bases makes $N-1$ changes of basis, so
+there are at most $\binom nq-1$ changes of basis. So the method
 cannot execute step~5 for ever: it stops at step~2 or at step~4, and
 \cref{linear:prop:simplex-step}(ii) and~(iv) say what each stop
 means.
@@ -2475,9 +2514,15 @@ means.
 
 For a program all of whose basic feasible solutions are
 non-degenerate, \cref{linear:thm:simplex} is a second, constructive
-proof of strong duality: when $p_\star$ is finite, the method cannot
-stop at step~4, so it stops at step~2 with a primal solution $x$ and a
-dual solution $\nu$ of the same value.
+proof of strong duality: when $p_\star$ is finite, the program is
+feasible, so it has a feasible basis to start from
+(\cref{linear:thm:vertices}(ii)); the method cannot stop at step~4,
+which would give $p_\star=-\infty$; so it stops at step~2 with a primal
+solution $x$ and a dual solution $\nu$ of the same value. The
+hypothesis cannot simply be dropped: the pitfall ``At a degenerate
+corner a step can have length zero''
+(p.~\pageref{linear:pit:degenerate-step}) shows what goes wrong in the
+proof, and says what is known without the hypothesis.
 
 \begin{example}[The production problem by the simplex method]
 \label{linear:ex:simplex}
@@ -2703,16 +2748,19 @@ stops.
 
 Here one step of length zero was enough. In general a run of such
 steps can come back to a basis already met, and then repeats for ever:
-this is called \emph{cycling}. It is rare, but it exists:
-Gallier--Quaintance (\S10.2, and Problem~10.3 for an example due to
-E.~M.~L.~Beale, with seven unknowns in standard form) describe it, and
-state that suitable rules for the choice of $k$ and $\ell$ exclude it,
-for instance \emph{Bland's rule} (always choose the smallest eligible
-index $k$, then the smallest eligible $\ell$). With such a rule the
-simplex method, started from a feasible basis, stops for every program
-in standard form. We do not
-prove this; Gallier--Quaintance refer to V.~Chv\'atal, \emph{Linear
-Programming} (1983), Chapter~3, for the proof.
+this is called \emph{cycling}. The rest of this paragraph is quoted,
+not proved in this book. Gallier--Quaintance (\S10.2) describe
+cycling as rare in practice, but it does occur: their Problem~10.3
+gives an example due to E.~M.~L.~Beale, which has seven unknowns once
+written in standard form. They state that suitable rules for the
+choice of $k$ and $\ell$ exclude cycling, for instance \emph{Bland's
+rule}: among the indices $k$ with $r_k<0$ choose the smallest, and
+among the indices $\ell$ that attain the minimum of the ratio test
+choose the smallest. With such a rule the simplex method, started from
+a feasible basis, stops for every program in standard form with $A$ of
+rank $q$, degenerate or not. For the proof Gallier--Quaintance refer
+to V.~Chv\'atal, \emph{Linear Programming} (1983), Chapter~3
+(pp.~37--38 for Bland's rule).
 \end{pitfall}
 
 \begin{remark}[Where the first basis comes from]
@@ -2733,9 +2781,12 @@ program, $(x,0)$ is feasible for the auxiliary one, with cost $0$.
 Conversely a feasible $(x,z)$ of cost $0$ has $z=0$ (a sum of
 non-negative numbers is $0$ only if each is $0$), so $Ax=b$ and
 $x\ge0$. Hence the original program is feasible if and only if the
-auxiliary program has optimal value $0$, and the simplex method applied
-to the auxiliary program (``phase one'') decides which case holds and,
-in the first case, produces a feasible point. Gallier--Quaintance,
+auxiliary program has optimal value $0$. The simplex method applied
+to the auxiliary program (``phase one''), with a rule that excludes
+cycling, stops at step~2, because the auxiliary program is not
+unbounded; its last point $(x,z)$ is optimal, so it tells which case
+holds: the cost of $(x,z)$ is $0$ in the first case, and then $x$ is a
+feasible point of the original program. Gallier--Quaintance,
 \S10.2 (Proposition~10.1), give the details, including how to obtain a
 feasible basis of the original program from the last basis of phase
 one.
@@ -2778,14 +2829,16 @@ $(\bar\lambda,\bar\nu)$ be an optimal solution of the dual
         \]
   \item \emph{An exact formula near a non-degenerate solution.}
         Suppose in addition that the program is in standard form
-        \eqref{linear:eq:standard} with $A$ of rank $q$ (so there is no
-        $u$, and $v$ is a function of $w\in\R^q$), and that it has an
-        optimal solution $\bar x$ that is a non-degenerate basic
-        feasible solution, of basis $B$. Then the multiplier vector
-        $\bar\nu$ of $B$ (\cref{linear:def:reduced}) is the unique
-        optimal solution of the dual \eqref{linear:eq:dual-standard},
-        and there is $\eps>0$ such that, for every $w\in\R^q$ with
-        $\norm w\le\eps$,
+        \eqref{linear:eq:standard} with $q\ge1$ and $A$ of rank $q$,
+        and that it has an optimal solution $\bar x$ that is a
+        non-degenerate basic feasible solution, of basis $B$. Only the
+        right-hand side $b$ of the equations is perturbed, not the
+        sign constraints $x\ge0$: we write $v(w)$ for $v(0,w)$,
+        $w\in\R^q$. Then the dual \eqref{linear:eq:dual-standard} has
+        exactly one optimal solution, the multiplier vector of $B$
+        (\cref{linear:def:reduced}); so $\bar\nu$ is this vector.
+        Moreover there is $\eps>0$ such that, for every $w\in\R^q$
+        with $\norm w\le\eps$,
         \[
           v(w)=p_\star-\inner{\bar\nu}w ,
         \]
@@ -2831,22 +2884,30 @@ excluded; otherwise, since $\bar x$ is non-degenerate,
 $\inner c{\bar x}+t_\star r_k<\inner c{\bar x}$, which contradicts the
 optimality of $\bar x$. So $r\ge0$ (recall $r_j=0$ on $B$).
 
-\emph{Step 2: $\bar\nu$ is the unique dual optimal solution.} By
-Step~1 and \cref{linear:prop:simplex-step}(ii), $\bar\nu$ is an optimal
-solution of the dual. Let $\nu$ be any optimal solution of the dual.
-By \cref{linear:thm:slackness} (standard form),
+\emph{Step 2: the multiplier vector of $B$ is the unique dual optimal
+solution.} Let $\nu_B$ be the multiplier vector of $B$. By Step~1 and
+\cref{linear:prop:simplex-step}(ii), $\nu_B$ is an optimal solution of
+the dual \eqref{linear:eq:dual-standard}. Let $\nu$ be any optimal
+solution of this dual. Since $\bar x$ is an optimal solution of the
+primal, \cref{linear:thm:slackness}, (i)~$\Rightarrow$~(iii) in the
+form given for the standard form, says that
 $\bar x_j\,(A\tp\nu+c)_j=0$ for every $j$. For $j\in B$,
-$\bar x_j>0$, so $(A\tp\nu+c)_j=0$; these $q$ equations are
-$A_B\tp\nu=-c_B$, whose only solution is the multiplier vector
-$\bar\nu$ of $B$. So $\nu=\bar\nu$.
+$\bar x_j>0$ because $\bar x$ is non-degenerate, so
+$(A\tp\nu+c)_j=0$, that is, $\inner{a_j}\nu=-c_j$. These $q$ equations
+are the system $A_B\tp\nu=-c_B$, whose only solution is $\nu_B$
+(\cref{linear:def:reduced}). So $\nu=\nu_B$: the dual has exactly one
+optimal solution. In particular the vector $\bar\nu$ of the statement
+is $\nu_B$. (In the general form of the dual, the optimal pair is
+$(\bar\lambda,\bar\nu)$ with $\bar\lambda=A\tp\bar\nu+c$, by the
+discussion that follows \cref{linear:def:dual}.)
 
 \emph{Step 3: the basis stays feasible for small $w$.} Let
 $\pi_j\in\R^q$ ($j\in B$) be the rows of $A_B^{-1}$, so that the
-$j$-th coordinate of $A_B^{-1}w$ is $\inner{\pi_j}w$, and let
-$\kappa=\max_{j\in B}\norm{\pi_j}$, which is positive because an
+$j$-th coordinate of $A_B^{-1}w$ is $\inner{\pi_j}w$. The number
+$\max_{j\in B}\norm{\pi_j}$ is positive, because an
 invertible matrix has no zero row. Let
 \[
-  \eps=\frac1\kappa\,\min_{j\in B}\bar x_j>0 ,
+  \eps=\frac{\min_{j\in B}\bar x_j}{\max_{j\in B}\norm{\pi_j}}>0 ,
 \]
 positive because $\bar x$ is non-degenerate. Let $\norm w\le\eps$ and
 let $x(w)$ be the basic solution of $B$ for the right-hand side $b+w$:
@@ -2854,14 +2915,16 @@ $x(w)_B=A_B^{-1}(b+w)=\bar x_B+A_B^{-1}w$. For $j\in B$, by the
 Cauchy--Schwarz inequality,
 \[
   x(w)_j=\bar x_j+\inner{\pi_j}w\ \ge\ \bar x_j-\norm{\pi_j}\,\norm w
-  \ \ge\ \bar x_j-\kappa\eps\ =\ \bar x_j-\min_{i\in B}\bar x_i\ \ge0 .
+  \ \ge\ \bar x_j-\Bigl(\max_{i\in B}\norm{\pi_i}\Bigr)\eps
+  \ =\ \bar x_j-\min_{i\in B}\bar x_i\ \ge0 .
 \]
 So $x(w)\ge0$: the basis $B$ is feasible for the perturbed program.
 
 \emph{Step 4: the value.} The multiplier vector and the reduced costs
 of $B$ are defined from $A$ and $c$ only
 (\cref{linear:def:reduced}); they are the same $\bar\nu$ and $r\ge0$
-for the perturbed program. Therefore, by
+for the perturbed program, of which $B$ is a feasible basis with basic
+feasible solution $x(w)$ (Step~3). Therefore, by
 \cref{linear:prop:simplex-step}(ii) applied to the perturbed program,
 $x(w)$ is an optimal solution of this program, and by
 \cref{linear:prop:simplex-step}(i) its cost is
@@ -2869,9 +2932,12 @@ $x(w)$ is an optimal solution of this program, and by
   v(w)=\inner c{x(w)}=-\inner{b+w}{\bar\nu}
   =-\inner b{\bar\nu}-\inner{\bar\nu}w=p_\star-\inner{\bar\nu}w ,
 \]
-because $-\inner b{\bar\nu}=\inner c{\bar x}=p_\star$. On the ball
-$\norm w\le\eps$ the function $v$ is thus affine, with gradient
-$-\bar\nu$ at $0$.
+because $-\inner b{\bar\nu}=\inner c{\bar x}=p_\star$
+(\cref{linear:prop:simplex-step}(i) for the unperturbed program). On
+the ball $\norm w\le\eps$ the function $v$ is thus affine,
+$v(w)=p_\star-\sum_{i=1}^q\bar\nu_iw_i$; therefore $v$ is
+differentiable at $0$, with
+$\frac{\partial v}{\partial w_i}(0)=-\bar\nu_i$.
 \end{proof}
 
 \begin{example}[The prices of the three resources]
@@ -3277,44 +3343,56 @@ is convex in $x$ and concave in $y$.
 \emph{Sparse solutions.} A basic feasible solution has at most $q$
 non-zero coordinates, where $q$ is the number of equations
 (\cref{linear:def:basic}), and a solvable program in standard form has
-an optimal solution of this kind (\cref{linear:thm:vertices}).
+an optimal solution of this kind (\cref{linear:thm:vertices}(iii),
+for $A$ of rank $q$).
 Minimizing the $\ell^1$ norm $\sum_j\abs{x_j}$ under linear equations
-is a linear program (\cref{linear:exr:sparse}); this is one reason
-why $\ell^1$ penalties select few variables (\cref{ch:models}).
+is a linear program, and so it has a solution with at most $q$
+non-zero coordinates (\cref{linear:exr:sparse}); this is one reason
+why $\ell^1$ penalties select few variables, a subject taken up in
+\cref{ch:models}.
 
-\emph{Robust fitting.} Fitting a linear model by minimizing the largest
-residual $\max_i\abs{\inner{\rho_i}x-b_i}$, or the sum of the absolute
-residuals, which is less sensitive to outliers than least squares, is
-a linear program after the introduction of one or several auxiliary
-variables (\cref{linear:exr:chebyshev}).
+\emph{Fitting without squares.} Fitting a linear model by minimizing
+the largest residual $\max_i\abs{\inner{\rho_i}x-b_i}$ is a linear
+program after the introduction of one auxiliary variable
+(\cref{linear:exr:chebyshev}). Minimizing the sum of the absolute
+residuals $\sum_i\abs{\inner{\rho_i}x-b_i}$, in which a large residual
+counts in proportion to its size and not to its square, is a linear
+program with one auxiliary variable per residual
+(\cref{conic:ex:l1} treats the fit by a constant, whose solutions are
+the medians of the data).
 
 \emph{Optimal transport.} Moving a distribution of mass onto another
 at the least cost is a linear program in standard form whose unknown
-is the matrix of transported masses (\cref{ch:transport}). Its dual
+is the matrix of transported masses. Its dual
 solutions are prices attached to the sources and to the destinations,
 its basic feasible solutions are transport plans with few non-zero
 entries, and complementary slackness says along which routes mass may
-travel.
+travel. These statements are made precise and proved in
+\cref{ch:transport}, with the results of this chapter.
 
 \emph{Support vectors.} In a support vector machine
 (\cref{ch:models}), each training point carries a multiplier, and
 complementary slackness, in the form proved for convex problems in
-\cref{ch:lagrangian}, says that the multiplier is zero unless the
+\cref{lagrangian:thm:kkt}, says that the multiplier is zero unless the
 constraint of the point is active. The points with a non-zero
-multiplier are the support vectors: the classifier depends only on
-them.
+multiplier are the support vectors; \cref{ch:models} shows that the
+classifier depends only on them.
 
 \emph{Games.} Training against an adversary (adversarial examples,
 generative adversarial networks) is a min-max problem. The matrix game
 is the model case, in which the order of ``min'' and ``max'' does not
-matter (\cref{linear:thm:minimax}); for general min-max problems the
-order matters, and \cref{ch:lagrangian} gives conditions under which
-it does not.
+matter (\cref{linear:thm:minimax}). For other min-max problems the two
+orders can give different values, as the pitfall ``Without mixed
+strategies the two values differ'' (p.~\pageref{linear:pit:pure})
+shows; \cref{lagrangian:thm:minimax} gives conditions under which they
+agree.
 
 \emph{Algorithms.} The simplex method walks on the boundary of the
 feasible set. The interior-point methods of \cref{ch:interior} go
-through the inside, and use the duality gap \eqref{linear:eq:gap} to
-know how far they are from the optimal value.
+through the inside. They produce a feasible $x$ together with a dual
+feasible pair, and the duality gap \eqref{linear:eq:gap} of the two
+tells how far $x$ is from optimal: by \cref{linear:thm:weak},
+$\inner cx-p_\star\le\inner cx-d_\star$, which is at most the gap.
 \end{mlthread}
 
 \begin{sources}
@@ -3394,10 +3472,15 @@ and \S3.1.
         $A_B\alpha=a_k$; if $\alpha\le0$ the program is unbounded;
         otherwise the smallest ratio $x_j/\alpha_j$ ($\alpha_j>0$)
         gives the variable that leaves. Without degenerate corners
-        the method stops (\cref{linear:thm:simplex}).
+        the method stops after at most $\binom nq-1$ changes of basis
+        (\cref{linear:thm:simplex}); with degenerate corners it can
+        cycle, unless a rule such as Bland's is used (quoted, not
+        proved).
   \item \emph{Prices} (\cref{linear:prop:sensitivity}):
-        $v(u,w)\ge p_\star-\inner{\bar\lambda}u-\inner{\bar\nu}w$, with
-        equality near a non-degenerate optimal solution.
+        $v(u,w)\ge p_\star-\inner{\bar\lambda}u-\inner{\bar\nu}w$; in
+        standard form, $v(0,w)=p_\star-\inner{\bar\nu}w$ for small $w$
+        when an optimal basic feasible solution is non-degenerate, and
+        the dual solution is then unique.
   \item \emph{Matrix games} (\cref{linear:thm:minimax}):
         $\min_x\max_y\inner x{My}=\max_y\min_x\inner x{My}$ over the
         probability simplices.
