@@ -211,6 +211,7 @@ solving a problem \emph{without constraint}. For an equality
 constraint, both signs of the violation must be charged, and the price
 can have any sign.
 
+\bookroom{10\baselineskip}
 \begin{definition}[Lagrangian, dual function, dual problem]
 \label{lagrangian:def:dual}
 Consider the convex problem \eqref{lagrangian:eq:problem}.
@@ -495,7 +496,9 @@ is $x(\nu)=-A\tp\nu$. Hence
   \varphi(\nu)=\tfrac12\norm{A\tp\nu}^2-\norm{A\tp\nu}^2-\inner\nu b
   =-\tfrac12\norm{A\tp\nu}^2-\inner b\nu .
 \]
-\emph{The dual problem.} The function $-\varphi$ is convex and
+\emph{The dual problem.} The function
+$-\varphi(\nu)=\frac12\norm{A\tp\nu}^2+\inner b\nu$ is convex
+(\cref{lagrangian:prop:concave}) and
 differentiable with gradient $AA\tp\nu+b$, so $\nu$ maximises $\varphi$
 if and only if $AA\tp\nu=-b$
 (\cref{functions:thm:local-global}(iv)). The columns of $A\tp$ are
@@ -787,6 +790,18 @@ and $z=(u,w)$, \eqref{lagrangian:eq:subgradient} reads
 $v(z)\ge v(0)+\inner g{z-0}$ for all $z$, which is the definition of
 $g\in\subd v(0,0)$ (\cref{subgradients:def:subgradient}).
 \end{proof}
+
+The value function can take the value $-\infty$ at some points while
+$p_\star=v(0,0)$ is finite (\cref{lagrangian:exr:gap}: there
+$v(0)=0$ and $v(u)=-\infty$ for every $u>0$). This is why (ii) is
+stated with real numbers $s>v(z)$, and why (iv) is stated with the
+inequality \eqref{lagrangian:eq:subgradient} and not with a
+subdifferential: convex functions and subgradients are defined in
+\cref{ch:functions,ch:subgradients} for functions with values in
+$\Rx$ only. In such a case \eqref{lagrangian:eq:subgradient} fails at
+the points where $v=-\infty$, whatever $(\lambda,\nu)$ is: the problem
+has no Lagrange multiplier, and by \eqref{lagrangian:eq:global} no pair
+is dual feasible, so $d_\star=-\infty$.
 
 \bookroom{26\baselineskip}
 Part (iii) has a geometric reading, which is the picture to keep in
@@ -1145,7 +1160,7 @@ below the origin, closer and closer as they become steeper.
     {$v$};
   \node[bookaccent, font=\small] at (axis cs:1.2,-0.4) {$\mathcal E$};
   \node[font=\scriptsize, bookexample, anchor=east]
-    at (axis cs:1.58,-1.47) {$\lambda=\frac12$};
+    at (axis cs:1.58,-1.42) {$\lambda=\frac12$};
   \node[font=\scriptsize, bookpitfall, anchor=east]
     at (axis cs:1.12,-1.44) {$\lambda=1$};
   \node[font=\scriptsize, bookkey, anchor=east]
@@ -1170,9 +1185,13 @@ non-vertical line below $\mathcal E$ passes through $(0,0)$.}
 % =====================================================================
 
 In the two examples above, the constraint set has no room: the
-constraint function is nowhere negative. The next theorem says that
-this is the only obstruction. If some point of the domain satisfies the
-inequality constraints \emph{strictly}, there is a Lagrange multiplier.
+constraint function is nowhere negative. The next theorem says that,
+for a cost that is finite on $\R^n$ and an optimal value that is
+finite, this is the only obstruction: if some point satisfies the
+equality constraints and satisfies the inequality constraints
+\emph{strictly}, there is a Lagrange multiplier. (When the cost takes
+the value $+\infty$, the point must moreover be in the relative
+interior of the domain of the cost.)
 The reason can be seen on the picture of duality: when the constraints
 can be tightened a little and still be satisfied, $v$ is finite on both
 sides of the origin, and a convex function has a non-vertical
@@ -1224,9 +1243,15 @@ that its optimal value $p_\star$ is finite.
 \end{theorem}
 
 If $p_\star=-\infty$, weak duality gives $d_\star=-\infty$: there is no
-gap either, and no pair is dual feasible. The proof of (i) separates
-two convex sets; the proof of (ii) reduces to (i) by induction on the
-number of elements of $J$.
+gap either, and no pair is dual feasible. In the language of the value
+function, the theorem says that $v$ has a subgradient at the origin
+(\cref{lagrangian:prop:value}(iv)). The proof does not use the
+existence theorem for subgradients (\cref{subgradients:thm:existence}),
+which would require to know beforehand that $v$ has no value $-\infty$
+and that the origin is in the relative interior of $\dom v$. The proof
+of (i) works with the set $\mathcal E$ of the achievable triples, and
+separates it from a half-line; the proof of (ii) reduces to (i) by
+induction on the number of elements of $J$.
 
 \bookroom{28\baselineskip}
 \begin{proof}[Proof of (i)]
@@ -1373,10 +1398,13 @@ where $A\tilde x-b=0$, reads
   \sum_{i=1}^p\lambda_if_i(\tilde x)\ge\beta\ge0 .
 \]
 Each term $\lambda_if_i(\tilde x)$ is $\le0$, because $\lambda_i\ge0$
-and $f_i(\tilde x)<0$. A sum of non-positive numbers that is $\ge0$ has
-all its terms equal to $0$: $\lambda_if_i(\tilde x)=0$, and since
-$f_i(\tilde x)\ne0$, $\lambda_i=0$ for every $i$. The same line then
-gives $0\ge\beta\ge0$, so $\beta=0$. Inequality
+(Step~3) and $f_i(\tilde x)<0$. A sum of non-positive numbers that is
+$\ge0$ has all its terms equal to $0$: $\lambda_if_i(\tilde x)=0$, and
+since $f_i(\tilde x)\ne0$, $\lambda_i=0$ for every $i$. The displayed
+line then reads $0\ge\beta\ge0$, so $\beta=0$. (If $q=0$ there is no
+vector $\nu$, and $\lambda=0$, $\omega=0$ already contradict the fact
+that the normal vector of Step~2 is not zero; the rest of this step is
+for $q\ge1$.) Inequality
 \eqref{lagrangian:eq:sep-x} has become
 \[
   \inner\nu{Ax-b}\ge0\quad\text{for all }x\in\dom f_0,
@@ -1821,6 +1849,7 @@ $C$, and announced that, for a set $C$ described by constraints, the
 normal cone is generated by the gradients of the active constraints
 under a condition on the constraints. The condition is Slater's.
 
+\bookroom{22\baselineskip}
 \begin{proposition}[Normal cone of a constraint set]
 \label{lagrangian:prop:normal-cone}
 Let $f_1,\dots,f_p:\R^n\to\R$ be convex, $A$ a $q\times n$ matrix,
@@ -2055,9 +2084,32 @@ are affine, so the refined Slater condition holds and
 \cref{lagrangian:thm:kkt}(iii) applies: stationarity reads
 $-1+\lambda_1+2\lambda_2=0$, and the multipliers are the points
 $\lambda\ge0$ of this line, a whole segment from $(1,0)$ to
-$(0,\frac12)$. At a regular point, on the contrary, the multipliers
-are unique, because the stationarity equation expresses a given vector
-in terms of linearly independent ones.
+$(0,\frac12)$.
+
+At a regular point, on the contrary, the multipliers of
+\acml{Theorem~11.9} are unique. Complementary slackness gives the
+multiplier $0$ to every constraint that is not active at $a$, and
+stationarity then reads, in the notation of this chapter,
+$-\nabla f_0(a)=\sum_{i\in I(a)}\lambda_i\nabla f_i(a)+A\tp\nu$: the
+vector $-\nabla f_0(a)$ is written as a linear combination of the
+gradients of the active constraints and of the rows of $A$, which are
+linearly independent. The coefficients of such a combination are
+unique: the difference of two combinations with the same sum is a
+combination equal to $0$, and by linear independence all its
+coefficients are $0$. This uses the differentiability of the cost: the
+left side is one vector. For a convex cost that is not
+differentiable at the solution, the multipliers can fail to be unique
+even though the gradients of the active constraints are linearly
+independent. For ``minimise $\abs x$ subject to $x\le0$'' on $\R$, the
+solution is $0$ and $p_\star=0$; the only constraint is active, with
+the derivative $1\ne0$; and
+$\varphi(\lambda)=\inf_x(\abs x+\lambda x)$ is $0$ for
+$0\le\lambda\le1$ (then $\abs x+\lambda x\ge\abs x-\lambda\abs x\ge0$,
+with the value $0$ at $x=0$) and $-\infty$ for $\lambda>1$ (take
+$x=-t$, $t\to+\infty$: $\abs x+\lambda x=(1-\lambda)t$). So the
+Lagrange multipliers are all the numbers of $[0,1]$, in agreement with
+stationarity, $0\in\subd\abs{\,\cdot\,}(0)+\lambda=[-1,1]+\lambda$
+(\cref{subgradients:ex:abs}).
 \end{remark}
 
 % =====================================================================
@@ -2120,9 +2172,11 @@ $\nu\mapsto\max\{z_i-\nu,0\}$ is continuous and non-increasing, so $S$
 is continuous and non-increasing. For $\nu\ge z_{\max}$ every term is
 $0$: $S(\nu)=0$. Let $i_0$ be an index with $z_{i_0}=z_{\max}$. For
 $\nu<\nu'\le z_{\max}$, the term of index $i_0$ is
-$z_{\max}-\nu>z_{\max}-\nu'$ at $\nu$ and at $\nu'$, and the other terms
-do not increase; hence $S(\nu)>S(\nu')$: $S$ is strictly decreasing on
-$(-\infty,z_{\max}]$.
+$\max\{z_{\max}-\nu,0\}=z_{\max}-\nu$ at $\nu$ and
+$\max\{z_{\max}-\nu',0\}=z_{\max}-\nu'$ at $\nu'$, and
+$z_{\max}-\nu>z_{\max}-\nu'$; each of the other terms is at $\nu'$ at
+most what it is at $\nu$. Adding the $n$ terms gives
+$S(\nu)>S(\nu')$: $S$ is strictly decreasing on $(-\infty,z_{\max}]$.
 
 \emph{Step 2: (i).} The term of index $i_0$ gives
 $S(z_{\max}-1)\ge z_{\max}-(z_{\max}-1)=1$, and $S(z_{\max})=0$. If
@@ -2610,6 +2664,7 @@ value decreases when the constraint $i$ is relaxed. This is what one
 needs to decide whether a constraint is worth relaxing, and it costs
 nothing: the multipliers come with the solution.
 
+\bookroom{18\baselineskip}
 \begin{proposition}[Sensitivity]
 \label{lagrangian:prop:sensitivity}
 Consider the convex problem \eqref{lagrangian:eq:problem} with a finite
@@ -2761,6 +2816,7 @@ statement about the Lagrangian. The dual value is, by definition,
 obtained by minimising $\Lag$ in $x$ first and maximising in the
 multipliers next. The primal value is obtained in the other order:
 
+\bookroom{12\baselineskip}
 \begin{lemma}[The primal problem as a min--max]
 \label{lagrangian:lem:penalty}
 Consider the convex problem \eqref{lagrangian:eq:problem}, with
@@ -2837,6 +2893,7 @@ equal when moving second. Equality means that the order does not
 matter, and this happens exactly when the game has an equilibrium.
 \end{intuition}
 
+\bookroom{10\baselineskip}
 \begin{definition}[Saddle point]
 \label{lagrangian:def:saddle}
 Let $X$ and $Y$ be non-empty sets and $K:X\times Y\to\R$. A pair
@@ -2932,6 +2989,7 @@ $x,y\in X$ and $t\in[0,1]$, that is, if its extension by $+\infty$
 outside $X$ is convex (\cref{functions:prop:domain}); and
 \emph{concave on $X$} if $-\chi$ is convex on $X$.
 
+\bookroom{15\baselineskip}
 \begin{theorem}[Minimax theorem]
 \label{lagrangian:thm:minimax}
 Let $X\subset\R^n$ and $Y\subset\R^l$ be non-empty compact convex sets,
@@ -3041,7 +3099,7 @@ $X_y=\{x\in X:K(x,y)\le\gamma\}$. Since $K(\,\cdot\,,y)$ is continuous
 on $X$, the set $X_y$ is a closed subset of the metric space $X$
 (\topo{Theorem~7.6}(iii)). By Step~1, every finite family
 $X_{y_1},\dots,X_{y_k}$ has a common point. The space $X$ is compact;
-therefore, by \topo{Theorem~11.3} (a family of closed subsets of a
+therefore, by \topo{Theorem~11.3}(ii) (a family of closed subsets of a
 compact space whose finite subfamilies have common points has a common
 point), there is a point $\xs\in\bigcap_{y\in Y}X_y$:
 \[
@@ -3279,8 +3337,9 @@ under Slater's condition, and Section~3.1.8 several minimax theorems
 differentiable case in Sections~14.3 (KKT conditions, Theorem~14.2),
 14.7 (saddle points, Theorem~14.4), 14.8 (weak and strong duality) and
 14.9 (equality constraints, Theorem~14.6). Krantz, Section~6.1, proves
-Sion's minimax theorem, which is more general than
-\cref{lagrangian:thm:minimax}. Moklyachuk, Section~6.6, calls the
+the statement of \cref{lagrangian:thm:minimax} (his Theorem~6.1, for a
+continuous function; he presents it as Sion's version of von Neumann's
+theorem, with a proof due to Kindler). Moklyachuk, Section~6.6, calls the
 Lagrange multipliers Kuhn--Tucker vectors and discusses the value
 function (Section~6.6.4) and its economic interpretation
 (Section~6.6.5). The proofs given here are organised differently: the
