@@ -1,6 +1,3213 @@
+% Chapter 4: Subgradients
 \chapter{Subgradients}
 \label{ch:subgradients}
+\chaptersubtitle{What replaces the gradient at a kink}
 
-\begin{chapterplan}
-See \texttt{PLAN.md} for the planned contents.
-\end{chapterplan}
+\begin{chapterintro}
+A differentiable convex function lies above each of its tangent planes,
+and this one inequality carries most of what is known about such
+functions: a point with zero gradient is a global minimizer, the
+gradient is a monotone map, and so on. The functions of machine learning
+are often convex without being differentiable: the absolute value of the
+lasso, the hinge loss of support vector machines, a maximum of losses.
+At a kink there is no tangent plane, but there are still planes that
+touch the graph and stay below it, and there are several of them. Their
+slopes are the \emph{subgradients}. This chapter builds the calculus of
+subgradients, which replaces the calculus of gradients in the rest of
+the book.
+
+You will learn:
+\begin{itemize}
+  \item subgradients and the subdifferential $\subd f(x)$, a closed
+        convex set that is non-empty at every point of the relative
+        interior of the domain;
+  \item directional derivatives of a convex function and the max
+        formula, which reads them off the subdifferential;
+  \item the rules of calculus: sums, composition with an affine map,
+        maxima (finite, and over a compact set: Danskin's theorem), each
+        with its hypothesis and an example where the rule fails without
+        the hypothesis;
+  \item the optimality conditions $0\in\subd f(x)$ and
+        $0\in\subd f(x)+\ncone Cx$;
+  \item the subdifferentials of the absolute value, of norms, of the
+        hinge loss, of the ReLU and of the largest eigenvalue.
+\end{itemize}
+\prerequisites{Relative interiors (\cref{ch:sets}), separation and
+normal cones (\cref{ch:separation}), convex functions with values in
+$\Rx$ and their continuity (\cref{ch:functions}); the differential and
+the gradient (\acml{Chapters~6 and~8}).}
+\end{chapterintro}
+
+\input{figures/subgradients-data}%
+
+Throughout the chapter, $\inner xy$ is the inner product of $\R^n$,
+$\norm x$ is the Euclidean norm unless another norm is named, and
+$B(x,r)=\{y\in\R^n:\norm{y-x}<r\}$ is the open ball of centre $x$ and
+radius $r>0$. A function $f:\R^n\to\Rx$ is \emph{proper} if its domain
+$\dom f=\{x:f(x)<+\infty\}$ is not empty.
+
+% =====================================================================
+\section{Subgradients and the subdifferential}
+\label{subgradients:sec:definition}
+% =====================================================================
+
+Let $f:\R^n\to\R$ be convex and differentiable. By
+\cref{functions:prop:differentiable}, for every $x$ the graph of $f$
+lies above its tangent plane at $x$:
+\begin{equation}
+\label{subgradients:eq:gradient-inequality}
+  f(y)\ge f(x)+\inner{\nabla f(x)}{y-x}\qquad\text{for all }y\in\R^n.
+\end{equation}
+The right side is an affine function of $y$ that is below $f$ everywhere
+and equal to $f$ at $x$. For the function $f(x)=\abs x$ on $\R$ there is
+no derivative at $0$, but there are still affine functions below $f$
+that are equal to $f$ at $0$: every $y\mapsto gy$ with $-1\le g\le1$,
+since $gy\le\abs g\abs y\le\abs y$. The idea of the chapter is to keep
+inequality~\eqref{subgradients:eq:gradient-inequality} as a definition,
+with a vector $g$ in the place of the gradient.
+
+\begin{definition}[Subgradient, subdifferential]
+\label{subgradients:def:subgradient}
+Let $f:\R^n\to\Rx$ be a proper function and let $x\in\dom f$. A vector
+$g\in\R^n$ is a \emph{subgradient} of $f$ at $x$ if
+\begin{equation}
+\label{subgradients:eq:subgradient}
+  f(y)\ge f(x)+\inner g{y-x}\qquad\text{for all }y\in\R^n.
+\end{equation}
+The set of all subgradients of $f$ at $x$ is the \emph{subdifferential}
+of $f$ at $x$, written $\subd f(x)$. For $x\notin\dom f$ we set
+$\subd f(x)=\emptyset$. The function $f$ is \emph{subdifferentiable} at
+$x$ if $\subd f(x)\ne\emptyset$.
+\end{definition}
+
+\begin{intuition}
+A subgradient at $x$ is the slope $g$ of an affine function
+$y\mapsto f(x)+\inner g{y-x}$ that is below $f$ everywhere and touches
+$f$ at $x$ (\cref{subgradients:fig:definition}). For $y\notin\dom f$
+the inequality~\eqref{subgradients:eq:subgradient} reads
+$+\infty\ge f(x)+\inner g{y-x}$ and always holds, so only the points
+$y\in\dom f$ have to be tested. The inequality is \emph{global}: it
+involves all $y$, not only the points $y$ near $x$.
+\end{intuition}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm, height=6.4cm, xmin=-2.6, xmax=4.1, ymin=-1.6,
+    ymax=5.2, xlabel={$y$}, xtick={-2,-1,0,1,2,3,4},
+    ytick={-1,0,1,2,3,4,5}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=201, clip=true]
+  \addplot[black, very thick, domain=-2.6:4.1] {x^2/4+abs(x-1)};
+  % tangent at -1: slope -1.5
+  \addplot[bookdef, thick, domain=-2.6:1.6] {2.25-1.5*(x+1)};
+  % three supporting lines at the kink (1, 0.25)
+  \addplot[bookaccent, thick, domain=-2.2:4.1] {0.25-0.5*(x-1)};
+  \addplot[bookaccent, thick, domain=-2.6:4.1] {0.25};
+  \addplot[bookaccent, thick, domain=0:4.1] {0.25+1.5*(x-1)};
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates
+    {(-1,2.25) (1,0.25)};
+  \node[font=\scriptsize, anchor=east] at (axis cs:3.0,4.8) {$f$};
+  \node[font=\scriptsize, bookdef, anchor=east] at (axis cs:-1.6,2.9)
+    {$g=-\frac32$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:3.2,3.15)
+    {$g=\frac32$};
+  \node[font=\scriptsize, bookaccent, anchor=south west]
+    at (axis cs:3.2,0.25) {$g=0$};
+  \node[font=\scriptsize, bookaccent, anchor=south west]
+    at (axis cs:3.0,-0.6) {$g=-\frac12$};
+\end{axis}
+\end{tikzpicture}
+\caption{The function $f(y)=\frac14y^2+\abs{y-1}$ (black) and affine
+functions below $f$. At $x=-1$, where $f$ is differentiable, there is
+one such function touching the graph, the tangent (green, slope
+$-\frac32$). At the kink $x=1$ there are many: the three blue lines have
+the slopes $-\frac12$, $0$ and $\frac32$, and every slope between
+$-\frac12$ and $\frac32$ is a subgradient
+(\cref{subgradients:cor:one-variable}).}
+\label{subgradients:fig:definition}
+\end{figure}
+
+In $\R^n\times\R$, inequality~\eqref{subgradients:eq:subgradient} says
+that the epigraph $\epi f$ (\cref{functions:def:epigraph}) lies on one
+side of the hyperplane $\{(y,s):s=f(x)+\inner g{y-x}\}$, which contains
+the point $(x,f(x))$ of the epigraph. A subgradient is therefore a
+non-vertical hyperplane that supports the epigraph at $(x,f(x))$.
+
+\begin{example}[The absolute value]
+\label{subgradients:ex:abs}
+Let $f(x)=\abs x$ on $\R$. We compute $\subd f(x)$ from the definition:
+$g\in\subd f(x)$ means $\abs y\ge\abs x+g(y-x)$ for all $y\in\R$.
+
+\emph{Case $x>0$.} Taking $y=2x$ gives $2x\ge x+gx$, that is $g\le1$
+after division by $x>0$. Taking $y=0$ gives $0\ge x-gx$, that is
+$g\ge1$. So the only candidate is $g=1$, and $g=1$ is a subgradient,
+because $\abs x+1\cdot(y-x)=x+y-x=y\le\abs y$. Hence
+$\subd f(x)=\{1\}$.
+
+\emph{Case $x<0$.} Taking $y=2x$ gives $-2x\ge-x+gx$, that is
+$-x\ge gx$, and dividing by $x<0$ reverses the inequality: $g\ge-1$.
+Taking $y=0$ gives $0\ge-x-gx$, that is $gx\ge-x$, so $g\le-1$. The only
+candidate is $g=-1$, and $\abs x+(-1)(y-x)=-x-y+x=-y\le\abs y$. Hence
+$\subd f(x)=\{-1\}$.
+
+\emph{Case $x=0$.} The condition is $\abs y\ge gy$ for all $y$. With
+$y=1$ and $y=-1$ it gives $g\le1$ and $-g\le1$, so $\abs g\le1$.
+Conversely, if $\abs g\le1$ then $gy\le\abs g\abs y\le\abs y$. Hence
+$\subd f(0)=[-1,1]$.
+
+In short (\cref{subgradients:fig:abs}),
+\[
+  \subd\abs{\,\cdot\,}(x)=
+  \begin{cases}
+    \{-1\} & \text{if } x<0,\\
+    [-1,1] & \text{if } x=0,\\
+    \{1\} & \text{if } x>0.
+  \end{cases}
+\]
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=6.6cm, height=4.9cm, xmin=-2.2, xmax=2.2, ymin=-1.7,
+    ymax=2.3, axis lines=middle, xlabel={$y$}, xtick={-2,-1,1,2},
+    ytick={1,2}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=3]
+  \addplot[bookaccent, thick, domain=-2.2:2.2] {0.6*x};
+  \addplot[bookaccent, thick, domain=-2.2:2.2] {-0.3*x};
+  \addplot[bookaccent, thick, domain=-1.3:2.2] {x};
+  \addplot[black, very thick, domain=-2.2:0] {-x};
+  \addplot[black, very thick, domain=0:2.2] {x};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:-1.35,1.75)
+    {$\abs y$};
+  \node[font=\scriptsize, bookaccent, anchor=north west]
+    at (axis cs:-1.3,-1.2) {$0.6\,y$};
+  \node[font=\scriptsize, bookaccent, anchor=north west]
+    at (axis cs:1.2,-0.55) {$-0.3\,y$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=6.6cm, height=4.9cm, xmin=-2.2, xmax=2.2, ymin=-1.6,
+    ymax=1.6, xlabel={$x$}, xtick={-2,-1,0,1,2},
+    ytick={-1,0,1}, tick label style={font=\scriptsize},
+    label style={font=\small}]
+  \addplot[bookexample, very thick] coordinates
+    {(-2.2,-1) (0,-1) (0,1) (2.2,1)};
+  \node[font=\scriptsize, bookexample, anchor=north]
+    at (axis cs:1.2,0.9) {$\subd f(x)$};
+\end{axis}
+\end{tikzpicture}
+\caption{Left: the absolute value (black) and three affine functions
+below it that touch it at $0$ (blue), with the slopes $-0.3$, $0.6$ and
+$1$; the last one coincides with the graph on the right of $0$. Right:
+the subdifferential of the absolute value as a function of $x$ (orange):
+one point for $x\ne0$, and the whole segment $[-1,1]$ at $x=0$.}
+\label{subgradients:fig:abs}
+\end{figure}
+
+The subdifferential is a set, and the first thing to know about a set
+is its shape.
+
+\begin{proposition}[The subdifferential is closed and convex]
+\label{subgradients:prop:closed-convex}
+Let $f:\R^n\to\Rx$ be proper and $x\in\dom f$. Then $\subd f(x)$ is a
+closed convex subset of $\R^n$ (possibly empty).
+\end{proposition}
+
+\begin{proof}
+Both properties come from the fact that, for fixed $x$ and $y$,
+inequality~\eqref{subgradients:eq:subgradient} is affine in $g$.
+
+\emph{Convex.} Let $g_1,g_2\in\subd f(x)$, $t\in[0,1]$ and $y\in\R^n$.
+Multiply $f(y)\ge f(x)+\inner{g_1}{y-x}$ by $1-t\ge0$, multiply
+$f(y)\ge f(x)+\inner{g_2}{y-x}$ by $t\ge0$, and add (if $f(y)=+\infty$
+there is nothing to prove):
+\[
+  f(y)\ge f(x)+\inner{(1-t)g_1+tg_2}{y-x}.
+\]
+This holds for all $y$; therefore $(1-t)g_1+tg_2\in\subd f(x)$.
+
+\emph{Closed.} Let $g_k\in\subd f(x)$ with $g_k\to g$, and let
+$y\in\R^n$. For every $k$, $f(y)\ge f(x)+\inner{g_k}{y-x}$, and
+$\inner{g_k}{y-x}\to\inner g{y-x}$ as $k\to\infty$ because the inner
+product is continuous. Passing to the limit,
+$f(y)\ge f(x)+\inner g{y-x}$; therefore $g\in\subd f(x)$.
+\end{proof}
+
+The subdifferential can be empty, even for a convex function at a point
+of its domain.
+
+\begin{example*}[A convex function with no subgradient at a point]
+\pagelabel{subgradients:ex:sqrt}
+Let $f(x)=-\sqrt x$ for $x\ge0$ and $f(x)=+\infty$ for $x<0$.
+
+\emph{$f$ is convex.} Let $a,b\ge0$ and $t\in[0,1]$. Since
+$2\sqrt{ab}\le a+b$ (which is $(\sqrt a-\sqrt b)^2\ge0$),
+\begin{align*}
+  \bigl((1-t)\sqrt a+t\sqrt b\bigr)^2
+  &=(1-t)^2a+t^2b+2t(1-t)\sqrt{ab}\\
+  &\le(1-t)^2a+t^2b+t(1-t)(a+b)=(1-t)a+tb.
+\end{align*}
+Taking square roots, $(1-t)\sqrt a+t\sqrt b\le\sqrt{(1-t)a+tb}$, which
+is $f((1-t)a+tb)\le(1-t)f(a)+tf(b)$.
+
+\emph{$\subd f(0)=\emptyset$.} A subgradient $g$ at $0$ would satisfy
+$-\sqrt y\ge gy$ for all $y\ge0$. If $g\ge0$, this fails at $y=1$:
+$-1<0\le g$. If $g<0$, take $y=1/(4g^2)>0$: then
+$-\sqrt y=-\frac1{2\abs g}$ and $gy=-\frac1{4\abs g}$, and
+$-\frac1{2\abs g}<-\frac1{4\abs g}$, so the inequality fails again. For
+instance, with $g=-4$ and $y=\frac1{64}$: $-\sqrt y=-0.125$ is smaller
+than $gy=-0.0625$. Every line through the origin passes above the graph
+somewhere, because the graph leaves the origin vertically
+(\cref{subgradients:fig:sqrt}).
+\end{example*}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=6.6cm, height=4.8cm, xmin=-0.15, xmax=1.45, ymin=-1.3,
+    ymax=0.25, axis lines=middle, xlabel={$y$}, xtick={1},
+    ytick={-0.5}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=201]
+  \addplot[black, very thick, domain=0:1.45] {-sqrt(x)};
+  \addplot[bookaccent, thick, domain=0:1.3] {-x};
+  \addplot[bookexample, thick, domain=0:0.65] {-2*x};
+  \addplot[bookpitfall, thick, domain=0:0.325] {-4*x};
+  \draw[black!60, thin] (axis cs:0,0) rectangle (axis cs:0.1,-0.4);
+  \node[font=\scriptsize, anchor=south west] at (axis cs:1.12,-1.0)
+    {$-\sqrt y$};
+  \node[font=\scriptsize, bookaccent, anchor=south west]
+    at (axis cs:0.6,-0.58) {$g=-1$};
+  \node[font=\scriptsize, bookexample, anchor=west]
+    at (axis cs:0.63,-1.2) {$g=-2$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=6.6cm, height=4.8cm, xmin=-0.01, xmax=0.1, ymin=-0.4,
+    ymax=0.07, axis lines=middle, xlabel={$y$}, xtick=\empty,
+    ytick={-0.25}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=201]
+  \addplot[black, very thick, domain=0:0.1] {-sqrt(x)};
+  \addplot[bookaccent, thick, domain=0:0.1] {-x};
+  \addplot[bookexample, thick, domain=0:0.1] {-2*x};
+  \addplot[bookpitfall, thick, domain=0:0.1] {-4*x};
+  \draw[black!50, thin, dotted] (axis cs:0.0625,0) -- (axis cs:0.0625,-0.25);
+  \addplot[only marks, mark=*, mark size=1.4pt, bookpitfall]
+    coordinates {(0.0625,-0.25)};
+  \node[font=\scriptsize, anchor=south] at (axis cs:0.0625,0)
+    {$\frac1{16}$};
+  \node[font=\scriptsize, bookpitfall, anchor=north east]
+    at (axis cs:0.058,-0.27) {$g=-4$};
+\end{axis}
+\end{tikzpicture}
+\caption{The function $-\sqrt y$ (black) has no subgradient at $0$.
+Left: the lines $y\mapsto gy$ for $g=-1$ (blue), $g=-2$ (orange) and
+$g=-4$ (red) are above the graph for $0<y<1/g^2$, that is on
+$(0,1)$, $(0,\frac14)$ and $(0,\frac1{16})$. Right: zoom on the grey
+rectangle $[0,0.1]\times[-0.4,0]$; the red line $g=-4$ meets the graph
+again at $y=\frac1{16}$ (red dot) and is above the graph before that
+point.}
+\label{subgradients:fig:sqrt}
+\end{figure}
+
+\begin{remark}[Subgradients and convexity]
+\label{subgradients:rem:convexity}
+\Cref{subgradients:def:subgradient} makes sense for any proper function,
+but it is useful only for convex ones. For the non-convex function
+$f(x)=-\abs x$ on $\R$, a subgradient $g$ at a point $x$ would give
+$-\abs y\ge-\abs x+g(y-x)$ for all $y$; dividing by $\abs y$ and letting
+$y\to+\infty$ gives $-1\ge g$, and letting $y\to-\infty$ gives
+$-1\ge-g$, so $g\le-1$ and $g\ge1$ at once, which is impossible: $f$ has
+no subgradient anywhere. In the other direction, a function that has a
+subgradient at every point of a convex domain is convex
+(\cref{subgradients:exr:convexity}). From now on the functions are
+convex.
+\end{remark}
+
+The first family of examples comes from sets. Recall that the
+\emph{indicator function} $\chf C$ of a set $C\subset\R^n$ is $0$ on
+$C$ and $+\infty$ outside $C$, and that the \emph{normal cone} to a
+convex set $C$ at a point $x\in C$ is
+$\ncone Cx=\{g\in\R^n:\inner g{y-x}\le0\text{ for all }y\in C\}$
+(\cref{separation:def:normal-cone}): the vectors that make an angle of
+at least $90^\circ$ with every displacement from $x$ that stays in $C$.
+
+\begin{proposition}[Subdifferential of an indicator function]
+\label{subgradients:prop:indicator}
+Let $C\subset\R^n$ be a non-empty convex set and $x\in C$. Then
+$\subd\chf C(x)=\ncone Cx$.
+\end{proposition}
+
+\begin{proof}
+The function $\chf C$ is proper with domain $C$, and $\chf C(x)=0$. By
+\cref{subgradients:def:subgradient}, $g\in\subd\chf C(x)$ if and only
+if $\chf C(y)\ge\inner g{y-x}$ for all $y\in\R^n$. For $y\notin C$ the
+left side is $+\infty$ and the inequality holds. For $y\in C$ the left
+side is $0$ and the inequality is $\inner g{y-x}\le0$. So
+$g\in\subd\chf C(x)$ if and only if $\inner g{y-x}\le0$ for all
+$y\in C$, which is the definition of $g\in\ncone Cx$.
+\end{proof}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=2.6]
+  \fill[bookaccent!12] (0,0) rectangle (1,1);
+  \draw[bookaccent, thick] (0,0) rectangle (1,1);
+  \node[bookaccent, font=\small] at (0.25,0.78) {$C$};
+  % normal cone at the corner
+  \fill[bookexample!25] (1,1) -- (1.75,1) -- (1.75,1.55) -- (1,1.55)
+    -- cycle;
+  \draw[bookexample, thick] (1,1.55) -- (1,1) -- (1.75,1);
+  \node[bookexample, font=\scriptsize, anchor=west] at (1.8,1.28)
+    {$(1,1)+\ncone C{(1,1)}$};
+  % normal cone at the edge point
+  \draw[bookexample, very thick, -{Stealth}] (1,0.5) -- (1.75,0.5);
+  \node[bookexample, font=\scriptsize, anchor=west] at (1.8,0.5)
+    {$(1,\frac12)+\ncone C{(1,\frac12)}$};
+  \fill (1,1) circle (0.6pt);
+  \fill (1,0.5) circle (0.6pt);
+  \fill (0.5,0.5) circle (0.6pt);
+  \node[font=\scriptsize, anchor=north east] at (0.5,0.48)
+    {$(\frac12,\frac12)$};
+  \node[font=\scriptsize, anchor=east] at (0.97,0.5) {$(1,\frac12)$};
+  \node[font=\scriptsize, anchor=north east] at (0.98,0.97) {$(1,1)$};
+\end{tikzpicture}
+\caption{The square $C=[0,1]^2$ (blue) and the normal cones of
+\cref{subgradients:ex:square}, drawn from the point to which they
+belong (orange): a quadrant at the corner $(1,1)$, a half-line at the
+edge point $(1,\frac12)$, and the single vector $0$ at the interior
+point $(\frac12,\frac12)$ (nothing to draw).}
+\label{subgradients:fig:square}
+\end{figure}
+
+\begin{example}[Normal cones of a square]
+\label{subgradients:ex:square}
+Let $C=[0,1]^2\subset\R^2$ (\cref{subgradients:fig:square}).
+
+\emph{At the corner $x=(1,1)$.} The condition is
+$g_1(y_1-1)+g_2(y_2-1)\le0$ for all $y\in C$. With $y=(0,1)$ it gives
+$-g_1\le0$, and with $y=(1,0)$ it gives $-g_2\le0$. Conversely, if
+$g_1\ge0$ and $g_2\ge0$, both products $g_1(y_1-1)$ and $g_2(y_2-1)$ are
+$\le0$ because $y_1\le1$ and $y_2\le1$. Hence
+$\subd\chf C(1,1)=\{g:g_1\ge0,\ g_2\ge0\}$.
+
+\emph{At the edge point $x=(1,\frac12)$.} The points
+$y=(1,0)$ and $y=(1,1)$ give $-\frac12g_2\le0$ and $\frac12g_2\le0$, so
+$g_2=0$; the point $y=(0,\frac12)$ gives $-g_1\le0$. Conversely
+$g=(g_1,0)$ with $g_1\ge0$ gives $g_1(y_1-1)\le0$. Hence
+$\subd\chf C(1,\frac12)=\{(g_1,0):g_1\ge0\}$.
+
+\emph{At the interior point $x=(\frac12,\frac12)$.} For a vector
+$g\ne0$, the point $y=x+\frac{g}{2\norm g}$ is in $C$ (each coordinate
+of $y$ differs from $\frac12$ by at most $\frac12$) and
+$\inner g{y-x}=\frac12\norm g>0$. Hence
+$\subd\chf C(\frac12,\frac12)=\{0\}$.
+\end{example}
+
+% =====================================================================
+\section{Directional derivatives}
+\label{subgradients:sec:directional}
+% =====================================================================
+
+A subgradient describes $f$ from below, on the whole space. To describe
+$f$ near a point $x$, the natural question is: at which rate does $f$
+change when one leaves $x$ in a direction $d$? For a differentiable
+function the answer is $\inner{\nabla f(x)}d$, which is linear in $d$
+(\acml{Corollary~6.14}). At a kink the rate depends on the side from
+which one leaves, so we look at one side only: $t>0$.
+
+\begin{definition}[Directional derivative]
+\label{subgradients:def:directional}
+Let $f:\R^n\to\Rx$ be proper, $x\in\dom f$ and $d\in\R^n$. The
+\emph{directional derivative} of $f$ at $x$ in the direction $d$ is
+\[
+  f'(x;d)=\lim_{t\downarrow0}\frac{f(x+td)-f(x)}t,
+\]
+when this limit exists in $[-\infty,+\infty]$. Here $t\downarrow0$ means
+that $t$ tends to $0$ through values $t>0$.
+\end{definition}
+
+For a convex function the limit always exists, because the quotient is
+monotone in $t$: the slope of the chord from $(x,f(x))$ to
+$(x+td,f(x+td))$ can only decrease when $t$ decreases
+(\cref{subgradients:fig:chords}). The next definition names the two
+properties that the function $d\mapsto f'(x;d)$ will have.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=6.2cm, xmin=0.4, xmax=3.3, ymin=-0.3,
+    ymax=9.6, xlabel={$y$}, xtick={1,1.5,2,3},
+    ytick={1,2.25,4,9}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=101,
+    legend style={font=\scriptsize, draw=none, fill=none,
+    at={(0.03,0.97)}, anchor=north west}, legend cell align=left]
+  \addplot[black, very thick, domain=0.4:3.1] {x^2};
+  \addlegendentry{$f(y)=y^2$}
+  \addplot[bookpitfall, thick, domain=1:3] {1+4*(x-1)};
+  \addlegendentry{chord for $t=2$, slope $4$}
+  \addplot[bookexample, thick, domain=1:2] {1+3*(x-1)};
+  \addlegendentry{chord for $t=1$, slope $3$}
+  \addplot[bookdef, thick, domain=1:1.5] {1+2.5*(x-1)};
+  \addlegendentry{chord for $t=\frac12$, slope $2.5$}
+  \addplot[bookaccent, thick, dashed, domain=0.5:3.2] {1+2*(x-1)};
+  \addlegendentry{line of slope $f'(1;1)=2$}
+  \addplot[only marks, mark=*, mark size=1.5pt] coordinates
+    {(1,1) (1.5,2.25) (2,4) (3,9)};
+\end{axis}
+\end{tikzpicture}
+\caption{The quotient $q(t)$ of \cref{subgradients:prop:directional} for
+$f(y)=y^2$, $x=1$, $d=1$ is the slope of the chord from $(1,1)$ to
+$(1+t,(1+t)^2)$ (black dots): here $q(t)=2+t$, which gives the slopes
+$4$ (red, $t=2$), $3$ (orange, $t=1$) and $2.5$ (green, $t=\frac12$).
+The slopes decrease with $t$ to the directional derivative
+$f'(1;1)=2$, the slope of the dashed blue line.}
+\label{subgradients:fig:chords}
+\end{figure}
+
+\begin{definition}[Sublinear function]
+\label{subgradients:def:sublinear}
+A function $p:\R^n\to\R$ is \emph{positively homogeneous} if
+$p(\lambda d)=\lambda p(d)$ for all $d\in\R^n$ and all $\lambda>0$, and
+\emph{subadditive} if $p(d+e)\le p(d)+p(e)$ for all $d,e\in\R^n$. A
+function with both properties is \emph{sublinear}.
+\end{definition}
+
+\begin{proposition}[Directional derivatives of a convex function]
+\label{subgradients:prop:directional}
+Let $f:\R^n\to\Rx$ be a proper convex function, $x\in\dom f$ and
+$d\in\R^n$. For $t>0$ let
+$q(t)=\dfrac{f(x+td)-f(x)}t\in\Rx$.
+\begin{enumerate}
+  \item The function $q$ is non-decreasing on $(0,+\infty)$. Hence
+        $f'(x;d)$ exists in $[-\infty,+\infty]$, and
+        \[
+          f'(x;d)=\inf_{t>0}\frac{f(x+td)-f(x)}t;\qquad\text{in
+          particular } f'(x;d)\le f(x+d)-f(x).
+        \]
+  \item $f'(x;0)=0$, and $f'(x;\lambda d)=\lambda f'(x;d)$ for every
+        $\lambda>0$.
+  \item If $x\in\intr\dom f$, then $f'(x;d)$ is finite for every $d$,
+        and the function $d\mapsto f'(x;d)$ is sublinear, hence convex.
+        Moreover, if $r>0$ and $G\ge0$ are such that $B(x,r)\subset
+        \dom f$ and $\abs{f(y)-f(z)}\le G\norm{y-z}$ for all
+        $y,z\in B(x,r)$, then $\abs{f'(x;d)}\le G\norm d$ for all $d$.
+\end{enumerate}
+\end{proposition}
+
+Such numbers $r$ and $G$ exist at every point $x\in\intr\dom f$: this is
+the local Lipschitz continuity of convex functions
+(\cref{functions:thm:continuity}; when $\intr\dom f$ is not empty, the
+affine hull of $\dom f$ is $\R^n$ and the relative interior of $\dom f$
+is its interior). We use this fact several times and call such a pair
+$(r,G)$ a \emph{local Lipschitz pair} of $f$ at $x$.
+
+\begin{proof}
+The idea is that $x+sd$ lies between $x$ and $x+td$ when $0<s<t$, so
+convexity compares the three values of $f$.
+
+\emph{Step 1: $q$ is non-decreasing.} Let $0<s<t$. If
+$f(x+td)=+\infty$ then $q(t)=+\infty\ge q(s)$. Otherwise, write
+$x+sd=\bigl(1-\frac st\bigr)x+\frac st(x+td)$, with
+$\frac st\in(0,1)$. By convexity of $f$,
+\[
+  f(x+sd)\le\Bigl(1-\frac st\Bigr)f(x)+\frac stf(x+td).
+\]
+Subtract $f(x)$, which is finite:
+$f(x+sd)-f(x)\le\frac st\bigl(f(x+td)-f(x)\bigr)$. Divide by $s>0$:
+$q(s)\le q(t)$.
+
+\emph{Step 2: the limit is the infimum.} Let $\ell=\inf_{t>0}q(t)\in
+[-\infty,+\infty]$. If $\ell=+\infty$, then $q(t)=+\infty$ for all
+$t>0$ and the limit is $+\infty=\ell$. Otherwise let $c>\ell$ be a real
+number. By the definition of an infimum there is $t_0>0$ with
+$q(t_0)<c$, and by Step~1, $\ell\le q(t)\le q(t_0)<c$ for all
+$t\in(0,t_0]$. Since $c>\ell$ is arbitrary, $q(t)\to\ell$ as
+$t\downarrow0$. So $f'(x;d)=\ell$. The value $t=1$ in the infimum gives
+$f'(x;d)\le q(1)=f(x+d)-f(x)$. This proves (i).
+
+\emph{Step 3: (ii).} For $d=0$ the quotient is $\frac{f(x)-f(x)}t=0$ for
+all $t>0$, so $f'(x;0)=0$. For $\lambda>0$,
+\[
+  \frac{f(x+t\lambda d)-f(x)}t
+  =\lambda\,\frac{f(x+(\lambda t)d)-f(x)}{\lambda t}=\lambda\,q(\lambda t),
+\]
+and $\lambda t\downarrow0$ when $t\downarrow0$; therefore, by (i),
+$f'(x;\lambda d)=\lambda f'(x;d)$.
+
+\emph{Step 4: the bound in (iii).} Let $(r,G)$ be a local Lipschitz pair
+of $f$ at $x$ and let $d\ne0$ (for $d=0$ the bound is (ii)). For
+$0<t<r/\norm d$ the point $x+td$ is in $B(x,r)$, so
+$\abs{f(x+td)-f(x)}\le G\norm{td}=Gt\norm d$, that is
+$\abs{q(t)}\le G\norm d$. Letting $t\downarrow0$,
+$\abs{f'(x;d)}\le G\norm d$; in particular $f'(x;d)$ is finite.
+
+\emph{Step 5: subadditivity.} Let $d,e\in\R^n$ and let $t>0$ be so small
+that $x+2td$ and $x+2te$ are in $B(x,r)$. The point $x+t(d+e)$ is the
+midpoint of $x+2td$ and $x+2te$, so by convexity
+$f(x+t(d+e))\le\frac12f(x+2td)+\frac12f(x+2te)$. Subtract
+$f(x)=\frac12f(x)+\frac12f(x)$ and divide by $t$:
+\[
+  \frac{f(x+t(d+e))-f(x)}t\le\frac{f(x+2td)-f(x)}{2t}
+  +\frac{f(x+2te)-f(x)}{2t}.
+\]
+When $t\downarrow0$, also $2t\downarrow0$, and the three quotients tend
+to $f'(x;d+e)$, $f'(x;d)$ and $f'(x;e)$, which are finite by Step~4.
+Hence $f'(x;d+e)\le f'(x;d)+f'(x;e)$. With (ii), the function
+$p(d)=f'(x;d)$ is sublinear.
+
+\emph{Step 6: a sublinear function is convex.} Let $d,e\in\R^n$ and
+$t\in(0,1)$. By subadditivity and then positive homogeneity,
+\[
+  p\bigl((1-t)d+te\bigr)\le p\bigl((1-t)d\bigr)+p(te)=(1-t)p(d)+tp(e).
+\]
+For $t=0$ and $t=1$ the convexity inequality is an equality. Therefore
+$p$ is convex.
+\end{proof}
+
+\begin{example}[Three directional derivatives]
+\label{subgradients:ex:directional}
+(a) \emph{A differentiable function.} For $f(y)=y^2$ on $\R$, $x=1$ and
+$d=1$: $q(t)=\frac{(1+t)^2-1}t=\frac{2t+t^2}t=2+t$, which is
+non-decreasing in $t$ and tends to $2=f'(1;1)$, the derivative of $f$ at
+$1$ (\cref{subgradients:fig:chords}).
+
+(b) \emph{A kink.} Let $f(y)=\abs{y_1}+\abs{y_2}$ on $\R^2$, $x=(1,0)$
+and $d=(d_1,d_2)$. For $0<t<1/\abs{d_1}$ (any $t>0$ if $d_1=0$) the
+number $1+td_1$ is positive, so
+$f(x+td)=\abs{1+td_1}+\abs{td_2}=1+td_1+t\abs{d_2}$ and
+$q(t)=\frac{1+td_1+t\abs{d_2}-1}t=d_1+\abs{d_2}$. Hence
+\[
+  f'(x;d)=d_1+\abs{d_2}.
+\]
+This function of $d$ is sublinear but not linear: $f'(x;(0,1))=1$ and
+$f'(x;(0,-1))=1$, while the sum of the two directions is $0$ and
+$f'(x;0)=0<1+1$.
+
+(c) \emph{Infinite values at a boundary point.} Let $f(y)=-\sqrt y$ for
+$y\ge0$ and $+\infty$ for $y<0$, as in the example ``A convex function
+with no subgradient at a point'' (p.~\pageref{subgradients:ex:sqrt}),
+and $x=0$. For $d=1$, $q(t)=\frac{-\sqrt t}t=-\frac1{\sqrt t}\to-\infty$,
+so $f'(0;1)=-\infty$. For $d=-1$, $f(-t)=+\infty$ for all $t>0$, so
+$f'(0;-1)=+\infty$. The point $0$ is not in the interior of
+$\dom f=[0,+\infty)$, and part (iii) of
+\cref{subgradients:prop:directional} does not apply.
+\end{example}
+
+Subgradients and directional derivatives determine each other. The
+first half of this statement is the next lemma; the second half is the
+max formula of the next section.
+
+\begin{lemma}[Subgradients through directional derivatives]
+\label{subgradients:lem:directional}
+Let $f:\R^n\to\Rx$ be a proper convex function, $x\in\dom f$ and
+$g\in\R^n$. Then
+\[
+  g\in\subd f(x)\quad\Longleftrightarrow\quad
+  \inner gd\le f'(x;d)\ \text{ for all } d\in\R^n.
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: from left to right.} Let $g\in\subd f(x)$, $d\in\R^n$ and
+$t>0$. Inequality~\eqref{subgradients:eq:subgradient} at the point
+$y=x+td$ reads $f(x+td)\ge f(x)+t\inner gd$. Subtract $f(x)$ and divide
+by $t>0$: $\frac{f(x+td)-f(x)}t\ge\inner gd$. Letting $t\downarrow0$
+gives $f'(x;d)\ge\inner gd$.
+
+\emph{Step 2: from right to left.} Assume $\inner gd\le f'(x;d)$ for
+all $d$, and let $y\in\R^n$. Apply the assumption to $d=y-x$, then
+\cref{subgradients:prop:directional}(i):
+\[
+  \inner g{y-x}\le f'(x;y-x)\le f\bigl(x+(y-x)\bigr)-f(x)=f(y)-f(x).
+\]
+This is inequality~\eqref{subgradients:eq:subgradient}; therefore
+$g\in\subd f(x)$.
+\end{proof}
+
+In one variable there are only two directions up to positive multiples,
+and the lemma gives the subdifferential in closed form.
+
+\begin{corollary}[One variable]
+\label{subgradients:cor:one-variable}
+Let $f:\R\to\Rx$ be a proper convex function and $x\in\intr\dom f$. The
+right and left derivatives
+\[
+  f'_+(x)=\lim_{t\downarrow0}\frac{f(x+t)-f(x)}t=f'(x;1),\qquad
+  f'_-(x)=\lim_{t\downarrow0}\frac{f(x)-f(x-t)}t=-f'(x;-1)
+\]
+exist, are finite, satisfy $f'_-(x)\le f'_+(x)$, and
+\[
+  \subd f(x)=\bigl[f'_-(x),f'_+(x)\bigr].
+\]
+\end{corollary}
+
+\begin{proof}
+The two limits exist and are finite by
+\cref{subgradients:prop:directional}(iii); the second one is
+$-f'(x;-1)$ because $\frac{f(x)-f(x-t)}t=-\frac{f(x+t(-1))-f(x)}t$.
+By \cref{subgradients:lem:directional}, $g\in\subd f(x)$ if and only if
+$gd\le f'(x;d)$ for all $d\in\R$. For $d=0$ this is $0\le0$. For $d>0$,
+\cref{subgradients:prop:directional}(ii) with $\lambda=d$ gives
+$f'(x;d)=d\,f'(x;1)$, and $gd\le d\,f'(x;1)$ is $g\le f'_+(x)$ after
+division by $d>0$. For $d<0$, write $d=\lambda\cdot(-1)$ with
+$\lambda=-d>0$: then $f'(x;d)=\lambda f'(x;-1)$, and
+$gd=-\lambda g\le\lambda f'(x;-1)$ is $-g\le f'(x;-1)$, that is
+$g\ge f'_-(x)$. So $\subd f(x)$ is the set of the numbers $g$ with
+$f'_-(x)\le g\le f'_+(x)$. Finally, subadditivity
+(\cref{subgradients:prop:directional}(iii)) gives
+$0=f'(x;0)\le f'(x;1)+f'(x;-1)$, which is $f'_-(x)\le f'_+(x)$.
+\end{proof}
+
+\begin{example}[The function of \cref{subgradients:fig:definition}]
+\label{subgradients:ex:kink}
+Let $f(y)=\frac14y^2+\abs{y-1}$ and $x=1$, with $f(1)=\frac14$. For
+$t>0$,
+\begin{align*}
+  \frac{f(1+t)-f(1)}t
+  &=\frac{\frac14(1+2t+t^2)+t-\frac14}t=\frac{\frac32t+\frac14t^2}t
+   =\frac32+\frac t4\ \longrightarrow\ \frac32,\\
+  \frac{f(1)-f(1-t)}t
+  &=\frac{\frac14-\frac14(1-2t+t^2)-t}t=\frac{-\frac12t-\frac14t^2}t
+   =-\frac12-\frac t4\ \longrightarrow\ -\frac12 ,
+\end{align*}
+as $t\downarrow0$. So $f'_+(1)=\frac32$, $f'_-(1)=-\frac12$, and
+$\subd f(1)=[-\frac12,\frac32]$ by
+\cref{subgradients:cor:one-variable}: the slopes of the blue lines of
+\cref{subgradients:fig:definition} are the two ends and one interior
+point of this segment.
+\end{example}
+
+% =====================================================================
+\section{Existence, the max formula and differentiability}
+\label{subgradients:sec:existence}
+% =====================================================================
+
+\Cref{subgradients:ex:abs} had subgradients at every point, the function
+$-\sqrt{\,\cdot\,}$ had none at $0$, an end of its domain. The general
+rule is that subgradients exist away from the boundary of the domain,
+and that they form a bounded set exactly at the interior points. Recall
+that $\ri\dom f$ is the relative interior of the convex set $\dom f$
+(\cref{sets:def:relative-interior}); it is never empty
+(\cref{sets:thm:ri-nonempty}).
+
+\begin{theorem}[Existence of subgradients]
+\label{subgradients:thm:existence}
+Let $f:\R^n\to\Rx$ be a proper convex function.
+\begin{enumerate}
+  \item If $x\in\ri\dom f$, then $\subd f(x)\ne\emptyset$.
+  \item If $x\in\intr\dom f$, then $\subd f(x)$ is non-empty, convex
+        and compact, and $\norm g\le G$ for every $g\in\subd f(x)$ and
+        every local Lipschitz pair $(r,G)$ of $f$ at $x$.
+  \item If $x\in\dom f$ and $x\notin\intr\dom f$, then $\subd f(x)$ is
+        empty or unbounded.
+\end{enumerate}
+In particular, for $x\in\dom f$: the set $\subd f(x)$ is non-empty and
+compact if and only if $x\in\intr\dom f$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: (i).} Let $x\in\ri\dom f$. By
+\cref{functions:prop:minorant} there is an affine function
+$y\mapsto\inner gy+c$, with $g\in\R^n$ and $c\in\R$, such that
+$f(y)\ge\inner gy+c$ for all $y\in\R^n$ and $f(x)=\inner gx+c$. The
+second relation gives $c=f(x)-\inner gx$, and the first becomes
+$f(y)\ge\inner gy+f(x)-\inner gx=f(x)+\inner g{y-x}$ for all $y$;
+therefore $g\in\subd f(x)$.
+
+\emph{Step 2: (ii).} Let $x\in\intr\dom f$. Since $\intr\dom f\subset
+\ri\dom f$, the set $\subd f(x)$ is non-empty by Step~1, and it is
+closed and convex by \cref{subgradients:prop:closed-convex}. Let $(r,G)$
+be a local Lipschitz pair of $f$ at $x$ and let $g\in\subd f(x)$ with
+$g\ne0$. The point $y=x+\frac r2\frac g{\norm g}$ is in $B(x,r)$, and
+\[
+  \frac r2\norm g=\inner g{y-x}\le f(y)-f(x)\le G\norm{y-x}=G\,\frac r2 ,
+\]
+where the first inequality is~\eqref{subgradients:eq:subgradient} and
+the second is the Lipschitz bound. Dividing by $\frac r2$ gives
+$\norm g\le G$. So $\subd f(x)$ is closed and bounded; therefore, by the
+Bolzano--Weierstrass theorem (\acml{Theorem~4.17}), $\subd f(x)$ is
+compact.
+
+\emph{Step 3: a non-zero normal vector at a point outside the interior.}
+Let $x\in\dom f$ with $x\notin\intr\dom f$. We show that there is a
+vector $v\ne0$ with
+\begin{equation}
+\label{subgradients:eq:normal}
+  \inner v{y-x}\le0\qquad\text{for all }y\in\dom f .
+\end{equation}
+\emph{Case A: $\aff\dom f\ne\R^n$.} The affine hull of $\dom f$
+(\cref{sets:def:affine-hull}) contains $x$, so it is $x+V$ for a linear
+subspace $V$ of $\R^n$, and $V\ne\R^n$. The orthogonal complement of
+$V$ then has dimension $n-\dim V\ge1$; let $v\ne0$ be one of its
+vectors. For $y\in\dom f$ the vector $y-x$ is in $V$, so
+$\inner v{y-x}=0$. \emph{Case B: $\aff\dom f=\R^n$.} Then the relative
+interior of $\dom f$ is its interior, so $x\notin\ri\dom f$, while
+$x\in\dom f\subset\cl\dom f$. By \cref{separation:thm:supporting} there
+is a hyperplane supporting $\dom f$ at $x$, that is a vector $v\ne0$
+with $\inner vy\le\inner vx$ for all $y\in\dom f$.
+
+\emph{Step 4: (iii).} Let $x$ and $v$ be as in Step~3 and suppose that
+$\subd f(x)$ contains a vector $g$. For $t\ge0$ and $y\in\dom f$, by
+\eqref{subgradients:eq:subgradient} and
+then~\eqref{subgradients:eq:normal},
+\[
+  f(y)\ge f(x)+\inner g{y-x}\ge f(x)+\inner g{y-x}+t\inner v{y-x}
+  =f(x)+\inner{g+tv}{y-x} .
+\]
+For $y\notin\dom f$ the inequality $f(y)\ge f(x)+\inner{g+tv}{y-x}$
+holds because $f(y)=+\infty$. Hence $g+tv\in\subd f(x)$ for all
+$t\ge0$, and $\norm{g+tv}\ge t\norm v-\norm g\to+\infty$ as
+$t\to+\infty$; therefore $\subd f(x)$ is unbounded.
+
+\emph{Step 5: the last sentence.} If $x\in\intr\dom f$, (ii) says that
+$\subd f(x)$ is non-empty and compact. If $x\in\dom f\setminus\intr\dom
+f$, (iii) says that $\subd f(x)$ is empty or unbounded, so $\subd f(x)$
+is not both non-empty and compact.
+\end{proof}
+
+\begin{example*}[The three cases of the existence theorem]
+\pagelabel{subgradients:ex:three-cases}
+(a) \emph{Interior point.} For $f(y)=\abs y$, the pair
+$(r,G)=(1,1)$ is a local Lipschitz pair at every $x$, because
+$\bigl|\abs y-\abs z\bigr|\le\abs{y-z}$. Part (ii) gives $\abs g\le1$
+for every subgradient, in agreement with \cref{subgradients:ex:abs}.
+
+(b) \emph{Relative interior, not interior: non-empty and unbounded.} On
+$\R^2$ let $f(y)=\abs{y_1}$ if $y_2=0$ and $f(y)=+\infty$ if $y_2\ne0$.
+The domain is the line $\R\times\{0\}$, which is its own relative
+interior and has empty interior. At $x=(0,0)$, a vector $g$ is a
+subgradient if and only if $\abs{y_1}\ge g_1y_1$ for all $y_1\in\R$,
+that is $\abs{g_1}\le1$ (\cref{subgradients:ex:abs}), with no condition
+on $g_2$: $\subd f(0,0)=[-1,1]\times\R$, a non-empty unbounded set.
+
+(c) \emph{Boundary point: empty, or non-empty and unbounded.} The
+function $-\sqrt{\,\cdot\,}$ has $\subd f(0)=\emptyset$
+(p.~\pageref{subgradients:ex:sqrt}). The indicator function of
+$C=[0,1]\subset\R$ has $\subd\chf C(0)=\ncone C0=\{g:gy\le0\text{ for
+all }y\in[0,1]\}=(-\infty,0]$ by \cref{subgradients:prop:indicator}.
+\end{example*}
+
+\begin{pitfall}[The empty set is compact]
+\pagelabel{subgradients:pit:empty}
+``$\subd f(x)$ is compact'' does not characterise the interior points:
+the empty set is compact, and $\subd f(0)=\emptyset$ for
+$f=-\sqrt{\,\cdot\,}$ at the boundary point $0$. The correct statement
+is the one of \cref{subgradients:thm:existence}: \emph{non-empty and}
+compact.
+\end{pitfall}
+
+At an interior point, \cref{subgradients:lem:directional} says that
+$\inner gd\le f'(x;d)$ for every subgradient $g$. The next theorem says
+that this bound is attained: the directional derivative is the largest
+of the numbers $\inner gd$.
+
+\begin{theorem}[Max formula]
+\label{subgradients:thm:max-formula}
+Let $f:\R^n\to\Rx$ be a proper convex function and $x\in\intr\dom f$.
+For every $d\in\R^n$,
+\[
+  f'(x;d)=\max_{g\in\subd f(x)}\inner gd ,
+\]
+and the maximum is attained.
+\end{theorem}
+
+\begin{proof}
+By \cref{subgradients:lem:directional}, $\inner gd\le f'(x;d)$ for
+every $g\in\subd f(x)$. It remains to find, for a given $d$, a
+subgradient $g$ of $f$ at $x$ with $\inner gd=f'(x;d)$. The idea is to
+apply the existence theorem a second time, to the function
+$p(e)=f'(x;e)$ of the direction, at the point $d$.
+
+\emph{Step 1: a subgradient of $p$ at $d$.} By
+\cref{subgradients:prop:directional}(iii), $p:\R^n\to\R$ is finite and
+convex, and positively homogeneous with $p(0)=0$. Its domain is $\R^n$,
+so $d\in\ri\dom p$, and \cref{subgradients:thm:existence}(i) gives a
+vector $g$ with
+\begin{equation}
+\label{subgradients:eq:max-formula-p}
+  p(e)\ge p(d)+\inner g{e-d}\qquad\text{for all }e\in\R^n .
+\end{equation}
+
+\emph{Step 2: $\inner gd=p(d)$.} For $e=0$,
+\eqref{subgradients:eq:max-formula-p} reads $0\ge p(d)-\inner gd$, that
+is $\inner gd\ge p(d)$. For $e=2d$, since $p(2d)=2p(d)$, it reads
+$2p(d)\ge p(d)+\inner gd$, that is $p(d)\ge\inner gd$. Hence
+$\inner gd=p(d)$.
+
+\emph{Step 3: $g$ is a subgradient of $f$ at $x$.} Substituting
+$p(d)=\inner gd$ in~\eqref{subgradients:eq:max-formula-p} gives
+$p(e)\ge\inner gd+\inner ge-\inner gd=\inner ge$ for all $e$, that is
+$\inner ge\le f'(x;e)$ for all $e\in\R^n$; therefore, by
+\cref{subgradients:lem:directional}, $g\in\subd f(x)$. By Step~2,
+$\inner gd=f'(x;d)$, so the maximum is attained at $g$.
+\end{proof}
+
+\begin{example}[The max formula for the $\ell^1$ norm in the plane]
+\label{subgradients:ex:max-formula}
+Let $f(y)=\abs{y_1}+\abs{y_2}$ on $\R^2$.
+
+\emph{At $x=(1,0)$.} By \cref{subgradients:ex:directional}(b),
+$f'(x;d)=d_1+\abs{d_2}$. By \cref{subgradients:lem:directional},
+$g\in\subd f(x)$ if and only if $g_1d_1+g_2d_2\le d_1+\abs{d_2}$ for
+all $d$. The directions $(1,0)$ and $(-1,0)$ give $g_1\le1$ and
+$-g_1\le-1$, so $g_1=1$; the directions $(0,1)$ and $(0,-1)$ give
+$g_2\le1$ and $-g_2\le1$. Conversely, if $g_1=1$ and $\abs{g_2}\le1$,
+then $g_1d_1+g_2d_2\le d_1+\abs{d_2}$. Hence
+$\subd f(1,0)=\{1\}\times[-1,1]$.
+
+\emph{At $x=(0,0)$.} Here $f(td)=t(\abs{d_1}+\abs{d_2})$, so
+$f'(0;d)=\abs{d_1}+\abs{d_2}$, and the same argument with the four
+directions $(\pm1,0)$, $(0,\pm1)$ gives $\subd f(0,0)=[-1,1]^2$.
+
+\emph{The formula for $d=(-1,2)$} (\cref{subgradients:fig:max-formula}).
+On the square $[-1,1]^2$, the function $g\mapsto\inner gd=-g_1+2g_2$ is
+largest at $g=(-1,1)$, with the value $1+2=3=\abs{-1}+\abs2=f'(0;d)$. On
+the segment $\{1\}\times[-1,1]$ it is largest at $g=(1,1)$, with the
+value $-1+2=1=d_1+\abs{d_2}=f'((1,0);d)$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.5]
+  \draw[->, black!60] (-2.6,0) -- (2.6,0) node[below, font=\small]
+    {$g_1$};
+  \draw[->, black!60] (0,-1.5) -- (0,2.0) node[left, font=\small]
+    {$g_2$};
+  \fill[bookaccent!12] (-1,-1) rectangle (1,1);
+  \draw[bookaccent, thick] (-1,-1) rectangle (1,1);
+  \draw[bookexample, line width=2pt] (1,-1) -- (1,1);
+  % level lines of <g,d> = -g1 + 2 g2 = 3 and = 1
+  \draw[bookdef, dashed] (-2.3,0.35) -- (0.5,1.75);
+  \draw[bookdef, dashed] (0.3,0.65) -- (2.3,1.65);
+  \draw[bookdef, thick, -{Stealth}] (0,0) -- (-0.5,1.0);
+  \node[bookdef, font=\scriptsize, anchor=east] at (-0.4,0.55) {$d$};
+  \fill[bookaccent] (-1,1) circle (1.6pt);
+  \fill[bookexample] (1,1) circle (1.6pt);
+  \node[bookaccent, font=\scriptsize, anchor=east] at (-1.1,0.4)
+    {$(-1,1)$};
+  \draw[bookaccent, thin] (-1.12,0.5) -- (-1.02,0.93);
+  \node[bookexample, font=\scriptsize, anchor=north west] at (1.08,0.9)
+    {$(1,1)$};
+  \node[bookaccent, font=\scriptsize] at (-0.45,-0.6)
+    {$\subd f(0,0)$};
+  \node[bookexample, font=\scriptsize, anchor=west] at (1.08,-0.6)
+    {$\subd f(1,0)$};
+  \node[bookdef, font=\scriptsize, anchor=south east] at (-1.45,0.85)
+    {$\inner gd=3$};
+  \node[bookdef, font=\scriptsize, anchor=south east] at (1.75,1.5)
+    {$\inner gd=1$};
+\end{tikzpicture}
+\caption{The max formula for $f(y)=\abs{y_1}+\abs{y_2}$ and the
+direction $d=(-1,2)$ (green arrow, drawn at half its length). The
+subdifferential at $(0,0)$ is the blue square, and at $(1,0)$ it is the
+right side of the square (thick orange segment). The dashed green lines
+are level lines of $g\mapsto\inner gd$: the line $\inner gd=3$ touches
+the square at the corner $(-1,1)$ (blue dot), and the line
+$\inner gd=1$ touches the orange segment at its upper end $(1,1)$
+(orange dot).}
+\label{subgradients:fig:max-formula}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.35]
+  \draw[->, black!60] (-1.9,0) -- (2.2,0) node[below, font=\small]
+    {$y_1$};
+  \draw[->, black!60] (0,-1.45) -- (0,2.35) node[left, font=\small]
+    {$y_2$};
+  \fill[bookaccent!12] (0,1) circle (1);
+  \draw[bookaccent, thick] (0,1) circle (1);
+  \node[bookaccent, font=\small] at (0.3,1.3) {$D$};
+  \draw[bookexample, line width=1.6pt, -{Stealth}] (0,0) -- (0,-1.3);
+  \node[bookexample, font=\scriptsize, anchor=west] at (0.08,-0.9)
+    {$\ncone D0$};
+  \draw[bookdef, thick, -{Stealth}] (0,0) -- (1.2,0);
+  \node[bookdef, font=\scriptsize, anchor=north] at (0.8,-0.06)
+    {$d=(1,0)$};
+  \fill (0,0) circle (1.4pt);
+  \node[font=\scriptsize, anchor=north east] at (-0.03,-0.03) {$0$};
+\end{tikzpicture}
+\caption{The disc $D$ (blue) of the example ``The max formula can fail
+at a boundary point''. The normal cone to $D$ at $0$ is the downward
+half-line (orange). The direction $d=(1,0)$ (green) is tangent to the
+disc: no point $td$ with $t>0$ is in $D$, so $f'(0;d)=+\infty$ for
+$f=\chf D$, although $\inner gd=0$ for every $g$ in the normal cone.}
+\label{subgradients:fig:disc}
+\end{figure}
+
+\begin{example*}[The max formula can fail at a boundary point]
+\pagelabel{subgradients:ex:disc}
+Let $D=\{y\in\R^2:y_1^2+(y_2-1)^2\le1\}$ be the closed disc of centre
+$(0,1)$ and radius $1$, let $f=\chf D$ and $x=(0,0)$, a boundary point
+of $D=\dom f$ (\cref{subgradients:fig:disc}).
+
+\emph{The subdifferential.} By \cref{subgradients:prop:indicator},
+$\subd f(0)=\ncone D0=\{g:\inner gy\le0\text{ for all }y\in D\}$. Let
+$g$ be in this set. The point $y=(0,2)$ is in $D$ and gives
+$2g_2\le0$. For every real $a$ the point
+$y(a)=(\sin a,1-\cos a)$ is in $D$ (it is on the circle), so
+$g_1\sin a+g_2(1-\cos a)\le0$. Divide by $a>0$ and let $a\downarrow0$:
+since $\frac{\sin a}a\to1$ and $\frac{1-\cos a}a\to0$, this gives
+$g_1\le0$. Divide by $a<0$, which reverses the inequality, and let $a$
+tend to $0$ through negative values: $g_1\ge0$. So $g_1=0$ and
+$g_2\le0$. Conversely, if $g=(0,g_2)$ with $g_2\le0$, then
+$\inner gy=g_2y_2\le0$ for $y\in D$, because $y_2\ge0$ on $D$. Hence
+\[
+  \subd f(0)=\ncone D0=\{(0,-s):s\ge0\}.
+\]
+\emph{The two sides of the formula for $d=(1,0)$.} For every
+$g=(0,-s)\in\subd f(0)$, $\inner gd=0$, so
+$\sup_{g\in\subd f(0)}\inner gd=0$. But for $t>0$ the point $td=(t,0)$
+satisfies $t^2+(0-1)^2=t^2+1>1$, so $td\notin D$, $f(td)=+\infty$, and
+$f'(0;d)=+\infty$. The hypothesis $x\in\intr\dom f$ of
+\cref{subgradients:thm:max-formula} cannot be dropped.
+\end{example*}
+
+With the max formula, differentiability can be read off the
+subdifferential: a convex function is differentiable exactly where it
+has only one subgradient.
+
+\begin{proposition}[Subgradients and differentiability]
+\label{subgradients:prop:differentiable}
+Let $f:\R^n\to\Rx$ be a proper convex function and $x\in\intr\dom f$.
+\begin{enumerate}
+  \item If $f$ is differentiable at $x$, then
+        $\subd f(x)=\{\nabla f(x)\}$.
+  \item If $\subd f(x)$ has exactly one element $g$, then $f$ is
+        differentiable at $x$ and $\nabla f(x)=g$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: (i).} Let $f$ be differentiable at $x$. By
+\acml{Corollary~6.14} and the definition of the gradient
+(\acml{Definition~8.1}), $\frac{f(x+td)-f(x)}t\to\inner{\nabla f(x)}d$
+as $t\to0$, so $f'(x;d)=\inner{\nabla f(x)}d$ for all $d$. By
+\cref{subgradients:thm:existence}(i), $\subd f(x)$ contains at least
+one vector. Let $g\in\subd f(x)$. By
+\cref{subgradients:lem:directional}, $\inner gd\le\inner{\nabla f(x)}d$
+for all $d$, that is $\inner{g-\nabla f(x)}d\le0$. With
+$d=g-\nabla f(x)$ this reads $\norm{g-\nabla f(x)}^2\le0$; therefore
+$g=\nabla f(x)$, and $\subd f(x)=\{\nabla f(x)\}$.
+
+\emph{Step 2: the remainder in (ii).} Let $\subd f(x)=\{g\}$ and let
+$(r,G)$ be a local Lipschitz pair of $f$ at $x$. For $h\in B(0,r)$ put
+\[
+  \phi(h)=f(x+h)-f(x)-\inner gh .
+\]
+We must show that $\phi(h)/\norm h\to0$ as $h\to0$
+(\acml{Definition~6.3}). Three properties of $\phi$ are used.
+(a) $\phi(h)\ge0$, by~\eqref{subgradients:eq:subgradient} at $y=x+h$.
+(b) $\phi$ is convex on the ball $B(0,r)$: for $h,k\in B(0,r)$ and
+$t\in[0,1]$, convexity of $f$ gives
+$f(x+(1-t)h+tk)\le(1-t)f(x+h)+tf(x+k)$, and subtracting
+$f(x)+\inner g{(1-t)h+tk}=(1-t)\bigl(f(x)+\inner gh\bigr)
++t\bigl(f(x)+\inner gk\bigr)$ from both sides gives
+$\phi((1-t)h+tk)\le(1-t)\phi(h)+t\phi(k)$.
+(c) For every direction $d$, by \cref{subgradients:thm:max-formula} and
+$\subd f(x)=\{g\}$,
+\[
+  \lim_{\tau\downarrow0}\frac{\phi(\tau d)}\tau
+  =f'(x;d)-\inner gd=\max_{\tilde g\in\{g\}}\inner{\tilde g}d-\inner gd=0 .
+\]
+
+\emph{Step 3: from $2n$ directions to all directions.} Let
+$e_1,\dots,e_n$ be the standard basis of $\R^n$ and let $\eps>0$. By
+(c), applied to the $2n$ directions $e_1,\dots,e_n,-e_1,\dots,-e_n$,
+there is $\tau_0\in(0,r)$ such that
+\begin{equation}
+\label{subgradients:eq:axes}
+  \phi(\tau e_i)\le\eps\tau\quad\text{and}\quad
+  \phi(-\tau e_i)\le\eps\tau
+  \qquad\text{for all }\tau\in(0,\tau_0]\text{ and }i=1,\dots,n .
+\end{equation}
+Let $h\ne0$ with $\norm h\le\tau_0/\sqrt n$, and put
+$\tau=\sum_{i=1}^n\abs{h_i}$. By the Cauchy--Schwarz inequality
+(\acml{Theorem~3.3}), $\tau=\sum_i\abs{h_i}\cdot1\le\sqrt n\norm h\le
+\tau_0$, and $\tau>0$. Let $s_i=1$ if $h_i\ge0$ and $s_i=-1$ if $h_i<0$,
+so that $h_i=\abs{h_i}s_i$. Then
+\[
+  h=\sum_{i=1}^nh_ie_i=\sum_{i=1}^n\frac{\abs{h_i}}\tau\,
+  \bigl(\tau s_ie_i\bigr),\qquad\frac{\abs{h_i}}\tau\ge0,\qquad
+  \sum_{i=1}^n\frac{\abs{h_i}}\tau=1 :
+\]
+$h$ is a convex combination of the points $\tau s_ie_i$, which are in
+$B(0,r)$ because $\tau\le\tau_0<r$. By (b) and Jensen's inequality for
+finitely many points (\cref{functions:prop:jensen}), and then
+by~\eqref{subgradients:eq:axes},
+\[
+  \phi(h)\le\sum_{i=1}^n\frac{\abs{h_i}}\tau\,\phi(\tau s_ie_i)
+  \le\sum_{i=1}^n\frac{\abs{h_i}}\tau\,\eps\tau=\eps\tau
+  \le\eps\sqrt n\,\norm h .
+\]
+With (a): $0\le\phi(h)/\norm h\le\eps\sqrt n$ for all $h\ne0$ with
+$\norm h\le\tau_0/\sqrt n$. Since $\eps>0$ is arbitrary,
+$\phi(h)/\norm h\to0$ as $h\to0$. So
+$f(x+h)=f(x)+\inner gh+\phi(h)$ with $\phi(h)=o(h)$; therefore, by
+\acml{Definitions~6.3 and~8.1}, $f$ is differentiable at $x$ and
+$\nabla f(x)=g$.
+\end{proof}
+
+Part (i) contains the gradient
+inequality~\eqref{subgradients:eq:gradient-inequality}: the gradient is
+a subgradient. Part (ii) is a strong statement: for a convex function,
+the directional derivatives being linear in $d$ is enough for
+differentiability in the sense of the differential.
+
+\begin{example}[The Euclidean norm]
+\label{subgradients:ex:euclidean}
+Let $f(x)=\norm x=\sqrt{\inner xx}$ on $\R^n$.
+
+\emph{At $x\ne0$.} The function $x\mapsto\inner xx$ is differentiable
+with gradient $2x$, and the square root is differentiable on
+$(0,+\infty)$ with derivative $\frac1{2\sqrt s}$; by the chain rule $f$
+is differentiable at $x$ with
+$\nabla f(x)=\frac1{2\norm x}\,2x=\frac x{\norm x}$. By
+\cref{subgradients:prop:differentiable}(i),
+$\subd f(x)=\{x/\norm x\}$. For instance, at $x=(3,4)$, where
+$\norm x=5$, the only subgradient is $(0.6,0.8)$.
+
+\emph{At $x=0$.} A vector $g$ is a subgradient if and only if
+$\norm y\ge\inner gy$ for all $y$. If $\norm g\le1$ this holds by the
+Cauchy--Schwarz inequality: $\inner gy\le\norm g\norm y\le\norm y$. If
+the condition holds, then $y=g$ gives $\norm g\ge\norm g^2$, so
+$\norm g\le1$. Hence $\subd f(0)=\{g:\norm g\le1\}$, the closed unit
+ball: $f$ is not differentiable at $0$, by
+\cref{subgradients:prop:differentiable}(i).
+\end{example}
+
+\subsection{Norms and their dual norms}
+\label{subgradients:sec:norms}
+
+The Euclidean norm at $0$ has the unit ball as subdifferential. For
+another norm (the $\ell^1$ norm of the lasso, the $\ell^\infty$ norm)
+the answer has the same form, with the unit ball of a second norm,
+which measures a vector $g$ by the largest value of $\inner gx$ on the
+unit ball of the first. In this subsection $\norm\cdot$ is \emph{any}
+norm on $\R^n$, and the Euclidean norm is written $\norm\cdot_2$.
+
+\begin{definition}[Dual norm]
+\label{subgradients:def:dual-norm}
+Let $\norm\cdot$ be a norm on $\R^n$. Its \emph{dual norm} is the
+function
+\[
+  \dnorm g=\max\{\inner gx:x\in\R^n,\ \norm x\le1\},\qquad g\in\R^n .
+\]
+\end{definition}
+
+\begin{lemma}[The dual norm is a norm]
+\label{subgradients:lem:dual-norm}
+Let $\norm\cdot$ be a norm on $\R^n$.
+\begin{enumerate}
+  \item The maximum in \cref{subgradients:def:dual-norm} is attained,
+        and $\dnorm\cdot$ is a norm on $\R^n$.
+  \item $\inner gx\le\dnorm g\,\norm x$ for all $g,x\in\R^n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: the maximum is attained.} All norms on $\R^n$ are
+equivalent (\acml{Theorem~4.21}), so the unit ball
+$U=\{x:\norm x\le1\}$ is closed and bounded for the norm
+$\norm\cdot_\infty$, hence compact (\acml{Theorem~4.17}). The linear
+function $x\mapsto\inner gx$ is continuous; therefore, by
+\acml{Theorem~4.15}, it attains a largest value on $U$.
+
+\emph{Step 2: (ii).} For $x=0$ both sides are $0$. For $x\ne0$ the
+vector $x/\norm x$ is in $U$, so $\inner g{x/\norm x}\le\dnorm g$;
+multiply by $\norm x>0$.
+
+\emph{Step 3: the axioms of a norm.} \emph{Positivity.} Since $0\in U$,
+$\dnorm g\ge\inner g0=0$. If $g\ne0$, the vector $x=g/\norm g$ is in
+$U$ and $\inner gx=\norm g_2^2/\norm g>0$, so $\dnorm g>0$.
+\emph{Homogeneity.} Let $\lambda\in\R$. If $\lambda\ge0$,
+$\max_{x\in U}\inner{\lambda g}x=\lambda\max_{x\in U}\inner gx$. If
+$\lambda<0$, $\inner{\lambda g}x=\abs\lambda\inner g{-x}$, and $-x$ runs
+through $U$ when $x$ does, because $\norm{-x}=\norm x$; so
+$\max_{x\in U}\inner{\lambda g}x=\abs\lambda\max_{x\in U}\inner gx$. In
+both cases $\dnorm{\lambda g}=\abs\lambda\dnorm g$. \emph{Triangle
+inequality.} For $g,h\in\R^n$ and $x\in U$,
+$\inner{g+h}x=\inner gx+\inner hx\le\dnorm g+\dnorm h$; taking the
+maximum over $x\in U$ gives $\dnorm{g+h}\le\dnorm g+\dnorm h$.
+\end{proof}
+
+\begin{example}[Three dual norms]
+\label{subgradients:ex:dual-norms}
+Write $\norm x_1=\sum_i\abs{x_i}$, $\norm x_2=(\sum_ix_i^2)^{1/2}$ and
+$\norm x_\infty=\max_i\abs{x_i}$.
+
+(a) \emph{The dual of $\norm\cdot_2$ is $\norm\cdot_2$.} By the
+Cauchy--Schwarz inequality, $\inner gx\le\norm g_2\norm x_2\le\norm g_2$
+when $\norm x_2\le1$, with equality for $x=g/\norm g_2$ (if $g\ne0$).
+
+(b) \emph{The dual of $\norm\cdot_1$ is $\norm\cdot_\infty$.} If
+$\norm x_1\le1$, then $\inner gx=\sum_ig_ix_i\le\max_j\abs{g_j}
+\sum_i\abs{x_i}\le\norm g_\infty$. Equality holds for
+$x=\sign(g_j)e_j$, where $j$ is an index with
+$\abs{g_j}=\norm g_\infty$: then $\norm x_1=1$ and
+$\inner gx=\abs{g_j}$.
+
+(c) \emph{The dual of $\norm\cdot_\infty$ is $\norm\cdot_1$.} If
+$\norm x_\infty\le1$, then $\inner gx\le\sum_i\abs{g_i}\abs{x_i}\le
+\sum_i\abs{g_i}=\norm g_1$. Equality holds for the vector $x$ with
+$x_i=1$ if $g_i\ge0$ and $x_i=-1$ if $g_i<0$: then $\norm x_\infty=1$
+and $\inner gx=\sum_i\abs{g_i}$.
+
+For $g=(3,-4)$: $\norm g_2=5$, and the dual norms of $g$ for
+$\norm\cdot_1$ and $\norm\cdot_\infty$ are $\norm g_\infty=4$ and
+$\norm g_1=7$.
+\end{example}
+
+\begin{proposition}[Subdifferential of a norm]
+\label{subgradients:prop:norm}
+Let $\norm\cdot$ be a norm on $\R^n$ and $f(x)=\norm x$. For every
+$x\in\R^n$,
+\[
+  \subd f(x)=\{g\in\R^n:\dnorm g\le1\ \text{and}\ \inner gx=\norm x\}.
+\]
+In particular $\subd f(0)=\{g:\dnorm g\le1\}$ is the unit ball of the
+dual norm.
+\end{proposition}
+
+\begin{proof}
+A norm is finite and convex: for $t\in[0,1]$, the triangle inequality
+and homogeneity give
+$\norm{(1-t)x+ty}\le\norm{(1-t)x}+\norm{ty}=(1-t)\norm x+t\norm y$.
+
+\emph{Step 1: the set on the right is contained in $\subd f(x)$.} Let
+$\dnorm g\le1$ and $\inner gx=\norm x$. For $y\in\R^n$, by
+\cref{subgradients:lem:dual-norm}(ii),
+\[
+  \norm y\ge\dnorm g\norm y\ge\inner gy=\inner gx+\inner g{y-x}
+  =\norm x+\inner g{y-x} ;
+\]
+therefore $g\in\subd f(x)$.
+
+\emph{Step 2: the converse.} Let $g\in\subd f(x)$, so that
+$\norm y\ge\norm x+\inner g{y-x}$ for all $y$. For $y=0$ this is
+$0\ge\norm x-\inner gx$, and for $y=2x$ it is
+$2\norm x\ge\norm x+\inner gx$. The two together give
+$\inner gx=\norm x$. Substituting, $\norm y\ge\norm x+\inner gy-\norm
+x=\inner gy$ for all $y$; taking the maximum over the $y$ with
+$\norm y\le1$ gives $\dnorm g\le1$.
+
+For $x=0$ the condition $\inner g0=\norm0$ is $0=0$, which gives the
+last sentence.
+\end{proof}
+
+\begin{example}[The $\ell^1$ norm]
+\label{subgradients:ex:l1}
+Let $f(x)=\norm x_1$. By \cref{subgradients:prop:norm} and
+\cref{subgradients:ex:dual-norms}(b), $g\in\subd f(x)$ if and only if
+$\abs{g_i}\le1$ for all $i$ and $\sum_ig_ix_i=\sum_i\abs{x_i}$. Since
+$g_ix_i\le\abs{g_i}\abs{x_i}\le\abs{x_i}$ for each $i$, the sums are
+equal if and only if $g_ix_i=\abs{x_i}$ for each $i$; for $x_i\ne0$,
+with $\abs{g_i}\le1$, this means $g_i=\sign(x_i)$, and for $x_i=0$ it
+holds for every $g_i$. Hence
+\[
+  \subd\norm\cdot_1(x)=\bigl\{g:\ g_i=\sign(x_i)\text{ if }x_i\ne0,\
+  \ g_i\in[-1,1]\text{ if }x_i=0\bigr\} .
+\]
+For $x=(2,0,-3)$ this is $\{1\}\times[-1,1]\times\{-1\}$. In the plane
+(\cref{subgradients:fig:l1}), $\subd f(1,0)=\{1\}\times[-1,1]$ and
+$\subd f(0,0)=[-1,1]^2$, as found in \cref{subgradients:ex:max-formula},
+and $\subd f(\frac12,\frac12)=\{(1,1)\}$.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[scale=1.45]
+  \draw[->, black!60] (-1.6,0) -- (1.75,0) node[below, font=\small]
+    {$x_1$};
+  \draw[->, black!60] (0,-1.5) -- (0,1.7) node[left, font=\small]
+    {$x_2$};
+  \fill[black!8] (1,0) -- (0,1) -- (-1,0) -- (0,-1) -- cycle;
+  \draw[black, thick] (1,0) -- (0,1) -- (-1,0) -- (0,-1) -- cycle;
+  \fill[bookaccent] (0,0) circle (1.6pt);
+  \fill[bookexample] (1,0) circle (1.6pt);
+  \fill[bookdef] (0.5,0.5) circle (1.6pt);
+  \node[bookaccent, font=\scriptsize, anchor=north east] at (0,0)
+    {$(0,0)$};
+  \node[bookexample, font=\scriptsize, anchor=north west] at (1,0)
+    {$(1,0)$};
+  \node[bookdef, font=\scriptsize, anchor=south west] at (0.5,0.5)
+    {$(\frac12,\frac12)$};
+  \node[font=\scriptsize] at (-0.75,1.1) {$\norm x_1\le1$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=1.45]
+  \draw[->, black!60] (-1.6,0) -- (1.75,0) node[below, font=\small]
+    {$g_1$};
+  \draw[->, black!60] (0,-1.5) -- (0,1.7) node[left, font=\small]
+    {$g_2$};
+  \fill[bookaccent!15] (-1,-1) rectangle (1,1);
+  \draw[bookaccent, thick] (-1,-1) rectangle (1,1);
+  \draw[bookexample, line width=2pt] (1,-1) -- (1,1);
+  \fill[bookdef] (1,1) circle (2pt);
+  \node[bookaccent, font=\scriptsize] at (-0.45,-0.55)
+    {$\subd f(0,0)$};
+  \node[bookexample, font=\scriptsize, anchor=west] at (1.05,-0.55)
+    {$\subd f(1,0)$};
+  \node[bookdef, font=\scriptsize, anchor=south] at (1,1.08)
+    {$\subd f(\frac12,\frac12)$};
+  \node[font=\scriptsize] at (-0.7,1.25) {$\norm g_\infty\le1$};
+\end{tikzpicture}
+\caption{The $\ell^1$ norm $f$ in the plane. Left: the unit ball of
+$\norm\cdot_1$ (grey) and three points: the origin (blue), the vertex
+$(1,0)$ (orange) and the point $(\frac12,\frac12)$ of a side (green).
+Right: the unit ball of the dual norm $\norm\cdot_\infty$, a square, and
+the subdifferentials of $f$ at the three points, in the same colours:
+the whole square at the origin (blue), the right side at $(1,0)$ (thick
+orange segment), and the corner $(1,1)$ at $(\frac12,\frac12)$ (green
+dot).}
+\label{subgradients:fig:l1}
+\end{figure}
+
+% =====================================================================
+\section{First consequences of the subgradient inequality}
+\label{subgradients:sec:consequences}
+% =====================================================================
+
+Five facts follow from inequality~\eqref{subgradients:eq:subgradient}
+in a few lines each. They are the reason why subgradients are the right
+tool: each fact is the non-smooth form of a familiar property of the
+gradient of a convex function.
+
+\subsection{Optimality}
+
+For a differentiable convex function, the minimizers are the points
+where the gradient vanishes. With subgradients this becomes a statement
+with no hypothesis at all.
+
+\begin{proposition}[Fermat's rule]
+\label{subgradients:prop:optimality}
+Let $f:\R^n\to\Rx$ be a proper function and $x\in\dom f$. Then
+\[
+  f(x)\le f(y)\ \text{ for all } y\in\R^n
+  \quad\Longleftrightarrow\quad 0\in\subd f(x).
+\]
+\end{proposition}
+
+\begin{proof}
+By \cref{subgradients:def:subgradient} with $g=0$, the statement
+$0\in\subd f(x)$ means $f(y)\ge f(x)+\inner0{y-x}=f(x)$ for all $y$.
+\end{proof}
+
+The proof is one line because the subgradient inequality is global; the
+work is in computing $\subd f(x)$, which is what the rules of
+\cref{subgradients:sec:calculus,subgradients:sec:maximum} are for.
+
+\begin{example}[A minimizer at a kink]
+\label{subgradients:ex:fermat}
+For $f(y)=\frac14y^2+\abs{y-1}$, \cref{subgradients:ex:kink} gives
+$\subd f(1)=[-\frac12,\frac32]$, which contains $0$. Therefore, by
+\cref{subgradients:prop:optimality}, $x=1$ is a minimizer of $f$, with
+$f(1)=\frac14$: this is the horizontal blue line of
+\cref{subgradients:fig:definition}. The derivative of $f$ does not
+exist at the minimizer, and the equation $f'(x)=0$ has no solution: for
+$x<1$, $f'(x)=\frac x2-1<0$, and for $x>1$, $f'(x)=\frac x2+1>0$.
+\end{example}
+
+\begin{pitfall}[A negative subgradient need not be a descent direction]
+\pagelabel{subgradients:pit:descent}
+For a differentiable function, $f$ decreases when one leaves $x$ in the
+direction $-\nabla f(x)\ne0$. For a subgradient this can fail. Let
+$f(y)=\abs{y_1}+2\abs{y_2}$ on $\R^2$ and $x=(1,0)$, with $f(x)=1$. The
+vector $g=(1,2)$ is a subgradient of $f$ at $x$: for all $y$,
+\[
+  f(x)+\inner g{y-x}=1+(y_1-1)+2y_2=y_1+2y_2\le\abs{y_1}+2\abs{y_2}=f(y).
+\]
+But for $0<t<1$,
+\[
+  f(x-tg)=\abs{1-t}+2\abs{-2t}=1-t+4t=1+3t>1=f(x):
+\]
+$f$ \emph{increases} along $-g$ (\cref{subgradients:fig:descent}). What
+does decrease is the distance to the minimizer $\xs=(0,0)$:
+$\norm{x-tg-\xs}^2=(1-t)^2+(2t)^2=1-2t+5t^2<1=\norm{x-\xs}^2$ for
+$0<t<\frac25$. The subgradient method of \cref{ch:mirror} is built on
+this second fact.
+\end{pitfall}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.9]
+  \draw[->, black!60] (-2.5,0) -- (2.75,0) node[below, font=\small]
+    {$y_1$};
+  \draw[->, black!60] (0,-1.3) -- (0,1.4) node[left, font=\small]
+    {$y_2$};
+  % level sets |y1| + 2|y2| = c for c = 1 and c = 2.2
+  \draw[black, thick] (1,0) -- (0,0.5) -- (-1,0) -- (0,-0.5) -- cycle;
+  \draw[black!50] (2.2,0) -- (0,1.1) -- (-2.2,0) -- (0,-1.1) -- cycle;
+  \draw[bookaccent, thick, dashed] (0,0) circle (1);
+  \draw[bookpitfall, thick, -{Stealth}] (1,0) -- (0.6,-0.8);
+  \fill (1,0) circle (1pt);
+  \fill[bookdef] (0,0) circle (1pt);
+  \node[font=\scriptsize, anchor=south west] at (1.02,0.02) {$x$};
+  \node[bookdef, font=\scriptsize, anchor=south east] at (-0.02,0.02)
+    {$\xs$};
+  \node[bookpitfall, font=\scriptsize, anchor=north west]
+    at (0.62,-0.86) {$x-0.4\,g$};
+  \node[font=\scriptsize, anchor=south west] at (0.12,0.47) {$f=1$};
+  \node[black!60, font=\scriptsize, anchor=south west] at (1.4,0.44)
+    {$f=2.2$};
+  \node[bookaccent, font=\scriptsize, anchor=south east]
+    at (-0.85,0.95) {$\norm{y-\xs}=1$};
+  \draw[bookaccent, thin] (-0.87,0.97) -- (-0.74,0.7);
+\end{tikzpicture}
+\caption{The pitfall ``A negative subgradient need not be a descent
+direction''. Level sets $\{f=1\}$ (black, thick) and $\{f=2.2\}$
+(grey) of $f(y)=\abs{y_1}+2\abs{y_2}$, the point $x=(1,0)$ and the
+minimizer $\xs=(0,0)$ (green dot). The red arrow goes from $x$ to
+$x-0.4\,g=(0.6,-0.8)$ for the subgradient $g=(1,2)$: the arrow leaves
+the level set $\{f=1\}$ outwards and ends on the level set
+$\{f=2.2\}$, so $f$ increases from $1$ to $2.2$; but the arrow stays
+inside the dashed blue circle of centre $\xs$ through $x$, and ends on
+this circle.}
+\label{subgradients:fig:descent}
+\end{figure}
+
+\subsection{Monotonicity and strong convexity}
+
+The derivative of a convex function of one variable is non-decreasing.
+In $\R^n$ the corresponding property of the gradient is
+$\inner{\nabla f(x)-\nabla f(y)}{x-y}\ge0$
+(\cref{functions:prop:differentiable}), and it holds for subgradients,
+whichever subgradients are chosen.
+
+\begin{proposition}[Monotonicity of the subdifferential]
+\label{subgradients:prop:monotone}
+Let $f:\R^n\to\Rx$ be a proper function, $x,y\in\dom f$,
+$g_x\in\subd f(x)$ and $g_y\in\subd f(y)$. Then
+\[
+  \inner{g_x-g_y}{x-y}\ge0 .
+\]
+\end{proposition}
+
+\begin{proof}
+Write~\eqref{subgradients:eq:subgradient} for $g_x$ at the point $y$,
+and for $g_y$ at the point $x$:
+\[
+  f(y)\ge f(x)+\inner{g_x}{y-x},\qquad f(x)\ge f(y)+\inner{g_y}{x-y}.
+\]
+Add the two inequalities and subtract the finite number $f(x)+f(y)$
+from both sides: $0\ge\inner{g_x}{y-x}+\inner{g_y}{x-y}
+=-\inner{g_x-g_y}{x-y}$.
+\end{proof}
+
+For $n=1$ the proposition says that $(g_x-g_y)(x-y)\ge0$: if $x>y$ then
+$g_x\ge g_y$. The graph of the subdifferential never goes down, as in
+the right panel of \cref{subgradients:fig:abs}, where it climbs from
+$-1$ to $1$ by a vertical segment at $x=0$.
+
+For a strongly convex function (\cref{functions:def:strong}) the affine
+minorant given by a subgradient improves to a quadratic one. This is
+the inequality on which the fast rates of Part~III rest.
+
+\begin{proposition}[Subgradients of a strongly convex function]
+\label{subgradients:prop:strong}
+Let $f:\R^n\to\Rx$ be proper and $m$-strongly convex for a norm
+$\norm\cdot$, with $m>0$. Let $x\in\dom f$ and $g\in\subd f(x)$.
+\begin{enumerate}
+  \item For all $y\in\R^n$,\quad
+        $f(y)\ge f(x)+\inner g{y-x}+\dfrac m2\norm{y-x}^2$.
+  \item If $y\in\dom f$ and $g_y\in\subd f(y)$, then
+        $\inner{g-g_y}{x-y}\ge m\norm{x-y}^2$.
+  \item If $x$ is a minimizer of $f$, then
+        $f(y)-f(x)\ge\dfrac m2\norm{y-x}^2$ for all $y\in\R^n$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The idea for (i) is to apply the subgradient inequality at a point
+$x+t(y-x)$ close to $x$, where strong convexity gives an upper bound of
+$f$, and to let $t\downarrow0$.
+
+\emph{Step 1: (i).} If $y\notin\dom f$ the left side is $+\infty$. Let
+$y\in\dom f$ and $t\in(0,1)$. By \cref{functions:def:strong},
+\[
+  f\bigl((1-t)x+ty\bigr)\le(1-t)f(x)+tf(y)-\frac m2t(1-t)\norm{x-y}^2 .
+\]
+By~\eqref{subgradients:eq:subgradient} at the point
+$(1-t)x+ty=x+t(y-x)$,
+\[
+  f\bigl((1-t)x+ty\bigr)\ge f(x)+t\inner g{y-x}.
+\]
+Combining the two, $f(x)+t\inner g{y-x}\le(1-t)f(x)+tf(y)
+-\frac m2t(1-t)\norm{x-y}^2$. Subtract $f(x)$ from both sides and
+divide by $t>0$:
+\[
+  \inner g{y-x}\le f(y)-f(x)-\frac m2(1-t)\norm{x-y}^2 .
+\]
+Let $t\downarrow0$: $\inner g{y-x}\le f(y)-f(x)-\frac m2\norm{x-y}^2$,
+which is (i).
+
+\emph{Step 2: (ii).} Write (i) for $g$ at the point $y$, and for $g_y$
+(a subgradient at $y$) at the point $x$:
+\[
+  f(y)\ge f(x)+\inner g{y-x}+\frac m2\norm{y-x}^2,\qquad
+  f(x)\ge f(y)+\inner{g_y}{x-y}+\frac m2\norm{x-y}^2 .
+\]
+Add them and subtract $f(x)+f(y)$:
+$0\ge-\inner{g-g_y}{x-y}+m\norm{x-y}^2$.
+
+\emph{Step 3: (iii).} If $x$ is a minimizer, $0\in\subd f(x)$ by
+\cref{subgradients:prop:optimality}, and (i) with $g=0$ is (iii).
+\end{proof}
+
+Part (iii) is the bound of \cref{functions:thm:strong-min}, obtained
+here from the subgradient $0$.
+
+\begin{example}[A quadratic minorant at a kink]
+\label{subgradients:ex:strong}
+The function $f(y)=\frac14y^2+\abs{y-1}$ is $\frac12$-strongly convex
+for the absolute value on $\R$: $f(y)-\frac12\cdot\frac12y^2=\abs{y-1}$
+is convex, which is the criterion of \cref{functions:prop:strong} with
+$m=\frac12$. At $x=1$, take the subgradient $g=\frac32$
+(\cref{subgradients:ex:kink}).
+\Cref{subgradients:prop:strong}(i) gives the minorant
+\[
+  f(y)\ge\tfrac14+\tfrac32(y-1)+\tfrac14(y-1)^2\qquad\text{for all }y .
+\]
+At $y=3$: $f(3)=\frac94+2=4.25$, the affine minorant is
+$\frac14+\frac32\cdot2=3.25$ and the quadratic one is $3.25+\frac14
+\cdot4=4.25$: here the quadratic minorant is exact, and in fact
+$\frac14+\frac32(y-1)+\frac14(y-1)^2=\frac14y^2+y-1=f(y)$ for all
+$y\ge1$ (\cref{subgradients:fig:strong}). With the subgradient $g=0$,
+part (iii) gives $f(y)-\frac14\ge\frac14(y-1)^2$; at $y=3$ this is
+$4\ge1$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=6.4cm, xmin=-2.6, xmax=4.1, ymin=-1.2,
+    ymax=5.8, xlabel={$y$}, xtick={-2,-1,0,1,2,3,4},
+    ytick={-1,0.25,1,2,3,4,5},
+    yticklabels={$-1$,$\frac14$,$1$,$2$,$3$,$4$,$5$},
+    tick label style={font=\scriptsize},
+    label style={font=\small}, samples=201,
+    legend style={font=\scriptsize, draw=none, fill=none,
+    at={(0.47,0.98)}, anchor=north}, legend cell align=left]
+  \addplot[black, very thick, domain=-2.6:4.1] {x^2/4+abs(x-1)};
+  \addlegendentry{$f$}
+  \addplot[bookaccent, thick, domain=0.1:4.1] {0.25+1.5*(x-1)};
+  \addlegendentry{affine minorant, $g=\frac32$}
+  \addplot[bookexample, thick, dashed, domain=-2.6:4.1]
+    {0.25+1.5*(x-1)+0.25*(x-1)^2};
+  \addlegendentry{quadratic minorant, $g=\frac32$}
+  \addplot[bookdef, thick, domain=-2.6:4.1] {0.25+0.25*(x-1)^2};
+  \addlegendentry{quadratic minorant, $g=0$}
+  \addplot[only marks, mark=*, mark size=1.5pt] coordinates {(1,0.25)};
+\end{axis}
+\end{tikzpicture}
+\caption{Minorants of $f(y)=\frac14y^2+\abs{y-1}$ (black) at $x=1$
+(\cref{subgradients:ex:strong}). The subgradient $g=\frac32$ gives the
+affine minorant (blue) and, by strong convexity with $m=\frac12$, the
+quadratic minorant $\frac14+\frac32(y-1)+\frac14(y-1)^2$ (dashed
+orange), which coincides with $f$ for $y\ge1$. The subgradient $g=0$
+gives the quadratic minorant $\frac14+\frac14(y-1)^2$ (green).}
+\label{subgradients:fig:strong}
+\end{figure}
+
+\subsection{Limits of subgradients}
+
+Algorithms produce sequences $x_k\to x$ with subgradients
+$g_k\in\subd f(x_k)$. If the $g_k$ converge, is the limit a subgradient
+at $x$? Yes, as soon as $f$ does not jump down at $x$.
+
+\begin{proposition}[Closed graph]
+\label{subgradients:prop:closed-graph}
+Let $f:\R^n\to\Rx$ be a proper convex function. Let $x_k\to x$ in
+$\R^n$ and $g_k\to g$ in $\R^n$, with $g_k\in\subd f(x_k)$ for every
+$k$. Assume that $f$ is closed, or that $x\in\intr\dom f$. Then
+$x\in\dom f$ and $g\in\subd f(x)$.
+\end{proposition}
+
+\begin{proof}
+The idea is to pass to the limit in the subgradient inequality written
+at $x_k$; the hypothesis gives $\liminf_kf(x_k)\ge f(x)$, which is the
+only thing needed about the values $f(x_k)$.
+
+\emph{Step 1: $\liminf_{k\to\infty}f(x_k)\ge f(x)$.} If $f$ is closed,
+$f$ is lower semicontinuous (\cref{functions:prop:closed}), which is
+this inequality. If $x\in\intr\dom f$, then $f$ is continuous at $x$
+(\cref{functions:thm:continuity}) and $f(x_k)\to f(x)$.
+
+\emph{Step 2: the limit.} Let $y\in\dom f$. For every $k$, since
+$g_k\in\subd f(x_k)$,
+\[
+  f(x_k)\le f(y)-\inner{g_k}{y-x_k} .
+\]
+The right side tends to $f(y)-\inner g{y-x}$, because $g_k\to g$ and
+$y-x_k\to y-x$ and the inner product is continuous. Taking the lower
+limit and using Step~1,
+\[
+  f(x)\le\liminf_{k\to\infty}f(x_k)\le f(y)-\inner g{y-x} .
+\]
+The right side is finite, so $f(x)<+\infty$: $x\in\dom f$. Rearranging,
+$f(y)\ge f(x)+\inner g{y-x}$ for all $y\in\dom f$, and this inequality
+holds for $y\notin\dom f$ as well, where $f(y)=+\infty$; therefore
+$g\in\subd f(x)$.
+\end{proof}
+
+\begin{example*}[The closed graph property fails for a function that is
+not closed]
+\pagelabel{subgradients:ex:not-closed}
+Let $f(y)=0$ for $y>0$, $f(0)=1$ and $f(y)=+\infty$ for $y<0$. This
+function is convex: for $a,b\ge0$ and $t\in(0,1)$, the point
+$(1-t)a+tb$ is $0$ only if $a=b=0$, so $f((1-t)a+tb)$ is either $0$,
+which is at most $(1-t)f(a)+tf(b)$, or $f(0)=1=(1-t)f(0)+tf(0)$. The
+function $f$ is not closed: $f(\frac1k)=0$ for all $k\ge1$, while
+$f(0)=1$.
+
+Take $x_k=\frac1k\to0$ and $g_k=0$. Then $g_k\in\subd f(x_k)$, because
+$x_k$ is a minimizer of $f$ (\cref{subgradients:prop:optimality}), and
+$g_k\to0$. But $0\notin\subd f(0)$: the point $0$ is not a minimizer,
+since $f(0)=1>0=f(1)$. In fact $\subd f(0)=\emptyset$: a subgradient
+$g$ at $0$ would give $0=f(y)\ge1+gy$ for all $y>0$, and letting
+$y\downarrow0$ gives $0\ge1$.
+\end{example*}
+
+\subsection{Lipschitz continuity}
+
+In Part~III the cost of minimising a non-smooth function is governed by
+one number: a bound $G$ on the size of the subgradients. The next
+proposition says that $G$ is nothing else than a Lipschitz constant of
+$f$, and that the norm in which the subgradients are measured is the
+dual of the norm in which the points are measured.
+
+\begin{proposition}[Lipschitz functions have bounded subgradients]
+\label{subgradients:prop:lipschitz}
+Let $f:\R^n\to\Rx$ be a proper convex function, $U\subset\dom f$ a
+non-empty open convex set, $\norm\cdot$ a norm on $\R^n$ with dual norm
+$\dnorm\cdot$, and $G\ge0$. The following are equivalent:
+\begin{enumerate}
+  \item $\abs{f(x)-f(y)}\le G\norm{x-y}$ for all $x,y\in U$;
+  \item $\dnorm g\le G$ for all $x\in U$ and all $g\in\subd f(x)$.
+\end{enumerate}
+For the Euclidean norm, $\dnorm\cdot=\norm\cdot_2$
+(\cref{subgradients:ex:dual-norms}(a)): $f$ is $G$-Lipschitz on $U$ if
+and only if all subgradients at points of $U$ have Euclidean norm at
+most $G$.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: (i) implies (ii).} Let $x\in U$ and $g\in\subd f(x)$. By
+\cref{subgradients:lem:dual-norm}(i) there is a vector $u$ with
+$\norm u\le1$ and $\inner gu=\dnorm g$. Since $U$ is open, $x+tu\in U$
+for some $t>0$. By~\eqref{subgradients:eq:subgradient} and then (i),
+\[
+  t\dnorm g=\inner g{(x+tu)-x}\le f(x+tu)-f(x)\le G\norm{tu}\le Gt .
+\]
+Dividing by $t>0$ gives $\dnorm g\le G$.
+
+\emph{Step 2: (ii) implies (i).} Let $x,y\in U$. Since $U$ is open and
+contained in $\dom f$, $x\in\intr\dom f$, and
+\cref{subgradients:thm:existence} gives a subgradient $g\in\subd f(x)$.
+By~\eqref{subgradients:eq:subgradient} at $y$, then
+\cref{subgradients:lem:dual-norm}(ii), then (ii),
+\[
+  f(x)-f(y)\le\inner g{x-y}\le\dnorm g\,\norm{x-y}\le G\norm{x-y}.
+\]
+Exchanging the roles of $x$ and $y$ gives $f(y)-f(x)\le G\norm{x-y}$.
+The two bounds together are (i).
+\end{proof}
+
+\begin{corollary}[Subgradients are bounded on compact sets]
+\label{subgradients:cor:bounded}
+Let $f:\R^n\to\Rx$ be a proper convex function and $K\subset\intr\dom
+f$ a compact set. Then there is $G\ge0$ such that $\norm g\le G$ for
+all $x\in K$ and all $g\in\subd f(x)$.
+\end{corollary}
+
+\begin{proof}
+By contradiction. If no such $G$ exists, there are $x_k\in K$ and
+$g_k\in\subd f(x_k)$ with $\norm{g_k}>k$ for every $k\ge1$. Since $K$
+is compact, a subsequence $(x_{k_j})$ converges to a point $x\in K$. Let
+$(r,G)$ be a local Lipschitz pair of $f$ at $x$. The ball $B(x,r)$ is a
+non-empty open convex subset of $\dom f$ on which $f$ is $G$-Lipschitz;
+therefore, by \cref{subgradients:prop:lipschitz}, $\norm g\le G$ for
+every subgradient $g$ at a point of $B(x,r)$. For $j$ large,
+$x_{k_j}\in B(x,r)$, so $\norm{g_{k_j}}\le G$, while
+$\norm{g_{k_j}}>k_j\to+\infty$: a contradiction.
+\end{proof}
+
+\begin{example}[The $\ell^1$ norm is Lipschitz, with two constants]
+\label{subgradients:ex:lipschitz}
+Let $f(x)=\norm x_1$ on $U=\R^n$. By \cref{subgradients:ex:l1}, every
+subgradient $g$ of $f$ has $\abs{g_i}\le1$ for all $i$, and the vector
+$(1,\dots,1)$ is a subgradient at $x=(1,\dots,1)$.
+
+\emph{Measured with $\norm\cdot_1$.} The dual norm is
+$\norm\cdot_\infty$ and $\norm g_\infty\le1$, so $f$ is $1$-Lipschitz
+for $\norm\cdot_1$ (which is the triangle inequality
+$\abs{\norm x_1-\norm y_1}\le\norm{x-y}_1$).
+
+\emph{Measured with $\norm\cdot_2$.} The dual norm is $\norm\cdot_2$,
+and $\norm g_2\le\sqrt n$, with equality for $g=(1,\dots,1)$. So the
+best Lipschitz constant of $f$ for the Euclidean norm is $\sqrt n$: for
+$n=10\,000$ this is $100$ instead of $1$. The choice of the norm
+changes the constant $G$ by a factor that grows with the dimension;
+\cref{ch:mirror} uses this freedom.
+\end{example}
+
+% =====================================================================
+\section{Calculus: sums and affine maps}
+\label{subgradients:sec:calculus}
+% =====================================================================
+
+Nobody computes a gradient from the definition: one uses the rules for
+sums, products and compositions. The same is true for subdifferentials.
+Each rule has an easy half, an inclusion that always holds and already
+produces \emph{one} subgradient, which is what most algorithms need; and
+a hard half, the equality, which is what optimality conditions need and
+which requires a hypothesis on the domains.
+
+\begin{proposition}[Positive multiples]
+\label{subgradients:prop:scaling}
+Let $f:\R^n\to\Rx$ be proper, $\alpha>0$ and $x\in\dom f$. Then
+$\subd(\alpha f)(x)=\alpha\,\subd f(x)=\{\alpha g:g\in\subd f(x)\}$.
+\end{proposition}
+
+\begin{proof}
+For $g\in\R^n$, the inequality $f(y)\ge f(x)+\inner g{y-x}$ for all $y$
+is equivalent, after multiplication by $\alpha>0$, to
+$\alpha f(y)\ge\alpha f(x)+\inner{\alpha g}{y-x}$ for all $y$. So
+$g\in\subd f(x)$ if and only if $\alpha g\in\subd(\alpha f)(x)$.
+\end{proof}
+
+\subsection{The sum rule}
+
+For two sets $S_1,S_2\subset\R^n$ we write
+$S_1+S_2=\{u+v:u\in S_1,\ v\in S_2\}$; this set is empty if $S_1$ or
+$S_2$ is empty. The gradient of a sum is the sum of the gradients; the
+subdifferential of a sum is the sum of the subdifferentials, provided
+that the domains overlap enough.
+
+\begin{theorem}[Sum rule]
+\label{subgradients:thm:sum}
+Let $f,h:\R^n\to\Rx$ be proper convex functions.
+\begin{enumerate}
+  \item For every $x\in\R^n$,\quad
+        $\subd f(x)+\subd h(x)\subset\subd(f+h)(x)$.
+  \item If $\ri\dom f\cap\ri\dom h\ne\emptyset$, then for every
+        $x\in\R^n$,
+        \[
+          \subd(f+h)(x)=\subd f(x)+\subd h(x) .
+        \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: (i).} Let $u\in\subd f(x)$ and $v\in\subd h(x)$; in
+particular $x\in\dom f\cap\dom h=\dom(f+h)$. Adding
+$f(y)\ge f(x)+\inner u{y-x}$ and $h(y)\ge h(x)+\inner v{y-x}$ gives
+$(f+h)(y)\ge(f+h)(x)+\inner{u+v}{y-x}$ for all $y$; therefore
+$u+v\in\subd(f+h)(x)$.
+
+For (ii), let $g\in\subd(f+h)(x)$; then $x\in\dom f\cap\dom h$, and we
+must write $g=u+v$ with $u\in\subd f(x)$ and $v\in\subd h(x)$. The idea
+is to separate two convex sets of $\R^n\times\R$ by a hyperplane: the
+part above the graph of $f$, tilted by $g$, and the part below the
+graph of $-h$. The hyperplane is the graph of an affine function that
+lies between them, and its slope is the vector that splits $g$
+(\cref{subgradients:fig:sum-proof}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.7cm, y=0.85cm]
+  \begin{scope}
+    \clip (-2.2,-2.6) rectangle (2.2,2.9);
+    \fill[bookaccent!12] (-2.2,3) -- (-2.2,1.32) -- (0,0) -- (2.2,3.08)
+      -- cycle;
+    \fill[bookexample!15] (-2.2,-2.7) -- plot[domain=-2.2:2.2, samples=60]
+      (\x,{-0.5*\x*\x-0.2*\x}) -- (2.2,-2.7) -- cycle;
+    \draw[bookaccent, thick] (-2.2,1.32) -- (0,0) -- (2.2,3.08);
+    \draw[bookexample, thick] plot[domain=-2.2:2.2, samples=60]
+      (\x,{-0.5*\x*\x-0.2*\x});
+    \draw[bookdef, very thick] (-2.2,0.44) -- (2.2,-0.44);
+  \end{scope}
+  \draw[->, black!60] (-2.4,0) -- (2.6,0) node[above, font=\small]
+    {$y$};
+  \draw[->, black!60] (0,-2.7) -- (0,3.3) node[left, font=\small] {$s$};
+  \fill (0,0) circle (1.5pt);
+  \node[bookaccent, font=\small] at (-0.9,2.2) {$C_1$};
+  \node[bookexample, font=\small] at (0.7,-2.0) {$C_2$};
+  \node[bookaccent, font=\scriptsize, anchor=west] at (1.5,1.75)
+    {$s=f_1(y)$};
+  \node[bookexample, font=\scriptsize, anchor=west] at (1.75,-1.35)
+    {$s=-h_1(y)$};
+  \node[bookdef, font=\scriptsize, anchor=west] at (2.25,-0.5)
+    {$s=-\inner v{y-x}$};
+  \node[font=\scriptsize, anchor=north east] at (-0.06,-0.25)
+    {$(x,0)$};
+\end{tikzpicture}
+\caption{The proof of the sum rule, drawn for $n=1$ with the origin of
+the axes at the point $(x,0)$. The set $C_1$ (blue) is the epigraph of
+$f_1$, and $C_2$ (orange) is the part below the graph of $-h_1$. The
+two sets touch at $(x,0)$ and $f_1\ge-h_1$ everywhere. The separating
+hyperplane is the graph of the affine function $s=-\inner v{y-x}$
+(green): it stays below $f_1$ and above $-h_1$, which says that
+$v\in\subd h(x)$ and $g-v\in\subd f(x)$.}
+\label{subgradients:fig:sum-proof}
+\end{figure}
+
+\emph{Step 2: two convex sets.} Define, for $y\in\R^n$,
+\[
+  f_1(y)=f(y)-f(x)-\inner g{y-x},\qquad h_1(y)=h(y)-h(x),
+\]
+with values in $\Rx$, and the sets
+\[
+  C_1=\{(y,s)\in\R^n\times\R:s\ge f_1(y)\},\qquad
+  C_2=\{(y,s)\in\R^n\times\R:s\le-h_1(y)\} .
+\]
+The function $f_1$ is $f$ plus an affine function, so $f_1$ is convex
+with $\dom f_1=\dom f$, and $C_1=\epi f_1$ is convex
+(\cref{functions:prop:epigraph}). The set $C_2$ is the image of the
+convex set $\epi h_1$ under the linear map $(y,s)\mapsto(y,-s)$, so
+$C_2$ is convex (\cref{sets:prop:operations}). Both are non-empty:
+$(x,0)\in C_1\cap C_2$ because $f_1(x)=0=h_1(x)$. Finally, since
+$g\in\subd(f+h)(x)$,
+\begin{equation}
+\label{subgradients:eq:sum-positive}
+  f_1(y)+h_1(y)=(f+h)(y)-(f+h)(x)-\inner g{y-x}\ge0
+  \qquad\text{for all }y\in\R^n .
+\end{equation}
+
+\emph{Step 3: the relative interiors of $C_1$ and $C_2$ are disjoint.}
+Suppose that a point $(y,s)$ is in $\ri C_1\cap\ri C_2$. The point
+$(y,s+1)$ is in $C_1$. For $\eps>0$, the point
+\[
+  (y,s-\eps)=(1+\eps)(y,s)-\eps(y,s+1)
+\]
+is an affine combination of two points of $C_1$, so it is in
+$\aff C_1$, at distance $\eps$ from $(y,s)$. By the definition of the
+relative interior (\cref{sets:def:relative-interior}), the points of
+$\aff C_1$ close enough to $(y,s)$ are in $C_1$: for $\eps$ small
+enough, $(y,s-\eps)\in C_1$, that is $s-\eps\ge f_1(y)$, hence
+$s>f_1(y)$. On the other hand $(y,s)\in C_2$ gives $s\le-h_1(y)$.
+Together, $f_1(y)<s\le-h_1(y)$, so $f_1(y)+h_1(y)<0$, which
+contradicts~\eqref{subgradients:eq:sum-positive}. Hence
+$\ri C_1\cap\ri C_2=\emptyset$.
+
+\emph{Step 4: a separating hyperplane.} By \cref{separation:thm:proper},
+the non-empty convex sets $C_1$ and $C_2$, whose relative interiors are
+disjoint, are properly separated: there are $(a,\beta)\in\R^n\times\R$,
+$(a,\beta)\ne(0,0)$, and $\gamma\in\R$ with
+\begin{equation}
+\label{subgradients:eq:sum-separation}
+  \inner ay+\beta s\ge\gamma\ \text{ for all }(y,s)\in C_1,\qquad
+  \inner ay+\beta s\le\gamma\ \text{ for all }(y,s)\in C_2,
+\end{equation}
+and such that $C_1\cup C_2$ is not contained in the hyperplane
+$\{(y,s):\inner ay+\beta s=\gamma\}$.
+
+\emph{Step 5: $\beta>0$.} The points $(x,s)$ with $s\ge0$ are in $C_1$,
+so $\inner ax+\beta s\ge\gamma$ for all $s\ge0$; if $\beta$ were
+negative the left side would tend to $-\infty$ as $s\to+\infty$. So
+$\beta\ge0$. Suppose $\beta=0$. Then $a\ne0$,
+and~\eqref{subgradients:eq:sum-separation} reads: $\inner ay\ge\gamma$
+for all $y\in\dom f$ (every such $y$ has a point $(y,s)$ in $C_1$), and
+$\inner ay\le\gamma$ for all $y\in\dom h$. Moreover $\dom f\cup\dom h$
+is not contained in the hyperplane $\{y:\inner ay=\gamma\}$ of $\R^n$,
+since otherwise $C_1\cup C_2$ would be contained in
+$\{(y,s):\inner ay=\gamma\}$. So $\dom f$ and $\dom h$ are properly
+separated; therefore, by \cref{separation:thm:proper} again,
+$\ri\dom f\cap\ri\dom h=\emptyset$, which contradicts the hypothesis of
+(ii). Hence $\beta>0$.
+
+\emph{Step 6: reading off the two subgradients.} Divide
+\eqref{subgradients:eq:sum-separation} by $\beta>0$ and write
+$v=a/\beta$ and $\gamma_1=\gamma/\beta$: the inequalities become
+$\inner vy+s\ge\gamma_1$ on $C_1$ and $\inner vy+s\le\gamma_1$ on
+$C_2$, that is $s\ge\gamma_1-\inner vy$ on $C_1$ and
+$s\le\gamma_1-\inner vy$ on $C_2$. Applying this to the points
+$(y,f_1(y))\in C_1$ for $y\in\dom f$ and $(y,-h_1(y))\in C_2$ for
+$y\in\dom h$:
+\begin{equation}
+\label{subgradients:eq:sum-sandwich}
+  f_1(y)\ge\gamma_1-\inner vy\ \ (y\in\dom f),\qquad
+  -h_1(y)\le\gamma_1-\inner vy\ \ (y\in\dom h) .
+\end{equation}
+At $y=x$, where $f_1(x)=h_1(x)=0$, the two inequalities read
+$0\ge\gamma_1-\inner vx$ and $0\le\gamma_1-\inner vx$, so
+$\gamma_1=\inner vx$, and $\gamma_1-\inner vy=-\inner v{y-x}$. The
+second inequality of~\eqref{subgradients:eq:sum-sandwich} becomes
+$-(h(y)-h(x))\le-\inner v{y-x}$, that is
+$h(y)\ge h(x)+\inner v{y-x}$, for $y\in\dom h$, and this holds
+trivially for $y\notin\dom h$; therefore $v\in\subd h(x)$. The first
+one becomes $f(y)-f(x)-\inner g{y-x}\ge-\inner v{y-x}$ for
+$y\in\dom f$, that is $f(y)\ge f(x)+\inner{g-v}{y-x}$, also trivially
+true for $y\notin\dom f$; therefore $u=g-v\in\subd f(x)$. So
+$g=u+v\in\subd f(x)+\subd h(x)$. With (i), this proves (ii).
+\end{proof}
+
+When one of the two functions is finite everywhere, the hypothesis of
+(ii) holds: if $\dom f=\R^n$ then $\ri\dom f=\R^n$, and $\ri\dom h$ is
+not empty (\cref{sets:thm:ri-nonempty}). The rule extends to several
+functions.
+
+\begin{corollary}[Sum of several functions]
+\label{subgradients:cor:sum}
+Let $f_1,\dots,f_k:\R^n\to\Rx$ be proper convex functions with
+$\ri\dom f_1\cap\dots\cap\ri\dom f_k\ne\emptyset$. Then, for every
+$x\in\R^n$,
+\[
+  \subd(f_1+\dots+f_k)(x)=\subd f_1(x)+\dots+\subd f_k(x) .
+\]
+\end{corollary}
+
+\begin{proof}
+By induction on $k$ we prove the formula together with the equality
+\begin{equation}
+\label{subgradients:eq:ri-domain-sum}
+  \ri\dom(f_1+\dots+f_k)=\ri\dom f_1\cap\dots\cap\ri\dom f_k .
+\end{equation}
+For $k=1$ both statements are trivial. Let $k\ge2$ and assume both
+statements for $k-1$ functions (the first $k-1$ relative interiors
+have a common point, since all $k$ have one). Put
+$F=f_1+\dots+f_{k-1}$, a convex function
+(\cref{functions:prop:operations}). By the induction hypothesis,
+$\ri\dom F=\ri\dom f_1\cap\dots\cap\ri\dom f_{k-1}$, so
+\[
+  \ri\dom F\cap\ri\dom f_k=\ri\dom f_1\cap\dots\cap\ri\dom f_k
+  \ne\emptyset ;
+\]
+in particular $F$ is proper. Since $\dom(F+f_k)=\dom F\cap\dom f_k$ and
+the relative interiors of the convex sets $\dom F$ and $\dom f_k$ have
+a common point, \cref{sets:prop:ri-operations} (intersection) gives
+$\ri\dom(F+f_k)=\ri\dom F\cap\ri\dom f_k$, which
+is~\eqref{subgradients:eq:ri-domain-sum}. By
+\cref{subgradients:thm:sum}(ii), $\subd(F+f_k)(x)=\subd F(x)+\subd
+f_k(x)$, and by the induction hypothesis
+$\subd F(x)=\subd f_1(x)+\dots+\subd f_{k-1}(x)$.
+\end{proof}
+
+\begin{example}[The median]
+\label{subgradients:ex:median}
+Let $f(x)=\abs{x-1}+\abs{x-2}+\abs{x-4}$ on $\R$, the sum of the
+distances from $x$ to the three numbers $1,2,4$. The three terms are
+finite everywhere, so \cref{subgradients:cor:sum} applies. The function
+$x\mapsto\abs{x-a}$ has the subdifferential $\{-1\}$ for $x<a$,
+$[-1,1]$ at $x=a$ and $\{1\}$ for $x>a$ (the computation of
+\cref{subgradients:ex:abs}, shifted by $a$). At $x=2$:
+\[
+  \subd f(2)=\{1\}+[-1,1]+\{-1\}=[-1,1]\ni0 ,
+\]
+so $x=2$ is a minimizer by \cref{subgradients:prop:optimality}, with
+$f(2)=1+0+2=3$. At $x=3$, $\subd f(3)=\{1\}+\{1\}+\{-1\}=\{1\}$ does
+not contain $0$, and indeed $f(3)=2+1+1=4>3$. The minimizer is the
+median of the three numbers (\cref{subgradients:exr:median} treats the
+general case).
+\end{example}
+
+\begin{example}[Soft thresholding]
+\label{subgradients:ex:soft}
+Let $a\in\R$ and $c>0$, and minimise over $x\in\R$
+\[
+  F(x)=\tfrac12(x-a)^2+c\abs x .
+\]
+This is the lasso in one variable: a least-squares term that pulls $x$
+towards $a$ and a penalty that pulls $x$ towards $0$. Both terms are
+finite and convex, the first is differentiable with derivative $x-a$,
+so by \cref{subgradients:prop:differentiable}(i),
+\cref{subgradients:prop:scaling}, \cref{subgradients:ex:abs} and
+\cref{subgradients:thm:sum}(ii),
+\[
+  \subd F(x)=\{x-a\}+c\,\subd\abs{\,\cdot\,}(x)=
+  \begin{cases}
+    \{x-a-c\}&\text{if }x<0,\\
+    [-a-c,-a+c]&\text{if }x=0,\\
+    \{x-a+c\}&\text{if }x>0 .
+  \end{cases}
+\]
+By \cref{subgradients:prop:optimality}, $x$ minimises $F$ if and only
+if $0\in\subd F(x)$:
+\begin{itemize}
+  \item $x>0$ and $x-a+c=0$: this is $x=a-c$, possible exactly when
+        $a>c$;
+  \item $x<0$ and $x-a-c=0$: this is $x=a+c$, possible exactly when
+        $a<-c$;
+  \item $x=0$ and $-a-c\le0\le-a+c$: this is $-c\le a\le c$.
+\end{itemize}
+The three cases cover all $a\in\R$ and exclude each other, so the
+minimizer exists, is unique, and is the \emph{soft-thresholding} of
+$a$ at level $c$:
+\[
+  S_c(a)=
+  \begin{cases}
+    a-c&\text{if }a>c,\\
+    0&\text{if }-c\le a\le c,\\
+    a+c&\text{if }a<-c .
+  \end{cases}
+\]
+For $c=1$: $S_1(2.5)=1.5$, $S_1(0.6)=0$ and $S_1(-3)=-2$
+(\cref{subgradients:fig:soft}). The minimizer is \emph{exactly} $0$ for
+a whole interval of values of $a$: at $x=0$ the subdifferential of
+$c\abs{\,\cdot\,}$ is the interval $[-c,c]$, which can absorb the
+derivative $-a$ of the smooth term as long as $\abs a\le c$. A smooth
+penalty such as $cx^2$ has the single slope $0$ at $x=0$ and gives
+$x=0$ only for $a=0$.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=6.9cm, height=5.2cm, xmin=-1.6, xmax=3.6, ymin=-0.3,
+    ymax=4.4, xlabel={$x$}, xtick={-1,0,1.5,3},
+    ytick={0,1,2,3,4}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=201]
+  \addplot[bookaccent, thick, domain=-1.6:3.6] {0.5*(x-2.5)^2+abs(x)};
+  \addplot[bookexample, thick, domain=-1.6:3.6] {0.5*(x-0.6)^2+abs(x)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookaccent]
+    coordinates {(1.5,2)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookexample]
+    coordinates {(0,0.18)};
+  \node[bookaccent, font=\scriptsize, anchor=west] at (axis cs:0.3,3.9)
+    {$a=2.5$};
+  \node[bookexample, font=\scriptsize, anchor=west]
+    at (axis cs:-1.5,0.5) {$a=0.6$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=6.9cm, height=5.2cm, xmin=-3.6, xmax=3.6, ymin=-2.8,
+    ymax=2.8, xlabel={$a$}, xtick={-3,-1,0.6,2.5},
+    ytick={-2,0,1.5}, tick label style={font=\scriptsize},
+    label style={font=\small}]
+  \addplot[black!45, dashed, domain=-2.8:2.8, samples=2] {x};
+  \addplot[bookdef, very thick] coordinates
+    {(-3.6,-2.6) (-1,0) (1,0) (3.6,2.6)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookaccent]
+    coordinates {(2.5,1.5)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookexample]
+    coordinates {(0.6,0)};
+  \addplot[only marks, mark=*, mark size=1.6pt, black]
+    coordinates {(-3,-2)};
+  \node[bookdef, font=\scriptsize, anchor=north west]
+    at (axis cs:2.0,0.75) {$S_1(a)$};
+\end{axis}
+\end{tikzpicture}
+\caption{Soft thresholding with $c=1$ (\cref{subgradients:ex:soft}).
+Left: the function $F(x)=\frac12(x-a)^2+\abs x$ for $a=2.5$ (blue),
+with its minimizer $x=1.5$ (blue dot), and for $a=0.6$ (orange), with
+its minimizer at the kink $x=0$ (orange dot). Right: the minimizer
+$S_1(a)$ as a function of $a$ (green), equal to $0$ on $[-1,1]$; the
+dashed grey line is the diagonal $x=a$, the minimizer without penalty.
+The dots are the three values computed in the example:
+$S_1(2.5)=1.5$ (blue), $S_1(0.6)=0$ (orange), $S_1(-3)=-2$ (black).}
+\label{subgradients:fig:soft}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.25]
+  \draw[->, black!60] (-2.5,0) -- (2.7,0) node[below, font=\small]
+    {$y_1$};
+  \draw[->, black!60] (0,-2.3) -- (0,2.45) node[left, font=\small]
+    {$y_2$};
+  \fill[bookaccent!12] (0,1) circle (1);
+  \draw[bookaccent, thick] (0,1) circle (1);
+  \fill[bookdef!14] (0,-1) circle (1);
+  \draw[bookdef, thick] (0,-1) circle (1);
+  \node[bookaccent, font=\small] at (0.45,1.45) {$D$};
+  \node[bookdef, font=\small] at (0.45,-1.45) {$\tilde D$};
+  \draw[bookexample, line width=1.6pt] (0,-2.2) -- (0,2.3);
+  \node[bookexample, font=\scriptsize, anchor=west] at (0.1,2.25)
+    {$\subd f(0)+\subd h(0)$};
+  \draw[bookpitfall, thick, -{Stealth}] (0,0) -- (1.3,0);
+  \node[bookpitfall, font=\scriptsize, anchor=south] at (1.5,0.04)
+    {$g=(1,0)$};
+  \fill (0,0) circle (1.4pt);
+\end{tikzpicture}
+\caption{The example ``The sum rule fails when the domains only
+touch''. The discs $D$ (blue) and $\tilde D$ (green) meet only at the
+origin (black dot). The normal cones at $0$ are the downward half-line
+for $D$ and the upward half-line for $\tilde D$; their sum is the
+vertical axis (orange). The vector $g=(1,0)$ (red) is a subgradient of
+$\chf D+\chf{\tilde D}=\chf{\{0\}}$ at $0$, but it is not on the
+vertical axis.}
+\label{subgradients:fig:sum-fails}
+\end{figure}
+
+\begin{example*}[The sum rule fails when the domains only touch]
+\pagelabel{subgradients:ex:sum-fails}
+Let $D$ be the disc of centre $(0,1)$ and radius $1$ of the example
+``The max formula can fail at a boundary point''
+(p.~\pageref{subgradients:ex:disc}), and let
+$\tilde D=\{y\in\R^2:y_1^2+(y_2+1)^2\le1\}$ be its mirror image, the
+disc of centre $(0,-1)$ and radius $1$
+(\cref{subgradients:fig:sum-fails}). Put $f=\chf D$ and
+$h=\chf{\tilde D}$.
+
+\emph{The sum.} If $y\in D\cap\tilde D$, adding $y_1^2+(y_2-1)^2\le1$
+and $y_1^2+(y_2+1)^2\le1$ gives $2y_1^2+2y_2^2+2\le2$, so $y=0$; and
+$0$ is in both discs. Hence $D\cap\tilde D=\{0\}$ and
+$f+h=\chf{\{0\}}$. By \cref{subgradients:prop:indicator},
+$\subd(f+h)(0)=\ncone{\{0\}}0=\R^2$ (the condition
+$\inner g{y-0}\le0$ for all $y\in\{0\}$ is $0\le0$).
+
+\emph{The sum of the subdifferentials.} We found
+$\subd f(0)=\{(0,-s):s\ge0\}$. The map $(y_1,y_2)\mapsto(y_1,-y_2)$
+exchanges $D$ and $\tilde D$ and keeps inner products, so
+$\subd h(0)=\ncone{\tilde D}0=\{(0,s):s\ge0\}$. Therefore
+\[
+  \subd f(0)+\subd h(0)=\{0\}\times\R\ne\R^2=\subd(f+h)(0) :
+\]
+the vector $g=(1,0)$ is a subgradient of $f+h$ at $0$ that is not a
+sum of subgradients.
+
+\emph{What fails.} The relative interiors of $\dom f=D$ and
+$\dom h=\tilde D$ are the open discs, and they are disjoint: a point
+of both would satisfy the two inequalities above strictly, which gives
+$2y_1^2+2y_2^2<0$. Only inclusion (i) of \cref{subgradients:thm:sum}
+remains.
+\end{example*}
+
+\subsection{Composition with an affine map}
+
+A loss is usually a simple convex function applied to an affine
+function of the parameters: $\norm{Ax-b}_1$, or a hinge applied to
+$\inner ax$. For a differentiable $f$ the chain rule gives
+$\nabla(f\circ A)(x)=A\tp\nabla f(Ax)$; the transpose brings the
+gradient, which lives in the space of the values $Ax$, back to the
+space of the parameters. Subdifferentials follow the same rule.
+
+\begin{theorem}[Chain rule for an affine map]
+\label{subgradients:thm:chain}
+Let $f:\R^m\to\Rx$ be a proper convex function, $A$ an $m\times n$
+real matrix and $b\in\R^m$. Let $\varphi(x)=f(Ax+b)$ for $x\in\R^n$,
+and assume that $\varphi$ is proper, that is, $Ax+b\in\dom f$ for some
+$x$.
+\begin{enumerate}
+  \item $\varphi$ is convex and, for every $x\in\R^n$,\quad
+        $A\tp\subd f(Ax+b)\subset\subd\varphi(x)$, where
+        $A\tp S=\{A\tp v:v\in S\}$.
+  \item If there is a point $\tilde x\in\R^n$ with
+        $A\tilde x+b\in\ri\dom f$, then for every $x\in\R^n$,
+        \[
+          \subd\varphi(x)=A\tp\subd f(Ax+b) .
+        \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: (i).} The function $\varphi$ is convex as the composition
+of a convex function with an affine map
+(\cref{functions:prop:operations}). Let $v\in\subd f(Ax+b)$ and
+$y\in\R^n$. By~\eqref{subgradients:eq:subgradient} for $f$ at the
+points $Ax+b$ and $Ay+b$,
+\begin{align*}
+  \varphi(y)=f(Ay+b)&\ge f(Ax+b)+\inner v{(Ay+b)-(Ax+b)}\\
+  &=\varphi(x)+\inner v{A(y-x)}=\varphi(x)+\inner{A\tp v}{y-x} ,
+\end{align*}
+because $\inner v{Aw}=\inner{A\tp v}w$ for all $w\in\R^n$. Therefore
+$A\tp v\in\subd\varphi(x)$.
+
+For (ii), the idea is to see $\varphi$ as the sum of two functions on
+the product space $\R^n\times\R^m$: the function $(x,z)\mapsto f(z)$,
+and the indicator of the graph $\{z=Ax+b\}$ of the affine map. The sum
+rule then splits a subgradient of $\varphi$. Points of
+$\R^n\times\R^m=\R^{n+m}$ are written $(x,z)$, and
+$\inner{(u,v)}{(x,z)}=\inner ux+\inner vz$.
+
+\emph{Step 2: two functions on $\R^n\times\R^m$.} Let
+\[
+  M=\{(x,z)\in\R^n\times\R^m:z=Ax+b\},\qquad
+  F(x,z)=f(z),\qquad H=\chf M .
+\]
+The set $M$ is affine, hence convex, and non-empty; $F$ is convex and
+proper, with $\dom F=\R^n\times\dom f$. Fix $x\in\dom\varphi$ and
+$g\in\subd\varphi(x)$, and put $z_0=Ax+b$. We claim that
+$(g,0)\in\subd(F+H)(x,z_0)$. Indeed, let $(y,z)\in\R^n\times\R^m$. If
+$z\ne Ay+b$ then $(F+H)(y,z)=+\infty$. If $z=Ay+b$ then
+\begin{align*}
+  (F+H)(y,z)=f(Ay+b)=\varphi(y)&\ge\varphi(x)+\inner g{y-x}\\
+  &=(F+H)(x,z_0)+\inner{(g,0)}{(y,z)-(x,z_0)} .
+\end{align*}
+
+\emph{Step 3: the hypothesis of the sum rule.} By
+\cref{sets:prop:ri-operations} (product),
+$\ri\dom F=\R^n\times\ri\dom f$. The set $M$ is affine, so
+$\aff M=M$ and every point of $M$ is in $\ri M$
+(\cref{sets:def:relative-interior}): $\ri\dom H=M$. The point
+$(\tilde x,A\tilde x+b)$ is in $M$ and in $\R^n\times\ri\dom f$, so
+$\ri\dom F\cap\ri\dom H\ne\emptyset$. By
+\cref{subgradients:thm:sum}(ii) there are
+\[
+  (u_1,v_1)\in\subd F(x,z_0),\qquad(u_2,v_2)\in\subd H(x,z_0),\qquad
+  (u_1,v_1)+(u_2,v_2)=(g,0) .
+\]
+
+\emph{Step 4: the subgradients of $F$.} For all $(y,z)$,
+$f(z)\ge f(z_0)+\inner{u_1}{y-x}+\inner{v_1}{z-z_0}$. With $z=z_0$ this
+gives $0\ge\inner{u_1}{y-x}$ for all $y\in\R^n$; the choice
+$y=x+u_1$ gives $\norm{u_1}^2\le0$, so $u_1=0$. Then the inequality
+reads $f(z)\ge f(z_0)+\inner{v_1}{z-z_0}$ for all $z$: $v_1\in\subd
+f(z_0)$.
+
+\emph{Step 5: the subgradients of $H$.} By
+\cref{subgradients:prop:indicator}, $(u_2,v_2)\in\ncone M{(x,z_0)}$:
+for all $y\in\R^n$, with $z=Ay+b$ and $z-z_0=A(y-x)$,
+\[
+  0\ge\inner{u_2}{y-x}+\inner{v_2}{A(y-x)}=\inner{u_2+A\tp v_2}{y-x} .
+\]
+The choice $y=x+u_2+A\tp v_2$ gives $\norm{u_2+A\tp v_2}^2\le0$, so
+$u_2=-A\tp v_2$.
+
+\emph{Step 6: conclusion.} From $(u_1,v_1)+(u_2,v_2)=(g,0)$ and
+$u_1=0$: $g=u_2$ and $v_2=-v_1$. Hence
+$g=u_2=-A\tp v_2=A\tp v_1$ with $v_1\in\subd f(z_0)=\subd f(Ax+b)$.
+This proves $\subd\varphi(x)\subset A\tp\subd f(Ax+b)$ for
+$x\in\dom\varphi$; for $x\notin\dom\varphi$ both sets are empty. With
+(i), this is (ii).
+\end{proof}
+
+\begin{example}[The $\ell^1$ norm of a residual]
+\label{subgradients:ex:residual}
+Let $\varphi(x)=\norm{Ax+b}_1$ with
+\[
+  A=\begin{pmatrix}1&2\\3&-1\\0&1\end{pmatrix},\qquad
+  b=\begin{pmatrix}-1\\0\\-1\end{pmatrix},\qquad
+  x=\begin{pmatrix}1\\0\end{pmatrix},\qquad
+  Ax+b=\begin{pmatrix}1-1\\3+0\\0-1\end{pmatrix}
+  =\begin{pmatrix}0\\3\\-1\end{pmatrix}.
+\]
+Here $f=\norm\cdot_1$ is finite on $\R^3$, so every point is in
+$\ri\dom f$ and \cref{subgradients:thm:chain}(ii) applies. By
+\cref{subgradients:ex:l1},
+$\subd f(0,3,-1)=[-1,1]\times\{1\}\times\{-1\}$, so
+\[
+  \subd\varphi(x)=\Bigl\{A\tp\begin{pmatrix}s\\1\\-1\end{pmatrix}:
+  s\in[-1,1]\Bigr\}
+  =\Bigl\{\begin{pmatrix}s+3\\2s-2\end{pmatrix}:s\in[-1,1]\Bigr\},
+\]
+the segment from $(2,-4)$ to $(4,0)$; here
+$A\tp(s,1,-1)\tp=(s+3,\ 2s-1-1)\tp$. The vector $0$ is not in this
+segment, so $x$ is not a minimizer of $\varphi$.
+\end{example}
+
+\begin{example*}[The chain rule fails when the image misses the
+relative interior]
+\pagelabel{subgradients:ex:chain-fails}
+Let $f=\chf D$ on $\R^2$ for the disc $D$ of centre $(0,1)$ and radius
+$1$ (p.~\pageref{subgradients:ex:disc}, \cref{subgradients:fig:disc}),
+and let $A=\begin{pmatrix}1\\0\end{pmatrix}$, $b=0$, so that
+$Ax=(x,0)$ for $x\in\R$: the image of $A$ is the horizontal axis, which
+is tangent to the disc. A point $(x,0)$ is in $D$ only if
+$x^2+1\le1$, that is $x=0$. So $\varphi(x)=f(x,0)=\chf{\{0\}}(x)$ and
+$\subd\varphi(0)=\R$. On the other side,
+$\subd f(0,0)=\{(0,-s):s\ge0\}$ and
+$A\tp(0,-s)\tp=1\cdot0+0\cdot(-s)=0$, so
+$A\tp\subd f(A0)=\{0\}\ne\R$. The hypothesis of (ii) fails: the only
+point of the image of $A$ in $\dom f=D$ is $(0,0)$, which is not in
+$\ri D$, the open disc.
+\end{example*}
+
+% =====================================================================
+\section{Maxima: the max rule and Danskin's theorem}
+\label{subgradients:sec:maximum}
+% =====================================================================
+
+Kinks are most often created by a maximum: $\abs x=\max\{x,-x\}$, the
+hinge $\max\{0,1-s\}$, the largest eigenvalue, the worst case of a loss
+over a set of perturbations. The supremum of convex functions is convex
+(\cref{functions:prop:operations}), and its subgradients are built from
+the subgradients of the functions that attain the maximum at the point
+considered, the \emph{active} ones. The inactive functions are strictly
+below the maximum near the point and play no role.
+
+Both rules of this section end with the same step: a vector whose
+inner products are dominated by those of a compact convex set belongs
+to the set.
+
+\begin{lemma}[A compact convex set is determined by its linear maxima]
+\label{subgradients:lem:support}
+Let $K\subset\R^n$ be a non-empty compact convex set and $g\in\R^n$.
+If $\inner gd\le\max_{u\in K}\inner ud$ for all $d\in\R^n$, then
+$g\in K$.
+\end{lemma}
+
+\begin{proof}
+The maximum exists because $u\mapsto\inner ud$ is continuous and $K$ is
+compact (\acml{Theorem~4.15}). Suppose $g\notin K$. The set $K$ is
+closed and convex; therefore, by \cref{separation:thm:point}, the point
+$g$ is strictly separated from $K$: there is $d\in\R^n$ with
+$\inner gd>\sup_{u\in K}\inner ud=\max_{u\in K}\inner ud$. This
+contradicts the hypothesis.
+\end{proof}
+
+A second remark is used twice: on the convex hull of a set $S$, a
+linear function is not larger than on $S$. If
+$u=\sum_j\lambda_ju_j$ is a convex combination of points $u_j\in S$
+(\cref{sets:prop:hull-combinations}), then
+\begin{equation}
+\label{subgradients:eq:hull-max}
+  \inner ud=\sum_j\lambda_j\inner{u_j}d\le\sum_j\lambda_j\sup_{w\in S}
+  \inner wd=\sup_{w\in S}\inner wd .
+\end{equation}
+
+\subsection{The maximum of finitely many functions}
+
+\begin{theorem}[Max rule]
+\label{subgradients:thm:max}
+Let $f_1,\dots,f_k:\R^n\to\Rx$ be proper convex functions and
+$f(y)=\max\{f_1(y),\dots,f_k(y)\}$. Let $x$ be a point such that every
+$f_i$ is finite on a neighbourhood of $x$, that is
+$x\in\intr\dom f_i$ for $i=1,\dots,k$, and let
+\[
+  I(x)=\{i\in\{1,\dots,k\}:f_i(x)=f(x)\}
+\]
+be the set of the \emph{active} indices at $x$. Then, for every
+$d\in\R^n$,
+\[
+  f'(x;d)=\max_{i\in I(x)}f_i'(x;d),\qquad\text{and}\qquad
+  \subd f(x)=\conv\Bigl(\,\bigcup_{i\in I(x)}\subd f_i(x)\Bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+The function $f$ is convex (\cref{functions:prop:operations}), and
+finite on a ball around $x$ on which all the $f_i$ are finite, so
+$x\in\intr\dom f$.
+
+\emph{Step 1: near $x$, only the active functions matter.} If all
+indices are active, put $\rho=+\infty$. Otherwise let
+$\delta=f(x)-\max_{i\notin I(x)}f_i(x)>0$. Every $f_j$ is continuous at
+$x$ (\cref{functions:thm:continuity}), so there is $\rho>0$ such that
+$\abs{f_j(y)-f_j(x)}<\frac\delta2$ for all $j$ and all $y\in B(x,\rho)$.
+For $y\in B(x,\rho)$, an inactive index $i$ and an active index $j$,
+\[
+  f_i(y)<f_i(x)+\frac\delta2\le f(x)-\delta+\frac\delta2
+  =f_j(x)-\frac\delta2<f_j(y) .
+\]
+Hence $f(y)=\max_{j\in I(x)}f_j(y)$ for all $y\in B(x,\rho)$.
+
+\emph{Step 2: the directional derivative.} Let $d\ne0$ (for $d=0$ both
+sides are $0$) and $0<t<\rho/\norm d$. By Step~1, and since
+$f(x)=f_j(x)$ for $j\in I(x)$,
+\[
+  \frac{f(x+td)-f(x)}t=\max_{j\in I(x)}\frac{f_j(x+td)-f_j(x)}t .
+\]
+When $t\downarrow0$, each of the finitely many quotients on the right
+tends to the finite number $f_j'(x;d)$
+(\cref{subgradients:prop:directional}(iii)), and the maximum of
+finitely many convergent quantities tends to the maximum of their
+limits, because $\abs{\max_ja_j-\max_jb_j}\le\max_j\abs{a_j-b_j}$.
+Hence $f'(x;d)=\max_{j\in I(x)}f_j'(x;d)$.
+
+\emph{Step 3: the hull is contained in $\subd f(x)$.} Let $i\in I(x)$
+and $g\in\subd f_i(x)$. For all $y$,
+$f(y)\ge f_i(y)\ge f_i(x)+\inner g{y-x}=f(x)+\inner g{y-x}$, so
+$g\in\subd f(x)$. The set $\subd f(x)$ is convex
+(\cref{subgradients:prop:closed-convex}) and contains
+$S=\bigcup_{i\in I(x)}\subd f_i(x)$; therefore $\subd f(x)$ contains
+all convex combinations of points of $S$, that is $\conv S$
+(\cref{sets:prop:hull-combinations}).
+
+\emph{Step 4: $\subd f(x)$ is contained in the hull.} Each
+$\subd f_i(x)$ is non-empty and compact
+(\cref{subgradients:thm:existence}(ii)), so the finite union $S$ is
+compact and non-empty; therefore, by \cref{sets:cor:hull-compact},
+$K=\conv S$ is a non-empty compact convex set. Let $d\in\R^n$.
+By~\eqref{subgradients:eq:hull-max}, then the max formula
+(\cref{subgradients:thm:max-formula}) for each $f_i$, then Step~2,
+\[
+  \max_{u\in K}\inner ud=\max_{u\in S}\inner ud
+  =\max_{i\in I(x)}\ \max_{u\in\subd f_i(x)}\inner ud
+  =\max_{i\in I(x)}f_i'(x;d)=f'(x;d) .
+\]
+(The first equality: ``$\le$'' is~\eqref{subgradients:eq:hull-max} and
+``$\ge$'' holds because $S\subset K$.) Now let $g\in\subd f(x)$. By
+\cref{subgradients:lem:directional},
+$\inner gd\le f'(x;d)=\max_{u\in K}\inner ud$ for all $d$; therefore,
+by \cref{subgradients:lem:support}, $g\in K$.
+\end{proof}
+
+When the $f_i$ are differentiable at $x$, each $\subd f_i(x)$ is the
+single point $\nabla f_i(x)$
+(\cref{subgradients:prop:differentiable}), and the rule reads
+$\subd f(x)=\conv\{\nabla f_i(x):i\in I(x)\}$: the convex hull of the
+active gradients.
+
+\begin{example}[ReLU and hinge]
+\label{subgradients:ex:hinge}
+(a) \emph{ReLU.} The function $r(s)=\max\{0,s\}$ on $\R$ is the maximum
+of $f_1(s)=0$ and $f_2(s)=s$, with derivatives $0$ and $1$. For $s<0$
+only $f_1$ is active, for $s>0$ only $f_2$, and at $s=0$ both. By
+\cref{subgradients:thm:max},
+\[
+  \subd r(s)=\{0\}\ (s<0),\qquad\subd r(0)=\conv\{0,1\}=[0,1],\qquad
+  \subd r(s)=\{1\}\ (s>0) .
+\]
+(b) \emph{Hinge.} The function $\ell(s)=\max\{0,1-s\}$ is the maximum
+of $0$ and $1-s$, with derivatives $0$ and $-1$; both are active at
+$s=1$:
+\[
+  \subd\ell(s)=\{-1\}\ (s<1),\qquad\subd\ell(1)=\conv\{0,-1\}=[-1,0],
+  \qquad\subd\ell(s)=\{0\}\ (s>1) .
+\]
+The two functions and their subdifferentials are drawn in
+\cref{subgradients:fig:hinge}.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=6.9cm, height=4.9cm, xmin=-2.2, xmax=3.2, ymin=-0.5,
+    ymax=3.3, xlabel={$s$}, xtick={-2,-1,0,1,2,3},
+    ytick={0,1,2,3}, tick label style={font=\scriptsize},
+    label style={font=\small}]
+  \addplot[bookaccent, very thick] coordinates {(-2.2,0) (0,0) (3.2,3.2)};
+  \addplot[bookexample, very thick, dashed] coordinates
+    {(-2.2,3.2) (1,0) (3.2,0)};
+  \node[bookaccent, font=\scriptsize, anchor=north west]
+    at (axis cs:2.05,2.0) {$r(s)$};
+  \node[bookexample, font=\scriptsize, anchor=south west]
+    at (axis cs:-1.5,2.55) {$\ell(s)$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=6.9cm, height=4.9cm, xmin=-2.2, xmax=3.2, ymin=-1.6,
+    ymax=1.6, xlabel={$s$}, xtick={-2,-1,0,1,2,3},
+    ytick={-1,0,1}, tick label style={font=\scriptsize},
+    label style={font=\small}]
+  \addplot[bookaccent, very thick] coordinates
+    {(-2.2,0) (0,0) (0,1) (3.2,1)};
+  \addplot[bookexample, very thick, dashed] coordinates
+    {(-2.2,-1) (1,-1) (1,0) (3.2,0)};
+  \node[bookaccent, font=\scriptsize, anchor=north]
+    at (axis cs:2.2,0.92) {$\subd r(s)$};
+  \node[bookexample, font=\scriptsize, anchor=south]
+    at (axis cs:-1.1,-0.92) {$\subd\ell(s)$};
+\end{axis}
+\end{tikzpicture}
+\caption{Left: the ReLU $r(s)=\max\{0,s\}$ (blue) and the hinge
+$\ell(s)=\max\{0,1-s\}$ (dashed orange). Right: their subdifferentials
+in the same colours. The subdifferential of the ReLU is $\{0\}$ for
+$s<0$, the segment $[0,1]$ at the kink $s=0$ (vertical blue segment)
+and $\{1\}$ for $s>0$; the subdifferential of the hinge is $\{-1\}$ for
+$s<1$, the segment $[-1,0]$ at the kink $s=1$ (vertical orange segment)
+and $\{0\}$ for $s>1$.}
+\label{subgradients:fig:hinge}
+\end{figure}
+
+\begin{example}[Hinge loss of a linear classifier]
+\label{subgradients:ex:hinge-loss}
+Let $\ell(s)=\max\{0,1-s\}$ be the hinge of
+\cref{subgradients:ex:hinge}(b). Let $a\in\R^n$ be a data
+point with label $\beta\in\{-1,1\}$, and let
+$\varphi(x)=\max\{0,1-\beta\inner ax\}=\ell(\beta\inner ax)$ be the
+hinge loss of the parameter $x\in\R^n$. The map
+$x\mapsto\beta\inner ax$ is linear, with the $1\times n$ matrix
+$A=\beta a\tp$, and $A\tp v=v\beta a$ for $v\in\R$. Since $\ell$ is
+finite on $\R$, \cref{subgradients:thm:chain}(ii) gives
+$\subd\varphi(x)=\{v\beta a:v\in\subd\ell(\beta\inner ax)\}$:
+\[
+  \subd\varphi(x)=
+  \begin{cases}
+    \{-\beta a\}&\text{if }\beta\inner ax<1,\\
+    \{-s\beta a:s\in[0,1]\}&\text{if }\beta\inner ax=1,\\
+    \{0\}&\text{if }\beta\inner ax>1 .
+  \end{cases}
+\]
+For $a=(2,1)$ and $\beta=-1$: at $x=(0,0)$, $\beta\inner ax=0<1$ and
+the only subgradient is $-\beta a=(2,1)$; at $x=(0,-1)$,
+$\beta\inner ax=(-1)(-1)=1$ and the subdifferential is the segment
+$\{s\,(2,1):s\in[0,1]\}$ from $(0,0)$ to $(2,1)$; at $x=(0,-2)$,
+$\beta\inner ax=2>1$ and the only subgradient is $0$: a point
+classified with a margin larger than $1$ does not pull on the
+parameter.
+\end{example}
+
+\begin{example}[The $\ell^\infty$ norm]
+\label{subgradients:ex:linf}
+The function $f(x)=\norm x_\infty=\max_i\abs{x_i}$ on $\R^n$ is the
+maximum of the $2n$ linear functions $x\mapsto x_i$ and
+$x\mapsto-x_i$, with gradients $e_i$ and $-e_i$. At a point $x\ne0$,
+the function $x_i$ is active when $x_i=\norm x_\infty$ and $-x_i$ is
+active when $-x_i=\norm x_\infty$. By \cref{subgradients:thm:max},
+\[
+  \subd\norm\cdot_\infty(x)=\conv\{\sign(x_i)\,e_i:\abs{x_i}
+  =\norm x_\infty\}\qquad(x\ne0) .
+\]
+For $x=(3,-3,1)$, $\norm x_\infty=3$ is attained by the coordinates $1$
+and $2$, so $\subd f(x)=\conv\{e_1,-e_2\}=\{(\lambda,-(1-\lambda),0):
+\lambda\in[0,1]\}$. At $x=0$ all $2n$ functions are active and
+$\subd f(0)=\conv\{\pm e_1,\dots,\pm e_n\}$. By
+\cref{subgradients:prop:norm} and \cref{subgradients:ex:dual-norms}(c),
+$\subd f(0)$ is also the unit ball of the dual norm $\norm\cdot_1$: the
+two results together show that the unit ball of $\norm\cdot_1$ is the
+convex hull of the $2n$ vectors $\pm e_i$
+(\cref{subgradients:exr:linf} finds $\subd f(x)$ from
+\cref{subgradients:prop:norm} for every $x$).
+\end{example}
+
+\begin{example*}[The max rule needs functions that are finite near the
+point]
+\pagelabel{subgradients:ex:max-fails}
+On $\R$ let $f_1(y)=-\sqrt y$ for $y\ge0$ and $+\infty$ for $y<0$
+(p.~\pageref{subgradients:ex:sqrt}), and $f_2=0$. Then
+$f=\max\{f_1,f_2\}$ is $0$ on $[0,+\infty)$ and $+\infty$ on
+$(-\infty,0)$: $f=\chf{[0,+\infty)}$. At $x=0$ both functions are
+active, $\subd f_1(0)=\emptyset$ and $\subd f_2(0)=\{0\}$, so
+$\conv(\subd f_1(0)\cup\subd f_2(0))=\{0\}$. But
+$\subd f(0)=\ncone{[0,+\infty)}0=\{g:gy\le0\text{ for all }y\ge0\}
+=(-\infty,0]$. The point $0$ is not in the interior of $\dom f_1$, and
+only the inclusion of Step~3 of the proof survives.
+\end{example*}
+
+\begin{pitfall}[A supremum that is not attained]
+\pagelabel{subgradients:pit:sup}
+For infinitely many functions the rule can fail simply because no
+function is active. Let $f_k(y)=y-\frac1k$ for $k=1,2,\dots$ on $\R$.
+Then $f(y)=\sup_kf_k(y)=y$, and $\subd f(x)=\{1\}$ at every $x$. But
+$f_k(x)<f(x)$ for all $k$: the set of active indices is empty, and the
+hull of the active subdifferentials is empty. Danskin's theorem below
+excludes this by taking the supremum over a \emph{compact} set of
+indices, on which the functions depend continuously.
+\end{pitfall}
+
+\subsection{The maximum over a compact set}
+
+Let $\Theta$ be a set of parameters and
+$f(x)=\max_{\theta\in\Theta}\varphi(x,\theta)$. In machine learning,
+$\theta$ can be a perturbation of the data and $f$ the worst-case
+loss; in matrix analysis, $\theta$ is a unit vector and $f$ the largest
+eigenvalue. The max rule extends to this situation when $\Theta$ is
+compact and $\varphi$ is continuous in both variables together.
+
+\begin{theorem}[Danskin's theorem]
+\label{subgradients:thm:danskin}
+Let $\Theta\subset\R^p$ be a non-empty compact set and
+$\varphi:\R^n\times\Theta\to\R$ a continuous function such that, for
+every $\theta\in\Theta$, the function
+$\varphi_\theta=\varphi(\,\cdot\,,\theta)$ is convex on $\R^n$. Let
+\[
+  f(x)=\max_{\theta\in\Theta}\varphi(x,\theta),\qquad
+  \Theta(x)=\{\theta\in\Theta:\varphi(x,\theta)=f(x)\}\qquad(x\in\R^n).
+\]
+\begin{enumerate}
+  \item The maximum is attained, $f:\R^n\to\R$ is convex, and
+        $\Theta(x)$ is non-empty and compact.
+  \item For all $x,d\in\R^n$,\quad
+        $f'(x;d)=\max\limits_{\theta\in\Theta(x)}\varphi_\theta'(x;d)$.
+  \item For all $x\in\R^n$,\quad
+        $\subd f(x)=\conv\Bigl(\,\bigcup\limits_{\theta\in\Theta(x)}
+        \subd\varphi_\theta(x)\Bigr)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: (i).} For fixed $x$, the function
+$\theta\mapsto\varphi(x,\theta)$ is continuous on the compact set
+$\Theta$, so it attains its largest value (\acml{Theorem~4.15}):
+$f(x)$ is a real number and $\Theta(x)\ne\emptyset$. The function $f$
+is a supremum of convex functions, hence convex
+(\cref{functions:prop:operations}). If $\theta_k\in\Theta(x)$ and
+$\theta_k\to\theta$, then $\theta\in\Theta$ because $\Theta$ is closed,
+and $\varphi(x,\theta)=\lim_k\varphi(x,\theta_k)=f(x)$, so
+$\theta\in\Theta(x)$: the set $\Theta(x)$ is closed. Since
+$\Theta(x)\subset\Theta$ is also bounded, $\Theta(x)$ is compact
+(\acml{Theorem~4.17}).
+
+\emph{Step 2: $f'(x;d)\ge\varphi_\theta'(x;d)$ for
+$\theta\in\Theta(x)$.} Let $\theta\in\Theta(x)$ and $t>0$. Since
+$f(x+td)\ge\varphi(x+td,\theta)$ and $f(x)=\varphi(x,\theta)$,
+\[
+  \frac{f(x+td)-f(x)}t\ge\frac{\varphi(x+td,\theta)-\varphi(x,\theta)}t.
+\]
+Both sides have a limit as $t\downarrow0$
+(\cref{subgradients:prop:directional}), so
+$f'(x;d)\ge\varphi_\theta'(x;d)$.
+
+\emph{Step 3: a parameter $\bar\theta\in\Theta(x)$ with
+$f'(x;d)\le\varphi_{\bar\theta}'(x;d)$.} Let $t_k=\frac1k$ and choose
+$\theta_k\in\Theta(x+t_kd)$, so that
+$f(x+t_kd)=\varphi(x+t_kd,\theta_k)$. Since $\Theta$ is compact, a
+subsequence of $(\theta_k)$ converges to some $\bar\theta\in\Theta$. We
+replace $(t_k)$ and $(\theta_k)$ by the corresponding subsequences and
+keep the names: now $t_k>0$, $t_k\to0$, $\theta_k\in\Theta(x+t_kd)$ and
+$\theta_k\to\bar\theta$.
+
+\emph{$\bar\theta\in\Theta(x)$.} For every $\theta\in\Theta$,
+$\varphi(x+t_kd,\theta_k)\ge\varphi(x+t_kd,\theta)$. As $k\to\infty$,
+$(x+t_kd,\theta_k)\to(x,\bar\theta)$ and $(x+t_kd,\theta)\to(x,\theta)$,
+so by continuity of $\varphi$,
+$\varphi(x,\bar\theta)\ge\varphi(x,\theta)$. This holds for all
+$\theta\in\Theta$, so $\varphi(x,\bar\theta)=f(x)$.
+
+\emph{The bound.} Fix $s>0$ and let $k$ be so large that $t_k\le s$.
+Then
+\[
+  \frac{f(x+t_kd)-f(x)}{t_k}
+  \le\frac{\varphi(x+t_kd,\theta_k)-\varphi(x,\theta_k)}{t_k}
+  \le\frac{\varphi(x+sd,\theta_k)-\varphi(x,\theta_k)}s .
+\]
+The first inequality holds because $f(x+t_kd)=\varphi(x+t_kd,\theta_k)$
+and $f(x)\ge\varphi(x,\theta_k)$. The second one is the monotonicity of
+the quotient of the convex function $\varphi_{\theta_k}$
+(\cref{subgradients:prop:directional}(i)), with $t_k\le s$. Let
+$k\to\infty$: the left side tends to $f'(x;d)$, and the right side
+tends to $\frac{\varphi(x+sd,\bar\theta)-\varphi(x,\bar\theta)}s$ by
+continuity of $\varphi$. Hence
+\[
+  f'(x;d)\le\frac{\varphi(x+sd,\bar\theta)-\varphi(x,\bar\theta)}s
+  \qquad\text{for every }s>0 ,
+\]
+and letting $s\downarrow0$ gives
+$f'(x;d)\le\varphi_{\bar\theta}'(x;d)$.
+
+\emph{Step 4: (ii).} By Step~2, $f'(x;d)$ is an upper bound of the
+numbers $\varphi_\theta'(x;d)$, $\theta\in\Theta(x)$; by Step~3 one of
+these numbers, for $\theta=\bar\theta$, is at least $f'(x;d)$. So
+$f'(x;d)=\varphi_{\bar\theta}'(x;d)$ is their maximum.
+
+\emph{Step 5: the set $S=\bigcup_{\theta\in\Theta(x)}
+\subd\varphi_\theta(x)$ is compact and non-empty.} \emph{Non-empty:}
+$\Theta(x)\ne\emptyset$, and each $\varphi_\theta$ is finite and convex
+on $\R^n$, so $\subd\varphi_\theta(x)\ne\emptyset$
+(\cref{subgradients:thm:existence}). \emph{Bounded:} the set
+$\{y:\norm{y-x}\le1\}\times\Theta$ is closed and bounded in
+$\R^n\times\R^p$, hence compact, and $\varphi$ is continuous on this
+set, so there is $M$ with $\abs{\varphi(y,\theta)}\le M$ for
+$\norm{y-x}\le1$ and $\theta\in\Theta$ (\acml{Theorem~4.15}). Let
+$\theta\in\Theta$ and $g\in\subd\varphi_\theta(x)$ with $g\ne0$, and
+$y=x+g/\norm g$. Then
+$\norm g=\inner g{y-x}\le\varphi(y,\theta)-\varphi(x,\theta)\le2M$.
+\emph{Closed:} let $g_k\in S$ with $g_k\to g$, say
+$g_k\in\subd\varphi_{\theta_k}(x)$ with $\theta_k\in\Theta(x)$. Since
+$\Theta(x)$ is compact, we may assume (passing to a subsequence) that
+$\theta_k\to\theta\in\Theta(x)$. For every $y\in\R^n$,
+$\varphi(y,\theta_k)\ge\varphi(x,\theta_k)+\inner{g_k}{y-x}$; letting
+$k\to\infty$, by continuity of $\varphi$,
+$\varphi(y,\theta)\ge\varphi(x,\theta)+\inner g{y-x}$. So
+$g\in\subd\varphi_\theta(x)\subset S$. Being closed and bounded, $S$ is
+compact (\acml{Theorem~4.17}).
+
+\emph{Step 6: (iii).} By Step~5 and \cref{sets:cor:hull-compact},
+$K=\conv S$ is a non-empty compact convex set.
+\emph{$K\subset\subd f(x)$:} if $\theta\in\Theta(x)$ and
+$g\in\subd\varphi_\theta(x)$, then for all $y$,
+$f(y)\ge\varphi(y,\theta)\ge\varphi(x,\theta)+\inner g{y-x}
+=f(x)+\inner g{y-x}$, so $g\in\subd f(x)$; thus $S\subset\subd f(x)$,
+and the convex set $\subd f(x)$ contains $\conv S=K$
+(\cref{sets:prop:hull-combinations}).
+\emph{$\subd f(x)\subset K$:} let $d\in\R^n$.
+By~\eqref{subgradients:eq:hull-max} and $S\subset K$, then the max
+formula (\cref{subgradients:thm:max-formula}) for each finite convex
+function $\varphi_\theta$, then (ii),
+\[
+  \max_{u\in K}\inner ud=\sup_{u\in S}\inner ud
+  =\sup_{\theta\in\Theta(x)}\ \max_{u\in\subd\varphi_\theta(x)}
+  \inner ud=\sup_{\theta\in\Theta(x)}\varphi_\theta'(x;d)=f'(x;d) .
+\]
+Let $g\in\subd f(x)$. By \cref{subgradients:lem:directional},
+$\inner gd\le f'(x;d)=\max_{u\in K}\inner ud$ for all $d$; therefore,
+by \cref{subgradients:lem:support}, $g\in K$.
+\end{proof}
+
+\begin{corollary}[Danskin's theorem, differentiable case]
+\label{subgradients:cor:danskin}
+In the setting of \cref{subgradients:thm:danskin}, let $x\in\R^n$ be
+such that $\varphi_\theta$ is differentiable at $x$ for every
+$\theta\in\Theta(x)$, with gradient $\nabla\varphi_\theta(x)$. Then
+\[
+  \subd f(x)=\conv\{\nabla\varphi_\theta(x):\theta\in\Theta(x)\},\qquad
+  f'(x;d)=\max_{\theta\in\Theta(x)}\inner{\nabla\varphi_\theta(x)}d .
+\]
+If the vectors $\nabla\varphi_\theta(x)$, $\theta\in\Theta(x)$, are all
+equal to one vector $g$ (in particular if the maximum is attained at a
+single $\theta$), then $f$ is differentiable at $x$ and
+$\nabla f(x)=g$.
+\end{corollary}
+
+\begin{proof}
+By \cref{subgradients:prop:differentiable}(i),
+$\subd\varphi_\theta(x)=\{\nabla\varphi_\theta(x)\}$ and
+$\varphi_\theta'(x;d)=\inner{\nabla\varphi_\theta(x)}d$ for
+$\theta\in\Theta(x)$; the two formulas are (iii) and (ii) of
+\cref{subgradients:thm:danskin}. If all these gradients are equal to
+$g$, then $\subd f(x)=\conv\{g\}=\{g\}$; therefore, by
+\cref{subgradients:prop:differentiable}(ii), $f$ is differentiable at
+$x$ with $\nabla f(x)=g$.
+\end{proof}
+
+\begin{intuition}
+To differentiate $x\mapsto\max_\theta\varphi(x,\theta)$ at $x$: find a
+maximizer $\theta$ for this $x$, freeze it, and differentiate
+$\varphi(\,\cdot\,,\theta)$. The result is a subgradient of the
+maximum, and it is the gradient when the maximizer is unique. The
+dependence of the maximizer on $x$ does not have to be differentiated.
+\end{intuition}
+
+\begin{example}[A smooth maximum: the Huber function]
+\label{subgradients:ex:huber}
+Let $\Theta=[-1,1]$ and $\varphi(x,\theta)=\theta x-\frac12\theta^2$
+for $x\in\R$: continuous, and affine (hence convex and differentiable)
+in $x$, with derivative $\theta$. For fixed $x$, the function
+$\theta\mapsto\theta x-\frac12\theta^2=\frac12x^2-\frac12(\theta-x)^2$
+is largest on $[-1,1]$ at the point of $[-1,1]$ closest to $x$:
+$\theta=x$ if $\abs x\le1$, $\theta=1$ if $x>1$, $\theta=-1$ if $x<-1$.
+The maximizer is unique, and substituting it gives
+\[
+  f(x)=\max_{\abs\theta\le1}\bigl(\theta x-\tfrac12\theta^2\bigr)=
+  \begin{cases}
+    \frac12x^2&\text{if }\abs x\le1,\\[2pt]
+    \abs x-\frac12&\text{if }\abs x>1 .
+  \end{cases}
+\]
+By \cref{subgradients:cor:danskin}, $f$ is differentiable everywhere
+and $f'(x)$ is the maximizer: $f'(x)=x$ for $\abs x\le1$, $f'(x)=1$
+for $x>1$, $f'(x)=-1$ for $x<-1$. For instance $f(0.5)=0.125$ with
+$f'(0.5)=0.5$, and $f(3)=3-0.5=2.5$ with $f'(3)=1$. This $f$ is the
+\emph{Huber function}: quadratic near $0$, linear far from $0$. A
+maximum of differentiable functions is differentiable where the
+maximizer is unique.
+\end{example}
+
+\begin{remark}[Euclidean spaces]
+\label{subgradients:rem:euclidean}
+The definitions and results of this chapter use only the vector space
+structure and the inner product of $\R^n$. They hold in every Euclidean
+space $E$ (a real vector space of finite dimension $N$ with an inner
+product), because an orthonormal basis identifies $E$ with $\R^N$ and
+its inner product with $\inner\cdot\cdot$. In the chain rule, the
+matrix $A\tp$ becomes the adjoint of the linear map. We use this for
+the space $\Sym_n$ of symmetric $n\times n$ matrices with
+$\inner XY=\tr(XY)$.
+\end{remark}
+
+\begin{example}[The largest eigenvalue]
+\label{subgradients:ex:eigenvalue}
+For $X\in\Sym_n$ let $\lambda_{\max}(X)$ be its largest eigenvalue.
+
+\emph{A maximum of linear functions.} Let
+$\Theta=\{v\in\R^n:\norm v=1\}$, the unit sphere, which is closed and
+bounded, hence compact, and $\varphi(X,v)=v\tp Xv$. Since
+$v\tp Xv=\tr(v\tp Xv)=\tr(Xvv\tp)=\inner X{vv\tp}$, the function
+$\varphi_v$ is linear in $X$, hence convex and differentiable, with
+gradient the matrix $vv\tp$; and $\varphi$ is continuous (a polynomial
+in the entries of $X$ and $v$). By the spectral theorem
+(\acml{Theorem~5.9}) there is an orthonormal basis $q_1,\dots,q_n$ of
+eigenvectors of $X$, $Xq_i=\lambda_iq_i$, with
+$\lambda_1\ge\dots\ge\lambda_n$. For a unit vector $v=\sum_ic_iq_i$,
+$\sum_ic_i^2=1$,
+\[
+  v\tp Xv=\sum_{i=1}^n\lambda_ic_i^2
+  =\lambda_1-\sum_{i=1}^n(\lambda_1-\lambda_i)c_i^2\le\lambda_1 ,
+\]
+with equality if and only if $c_i=0$ whenever $\lambda_i<\lambda_1$,
+that is, if and only if $v$ is an eigenvector for $\lambda_1$. Hence
+\[
+  \lambda_{\max}(X)=\max_{\norm v=1}v\tp Xv,\qquad
+  \Theta(X)=\{v:\norm v=1,\ Xv=\lambda_{\max}(X)v\} .
+\]
+\emph{The subdifferential.} By \cref{subgradients:thm:danskin} and
+\cref{subgradients:cor:danskin} (in the Euclidean space $\Sym_n$,
+\cref{subgradients:rem:euclidean}), $\lambda_{\max}$ is a convex
+function on $\Sym_n$ and
+\[
+  \subd\lambda_{\max}(X)=\conv\{vv\tp:\norm v=1,\
+  Xv=\lambda_{\max}(X)v\} .
+\]
+If $\lambda_{\max}(X)$ is a simple eigenvalue, its unit eigenvectors
+are $v$ and $-v$, which give the same matrix $vv\tp$: then
+$\lambda_{\max}$ is differentiable at $X$ with gradient $vv\tp$. (The
+script \texttt{tools/subgradients\_data.py} checks the inequality
+$\lambda_{\max}(Y)\ge\lambda_{\max}(X)+\inner{vv\tp}{Y-X}$ on
+\subgeigtrials{} random pairs of symmetric matrices.)
+
+\emph{A line of matrices.} Let $A_0=\diag(2,1)$, $A_1=\diag(-1,1)$ and
+$\psi(t)=\lambda_{\max}(A_0+tA_1)$ for $t\in\R$. Since
+$A_0+tA_1=\diag(2-t,1+t)$, $\psi(t)=\max\{2-t,1+t\}$, with a kink at
+$t=\frac12$, where the two eigenvalues cross and
+$A_0+\frac12A_1=\frac32I$. Since $\lambda_{\max}$ is finite on
+$\Sym_2$, the chain rule applies (\cref{subgradients:thm:chain}(ii);
+the adjoint of $t\mapsto tA_1$ is
+$G\mapsto\inner{A_1}G$, because $\inner G{tA_1}=t\inner{A_1}G$):
+\[
+  \subd\psi(\tfrac12)=\bigl\{\inner{A_1}G:G\in\subd\lambda_{\max}
+  (\tfrac32I)\bigr\} .
+\]
+Every unit vector $v=(\cos\alpha,\sin\alpha)$ is an eigenvector of
+$\frac32I$, and $\inner{A_1}{vv\tp}=v\tp A_1v=-\cos^2\alpha
++\sin^2\alpha=-\cos2\alpha$, which takes all the values of $[-1,1]$.
+The map $G\mapsto\inner{A_1}G$ is linear, so it sends the convex hull
+of the matrices $vv\tp$ to the convex hull of these values:
+$\subd\psi(\frac12)=[-1,1]$. This agrees with
+\cref{subgradients:cor:one-variable}: the left and right derivatives
+of $\max\{2-t,1+t\}$ at $\frac12$ are $-1$ and $1$.
+
+\emph{The kink is fragile.} Replace $A_0$ by
+$A_0+\subgeigeps\,(e_1e_2\tp+e_2e_1\tp)$. The eigenvalues of
+$\begin{pmatrix}2-t&\eps\\\eps&1+t\end{pmatrix}$ are
+$\frac32\pm\sqrt{(\frac12-t)^2+\eps^2}$, so with $\eps=\subgeigeps$
+they differ by at least $2\eps=\subgeiggap$ for every $t$: the largest
+eigenvalue is simple, and $t\mapsto\frac32+\sqrt{(\frac12-t)^2+\eps^2}$
+is differentiable everywhere (\cref{subgradients:fig:eigen}).
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=6cm, xmin=-0.5, xmax=1.5, ymin=1.2,
+    ymax=2.7, xlabel={$t$}, xtick={-0.5,0,0.5,1,1.5},
+    ytick={1.5,2,2.5}, tick label style={font=\scriptsize},
+    label style={font=\small}, legend style={font=\scriptsize,
+    draw=none, fill=none, at={(0.5,0.97)}, anchor=north},
+    legend cell align=left]
+  \addplot[black, very thick] table[x=t, y=kink]
+    {figures/subgradients-eigen.dat};
+  \addlegendentry{$\lambda_{\max}(A_0+tA_1)$}
+  \addplot[bookexample, thick, dashed] table[x=t, y=smooth]
+    {figures/subgradients-eigen.dat};
+  \addlegendentry{perturbed, $\eps=\subgeigeps$}
+  \addplot[bookaccent, thick, domain=0:1, samples=2] {1.5+0.5*(x-0.5)};
+  \addplot[bookaccent, thick, domain=0.1:0.9, samples=2]
+    {1.5-0.6*(x-0.5)};
+  \addplot[bookaccent, thick, domain=-0.3:1.3, samples=2] {1.5};
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates {(0.5,1.5)};
+\end{axis}
+\end{tikzpicture}
+\caption{The largest eigenvalue along a line of symmetric matrices
+(\cref{subgradients:ex:eigenvalue}), computed numerically. Black:
+$\psi(t)=\lambda_{\max}(\diag(2-t,1+t))=\max\{2-t,1+t\}$, with a kink
+at $t=\frac12$ (black dot) where the eigenvalue $\frac32$ is double.
+Blue: three affine minorants touching at the kink, with the slopes
+$-0.6$, $0$ and $0.5$, all in $\subd\psi(\frac12)=[-1,1]$. Dashed
+orange: the same line with the off-diagonal entries $\subgeigeps$
+added to the matrices; the two eigenvalues stay at least $\subgeiggap$
+apart and the kink is rounded.}
+\label{subgradients:fig:eigen}
+\end{figure}
+
+% =====================================================================
+\section{Minimising over a convex set}
+\label{subgradients:sec:constrained}
+% =====================================================================
+
+Fermat's rule $0\in\subd f(x)$ describes the minimizers of $f$ over the
+whole space. To minimise $f$ over a convex set $C$, the picture is
+different: at a minimizer on the boundary of $C$, the function may
+still decrease in directions that leave $C$. What must hold is that no
+direction \emph{into} $C$ decreases $f$; in terms of subgradients, some
+subgradient $g$ must satisfy $\inner g{y-x}\ge0$ for all $y\in C$, that
+is $-g\in\ncone Cx$. The proof is one line with the tools above:
+minimising $f$ over $C$ is minimising $f+\chf C$ over $\R^n$.
+
+\begin{theorem}[Optimality over a convex set]
+\label{subgradients:thm:constrained}
+Let $f:\R^n\to\Rx$ be a proper convex function, $C\subset\R^n$ a
+non-empty convex set and $x\in C\cap\dom f$.
+\begin{enumerate}
+  \item If there is $g\in\subd f(x)$ with $\inner g{y-x}\ge0$ for all
+        $y\in C$, then $f(x)\le f(y)$ for all $y\in C$.
+  \item If $\ri\dom f\cap\ri C\ne\emptyset$, the converse holds:
+        \[
+          f(x)\le f(y)\ \text{ for all }y\in C
+          \quad\Longleftrightarrow\quad 0\in\subd f(x)+\ncone Cx ,
+        \]
+        and $0\in\subd f(x)+\ncone Cx$ means that there is
+        $g\in\subd f(x)$ with $\inner g{y-x}\ge0$ for all $y\in C$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the two forms of the condition.} $0\in\subd
+f(x)+\ncone Cx$ means that $0=g+w$ with $g\in\subd f(x)$ and
+$w\in\ncone Cx$, that is, $-g\in\ncone Cx$ for some $g\in\subd f(x)$.
+By the definition of the normal cone, $-g\in\ncone Cx$ means
+$\inner{-g}{y-x}\le0$, that is $\inner g{y-x}\ge0$, for all $y\in C$.
+
+\emph{Step 2: (i).} Let $g$ be as in (i) and $y\in C$.
+By~\eqref{subgradients:eq:subgradient},
+$f(y)\ge f(x)+\inner g{y-x}\ge f(x)$.
+
+\emph{Step 3: (ii).} The function $f+\chf C$ is equal to $f$ on $C$ and
+to $+\infty$ outside $C$, and it is proper because
+$x\in C\cap\dom f$. So $f(x)\le f(y)$ for all $y\in C$ if and only if
+$x$ minimises $f+\chf C$ over $\R^n$, that is, by
+\cref{subgradients:prop:optimality}, if and only if
+$0\in\subd(f+\chf C)(x)$. The function $\chf C$ is proper and convex
+(its epigraph $C\times[0,+\infty)$ is convex) with domain $C$, and
+$\ri\dom f\cap\ri\dom\chf C\ne\emptyset$ by hypothesis; therefore, by
+\cref{subgradients:thm:sum}(ii) and \cref{subgradients:prop:indicator},
+\[
+  \subd(f+\chf C)(x)=\subd f(x)+\subd\chf C(x)=\subd f(x)+\ncone Cx .
+\]
+With Step~1 this is (ii).
+\end{proof}
+
+When $f$ is finite on $\R^n$ the hypothesis of (ii) holds, because
+$\ri\dom f=\R^n$ and $\ri C\ne\emptyset$. If moreover $f$ is
+differentiable at $x$, then $\subd f(x)=\{\nabla f(x)\}$ and the
+condition is $\inner{\nabla f(x)}{y-x}\ge0$ for all $y\in C$. When $C$
+is described by inequalities and equalities, the normal cone
+$\ncone Cx$ is generated by the gradients of the active constraints,
+and the condition becomes the Karush--Kuhn--Tucker conditions of
+\cref{ch:lagrangian}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.75]
+  \draw[->, black!60] (-2.1,0) -- (2.3,0) node[below, font=\small]
+    {$y_1$};
+  \draw[->, black!60] (0,-2.05) -- (0,1.35) node[left, font=\small]
+    {$y_2$};
+  \fill[bookaccent!10] (0,0) circle (1);
+  \draw[bookaccent, thick] (0,0) circle (1);
+  \node[bookaccent, font=\small] at (-0.5,0.5) {$C$};
+  % level sets |y1| + 2 y2 = c: y2 = (c - |y1|)/2, c = -2, -1
+  \draw[black, thick] (-1.7,-1.85) -- (0,-1) -- (1.7,-1.85);
+  \draw[black!45] (-2,-1.5) -- (0,-0.5) -- (2,-1.5);
+  \node[font=\scriptsize, anchor=west] at (1.72,-1.85) {$f=-2$};
+  \node[black!55, font=\scriptsize, anchor=west] at (2.02,-1.5)
+    {$f=-1$};
+  % half-scale subgradients at x = (0,-1)
+  \draw[bookexample, line width=1.8pt] (-0.5,0) -- (0.5,0);
+  \draw[bookdef, thick, -{Stealth}] (0,-1) -- (0,-0.03);
+  \draw[bookpitfall, thick, -{Stealth}] (0,-1) -- (0.49,-0.03);
+  \draw[bookkey, thick, -{Stealth}] (0,-1) -- (0,-1.9);
+  \fill (0,-1) circle (1.1pt);
+  \node[font=\scriptsize, anchor=south east] at (-0.06,-0.92) {$x$};
+  \node[bookdef, font=\scriptsize, anchor=east] at (-0.05,-0.25)
+    {$\frac12g$};
+  \node[bookpitfall, font=\scriptsize, anchor=west] at (0.42,-0.3)
+    {$\frac12\tilde g$};
+  \node[bookexample, font=\scriptsize, anchor=south] at (-0.3,0.04)
+    {$x+\frac12\subd f(x)$};
+  \node[bookkey, font=\scriptsize, anchor=west] at (0.05,-1.72)
+    {$\ncone Cx$};
+\end{tikzpicture}
+\caption{\Cref{subgradients:ex:constrained}: the unit disc $C$ (blue)
+and the level sets $\{f=-1\}$ (grey) and $\{f=-2\}$ (black, thick) of
+$f(y)=\abs{y_1}+2y_2$, which are angles with their apex on the
+vertical axis. The level set $\{f=-2\}$ touches the disc at the
+minimizer $x=(0,-1)$. The subgradients at $x$ are drawn from $x$ at
+half their length: the set $x+\frac12\subd f(x)$ is the thick orange
+segment, the green arrow is $\frac12g$ for $g=(0,2)$ and the red arrow
+is $\frac12\tilde g$ for $\tilde g=(1,2)$. The purple arrow shows the
+normal cone to $C$ at $x$, the downward half-line: $-g$ is in this
+cone, $-\tilde g$ is not.}
+\label{subgradients:fig:constrained}
+\end{figure}
+
+\begin{example}[A minimizer at a kink on the boundary of a disc]
+\label{subgradients:ex:constrained}
+Minimise $f(y)=\abs{y_1}+2y_2$ over the closed unit disc
+$C=\{y\in\R^2:\norm y\le1\}$ (\cref{subgradients:fig:constrained}).
+
+\emph{A candidate.} The term $2y_2$ pushes towards the bottom of the
+disc; try $x=(0,-1)$, with $f(x)=-2$.
+
+\emph{A subgradient.} The vector $g=(0,2)$ is a subgradient of $f$ at
+$x$: for all $y$,
+$f(x)+\inner g{y-x}=-2+2(y_2+1)=2y_2\le\abs{y_1}+2y_2=f(y)$.
+
+\emph{The condition.} For $y\in C$,
+$\inner g{y-x}=2(y_2+1)\ge0$, because $y_2\ge-1$ on the disc. By
+\cref{subgradients:thm:constrained}(i), $x=(0,-1)$ minimises $f$ over
+$C$, and the minimum is $-2$. (A search on a grid of the disc, in
+\texttt{tools/subgradients\_data.py}, finds the minimum $\subgdiscmin$
+at the point with $\abs{y_1}=\subgdiscxone$, $y_2=\subgdiscxtwo$.)
+
+\emph{The subgradient must be chosen.} The vector $\tilde g=(1,2)$ is
+also a subgradient of $f$ at $x$, since
+$f(x)+\inner{\tilde g}{y-x}=-2+y_1+2(y_2+1)=y_1+2y_2\le f(y)$. But
+$\tilde g$ does not satisfy the condition: at the point
+$y=(-0.6,-0.8)$ of $C$,
+$\inner{\tilde g}{y-x}=-0.6+2\cdot0.2=-0.2<0$. The theorem asks for
+\emph{one} subgradient with the property, not for all of them. In
+terms of sets: $\subd f(x)=[-1,1]\times\{2\}$ (by the sum rule and
+\cref{subgradients:ex:abs}; the term $2y_2$ has the gradient $(0,2)$
+and $y\mapsto\abs{y_1}$ has the subdifferential $[-1,1]\times\{0\}$ at
+points with $y_1=0$), the vector $(0,-2)$ is in $\ncone Cx$, and
+$0=(0,2)+(0,-2)$.
+\end{example}
+
+\begin{example}[The projection on a closed convex set]
+\label{subgradients:ex:projection}
+Let $C\subset\R^n$ be a non-empty closed convex set and $z\in\R^n$. The
+projection $\proj C(z)$ is the minimizer over $C$ of
+$f(y)=\frac12\norm{y-z}^2$, which is finite, convex and differentiable
+with $\nabla f(y)=y-z$. By \cref{subgradients:thm:constrained}(ii), a
+point $x\in C$ is the projection of $z$ if and only if
+$\inner{x-z}{y-x}\ge0$ for all $y\in C$, that is
+\[
+  \inner{z-x}{y-x}\le0\ \text{ for all }y\in C,\qquad\text{in other
+  words}\qquad z-\proj C(z)\in\ncone C{\proj C(z)} .
+\]
+This is the characterisation of the projection of
+\acml{Proposition~11.11}, read as an optimality condition: the
+displacement from the projection back to $z$ is normal to $C$. For the
+square $C=[0,1]^2$ and $z=(2,3)$: the point $x=(1,1)$ satisfies
+$z-x=(1,2)\in\ncone C{(1,1)}=\{g:g_1\ge0,g_2\ge0\}$
+(\cref{subgradients:ex:square}), so $\proj C(2,3)=(1,1)$.
+\end{example}
+
+\begin{example*}[A minimizer over a set with no subgradient to show for
+it]
+\pagelabel{subgradients:ex:constrained-fails}
+Let $f(y)=-\sqrt y$ for $y\ge0$ and $+\infty$ for $y<0$, and
+$C=(-\infty,0]$. The only point of $C$ where $f$ is finite is $x=0$, so
+$x=0$ minimises $f$ over $C$. But $\subd f(0)=\emptyset$
+(p.~\pageref{subgradients:ex:sqrt}), so $\subd f(0)+\ncone C0$ is
+empty and does not contain $0$. The hypothesis of
+\cref{subgradients:thm:constrained}(ii) fails:
+$\ri\dom f=(0,+\infty)$ and $\ri C=(-\infty,0)$ are disjoint.
+\end{example*}
+
+% =====================================================================
+\begin{mlthread}[Subgradients in machine learning]
+\textbf{Sparsity.} The lasso minimises a smooth loss plus
+$c\norm x_1$. By the sum rule and \cref{subgradients:ex:l1}, a point
+$x$ is optimal when $-\nabla\mathrm{loss}(x)\in c\,\subd\norm\cdot_1(x)$:
+for each coordinate with $x_i=0$ the partial derivative of the loss
+only has to lie in $[-c,c]$, a condition satisfied on a set of data
+with non-empty interior. This is why the $\ell^1$ penalty produces
+coordinates that are exactly zero (\cref{subgradients:ex:soft}), and
+\cref{ch:models} builds on it.
+
+\textbf{Margins.} The hinge loss has the subgradient $0$ at points
+classified with margin larger than $1$
+(\cref{subgradients:ex:hinge-loss}): only the other points, the future
+support vectors, enter a subgradient of the total loss.
+
+\textbf{Worst-case training.} In adversarial training the loss at a
+data point is $\max_{\theta\in\Theta}\mathrm{loss}(x,\theta)$ over a
+compact set $\Theta$ of perturbations. When the loss is convex in the
+parameter $x$, Danskin's theorem justifies the practice: compute a
+worst perturbation, then take the gradient at this perturbation.
+
+\textbf{Automatic differentiation at kinks.} Libraries return one
+number for the ``derivative'' of the ReLU at $0$, usually $0$, an
+element of $\subd r(0)=[0,1]$. For a convex model this is a legitimate
+subgradient. A network with several layers is not a convex function of
+its weights, and what the chain rule of the library returns is then not
+a subgradient in the sense of this chapter: the theorems of this
+chapter do not apply to it.
+\end{mlthread}
+
+\begin{sources}
+The chapter follows the order of Beck, Chapter~3: Section~3.1
+(definition; the examples on norms and indicator functions), 3.2
+(closedness, convexity, non-emptiness and boundedness: Theorems~3.9,
+3.14 and 3.18), 3.3 (directional derivatives, the max formula,
+Theorem~3.26, and differentiability, Theorem~3.33), 3.4 (calculus: sum
+rule, Theorem~3.40, which Beck quotes from Rockafellar's \emph{Convex
+Analysis}, Theorem~23.8; affine maps, Theorem~3.43; maximum,
+Theorem~3.50), 3.6 (Lipschitz continuity, Theorem~3.61) and 3.7
+(Fermat's rule and optimality over a convex set, Theorems~3.63
+and~3.67). Nesterov, Sections~3.1.5 and~3.1.6, treats the same
+material for points of the interior of the domain (the max formula is
+Theorem~3.1.17, the rules for sums, maxima and suprema are
+Lemmas~3.1.12 to~3.1.14). Gallier--Quaintance, Sections~15.2 to~15.5,
+follows Rockafellar (sum and affine composition:
+Propositions~15.16 and~15.17). Boyd--Vandenberghe does not use
+subgradients. The proof of the sum rule given here separates two
+convex sets of $\R^n\times\R$ with \cref{separation:thm:proper}; the
+proof of Danskin's theorem uses the monotone quotient of
+\cref{subgradients:prop:directional}.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item A subgradient of $f$ at $x$ is a vector $g$ with
+        $f(y)\ge f(x)+\inner g{y-x}$ for all $y$; the subdifferential
+        $\subd f(x)$ is closed and convex
+        (\cref{subgradients:def:subgradient,subgradients:prop:closed-convex}).
+  \item For a proper convex $f$: $\subd f(x)\ne\emptyset$ on
+        $\ri\dom f$, and $\subd f(x)$ is non-empty and compact exactly
+        on $\intr\dom f$ (\cref{subgradients:thm:existence}).
+  \item The directional derivative $f'(x;d)$ exists, is sublinear in
+        $d$ at interior points, and
+        $f'(x;d)=\max_{g\in\subd f(x)}\inner gd$
+        (\cref{subgradients:prop:directional,subgradients:thm:max-formula}).
+        $f$ is differentiable at $x$ if and only if $\subd f(x)$ is a
+        single point (\cref{subgradients:prop:differentiable}).
+  \item $x$ minimises $f$ if and only if $0\in\subd f(x)$; subgradients
+        are monotone, bounded by $G$ exactly when $f$ is $G$-Lipschitz,
+        and give a quadratic minorant when $f$ is strongly convex
+        (\cref{subgradients:prop:optimality,subgradients:prop:monotone,%
+subgradients:prop:lipschitz,subgradients:prop:strong}).
+  \item Calculus: $\subd(f+h)=\subd f+\subd h$ if
+        $\ri\dom f\cap\ri\dom h\ne\emptyset$; $\subd(f\circ A)(x)
+        =A\tp\subd f(Ax+b)$ if the image of the affine map meets
+        $\ri\dom f$; the subdifferential of a maximum is the convex
+        hull of the active subdifferentials, for finitely many
+        functions and over a compact set of parameters
+        (\cref{subgradients:thm:sum,subgradients:thm:chain,%
+subgradients:thm:max,subgradients:thm:danskin}).
+  \item $\subd\chf C(x)=\ncone Cx$, and $x$ minimises $f$ over $C$ if
+        and only if $0\in\subd f(x)+\ncone Cx$, when
+        $\ri\dom f\cap\ri C\ne\emptyset$
+        (\cref{subgradients:prop:indicator,subgradients:thm:constrained}).
+  \item Examples: $\subd\abs{\,\cdot\,}(0)=[-1,1]$; the subdifferential
+        of a norm at $0$ is the unit ball of the dual norm; hinge,
+        ReLU, largest eigenvalue.
+\end{itemize}
+\end{chaptersummary}
+
+% =====================================================================
+\section*{Exercises}
+% =====================================================================
+
+\begin{exercise}[A maximum of two functions]
+\label{subgradients:exr:max}
+Let $f(x)=\max\{x^2,\,2-x\}$ on $\R$. Find the active functions at
+every $x$, compute $\subd f(x)$ for every $x$, and find the minimizers
+of $f$ and the minimum.
+\hint{The two functions are equal at two points. Use
+\cref{subgradients:thm:max} and \cref{subgradients:prop:optimality}.}
+\end{exercise}
+
+\begin{exercise}[Subgradients everywhere imply convexity]
+\label{subgradients:exr:convexity}
+Let $f:\R^n\to\Rx$ be a proper function whose domain is convex, and
+assume that $\subd f(x)\ne\emptyset$ for every $x\in\dom f$. Show that
+$f$ is convex.
+\hint{For $z=(1-t)x+ty$, write the subgradient inequality at $z$ twice,
+at the points $x$ and $y$, and combine.}
+\end{exercise}
+
+\begin{exercise}[The $\ell^\infty$ norm]
+\label{subgradients:exr:linf}
+Let $f(x)=\norm x_\infty$ on $\R^n$ and $x\ne0$, and let
+$J=\{i:\abs{x_i}=\norm x_\infty\}$. Using
+\cref{subgradients:prop:norm} (and not the max rule), show that
+\[
+  \subd f(x)=\Bigl\{\sum_{i\in J}\lambda_i\sign(x_i)e_i:\ \lambda_i\ge0,
+  \ \sum_{i\in J}\lambda_i=1\Bigr\} .
+\]
+Write this set explicitly for $x=(3,-3,1)$ and for $x=(-2,1,0)$.
+\hint{The dual norm is $\norm\cdot_1$. Look at the cases of equality in
+$\sum_ig_ix_i\le\sum_i\abs{g_i}\abs{x_i}\le\norm x_\infty\norm g_1$.}
+\end{exercise}
+
+\begin{exercise}[The sum rule fails in one variable]
+\label{subgradients:exr:sum-fails}
+On $\R$ let $f(y)=-\sqrt y$ for $y\ge0$, $f(y)=+\infty$ for $y<0$, and
+$h=\chf{(-\infty,0]}$.
+\begin{enumerate}
+  \item Compute $f+h$, $\subd(f+h)(0)$, $\subd f(0)$ and $\subd h(0)$,
+        and compare $\subd(f+h)(0)$ with $\subd f(0)+\subd h(0)$.
+  \item Which hypothesis of \cref{subgradients:thm:sum}(ii) fails?
+  \item Replace $f$ by $\tilde f(y)=\abs y$. Check the hypothesis and
+        verify the sum rule at $0$ by computing both sides.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[The Euclidean norm of a residual]
+\label{subgradients:exr:residual}
+Let $A$ be an $m\times n$ matrix, $b\in\R^m$ and
+$\varphi(x)=\norm{Ax+b}$ (Euclidean norm) for $x\in\R^n$.
+\begin{enumerate}
+  \item Compute $\subd\varphi(x)$ when $Ax+b\ne0$ and when $Ax+b=0$.
+  \item Deduce that, if $Ax+b\ne0$, $x$ minimises $\varphi$ if and
+        only if $A\tp(Ax+b)=0$.
+  \item For $A=\begin{pmatrix}1&0\\0&2\end{pmatrix}$ and $b=0$, describe
+        $\subd\varphi(0)$ as a subset of the plane.
+\end{enumerate}
+\hint{\Cref{subgradients:thm:chain} and
+\cref{subgradients:ex:euclidean}.}
+\end{exercise}
+
+\begin{exercise}[Weighted medians]
+\label{subgradients:exr:median}
+Let $a_1<a_2<\dots<a_k$ be real numbers, $w_1,\dots,w_k>0$ weights with
+total $W=\sum_iw_i$, and $f(x)=\sum_{i=1}^kw_i\abs{x-a_i}$ on $\R$.
+\begin{enumerate}
+  \item Compute $\subd f(x)$ for $x$ different from all the $a_i$, and
+        $\subd f(a_j)$.
+  \item Show that $a_j$ is a minimizer of $f$ if and only if
+        $\sum_{i<j}w_i\le\frac W2$ and $\sum_{i>j}w_i\le\frac W2$.
+  \item Show that $f$ has a minimizer that is not one of the $a_i$ if
+        and only if $\sum_{i\le j}w_i=\frac W2$ for some $j<k$, and
+        that the set of minimizers is then $[a_j,a_{j+1}]$.
+  \item Find the minimizers for the points $1,2,4,7$ with the weights
+        $1,1,1,1$, and with the weights $1,1,1,4$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Block soft thresholding]
+\label{subgradients:exr:block}
+Let $a\in\R^n$, $c>0$, and
+$F(x)=\frac12\norm{x-a}^2+c\norm x$ on $\R^n$ (Euclidean norm).
+\begin{enumerate}
+  \item Compute $\subd F(x)$ for $x\ne0$ and for $x=0$.
+  \item Show that $F$ has the unique minimizer
+        \[
+          x=\Bigl(1-\frac c{\norm a}\Bigr)a\ \text{ if }\norm a>c,
+          \qquad x=0\ \text{ if }\norm a\le c .
+        \]
+  \item Compute the minimizer for $a=(3,4)$ with $c=1$ and with $c=6$.
+  \item For $n=1$, compare with \cref{subgradients:ex:soft}.
+\end{enumerate}
+\hint{For $x\ne0$, the equation $0\in\subd F(x)$ says that $a$ is a
+positive multiple of $x$.}
+\end{exercise}
+
+\begin{exercise}[Minimising over a box]
+\label{subgradients:exr:box}
+Let $C=[-1,1]^n$ and $x\in C$.
+\begin{enumerate}
+  \item Show that $\ncone Cx$ is the set of the vectors $w$ with
+        $w_i\ge0$ if $x_i=1$, $w_i\le0$ if $x_i=-1$, and $w_i=0$ if
+        $-1<x_i<1$.
+  \item Let $f:\R^n\to\R$ be convex and differentiable. Show that $x$
+        minimises $f$ over $C$ if and only if, for every $i$:
+        $\partial_if(x)\le0$ if $x_i=1$, $\partial_if(x)\ge0$ if
+        $x_i=-1$, and $\partial_if(x)=0$ if $-1<x_i<1$.
+  \item For $z\in\R^n$, deduce that the projection of $z$ on $C$ is the
+        vector with coordinates $\min\{1,\max\{-1,z_i\}\}$.
+  \item Minimise $f(x)=(x_1-3)^2+(x_2-\frac12)^2+x_1x_2$ over
+        $[-1,1]^2$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[The support function of a compact convex set]
+\label{subgradients:exr:support}
+Let $K\subset\R^n$ be a non-empty compact convex set and
+$\supf K(x)=\max_{u\in K}\inner ux$ for $x\in\R^n$.
+\begin{enumerate}
+  \item Show that $\supf K$ is finite, convex and sublinear, and that
+        \[
+          \subd\supf K(x)=\{u\in K:\inner ux=\supf K(x)\} ,
+        \]
+        the set of the points of $K$ where the maximum is attained. In
+        particular $\subd\supf K(0)=K$.
+  \item Show that $\supf K$ is differentiable at $x$ if and only if
+        the maximum of $u\mapsto\inner ux$ over $K$ is attained at a
+        single point.
+  \item For $K=[-1,1]^2$, compute $\supf K$ and $\subd\supf K(x)$ at
+        $x=(2,-1)$ and at $x=(0,3)$.
+  \item Let $f$ be a proper convex function and $x\in\intr\dom f$. Show
+        that $d\mapsto f'(x;d)$ is the support function of
+        $\subd f(x)$, and that the subdifferential of
+        $d\mapsto f'(x;d)$ at $d=0$ is $\subd f(x)$.
+\end{enumerate}
+\hint{For (i), use \cref{subgradients:thm:danskin} with $\Theta=K$; the
+set where a linear function attains its maximum over a convex set is
+convex.}
+\end{exercise}
+
+\begin{exercise}[Strong convexity makes the minimizer stable]
+\label{subgradients:exr:stability}
+Let $f:\R^n\to\Rx$ be proper, closed and $m$-strongly convex for the
+Euclidean norm, with $m>0$.
+\begin{enumerate}
+  \item Let $g_x\in\subd f(x)$ and $g_y\in\subd f(y)$. Show that
+        $\norm{x-y}\le\frac1m\norm{g_x-g_y}$.
+  \item For $v\in\R^n$ let $f_v(y)=f(y)-\inner vy$. Show that $f_v$ is
+        proper, closed and $m$-strongly convex, that $f_v$ has a unique
+        minimizer $x(v)$, and that $v\in\subd f(x(v))$.
+  \item Show that $\norm{x(v)-x(w)}\le\frac1m\norm{v-w}$ for all
+        $v,w\in\R^n$: the minimizer is a Lipschitz function of the
+        linear perturbation.
+  \item For $f(y)=\frac14y^2+\abs{y-1}$ on $\R$ ($m=\frac12$), compute
+        $x(v)$ for every $v\in\R$ and check (iii).
+\end{enumerate}
+\hint{(i) is \cref{subgradients:prop:strong}(ii) and the
+Cauchy--Schwarz inequality. For (ii), use
+\cref{functions:thm:strong-min}.}
+\end{exercise}

@@ -1,0 +1,469 @@
+% Solutions to the exercises of Chapter 4: Subgradients
+\solchapter{ch:subgradients}{Subgradients}
+
+% ---------------------------------------------------------------------
+\solution{subgradients:exr:max}
+\emph{Idea.} Find where each of the two functions is the larger one,
+then apply the max rule (Theorem~\ref*{book-subgradients:thm:max});
+both functions are finite and differentiable on $\R$, with derivatives
+$2x$ and $-1$.
+
+\emph{Step 1: the active functions.} Let $f_1(x)=x^2$ and
+$f_2(x)=2-x$. Then
+$f_1(x)-f_2(x)=x^2+x-2=(x-1)(x+2)$, which is positive for $x<-2$ and
+for $x>1$, zero at $x=-2$ and $x=1$, and negative for $-2<x<1$. So
+$f_1$ alone is active for $x<-2$ and for $x>1$, $f_2$ alone is active
+for $-2<x<1$, and both are active at $x=-2$ and at $x=1$.
+
+\emph{Step 2: the subdifferential.} By
+Theorem~\ref*{book-subgradients:thm:max}, $\subd f(x)$ is the convex
+hull of the derivatives of the active functions:
+\[
+  \subd f(x)=
+  \begin{cases}
+    \{2x\}&\text{if }x<-2\text{ or }x>1,\\
+    \conv\{-4,-1\}=[-4,-1]&\text{if }x=-2,\\
+    \{-1\}&\text{if }-2<x<1,\\
+    \conv\{2,-1\}=[-1,2]&\text{if }x=1.
+  \end{cases}
+\]
+(At $x=-2$ the derivative of $f_1$ is $2\cdot(-2)=-4$; at $x=1$ it is
+$2$.)
+
+\emph{Step 3: the minimizers.} By Fermat's rule
+(Proposition~\ref*{book-subgradients:prop:optimality}), $x$ is a
+minimizer if and only if $0\in\subd f(x)$. For $x<-2$, $2x<-4$; for
+$x>1$, $2x>2$; the sets $[-4,-1]$ and $\{-1\}$ do not contain $0$; and
+$0\in[-1,2]$. So the only minimizer is $x=1$, and the minimum is
+$f(1)=\max\{1,1\}=1$.
+
+% ---------------------------------------------------------------------
+\solution{subgradients:exr:convexity}
+\emph{Idea.} A subgradient at the intermediate point $z$ gives an
+affine function below $f$ that is equal to $f$ at $z$; an affine
+function takes at $z$ the same combination of its values at $x$ and
+$y$.
+
+Let $x,y\in\R^n$ and $t\in[0,1]$; we must show
+$f((1-t)x+ty)\le(1-t)f(x)+tf(y)$. If $t=0$ or $t=1$ this is an
+equality. Let $t\in(0,1)$. If $x\notin\dom f$ or $y\notin\dom f$, the
+right side is $+\infty$ and there is nothing to prove. Let
+$x,y\in\dom f$ and $z=(1-t)x+ty$. Since $\dom f$ is convex,
+$z\in\dom f$, and by hypothesis there is $g\in\subd f(z)$. The
+subgradient inequality at $z$, written at the points $x$ and $y$,
+gives
+\[
+  f(x)\ge f(z)+\inner g{x-z},\qquad f(y)\ge f(z)+\inner g{y-z}.
+\]
+Multiply the first inequality by $1-t>0$, the second by $t>0$, and
+add:
+\begin{align*}
+  (1-t)f(x)+tf(y)&\ge f(z)+\inner g{(1-t)(x-z)+t(y-z)}\\
+  &=f(z)+\inner g{(1-t)x+ty-z}=f(z),
+\end{align*}
+because $(1-t)x+ty-z=0$. This is the convexity inequality.
+
+% ---------------------------------------------------------------------
+\solution{subgradients:exr:linf}
+\emph{Idea.} By Proposition~\ref*{book-subgradients:prop:norm}, the
+subgradients are the vectors of dual norm at most $1$ that give
+equality in $\inner gx\le\dnorm g\norm x_\infty$; we find when each
+step of this inequality is an equality.
+
+\emph{Step 1: the condition.} The dual norm of $\norm\cdot_\infty$ is
+$\norm\cdot_1$ (Example~\ref*{book-subgradients:ex:dual-norms}(c)). Let
+$M=\norm x_\infty>0$. By
+Proposition~\ref*{book-subgradients:prop:norm}, $g\in\subd f(x)$ if and
+only if $\norm g_1\le1$ and $\inner gx=M$.
+
+\emph{Step 2: a chain of three inequalities.} For every $g$ with
+$\norm g_1\le1$,
+\[
+  \inner gx=\sum_ig_ix_i\ \overset{(a)}\le\ \sum_i\abs{g_i}\abs{x_i}\
+  \overset{(b)}\le\ M\sum_i\abs{g_i}\ \overset{(c)}\le\ M .
+\]
+So $\inner gx=M$ if and only if (a), (b) and (c) are equalities.
+\begin{itemize}
+  \item (c) is an equality if and only if $\sum_i\abs{g_i}=1$, because
+        $M>0$.
+  \item (b) is an equality if and only if
+        $\abs{g_i}(M-\abs{x_i})=0$ for every $i$ (a sum of non-negative
+        terms is zero only if each term is zero), that is, $g_i=0$ for
+        every $i\notin J$.
+  \item (a) is an equality if and only if $g_ix_i=\abs{g_i}\abs{x_i}$
+        for every $i$ (each term of the difference
+        $\abs{g_i}\abs{x_i}-g_ix_i$ is non-negative). For $i\in J$ we
+        have $x_i\ne0$, and the condition says that $g_i=0$ or $g_i$
+        has the sign of $x_i$: $g_i=\lambda_i\sign(x_i)$ with
+        $\lambda_i=\abs{g_i}\ge0$. For $i\notin J$ it holds because
+        $g_i=0$.
+\end{itemize}
+\emph{Step 3: conclusion.} The three conditions together say:
+$g=\sum_{i\in J}\lambda_i\sign(x_i)e_i$ with $\lambda_i\ge0$ and
+$\sum_{i\in J}\lambda_i=\sum_i\abs{g_i}=1$. Conversely such a $g$ has
+$\norm g_1=1$ and $\inner gx=\sum_{i\in J}\lambda_i\sign(x_i)x_i
+=\sum_{i\in J}\lambda_iM=M$. This is the stated set.
+
+\emph{Step 4: the two points.} For $x=(3,-3,1)$: $M=3$, $J=\{1,2\}$,
+$\sign(x_1)=1$, $\sign(x_2)=-1$, so
+$\subd f(x)=\{(\lambda,-(1-\lambda),0):\lambda\in[0,1]\}$, the segment
+from $(0,-1,0)$ to $(1,0,0)$. For $x=(-2,1,0)$: $M=2$, $J=\{1\}$,
+$\sign(x_1)=-1$, so $\subd f(x)=\{(-1,0,0)\}$; by
+Proposition~\ref*{book-subgradients:prop:differentiable}(ii), $f$ is
+differentiable at this point.
+
+% ---------------------------------------------------------------------
+\solution{subgradients:exr:sum-fails}
+(i) \emph{The sum.} $\dom f=[0,+\infty)$ and $\dom h=(-\infty,0]$ meet
+only at $0$, where $f(0)+h(0)=0$. So $f+h=\chf{\{0\}}$, and by
+Proposition~\ref*{book-subgradients:prop:indicator},
+$\subd(f+h)(0)=\ncone{\{0\}}0=\R$ (the condition $g(y-0)\le0$ for all
+$y\in\{0\}$ is $0\le0$).
+
+\emph{The two subdifferentials.} $\subd f(0)=\emptyset$ (the example
+``A convex function with no subgradient at a point'',
+p.~\pageref*{book-subgradients:ex:sqrt} of the book). By
+Proposition~\ref*{book-subgradients:prop:indicator},
+$\subd h(0)=\{g:gy\le0\text{ for all }y\le0\}$; the point $y=-1$ gives
+$-g\le0$, and conversely $g\ge0$ and $y\le0$ give $gy\le0$. So
+$\subd h(0)=[0,+\infty)$.
+
+\emph{Comparison.} A sum of sets one of which is empty is empty:
+$\subd f(0)+\subd h(0)=\emptyset$, while $\subd(f+h)(0)=\R$. The sum
+rule fails as badly as possible.
+
+(ii) $\ri\dom f=(0,+\infty)$ and $\ri\dom h=(-\infty,0)$ are disjoint:
+the hypothesis $\ri\dom f\cap\ri\dom h\ne\emptyset$ fails.
+
+(iii) $\dom\tilde f=\R$, so $\ri\dom\tilde f\cap\ri\dom h=(-\infty,0)
+\ne\emptyset$ and Theorem~\ref*{book-subgradients:thm:sum}(ii) applies.
+\emph{Right side.} $\subd\tilde f(0)=[-1,1]$
+(Example~\ref*{book-subgradients:ex:abs}) and
+$\subd h(0)=[0,+\infty)$, so
+$\subd\tilde f(0)+\subd h(0)=\{u+v:-1\le u\le1,\ v\ge0\}=[-1,+\infty)$.
+\emph{Left side.} $(\tilde f+h)(y)=-y$ for $y\le0$ and $+\infty$ for
+$y>0$. A number $g$ is a subgradient at $0$ if and only if $-y\ge gy$
+for all $y\le0$, that is $(g+1)y\le0$ for all $y\le0$. With $y=-1$ this
+gives $g+1\ge0$; conversely, if $g+1\ge0$ and $y\le0$ then
+$(g+1)y\le0$. So $\subd(\tilde f+h)(0)=[-1,+\infty)$, equal to the
+right side.
+
+% ---------------------------------------------------------------------
+\solution{subgradients:exr:residual}
+\emph{Idea.} $\varphi(x)=f(Ax+b)$ with $f=\norm\cdot$ the Euclidean
+norm on $\R^m$, which is finite and convex; every point of $\R^m$ is in
+$\ri\dom f$, so the chain rule holds with equality.
+
+(i) By Theorem~\ref*{book-subgradients:thm:chain}(ii),
+$\subd\varphi(x)=A\tp\subd f(Ax+b)$, and by
+Example~\ref*{book-subgradients:ex:euclidean}, $\subd f(z)=\{z/\norm
+z\}$ for $z\ne0$ and $\subd f(0)=\{v:\norm v\le1\}$. Hence
+\[
+  \subd\varphi(x)=\Bigl\{\frac{A\tp(Ax+b)}{\norm{Ax+b}}\Bigr\}
+  \ \text{ if }Ax+b\ne0,\qquad
+  \subd\varphi(x)=\{A\tp v:\norm v\le1\}\ \text{ if }Ax+b=0 .
+\]
+(ii) Let $Ax+b\ne0$. By Fermat's rule
+(Proposition~\ref*{book-subgradients:prop:optimality}), $x$ minimises
+$\varphi$ if and only if $0\in\subd\varphi(x)$, that is
+$A\tp(Ax+b)/\norm{Ax+b}=0$, that is $A\tp(Ax+b)=0$. These are the
+normal equations of the least-squares problem: away from the points
+where the residual vanishes, minimising $\norm{Ax+b}$ and minimising
+$\norm{Ax+b}^2$ have the same solutions. (If $Ax+b=0$ then
+$\varphi(x)=0$ is the smallest possible value, and $x$ is a minimizer;
+indeed $0=A\tp0\in\subd\varphi(x)$.)
+
+(iii) Here $Ax+b=0$ at $x=0$ and $A\tp v=(v_1,2v_2)$. So
+$\subd\varphi(0)=\{(v_1,2v_2):v_1^2+v_2^2\le1\}$. Writing
+$u=(v_1,2v_2)$, that is $v_1=u_1$ and $v_2=u_2/2$, this is
+\[
+  \subd\varphi(0)=\Bigl\{u\in\R^2:u_1^2+\frac{u_2^2}4\le1\Bigr\},
+\]
+the region bounded by the ellipse with semi-axes $1$ (horizontal) and
+$2$ (vertical). This agrees with a direct computation:
+$\varphi(x)=\sqrt{x_1^2+4x_2^2}$ is a norm, and its subdifferential at
+$0$ is the unit ball of its dual norm
+(Proposition~\ref*{book-subgradients:prop:norm}).
+
+% ---------------------------------------------------------------------
+\solution{subgradients:exr:median}
+Write $L_j=\sum_{i<j}w_i$ and $R_j=\sum_{i>j}w_i$ for the weights on
+the left and on the right of $a_j$, and $S_j=\sum_{i\le j}w_i$, so that
+$L_j+w_j+R_j=W$ and $S_j=L_j+w_j$.
+
+(i) The $k$ functions $x\mapsto w_i\abs{x-a_i}$ are finite and convex,
+so by Corollary~\ref*{book-subgradients:cor:sum} and
+Proposition~\ref*{book-subgradients:prop:scaling},
+$\subd f(x)=\sum_iw_i\,\subd\abs{\,\cdot-a_i}(x)$, where the
+subdifferential of $x\mapsto\abs{x-a_i}$ is $\{-1\}$ for $x<a_i$,
+$[-1,1]$ for $x=a_i$ and $\{1\}$ for $x>a_i$
+(Example~\ref*{book-subgradients:ex:abs}, shifted by $a_i$).
+
+\emph{If $x$ is none of the $a_i$:} each term is a single number, $w_i$
+if $a_i<x$ and $-w_i$ if $a_i>x$, so
+\[
+  \subd f(x)=\Bigl\{\sum_{i:a_i<x}w_i-\sum_{i:a_i>x}w_i\Bigr\} .
+\]
+\emph{If $x=a_j$:} the terms with $i<j$ give $w_i$, the terms with
+$i>j$ give $-w_i$, and the term $i=j$ gives $[-w_j,w_j]$, so
+\[
+  \subd f(a_j)=[L_j-R_j-w_j,\ L_j-R_j+w_j] .
+\]
+(ii) By Fermat's rule, $a_j$ is a minimizer if and only if
+$L_j-R_j-w_j\le0\le L_j-R_j+w_j$. Since $w_j=W-L_j-R_j$,
+\[
+  L_j-R_j-w_j=2L_j-W,\qquad L_j-R_j+w_j=W-2R_j ,
+\]
+so the condition is $2L_j\le W$ and $2R_j\le W$, that is
+$L_j\le\frac W2$ and $R_j\le\frac W2$.
+
+(iii) Let $x$ be none of the $a_i$. If $x<a_1$,
+$\subd f(x)=\{-W\}$, and if $x>a_k$, $\subd f(x)=\{W\}$; neither
+contains $0$. If $a_j<x<a_{j+1}$ with $1\le j<k$, the points on the
+left of $x$ are $a_1,\dots,a_j$, so
+$\subd f(x)=\{S_j-(W-S_j)\}=\{2S_j-W\}$, which contains $0$ if and only
+if $S_j=\frac W2$. This proves the equivalence. Assume now
+$S_j=\frac W2$ for some $j<k$.
+
+\emph{The points of $[a_j,a_{j+1}]$ are minimizers.} The interior
+points were just treated. For $a_j$: $L_j=S_j-w_j\le\frac W2$ and
+$R_j=W-S_j=\frac W2$, so $a_j$ is a minimizer by (ii). For $a_{j+1}$:
+$L_{j+1}=S_j=\frac W2$ and $R_{j+1}=W-S_j-w_{j+1}\le\frac W2$.
+
+\emph{No other point is a minimizer.} The weights are positive, so
+$S_1<S_2<\dots<S_k$. Let $x<a_j$. If $x<a_1$, $x$ is not a minimizer.
+If $a_i<x<a_{i+1}$ with $i<j$, then $2S_i-W<2S_j-W=0$. If $x=a_i$ with
+$i<j$, then $R_i=W-S_i>W-S_j=\frac W2$, and (ii) fails. Let
+$x>a_{j+1}$. If $x>a_k$, $x$ is not a minimizer. If $a_i<x<a_{i+1}$
+with $i>j$, then $2S_i-W>0$. If $x=a_i$ with $i>j+1$, then
+$L_i=S_{i-1}\ge S_{j+1}>\frac W2$, and (ii) fails. So the set of
+minimizers is exactly $[a_j,a_{j+1}]$.
+
+(iv) \emph{Weights $1,1,1,1$:} $W=4$, $S_1=1$, $S_2=2=\frac W2$. By
+(iii) the minimizers are the points of $[a_2,a_3]=[2,4]$; the minimum
+is $f(2)=1+0+2+5=8$ (and $f(3)=2+1+1+4=8$ as well). \emph{Weights
+$1,1,1,4$:} $W=7$, $\frac W2=3.5$, and $S_1,S_2,S_3,S_4=1,2,3,7$; none
+is $3.5$, so every minimizer is one of the $a_j$. For $a_4=7$:
+$L_4=3\le3.5$ and $R_4=0\le3.5$, so $7$ is a minimizer. For $j\le3$:
+$R_j\ge w_4=4>3.5$, so $a_j$ is not. The only minimizer is $7$, with
+$f(7)=6+5+3+0=14$: the heavy point attracts the weighted median.
+
+% ---------------------------------------------------------------------
+\solution{subgradients:exr:block}
+(i) The function $x\mapsto\frac12\norm{x-a}^2$ is finite, convex and
+differentiable with gradient $x-a$, and $c\norm\cdot$ is finite and
+convex. By Theorem~\ref*{book-subgradients:thm:sum}(ii),
+Propositions~\ref*{book-subgradients:prop:differentiable}(i)
+and~\ref*{book-subgradients:prop:scaling}, and
+Example~\ref*{book-subgradients:ex:euclidean},
+\[
+  \subd F(x)=\Bigl\{x-a+c\,\frac x{\norm x}\Bigr\}\ \ (x\ne0),\qquad
+  \subd F(0)=\{-a+cv:\norm v\le1\} .
+\]
+The second set is the closed ball of centre $-a$ and radius $c$.
+
+(ii) By Fermat's rule, the minimizers are the points $x$ with
+$0\in\subd F(x)$.
+
+\emph{The point $x=0$.} $0\in\subd F(0)$ means $a=cv$ for some $v$ with
+$\norm v\le1$, that is $\norm a\le c$.
+
+\emph{A point $x\ne0$.} $0\in\subd F(x)$ means
+\[
+  a=x+c\,\frac x{\norm x}=\Bigl(1+\frac c{\norm x}\Bigr)x .
+\]
+Taking norms, $\norm a=\norm x+c$, so $\norm a>c$ and
+$\norm x=\norm a-c$. Then
+$x=\dfrac{a}{1+c/\norm x}=\dfrac{\norm x}{\norm x+c}\,a
+=\dfrac{\norm a-c}{\norm a}\,a=\Bigl(1-\dfrac c{\norm a}\Bigr)a$.
+Conversely, if $\norm a>c$, the point $x=(1-\frac c{\norm a})a$ is not
+$0$, has norm $\norm a-c$ and satisfies $x/\norm x=a/\norm a$, so
+\[
+  x-a+c\,\frac x{\norm x}=-\frac c{\norm a}\,a+\frac c{\norm a}\,a=0 .
+\]
+\emph{Conclusion.} If $\norm a\le c$, the point $0$ is a minimizer and
+no $x\ne0$ is one. If $\norm a>c$, the point $0$ is not a minimizer and
+the only minimizer is $(1-\frac c{\norm a})a$. In both cases the
+minimizer is unique and given by the stated formula.
+
+(iii) $\norm a=5$. For $c=1$: $x=(1-\frac15)(3,4)=(2.4,3.2)$ (check:
+$\norm x=4$, and $x-a+x/\norm x=(-0.6,-0.8)+(0.6,0.8)=0$). For $c=6$:
+$\norm a\le c$, so $x=0$.
+
+(iv) For $n=1$, $\norm a=\abs a$ and
+$(1-\frac c{\abs a})a=a-c\,\sign(a)$, which is $a-c$ for $a>c$ and
+$a+c$ for $a<-c$; and the minimizer is $0$ for $\abs a\le c$. This is
+the soft thresholding $S_c(a)$ of
+Example~\ref*{book-subgradients:ex:soft}. In $\R^n$ the whole vector is
+shrunk towards $0$ by the length $c$, and set to $0$ when it is shorter
+than $c$.
+
+% ---------------------------------------------------------------------
+\solution{subgradients:exr:box}
+(i) By definition, $w\in\ncone Cx$ if and only if
+$\sum_iw_i(y_i-x_i)\le0$ for all $y\in C$.
+
+\emph{The stated vectors are normal.} Let $w$ satisfy the three sign
+conditions and $y\in C$. If $x_i=1$ then $y_i-x_i\le0$ and $w_i\ge0$;
+if $x_i=-1$ then $y_i-x_i\ge0$ and $w_i\le0$; otherwise $w_i=0$. In all
+cases $w_i(y_i-x_i)\le0$, and the sum is $\le0$.
+
+\emph{A normal vector satisfies the conditions.} Let $w\in\ncone Cx$,
+fix an index $i$ and a number $s\in[-1,1]$, and let $y$ be the point
+of $C$ with $y_i=s$ and $y_j=x_j$ for $j\ne i$. The condition reads
+$w_i(s-x_i)\le0$. If $x_i=1$, take $s=-1$: $-2w_i\le0$, so $w_i\ge0$.
+If $x_i=-1$, take $s=1$: $2w_i\le0$, so $w_i\le0$. If $-1<x_i<1$, take
+$s=1$: $w_i(1-x_i)\le0$ with $1-x_i>0$, so $w_i\le0$; and take $s=-1$:
+$w_i(-1-x_i)\le0$ with $-1-x_i<0$, so $w_i\ge0$; hence $w_i=0$.
+
+(ii) $f$ is finite, so $\ri\dom f=\R^n$ meets $\ri C$, and
+$\subd f(x)=\{\nabla f(x)\}$
+(Proposition~\ref*{book-subgradients:prop:differentiable}). By
+Theorem~\ref*{book-subgradients:thm:constrained}(ii), $x\in C$
+minimises $f$ over $C$ if and only if $-\nabla f(x)\in\ncone Cx$. By
+(i), this means, for every $i$: $-\partial_if(x)\ge0$ if $x_i=1$,
+$-\partial_if(x)\le0$ if $x_i=-1$, and $\partial_if(x)=0$ if
+$-1<x_i<1$, which are the stated conditions.
+
+(iii) The projection of $z$ is the minimizer over $C$ of
+$f(y)=\frac12\norm{y-z}^2$, with $\partial_if(x)=x_i-z_i$
+(Example~\ref*{book-subgradients:ex:projection}). Let $x$ be the vector
+with $x_i=\min\{1,\max\{-1,z_i\}\}$, which is in $C$. If $z_i\ge1$ then
+$x_i=1$ and $\partial_if(x)=1-z_i\le0$. If $z_i\le-1$ then $x_i=-1$ and
+$\partial_if(x)=-1-z_i\ge0$. If $-1<z_i<1$ then $x_i=z_i$, so
+$-1<x_i<1$ and $\partial_if(x)=0$. The conditions of (ii) hold;
+therefore $x$ minimises $f$ over $C$, that is, $x$ is the projection of
+$z$ on $C$.
+
+(iv) $f$ is a polynomial of degree $2$ with constant Hessian matrix
+$\begin{pmatrix}2&1\\1&2\end{pmatrix}$, whose eigenvalues $1$ and $3$
+are positive, so $f$ is convex
+(Proposition~\ref*{book-functions:prop:differentiable}). Its partial
+derivatives are
+\[
+  \partial_1f(x)=2(x_1-3)+x_2=2x_1+x_2-6,\qquad
+  \partial_2f(x)=2(x_2-\tfrac12)+x_1=x_1+2x_2-1 .
+\]
+For $x\in C$, $\partial_1f(x)\le2+1-6=-3<0$, so by (ii) a minimizer
+must have $x_1=1$ (the cases $x_1=-1$ and $-1<x_1<1$ would need
+$\partial_1f(x)\ge0$). With $x_1=1$, $\partial_2f(x)=2x_2$: the case
+$x_2=1$ would need $2\le0$, the case $x_2=-1$ would need $-2\ge0$, and
+the case $-1<x_2<1$ needs $2x_2=0$. So the only candidate is
+$x=(1,0)$, and it satisfies (ii): $x_1=1$ with $\partial_1f(x)=-4\le0$,
+and $-1<x_2<1$ with $\partial_2f(x)=0$. The minimizer is $(1,0)$ and
+the minimum is $f(1,0)=4+\frac14+0=4.25$.
+
+% ---------------------------------------------------------------------
+\solution{subgradients:exr:support}
+(i) \emph{Finite, convex, sublinear.} For fixed $x$, the function
+$u\mapsto\inner ux$ is continuous on the compact set $K$, so the
+maximum exists: $\supf K(x)$ is a real number. For $\lambda>0$,
+$\max_u\inner u{\lambda x}=\lambda\max_u\inner ux$. For $x,y\in\R^n$
+and $u\in K$, $\inner u{x+y}=\inner ux+\inner uy\le\supf K(x)+\supf
+K(y)$; taking the maximum over $u$ gives
+$\supf K(x+y)\le\supf K(x)+\supf K(y)$. So $\supf K$ is sublinear,
+hence convex (Step~6 of the proof of
+Proposition~\ref*{book-subgradients:prop:directional}).
+
+\emph{The subdifferential.} Apply Danskin's theorem
+(Theorem~\ref*{book-subgradients:thm:danskin}) with $\Theta=K$ and
+$\varphi(x,u)=\inner ux$, which is continuous, and linear in $x$ with
+gradient $u$. The set of maximizers is
+$\Theta(x)=\{u\in K:\inner ux=\supf K(x)\}$, and by
+Corollary~\ref*{book-subgradients:cor:danskin},
+\[
+  \subd\supf K(x)=\conv\{u:u\in\Theta(x)\}=\conv\Theta(x) .
+\]
+The set $\Theta(x)$ is convex: if $u,w\in\Theta(x)$ and $t\in[0,1]$,
+then $(1-t)u+tw\in K$ because $K$ is convex, and
+$\inner{(1-t)u+tw}x=(1-t)\supf K(x)+t\supf K(x)=\supf K(x)$. A convex
+set is its own convex hull, so $\subd\supf K(x)=\Theta(x)$. For $x=0$,
+$\inner u0=0=\supf K(0)$ for every $u\in K$, so $\subd\supf K(0)=K$.
+
+(ii) $\supf K$ is finite on $\R^n$, so every $x$ is in the interior of
+its domain. By
+Proposition~\ref*{book-subgradients:prop:differentiable}, $\supf K$ is
+differentiable at $x$ if and only if $\subd\supf K(x)=\Theta(x)$ has
+exactly one element, that is, if and only if the maximum is attained at
+a single point; the gradient is then this point.
+
+(iii) For $u\in[-1,1]^2$, $u_1x_1+u_2x_2\le\abs{x_1}+\abs{x_2}$, with
+equality if and only if $u_ix_i=\abs{x_i}$ for $i=1,2$, that is
+$u_i=\sign(x_i)$ when $x_i\ne0$ and $u_i$ arbitrary in $[-1,1]$ when
+$x_i=0$. So $\supf K(x)=\abs{x_1}+\abs{x_2}$. At $x=(2,-1)$:
+$\supf K(x)=3$ and $\subd\supf K(x)=\{(1,-1)\}$. At $x=(0,3)$:
+$\supf K(x)=3$ and $\subd\supf K(x)=[-1,1]\times\{1\}$. (This is
+Example~\ref*{book-subgradients:ex:l1} again: the $\ell^1$ norm is the
+support function of the unit ball of $\norm\cdot_\infty$.)
+
+(iv) By Theorem~\ref*{book-subgradients:thm:existence}(ii),
+$K=\subd f(x)$ is a non-empty compact convex set, and by the max
+formula (Theorem~\ref*{book-subgradients:thm:max-formula}),
+$f'(x;d)=\max_{g\in K}\inner gd=\supf K(d)$ for all $d$. By (i),
+applied to this $K$ at the point $d=0$, the subdifferential of
+$d\mapsto f'(x;d)$ at $0$ is $K=\subd f(x)$.
+
+% ---------------------------------------------------------------------
+\solution{subgradients:exr:stability}
+(i) By Proposition~\ref*{book-subgradients:prop:strong}(ii) and the
+Cauchy--Schwarz inequality,
+\[
+  m\norm{x-y}^2\le\inner{g_x-g_y}{x-y}\le\norm{g_x-g_y}\,\norm{x-y} .
+\]
+If $x=y$ the claim is $0\le\frac1m\norm{g_x-g_y}$. If $x\ne y$, divide
+by $m\norm{x-y}>0$.
+
+(ii) \emph{Proper.} $f_v$ is finite exactly where $f$ is, so
+$\dom f_v=\dom f\ne\emptyset$. \emph{Closed.} If $y_k\to y$, then
+$\liminf_kf(y_k)\ge f(y)$ because $f$ is closed, hence lower
+semicontinuous (Proposition~\ref*{book-functions:prop:closed}), and
+$\inner v{y_k}\to\inner vy$; so $\liminf_kf_v(y_k)\ge f_v(y)$, and
+$f_v$ is lower semicontinuous, hence closed. \emph{Strongly convex.}
+For $x,y\in\R^n$ and $t\in[0,1]$, the definition of strong convexity
+of $f$ (Definition~\ref*{book-functions:def:strong}) and the linearity
+of $\inner v\cdot$ give
+\begin{align*}
+  f_v((1-t)x+ty)&=f((1-t)x+ty)-(1-t)\inner vx-t\inner vy\\
+  &\le(1-t)f(x)+tf(y)-\tfrac m2t(1-t)\norm{x-y}^2
+     -(1-t)\inner vx-t\inner vy\\
+  &=(1-t)f_v(x)+tf_v(y)-\tfrac m2t(1-t)\norm{x-y}^2 .
+\end{align*}
+\emph{Minimizer.} By Theorem~\ref*{book-functions:thm:strong-min},
+$f_v$ has a unique minimizer $x(v)$. That $x(v)$ minimises $f_v$ means
+$f(y)-\inner vy\ge f(x(v))-\inner v{x(v)}$ for all $y$, that is
+$f(y)\ge f(x(v))+\inner v{y-x(v)}$ for all $y$: $v\in\subd f(x(v))$.
+
+(iii) By (ii), $v\in\subd f(x(v))$ and $w\in\subd f(x(w))$. Apply (i)
+with $x=x(v)$, $y=x(w)$, $g_x=v$, $g_y=w$:
+$\norm{x(v)-x(w)}\le\frac1m\norm{v-w}$.
+
+(iv) Here $f$ is finite and continuous, hence closed, and
+$\frac12$-strongly convex
+(Example~\ref*{book-subgradients:ex:strong}). By (ii), $x(v)$ is the
+point $x$ with $v\in\subd f(x)$, where
+(Example~\ref*{book-subgradients:ex:kink} for the point $1$)
+\[
+  \subd f(x)=\{\tfrac x2-1\}\ (x<1),\qquad
+  \subd f(1)=[-\tfrac12,\tfrac32],\qquad
+  \subd f(x)=\{\tfrac x2+1\}\ (x>1) .
+\]
+\emph{Case $x<1$:} $v=\frac x2-1$ gives $x=2v+2$, and $x<1$ means
+$v<-\frac12$. \emph{Case $x>1$:} $v=\frac x2+1$ gives $x=2v-2$, and
+$x>1$ means $v>\frac32$. \emph{Case $x=1$:} $-\frac12\le v\le\frac32$.
+Hence
+\[
+  x(v)=
+  \begin{cases}
+    2v+2&\text{if }v<-\frac12,\\
+    1&\text{if }-\frac12\le v\le\frac32,\\
+    2v-2&\text{if }v>\frac32 .
+  \end{cases}
+\]
+\emph{Check of (iii), with $\frac1m=2$.} The function $x(\cdot)$ is
+continuous (at $v=-\frac12$: $2v+2=1$; at $v=\frac32$: $2v-2=1$),
+non-decreasing, and affine with slope $2$, $0$, $2$ on the three
+intervals. For $v<w$, cut $[v,w]$ at the points $-\frac12$ and
+$\frac32$ that lie inside: on each piece $x(\cdot)$ increases by at
+most $2$ times the length of the piece, so
+$0\le x(w)-x(v)\le2(w-v)$. For instance $x(-1)=0$ and $x(2)=2$:
+$\abs{0-2}=2\le2\cdot3$.
