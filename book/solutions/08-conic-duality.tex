@@ -1,0 +1,534 @@
+% Solutions to the exercises of Chapter 8: Fenchel Duality and Conic
+% Programs
+\solchapter{ch:conic}{Fenchel Duality and Conic Programs}
+
+% ---------------------------------------------------------------------
+\solution{conic:exr:fenchel-hinge}
+\emph{(i) The primal problem.} For $x\le\frac12$ we have $1-2x\ge0$,
+so $\varphi(x)=\frac12x^2+1-2x$, with derivative $x-2<0$: the function
+$\varphi$ is decreasing on $(-\infty,\frac12]$. For $x\ge\frac12$ we
+have $1-2x\le0$, so $\varphi(x)=\frac12x^2$, with derivative $x>0$: the
+function $\varphi$ is increasing on $[\frac12,+\infty)$. Hence the
+primal solution is $x=\frac12$, and
+$p_\star=\varphi(\frac12)=\frac12\cdot\frac14=\frac18$.
+
+\emph{(ii) The dual problem.} By
+Example~\ref*{book-conjugates:ex:first}(iv), $\cj f(g)=\frac12g^2$; here
+$M\tp y=2y$, so $\cj f(M\tp y)=\frac12(2y)^2=2y^2$. By the hint,
+$\cj h(-y)=-y$ if $-1\le-y\le0$, that is, if $0\le y\le1$, and
+$\cj h(-y)=+\infty$ otherwise. Hence
+\[
+  \psi(y)=-2y^2+y\ \text{ for }0\le y\le1,\qquad
+  \psi(y)=-\infty\ \text{ otherwise.}
+\]
+On $[0,1]$ the derivative $1-4y$ is positive for $y<\frac14$ and
+negative for $y>\frac14$; so the dual solution is $y=\frac14$, and
+$d_\star=\psi(\frac14)=-\frac2{16}+\frac14=\frac18=p_\star$.
+
+\emph{(iii) The optimality conditions.} With $x=\frac12$ and
+$y=\frac14$: $M\tp y=2\cdot\frac14=\frac12$, and
+$\subd f(\frac12)=\{f'(\frac12)\}=\{\frac12\}$; so
+$M\tp y\in\subd f(x)$. Next $Mx=1$, the point where the hinge loss has
+its kink. For $z<1$, $h(z)=1-z$ has the derivative $-1$, and for
+$z>1$, $h(z)=0$ has the derivative $0$; so the left and right
+derivatives of $h$ at $1$ are $-1$ and $0$, and
+$\subd h(1)=[-1,0]$
+(Corollary~\ref*{book-subgradients:cor:one-variable}). Since
+$-y=-\frac14\in[-1,0]$, the second condition $-y\in\subd h(Mx)$ holds.
+
+% ---------------------------------------------------------------------
+\solution{conic:exr:lasso-dual}
+\emph{(i) The dual.} The function $f=\lambda\norm\cdot_1$ is $\lambda$
+times the norm $\norm\cdot_1$, whose dual norm is $\norm\cdot_\infty$
+(Example~\ref*{book-subgradients:ex:dual-norms}) and whose conjugate is
+the indicator function of the unit ball of $\norm\cdot_\infty$
+(Example~\ref*{book-conjugates:ex:norm}). By
+Proposition~\ref*{book-conjugates:prop:calculus}(iv),
+$\cj f(g)=\lambda\cdot\chf{\{\norm\cdot_\infty\le1\}}(g/\lambda)$,
+which is $0$ if $\norm g_\infty\le\lambda$ and $+\infty$ otherwise. By
+Example~\ref*{book-conjugates:ex:shifted} with $t=1$,
+$\cj h(w)=\frac12\norm w^2+\inner wb$. Hence, for $y\in\R^N$,
+\[
+  \psi(y)=-\cj f(M\tp y)-\cj h(-y)
+  =-\tfrac12\norm y^2+\inner by\quad\text{if }\norm{M\tp y}_\infty
+  \le\lambda,
+\]
+and $\psi(y)=-\infty$ otherwise.
+The coordinate $j$ of $M\tp y$ is $\inner{m_j}y$, so the constraint
+$\norm{M\tp y}_\infty\le\lambda$ is $\abs{\inner{m_j}y}\le\lambda$ for
+$j=1,\dots,n$.
+
+\emph{(ii) Strong duality and solutions.} Here $\dom f=\R^n$ and
+$\dom h=\R^N$, so the qualification condition of
+Theorem~\ref*{book-conic:thm:fenchel}(ii) holds (any $\tilde x$
+works). The primal value is finite: $\varphi\ge0$ and
+$\varphi(0)=\frac12\norm b^2$. Therefore $d_\star=p_\star$ and the dual
+problem has a solution.
+
+For the primal problem we use
+Corollary~\ref*{book-conic:cor:fenchel-symmetric} with $\tilde y=0$.
+The functions $f$ and $h$ are continuous on $\R^n$ and $\R^N$, hence
+closed (Lemma~\ref*{book-functions:lem:closed-continuous}). The set
+$\dom\cj f=\{g:\norm g_\infty\le\lambda\}$ contains the Euclidean ball
+$B(0,\lambda)$, because $\norm g_\infty\le\norm g$; so $M\tp0=0$ is an
+interior point of $\dom\cj f$, hence a point of $\ri\dom\cj f$. And
+$\dom\cj h=\R^N$ contains $-\tilde y=0$ in its relative interior. The
+corollary gives a primal solution, since $d_\star=p_\star$ is finite.
+
+\emph{Uniqueness of the dual solution.} Expanding the square,
+$\frac12\norm{y-b}^2=\frac12\norm y^2-\inner by+\frac12\norm b^2$; so
+on the feasible set $D=\{y:\norm{M\tp y}_\infty\le\lambda\}$,
+\[
+  \psi(y)=\tfrac12\norm b^2-\tfrac12\norm{y-b}^2 .
+\]
+Maximizing $\psi$ over $D$ is minimizing the distance $\norm{y-b}$ over
+$D$. The set $D$ is closed and convex (it is defined by the $2n$
+linear inequalities $\pm\inner{m_j}y\le\lambda$) and contains $0$; so
+the minimizer exists and is unique: it is the projection of $b$ on $D$
+(\acml{Proposition~11.11}).
+
+\emph{(iii) The link between the solutions.} Let $x$ be a primal
+solution and $y$ the dual solution. Since $p_\star=d_\star$,
+Theorem~\ref*{book-conic:thm:fenchel-optimality} gives
+$M\tp y\in\subd f(x)$ and $-y\in\subd h(Mx)$. The function $h$ is
+differentiable with $\nabla h(z)=z-b$, so
+$\subd h(Mx)=\{Mx-b\}$
+(Proposition~\ref*{book-subgradients:prop:differentiable}) and the
+second condition reads $-y=Mx-b$, that is, $y=b-Mx$. By
+Proposition~\ref*{book-subgradients:prop:scaling},
+$\subd f(x)=\lambda\,\subd\norm\cdot_1(x)$, and by
+Example~\ref*{book-subgradients:ex:l1} a vector $g$ is in
+$\subd\norm\cdot_1(x)$ if and only if $g_j=\sign(x_j)$ when $x_j\ne0$
+and $g_j\in[-1,1]$ when $x_j=0$. So the first condition says: for each
+$j$,
+\[
+  \inner{m_j}y=\lambda\sign(x_j)\ \text{ if }x_j\ne0,\qquad
+  \abs{\inner{m_j}y}\le\lambda\ \text{ if }x_j=0 .
+\]
+
+\emph{(iv) When is $x=0$ a solution?} By
+Theorem~\ref*{book-conic:thm:fenchel-optimality} (last statement; the
+qualification condition holds), $x=0$ is a primal solution if and only
+if there is $y$ with $M\tp y\in\subd f(0)$ and $-y\in\subd h(M0)
+=\{-b\}$. The second condition forces $y=b$, and by (iii) the first
+one, at $x=0$, says $\abs{\inner{m_j}b}\le\lambda$ for all $j$. So
+$x=0$ is a solution if and only if $\norm{M\tp b}_\infty\le\lambda$.
+
+% ---------------------------------------------------------------------
+\solution{conic:exr:dual-cones}
+\emph{(i).} The cone $K=\{x:0\le x_2\le2x_1\}$ is generated by
+$(1,0)$ and $(1,2)$: these two points are in $K$, and a point
+$x\in K$ is $x=\bigl(x_1-\frac{x_2}2\bigr)(1,0)+\frac{x_2}2(1,2)$ with
+the non-negative coefficients $x_1-\frac{x_2}2$ and $\frac{x_2}2$. A
+vector $y$ has $\inner yx\ge0$ for all these combinations if and only
+if $\inner y{(1,0)}\ge0$ and $\inner y{(1,2)}\ge0$. Hence
+\[
+  \dcone K=\{y\in\R^2:\ y_1\ge0,\ y_1+2y_2\ge0\},
+\]
+the cone between the half-lines of directions $(0,1)$ and $(2,-1)$
+(\cref{sol:fig:conic-cones}). These directions are orthogonal to the
+generators: $\inner{(0,1)}{(1,0)}=0$ and
+$\inner{(2,-1)}{(1,2)}=0$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.85, >=Stealth]
+  \fill[bookdef!14] (0,0) -- (0,3) -- (3,3) -- (3,-1.5) -- cycle;
+  \fill[bookaccent!30] (0,0) -- (3,0) -- (3,3) -- (1.5,3) -- cycle;
+  \draw[->, black!45] (-1.2,0) -- (3.6,0) node[right] {$x_1$};
+  \draw[->, black!45] (0,-1.8) -- (0,3.4) node[above] {$x_2$};
+  \draw[bookdef, very thick] (0,3) -- (0,0) -- (3,-1.5);
+  \draw[bookaccent, very thick] (3,0) -- (0,0) -- (1.5,3);
+  \node[bookaccent] at (2.2,1.5) {$K$};
+  \node[bookdef] at (2.2,-0.5) {$\dcone K$};
+  \node[bookdef] at (0.42,2.5) {$\dcone K$};
+  \fill (1,2) circle (1.5pt);
+  \node[anchor=west] at (1.08,1.95) {\small$(1,2)$};
+  \fill[bookdef] (2,-1) circle (1.5pt);
+  \node[bookdef, anchor=north east] at (1.98,-1.05) {\small$(2,-1)$};
+\end{tikzpicture}
+\caption{The cone $K=\{0\le x_2\le2x_1\}$ (darker blue, between the
+blue half-lines through $(1,0)$ and $(1,2)$) and its dual cone
+$\dcone K$ (light green together with the blue part, between the green
+half-lines through $(0,1)$ and $(2,-1)$).}
+\label{sol:fig:conic-cones}
+\end{figure}
+
+\emph{(ii), $K$ is a closed convex cone.} If $\norm u\le t$,
+$\norm{\tilde u}\le\tilde t$ and $\alpha\ge0$, then
+$\norm{\alpha u}=\alpha\norm u\le\alpha t$ and
+$\norm{u+\tilde u}\le\norm u+\norm{\tilde u}\le t+\tilde t$; so $K$ is
+a cone that is stable under addition, hence a convex cone
+(Lemma~\ref*{book-sets:lem:convex-cone}). The norm $\norm\cdot$ is
+continuous on $\R^k$: there is a constant $\gamma$ with
+$\norm u\le\gamma\norm u_2$ for all $u$ (\topo{Theorem~11.16}, with
+$\norm\cdot_2$ the Euclidean norm), and
+$\bigl|\norm u-\norm{\tilde u}\bigr|\le\norm{u-\tilde u}
+\le\gamma\norm{u-\tilde u}_2$ by the triangle inequality. So if
+$(u_j,t_j)\in K$ converge to $(u,t)$, the inequalities
+$\norm{u_j}\le t_j$ give $\norm u\le t$ in the limit, and $K$ is
+closed.
+
+\emph{(ii), $\{(v,\tau):\dnorm v\le\tau\}\subset\dcone K$.} Let
+$\dnorm v\le\tau$ and $(u,t)\in K$. By
+Lemma~\ref*{book-subgradients:lem:dual-norm}(ii), applied to $v$ and
+$-u$, $\inner v{-u}\le\dnorm v\norm{-u}=\dnorm v\norm u$, that is,
+$\inner vu\ge-\dnorm v\norm u$. Since $0\le\dnorm v\le\tau$ and
+$0\le\norm u\le t$,
+\[
+  \inner{(v,\tau)}{(u,t)}=\inner vu+\tau t\ge-\dnorm v\norm u+\tau t
+  \ge-\tau t+\tau t=0 .
+\]
+
+\emph{(ii), $\dcone K\subset\{(v,\tau):\dnorm v\le\tau\}$.} Let
+$(v,\tau)\in\dcone K$. By
+Lemma~\ref*{book-subgradients:lem:dual-norm}(i), there is $u_0$ with
+$\norm{u_0}\le1$ and $\inner v{u_0}=\dnorm v$. The point $(-u_0,1)$ is
+in $K$, because $\norm{-u_0}=\norm{u_0}\le1$. Hence
+\[
+  0\le\inner{(v,\tau)}{(-u_0,1)}=-\inner v{u_0}+\tau=-\dnorm v+\tau ,
+\]
+that is, $\dnorm v\le\tau$.
+
+\emph{(iii).} For the norm $\norm u_1=\abs{u_1}+\abs{u_2}$ on $\R^2$,
+the dual norm is $\norm v_\infty=\max(\abs{v_1},\abs{v_2})$
+(Example~\ref*{book-subgradients:ex:dual-norms}). By (ii), the dual
+cone of $K_1=\{(u,t):\abs{u_1}+\abs{u_2}\le t\}$ is
+$\{(v,\tau):\max(\abs{v_1},\abs{v_2})\le\tau\}$. The point $(1,1,1)$ is
+in this dual cone, since $\max(1,1)=1\le1$, and is not in $K_1$, since
+$1+1=2>1$. So $\dcone{K_1}\ne K_1$: the cone $K_1$ is not self-dual.
+
+% ---------------------------------------------------------------------
+\solution{conic:exr:soc-slack}
+The idea: $\inner sx=0$ forces equality in the two inequalities that
+prove $\inner sx\ge0$.
+
+\emph{Step 1: two equalities.} As in the proof of
+Proposition~\ref*{book-conic:prop:soc-selfdual}(iii), by the
+Cauchy--Schwarz inequality and by $\norm u\le t$, $\norm v\le\tau$,
+\[
+  0=\inner sx=\inner vu+\tau t\ge-\norm v\norm u+\tau t\ge
+  -\tau t+\tau t=0 .
+\]
+So both inequalities are equalities:
+\[
+  \inner vu=-\norm v\norm u\qquad\text{and}\qquad
+  \norm v\norm u=\tau t .
+\]
+
+\emph{Step 2: $\tau\norm u=t\norm v$.} If $t=0$, then $\norm u\le0$,
+so $u=0$ and both sides are $0$. If $\tau=0$, then $v=0$ and both
+sides are $0$. If $t>0$ and $\tau>0$: if we had $\norm u<t$, then
+$\norm v\norm u\le\tau\norm u<\tau t$, which contradicts
+$\norm v\norm u=\tau t$; so $\norm u=t$. In the same way
+$\norm v=\tau$. Then $\tau\norm u=\tau t=t\norm v$.
+
+\emph{Step 3: conclusion.} Expanding the square and using Step~1, then
+Step~2,
+\begin{align*}
+  \norm{\tau u+tv}^2
+  &=\tau^2\norm u^2+2\tau t\inner uv+t^2\norm v^2
+   =\tau^2\norm u^2-2\tau t\norm u\norm v+t^2\norm v^2\\
+  &=\bigl(\tau\norm u-t\norm v\bigr)^2=0 .
+\end{align*}
+Hence $\tau u+tv=0$.
+
+\emph{Check.} In Example~\ref*{book-conic:ex:soc-program},
+$x=(u,t)$ with $u=\bigl(-\frac35,-\frac45\bigr)$, $t=1$, and
+$s=(v,\tau)$ with $v=(3,4)$, $\tau=5$. Then
+$\tau u+tv=5\bigl(-\frac35,-\frac45\bigr)+(3,4)=(-3,-4)+(3,4)=0$.
+
+% ---------------------------------------------------------------------
+\solution{conic:exr:projection}
+\emph{(i) The dual function.} The objective
+$\frac12\norm x^2-\inner ax$ is the objective of
+Definition~\ref*{book-conic:def:qp} with $Q=I$, which is positive
+definite, and $c=-a$; there is one inequality, with $g_1=g$ and
+$e_1=e$, and no equality. So $w(\lambda)=-a+\lambda g$ and
+$Q^{-1}=I$, and by Proposition~\ref*{book-conic:prop:qp-dual},
+\[
+  D(\lambda)=-\tfrac12\norm{\lambda g-a}^2-e\lambda
+  =-\tfrac12\norm g^2\lambda^2+\bigl(\inner ga-e\bigr)\lambda
+   -\tfrac12\norm a^2 .
+\]
+
+\emph{(ii) Maximizing $D$.} The function $D$ is a polynomial of degree
+two in $\lambda$ with the negative leading coefficient
+$-\frac12\norm g^2$, and $D'(\lambda)=-\norm g^2\lambda+\inner ga-e$
+vanishes at $\bar\lambda=\frac{\inner ga-e}{\norm g^2}$; the function
+$D$ is increasing on the left of $\bar\lambda$ and decreasing on the
+right. If $\bar\lambda\ge0$, the maximum of $D$ over $\lambda\ge0$ is
+at $\bar\lambda$. If $\bar\lambda<0$, $D$ is decreasing on
+$[0,+\infty)$ and the maximum is at $0$. In both cases the dual
+solution is $\lambda_\star=\max(0,\bar\lambda)$. The quadratic program
+is feasible (the point $x=-tg$ has $\inner gx=-t\norm g^2\le e$ for $t$
+large); therefore, by Proposition~\ref*{book-conic:prop:qp-dual}(iii),
+its solution is
+\[
+  \xs=-Q^{-1}w(\lambda_\star)=a-\lambda_\star g .
+\]
+This is $a$ itself when $\inner ga\le e$ (the point $a$ is in the
+half-space), and otherwise the point
+$a-\frac{\inner ga-e}{\norm g^2}g$, which satisfies
+$\inner g\xs=\inner ga-(\inner ga-e)=e$: the foot of the perpendicular
+from $a$ to the hyperplane $\inner gx=e$.
+
+\emph{(iii) Numbers.} For $a=(3,1)$, $g=(1,1)$, $e=2$:
+$\inner ga=4$, $\norm g^2=2$,
+$\lambda_\star=\max\bigl(0,\frac{4-2}2\bigr)=1$ and
+$\xs=(3,1)-(1,1)=(2,0)$. The dual value is
+$D(1)=-\frac12\norm{(1,1)-(3,1)}^2-2=-\frac12\cdot4-2=-4$, and the
+value of the objective $\frac12\norm x^2-\inner ax$ at $\xs$ is
+$\frac12\cdot4-6=-4$: the two optimal values are equal. Adding the
+constant $\frac12\norm a^2=5$ to both, the optimal value of the
+original problem is $\frac12\norm{\xs-a}^2=\frac12\norm{(-1,-1)}^2=1
+=-4+5$.
+
+% ---------------------------------------------------------------------
+\solution{conic:exr:qp-semidefinite}
+Write $w=w(\lambda,\nu)$. As in Step~1 of the proof of
+Proposition~\ref*{book-conic:prop:qp-dual} (which does not use the
+invertibility of $Q$),
+\[
+  \Lag(x,\lambda,\nu)=\tfrac12\inner x{Qx}+\inner wx
+  -\inner e\lambda-\inner b\nu .
+\]
+
+\emph{(i).} Let $f(x)=\frac12\inner x{Qx}$. Then
+\[
+  \inf_{x\in\R^n}\bigl(\tfrac12\inner x{Qx}+\inner wx\bigr)
+  =-\sup_{x\in\R^n}\bigl(\inner{-w}x-f(x)\bigr)=-\cj f(-w).
+\]
+By Exercise~\ref*{book-conjugates:exr:semidefinite}(ii) (with $b=0$):
+if $-w\notin\Img Q$, then $\cj f(-w)=+\infty$; and if $-w=Qy$, then
+$\cj f(-w)=\frac12\inner{-w}y$. Since $\Img Q$ is a linear subspace,
+$-w\in\Img Q$ if and only if $w\in\Img Q$. If $w=Qz$, then
+$-w=Q(-z)$, and
+$\cj f(-w)=\frac12\inner{-w}{-z}=\frac12\inner wz=\frac12\inner{Qz}z
+=\frac12\inner z{Qz}$. Hence
+\[
+  \inf_x\Lag(x,\lambda,\nu)=
+  \begin{cases}
+    -\frac12\inner z{Qz}-\inner e\lambda-\inner b\nu
+      &\text{if }w(\lambda,\nu)=Qz,\\[2pt]
+    -\infty&\text{if }w(\lambda,\nu)\notin\Img Q .
+  \end{cases}
+\]
+(The value $\inner z{Qz}=\inner wz$ does not depend on the choice of
+the solution $z$ of $Qz=w$, by the exercise quoted.)
+
+\emph{(ii).} The Lagrangian dual problem maximizes
+$\inf_x\Lag(x,\lambda,\nu)$ over $\lambda\ge0$ and $\nu$. A pair
+$(\lambda,\nu)$ with $w(\lambda,\nu)\notin\Img Q$ has the value
+$-\infty$ and can be left out. For the other pairs, by (i), the value
+is $-\frac12\inner z{Qz}-\inner e\lambda-\inner b\nu$ for any $z$ with
+$Qz=c+G\tp\lambda+A\tp\nu$. So the dual problem is: maximize
+$-\frac12\inner z{Qz}-\inner e\lambda-\inner b\nu$ over the triples
+$(\lambda,\nu,z)$ with $Qz=c+G\tp\lambda+A\tp\nu$ and $\lambda\ge0$.
+The objective is concave and quadratic and the constraints are linear:
+after a change of sign this is a quadratic program in the sense of
+Definition~\ref*{book-conic:def:qp}.
+
+\emph{(iii).} For $Q=0$ the constraint is
+$c+G\tp\lambda+A\tp\nu=0$ and $z$ disappears from the problem: the dual
+is the linear program ``maximize $-\inner e\lambda-\inner b\nu$ subject
+to $G\tp\lambda+A\tp\nu+c=0$, $\lambda\ge0$''.
+
+\emph{Weak duality.} Let $x$ be feasible ($Gx\le e$, $Ax=b$) and
+$(\lambda,\nu,z)$ dual feasible. From $c=Qz-G\tp\lambda-A\tp\nu$ and
+$Ax=b$,
+\[
+  \inner cx=\inner{Qz}x-\inner\lambda{Gx}-\inner\nu{Ax}
+  =\inner z{Qx}-\inner\lambda{Gx}-\inner\nu b .
+\]
+The difference between the primal and the dual objective values is
+therefore
+\begin{align*}
+  &\tfrac12\inner x{Qx}+\inner cx+\tfrac12\inner z{Qz}
+   +\inner e\lambda+\inner b\nu\\
+  &\qquad=\tfrac12\inner x{Qx}+\inner z{Qx}+\tfrac12\inner z{Qz}
+   +\inner\lambda{e-Gx}\\
+  &\qquad=\tfrac12\inner{x+z}{Q(x+z)}
+   -\sum_{i=1}^p\lambda_i\bigl(\inner{g_i}x-e_i\bigr),
+\end{align*}
+where the last step uses the symmetry of $Q$:
+$\inner{x+z}{Q(x+z)}=\inner x{Qx}+2\inner z{Qx}+\inner z{Qz}$. The
+first term is non-negative because $Q\psd0$, and each
+$\lambda_i(\inner{g_i}x-e_i)$ is non-positive because $\lambda_i\ge0$
+and $\inner{g_i}x\le e_i$. So the difference is non-negative.
+
+% ---------------------------------------------------------------------
+\solution{conic:exr:sdp-hand}
+\emph{(i) Standard form.} Here $\inner CX=X_{11}+X_{22}$ and
+$\inner{A_1}X=\frac12X_{12}+\frac12X_{21}=X_{12}$. Let $X$ be feasible:
+$X_{12}=1$ and $X\psd0$. By Example~\ref*{book-sets:ex:psd2},
+$X_{11}X_{22}\ge X_{12}^2=1$ and $X_{11}+X_{22}\ge0$; the product is
+positive, so $X_{11}$ and $X_{22}$ have the same sign, and their sum is
+non-negative, so both are positive. By the inequality between the
+arithmetic and the geometric mean,
+\[
+  X_{11}+X_{22}\ge2\sqrt{X_{11}X_{22}}\ge2 .
+\]
+The matrix $X=\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$ is
+feasible (trace $2\ge0$, determinant $0\ge0$) with value $2$. So
+$p_\star=2$, attained at this $X$. (It is the only solution: equality
+needs $X_{11}X_{22}=1$ and $X_{11}=X_{22}$.)
+
+\emph{(ii) Inequality form.} Maximize $y$ subject to
+\[
+  S=I-yA_1=\begin{pmatrix}1&-\frac y2\\[1pt]-\frac y2&1\end{pmatrix}
+  \psd0 .
+\]
+By Example~\ref*{book-sets:ex:psd2}, $S\psd0$ if and only if the trace
+$2$ is non-negative, which is true, and the determinant
+$1-\frac{y^2}4$ is non-negative, that is, $\abs y\le2$. So
+$d_\star=2$, attained at $y=2$, with
+$S=\begin{psmallmatrix}1&-1\\-1&1\end{psmallmatrix}$. Then
+$p_\star=d_\star=2$ and
+\[
+  XS=\begin{pmatrix}1&1\\1&1\end{pmatrix}
+  \begin{pmatrix}1&-1\\-1&1\end{pmatrix}
+  =\begin{pmatrix}1-1&-1+1\\1-1&-1+1\end{pmatrix}=0 .
+\]
+
+\emph{(iii) The difference with the example of
+p.~\pageref*{book-conic:ex:unattained}.} In both problems the standard
+form has a positive definite feasible matrix, for instance
+$\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$; this gives
+$p_\star=d_\star$ and a solution of the inequality form
+(Proposition~\ref*{book-conic:prop:sdp-dual}(iii)). A solution of the
+standard form is guaranteed by part (iv), which asks for a $\tilde y$
+whose slack matrix is positive definite. Here $\tilde y=0$ has the
+slack matrix $I$, positive definite: the hypothesis of (iv) holds. In
+the example of the book, with $C=E_{11}$, the only slack matrix is
+$E_{11}$, which is not positive definite: the hypothesis of (iv)
+fails, and the standard form has no solution.
+
+% ---------------------------------------------------------------------
+\solution{conic:exr:schur-apps}
+\emph{(i).} Apply Proposition~\ref*{book-conic:prop:schur} with the
+positive definite block $T$, $N=x$ (a $k\times1$ matrix) and $Z=t$ (a
+$1\times1$ matrix). The Schur complement is the number
+$t-x\tp T^{-1}x$; so the block matrix is positive semidefinite if and
+only if $t-x\tp T^{-1}x\ge0$.
+
+\emph{(ii).} Let $\Lambda\colon\R^k\times\Sym_k\times\R\to\Sym_{k+1}$,
+$\Lambda(x,T,t)=\begin{psmallmatrix}T&x\\x\tp&t\end{psmallmatrix}$, a
+linear map. The set
+\[
+  E=\{(x,T,t):\ T\succ0,\ x\tp T^{-1}x\le t\}
+\]
+is, by (i), the set of the triples with $T\succ0$ and
+$\Lambda(x,T,t)\psd0$:
+\[
+  E=\Lambda^{-1}(\Sym_{k+1}^+)\cap\bigl(\R^k\times\Sym_k^{++}\times
+  \R\bigr).
+\]
+The first set is the preimage of the convex set $\Sym_{k+1}^+$
+(Proposition~\ref*{book-sets:prop:psd-cone}(i)) by a linear map, hence
+convex; the second is a product of convex sets ($\Sym_k^{++}$ is
+convex: if $T_1\succ0$, $T_2\succ0$ and $0\le\theta\le1$, then
+$v\tp((1-\theta)T_1+\theta T_2)v
+=(1-\theta)v\tp T_1v+\theta v\tp T_2v>0$ for $v\ne0$). Preimages by
+linear maps, products and intersections keep convexity
+(Proposition~\ref*{book-sets:prop:operations}); so $E$ is convex.
+
+Now define $\Phi(x,T)=x\tp T^{-1}x$ if $T\succ0$ and
+$\Phi(x,T)=+\infty$ otherwise, a function on the Euclidean space
+$\R^k\times\Sym_k$ with values in $\Rx$. Its epigraph is the set of the
+$((x,T),t)$ with $T\succ0$ and $x\tp T^{-1}x\le t$, that is, the set
+$E$ (up to the order of the variables), which is convex. Therefore, by
+Proposition~\ref*{book-functions:prop:epigraph}, $\Phi$ is convex: the
+function $(x,T)\mapsto x\tp T^{-1}x$ is convex on
+$\R^k\times\Sym_k^{++}$.
+
+\emph{(iii).} Apply Proposition~\ref*{book-conic:prop:schur} with the
+positive definite block $T=tI_k$ (here $t>0$), the matrix $N$ and
+$Z=tI_l$. The Schur complement is
+\[
+  tI_l-N\tp(tI_k)^{-1}N=tI_l-\tfrac1tN\tp N .
+\]
+So the block matrix is positive semidefinite if and only if, for every
+$v\in\R^l$,
+\[
+  0\le v\tp\bigl(tI_l-\tfrac1tN\tp N\bigr)v
+  =t\norm v^2-\tfrac1t\norm{Nv}^2 ,
+\]
+because $v\tp N\tp Nv=\norm{Nv}^2$. Multiplying by $t>0$, this says
+$\norm{Nv}^2\le t^2\norm v^2$, that is, $\norm{Nv}\le t\norm v$ (both
+sides are non-negative).
+
+% ---------------------------------------------------------------------
+\solution{conic:exr:maxcut}
+\emph{(i).} Let $\mu=\lambda_{\min}(W)$ and
+$y=\frac\mu4(1,\dots,1)$. The slack matrix of $y$ in the inequality
+form ``maximize $\sum_iy_i$ subject to $\frac14W-\diag(y)\psd0$'' is
+$\frac14W-\frac\mu4I=\frac14(W-\mu I)$. The eigenvalues of $W-\mu I$
+are the numbers $\lambda-\mu$, where $\lambda$ runs over the
+eigenvalues of $W$ (same eigenvectors); they are non-negative because
+$\mu$ is the smallest eigenvalue. So $W-\mu I\psd0$
+(\linalg{Theorem~10.11}) and $y$ is feasible, with value
+$\sum_iy_i=\frac{n\mu}4$. As shown in
+Example~\ref*{book-conic:ex:maxcut}, every feasible $y$ gives
+$\operatorname{mc}_\star\le\frac14\sum_{i,j}w_{ij}-\sum_iy_i$; here
+\[
+  \operatorname{mc}_\star\le\frac14\sum_{i,j}w_{ij}
+  -\frac n4\lambda_{\min}(W).
+\]
+
+\emph{(ii), the eigenvalues of $W=J-I$.} For $v\in\R^n$,
+$Jv=(v_1+\dots+v_n)(1,\dots,1)$. So
+$J(1,\dots,1)=n\,(1,\dots,1)$, and $Jv=0$ for every $v$ orthogonal to
+$(1,\dots,1)$. In an orthonormal basis whose first vector is
+$\frac1{\sqrt n}(1,\dots,1)$, the eigenvalues of $J$ are therefore $n$
+(once) and $0$ ($n-1$ times), and those of $W=J-I$ are $n-1$ (once) and
+$-1$ ($n-1$ times). For $n\ge2$ this gives
+$\lambda_{\min}(W)=-1$.
+
+\emph{(ii), the bound.} $\sum_{i,j}w_{ij}=n^2-n$ (all the entries of
+$W$ are $1$ except the $n$ diagonal entries). So the bound of (i) is
+\[
+  \frac{n^2-n}4+\frac n4=\frac{n^2}4 .
+\]
+
+\emph{(ii), the maximum cut.} A cut with $k$ vertices in one group and
+$n-k$ in the other cuts the $k(n-k)$ edges that join the two groups; so
+$\operatorname{mc}_\star=\max_{0\le k\le n}k(n-k)$. Since
+$k(n-k)=\frac{n^2}4-\bigl(k-\frac n2\bigr)^2$, the product is largest
+when the integer $k$ is as close to $\frac n2$ as possible: for $n$
+even, $k=\frac n2$ gives $\frac{n^2}4$; for $n$ odd, $k=\frac{n-1}2$
+gives $\frac{n-1}2\cdot\frac{n+1}2=\frac{n^2-1}4$. For $n=3$ this is
+the value $2$ of Example~\ref*{book-conic:ex:triangle}, against the
+bound $\frac94$.
+
+\emph{(iii).} Try $X=\alpha I+\beta J$. The diagonal entries are
+$\alpha+\beta$, so we need $\alpha+\beta=1$. For $v\in\R^n$,
+\[
+  v\tp Xv=\alpha\norm v^2+\beta(v_1+\dots+v_n)^2 .
+\]
+Take $\beta=-\frac1{n-1}$ and $\alpha=1-\beta=\frac n{n-1}$ (for
+$n\ge2$). By the Cauchy--Schwarz inequality,
+$(v_1+\dots+v_n)^2\le n\norm v^2$, so
+\[
+  v\tp Xv=\frac1{n-1}\bigl(n\norm v^2-(v_1+\dots+v_n)^2\bigr)\ge0 :
+\]
+the matrix $X$ is positive semidefinite, with diagonal entries $1$; so
+$X$ is feasible for the relaxation. Its off-diagonal entries are all
+$\beta=-\frac1{n-1}$, and $W$ has $n^2-n$ entries equal to $1$, off the
+diagonal; so
+\[
+  \inner{\tfrac14W}X=\frac14(n^2-n)\cdot\Bigl(-\frac1{n-1}\Bigr)
+  =-\frac n4,\qquad
+  \frac14\sum_{i,j}w_{ij}-\inner{\tfrac14W}X
+  =\frac{n^2-n}4+\frac n4=\frac{n^2}4 .
+\]
+So the relaxation has a feasible matrix with value $-\frac n4$ and, by
+(i), its inequality form has a feasible point
+$y=-\frac14(1,\dots,1)$ with the same value $\sum_iy_i=-\frac n4$. By
+weak duality (Proposition~\ref*{book-conic:prop:sdp-dual}(ii)) both are
+optimal: $p_\star=-\frac n4$, and the bound
+$\frac14\sum_{i,j}w_{ij}-p_\star=\frac{n^2}4$ of the relaxation is the
+eigenvalue bound of (i). For $n$ even the relaxation gives the exact
+value of the maximum cut; for $n$ odd it overestimates the maximum cut
+by $\frac14$. For $n=3$ the matrix $X=\frac32I-\frac12J$ is the one of
+Example~\ref*{book-conic:ex:triangle}.

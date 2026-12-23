@@ -1,6 +1,3539 @@
+% Chapter 8: Fenchel Duality and Conic Programs
 \chapter{Fenchel Duality and Conic Programs}
 \label{ch:conic}
+\chaptersubtitle{One duality theorem, and the three cones that carry
+most convex problems}
 
-\begin{chapterplan}
-See \texttt{PLAN.md} for the planned contents.
-\end{chapterplan}
+\begin{chapterintro}
+Two ideas organise this chapter. The first is a duality theorem written
+with conjugate functions: the minimum of $f(x)+h(Mx)$ equals the maximum
+of $-\cj f(M\tp y)-\cj h(-y)$ as soon as the domains of $f$ and $h$
+overlap well enough. This is the Fenchel--Rockafellar theorem; the
+Lagrangian duality of \cref{ch:lagrangian} can be read off from this
+theorem, and so can the dual of every problem of this chapter. The
+second idea is that the linear programs of \cref{ch:linear} keep their
+whole theory when the condition $x\ge0$ is replaced by ``$x$ belongs to
+a closed convex cone $K$''. With the cone of the Euclidean norm and the
+cone of positive semidefinite matrices, these \emph{conic programs}
+contain quadratic programs, problems with norms, problems with
+eigenvalues, and relaxations of combinatorial problems. One fact
+separates them from linear programs: strong duality now needs a
+hypothesis, and the chapter shows what happens without this hypothesis.
+
+You will learn:
+\begin{itemize}
+  \item the Fenchel--Rockafellar theorem, its optimality conditions, and
+        how the Lagrangian dual is a special case;
+  \item dual cones, conic programs in standard and in inequality form,
+        and their duals;
+  \item weak duality, strong duality under strict feasibility, and
+        complementary slackness for conic programs;
+  \item quadratic programs, second-order cone programs and semidefinite
+        programs, each with its dual and a problem solved by hand;
+  \item a semidefinite program with a duality gap, and one whose
+        optimal value is not attained;
+  \item the Schur complement and the rules that turn a convex problem
+        into a conic program, and the chain of inclusions from linear
+        to semidefinite programs.
+\end{itemize}
+\prerequisites{Conjugate functions, the Fenchel--Young inequality and
+the conjugate of a sum (\cref{ch:conjugates}); subgradients
+(\cref{ch:subgradients}); relative interiors and the cone of positive
+semidefinite matrices (\cref{ch:sets}); polar cones and the bipolar
+theorem (\cref{ch:separation}). The statements of
+\cref{ch:linear,ch:lagrangian} are used only for comparison.}
+\end{chapterintro}
+
+\input{figures/conic-data}%
+
+Throughout the chapter, $\inner\cdot\cdot$ is the Euclidean inner
+product and $\norm\cdot$ the Euclidean norm, unless another norm is
+named. Functions take their values in $\Rx$. An infimum over the empty
+set is $+\infty$ and a supremum over the empty set is $-\infty$. For
+two vectors $u,v\in\R^p$, the inequality $u\le v$ means $u_i\le v_i$
+for every $i$.
+
+% =====================================================================
+\section{Fenchel duality}
+\label{conic:sec:fenchel}
+% =====================================================================
+
+\paragraph{Motivation.} Many problems of machine learning have the form
+\[
+  \text{minimize}\quad f(x)+h(Mx)\quad\text{over }x\in\R^n ,
+\]
+where $M$ is an $m\times n$ matrix: the rows of $M$ are the data, the
+function $h$ measures the error of the predictions $Mx$, and $f$ is a
+penalty on the parameter $x$. The two functions are often simple, with
+known conjugates, and all the difficulty is in the coupling through
+$M$. The Fenchel--Young inequality
+(\cref{conjugates:prop:fenchel-young}) produces lower bounds of such a
+sum. Take any vector $y\in\R^m$. Applied to $f$ at the point $x$ and the
+slope $M\tp y$, and to $h$ at the point $Mx$ and the slope $-y$, the
+inequality gives
+\[
+  f(x)\ge\inner{M\tp y}x-\cj f(M\tp y),\qquad
+  h(Mx)\ge\inner{-y}{Mx}-\cj h(-y).
+\]
+Since $\inner{M\tp y}x=\inner y{Mx}$, the two inner products cancel in
+the sum, and
+\[
+  f(x)+h(Mx)\ge-\cj f(M\tp y)-\cj h(-y).
+\]
+The right side does not depend on $x$: every $y$ gives a lower bound of
+the minimum. The best of these lower bounds is the value of a second
+optimization problem, in the variable $y$, called the dual problem.
+The slopes $M\tp y$ and $-y$ were chosen so that the inner products
+cancel.
+
+\begin{definition}[Fenchel primal and dual problems]
+\label{conic:def:fenchel}
+Let $f\colon\R^n\to\Rx$ and $h\colon\R^m\to\Rx$ be proper convex
+functions and $M$ an $m\times n$ real matrix. Put
+\[
+  \varphi(x)=f(x)+h(Mx)\quad(x\in\R^n),\qquad
+  \psi(y)=-\cj f(M\tp y)-\cj h(-y)\quad(y\in\R^m).
+\]
+The \emph{primal problem} is to minimize $\varphi$ over $\R^n$, and the
+\emph{dual problem} is to maximize $\psi$ over $\R^m$. Their
+\emph{optimal values} are
+\[
+  p_\star=\inf_{x\in\R^n}\varphi(x)\in[-\infty,+\infty],\qquad
+  d_\star=\sup_{y\in\R^m}\psi(y)\in[-\infty,+\infty].
+\]
+A point $x$ is \emph{primal feasible} if $\varphi(x)<+\infty$, that is,
+if $x\in\dom f$ and $Mx\in\dom h$; a point $y$ is \emph{dual feasible}
+if $\psi(y)>-\infty$, that is, if $M\tp y\in\dom\cj f$ and
+$-y\in\dom\cj h$. A \emph{primal solution} is a point $x$ with
+$\varphi(x)=p_\star$ and $p_\star$ finite; a \emph{dual solution} is a
+point $y$ with $\psi(y)=d_\star$ and $d_\star$ finite. The number
+$p_\star-d_\star$, when $p_\star$ and $d_\star$ are not both infinite
+of the same sign, is the \emph{duality gap}.
+\end{definition}
+
+The functions $\cj f$ and $\cj h$ are proper, with values in $\Rx$,
+because $f$ and $h$ are proper and convex
+(\cref{conjugates:prop:closed-convex}); so $\psi(y)$ is a real number
+or $-\infty$, and $\varphi(x)$ is a real number or $+\infty$. The
+letters $p_\star$ and $d_\star$ are used in the whole chapter for the
+optimal values of a primal and of a dual problem.
+
+\bookroom{15\baselineskip}
+\begin{theorem}[Fenchel--Rockafellar duality]
+\label{conic:thm:fenchel}
+Let $f\colon\R^n\to\Rx$ and $h\colon\R^m\to\Rx$ be proper convex
+functions, $M$ an $m\times n$ real matrix, and $\varphi$, $\psi$,
+$p_\star$, $d_\star$ as in \cref{conic:def:fenchel}.
+\begin{enumerate}
+  \item \emph{Weak duality.} For all $x\in\R^n$ and $y\in\R^m$,
+        $\psi(y)\le\varphi(x)$. Consequently $d_\star\le p_\star$.
+  \item \emph{Strong duality.} Assume that there is a point
+        $\tilde x\in\ri\dom f$ with $M\tilde x\in\ri\dom h$. Then
+        $p_\star<+\infty$ and
+        \[
+          d_\star=p_\star .
+        \]
+        If moreover $p_\star$ is finite, the dual problem has a
+        solution: there is $y\in\R^m$ with
+        $-\cj f(M\tp y)-\cj h(-y)=p_\star$. If $p_\star=-\infty$, then
+        $\psi(y)=-\infty$ for every $y$.
+\end{enumerate}
+\end{theorem}
+
+The hypothesis of (ii) is called a \emph{qualification condition}. It
+says that the image $M(\ri\dom f)$ meets $\ri\dom h$. When
+$\dom h=\R^m$ the condition holds for every proper convex $f$ and every
+$M$: the convex set $\dom f$ is not empty, so $\ri\dom f$ contains a
+point $\tilde x$ (\cref{sets:thm:ri-nonempty}), and
+$M\tilde x\in\R^m=\ri\dom h$.
+
+\begin{proof}
+The idea for (ii): write the primal problem as the minimization of a
+sum of two functions of the pair $(x,z)\in\R^n\times\R^m$, namely
+$f(x)+h(z)$ and the indicator function of the subspace $\{z=Mx\}$. An
+infimum is, up to the sign, a conjugate at the slope $0$; and the
+conjugate of a sum is an infimal convolution of the conjugates
+(\cref{conjugates:thm:sum}), with an infimum that is attained. This
+infimal convolution at $0$ turns out to be the dual problem.
+
+\emph{Step 1: weak duality.} Let $x\in\R^n$ and $y\in\R^m$. If
+$\varphi(x)=+\infty$ or $\psi(y)=-\infty$, the inequality
+$\psi(y)\le\varphi(x)$ holds. Otherwise the four numbers $f(x)$,
+$h(Mx)$, $\cj f(M\tp y)$, $\cj h(-y)$ are real, and the Fenchel--Young
+inequality (\cref{conjugates:prop:fenchel-young}), applied to $f$ and
+to $h$, gives
+\[
+  f(x)+\cj f(M\tp y)\ge\inner{M\tp y}x=\inner y{Mx},\qquad
+  h(Mx)+\cj h(-y)\ge\inner{-y}{Mx}=-\inner y{Mx}.
+\]
+Adding the two inequalities,
+$f(x)+h(Mx)+\cj f(M\tp y)+\cj h(-y)\ge0$, that is,
+$\varphi(x)\ge\psi(y)$. Taking the infimum over $x$ and then the
+supremum over $y$ gives $p_\star\ge d_\star$.
+
+From now on, assume that $\tilde x\in\ri\dom f$ and
+$M\tilde x\in\ri\dom h$.
+
+\emph{Step 2: two functions on $\R^n\times\R^m$.} The space
+$\R^n\times\R^m$ is $\R^{n+m}$ with the inner product
+$\inner{(u,w)}{(x,z)}=\inner ux+\inner wz$. Define
+\[
+  F(x,z)=f(x)+h(z),\qquad
+  \Gamma=\{(x,Mx):x\in\R^n\}\subset\R^n\times\R^m .
+\]
+The function $F$ is proper, with $\dom F=\dom f\times\dom h$, and
+convex: for two points $(x_1,z_1)$, $(x_2,z_2)$ and $t\in[0,1]$, adding
+the convexity inequalities of $f$ and of $h$ gives
+$F((1-t)(x_1,z_1)+t(x_2,z_2))\le(1-t)F(x_1,z_1)+tF(x_2,z_2)$. The set
+$\Gamma$ is a linear subspace (the image of $\R^n$ by the linear map
+$x\mapsto(x,Mx)$), hence a non-empty convex set, and its indicator
+function $\chf\Gamma$ is proper and convex, with $\dom\chf\Gamma=\Gamma$.
+For every $x\in\R^n$, $F(x,Mx)+\chf\Gamma(x,Mx)=\varphi(x)$, and
+$(F+\chf\Gamma)(x,z)=+\infty$ when $z\ne Mx$. Hence
+\begin{equation}
+\label{conic:eq:primal-as-sum}
+  p_\star=\inf_{(x,z)\in\R^n\times\R^m}\bigl(F+\chf\Gamma\bigr)(x,z).
+\end{equation}
+
+\emph{Step 3: the conjugates of $F$ and of $\chf\Gamma$.} By the rule
+for a separable sum (\cref{conjugates:prop:calculus}(vii)),
+\[
+  \cj F(u,w)=\cj f(u)+\cj h(w)\qquad(u\in\R^n,\ w\in\R^m).
+\]
+The conjugate of $\chf\Gamma$ is the support function of $\Gamma$
+(\cref{conjugates:def:support}); since $\Gamma$ is a linear subspace,
+this support function is the indicator function of the orthogonal
+complement $\Gamma^\perp$ (\cref{conjugates:ex:support}(v)). A pair
+$(u,w)$ is in $\Gamma^\perp$ if and only if, for every $x\in\R^n$,
+\[
+  0=\inner{(u,w)}{(x,Mx)}=\inner ux+\inner w{Mx}=\inner{u+M\tp w}x ,
+\]
+that is, if and only if $u+M\tp w=0$ (take $x=u+M\tp w$ for one
+direction). Writing $y=-w$:
+\begin{equation}
+\label{conic:eq:graph-perp}
+  \Gamma^\perp=\{(M\tp y,-y):y\in\R^m\},\qquad
+  \cj{(\chf\Gamma)}=\chf{\Gamma^\perp}.
+\end{equation}
+
+\emph{Step 4: the relative interiors of the domains meet.} By
+\cref{sets:prop:ri-operations}(ii),
+$\ri\dom F=\ri\dom f\times\ri\dom h$, which contains
+$(\tilde x,M\tilde x)$. The subspace $\Gamma$ is relatively open
+(third remark after \cref{sets:def:relative-interior}), so
+$\ri\dom\chf\Gamma=\Gamma$, which contains $(\tilde x,M\tilde x)$ as
+well. Hence $\ri\dom F\cap\ri\dom\chf\Gamma\ne\varnothing$. In
+particular $F+\chf\Gamma$ is finite at $(\tilde x,M\tilde x)$: this
+function is proper, and by \eqref{conic:eq:primal-as-sum},
+$p_\star\le\varphi(\tilde x)<+\infty$.
+
+\emph{Step 5: the primal value as a conjugate.} By the definition of
+the conjugate (\cref{conjugates:def:conjugate}) at the slope $0$, and
+by \eqref{conic:eq:primal-as-sum},
+\[
+  \cj{(F+\chf\Gamma)}(0)
+  =\sup_{(x,z)\in\dom(F+\chf\Gamma)}\bigl(-(F+\chf\Gamma)(x,z)\bigr)
+  =-\inf_{(x,z)}\bigl(F+\chf\Gamma\bigr)(x,z)=-p_\star ,
+\]
+an equality in $\Rx$ (the left side is $+\infty$ exactly when
+$p_\star=-\infty$).
+
+\emph{Step 6: the conjugate of the sum.} By Step~4, the hypotheses of
+\cref{conjugates:thm:sum} hold for the pair $F$, $\chf\Gamma$ on
+$\R^{n+m}$. At the slope $0$ this theorem gives
+\[
+  \cj{(F+\chf\Gamma)}(0)
+  =\inf_{(u,w)\in\R^n\times\R^m}
+   \Bigl(\cj F(u,w)+\cj{(\chf\Gamma)}\bigl(-(u,w)\bigr)\Bigr),
+\]
+and the infimum is attained when the left side is finite. By
+\eqref{conic:eq:graph-perp}, the term
+$\cj{(\chf\Gamma)}(-(u,w))=\chf{\Gamma^\perp}(-(u,w))$ is $0$ if
+$-(u,w)\in\Gamma^\perp$ and $+\infty$ otherwise; and since
+$\Gamma^\perp$ is a subspace, $-(u,w)\in\Gamma^\perp$ if and only if
+$(u,w)\in\Gamma^\perp$, that is, if and only if $(u,w)=(M\tp y,-y)$ for
+some $y\in\R^m$. With Step~3 for $\cj F$, the infimum is therefore
+\[
+  \cj{(F+\chf\Gamma)}(0)
+  =\inf_{y\in\R^m}\bigl(\cj f(M\tp y)+\cj h(-y)\bigr)
+  =-\sup_{y\in\R^m}\psi(y)=-d_\star .
+\]
+
+\emph{Step 7: conclusion.} Steps~5 and~6 give $-p_\star=-d_\star$, so
+$d_\star=p_\star$. If $p_\star$ is finite, then
+$\cj{(F+\chf\Gamma)}(0)$ is finite and the infimum of Step~6 is
+attained at some $(u,w)=(M\tp y,-y)$: for this $y$,
+$\cj f(M\tp y)+\cj h(-y)=-p_\star$, that is, $\psi(y)=p_\star=d_\star$.
+If $p_\star=-\infty$, then $d_\star=-\infty$, and $\psi(y)\le d_\star$
+for every $y$ gives $\psi\equiv-\infty$.
+\end{proof}
+
+\bookroom{30\baselineskip}
+\begin{example}[A first Fenchel pair]
+\label{conic:ex:fenchel-first}
+On $\R$ let $f(x)=\frac12x^2$, $h(z)=\frac12(z-2)^2$ and $M=1$. Both
+domains are $\R$, so the qualification condition holds.
+
+\emph{Primal.} $\varphi(x)=\frac12x^2+\frac12(x-2)^2$ has the
+derivative $\varphi'(x)=x+(x-2)=2x-2$, negative for $x<1$ and positive
+for $x>1$. So $\varphi$ is smallest at $x=1$, and
+$p_\star=\varphi(1)=\frac12+\frac12=1$.
+
+\emph{Dual.} By \cref{conjugates:ex:first}(iv), $\cj f(g)=\frac12g^2$,
+and by \cref{conjugates:ex:shifted} (with $t=1$ and $b=2$),
+$\cj h(w)=\frac12w^2+2w$. Hence
+\[
+  \psi(y)=-\tfrac12y^2-\bigl(\tfrac12y^2-2y\bigr)=2y-y^2 ,
+\]
+with derivative $2-2y$, positive for $y<1$ and negative for $y>1$. So
+$\psi$ is largest at $y=1$, and $d_\star=\psi(1)=2-1=1=p_\star$.
+
+\emph{Another slope.} For $y=0.4$ the lower bound is
+$\psi(0.4)=0.8-0.16=0.64<1$: the two dashed lines of
+\cref{conic:fig:fenchel} are $x\mapsto0.4x-0.08$ and
+$x\mapsto0.4x-0.72$, since $\cj f(0.4)=0.08$ and
+$\cj h(-0.4)=0.08-0.8=-0.72$.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.7cm, height=6.6cm, xmin=-1.3, xmax=3.6, ymin=-2.4,
+    ymax=3.3, axis lines=middle, xlabel={$x$}, xtick={1,2,3},
+    ytick={-2,-1,1,2,3}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=61, clip=true]
+  \addplot[bookaccent, very thick, domain=-1.3:2.55] {0.5*x^2};
+  \addplot[bookexample, very thick, domain=-0.15:3.6] {-0.5*(x-2)^2};
+  \addplot[bookdef, thick, domain=-1.3:3.6] {x-0.5};
+  \addplot[bookdef, thick, domain=-0.9:3.6] {x-1.5};
+  \addplot[bookkey, thin, dashed, domain=-1.3:3.6] {0.4*x-0.08};
+  \addplot[bookkey, thin, dashed, domain=-1.3:3.6] {0.4*x-0.72};
+  \draw[bookpitfall, very thick] (axis cs:1,-0.5) -- (axis cs:1,0.5);
+  \fill[black] (axis cs:1,0.5) circle (1.5pt);
+  \fill[black] (axis cs:1,-0.5) circle (1.5pt);
+  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:2.3,2.9)
+    {$f$};
+  \node[font=\scriptsize, bookexample, anchor=west] at
+    (axis cs:2.75,-1.75) {$-h$};
+  \draw[thin, bookpitfall] (axis cs:1.03,0.05) -- (axis cs:1.75,-1.9);
+  \node[font=\scriptsize, bookpitfall, anchor=north] at
+    (axis cs:1.75,-1.9) {$p_\star=1$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.2cm, height=6.6cm, xmin=-0.6, xmax=2.5, ymin=-1.3,
+    ymax=1.6, axis lines=middle, xlabel={$y$}, xtick={0.4,1,2},
+    ytick={-1,0.64}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=61, clip=true]
+  \addplot[bookdef, very thick, domain=-0.45:2.45] {2*x-x^2};
+  \addplot[bookpitfall, thick, dashed, domain=-0.6:2.5] {1};
+  \draw[bookkey, thin, dashed] (axis cs:0.4,0) -- (axis cs:0.4,0.64)
+    -- (axis cs:0,0.64);
+  \fill[bookkey] (axis cs:0.4,0.64) circle (1.5pt);
+  \fill[black] (axis cs:1,1) circle (1.5pt);
+  \node[font=\scriptsize, bookdef, anchor=west] at (axis cs:1.05,-0.9)
+    {$\psi(y)=2y-y^2$};
+  \node[font=\scriptsize, bookpitfall, anchor=south west] at
+    (axis cs:1.55,1.02) {$p_\star=1$};
+\end{axis}
+\end{tikzpicture}
+\caption{The Fenchel pair of \cref{conic:ex:fenchel-first}. Left: the
+graphs of $f$ (blue) and of $-h$ (orange). The two green lines have the
+slope $y=1$; the upper one touches the graph of $f$ and the lower one
+touches the graph of $-h$, both at $x=1$ (black dots), and the red
+segment between the dots has length $p_\star=1$. The two dashed violet
+lines have the slope $0.4$; their vertical distance is
+$\psi(0.4)=0.64$. Right: the dual function $\psi$ (green) stays below
+the level $p_\star=1$ (dashed red) and reaches this level at $y=1$
+(black dot); the violet dot is $\psi(0.4)=0.64$.}
+\label{conic:fig:fenchel}
+\end{figure}
+
+\begin{intuition}
+For every $y$, the number $\psi(y)$ is a lower bound of the primal
+problem, obtained by replacing $f$ and $h$ by two of their affine
+minorants whose slopes cancel. Strong duality says that some choice of
+$y$ loses nothing. In one variable with $M=1$, as in the left panel of
+\cref{conic:fig:fenchel}: the highest line of slope $y$ below the graph
+of $f$ is $x\mapsto yx-\cj f(y)$ (\cref{conjugates:lem:minorants}), and
+the lowest line of slope $y$ above the graph of $-h$ is
+$x\mapsto yx+\cj h(-y)$, because $h(x)\ge-yx-\cj h(-y)$ for every $x$.
+The two lines are parallel, and the first one is above the second one
+by $-\cj f(y)-\cj h(-y)=\psi(y)$. The graphs of $f$ and $-h$ are
+separated by these lines, so the smallest vertical distance $p_\star$
+between the two graphs is at least $\psi(y)$; and there is a slope for
+which the two distances are equal.
+\end{intuition}
+
+\begin{pitfall}[Without the qualification condition]
+\pagelabel{conic:pit:qualification}
+On $\R$ let $f(x)=-\sqrt x$ for $x\ge0$ and $f(x)=+\infty$ for $x<0$,
+let $h=\chf{(-\infty,0]}$ and $M=1$. Both functions are proper, closed
+and convex ($f$ is convex because $x\mapsto\sqrt x$ is concave on
+$[0,+\infty)$, and closed because $f$ is continuous on its closed
+domain, \cref{functions:lem:closed-continuous}). The only primal
+feasible point is $x=0$, so $p_\star=\varphi(0)=0$. Here
+$\ri\dom f=(0,+\infty)$ and $\ri\dom h=(-\infty,0)$ do not meet: the
+qualification condition fails.
+
+\emph{The dual.} For $w\in\R$,
+$\cj h(w)=\sup_{z\le0}wz$ is $0$ if $w\ge0$ (the value at $z=0$, and
+$wz\le0$ for $z\le0$) and $+\infty$ if $w<0$ (let $z\to-\infty$). So
+$\cj h(-y)=0$ for $y\le0$ and $+\infty$ for $y>0$. For $y<0$,
+the function $\theta(x)=yx+\sqrt x$ on $[0,+\infty)$ has the derivative
+$\theta'(x)=y+\frac1{2\sqrt x}$ for $x>0$, positive for
+$\sqrt x<-\frac1{2y}$ and negative for $\sqrt x>-\frac1{2y}$; so
+$\theta$ is largest at $x=\frac1{4y^2}$, and
+\[
+  \cj f(y)=\frac y{4y^2}+\frac1{2\abs y}=\frac1{4y}-\frac1{2y}
+  =-\frac1{4y}\qquad(y<0).
+\]
+For $y=0$, $\cj f(0)=\sup_{x\ge0}\sqrt x=+\infty$. Hence
+\[
+  \psi(y)=\frac1{4y}\ \text{ for }y<0,\qquad
+  \psi(y)=-\infty\ \text{ for }y\ge0 .
+\]
+So $d_\star=\sup_{y<0}\frac1{4y}=0=p_\star$, but $\psi(y)<0$ for every
+$y$: \emph{the dual problem has no solution}. For $y=-10$, $-100$,
+$-1000$ the lower bounds are $-0.025$, $-0.0025$, $-0.00025$.
+
+Without the condition, the two optimal values can also differ: the
+example ``A semidefinite program with a duality gap''
+(p.~\pageref{conic:ex:gap}) has $p_\star=1$ and $d_\star=0$.
+\end{pitfall}
+
+\paragraph{Optimality conditions.} When is a pair $(x,y)$ optimal? The
+proof of weak duality added two Fenchel--Young inequalities; there is
+no gap exactly when both are equalities, and the equality case of the
+Fenchel--Young inequality is a statement about subgradients.
+
+\begin{theorem}[Optimality conditions for a Fenchel pair]
+\label{conic:thm:fenchel-optimality}
+Let $f$, $h$, $M$, $\varphi$, $\psi$ be as in \cref{conic:def:fenchel},
+and let $x\in\R^n$, $y\in\R^m$. The following are equivalent:
+\begin{enumerate}
+  \item $x$ is a primal solution, $y$ is a dual solution, and
+        $p_\star=d_\star$;
+  \item $\varphi(x)=\psi(y)$;
+  \item $M\tp y\in\subd f(x)$ and $-y\in\subd h(Mx)$.
+\end{enumerate}
+Consequently, under the qualification condition of
+\cref{conic:thm:fenchel}(ii), a point $x$ is a primal solution if and
+only if there is $y\in\R^m$ with $M\tp y\in\subd f(x)$ and
+$-y\in\subd h(Mx)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: (i) implies (ii).} By (i),
+$\varphi(x)=p_\star=d_\star=\psi(y)$.
+
+\emph{Step 2: (ii) implies (i).} Since $\varphi(x)>-\infty$ and
+$\psi(y)<+\infty$, the common value in (ii) is a real number. By the
+definitions of $d_\star$ and $p_\star$ and by weak duality
+(\cref{conic:thm:fenchel}(i)),
+\[
+  \psi(y)\le d_\star\le p_\star\le\varphi(x)=\psi(y).
+\]
+So the four numbers are equal and finite: $\varphi(x)=p_\star$,
+$\psi(y)=d_\star$ and $p_\star=d_\star$.
+
+\emph{Step 3: the two Fenchel--Young gaps.} Put
+\[
+  \delta_f=f(x)+\cj f(M\tp y)-\inner{M\tp y}x,\qquad
+  \delta_h=h(Mx)+\cj h(-y)-\inner{-y}{Mx},
+\]
+two elements of $\Rx$. By \cref{conjugates:prop:fenchel-young},
+$\delta_f\ge0$ and $\delta_h\ge0$, with $\delta_f=0$ if and only if
+$M\tp y\in\subd f(x)$, and $\delta_h=0$ if and only if
+$-y\in\subd h(Mx)$. Since $\inner{M\tp y}x=\inner y{Mx}$ and
+$\inner{-y}{Mx}=-\inner y{Mx}$, the inner products cancel in the sum:
+when the four numbers $f(x)$, $h(Mx)$, $\cj f(M\tp y)$, $\cj h(-y)$ are
+real,
+\begin{equation}
+\label{conic:eq:gaps}
+  \delta_f+\delta_h=f(x)+h(Mx)+\cj f(M\tp y)+\cj h(-y)
+  =\varphi(x)-\psi(y).
+\end{equation}
+
+\emph{Step 4: (ii) implies (iii).} As in Step~2, $\varphi(x)=\psi(y)$
+is a real number, so $f(x)$ and $h(Mx)$ are real (their sum
+$\varphi(x)$ is finite and neither is $-\infty$) and
+$\cj f(M\tp y)$, $\cj h(-y)$ are real (their sum $-\psi(y)$ is finite
+and neither is $-\infty$). By \eqref{conic:eq:gaps},
+$\delta_f+\delta_h=0$ with $\delta_f\ge0$, $\delta_h\ge0$; so
+$\delta_f=\delta_h=0$, which is (iii) by Step~3.
+
+\emph{Step 5: (iii) implies (ii).} By (iii) and Step~3,
+$\delta_f=\delta_h=0$; in particular the four numbers are real (a term
+$+\infty$ would make $\delta_f$ or $\delta_h$ infinite). By
+\eqref{conic:eq:gaps}, $\varphi(x)-\psi(y)=0$.
+
+\emph{Step 6: the consequence.} Assume the qualification condition. If
+there is $y$ with (iii), then $x$ is a primal solution by (i).
+Conversely, let $x$ be a primal solution; then $p_\star=\varphi(x)$ is
+finite, and \cref{conic:thm:fenchel}(ii) gives a dual solution $y$ with
+$\psi(y)=p_\star=\varphi(x)$. This is (ii); therefore (iii) holds.
+\end{proof}
+
+In \cref{conic:ex:fenchel-first}, $x=1$ and $y=1$: the conditions read
+$M\tp y=1\in\subd f(1)=\{f'(1)\}=\{1\}$ and
+$-y=-1\in\subd h(1)=\{h'(1)\}=\{1-2\}=\{-1\}$. Both hold. In
+\cref{conic:fig:fenchel} they say that the two green lines touch the
+two graphs above the same point $x=1$.
+
+\begin{remark}[Recovering the primal solution]
+\label{conic:rem:recover}
+Condition (iii) is the way to pass from a dual solution $y$ to a primal
+solution. If $f$ is closed, $M\tp y\in\subd f(x)$ is equivalent to
+$x\in\subd\cj f(M\tp y)$ (\cref{conjugates:cor:inverse}). If moreover
+$f$ is strongly convex, then $\cj f$ is differentiable
+(\cref{conjugates:thm:strong-smooth}), and the only candidate is
+$x=\nabla\cj f(M\tp y)$. This is how the dual algorithms of
+\cref{ch:splitting} and the dual form of the support vector machine
+(\cref{ch:models}) return a primal point.
+\end{remark}
+
+\begin{corollary}[The symmetric condition: a primal solution exists]
+\label{conic:cor:fenchel-symmetric}
+In the setting of \cref{conic:def:fenchel}, assume that $f$ and $h$ are
+closed, and that there is $\tilde y\in\R^m$ with
+$M\tp\tilde y\in\ri\dom\cj f$ and $-\tilde y\in\ri\dom\cj h$. Then
+$d_\star>-\infty$ and $p_\star=d_\star$; if moreover $d_\star$ is
+finite, the primal problem has a solution.
+\end{corollary}
+
+\begin{proof}
+The idea: for closed functions the dual problem is itself a Fenchel
+primal problem, whose dual is the original primal problem; apply
+\cref{conic:thm:fenchel} to this pair.
+
+\emph{Step 1: a new pair.} On $\R^m$ let $\tilde f(y)=\cj h(-y)$, on
+$\R^n$ let $\tilde h=\cj f$, and let $\tilde M=M\tp$, an $n\times m$
+matrix. The functions $\cj f$ and $\cj h$ are proper and convex
+(\cref{conjugates:prop:closed-convex}), and so is $\tilde f$, the
+composition of $\cj h$ with the linear map $y\mapsto-y$
+(\cref{functions:prop:operations}). The primal function of the new pair
+is
+\[
+  \tilde\varphi(y)=\tilde f(y)+\tilde h(\tilde My)
+  =\cj h(-y)+\cj f(M\tp y)=-\psi(y),
+\]
+so its optimal value is $\inf_y(-\psi(y))=-\sup_y\psi(y)=-d_\star$.
+
+\emph{Step 2: the conjugates of the new pair.} Since $f$ is proper,
+closed and convex, $\cj{\tilde h}=f^{**}=f$
+(\cref{conjugates:thm:biconjugate}(iii)). By
+\cref{conjugates:prop:calculus}(v) with the invertible matrix $-I$,
+whose inverse transpose is $-I$, the conjugate of
+$\tilde f=\cj h(-\,\cdot\,)$ is $w\mapsto h^{**}(-w)=h(-w)$, again by
+\cref{conjugates:thm:biconjugate}(iii). Hence the dual function of the
+new pair, in the variable $x\in\R^n$, is
+\[
+  \tilde\psi(x)=-\cj{\tilde f}(\tilde M\tp x)-\cj{\tilde h}(-x)
+  =-h(-Mx)-f(-x)=-\varphi(-x).
+\]
+
+\emph{Step 3: the qualification condition of the new pair.} We have
+$\dom\tilde f=-\dom\cj h$, so
+$\ri\dom\tilde f=-\ri\dom\cj h$
+(\cref{sets:prop:ri-operations}(iii) with $s=-1$). The hypothesis
+$-\tilde y\in\ri\dom\cj h$ says $\tilde y\in\ri\dom\tilde f$, and
+$\tilde M\tilde y=M\tp\tilde y\in\ri\dom\cj f=\ri\dom\tilde h$.
+
+\emph{Step 4: conclusion.} By \cref{conic:thm:fenchel}(ii) for the new
+pair: $-d_\star<+\infty$, and
+\[
+  -d_\star=\sup_{x\in\R^n}\tilde\psi(x)
+  =\sup_{x\in\R^n}\bigl(-\varphi(-x)\bigr)
+  =-\inf_{x\in\R^n}\varphi(x)=-p_\star ,
+\]
+because $x\mapsto-x$ is a bijection of $\R^n$. So $d_\star>-\infty$
+and $p_\star=d_\star$. If $d_\star$ is finite, the same theorem gives
+$\bar x$ with $\tilde\psi(\bar x)=-d_\star$, that is,
+$\varphi(-\bar x)=d_\star=p_\star$: the point $-\bar x$ is a primal
+solution.
+\end{proof}
+
+\bookroom{22\baselineskip}
+\begin{example}[Norm minimisation]
+\label{conic:ex:norm-min}
+Let $\norm\cdot$ be any norm on $\R^m$, with dual norm $\dnorm\cdot$
+(\cref{subgradients:def:dual-norm}), let $M$ be an $m\times n$ matrix
+and $b\in\R^m$. The problem
+\[
+  \text{minimize}\quad\norm{Mx-b}\quad\text{over }x\in\R^n
+\]
+asks for the distance, in the norm $\norm\cdot$, from $b$ to the
+subspace $\Img M=\{Mx:x\in\R^n\}$. This is a Fenchel primal problem
+with $f=0$ and $h(z)=\norm{z-b}$.
+
+\emph{The conjugates.} The zero function has the conjugate
+$\cj f=\chf{\{0\}}$ (\cref{conjugates:ex:first}(iii) with $a=0$,
+$c=0$). The conjugate of the norm is the indicator function of the
+dual unit ball $B_*=\{w:\dnorm w\le1\}$ (\cref{conjugates:ex:norm}),
+and $h$ is the norm translated by $b$; so, by
+\cref{conjugates:prop:calculus}(iii),
+$\cj h(w)=\chf{B_*}(w)+\inner wb$.
+
+\emph{The dual.} $\psi(y)=-\chf{\{0\}}(M\tp y)-\chf{B_*}(-y)+\inner yb$,
+and $\dnorm{-y}=\dnorm y$. The dual problem is therefore
+\[
+  \text{maximize}\quad\inner by\quad\text{subject to}\quad
+  M\tp y=0,\quad\dnorm y\le1 .
+\]
+Both $\dom f=\R^n$ and $\dom h=\R^m$ are the whole space, so the
+qualification condition holds; $p_\star\ge0$ is finite; therefore, by
+\cref{conic:thm:fenchel}(ii),
+\[
+  \min_{x\in\R^n}\norm{Mx-b}
+  =\max\bigl\{\inner by:\ M\tp y=0,\ \dnorm y\le1\bigr\},
+\]
+where the maximum is attained by the theorem. The minimum is attained
+as well, by \cref{conic:cor:fenchel-symmetric} with $\tilde y=0$: the
+functions $f$ and $h$ are closed (they are continuous on $\R^n$ and
+$\R^m$, \cref{functions:lem:closed-continuous}),
+$M\tp0=0\in\ri\{0\}=\ri\dom\cj f$, and $0$ is an interior
+point of $B_*=\dom\cj h$, because the norm $\dnorm\cdot$
+(\cref{subgradients:lem:dual-norm}) is bounded by a multiple
+$c\norm\cdot$ of the Euclidean norm (\topo{Theorem~11.16}), so that
+the Euclidean ball $B(0,\frac1c)$ is contained in $B_*$. In words: the
+distance from $b$ to the subspace $\Img M$ is the largest value at $b$
+of a linear function that vanishes on $\Img M$ (this is the condition
+$M\tp y=0$, since $\inner y{Mx}=\inner{M\tp y}x$) and has dual norm at
+most $1$.
+
+\end{example}
+
+\bookroom{24\baselineskip}
+\begin{example}[A distance in the plane]
+\label{conic:ex:norm-plane}
+In \cref{conic:ex:norm-min} take the Euclidean norm, whose dual norm is
+the Euclidean norm (\cref{subgradients:ex:dual-norms}), $m=2$, $n=1$,
+$M=\begin{psmallmatrix}2\\1\end{psmallmatrix}$ and $b=(1,3)$
+(\cref{conic:fig:norm-min}). The
+function $x\mapsto\norm{Mx-b}^2=(2x-1)^2+(x-3)^2$ has the derivative
+$4(2x-1)+2(x-3)=10x-10$, negative for $x<1$ and positive for $x>1$; so
+the minimizer is $x=1$, with $Mx=(2,1)$,
+$Mx-b=(1,-2)$ and $p_\star=\sqrt{1+4}=\sqrt5\approx\conicNormDist$. The
+dual point $y=\frac1{\sqrt5}(-1,2)\approx(\conicNormYone,\conicNormYtwo)$
+is feasible: $M\tp y=\frac1{\sqrt5}(-2+2)=0$ and $\norm y=1$; its value
+is $\inner by=\frac1{\sqrt5}(-1+6)=\sqrt5=p_\star$. So $y$ is a dual
+solution: the unit normal to the line $\Img M$ on the side of $b$. The
+conditions of \cref{conic:thm:fenchel-optimality}(iii) hold:
+$M\tp y=0\in\subd f(1)=\{0\}$, and $h$ is differentiable at
+$z=Mx=(2,1)\ne b$ with
+$\nabla h(z)=\frac{z-b}{\norm{z-b}}=\frac1{\sqrt5}(1,-2)=-y$, so that
+$\subd h(Mx)=\{-y\}$ (\cref{subgradients:prop:differentiable}).
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.15, >=Stealth]
+  \draw[->, black!45] (-1.6,0) -- (4.2,0);
+  \draw[->, black!45] (0,-0.9) -- (0,3.6);
+  \draw[bookaccent, very thick] (-1.6,-0.8) -- (4.0,2.0);
+  \node[bookaccent, below right=-1pt] at (3.55,1.75) {$\Img M$};
+  \draw[bookpitfall, thick, dashed] (1,3) -- (2,1);
+  \draw[black!60] (1.82,0.91) -- (1.73,1.09) -- (1.91,1.18);
+  \fill (1,3) circle (1.6pt) node[above right=-1pt] {$b=(1,3)$};
+  \fill (2,1) circle (1.6pt);
+  \node[below right=-1pt] at (2,0.98) {$Mx=(2,1)$};
+  \node[bookpitfall, right] at (1.55,2.1) {$\sqrt5$};
+  \draw[->, bookdef, very thick] (0,0) -- (-0.447,0.894);
+  \node[bookdef, left] at (-0.42,0.95) {$y$};
+  \fill (0,0) circle (1.2pt) node[below left=-1pt] {$0$};
+\end{tikzpicture}
+\caption{Norm minimisation in the plane (\cref{conic:ex:norm-plane}),
+with the Euclidean norm. The blue line is the subspace $\Img M$, spanned
+by $(2,1)$. The dashed red segment joins $b=(1,3)$ to the nearest point
+$Mx=(2,1)$ of the line; its length is $p_\star=\sqrt5$. The dual
+solution $y$ (green arrow, drawn from the origin) is the unit vector
+orthogonal to the line on the side of $b$, and $\inner by=\sqrt5$.}
+\label{conic:fig:norm-min}
+\end{figure}
+
+\paragraph{Regularised risks.} The second family of examples is the one
+announced in \cref{ch:conjugates}. Let $a_1,\dots,a_N\in\R^n$ be data
+points, the rows of an $N\times n$ matrix $M$; let
+$\ell_1,\dots,\ell_N\colon\R\to\R$ be convex loss functions with real
+values, $R\colon\R^n\to\Rx$ a proper convex penalty and $\lambda>0$.
+The regularised empirical risk problem is
+\[
+  \text{minimize}\quad\sum_{i=1}^N\ell_i(\inner{a_i}x)+\lambda R(x)
+  \quad\text{over }x\in\R^n .
+\]
+This is a Fenchel primal problem with $f=\lambda R$ and
+$h(z)=\sum_{i=1}^N\ell_i(z_i)$ on $\R^N$. By
+\cref{conjugates:prop:calculus}(iv), $\cj f(g)=\lambda\,\cj R(g/\lambda)$;
+by \cref{conjugates:prop:calculus}(vii), applied $N-1$ times,
+$\cj h(w)=\sum_{i=1}^N\cj{\ell_i}(w_i)$. The dual problem is
+\begin{equation}
+\label{conic:eq:erm-dual}
+  \text{maximize}\quad
+  -\sum_{i=1}^N\cj{\ell_i}(-y_i)-\lambda\,\cj R\Bigl(\frac{M\tp
+  y}\lambda\Bigr)\quad\text{over }y\in\R^N ,
+\end{equation}
+with one dual variable $y_i$ for each data point. Here $\dom h=\R^N$,
+so the qualification condition holds (remark after
+\cref{conic:thm:fenchel}): $d_\star=p_\star$, and the dual problem has
+a solution when $p_\star$ is finite. By
+\cref{conic:thm:fenchel-optimality}(iii), a primal solution $x$ and a
+dual solution $y$ are linked by
+\[
+  \frac{M\tp y}\lambda\in\subd R(x),\qquad
+  -y_i\in\subd\ell_i(\inner{a_i}x)\quad(i=1,\dots,N),
+\]
+where the first relation uses $\subd(\lambda R)=\lambda\,\subd R$
+(\cref{subgradients:prop:scaling}). The second relation is
+$-y\in\subd h(Mx)$ written coordinate by coordinate: for $z,w\in\R^N$,
+\[
+  h(z)+\cj h(w)-\inner wz
+  =\sum_{i=1}^N\bigl(\ell_i(z_i)+\cj{\ell_i}(w_i)-w_iz_i\bigr)
+\]
+is a sum of terms that are non-negative by the Fenchel--Young
+inequality; the sum vanishes if and only if each term vanishes; so, by
+the equality case of \cref{conjugates:prop:fenchel-young}, $w\in\subd
+h(z)$ if and only if $w_i\in\subd\ell_i(z_i)$ for every $i$.
+
+\begin{example}[Ridge regression and its dual]
+\label{conic:ex:ridge}
+Take the squared loss $\ell_i(z)=\frac12(z-b_i)^2$ and the penalty
+$R(x)=\frac12\norm x^2$. By \cref{conjugates:ex:shifted} (in dimension
+one, with $t=1$), $\cj{\ell_i}(w)=\frac12w^2+b_iw$, and
+$\cj R=\frac12\norm\cdot^2$ (\cref{conjugates:ex:first}(iv)). The dual
+\eqref{conic:eq:erm-dual} is
+\[
+  \text{maximize}\quad
+  \psi(y)=-\tfrac12\norm y^2+\inner by-\frac1{2\lambda}\norm{M\tp y}^2 ,
+\]
+since $-\cj{\ell_i}(-y_i)=-\frac12y_i^2+b_iy_i$ and
+$\lambda\cdot\frac12\norm{M\tp y/\lambda}^2=\frac1{2\lambda}\norm{M\tp
+y}^2$. Both $R$ and $\ell_i$ are differentiable, with
+$\nabla R(x)=x$ and $\ell_i'(z)=z-b_i$, so the optimality conditions
+read
+\[
+  x=\frac{M\tp y}\lambda,\qquad y=b-Mx :
+\]
+the dual solution is the vector of residuals, and the primal solution
+is a combination of the data points $a_i$ with the coefficients
+$y_i/\lambda$.
+
+\emph{With numbers.} Take $N=2$, $n=1$, $a_1=1$, $a_2=2$, $b=(1,3)$ and
+$\lambda=1$. The primal function is
+$\varphi(x)=\frac12(x-1)^2+\frac12(2x-3)^2+\frac12x^2$, with
+$\varphi'(x)=(x-1)+2(2x-3)+x=6x-7$; so the primal solution is
+$x=\frac76$. The residuals are
+$y=b-Mx=\bigl(1-\frac76,\,3-\frac{14}6\bigr)=\bigl(-\frac16,\frac23
+\bigr)$, and indeed $M\tp y=-\frac16+\frac43=\frac76=x$. The values:
+\begin{align*}
+  \varphi\bigl(\tfrac76\bigr)
+  &=\tfrac12\cdot\tfrac1{36}+\tfrac12\cdot\tfrac{16}{36}
+    +\tfrac12\cdot\tfrac{49}{36}=\tfrac{66}{72}=\tfrac{11}{12},\\
+  \psi\bigl(-\tfrac16,\tfrac23\bigr)
+  &=-\tfrac12\cdot\tfrac{17}{36}+\bigl(-\tfrac16+2\bigr)
+    -\tfrac12\cdot\tfrac{49}{36}
+   =\tfrac{-17+132-49}{72}=\tfrac{66}{72}=\tfrac{11}{12}.
+\end{align*}
+The two values agree, as \cref{conic:thm:fenchel-optimality} says.
+\end{example}
+
+\paragraph{Fenchel duality and Lagrangian duality.}
+\Cref{ch:lagrangian} attaches a dual problem to a constrained problem
+through multipliers. The two constructions give the same dual problems;
+each one is a special case of the other. Recall the setting of
+\cref{lagrangian:def:problem}: $f_0\colon\R^n\to\Rx$ is proper and
+convex, $f_1,\dots,f_p\colon\R^n\to\R$ are convex with real values, $A$
+is a $q\times n$ matrix and $b\in\R^q$; the problem is
+\begin{equation}
+\label{conic:eq:constrained}
+  \text{minimize}\quad f_0(x)\quad\text{subject to}\quad
+  f_i(x)\le0\ \ (i=1,\dots,p),\qquad Ax=b .
+\end{equation}
+Its Lagrangian is
+$\Lag(x,\lambda,\nu)=f_0(x)+\sum_{i=1}^p\lambda_if_i(x)
++\inner\nu{Ax-b}$ for $x\in\dom f_0$, $\lambda\in\R^p$ with
+$\lambda\ge0$, and $\nu\in\R^q$; and the Lagrangian dual problem
+(\cref{lagrangian:def:dual}) is to maximize
+$\inf_{x\in\dom f_0}\Lag(x,\lambda,\nu)$ over the pairs
+$(\lambda,\nu)$ with $\lambda\ge0$.
+
+\begin{proposition}[Lagrangian duality and Fenchel duality]
+\label{conic:prop:lagrange-fenchel}
+\begin{enumerate}
+  \item \emph{The Fenchel dual is a Lagrangian dual.} In the setting of
+        \cref{conic:def:fenchel}, the primal problem has the same
+        optimal value as the problem
+        \[
+          \text{minimize}\quad f(x)+h(z)\quad\text{over }(x,z)\in
+          \R^n\times\R^m\quad\text{subject to}\quad Mx-z=0 ,
+        \]
+        which has the form \eqref{conic:eq:constrained} with the
+        objective $(x,z)\mapsto f(x)+h(z)$, no inequality and $m$
+        equalities. For every multiplier $\nu\in\R^m$ of the
+        equalities,
+        \[
+          \inf_{(x,z)\in\dom f\times\dom h}
+          \bigl(f(x)+h(z)+\inner\nu{Mx-z}\bigr)=\psi(-\nu).
+        \]
+        So the Lagrangian dual of this problem is the Fenchel dual,
+        with $y=-\nu$.
+  \item \emph{The Lagrangian dual is a Fenchel dual.} For the problem
+        \eqref{conic:eq:constrained}, define on $\R^n\times\R^p$ and on
+        $\R^p\times\R^q$
+        \begin{align*}
+          F(x,u)&=\begin{cases}f_0(x)&\text{if }f_i(x)\le u_i
+          \text{ for }i=1,\dots,p,\\ +\infty&\text{otherwise,}
+          \end{cases}\\
+          H(u,w)&=\begin{cases}0&\text{if }u\le0\text{ and }w=b,\\
+          +\infty&\text{otherwise,}\end{cases}
+        \end{align*}
+        and the linear map $M(x,u)=(u,Ax)$. Then $F$ and $H$ are proper
+        and convex, the Fenchel primal problem of the triple
+        $(F,H,M)$ has the same optimal value as
+        \eqref{conic:eq:constrained}, and its dual function $\psi$
+        satisfies, for $(\lambda,\nu)\in\R^p\times\R^q$,
+        \[
+          \psi(-\lambda,-\nu)=\inf_{x\in\dom f_0}\Lag(x,\lambda,\nu)
+          \ \text{ if }\lambda\ge0,\qquad
+          \psi(-\lambda,-\nu)=-\infty\ \text{ otherwise.}
+        \]
+        So the Fenchel dual of $(F,H,M)$ is the Lagrangian dual of
+        \eqref{conic:eq:constrained}, with $y=(-\lambda,-\nu)$.
+  \item \emph{Slater's condition is the qualification condition.} If
+        there is $\tilde x\in\ri\dom f_0$ with $f_i(\tilde x)<0$ for
+        $i=1,\dots,p$ and $A\tilde x=b$, then the triple $(F,H,M)$ of
+        (ii) satisfies the hypothesis of \cref{conic:thm:fenchel}(ii).
+        Consequently the optimal values of \eqref{conic:eq:constrained}
+        and of its Lagrangian dual are equal, and when this common
+        value is finite the Lagrangian dual problem has a solution
+        $(\lambda,\nu)$.
+\end{enumerate}
+\end{proposition}
+
+Part (iii) is the first statement of Slater's theorem
+(\cref{lagrangian:thm:slater}), obtained here from the conjugate of a
+sum; the two proofs rest on the same argument, a subgradient of a value
+function.
+
+\begin{proof}
+\emph{Step 1: (i).} A pair $(x,z)$ satisfies $Mx-z=0$ exactly when
+$z=Mx$, and then $f(x)+h(z)=\varphi(x)$; so the infimum of $f(x)+h(z)$
+over these pairs is $\inf_x\varphi(x)=p_\star$. For $\nu\in\R^m$,
+$x\in\dom f$ and $z\in\dom h$, since
+$\inner\nu{Mx}=\inner{M\tp\nu}x$,
+\[
+  f(x)+h(z)+\inner\nu{Mx-z}
+  =-\bigl(\inner{-M\tp\nu}x-f(x)\bigr)-\bigl(\inner\nu z-h(z)\bigr).
+\]
+The first bracket depends only on $x\in\dom f$ and the second only on
+$z\in\dom h$; therefore, by \cref{conjugates:lem:sup-sum}, the supremum
+over $(x,z)$ of the sum of the two brackets is
+$\cj f(-M\tp\nu)+\cj h(\nu)$, and the infimum of the left side is
+\[
+  -\cj f(-M\tp\nu)-\cj h(\nu)
+  =-\cj f\bigl(M\tp(-\nu)\bigr)-\cj h\bigl(-(-\nu)\bigr)=\psi(-\nu).
+\]
+
+\emph{Step 2: (ii), $F$ and $H$ are proper and convex.} Let
+$E=\{(x,u)\in\R^n\times\R^p:f_i(x)-u_i\le0\text{ for }i=1,\dots,p\}$.
+Each function $(x,u)\mapsto f_i(x)-u_i$ is convex with real values (a
+convex function of $x$ plus a linear function of $u$), so each of its
+sublevel sets is convex, and $E$ is convex as an intersection of convex
+sets (\cref{sets:prop:operations}(i)). Then
+$F(x,u)=f_0(x)+\chf E(x,u)$ is a sum of two convex functions, hence
+convex (\cref{functions:prop:operations}), and $F$ is proper: for
+$x\in\dom f_0$ and $u_i=f_i(x)$, $F(x,u)=f_0(x)<+\infty$. The function
+$H$ is the indicator function of the non-empty convex set
+$\{u\in\R^p:u\le0\}\times\{b\}$, hence proper and convex.
+
+\emph{Step 3: (ii), the primal value.} By the definitions,
+$F(x,u)+H(M(x,u))=F(x,u)+H(u,Ax)$ equals $f_0(x)$ when
+$f_i(x)\le u_i\le0$ for all $i$ and $Ax=b$, and $+\infty$ otherwise. If
+this value is finite, then $f_i(x)\le0$ and $Ax=b$: the point $x$
+satisfies the constraints of \eqref{conic:eq:constrained}. Conversely,
+if $x$ satisfies these constraints, then $u=(f_1(x),\dots,f_p(x))\le0$
+gives the value $f_0(x)$. Hence the infimum over $(x,u)$ is the infimum
+of $f_0$ over the points that satisfy the constraints of
+\eqref{conic:eq:constrained}.
+
+\emph{Step 4: (ii), the conjugate of $H$.} For
+$(\lambda,\nu)\in\R^p\times\R^q$,
+\[
+  \cj H(\lambda,\nu)=\sup_{u\le0}\inner\lambda u+\inner\nu b .
+\]
+If $\lambda\ge0$, then $\inner\lambda u=\sum_i\lambda_iu_i\le0$ for
+$u\le0$, with the value $0$ at $u=0$: the supremum is $0$. If
+$\lambda_j<0$ for some $j$, the points $u=-te_j$, $t>0$, give
+$\inner\lambda u=-t\lambda_j\to+\infty$. Hence
+$\cj H(\lambda,\nu)=\inner\nu b$ if $\lambda\ge0$, and
+$\cj H(\lambda,\nu)=+\infty$ otherwise.
+
+\emph{Step 5: (ii), the dual function.} For
+$y=(y_1,y_2)\in\R^p\times\R^q$ and $(x,u)\in\R^n\times\R^p$,
+$\inner y{M(x,u)}=\inner{y_1}u+\inner{y_2}{Ax}
+=\inner{A\tp y_2}x+\inner{y_1}u$; so $M\tp y=(A\tp y_2,y_1)$. Let
+$y=(-\lambda,-\nu)$. If $\lambda$ has a negative coordinate, then
+$\cj H(-y)=\cj H(\lambda,\nu)=+\infty$ and $\psi(y)=-\infty$. Let
+$\lambda\ge0$. Then
+\[
+  \cj F(M\tp y)=\cj F(-A\tp\nu,-\lambda)
+  =\sup_{(x,u)\in\dom F}\bigl(-\inner{A\tp\nu}x-\inner\lambda u
+   -f_0(x)\bigr),
+\]
+where $\dom F$ is the set of the pairs $(x,u)$ with $x\in\dom f_0$ and
+$u_i\ge f_i(x)$ for all $i$. For a fixed $x\in\dom f_0$, since
+$\lambda_i\ge0$, the largest value of $-\inner\lambda u
+=-\sum_i\lambda_iu_i$ over these $u$ is $-\sum_i\lambda_if_i(x)$,
+attained at $u_i=f_i(x)$. Hence, using
+$\inner{A\tp\nu}x=\inner\nu{Ax-b}+\inner\nu b$,
+\begin{align*}
+  \cj F(M\tp y)
+  &=\sup_{x\in\dom f_0}\Bigl(-f_0(x)-\sum_{i=1}^p\lambda_if_i(x)
+    -\inner\nu{Ax-b}\Bigr)-\inner\nu b\\
+  &=-\inf_{x\in\dom f_0}\Lag(x,\lambda,\nu)-\inner\nu b .
+\end{align*}
+With Step~4, $\cj H(-y)=\cj H(\lambda,\nu)=\inner\nu b$, and
+\[
+  \psi(y)=-\cj F(M\tp y)-\cj H(-y)
+  =\inf_{x\in\dom f_0}\Lag(x,\lambda,\nu)+\inner\nu b-\inner\nu b
+  =\inf_{x\in\dom f_0}\Lag(x,\lambda,\nu).
+\]
+
+\emph{Step 6: (iii), a point of $\ri\dom H$.} Put
+$\tilde u_i=\frac12f_i(\tilde x)$ for $i=1,\dots,p$ and
+$\delta=\min_i\frac14\abs{f_i(\tilde x)}>0$ (if $p=0$ there is no
+variable $u$, and what concerns $u$ below is empty). Since
+$f_i(\tilde x)<0$,
+\begin{equation}
+\label{conic:eq:slater-room}
+  \tilde u_i-f_i(\tilde x)=\tfrac12\abs{f_i(\tilde x)}\ge2\delta
+  \qquad\text{and}\qquad
+  -\tilde u_i=\tfrac12\abs{f_i(\tilde x)}\ge2\delta .
+\end{equation}
+The set $\{u\in\R^p:u\le0\}$ contains the ball $B(\tilde u,\delta)$: if
+$\norm{u-\tilde u}<\delta$, then
+$u_i<\tilde u_i+\delta\le-2\delta+\delta<0$. So $\tilde u$ is an
+interior point of this set, hence a point of its relative interior
+(first remark after \cref{sets:def:relative-interior}). The set $\{b\}$
+is an affine subspace, equal to its relative interior (third remark
+after \cref{sets:def:relative-interior}). By
+\cref{sets:prop:ri-operations}(ii),
+$(\tilde u,b)\in\ri\{u\le0\}\times\ri\{b\}=\ri\dom H$, and
+$M(\tilde x,\tilde u)=(\tilde u,A\tilde x)=(\tilde u,b)$.
+
+\emph{Step 7: (iii), $(\tilde x,\tilde u)\in\ri\dom F$.} Let
+$E_0=\aff\dom f_0$. Since $\dom F\subset\dom f_0\times\R^p\subset
+E_0\times\R^p$ and $E_0\times\R^p$ is an affine subspace,
+$\aff\dom F\subset E_0\times\R^p$. Since $\tilde x\in\ri\dom f_0$,
+there is $r>0$ with $B(\tilde x,r)\cap E_0\subset\dom f_0$. Each $f_i$
+is convex with real values, hence continuous on $\R^n$
+(\cref{functions:thm:continuity}, with $\ri\dom f_i=\R^n$); so there is
+$r_1\in(0,r]$ such that $\norm{x-\tilde x}<r_1$ implies
+$f_i(x)<f_i(\tilde x)+\delta$ for every $i$. Let
+$\rho=\min(r_1,\delta)$, and let $(x,u)\in E_0\times\R^p$ with
+$\norm{(x,u)-(\tilde x,\tilde u)}<\rho$. Then $\norm{x-\tilde x}<r_1$
+and $\abs{u_i-\tilde u_i}<\delta$; so $x\in\dom f_0$, and by
+\eqref{conic:eq:slater-room},
+\[
+  f_i(x)<f_i(\tilde x)+\delta\le(\tilde u_i-2\delta)+\delta
+  =\tilde u_i-\delta<u_i\qquad(i=1,\dots,p).
+\]
+So $(x,u)\in\dom F$. We have shown
+\[
+  B\bigl((\tilde x,\tilde u),\rho\bigr)\cap\aff\dom F
+  \subset B\bigl((\tilde x,\tilde u),\rho\bigr)\cap(E_0\times\R^p)
+  \subset\dom F ;
+\]
+therefore, by \cref{sets:def:relative-interior},
+$(\tilde x,\tilde u)\in\ri\dom F$.
+
+\emph{Step 8: (iii), conclusion.} By Steps~6 and~7, the point
+$(\tilde x,\tilde u)\in\ri\dom F$ has $M(\tilde x,\tilde u)\in\ri\dom
+H$; therefore, by \cref{conic:thm:fenchel}(ii), the optimal value of
+the Fenchel primal problem of $(F,H,M)$ equals $\sup_y\psi(y)$, with a
+maximizer $y$ when this value is finite. By (ii), the first number is
+the optimal value of \eqref{conic:eq:constrained}, the second is the
+optimal value of the Lagrangian dual, and a maximizer
+$y=(-\lambda,-\nu)$ of $\psi$ has $\psi(y)>-\infty$, hence
+$\lambda\ge0$: the pair $(\lambda,\nu)$ is a solution of the Lagrangian
+dual problem.
+\end{proof}
+
+% =====================================================================
+\section{Cones and conic programs}
+\label{conic:sec:programs}
+% =====================================================================
+
+\paragraph{Motivation.} A linear program in standard form
+(\cref{linear:def:program}) minimizes a linear function
+$\inner cx$ over the points that satisfy $Ax=b$ and $x\ge0$. The
+condition $x\ge0$ says that $x$ belongs to the orthant $\R^n_+$, a
+closed convex cone. Nothing in the statement of the problem uses the
+flat faces of the orthant; so we may replace the orthant by another
+closed convex cone $K$. The gain is large: with the cone of the
+Euclidean norm, constraints such as $\norm{Bx+d}\le t$ become
+available, and with the cone of positive semidefinite matrices,
+constraints on eigenvalues. The price is the subject of
+\cref{conic:sec:strong}. In the dual of a linear program the
+condition on the dual variable is again a sign condition; for a general
+cone $K$ this role is played by the \emph{dual cone} of $K$.
+
+\subsection{Dual cones}
+
+Recall from \cref{separation:def:polar} the polar and the dual cone of
+a non-empty set $K\subset\R^n$:
+\[
+  \polar K=\{y:\inner yx\le0\text{ for all }x\in K\},\qquad
+  \dcone K=-\polar K=\{y:\inner yx\ge0\text{ for all }x\in K\}.
+\]
+A vector $y$ is in $\dcone K$ when the linear function
+$x\mapsto\inner yx$ is non-negative on $K$: the elements of $\dcone K$
+are the linear inequalities satisfied by all the points of $K$.
+
+\begin{lemma}[Dual cones]
+\label{conic:lem:dual-cone}
+Let $K\subset\R^n$ be a non-empty closed convex cone.
+\begin{enumerate}
+  \item $\dcone K$ is a non-empty closed convex cone, and
+        $\dcone{(\dcone K)}=K$.
+  \item For $g\in\R^n$: $\sup_{x\in K}\inner gx=0$ if $-g\in\dcone K$,
+        and $\sup_{x\in K}\inner gx=+\infty$ otherwise. That is,
+        $\cj{(\chf K)}=\chf{-\dcone K}$.
+  \item If $K_1\subset\R^{n_1}$ and $K_2\subset\R^{n_2}$ are non-empty
+        cones, then
+        $\dcone{(K_1\times K_2)}=\dcone{K_1}\times\dcone{K_2}$.
+  \item $\dcone{(\R^n)}=\{0\}$ and $\dcone{\{0\}}=\R^n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(i).} By \cref{separation:prop:polar}(i), $\polar K$ is a
+non-empty closed convex cone; its image $\dcone K=-\polar K$ by the
+linear bijection $y\mapsto-y$, which is continuous with a continuous
+inverse, is again a non-empty closed convex cone. Next, a point $x$ is
+in $\dcone{(\dcone K)}$ if and only if $\inner xy\ge0$ for all
+$y\in\dcone K$. Writing $y=-z$ with $z\in\polar K$, this says
+$\inner xz\le0$ for all $z\in\polar K$, that is, $x\in K^{\circ\circ}$.
+Since $K$ is a non-empty closed convex cone, $K^{\circ\circ}=K$
+(\cref{separation:thm:bipolar}). Hence $\dcone{(\dcone K)}=K$.
+
+\emph{(ii).} By \cref{conjugates:ex:support}(v), the support function
+of the cone $K$ is $\chf{\polar K}$: the supremum is $0$ if
+$g\in\polar K$ and $+\infty$ otherwise. And $g\in\polar K=-\dcone K$ if
+and only if $-g\in\dcone K$. The support function of $K$ is the
+conjugate of $\chf K$ (\cref{conjugates:def:support}).
+
+\emph{(iii).} Let $(y_1,y_2)\in\dcone{K_1}\times\dcone{K_2}$. For
+$(x_1,x_2)\in K_1\times K_2$,
+$\inner{(y_1,y_2)}{(x_1,x_2)}=\inner{y_1}{x_1}+\inner{y_2}{x_2}\ge0+0$;
+so $(y_1,y_2)\in\dcone{(K_1\times K_2)}$. Conversely let
+$(y_1,y_2)\in\dcone{(K_1\times K_2)}$. A non-empty cone contains $0$
+(\cref{sets:def:cone}); so for $x_1\in K_1$ the pair $(x_1,0)$ is in
+$K_1\times K_2$, and $\inner{y_1}{x_1}=\inner{(y_1,y_2)}{(x_1,0)}\ge0$.
+Hence $y_1\in\dcone{K_1}$; in the same way, with the pairs $(0,x_2)$,
+$y_2\in\dcone{K_2}$.
+
+\emph{(iv).} If $\inner yx\ge0$ for all $x\in\R^n$, then $x=-y$ gives
+$-\norm y^2\ge0$, so $y=0$; and $y=0$ is in $\dcone{(\R^n)}$. For
+$K=\{0\}$, every $y$ satisfies $\inner y0=0\ge0$.
+\end{proof}
+
+Part (i) says that passing to the dual cone twice gives the cone back:
+this is why the dual of the dual of a conic program will be the
+program itself. By part (iv), a variable that is \emph{free} (cone
+$\R^n$) is dual to an \emph{equality} (cone $\{0\}$), and by part (iii)
+these can be mixed with other cones in a product.
+
+\begin{example}[A wedge and its dual]
+\label{conic:ex:wedge}
+In $\R^2$ let $K=\cone\{(1,0),(1,1)\}$, the wedge of opening angle
+$45^\circ$ of \cref{separation:ex:polar}, whose polar is
+$\polar K=\{y:y_1\le0,\ y_1+y_2\le0\}$. Hence
+\[
+  \dcone K=-\polar K=\{y:\ y_1\ge0,\ y_1+y_2\ge0\} ,
+\]
+the wedge between the half-lines of directions $(0,1)$ and $(1,-1)$, of
+opening angle $135^\circ$ (\cref{conic:fig:dual-cones}). The two
+inequalities are the conditions $\inner y{(1,0)}\ge0$ and
+$\inner y{(1,1)}\ge0$ on the two generators of $K$. The narrower the
+cone, the wider its dual: each boundary half-line of $\dcone K$ is
+orthogonal to a boundary half-line of $K$, since
+$\inner{(0,1)}{(1,0)}=0$ and $\inner{(1,-1)}{(1,1)}=0$. For instance
+$y=(1,-1)\in\dcone K$ is not in $K$, and
+$\inner y{(1,1)}=0$, $\inner y{(1,0)}=1\ge0$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.9, >=Stealth]
+  \fill[bookdef!14] (0,0) -- (0,3) -- (3,3) -- (3,-3) -- cycle;
+  \fill[bookaccent!30] (0,0) -- (3,0) -- (3,3) -- cycle;
+  \draw[->, black!45] (-1.3,0) -- (3.6,0) node[right] {$x_1$};
+  \draw[->, black!45] (0,-3.2) -- (0,3.4) node[above] {$x_2$};
+  \draw[bookdef, very thick] (0,3) -- (0,0) -- (3,-3);
+  \draw[bookaccent, very thick] (3,0) -- (0,0) -- (3,3);
+  \node[bookaccent] at (2.35,0.95) {$K$};
+  \node[bookdef] at (2.45,-1.45) {$\dcone K$};
+  \node[bookdef] at (1.55,2.6) {$\dcone K$};
+  \fill (1,0) circle (1.5pt);
+  \node[anchor=south] at (1.5,0.02) {\small$(1,0)$};
+  \fill (1,1) circle (1.5pt);
+  \draw[thin] (1,1) -- (0.8,1.7);
+  \node[anchor=south] at (0.78,1.68) {\small$(1,1)$};
+  \fill[bookdef] (1,-1) circle (1.5pt);
+  \node[bookdef, anchor=south west] at (1.12,-0.98) {\small$(1,-1)$};
+  \fill[bookdef] (0,1) circle (1.5pt);
+  \node[bookdef, left] at (-0.02,1) {\small$(0,1)$};
+\end{tikzpicture}
+\caption{The wedge $K=\cone\{(1,0),(1,1)\}$ (darker blue, between the
+blue half-lines) and its dual cone $\dcone K$ (light green together
+with the blue part, between the green half-lines through $(0,1)$ and
+$(1,-1)$). The dual cone contains $K$ and is three times as wide.}
+\label{conic:fig:dual-cones}
+\end{figure}
+
+\paragraph{Three cones.} Almost all the conic programs met in practice
+use three cones and their products: the orthant $\R^n_+$, the cone of
+the Euclidean norm defined below, and the cone $\Sym_n^+$ of positive
+semidefinite matrices. All three are equal to their dual cones; such a
+cone is called \emph{self-dual}. For the orthant this was checked after
+\cref{sets:prop:psd-cone}, and for $\Sym_n^+$ this is
+\cref{sets:prop:psd-cone}(iv).
+
+\begin{definition}[Second-order cone]
+\label{conic:def:soc}
+Let $k\ge1$. The \emph{second-order cone} of $\R^{k+1}=\R^k\times\R$ is
+\[
+  \mathcal Q_{k+1}=\{(u,t)\in\R^k\times\R:\ \norm u\le t\},
+\]
+where $\norm\cdot$ is the Euclidean norm of $\R^k$.
+\end{definition}
+
+The cone $\mathcal Q_{k+1}$ is the epigraph of the Euclidean norm; it
+is also called the \emph{Lorentz cone} or, for $k=2$, the
+\emph{ice-cream cone} (left panel of \cref{sets:fig:cones}). For $k=1$
+it is the wedge $\{(u,t):\abs u\le t\}$ of the plane.
+
+\begin{proposition}[The second-order cone is self-dual]
+\label{conic:prop:soc-selfdual}
+Let $k\ge1$.
+\begin{enumerate}
+  \item $\mathcal Q_{k+1}$ is a closed convex cone.
+  \item The interior of $\mathcal Q_{k+1}$ is
+        $\{(u,t):\norm u<t\}$; this set is not empty and is the
+        relative interior of $\mathcal Q_{k+1}$.
+  \item $\dcone{(\mathcal Q_{k+1})}=\mathcal Q_{k+1}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(i).} $\mathcal Q_{k+1}$ is a convex cone by
+\cref{sets:ex:cones}(iii). Let $(u_j,t_j)\in\mathcal Q_{k+1}$ converge
+to $(u,t)$. The norm is continuous, so $\norm{u_j}\to\norm u$, and the
+inequalities $\norm{u_j}\le t_j$ give $\norm u\le t$ in the limit:
+$(u,t)\in\mathcal Q_{k+1}$. So $\mathcal Q_{k+1}$ is closed.
+
+\emph{(ii).} Let $\norm u<t$ and $r=\frac12(t-\norm u)>0$. If
+$\norm{(v,\tau)-(u,t)}<r$, then $\norm{v-u}<r$ and $\abs{\tau-t}<r$, so
+by the triangle inequality
+\[
+  \norm v\le\norm u+\norm{v-u}<\norm u+r=t-r<\tau .
+\]
+Hence $B((u,t),r)\subset\mathcal Q_{k+1}$, and $(u,t)$ is an interior
+point. Conversely, let $(u,t)\in\mathcal Q_{k+1}$ with $\norm u=t$. For
+every $\eps>0$ the point $(u,t-\frac\eps2)$ is in $B((u,t),\eps)$ and
+is not in $\mathcal Q_{k+1}$, because $\norm u=t>t-\frac\eps2$. So
+$(u,t)$ is not an interior point. The interior contains $(0,1)$;
+therefore, by \cref{sets:cor:interior},
+$\ri\mathcal Q_{k+1}=\intr\mathcal Q_{k+1}$.
+
+\emph{(iii), $\mathcal Q_{k+1}\subset\dcone{(\mathcal Q_{k+1})}$.} Let
+$(v,\tau)$ and $(u,t)$ be in $\mathcal Q_{k+1}$. By the Cauchy--Schwarz
+inequality (\linalg{Theorem~9.6}), $\inner vu\ge-\norm v\norm u$, and
+$\norm v\norm u\le\tau t$ because $0\le\norm v\le\tau$ and
+$0\le\norm u\le t$. Hence
+\[
+  \inner{(v,\tau)}{(u,t)}=\inner vu+\tau t\ge-\norm v\norm u+\tau t
+  \ge-\tau t+\tau t=0 .
+\]
+
+\emph{(iii), $\dcone{(\mathcal Q_{k+1})}\subset\mathcal Q_{k+1}$.} Let
+$(v,\tau)\in\dcone{(\mathcal Q_{k+1})}$. The point $(0,1)$ is in
+$\mathcal Q_{k+1}$, so $\tau=\inner{(v,\tau)}{(0,1)}\ge0$. If $v=0$,
+then $\norm v=0\le\tau$. If $v\ne0$, the point $(-v,\norm v)$ is in
+$\mathcal Q_{k+1}$, so
+\[
+  0\le\inner{(v,\tau)}{(-v,\norm v)}=-\norm v^2+\tau\norm v
+  =\norm v\,(\tau-\norm v),
+\]
+and dividing by $\norm v>0$ gives $\norm v\le\tau$. In both cases
+$(v,\tau)\in\mathcal Q_{k+1}$.
+\end{proof}
+
+\bookroom{17\baselineskip}
+For $k=1$ the cone $\mathcal Q_2=\{(u,t):\abs u\le t\}$ is a wedge of
+the plane with a right angle at the origin
+(\cref{conic:fig:soc-plane}): its two boundary directions $(1,1)$ and
+$(-1,1)$ are orthogonal. The test point $(-v,\norm v)$ of the proof is
+the boundary direction on the other side of the axis from $(v,\tau)$: a
+vector $(v,\tau)$ outside the cone makes an obtuse angle with this test
+point. For $(v,\tau)=(2,1)$, which is not in $\mathcal Q_2$, the test
+point is $(-2,2)$ and $\inner{(2,1)}{(-2,2)}=-4+2=-2<0$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95, >=Stealth]
+  \fill[bookaccent!22] (0,0) -- (-3,3) -- (3,3) -- cycle;
+  \draw[->, black!45] (-3.4,0) -- (3.7,0) node[right] {$u$};
+  \draw[->, black!45] (0,-0.6) -- (0,3.5) node[above] {$t$};
+  \draw[bookaccent, very thick] (-3,3) -- (0,0) -- (3,3);
+  \node[bookaccent] at (0.7,2.6) {$\mathcal Q_2$};
+  \draw[->, bookpitfall, very thick] (0,0) -- (2,1);
+  \draw[->, bookexample, very thick] (0,0) -- (-2,2);
+  \node[bookpitfall, right] at (2.02,0.95) {\small$(v,\tau)=(2,1)$};
+  \node[bookexample, left] at (-2.08,1.9) {\small$(-v,\norm v)=(-2,2)$};
+  \draw[black!60] (0.2,0.2) -- (0,0.4) -- (-0.2,0.2);
+\end{tikzpicture}
+\caption{The second-order cone $\mathcal Q_2=\{(u,t):\abs u\le t\}$ of
+the plane (blue); the small square at the origin marks the right angle
+between its two boundary half-lines. The red vector $(2,1)$ is outside
+the cone; the orange vector $(-2,2)$, a point of the boundary of the
+cone, makes an obtuse angle with it: their inner product is $-2$. So
+$(2,1)$ is not in the dual cone.}
+\label{conic:fig:soc-plane}
+\end{figure}
+
+\begin{pitfall}[Not every cone is self-dual]
+\pagelabel{conic:pit:selfdual}
+The wedge of \cref{conic:ex:wedge} is strictly smaller than its dual
+cone. Self-duality also depends on the inner product: the cone
+$\Sym_n^+$ is self-dual for the inner product $\inner XY=\tr(XY)$ of
+$\Sym_n$. In a dual conic program the cone that appears is always
+$\dcone K$; it may be replaced by $K$ only for a self-dual cone.
+\end{pitfall}
+
+\subsection{Conic programs and their duals}
+
+For a closed convex cone $K\subset\R^k$ and $u,v\in\R^k$ we write
+\[
+  u\preceq_Kv\quad\text{when}\quad v-u\in K .
+\]
+For $K=\R^k_+$ this is the inequality $u\le v$ coordinate by coordinate,
+and for $K=\Sym_n^+$ it is the order $U\preceq V$ of symmetric matrices
+of \cref{sets:sec:psd}. The notation is only a shorthand: every
+statement below is written with the membership $v-u\in K$.
+
+\bookroom{17\baselineskip}
+\begin{definition}[Conic program]
+\label{conic:def:program}
+Let $K\subset\R^n$ be a non-empty closed convex cone.
+\begin{enumerate}
+  \item A \emph{conic program in standard form} is a problem
+        \[
+          \text{minimize}\quad\inner cx\quad\text{subject to}\quad
+          Ax=b,\quad x\in K ,
+        \]
+        where $A$ is a $q\times n$ matrix, $b\in\R^q$ and $c\in\R^n$.
+  \item A \emph{conic program in inequality form} is a problem
+        \[
+          \text{minimize}\quad\inner cx\quad\text{subject to}\quad
+          e-Gx\in K\qquad(\text{that is, }Gx\preceq_Ke),
+        \]
+        where now $K\subset\R^k$, $G$ is a $k\times n$ matrix,
+        $e\in\R^k$ and $c\in\R^n$; the variable $x$ is free in $\R^n$.
+\end{enumerate}
+A point that satisfies the constraints is \emph{feasible}; the
+\emph{optimal value} $p_\star\in[-\infty,+\infty]$ is the infimum of
+$\inner cx$ over the feasible points ($+\infty$ if there is none); a
+\emph{solution} is a feasible point $x$ with $\inner cx=p_\star$. A
+feasible point is \emph{strictly feasible} if, moreover, $x\in\ri K$ in
+standard form, or $e-Gx\in\ri K$ in inequality form.
+\end{definition}
+
+With $K=\R^n_+$ these are the linear programs in standard form and in
+inequality form of \cref{linear:def:program}. When $K$ has a non-empty
+interior, $\ri K=\intr K$ (\cref{sets:cor:interior}), and strict
+feasibility means that the conic constraint holds with room to spare:
+$x>0$ coordinate by coordinate for the orthant, $\norm u<t$ for the
+second-order cone (\cref{conic:prop:soc-selfdual}(ii)), a positive
+definite matrix for $\Sym_n^+$ (\cref{sets:prop:psd-cone}(ii)).
+
+\paragraph{Finding the dual.} Let $x$ be feasible for the standard
+form. For any $y\in\R^q$, since $Ax=b$,
+\[
+  \inner cx=\inner cx-\inner y{Ax-b}=\inner by+\inner{c-A\tp y}x .
+\]
+If the vector $s=c-A\tp y$ has a non-negative inner product with every
+point of $K$, that is, if $s\in\dcone K$, then $\inner cx\ge\inner by$:
+the number $\inner by$ is a lower bound of the optimal value. The dual
+problem looks for the best such bound.
+
+\begin{definition}[Dual of a conic program]
+\label{conic:def:dual}
+\begin{enumerate}
+  \item The \emph{dual} of the standard form program
+        ``minimize $\inner cx$ subject to $Ax=b$, $x\in K$'' is the
+        problem in the variable $y\in\R^q$
+        \[
+          \text{maximize}\quad\inner by\quad\text{subject to}\quad
+          c-A\tp y\in\dcone K .
+        \]
+  \item The \emph{dual} of the inequality form program
+        ``minimize $\inner cx$ subject to $e-Gx\in K$'' is the problem
+        in the variable $\lambda\in\R^k$
+        \[
+          \text{maximize}\quad-\inner e\lambda\quad\text{subject to}
+          \quad G\tp\lambda+c=0,\quad\lambda\in\dcone K .
+        \]
+\end{enumerate}
+In both cases the \emph{optimal value} $d_\star\in[-\infty,+\infty]$ of
+the dual is the supremum of its objective over its feasible points
+($-\infty$ if there is none), a \emph{dual solution} is a dual
+feasible point whose value is $d_\star$, and a dual feasible point is
+\emph{strictly feasible} if $c-A\tp y\in\ri\dcone K$ in (i), or
+$\lambda\in\ri\dcone K$ in (ii). In (i), the vector $s=c-A\tp y$ is
+called the \emph{slack} of $y$.
+\end{definition}
+
+For $K=\R^n_+=\dcone K$, the dual (i) is ``maximize $\inner by$ subject
+to $A\tp y\le c$'', the dual of a linear program in standard form
+(\cref{linear:def:dual}). The two definitions are two views of one
+construction, and the construction is an involution:
+
+\bookroom{19\baselineskip}
+\begin{proposition}[The two forms, and the dual of the dual]
+\label{conic:prop:forms}
+\begin{enumerate}
+  \item \emph{Standard form as inequality form.} A point $x$ is
+        feasible for ``$Ax=b$, $x\in K$'' if and only if
+        $\tilde e-\tilde Gx\in\{0\}\times K$, where
+        $\tilde G=\begin{psmallmatrix}A\\-I\end{psmallmatrix}$ and
+        $\tilde e=\begin{psmallmatrix}b\\0\end{psmallmatrix}$; and
+        $\{0\}\times K\subset\R^q\times\R^n$ is a closed convex cone.
+  \item \emph{Inequality form as standard form.} A point $x$ is
+        feasible for ``$e-Gx\in K$'' if and only if the pair
+        $(x,s)$ with $s=e-Gx$ is feasible for the standard form
+        program in the variable $(x,s)\in\R^n\times\R^k$
+        \[
+          \text{minimize}\quad\inner cx+\inner 0s\quad\text{subject to}
+          \quad Gx+s=e,\quad(x,s)\in\R^n\times K ,
+        \]
+        with the same value of the objective. The dual
+        (\cref{conic:def:dual}(i)) of this standard form program is,
+        after the change of variable $\lambda=-y$, the dual of
+        \cref{conic:def:dual}(ii).
+  \item \emph{The dual of the dual is the primal.} The dual of the
+        standard form program, written as the minimization of
+        $\inner{-b}y$ subject to $c-A\tp y\in\dcone K$, is an
+        inequality form program with the cone $\dcone K$. Its dual
+        (\cref{conic:def:dual}(ii)) is
+        ``maximize $-\inner cx$ subject to $Ax=b$, $x\in K$'', that is,
+        the original program up to the sign of the objective.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(i).} $\tilde e-\tilde Gx=(b-Ax,\,x)$, which is in $\{0\}\times K$
+if and only if $Ax=b$ and $x\in K$. The set $\{0\}\times K$ is a product
+of two closed convex cones, hence a closed convex cone.
+
+\emph{(ii).} If $e-Gx\in K$ and $s=e-Gx$, then $Gx+s=e$ and
+$(x,s)\in\R^n\times K$; conversely, if $Gx+s=e$ and $s\in K$, then
+$e-Gx=s\in K$. The objective $\inner cx+\inner0s=\inner cx$ is the
+same. The constraint matrix of the standard form program is the
+$k\times(n+k)$ matrix $(G\ \ I)$, with transpose
+$y\mapsto(G\tp y,y)$, the cost vector is $(c,0)$ and the right-hand
+side is $e$. By \cref{conic:lem:dual-cone}(iii) and (iv),
+$\dcone{(\R^n\times K)}=\{0\}\times\dcone K$. So the dual of
+\cref{conic:def:dual}(i) reads
+\[
+  \text{maximize}\quad\inner ey\quad\text{subject to}\quad
+  (c,0)-(G\tp y,y)\in\{0\}\times\dcone K ,
+\]
+that is, $c-G\tp y=0$ and $-y\in\dcone K$. With $\lambda=-y$: maximize
+$-\inner e\lambda$ subject to $G\tp\lambda+c=0$,
+$\lambda\in\dcone K$.
+
+\emph{(iii).} Maximizing $\inner by$ is minimizing $\inner{-b}y$, and
+the constraint $c-A\tp y\in\dcone K$ has the form $e-Gy\in\dcone K$
+with $G=A\tp$ (an $n\times q$ matrix) and $e=c$. The cone $\dcone K$ is
+non-empty, closed and convex (\cref{conic:lem:dual-cone}(i)). The dual
+of this inequality form program, by \cref{conic:def:dual}(ii) with the
+cost vector $-b$ and a variable now called $x\in\R^n$, is: maximize
+$-\inner cx$ subject to $(A\tp)\tp x+(-b)=0$ and
+$x\in\dcone{(\dcone K)}$. Since $(A\tp)\tp=A$ and
+$\dcone{(\dcone K)}=K$ (\cref{conic:lem:dual-cone}(i)), the
+constraints are $Ax=b$ and $x\in K$.
+\end{proof}
+
+\begin{theorem}[Weak duality for conic programs]
+\label{conic:thm:weak}
+Let $K\subset\R^n$ be a non-empty closed convex cone, and consider the
+standard form program of \cref{conic:def:program}(i) and its dual. If
+$x$ is primal feasible and $y$ is dual feasible, with slack
+$s=c-A\tp y$, then
+\[
+  \inner cx-\inner by=\inner sx\ge0 .
+\]
+Consequently $d_\star\le p_\star$. In particular, if $p_\star=-\infty$
+the dual has no feasible point, and if $d_\star=+\infty$ the primal has
+no feasible point.
+\end{theorem}
+
+\begin{proof}
+Since $Ax=b$,
+$\inner by=\inner{Ax}y=\inner x{A\tp y}$, so
+$\inner cx-\inner by=\inner{c-A\tp y}x=\inner sx$. Since $s\in\dcone K$
+and $x\in K$, $\inner sx\ge0$ by the definition of the dual cone. Hence
+$\inner by\le\inner cx$ for every dual feasible $y$ and every primal
+feasible $x$. If both problems have feasible points, taking the
+supremum over $y$ and the infimum over $x$ gives $d_\star\le p_\star$.
+If the primal has none, $p_\star=+\infty$; if the dual has none,
+$d_\star=-\infty$; in both cases $d_\star\le p_\star$. Finally, if
+$p_\star=-\infty$, a dual feasible $y$ would give
+$\inner by\le p_\star=-\infty$, which is impossible; and if
+$d_\star=+\infty$, a primal feasible $x$ would give
+$\inner cx\ge d_\star=+\infty$, which is impossible.
+\end{proof}
+
+The number $\inner sx=\inner cx-\inner by$ is the \emph{duality gap of
+the pair} $(x,y)$: a primal feasible point and a dual feasible point
+bracket both optimal values in an interval of this length. For the
+inequality form, the same computation gives, for $x$ with
+$e-Gx\in K$ and $\lambda\in\dcone K$ with $G\tp\lambda+c=0$,
+\begin{equation}
+\label{conic:eq:weak-inequality}
+  \inner cx-\bigl(-\inner e\lambda\bigr)
+  =-\inner{G\tp\lambda}x+\inner e\lambda=\inner\lambda{e-Gx}\ge0 .
+\end{equation}
+
+\bookroom{12\baselineskip}
+\begin{example}[A conic program on the second-order cone]
+\label{conic:ex:soc-program}
+In $\R^3$, with points written $x=(u_1,u_2,t)$, take
+$K=\mathcal Q_3$, $c=(3,4,0)$, $A=(0\ \ 0\ \ 1)$ and $b=1$:
+\[
+  \text{minimize}\quad3u_1+4u_2\quad\text{subject to}\quad t=1,\quad
+  \sqrt{u_1^2+u_2^2}\le t .
+\]
+\emph{Primal.} The feasible points are the $(u,1)$ with $\norm u\le1$:
+a disc. By the Cauchy--Schwarz inequality,
+$3u_1+4u_2\ge-\norm{(3,4)}\norm u\ge-5$, with equality at
+$u=-\frac15(3,4)$. So $p_\star=-5$, attained at
+$x=\bigl(-\frac35,-\frac45,1\bigr)$.
+
+\emph{Dual.} Here $q=1$, $A\tp y=(0,0,y)$ and
+$\dcone K=\mathcal Q_3$ (\cref{conic:prop:soc-selfdual}(iii)). The dual
+is
+\[
+  \text{maximize}\quad y\quad\text{subject to}\quad
+  s=(3,4,-y)\in\mathcal Q_3,\ \text{ that is, }\ 5\le-y .
+\]
+So $d_\star=-5$, attained at $y=-5$, with slack $s=(3,4,5)$.
+
+\emph{Check.} $p_\star=d_\star=-5$, and the gap of the pair is
+$\inner sx=3\cdot\bigl(-\frac35\bigr)+4\cdot\bigl(-\frac45\bigr)
++5\cdot1=-\frac95-\frac{16}5+5=0$. For the feasible pair
+$x=(0,0,1)$, $y=-6$, the slack is $s=(3,4,6)$ and the gap is
+$\inner sx=6=\inner cx-\inner by=0-(-6)$.
+\end{example}
+
+% =====================================================================
+\section{Strong duality and complementary slackness}
+\label{conic:sec:strong}
+% =====================================================================
+
+For linear programs, the optimal values of a program and of its dual
+are equal as soon as one of them is finite, and both are then attained
+(\cref{linear:thm:strong}). The proof used Farkas' lemma, which rests
+on the fact that a finitely generated cone is closed
+(\cref{sets:thm:fg-cone-closed}). For a general cone $K$ the image
+$\{Ax:x\in K\}$ need not be closed, as the pitfall ``Farkas' lemma
+needs finitely many generators''
+(p.~\pageref{separation:pit:farkas-psd}) shows, and the equality can
+fail. It holds when one of the two problems is strictly feasible; the
+proof is an application of the Fenchel--Rockafellar theorem.
+
+\bookroom{17\baselineskip}
+\begin{theorem}[Strong duality for conic programs]
+\label{conic:thm:strong}
+Let $K\subset\R^n$ be a non-empty closed convex cone, $A$ a $q\times n$
+matrix, $b\in\R^q$, $c\in\R^n$. Let $p_\star$ be the optimal value of
+the standard form program ``minimize $\inner cx$ subject to $Ax=b$,
+$x\in K$'' and $d_\star$ the optimal value of its dual ``maximize
+$\inner by$ subject to $c-A\tp y\in\dcone K$''.
+\begin{enumerate}
+  \item If the primal has a strictly feasible point (a point
+        $\tilde x\in\ri K$ with $A\tilde x=b$), then $p_\star<+\infty$
+        and $d_\star=p_\star$; if moreover $p_\star$ is finite, the
+        dual has a solution.
+  \item If the dual has a strictly feasible point (a point $\tilde y$
+        with $c-A\tp\tilde y\in\ri\dcone K$), then $d_\star>-\infty$
+        and $p_\star=d_\star$; if moreover $d_\star$ is finite, the
+        primal has a solution.
+  \item If both have strictly feasible points, then
+        $p_\star=d_\star$ is finite, and both problems have solutions.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The idea: the conic program is the Fenchel primal problem of the
+functions $f=\inner c\cdot+\chf K$ and $h=\chf{\{b\}}$ with the matrix
+$M=A$. Its Fenchel dual is the conic dual, the qualification condition
+is strict feasibility of the primal, and the symmetric condition of
+\cref{conic:cor:fenchel-symmetric} is strict feasibility of the dual.
+
+\emph{Step 1: the Fenchel pair.} On $\R^n$ let
+$f(x)=\inner cx+\chf K(x)$, and on $\R^q$ let $h=\chf{\{b\}}$. Both are
+proper and convex, with $\dom f=K$ and $\dom h=\{b\}$; both are closed,
+because their epigraphs $\{(x,r):x\in K,\ r\ge\inner cx\}$ and
+$\{b\}\times[0,+\infty)$ are closed sets ($K$ is closed and
+$x\mapsto\inner cx$ is continuous). With $M=A$,
+\[
+  \varphi(x)=f(x)+h(Ax)=\inner cx\ \text{ if }x\in K\text{ and }Ax=b,
+  \qquad\varphi(x)=+\infty\ \text{ otherwise.}
+\]
+So $\inf_x\varphi(x)=p_\star$, and the primal solutions of the Fenchel
+pair are the solutions of the conic program.
+
+\emph{Step 2: the conjugates.} For $g\in\R^n$, by
+\cref{conic:lem:dual-cone}(ii) applied to the vector $g-c$,
+\[
+  \cj f(g)=\sup_{x\in K}\bigl(\inner gx-\inner cx\bigr)
+  =\sup_{x\in K}\inner{g-c}x
+  =\begin{cases}0&\text{if }c-g\in\dcone K,\\
+   +\infty&\text{otherwise.}\end{cases}
+\]
+For $w\in\R^q$, $\cj h(w)=\sup_{z\in\{b\}}\inner wz=\inner wb$. Hence
+\[
+  \psi(y)=-\cj f(A\tp y)-\cj h(-y)
+  =\inner by\ \text{ if }c-A\tp y\in\dcone K,\qquad
+  \psi(y)=-\infty\ \text{ otherwise.}
+\]
+So $\sup_y\psi(y)=d_\star$: the Fenchel dual problem is the conic dual
+problem, and the dual solutions are the same.
+
+\emph{Step 3: (i).} We have $\ri\dom f=\ri K$ and
+$\ri\dom h=\ri\{b\}=\{b\}$ (a point is an affine subspace, equal to its
+relative interior). A strictly feasible point $\tilde x$ has
+$\tilde x\in\ri\dom f$ and $A\tilde x=b\in\ri\dom h$; therefore, by
+\cref{conic:thm:fenchel}(ii), $p_\star<+\infty$, $d_\star=p_\star$, and
+when $p_\star$ is finite there is $y$ with $\psi(y)=p_\star$. This $y$
+has $\psi(y)>-\infty$, so $y$ is dual feasible, with
+$\inner by=d_\star$.
+
+\emph{Step 4: (ii).} By Step~2,
+$\dom\cj f=\{g:c-g\in\dcone K\}=c-\dcone K$ and $\dom\cj h=\R^q$. By
+\cref{sets:prop:ri-operations}(i), applied to the affine map
+$z\mapsto c-z$, $\ri\dom\cj f=c-\ri\dcone K$. If
+$c-A\tp\tilde y\in\ri\dcone K$, then
+$A\tp\tilde y=c-(c-A\tp\tilde y)\in\ri\dom\cj f$, and
+$-\tilde y\in\R^q=\ri\dom\cj h$. The functions $f$ and $h$ are closed
+(Step~1); therefore, by \cref{conic:cor:fenchel-symmetric},
+$d_\star>-\infty$, $p_\star=d_\star$, and when $d_\star$ is finite the
+Fenchel primal problem has a solution, which is a solution of the conic
+program by Step~1.
+
+\emph{Step 5: (iii).} By (i), $p_\star<+\infty$ and
+$d_\star=p_\star$; by (ii), $d_\star>-\infty$. So the common value is
+finite, and (i) and (ii) give a dual solution and a primal solution.
+\end{proof}
+
+In \cref{conic:ex:soc-program} both problems are strictly feasible:
+$\tilde x=(0,0,1)$ has $\norm{(0,0)}<1$, and $\tilde y=-6$ has the
+slack $(3,4,6)$ with $\norm{(3,4)}=5<6$. As (iii) predicts, both
+optimal values are attained and equal.
+
+\bookroom{13\baselineskip}
+\begin{corollary}[Strong duality in inequality form]
+\label{conic:cor:inequality}
+Let $K\subset\R^k$ be a non-empty closed convex cone, $G$ a $k\times n$
+matrix, $e\in\R^k$, $c\in\R^n$. Let $p_\star$ be the optimal value of
+``minimize $\inner cx$ subject to $e-Gx\in K$'' and $d_\star$ the
+optimal value of its dual ``maximize $-\inner e\lambda$ subject to
+$G\tp\lambda+c=0$, $\lambda\in\dcone K$''. Then $d_\star\le p_\star$,
+and:
+\begin{enumerate}
+  \item if there is $\tilde x$ with $e-G\tilde x\in\ri K$, then
+        $d_\star=p_\star<+\infty$, and the dual has a solution when
+        this value is finite;
+  \item if there is $\tilde\lambda\in\ri\dcone K$ with
+        $G\tp\tilde\lambda+c=0$, then $p_\star=d_\star>-\infty$, and
+        the primal has a solution when this value is finite.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+By \cref{conic:prop:forms}(ii), the inequality form program has the
+same optimal value as the standard form program in the variable
+$(x,s)$ with the cone $\R^n\times K$, the correspondence
+$x\mapsto(x,e-Gx)$ being a bijection between the feasible sets that
+keeps the objective; and the dual of this standard form program is the
+dual of the corollary, with $\lambda=-y$. Weak duality is
+\cref{conic:thm:weak}.
+
+\emph{(i).} By \cref{sets:prop:ri-operations}(ii),
+$\ri(\R^n\times K)=\R^n\times\ri K$. If $e-G\tilde x\in\ri K$, the pair
+$(\tilde x,e-G\tilde x)$ is strictly feasible for the standard form
+program; therefore \cref{conic:thm:strong}(i) applies.
+
+\emph{(ii).} The dual cone is
+$\dcone{(\R^n\times K)}=\{0\}\times\dcone K$
+(\cref{conic:lem:dual-cone}(iii), (iv)), with relative interior
+$\{0\}\times\ri\dcone K$ (\cref{sets:prop:ri-operations}(ii)). For
+$\tilde y=-\tilde\lambda$, the slack of the standard form dual is
+$(c,0)-(G\tp\tilde y,\tilde y)=(c+G\tp\tilde\lambda,\tilde\lambda)
+=(0,\tilde\lambda)\in\{0\}\times\ri\dcone K$; therefore
+\cref{conic:thm:strong}(ii) applies, and a solution $(x,s)$ of the
+standard form program gives the solution $x$ of the inequality form
+program.
+\end{proof}
+
+\bookroom{20\baselineskip}
+Strict feasibility of the dual cannot be dropped from
+\cref{conic:thm:strong}(ii). The next example,
+drawn in \cref{conic:fig:soc-unattained}, is a conic program on the
+second-order cone whose optimal value is finite and not attained.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9.2cm, height=5.6cm, xmin=-2.6, xmax=5.2, ymin=-0.6,
+    ymax=5.4, axis lines=middle, axis on top, xlabel={$u_1$},
+    ylabel={$t$}, xtick={-2,2,4}, ytick={2,4},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=81, clip=true]
+  \addplot[name path=hyp, bookaccent, very thick, domain=-2.6:5.2]
+    {sqrt(x^2+1)};
+  \path[name path=top] (axis cs:-2.6,5.4) -- (axis cs:5.2,5.4);
+  \addplot[bookaccent!18] fill between[of=hyp and top];
+  \addplot[bookaccent, very thick, domain=-2.6:5.2] {sqrt(x^2+1)};
+  \addplot[bookexample, thick, dashed, domain=-0.6:5.2] {x};
+  \fill[black] (axis cs:0,1) circle (1.5pt);
+  \fill[black] (axis cs:1.05,1.45) circle (1.5pt);
+  \fill[black] (axis cs:3,3.162) circle (1.5pt);
+  \node[font=\scriptsize, bookaccent, anchor=west] at
+    (axis cs:-2.5,4.8) {feasible set};
+  \node[font=\scriptsize, bookexample, anchor=west] at
+    (axis cs:2.6,1.6) {$t-u_1=0$};
+  \node[font=\scriptsize, anchor=south east] at (axis cs:-0.08,1.05)
+    {$1$};
+  \node[font=\scriptsize, anchor=south east] at (axis cs:1.0,1.5)
+    {$0.4$};
+  \node[font=\scriptsize, anchor=south east] at (axis cs:2.95,3.2)
+    {$\conicUnattThree$};
+\end{axis}
+\end{tikzpicture}
+\caption{The conic program of the example ``A conic program whose value
+is not attained'', in the plane $u_2=1$. The feasible set (light blue)
+lies above the branch of hyperbola $t=\sqrt{u_1^2+1}$ (blue). The three
+black dots are the feasible points with $u_1=0$, $1.05$ and $3$; next
+to each dot is the value $t-u_1$ of the objective there: $1$, $0.4$ and
+$\conicUnattThree$. The level line $t-u_1=0$ of the objective (dashed
+orange) is the asymptote of the hyperbola and does not meet the
+feasible set.}
+\label{conic:fig:soc-unattained}
+\end{figure}
+
+\begin{example*}[A conic program whose value is not attained]
+\pagelabel{conic:ex:soc-unattained}
+In $\R^3$, with $x=(u_1,u_2,t)$ and $K=\mathcal Q_3$, take
+$c=(-1,0,1)$, $A=(0\ \ 1\ \ 0)$ and $b=1$:
+\[
+  \text{minimize}\quad t-u_1\quad\text{subject to}\quad u_2=1,\quad
+  \sqrt{u_1^2+u_2^2}\le t .
+\]
+\emph{Primal.} A feasible point has
+$t-u_1\ge\sqrt{u_1^2+1}-u_1>\abs{u_1}-u_1\ge0$. The feasible points
+$(u_1,1,\sqrt{u_1^2+1})$ have the value
+\[
+  \sqrt{u_1^2+1}-u_1=\frac{(u_1^2+1)-u_1^2}{\sqrt{u_1^2+1}+u_1}
+  =\frac1{\sqrt{u_1^2+1}+u_1}\longrightarrow0
+  \qquad(u_1\to+\infty).
+\]
+So $p_\star=0$, and no feasible point has the value $0$: \emph{the
+primal problem has no solution}
+(\cref{conic:fig:soc-unattained}). For $u_1=10$ the value is
+$\sqrt{101}-10\approx\conicUnattTen$, and for $u_1=100$ it is
+$\approx\conicUnattHundred$.
+
+\emph{Dual.} $A\tp y=(0,y,0)$, so the slack is $s=(-1,-y,1)$, and
+$s\in\mathcal Q_3$ means $\sqrt{1+y^2}\le1$, that is, $y=0$. The only
+dual feasible point is $y=0$, with value $0$: $d_\star=0$, attained.
+
+\emph{What the theorem says.} The primal is strictly feasible
+($\tilde x=(0,1,2)$ has $\norm{(0,1)}=1<2$), so $d_\star=p_\star$ and
+the dual has a solution (\cref{conic:thm:strong}(i)): this is what we
+found. The dual is not strictly feasible: its only slack $(-1,0,1)$
+has $\norm{(-1,0)}=1$, on the boundary of $\mathcal Q_3$. So (ii) does
+not apply, and indeed its conclusion fails.
+\end{example*}
+
+\begin{pitfall}[What strict feasibility gives, and what it does not]
+\pagelabel{conic:pit:strict}
+Strict feasibility of \emph{one} problem gives the equality of the
+values and a solution of the \emph{other} problem. The example above
+shows that the strictly feasible problem itself may have no solution.
+When neither problem is strictly feasible, the two values can differ:
+the example ``A semidefinite program with a duality gap''
+(p.~\pageref{conic:ex:gap}) has $p_\star=1$ and $d_\star=0$, both
+attained. Linear programs are the exception: for $K=\R^n_+$ the
+conclusions of \cref{conic:thm:strong} hold without strict feasibility
+(\cref{linear:thm:strong}).
+\end{pitfall}
+
+\paragraph{Complementary slackness.} By weak duality, the gap
+$\inner sx$ of a feasible pair is non-negative, and the pair is optimal
+when the gap is zero. For the orthant, $\inner sx=\sum_is_ix_i$ with
+all terms non-negative, so a zero gap means $s_ix_i=0$ for every $i$:
+the complementary slackness of linear programs
+(\cref{linear:thm:slackness}). The general statement is the same with
+the inner product.
+
+\begin{theorem}[Complementary slackness]
+\label{conic:thm:slackness}
+In the setting of \cref{conic:thm:strong}, let $x$ be primal feasible
+and $y$ dual feasible, with slack $s=c-A\tp y\in\dcone K$. The
+following are equivalent:
+\begin{enumerate}
+  \item $\inner sx=0$;
+  \item $\inner cx=\inner by$;
+  \item $x$ is a primal solution, $y$ is a dual solution, and
+        $p_\star=d_\star$.
+\end{enumerate}
+In particular, if $p_\star=d_\star$ (for instance under one of the
+hypotheses of \cref{conic:thm:strong}), a primal feasible $x$ and a
+dual feasible $y$ are both optimal if and only if $\inner sx=0$.
+\end{theorem}
+
+\begin{proof}
+\emph{(i) and (ii) are equivalent} because
+$\inner cx-\inner by=\inner sx$ (\cref{conic:thm:weak}).
+
+\emph{(ii) implies (iii).} By the definitions of the optimal values and
+by weak duality (\cref{conic:thm:weak}),
+\[
+  \inner by\le d_\star\le p_\star\le\inner cx=\inner by .
+\]
+So the four numbers are equal: $\inner cx=p_\star$,
+$\inner by=d_\star$, and $p_\star=d_\star$, a finite number.
+
+\emph{(iii) implies (ii).} By (iii),
+$\inner cx=p_\star=d_\star=\inner by$.
+
+\emph{The last statement.} If $p_\star=d_\star$ and $x$, $y$ are both
+optimal, then (iii) holds, hence (i). Conversely (i) implies (iii).
+\end{proof}
+
+What $\inner sx=0$ means depends on the cone. For the orthant it is
+$s_ix_i=0$ for all $i$. For the second-order cone it forces the two
+vectors to be aligned in a precise sense (\cref{conic:exr:soc-slack});
+in \cref{conic:ex:soc-program}, $x=(-\frac35,-\frac45,1)$ and
+$s=(3,4,5)$ are both on the boundary of $\mathcal Q_3$, and their
+$u$-parts are opposite. For the cone of positive semidefinite matrices
+it means that the matrix product vanishes
+(\cref{conic:lem:psd-product}).
+
+% =====================================================================
+\section{Quadratic programs}
+\label{conic:sec:qp}
+% =====================================================================
+
+\paragraph{Motivation.} The simplest convex problems after linear
+programs have a convex quadratic objective and linear constraints:
+least squares with bounds on the coefficients, the projection on a
+polyhedron, the support vector machine of \cref{ch:models}, the choice
+of a portfolio with the smallest variance. For these problems the dual
+can be written in closed form, and strong duality holds without any
+qualification condition, as for linear programs.
+
+\bookroom{9\baselineskip}
+\begin{definition}[Quadratic program]
+\label{conic:def:qp}
+A \emph{(convex) quadratic program} is a problem
+\[
+  \text{minimize}\quad\tfrac12\inner x{Qx}+\inner cx\quad
+  \text{subject to}\quad Gx\le e,\quad Ax=b ,
+\]
+where $Q\in\Sym_n^+$ is a positive semidefinite matrix, $c\in\R^n$, $G$
+is a $p\times n$ matrix with rows $g_1,\dots,g_p$, $e\in\R^p$, $A$ is a
+$q\times n$ matrix with rows $a_1,\dots,a_q$ and $b\in\R^q$. The
+constraints read $\inner{g_i}x\le e_i$ ($i=1,\dots,p$) and
+$\inner{a_j}x=b_j$ ($j=1,\dots,q$).
+\end{definition}
+
+The objective is convex because its Hessian matrix $Q$ is positive
+semidefinite (\cref{functions:ex:hessians}), and the feasible set is a
+polyhedron (\cref{separation:def:polyhedron}). For $Q=0$ the problem is
+a linear program. The problem has the form
+\eqref{conic:eq:constrained} with $f_0(x)=\frac12\inner x{Qx}+\inner cx$
+and $f_i(x)=\inner{g_i}x-e_i$, so its Lagrangian is
+\begin{equation}
+\label{conic:eq:qp-lagrangian}
+  \Lag(x,\lambda,\nu)=\tfrac12\inner x{Qx}+\inner cx
+  +\inner\lambda{Gx-e}+\inner\nu{Ax-b}.
+\end{equation}
+
+\bookroom{22\baselineskip}
+\begin{proposition}[Dual of a quadratic program]
+\label{conic:prop:qp-dual}
+In \cref{conic:def:qp}, assume that $Q$ is positive definite. For
+$\lambda\in\R^p$ and $\nu\in\R^q$ put
+\[
+  w(\lambda,\nu)=c+G\tp\lambda+A\tp\nu,\qquad
+  D(\lambda,\nu)=-\tfrac12\inner{w(\lambda,\nu)}{Q^{-1}w(\lambda,\nu)}
+  -\inner e\lambda-\inner b\nu .
+\]
+\begin{enumerate}
+  \item For all $\lambda\in\R^p$, $\nu\in\R^q$:
+        $\inf_{x\in\R^n}\Lag(x,\lambda,\nu)=D(\lambda,\nu)$, and the
+        infimum is attained exactly at $x=-Q^{-1}w(\lambda,\nu)$. So
+        the Lagrangian dual of the quadratic program is the
+        \emph{dual quadratic program}
+        \[
+          \text{maximize}\quad D(\lambda,\nu)\quad\text{subject to}
+          \quad\lambda\ge0 .
+        \]
+  \item \emph{Weak duality.} If $x$ is feasible and $\lambda\ge0$,
+        then $D(\lambda,\nu)\le\frac12\inner x{Qx}+\inner cx$.
+  \item \emph{Strong duality.} If the quadratic program has a feasible
+        point, then it has exactly one solution $\xs$, the dual has a
+        solution, and the two optimal values are equal. For every dual
+        solution $(\lambda,\nu)$,
+        \[
+          \xs=-Q^{-1}\bigl(c+G\tp\lambda+A\tp\nu\bigr)
+          \qquad\text{and}\qquad
+          \lambda_i\bigl(\inner{g_i}\xs-e_i\bigr)=0\quad(i=1,\dots,p).
+        \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Write $f_0(x)=\frac12\inner x{Qx}+\inner cx$ and
+$w=w(\lambda,\nu)$.
+
+\emph{Step 1: (i).} Since $\inner\lambda{Gx}=\inner{G\tp\lambda}x$ and
+$\inner\nu{Ax}=\inner{A\tp\nu}x$, the Lagrangian
+\eqref{conic:eq:qp-lagrangian} is
+\[
+  \Lag(x,\lambda,\nu)=\tfrac12\inner x{Qx}+\inner wx
+  -\inner e\lambda-\inner b\nu .
+\]
+By \cref{conjugates:ex:quadratic}, applied to the function
+$x\mapsto\frac12\inner x{Qx}$ at the slope $-w$,
+\[
+  \sup_{x\in\R^n}\bigl(\inner{-w}x-\tfrac12\inner x{Qx}\bigr)
+  =\tfrac12\inner{-w}{Q^{-1}(-w)}=\tfrac12\inner w{Q^{-1}w},
+\]
+attained exactly at $x=Q^{-1}(-w)$. Changing the sign,
+$\inf_x\bigl(\frac12\inner x{Qx}+\inner wx\bigr)=-\frac12\inner w{Q^{-1}w}$,
+attained exactly at $x=-Q^{-1}w$; subtracting
+$\inner e\lambda+\inner b\nu$ gives (i).
+
+\emph{Step 2: (ii).} Let $x$ be feasible and $\lambda\ge0$. Then
+$\lambda_i(\inner{g_i}x-e_i)\le0$ for every $i$ and $Ax-b=0$, so by
+\eqref{conic:eq:qp-lagrangian} and (i),
+\[
+  D(\lambda,\nu)\le\Lag(x,\lambda,\nu)
+  =f_0(x)+\sum_{i=1}^p\lambda_i\bigl(\inner{g_i}x-e_i\bigr)+0
+  \le f_0(x).
+\]
+
+\emph{Step 3: (iii), the primal solution.} Let $P$ be the feasible set,
+a non-empty closed convex set, and $\phi=f_0+\chf P$. The function
+$\phi$ is proper, and closed: its sublevel sets
+$\{x\in P:f_0(x)\le\alpha\}$ are closed, as intersections of the closed
+set $P$ with the closed sets $\{f_0\le\alpha\}$ ($f_0$ is continuous);
+so \cref{functions:prop:closed} applies. Let $m>0$ be the smallest
+eigenvalue of $Q$. By \cref{functions:ex:strong}(ii), $f_0$ is
+$m$-strongly convex: for all $x,y$ and $t\in[0,1]$,
+$f_0((1-t)x+ty)\le(1-t)f_0(x)+tf_0(y)-\frac m2t(1-t)\norm{x-y}^2$. The
+same inequality holds for $\phi$: if $x,y\in P$, then $(1-t)x+ty\in P$
+and the three values of $\phi$ are those of $f_0$; if $x\notin P$ or
+$y\notin P$ and $0<t<1$, the right side is $+\infty$; and for $t=0$ or
+$t=1$ both sides are equal. So $\phi$ is $m$-strongly convex
+(\cref{functions:def:strong}); therefore, by
+\cref{functions:thm:strong-min}, $\phi$ has exactly one minimizer
+$\xs$, which is the unique solution of the quadratic program.
+
+\emph{Step 4: (iii), multipliers.} The function $f_0$ is convex and
+differentiable on $\R^n$, with $\nabla f_0(x)=Qx+c$, so
+$\subd f_0(\xs)=\{Q\xs+c\}$ (\cref{subgradients:prop:differentiable}).
+Since $\ri\dom f_0=\R^n$ and $\ri P\ne\varnothing$
+(\cref{sets:thm:ri-nonempty}), the relative interiors of $\dom f_0$ and
+$P$ meet; therefore, by \cref{subgradients:thm:constrained}(ii),
+\[
+  -(Q\xs+c)\in\ncone P\xs .
+\]
+Write $P$ with inequalities only: $\inner{g_i}x\le e_i$ for
+$i=1,\dots,p$, and the two inequalities $\inner{a_j}x\le b_j$,
+$\inner{-a_j}x\le-b_j$ for $j=1,\dots,q$. At the point $\xs$, the last
+$2q$ inequalities are active, and so are the first ones with index in
+$I=\{i:\inner{g_i}\xs=e_i\}$. By
+\cref{separation:prop:polyhedron-normal}, there are numbers
+$\lambda_i\ge0$ ($i\in I$) and $\alpha_j\ge0$, $\beta_j\ge0$
+($j=1,\dots,q$) with
+\[
+  -(Q\xs+c)=\sum_{i\in I}\lambda_ig_i+\sum_{j=1}^q\alpha_ja_j
+  +\sum_{j=1}^q\beta_j(-a_j).
+\]
+Put $\lambda_i=0$ for $i\notin I$ and $\nu_j=\alpha_j-\beta_j$. Then
+$\lambda\ge0$, and the identity reads
+$Q\xs+c+G\tp\lambda+A\tp\nu=0$, that is,
+\begin{equation}
+\label{conic:eq:qp-kkt}
+  \xs=-Q^{-1}w(\lambda,\nu),\qquad
+  \lambda_i\bigl(\inner{g_i}\xs-e_i\bigr)=0\quad(i=1,\dots,p),
+\end{equation}
+the second relation because $\lambda_i=0$ when $i\notin I$ and
+$\inner{g_i}\xs-e_i=0$ when $i\in I$.
+
+\emph{Step 5: (iii), equality of the values.} By (i) and
+\eqref{conic:eq:qp-kkt}, the infimum of $\Lag(\cdot,\lambda,\nu)$ is
+attained at $\xs$; so, using $A\xs=b$ and the second relation of
+\eqref{conic:eq:qp-kkt},
+\[
+  D(\lambda,\nu)=\Lag(\xs,\lambda,\nu)
+  =f_0(\xs)+\sum_{i=1}^p\lambda_i\bigl(\inner{g_i}\xs-e_i\bigr)
+  +\inner\nu{A\xs-b}=f_0(\xs).
+\]
+By (ii), every dual feasible point $(\tilde\lambda,\tilde\nu)$ has
+$D(\tilde\lambda,\tilde\nu)\le f_0(\xs)=D(\lambda,\nu)$. So
+$(\lambda,\nu)$ is a dual solution, and the dual optimal value is
+$f_0(\xs)$, the primal optimal value.
+
+\emph{Step 6: (iii), every dual solution.} Let $(\lambda,\nu)$ be any
+dual solution; by Step~5, $D(\lambda,\nu)=f_0(\xs)$. The chain of
+Step~2 at $x=\xs$,
+\[
+  f_0(\xs)=D(\lambda,\nu)\le\Lag(\xs,\lambda,\nu)
+  =f_0(\xs)+\sum_{i=1}^p\lambda_i\bigl(\inner{g_i}\xs-e_i\bigr)
+  \le f_0(\xs),
+\]
+is then a chain of equalities. The first equality
+$D(\lambda,\nu)=\Lag(\xs,\lambda,\nu)$ says that $\xs$ attains the
+infimum of $\Lag(\cdot,\lambda,\nu)$; by (i),
+$\xs=-Q^{-1}w(\lambda,\nu)$. The last equality says that the sum of the
+numbers $\lambda_i(\inner{g_i}\xs-e_i)\le0$ is $0$; so each of them is
+$0$.
+\end{proof}
+
+\begin{pitfall}[A positive semidefinite $Q$]
+\pagelabel{conic:pit:qp-semidefinite}
+If $Q$ is only positive semidefinite, $Q^{-1}$ does not exist, and
+$\inf_x\Lag(x,\lambda,\nu)$ is $-\infty$ for some multipliers: for
+$Q=0$ (a linear program) the infimum of
+$x\mapsto\inner{w(\lambda,\nu)}x$ is finite only when
+$w(\lambda,\nu)=0$, which is the equality constraint of the dual linear
+program. A feasible quadratic program with a singular $Q$ may also have
+no solution, or several: on $\R^2$, the objective $\frac12x_1^2-x_2$
+with no constraint is unbounded below (take $x=(0,t)$, $t\to+\infty$),
+and the objective $\frac12x_1^2$ is minimized on the whole line
+$x_1=0$. \Cref{conic:exr:qp-semidefinite} gives the dual in the general
+case.
+\end{pitfall}
+
+\bookroom{24\baselineskip}
+\Cref{conic:fig:qp} shows the quadratic program of the next example,
+which is solved by guessing the active constraints and checking the
+guess with the dual.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.05, >=Stealth]
+  \clip (-1.0,-2.45) rectangle (7.4,2.75);
+  \draw[bookaccent, thick, rotate around={45:(4,0)}]
+    (4,0) ellipse [x radius=1.633, y radius=2.828];
+  \fill[bookdef!22] (0,0) -- (2,0) -- (0,2) -- cycle;
+  \draw[bookdef, very thick] (0,0) -- (2,0) -- (0,2) -- cycle;
+  \draw[->, black!45] (-0.8,0) -- (7.2,0) node[below left] {$x_1$};
+  \draw[->, black!45] (0,-2.3) -- (0,2.6) node[left] {$x_2$};
+  \draw[->, bookexample, thick] (2,0) -- (3,1);
+  \draw[->, bookexample, thick] (2,0) -- (2,-0.5);
+  \draw[->, bookpitfall, very thick] (2,0) -- (3,0.5);
+  \fill (2,0) circle (1.6pt);
+  \fill[bookaccent] (4,0) circle (1.5pt);
+  \node[bookaccent, below] at (4.1,-0.03) {\small$(4,0)$};
+  \node[anchor=north east] at (1.9,-0.03) {\small$\xs$};
+  \node[bookdef] at (0.55,0.6) {$P$};
+  \node[bookexample, anchor=south] at (3.0,1.03) {\small$4g_1$};
+  \node[bookexample, anchor=north] at (2.0,-0.55) {\small$2g_2$};
+  \node[bookpitfall, anchor=west] at (3.05,0.48)
+    {\small$-\nabla f_0(\xs)$};
+  \node[bookaccent, anchor=west] at (5.25,1.35) {\small$f_0=-12$};
+\end{tikzpicture}
+\caption{The quadratic program of \cref{conic:ex:qp}. The feasible set
+$P$ is the green triangle. The blue ellipse is the level curve
+$f_0=-12$ of the objective, centred at the unconstrained minimizer
+$(4,0)$ (blue dot); this ellipse touches the triangle at the solution
+$\xs=(2,0)$ (black dot). The red arrow is $-\nabla f_0(\xs)=(4,2)$, and
+the orange arrows are $4g_1=(4,4)$ and $2g_2=(0,-2)$, whose sum is the
+red arrow; the three arrows are drawn at one quarter of their length.}
+\label{conic:fig:qp}
+\end{figure}
+
+\begin{example}[A quadratic program in the plane]
+\label{conic:ex:qp}
+Take $n=2$, $Q=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$,
+$c=(-8,-4)$, no equality, and the three inequalities
+\[
+  x_1+x_2\le2,\qquad-x_2\le0,\qquad-x_1\le0 ,
+\]
+that is, $g_1=(1,1)$, $g_2=(0,-1)$, $g_3=(-1,0)$ and $e=(2,0,0)$. The
+feasible set is the triangle with vertices $(0,0)$, $(2,0)$, $(0,2)$
+(\cref{conic:fig:qp}). The eigenvalues of $Q$ are $1$ and $3$, so $Q$
+is positive definite, and
+$Q^{-1}=\frac13\begin{psmallmatrix}2&-1\\-1&2\end{psmallmatrix}$.
+Without constraints the minimizer of the objective would be
+$-Q^{-1}c=\frac13(16-4,\,-8+8)=(4,0)$, which is not in the triangle.
+
+\emph{A candidate.} Try the vertex $x=(2,0)$, where the constraints $1$
+and $2$ are active. The gradient of the objective at $x$ is
+$Qx+c=(4,2)+(-8,-4)=(-4,-2)$, and we look for $\lambda_1,\lambda_2\ge0$
+with $-(Qx+c)=\lambda_1g_1+\lambda_2g_2$:
+\[
+  (4,2)=\lambda_1(1,1)+\lambda_2(0,-1)\iff\lambda_1=4,\quad
+  \lambda_1-\lambda_2=2\iff\lambda_1=4,\quad\lambda_2=2 .
+\]
+Both are non-negative; take $\lambda=(4,2,0)$.
+
+\emph{Check by duality.} $w(\lambda)=c+4g_1+2g_2+0\,g_3
+=(-8+4,\,-4+4-2)=(-4,-2)$ and
+$Q^{-1}w=\frac13(-8+2,\,4-4)=(-2,0)$. So $-Q^{-1}w=(2,0)=x$, and
+\[
+  D(\lambda)=-\tfrac12\inner{(-4,-2)}{(-2,0)}-\inner e\lambda
+  =-\tfrac12\cdot8-(2\cdot4+0+0)=-12 .
+\]
+The primal value at $x=(2,0)$ is
+$\frac12\inner x{Qx}+\inner cx=\frac12\cdot8-16=-12$. The point $x$ is
+feasible, $\lambda\ge0$, and the two values agree; by weak duality
+(\cref{conic:prop:qp-dual}(ii)) no feasible point has a value below
+$D(\lambda)=-12$. So $\xs=(2,0)$ is the solution, $\lambda=(4,2,0)$ is
+a dual solution, and the complementary slackness relations hold:
+$\lambda_3=0$ for the inactive constraint $-x_1\le0$.
+\end{example}
+
+
+% =====================================================================
+\section{Second-order cone programs}
+\label{conic:sec:socp}
+% =====================================================================
+
+\paragraph{Motivation.} A constraint $\norm{Bx+d}\le\inner ax+\beta$
+bounds a Euclidean norm by an affine function. Such constraints appear
+when a quantity must stay small in the Euclidean norm (a residual, a
+force, an error), and when a linear constraint must hold for all the
+values of uncertain data. The constraint says that the vector
+$(Bx+d,\inner ax+\beta)$, which depends on $x$ in an affine way, belongs
+to a second-order cone.
+
+\begin{definition}[Second-order cone program]
+\label{conic:def:socp}
+A \emph{second-order cone program} is a problem
+\[
+  \text{minimize}\quad\inner cx\quad\text{subject to}\quad
+  \norm{B_ix+d_i}\le\inner{a_i}x+\beta_i\qquad(i=1,\dots,r),
+\]
+where $c\in\R^n$ and, for each $i$, $B_i$ is a $k_i\times n$ matrix
+with $k_i\ge1$, $d_i\in\R^{k_i}$, $a_i\in\R^n$ and $\beta_i\in\R$.
+Linear equality constraints $Ax=b$ may be added.
+\end{definition}
+
+A linear inequality $\inner ax+\beta\ge0$ is a constraint of this form,
+with $B=0$ (a $1\times n$ matrix) and $d=0$:
+$\norm{0}\le\inner ax+\beta$. So linear programs are second-order cone
+programs. Without equality constraints, the program is a conic program
+in inequality form (\cref{conic:def:program}(ii)): put $k=\sum_i(k_i+1)$,
+\begin{equation}
+\label{conic:eq:socp-conic}
+  K=\mathcal Q_{k_1+1}\times\dots\times\mathcal Q_{k_r+1}\subset\R^k,
+  \qquad
+  e-Gx=\bigl(B_ix+d_i,\ \inner{a_i}x+\beta_i\bigr)_{i=1,\dots,r},
+\end{equation}
+that is, $e=(d_i,\beta_i)_i$ and $G$ is the matrix whose block $i$ is
+$\begin{psmallmatrix}-B_i\\-a_i\tp\end{psmallmatrix}$.
+
+\begin{proposition}[Dual of a second-order cone program]
+\label{conic:prop:socp-dual}
+Consider the second-order cone program of \cref{conic:def:socp},
+without equality constraints. Its dual
+(\cref{conic:def:dual}(ii)) is the problem in the variables
+$v_i\in\R^{k_i}$, $\tau_i\in\R$ ($i=1,\dots,r$)
+\begin{align*}
+  \text{maximize}\quad
+  &-\sum_{i=1}^r\bigl(\inner{d_i}{v_i}+\beta_i\tau_i\bigr)\\
+  \text{subject to}\quad
+  &\sum_{i=1}^r\bigl(B_i\tp v_i+\tau_ia_i\bigr)=c,\qquad
+  \norm{v_i}\le\tau_i\ \ (i=1,\dots,r).
+\end{align*}
+Let $p_\star$ and $d_\star$ be the optimal values. Then:
+\begin{enumerate}
+  \item $d_\star\le p_\star$; more precisely, for $x$ primal feasible
+        and $(v_i,\tau_i)_i$ dual feasible,
+        \[
+          \inner cx+\sum_{i=1}^r\bigl(\inner{d_i}{v_i}
+          +\beta_i\tau_i\bigr)
+          =\sum_{i=1}^r\Bigl(\inner{v_i}{B_ix+d_i}
+          +\tau_i\bigl(\inner{a_i}x+\beta_i\bigr)\Bigr)\ge0 ;
+        \]
+  \item if there is $\tilde x$ with
+        $\norm{B_i\tilde x+d_i}<\inner{a_i}{\tilde x}+\beta_i$ for
+        every $i$, then $d_\star=p_\star<+\infty$, and the dual has a
+        solution when this value is finite;
+  \item if there is a dual feasible point with
+        $\norm{\tilde v_i}<\tilde\tau_i$ for every $i$, then
+        $p_\star=d_\star>-\infty$, and the primal has a solution when
+        this value is finite.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: the cone.} The set $K$ of \eqref{conic:eq:socp-conic} is
+a product of closed convex cones
+(\cref{conic:prop:soc-selfdual}(i)), hence a non-empty closed convex
+cone. By \cref{conic:lem:dual-cone}(iii), applied $r-1$ times, and
+\cref{conic:prop:soc-selfdual}(iii),
+\[
+  \dcone K=\dcone{(\mathcal Q_{k_1+1})}\times\dots\times
+  \dcone{(\mathcal Q_{k_r+1})}=K .
+\]
+By \cref{sets:prop:ri-operations}(ii), applied $r-1$ times, and
+\cref{conic:prop:soc-selfdual}(ii),
+$\ri K=\{(u_i,t_i)_i:\norm{u_i}<t_i\text{ for every }i\}$.
+
+\emph{Step 2: the dual.} Write $\lambda=(v_i,\tau_i)_{i=1,\dots,r}\in
+\R^k$. With $e$ and $G$ as in \eqref{conic:eq:socp-conic},
+\[
+  \inner e\lambda=\sum_{i=1}^r\bigl(\inner{d_i}{v_i}
+  +\beta_i\tau_i\bigr),\qquad
+  G\tp\lambda=-\sum_{i=1}^r\bigl(B_i\tp v_i+\tau_ia_i\bigr),
+\]
+the second because
+$\inner\lambda{Gx}=-\sum_i(\inner{v_i}{B_ix}+\tau_i\inner{a_i}x)
+=-\inner{\sum_i(B_i\tp v_i+\tau_ia_i)}x$ for every $x$. So the dual of
+\cref{conic:def:dual}(ii), ``maximize $-\inner e\lambda$ subject to
+$G\tp\lambda+c=0$, $\lambda\in\dcone K=K$'', is the problem of the
+statement.
+
+\emph{Step 3: (i), (ii), (iii).} The identity of (i) is
+\eqref{conic:eq:weak-inequality}, written with
+\eqref{conic:eq:socp-conic}; the right side is non-negative because
+$\lambda\in\dcone K$ and $e-Gx\in K$. By Step~1, the hypothesis of (ii)
+says $e-G\tilde x\in\ri K$, and the hypothesis of (iii) says that the
+dual feasible point $\tilde\lambda$ is in $\ri K=\ri\dcone K$;
+therefore (ii) and (iii) are \cref{conic:cor:inequality}(i) and (ii).
+\end{proof}
+
+\paragraph{Robust linear constraints.} In a linear constraint
+$\inner ax\le\beta$, the vector $a$ often comes from measurements and
+is known only approximately. Suppose that $a$ can be any point of the
+ellipsoid
+\[
+  \mathcal E=\{\bar a+Pu:\ u\in\R^k,\ \norm u\le1\},
+\]
+where $\bar a\in\R^n$ is the nominal value and the $n\times k$ matrix
+$P$ gives the shape and the size of the uncertainty. The \emph{robust}
+constraint asks $\inner ax\le\beta$ for every $a\in\mathcal E$. This is
+an infinite family of linear constraints, and it is equivalent to one
+second-order cone constraint:
+\begin{equation}
+\label{conic:eq:robust}
+  \inner ax\le\beta\ \text{ for all }a\in\mathcal E
+  \quad\Longleftrightarrow\quad
+  \inner{\bar a}x+\norm{P\tp x}\le\beta .
+\end{equation}
+Indeed, the family of constraints says
+$\sup_{a\in\mathcal E}\inner ax\le\beta$, and
+\[
+  \sup_{a\in\mathcal E}\inner ax
+  =\inner{\bar a}x+\sup_{\norm u\le1}\inner{Pu}x
+  =\inner{\bar a}x+\sup_{\norm u\le1}\inner u{P\tp x}
+  =\inner{\bar a}x+\norm{P\tp x},
+\]
+because the support function of the Euclidean unit ball is the
+Euclidean norm (\cref{conjugates:ex:support}(ii)). The supremum is
+attained at $u=P\tp x/\norm{P\tp x}$ when $P\tp x\ne0$: this is the
+worst vector $a$ for the point $x$. The right side of
+\eqref{conic:eq:robust} is the constraint
+$\norm{P\tp x}\le\inner{-\bar a}x+\beta$ of \cref{conic:def:socp}.
+
+\begin{example}[A robust linear program]
+\label{conic:ex:robust}
+\emph{The nominal problem.} Maximize $13x_1+4x_2$ subject to
+$x_1\le1$, $x_2\le1$, $x_1\ge0$, $x_2\ge0$. Both coefficients of the
+objective are positive, so the solution is the corner $(1,1)$ of the
+square, with value $17$.
+
+\emph{The robust problem.} Suppose that the first constraint is
+$\inner ax\le1$ with $a$ uncertain in the disc of centre $\bar a=(1,0)$
+and radius $\frac12$ (so $P=\frac12I$). By \eqref{conic:eq:robust} the
+robust constraint is $x_1+\frac12\norm x\le1$, and the robust problem,
+written as a minimization, is the second-order cone program
+\[
+  \text{minimize}\quad-13x_1-4x_2\quad\text{subject to}\quad
+  \norm{\tfrac12x}\le1-x_1,\quad x_2\le1,\quad x_1\ge0,\quad x_2\ge0 .
+\]
+The nominal solution $(1,1)$ is not feasible for the robust problem:
+$1+\frac12\sqrt2\approx\conicRobustViolation>1$. For the vector
+$a=\bar a+\frac12\cdot\frac{(1,1)}{\sqrt2}
+\approx(\conicRobustAone,\conicRobustAtwo)$ of the disc,
+$\inner a{(1,1)}\approx\conicRobustViolation$.
+
+\emph{A primal point.} Let $x=\bigl(\frac6{11},\frac8{11}\bigr)
+\approx(\conicRobustXone,\conicRobustXtwo)$. Then
+$\norm x=\frac{10}{11}$, so $x_1+\frac12\norm x=\frac6{11}+\frac5{11}
+=1$; and $0\le x_2\le1$, $x_1\ge0$. So $x$ is feasible, with value
+$-13\cdot\frac6{11}-4\cdot\frac8{11}=-\frac{78+32}{11}=-10$.
+
+\emph{A dual point.} In the notation of \cref{conic:def:socp}, $c=(-13,-4)$,
+and the first constraint has $B_1=\frac12I$, $d_1=0$, $a_1=(-1,0)$,
+$\beta_1=1$; the three others are linear ($B_i=0$, $d_i=0$). Take
+$v_1=(-6,-8)$, $\tau_1=10$, and $v_i=0$, $\tau_i=0$ for $i=2,3,4$. Then
+$\norm{v_1}=\sqrt{36+64}=10\le\tau_1$ and
+\[
+  B_1\tp v_1+\tau_1a_1=\tfrac12(-6,-8)+10\,(-1,0)=(-13,-4)=c .
+\]
+So this point is dual feasible, and its value is
+$-(\inner{d_1}{v_1}+\beta_1\tau_1)=-(0+10)=-10$.
+
+\emph{Conclusion.} A primal feasible point and a dual feasible point
+have the same value $-10$; by weak duality
+(\cref{conic:prop:socp-dual}(i)) both are optimal. The robust solution
+is $\bigl(\frac6{11},\frac8{11}\bigr)$, and the best value that can be
+guaranteed against every $a$ of the disc is $10$, instead of the
+nominal $17$ (\cref{conic:fig:robust}).
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=4.0, >=Stealth]
+  \fill[bookaccent!12] (0,0) rectangle (1,1);
+  \fill[bookdef!30] (0,0) -- plot[domain=0:65.71, samples=40,
+    variable=\t] ({cos(\t)/(cos(\t)+0.5)},{sin(\t)/(cos(\t)+0.5)})
+    -- (0,1) -- cycle;
+  \draw[bookaccent, thick] (0,0) rectangle (1,1);
+  \draw[bookdef, very thick] plot[domain=0:65.71, samples=40,
+    variable=\t] ({cos(\t)/(cos(\t)+0.5)},{sin(\t)/(cos(\t)+0.5)});
+  \draw[->, black!45] (-0.15,0) -- (1.6,0) node[below] {$x_1$};
+  \draw[->, black!45] (0,-0.15) -- (0,1.3) node[left] {$x_2$};
+  \draw[bookexample, thick, dashed] (0.4,1.2) -- (0.81,-0.1325);
+  \draw[bookexample, thick, dashed] (0.938,1.2) -- (1.348,-0.1325);
+  \fill (0.5455,0.7273) circle (0.5pt);
+  \fill[bookpitfall] (1,1) circle (0.5pt);
+  \node[anchor=east] at (0.53,0.72)
+    {\small$\bigl(\frac6{11},\frac8{11}\bigr)$};
+  \node[bookpitfall, anchor=west] at (1.02,0.97) {\small$(1,1)$};
+  \fill[bookdef!30] (1.3,0.74) rectangle (1.38,0.82);
+  \draw[bookdef, thick] (1.3,0.74) rectangle (1.38,0.82);
+  \node[anchor=west] at (1.4,0.78) {\small robust set};
+  \fill[bookaccent!12] (1.3,0.56) rectangle (1.38,0.64);
+  \draw[bookaccent, thick] (1.3,0.56) rectangle (1.38,0.64);
+  \node[anchor=west] at (1.4,0.6) {\small nominal set};
+  \node[bookexample, anchor=south] at (0.36,1.2)
+    {\small$13x_1+4x_2=10$};
+  \node[bookexample, anchor=south west] at (0.9,1.2)
+    {\small$13x_1+4x_2=17$};
+  \node[below] at (1,0) {\small$1$};
+  \node[left] at (0,1) {\small$1$};
+\end{tikzpicture}
+\caption{The robust linear program of \cref{conic:ex:robust}. The
+nominal feasible set is the whole square (blue boundary; the part that
+is not robust is light blue); the robust feasible set (green) is the
+part of the square on the left of the curve $x_1+\frac12\norm x=1$
+(thick green). The dashed orange lines
+are the level lines $13x_1+4x_2=10$ and $13x_1+4x_2=17$ of the
+objective: the first touches the robust set at the robust solution
+$\bigl(\frac6{11},\frac8{11}\bigr)$ (black dot), the second passes
+through the nominal solution $(1,1)$ (red dot).}
+\label{conic:fig:robust}
+\end{figure}
+
+% =====================================================================
+\section{Semidefinite programs}
+\label{conic:sec:sdp}
+% =====================================================================
+
+\paragraph{Motivation.} In a semidefinite program the unknown is a
+symmetric matrix $X$, the constraints are linear equations on the
+entries of $X$, and the sign condition $x\ge0$ of linear programs
+becomes ``$X$ is positive semidefinite''. The eigenvalues of $X$ are
+then constrained without being computed: this is what makes it possible
+to optimize over covariance matrices, over kernel matrices, or to
+bound the largest eigenvalue of a matrix that depends on parameters.
+
+Recall from \cref{sets:sec:psd} that the space $\Sym_n$ of real
+symmetric $n\times n$ matrices, with the inner product
+$\inner XY=\tr(XY)=\sum_{i,j}X_{ij}Y_{ij}$, is a Euclidean space of
+dimension $\frac{n(n+1)}2$: an orthonormal basis identifies $\Sym_n$
+with $\R^{n(n+1)/2}$, inner product included, so all the results of
+this chapter apply with $\Sym_n$ in the place of $\R^n$. The cone
+$\Sym_n^+$ of positive semidefinite matrices is closed and convex, its
+interior and its relative interior are the set $\Sym_n^{++}$ of
+positive definite matrices, and $\Sym_n^+$ is its own dual cone
+(\cref{sets:prop:psd-cone}). We write $E_{ij}$ for the $n\times n$
+matrix whose entry $(i,j)$ is $1$ and whose other entries are $0$.
+
+\begin{definition}[Semidefinite program]
+\label{conic:def:sdp}
+Let $C,A_1,\dots,A_q\in\Sym_n$ and $b\in\R^q$.
+\begin{enumerate}
+  \item The \emph{semidefinite program in standard form} with these
+        data is the problem in the variable $X\in\Sym_n$
+        \[
+          \text{minimize}\quad\inner CX\quad\text{subject to}\quad
+          \inner{A_i}X=b_i\ \ (i=1,\dots,q),\qquad X\psd0 .
+        \]
+  \item The \emph{semidefinite program in inequality form} with these
+        data is the problem in the variable $y\in\R^q$
+        \[
+          \text{maximize}\quad\inner by\quad\text{subject to}\quad
+          C-\sum_{i=1}^qy_iA_i\psd0 .
+        \]
+\end{enumerate}
+The matrix $S=C-\sum_iy_iA_i$ is the \emph{slack matrix} of $y$.
+\end{definition}
+
+The constraint of (ii) is a \emph{linear matrix inequality}: the
+feasible set $\{y\in\R^q:C-\sum_iy_iA_i\psd0\}$ is a set of the form
+studied in \cref{sets:ex:lmi}, closed and convex. The standard form (i)
+is the conic program of \cref{conic:def:program}(i) with the cone
+$K=\Sym_n^+$ and the linear map
+\[
+  \mathcal A\colon\Sym_n\to\R^q,\qquad
+  \mathcal A(X)=\bigl(\inner{A_1}X,\dots,\inner{A_q}X\bigr),
+\]
+in the place of the matrix $A$. Complementary slackness will use the
+following fact.
+
+\begin{lemma}[Two positive semidefinite matrices with inner product
+zero]
+\label{conic:lem:psd-product}
+Let $X,S\in\Sym_n^+$. Then $\inner XS\ge0$, and
+\[
+  \inner XS=0\quad\Longleftrightarrow\quad XS=0
+  \quad\Longleftrightarrow\quad SX=0 .
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: if $S\psd0$ and $v\tp Sv=0$, then $Sv=0$.} Let
+$w\in\R^n$ and $t>0$. Since $S\psd0$ and $S$ is symmetric,
+\[
+  0\le(v+tw)\tp S(v+tw)=v\tp Sv+2t\,w\tp Sv+t^2\,w\tp Sw
+  =2t\,w\tp Sv+t^2\,w\tp Sw .
+\]
+Dividing by $t$ and letting $t\to0$ gives $w\tp Sv\ge0$. The same with
+$-w$ gives $w\tp Sv\le0$. So $w\tp Sv=0$ for every $w$; with $w=Sv$,
+$\norm{Sv}^2=0$.
+
+\emph{Step 2: $\inner XS\ge0$, and $\inner XS=0$ implies $SX=0$.} By
+the spectral decomposition \eqref{sets:eq:spectral},
+$X=\sum_{i=1}^n\lambda_iu_iu_i\tp$ with $u_1,\dots,u_n$ orthonormal and
+$\lambda_i\ge0$ (the eigenvalues of a positive semidefinite matrix).
+By \eqref{sets:eq:quadratic-form},
+$\inner S{u_iu_i\tp}=u_i\tp Su_i$, so
+\[
+  \inner XS=\sum_{i=1}^n\lambda_i\,u_i\tp Su_i\ge0 ,
+\]
+a sum of non-negative terms. If $\inner XS=0$, every term is $0$: for
+each $i$, $\lambda_i=0$ or $u_i\tp Su_i=0$, and in the second case
+$Su_i=0$ by Step~1. Hence $\lambda_iSu_i=0$ for every $i$, and
+$SX=\sum_i\lambda_i(Su_i)u_i\tp=0$.
+
+\emph{Step 3: the equivalences.} Since $X$ and $S$ are symmetric,
+$XS=(SX)\tp$; so $XS=0$ if and only if $SX=0$. If $XS=0$, then
+$\inner XS=\tr(XS)=0$. With Step~2 the three statements are
+equivalent.
+\end{proof}
+
+\begin{proposition}[Duality for semidefinite programs]
+\label{conic:prop:sdp-dual}
+Let $C,A_1,\dots,A_q\in\Sym_n$ and $b\in\R^q$; let $p_\star$ be the
+optimal value of the standard form program of \cref{conic:def:sdp}(i)
+and $d_\star$ the optimal value of the inequality form program of
+\cref{conic:def:sdp}(ii).
+\begin{enumerate}
+  \item The inequality form program is the dual
+        (\cref{conic:def:dual}(i)) of the standard form program.
+  \item \emph{Weak duality.} If $X$ is feasible for (i) and $y$ is
+        feasible for (ii), with slack matrix $S$, then
+        $\inner CX-\inner by=\inner SX\ge0$. Hence $d_\star\le p_\star$.
+  \item If there is a feasible $\tilde X$ that is positive definite,
+        then $d_\star=p_\star<+\infty$, and the program (ii) has a
+        solution when this value is finite.
+  \item If there is $\tilde y$ whose slack matrix is positive
+        definite, then $p_\star=d_\star>-\infty$, and the program (i)
+        has a solution when this value is finite.
+  \item \emph{Complementary slackness.} Let $X$ be feasible for (i)
+        and $y$ feasible for (ii), with slack matrix $S$. Then
+        $\inner CX=\inner by$ if and only if $XS=0$; and in this case
+        $X$ and $y$ are solutions and $p_\star=d_\star$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: the transpose of $\mathcal A$.} For $X\in\Sym_n$ and
+$y\in\R^q$,
+\[
+  \inner{\mathcal A(X)}y=\sum_{i=1}^qy_i\inner{A_i}X
+  =\Bigl\langle\sum_{i=1}^qy_iA_i,\,X\Bigr\rangle ,
+\]
+so the transpose of $\mathcal A$ is
+$\mathcal A\tp y=\sum_iy_iA_i\in\Sym_n$.
+
+\emph{Step 2: (i).} The cone $K=\Sym_n^+$ is a non-empty closed convex
+cone with $\dcone K=\Sym_n^+$ (\cref{sets:prop:psd-cone}(i) and (iv)).
+By \cref{conic:def:dual}(i) and Step~1, the dual of the standard form
+program is: maximize $\inner by$ subject to
+$C-\mathcal A\tp y=C-\sum_iy_iA_i\in\Sym_n^+$. This is the inequality
+form program.
+
+\emph{Step 3: (ii), (iii), (iv).} Statement (ii) is
+\cref{conic:thm:weak}. By \cref{sets:prop:psd-cone}(ii),
+$\ri K=\ri\dcone K=\Sym_n^{++}$; so $\tilde X$ in (iii) is a strictly
+feasible point of the primal and $\tilde y$ in (iv) is a strictly
+feasible point of the dual, and (iii), (iv) are
+\cref{conic:thm:strong}(i), (ii).
+
+\emph{Step 4: (v).} By (ii), $\inner CX=\inner by$ if and only if
+$\inner SX=0$, and since $X\psd0$ and $S\psd0$ this holds if and only
+if $XS=0$ (\cref{conic:lem:psd-product}). The last assertion is
+\cref{conic:thm:slackness}.
+\end{proof}
+
+\bookroom{18\baselineskip}
+The first example is the linear matrix inequality met in
+\cref{sets:ex:psd2}, whose solution set is a disc
+(\cref{conic:fig:sdp-disc}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.7, >=Stealth]
+  \fill[bookaccent!18] (0,0) circle (1);
+  \draw[bookaccent, very thick] (0,0) circle (1);
+  \draw[->, black!45] (-1.5,0) -- (1.9,0) node[below] {$y_1$};
+  \draw[->, black!45] (0,-1.3) -- (0,1.6) node[left] {$y_2$};
+  \draw[bookexample, thick, dashed] (-0.4,1.55) -- (1.667,0);
+  \draw[bookexample, thin, dashed] (-1.2,0.9) -- (0.8,-0.6);
+  \draw[->, bookdef, very thick] (0,0) -- (0.36,0.48);
+  \node[bookdef, right] at (0.33,0.36) {\small$b$};
+  \fill (0.6,0.8) circle (1.2pt) node[above right=-1pt]
+    {\small$(0.6,0.8)$};
+  \node[bookaccent] at (-0.45,-0.5) {\small$S\psd0$};
+  \node[bookexample, right] at (1.2,0.42) {\small$3y_1+4y_2=5$};
+  \node[bookexample, anchor=east] at (-1.22,0.92) {\small$3y_1+4y_2=0$};
+\end{tikzpicture}
+\caption{The inequality form of \cref{conic:ex:sdp-disc}: the set of
+the $y$ whose slack matrix $S$ is positive semidefinite is the closed
+unit disc (blue). The dashed orange lines are level lines of the
+objective $3y_1+4y_2$; the line of level $5$ touches the disc at the
+solution $(0.6,0.8)$ (black dot). The green arrow is the direction of
+$b=(3,4)$, drawn with length $0.6$.}
+\label{conic:fig:sdp-disc}
+\end{figure}
+
+\begin{example}[A semidefinite program on a disc]
+\label{conic:ex:sdp-disc}
+Let $n=2$, $q=2$, $C=I$,
+$A_1=\begin{psmallmatrix}-1&0\\0&1\end{psmallmatrix}$,
+$A_2=\begin{psmallmatrix}0&-1\\-1&0\end{psmallmatrix}$ and $b=(3,4)$.
+
+\emph{Inequality form.} The slack matrix of $y\in\R^2$ is
+\[
+  S=I-y_1A_1-y_2A_2
+  =\begin{pmatrix}1+y_1&y_2\\y_2&1-y_1\end{pmatrix},
+\]
+the matrix of the last paragraph of \cref{sets:ex:psd2}: $S\psd0$ if
+and only if $\sqrt{y_1^2+y_2^2}\le1$. The program is: maximize
+$3y_1+4y_2$ over the closed unit disc
+(\cref{conic:fig:sdp-disc}). By the Cauchy--Schwarz inequality,
+$3y_1+4y_2\le5\norm y\le5$, with equality at $y=\frac15(3,4)$. So
+$d_\star=5$, attained at $y=(0.6,0.8)$, with slack matrix
+$S=\begin{psmallmatrix}1.6&0.8\\0.8&0.4\end{psmallmatrix}$.
+
+\emph{Standard form.} $\inner{A_1}X=X_{22}-X_{11}$ and
+$\inner{A_2}X=-2X_{12}$, so the program is: minimize $X_{11}+X_{22}$
+subject to $X_{22}-X_{11}=3$, $-2X_{12}=4$, $X\psd0$. The constraints
+give $X_{12}=-2$ and $X_{22}=X_{11}+3$; by \cref{sets:ex:psd2},
+$X\psd0$ means $X_{11}+X_{22}\ge0$ and
+$X_{11}X_{22}\ge X_{12}^2=4$, that is, with $X_{11}=\xi$:
+$2\xi+3\ge0$ and $\xi(\xi+3)\ge4$. Now
+$\xi^2+3\xi-4=(\xi-1)(\xi+4)\ge0$ holds for $\xi\ge1$ or $\xi\le-4$,
+and $2\xi+3\ge0$ excludes $\xi\le-4$. So the feasible matrices are
+those with $\xi\ge1$, the objective is $2\xi+3$, and
+\[
+  p_\star=5,\qquad\text{attained at}\quad
+  X=\begin{pmatrix}1&-2\\-2&4\end{pmatrix}.
+\]
+\emph{Check.} $p_\star=d_\star=5$, as
+\cref{conic:prop:sdp-dual}(iii) and (iv) predict: $\tilde y=0$ has the
+slack matrix $I$, and $\tilde X=
+\begin{psmallmatrix}2&-2\\-2&5\end{psmallmatrix}$ is feasible and
+positive definite (trace $7$, determinant $6$). Complementary
+slackness:
+\[
+  XS=\begin{pmatrix}1&-2\\-2&4\end{pmatrix}
+  \begin{pmatrix}1.6&0.8\\0.8&0.4\end{pmatrix}
+  =\begin{pmatrix}1.6-1.6&0.8-0.8\\-3.2+3.2&-1.6+1.6\end{pmatrix}=0 .
+\]
+Both optimal matrices have rank one, and each is positive semidefinite
+without being positive definite.
+\end{example}
+
+\bookroom{14\baselineskip}
+\begin{example}[The largest eigenvalue as a semidefinite program]
+\label{conic:ex:eigenvalue}
+Let $\Sigma\in\Sym_n$, for instance a covariance matrix, with
+eigenvalues $\lambda_1\ge\dots\ge\lambda_n$ and an orthonormal basis of
+eigenvectors $u_1,\dots,u_n$. Then
+\begin{equation}
+\label{conic:eq:eigenvalue}
+  \lambda_1=\min\{t\in\R:\ tI-\Sigma\psd0\}
+  =\max\{\inner\Sigma X:\ \tr X=1,\ X\psd0\}.
+\end{equation}
+\emph{The minimum.} For each $i$, $(tI-\Sigma)u_i=(t-\lambda_i)u_i$; so
+$u_1,\dots,u_n$ is an orthonormal basis of eigenvectors of $tI-\Sigma$,
+with the eigenvalues $t-\lambda_i$. A symmetric matrix is positive
+semidefinite exactly when its eigenvalues are non-negative
+(\linalg{Theorem~10.11}); so $tI-\Sigma\psd0$ if and only if
+$t\ge\lambda_i$ for every $i$, that is, $t\ge\lambda_1$. The smallest
+such $t$ is $\lambda_1$.
+
+\emph{The two programs.} Take the data $C=-\Sigma$, $q=1$, $A_1=I$,
+$b_1=1$. The standard form is: minimize $-\inner\Sigma X$ subject to
+$\inner IX=\tr X=1$, $X\psd0$; its optimal value is $p_\star=-\sup\{
+\inner\Sigma X:\tr X=1,X\psd0\}$. The inequality form is: maximize $y$
+subject to $-\Sigma-yI\psd0$; with $t=-y$ this is the minimum just
+computed, so $d_\star=-\lambda_1$, attained at $y=-\lambda_1$.
+
+\emph{Strong duality.} The matrix $\tilde X=\frac1nI$ is feasible and
+positive definite, and $\tilde y=-\lambda_1-1$ has the slack matrix
+$(\lambda_1+1)I-\Sigma$, whose eigenvalues
+$\lambda_1+1-\lambda_i\ge1$ are positive. By
+\cref{conic:prop:sdp-dual}(iii) and (iv), $p_\star=d_\star=-\lambda_1$
+and the standard form has a solution: the supremum is a maximum, equal
+to $\lambda_1$, which is the second equality of
+\eqref{conic:eq:eigenvalue}. A solution is $X=u_1u_1\tp$: this matrix
+is positive semidefinite, $\tr(u_1u_1\tp)=\norm{u_1}^2=1$, and
+$\inner\Sigma{u_1u_1\tp}=u_1\tp\Sigma u_1=\lambda_1$ by
+\eqref{sets:eq:quadratic-form}.
+
+\emph{With numbers.} For
+$\Sigma=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$:
+$\lambda_1=3$, $u_1=\frac1{\sqrt2}(1,1)$,
+$X=u_1u_1\tp=\frac12\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$, and
+$\inner\Sigma X=\frac12(2+1+1+2)=3$. The slack matrix at $t=3$ is
+$S=3I-\Sigma=\begin{psmallmatrix}1&-1\\-1&1\end{psmallmatrix}$, and
+$SX=\frac12\begin{psmallmatrix}1-1&1-1\\-1+1&-1+1\end{psmallmatrix}=0$.
+The feasible matrix $X=\frac12I$ gives only
+$\inner\Sigma X=\frac12(2+2)=2$.
+\end{example}
+
+The second equality of \eqref{conic:eq:eigenvalue} replaces the
+maximization of $u\tp\Sigma u$ over the unit sphere, which is not a
+convex set, by the maximization of a linear function over the convex
+set $\{X\psd0,\ \tr X=1\}$. The same idea, applied to a problem where
+it is not exact, is the last example of this section; before it, the
+two counterexamples announced in \cref{conic:sec:strong}.
+
+\begin{example*}[A semidefinite program with a duality gap]
+\pagelabel{conic:ex:gap}
+Let $n=3$, $q=2$, $b=(0,1)$ and
+\[
+  C=\begin{pmatrix}0&0&0\\0&0&0\\0&0&1\end{pmatrix},\qquad
+  A_1=\begin{pmatrix}0&0&0\\0&1&0\\0&0&0\end{pmatrix},\qquad
+  A_2=\begin{pmatrix}0&1&0\\1&0&0\\0&0&1\end{pmatrix}.
+\]
+\emph{Standard form:} minimize $X_{33}$ subject to $X_{22}=0$,
+$2X_{12}+X_{33}=1$, $X\psd0$. Let $X$ be feasible. For
+$v=(v_1,v_2,0)$, the number $v\tp Xv\ge0$ is the quadratic form of the
+block $\begin{psmallmatrix}X_{11}&X_{12}\\X_{12}&X_{22}
+\end{psmallmatrix}$, which is therefore positive semidefinite; by
+\cref{sets:ex:psd2}, $X_{12}^2\le X_{11}X_{22}=0$, so $X_{12}=0$, and
+the second constraint gives $X_{33}=1$. Every feasible matrix has the
+value $1$, and $X=C$ is feasible. So
+\[
+  p_\star=1,\quad\text{attained.}
+\]
+\emph{Inequality form:} maximize $y_2$ subject to
+\[
+  S=C-y_1A_1-y_2A_2=\begin{pmatrix}0&-y_2&0\\-y_2&-y_1&0\\
+  0&0&1-y_2\end{pmatrix}\psd0 .
+\]
+The same argument on the upper left block of $S$ gives
+$y_2^2\le0\cdot(-y_1)=0$, so $y_2=0$; then $S$ is the diagonal matrix
+with entries $0$, $-y_1$, $1$, positive semidefinite if and only if
+$y_1\le0$. Every feasible $y$ has the value $0$, and $y=(0,0)$ is
+feasible. So
+\[
+  d_\star=0,\quad\text{attained.}
+\]
+The two optimal values differ: the duality gap is $p_\star-d_\star=1$.
+This does not contradict \cref{conic:prop:sdp-dual}: no feasible $X$ is
+positive definite, since $X_{22}=e_2\tp Xe_2=0$, and no slack matrix is
+positive definite, since $S_{11}=e_1\tp Se_1=0$.
+
+\end{example*}
+
+\bookroom{26\baselineskip}
+\paragraph{Where the gap comes from.}\pagelabel{conic:par:gap-origin}
+In the example above, replace the right-hand side $b_1=0$ by
+a number $\eps$, and let $v(\eps)$ be the optimal value of the standard
+form with the constraint $X_{22}=\eps$. For $\eps<0$ there is no
+feasible point (a diagonal entry of a positive semidefinite matrix is
+non-negative), so $v(\eps)=+\infty$. For $\eps>0$ the matrix
+\[
+  X_\eps=\begin{pmatrix}\frac1{4\eps}&\frac12&0\\[2pt]
+  \frac12&\eps&0\\0&0&0\end{pmatrix}
+\]
+is feasible: its upper left block has the trace
+$\frac1{4\eps}+\eps>0$ and the determinant
+$\frac1{4\eps}\cdot\eps-\frac14=0$, hence is positive semidefinite
+(\cref{sets:ex:psd2}), so $v\tp X_\eps v\ge0$ for all $v\in\R^3$; and
+$2\cdot\frac12+0=1$. Its value is $0$, and no feasible matrix has a
+negative value $X_{33}$; so $v(\eps)=0$. Altogether
+(\cref{conic:fig:gap})
+\[
+  v(\eps)=+\infty\ \ (\eps<0),\qquad v(0)=1=p_\star,\qquad
+  v(\eps)=0=d_\star\ \ (\eps>0).
+\]
+An arbitrarily small change of the data makes the optimal value jump
+from $1$ to $0$, at the price of an entry $\frac1{4\eps}$ that tends to
+infinity. The points $\mathcal A(X_\eps)=(\eps,1)$ converge to $(0,1)$,
+and $(0,1)=\mathcal A(X)$ has only solutions $X\psd0$ with $X_{33}=1$:
+the set $\{(\mathcal A(X),\inner CX):X\psd0\}$, the image of the cone
+$\Sym_3^+$ by a linear map, contains the points $(\eps,1,0)$ and not
+their limit $(0,1,0)$. This image is not closed, exactly as in the
+pitfall ``Farkas' lemma needs finitely many generators''
+(p.~\pageref{separation:pit:farkas-psd}).
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.5, >=Stealth]
+  \fill[pattern=north east lines, pattern color=bookpitfall!50]
+    (-1.6,-0.3) rectangle (0,1.7);
+  \draw[->, black!45] (-1.7,0) -- (2.7,0) node[below] {$\eps$};
+  \draw[->, black!45] (0,-0.4) -- (0,1.9) node[left] {$v(\eps)$};
+  \draw[bookaccent, very thick] (0,0) -- (2.5,0);
+  \draw[bookaccent, thick, fill=white] (0,0) circle (1.4pt);
+  \fill[bookaccent] (0,1) circle (1.6pt);
+  \node[bookaccent, right] at (0.05,1) {\small$v(0)=1=p_\star$};
+  \node[bookaccent, above] at (1.5,0.03) {\small$v(\eps)=0=d_\star$};
+  \node[bookpitfall, fill=white, inner sep=1.5pt] at (-0.85,0.8)
+    {\small$v=+\infty$};
+\end{tikzpicture}
+\caption{The value $v(\eps)$ of the standard form program of the
+example ``A semidefinite program with a duality gap'' when the
+constraint $X_{22}=0$ is replaced by $X_{22}=\eps$: $v(\eps)=+\infty$
+for $\eps<0$ (hatched red region), $v(0)=1$ (blue dot), and
+$v(\eps)=0$ for $\eps>0$ (thick blue half-line; the white dot at the
+origin is excluded). The jump at $\eps=0$ is the duality gap.}
+\label{conic:fig:gap}
+\end{figure}
+
+\begin{example*}[A semidefinite program whose value is not attained]
+\pagelabel{conic:ex:unattained}
+Let $n=2$, $q=1$, $C=E_{11}=\begin{psmallmatrix}1&0\\0&0
+\end{psmallmatrix}$, $A_1=\begin{psmallmatrix}0&1/2\\1/2&0
+\end{psmallmatrix}$ and $b_1=1$, so that $\inner CX=X_{11}$ and
+$\inner{A_1}X=X_{12}$.
+
+\emph{Standard form:} minimize $X_{11}$ subject to $X_{12}=1$,
+$X\psd0$. By \cref{sets:ex:psd2}, a feasible $X$ has
+$X_{11}X_{22}\ge X_{12}^2=1$ and $X_{11}\ge0$, hence $X_{11}>0$. For
+every $\eps>0$ the matrix
+$X_\eps=\begin{psmallmatrix}\eps&1\\1&1/\eps\end{psmallmatrix}$ is
+feasible (trace $\eps+\frac1\eps>0$, determinant $0$), with value
+$\eps$. So $p_\star=0$, and no feasible matrix has the value $0$: the
+standard form has no solution.
+
+\emph{Inequality form:} maximize $y$ subject to
+$S=\begin{psmallmatrix}1&-y/2\\-y/2&0\end{psmallmatrix}\psd0$. The
+determinant $-\frac{y^2}4$ must be non-negative, so $y=0$, and then
+$S=E_{11}\psd0$. So $d_\star=0$, attained at $y=0$.
+
+Here $p_\star=d_\star$ and the inequality form has a solution, as
+\cref{conic:prop:sdp-dual}(iii) guarantees: the matrix
+$\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ is feasible and
+positive definite. Part (iv) does not apply, because the only slack
+matrix $E_{11}$ is not positive definite; and its conclusion fails.
+
+This is the situation of the pitfall ``Farkas' lemma needs finitely
+many generators'' (p.~\pageref{separation:pit:farkas-psd}), with the
+same matrices $X_\eps$: a solution would be a matrix $X\psd0$ with
+$(X_{11},X_{12})=(0,1)$, and the point $(0,1)$ is in the closure of the
+image $\{(X_{11},X_{12}):X\psd0\}$ without being in the image
+(\cref{separation:fig:farkas-psd}). In the coordinates
+$p=\frac{X_{11}-X_{22}}2$, $q=X_{12}$, $w=\frac{X_{11}+X_{22}}2$ of
+\cref{sets:ex:psd2}, the cone $\Sym_2^+$ is the second-order cone
+$\{\sqrt{p^2+q^2}\le w\}$ and the program reads: minimize $w+p$ subject
+to $q=1$; this is the example ``A conic program whose value is not
+attained'' (p.~\pageref{conic:ex:soc-unattained}) with $u_1=-p$, drawn
+in \cref{conic:fig:soc-unattained}.
+\end{example*}
+
+\bookroom{20\baselineskip}
+\begin{example}[The maximum cut of a graph and its semidefinite
+relaxation]
+\label{conic:ex:maxcut}
+Let $W=(w_{ij})\in\Sym_n$ be the matrix of the weights of a graph on
+the vertices $1,\dots,n$: $w_{ij}=w_{ji}\ge0$ is the weight of the edge
+between $i$ and $j$ ($0$ if there is none), and $w_{ii}=0$. A
+\emph{cut} is a partition of the vertices into two groups, described by
+a vector $x\in\{-1,1\}^n$ ($x_i$ tells the group of the vertex $i$);
+its \emph{weight} is the total weight of the edges that join the two
+groups. Since $\frac12(1-x_ix_j)$ is $1$ when $x_i\ne x_j$ and $0$ when
+$x_i=x_j$, and each edge $\{i,j\}$ appears twice in a sum over all the
+pairs $(i,j)$, the weight of the cut $x$ is
+\[
+  \operatorname{cut}(x)=\frac12\sum_{i,j=1}^nw_{ij}\,\frac{1-x_ix_j}2
+  =\frac14\sum_{i,j}w_{ij}-\frac14\inner W{xx\tp}.
+\]
+The \emph{maximum cut problem} asks for the largest weight
+$\operatorname{mc}_\star$ of a cut. This is a maximization over the
+$2^n$ points of $\{-1,1\}^n$, a hard combinatorial problem.
+
+\emph{The relaxation.} The matrix $X=xx\tp$ of a cut is positive
+semidefinite, with diagonal entries $x_i^2=1$. Keep these two
+properties and forget that $X$ has the form $xx\tp$: let
+\[
+  p_\star=\min\bigl\{\inner{\tfrac14W}X:\ X_{ii}=1\ (i=1,\dots,n),\
+  X\psd0\bigr\},
+\]
+the optimal value of a semidefinite program in standard form, with
+$C=\frac14W$, $A_i=E_{ii}$ and $b_i=1$. For every cut $x$, the matrix
+$xx\tp$ is feasible, so $\inner{\frac14W}{xx\tp}\ge p_\star$ and
+\begin{equation}
+\label{conic:eq:maxcut}
+  \operatorname{mc}_\star\le\frac14\sum_{i,j}w_{ij}-p_\star .
+\end{equation}
+The minimum is attained: the identity matrix is feasible and positive
+definite, and the inequality form, which is to maximize $\sum_iy_i$
+subject to $\frac14W-\diag(y)\psd0$ (where $\diag(y)$ is the diagonal
+matrix with diagonal $y$), has the point $y=-\sigma(1,\dots,1)$ with
+$\sigma=1+\norm{\frac14W}_F$, whose slack matrix
+$\frac14W+\sigma I$ is positive definite, since
+$v\tp(\frac14W)v\ge-\norm{\frac14W}_F\norm v^2$ (Step~1 of the proof
+of \cref{sets:prop:psd-cone}(ii)); so
+\cref{conic:prop:sdp-dual}(iii) and (iv) apply. By weak duality
+(\cref{conic:prop:sdp-dual}(ii)), every feasible $y$ gives
+$p_\star\ge\sum_iy_i$, hence the bound
+$\operatorname{mc}_\star\le\frac14\sum_{i,j}w_{ij}-\sum_iy_i$, which
+needs no optimization at all.
+
+\emph{How good is the bound in general?} The following result is quoted
+without proof (Goemans and Williamson, 1995; Bubeck, Theorem~6.11): for
+non-negative weights, if $X$ is a solution of the relaxation, $\xi$ a
+Gaussian vector with mean $0$ and covariance $X$, and $x_i=\sign(\xi_i)$,
+then $\E[\operatorname{cut}(x)]\ge0.878\,\operatorname{mc}_\star$.
+\end{example}
+
+\bookroom{30\baselineskip}
+\begin{example}[The maximum cut of a triangle]
+\label{conic:ex:triangle}
+In \cref{conic:ex:maxcut} take $n=3$ and $w_{ij}=1$ for $i\ne j$
+(\cref{conic:fig:maxcut}): $W=J-I$,
+where $J$ is the matrix whose entries are all $1$, and
+$\frac14\sum_{i,j}w_{ij}=\frac64=\frac32$. A cut puts one vertex
+against the two others (weight $2$) or all three together (weight $0$);
+so $\operatorname{mc}_\star=2$. For the relaxation, let
+\[
+  X=\tfrac32I-\tfrac12J=\begin{pmatrix}1&-\frac12&-\frac12\\[1pt]
+  -\frac12&1&-\frac12\\[1pt]-\frac12&-\frac12&1\end{pmatrix},
+  \qquad y=\bigl(-\tfrac14,-\tfrac14,-\tfrac14\bigr).
+\]
+Since $v\tp Jv=(v_1+v_2+v_3)^2$ and, by the Cauchy--Schwarz inequality,
+$(v_1+v_2+v_3)^2\le3\norm v^2$, we get
+$v\tp Xv=\frac32\norm v^2-\frac12(v_1+v_2+v_3)^2\ge0$: the matrix $X$
+is feasible, with value
+$\inner{\frac14W}X=\frac14\cdot6\cdot\bigl(-\frac12\bigr)=-\frac34$.
+The slack matrix of $y$ is
+$\frac14(J-I)+\frac14I=\frac14J\psd0$: the point $y$ is feasible, with
+value $-\frac34$. The two values agree; so $p_\star=-\frac34$, and
+\eqref{conic:eq:maxcut} reads
+\[
+  \operatorname{mc}_\star=2\le\tfrac32+\tfrac34=\tfrac94=2.25 .
+\]
+The relaxation overestimates the maximum cut by one eighth. The matrix
+$X$ is the matrix of the inner products of three unit vectors of the
+plane at angles of $120^\circ$, since $\cos120^\circ=-\frac12$: the
+relaxation replaces the numbers $x_i=\pm1$ by unit vectors, and for the
+triangle the best vectors are spread as far apart as possible.
+The ratio $\operatorname{mc}_\star/\frac94=2/2.25\approx\conicCutRatio$
+is above the constant $0.878$ of the result quoted in
+\cref{conic:ex:maxcut}.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[scale=1.15, >=Stealth]
+  \coordinate (a) at (90:1.5);
+  \coordinate (b) at (210:1.5);
+  \coordinate (c) at (330:1.5);
+  \draw[bookpitfall, very thick] (a) -- (b);
+  \draw[bookpitfall, very thick] (a) -- (c);
+  \draw[black!55, thick] (b) -- (c);
+  \fill[bookaccent] (a) circle (3pt);
+  \fill[bookexample] (b) circle (3pt);
+  \fill[bookexample] (c) circle (3pt);
+  \node[above] at (90:1.62) {$x_1=1$};
+  \node[below left] at (210:1.55) {$x_2=-1$};
+  \node[below right] at (330:1.55) {$x_3=-1$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=1.15, >=Stealth]
+  \draw[black!35] (0,0) circle (1.5);
+  \draw[->, bookdef, very thick] (0,0) -- (90:1.5);
+  \draw[->, bookdef, very thick] (0,0) -- (210:1.5);
+  \draw[->, bookdef, very thick] (0,0) -- (330:1.5);
+  \draw[black!60] (90:0.45) arc (90:210:0.45);
+  \node[black!70] at (150:0.75) {\small$120^\circ$};
+  \node[above] at (90:1.55) {$z_1$};
+  \node[below left] at (210:1.5) {$z_2$};
+  \node[below right] at (330:1.5) {$z_3$};
+\end{tikzpicture}
+\caption{Left: a maximum cut of the triangle. The vertex $1$ (blue) is
+alone in its group, the vertices $2$ and $3$ (orange) form the other
+group; the two red edges are cut and the grey edge is not, so the
+weight is $2$. Right: three unit vectors $z_1,z_2,z_3$ (green) at
+angles of $120^\circ$; the matrix of their inner products
+$\inner{z_i}{z_j}$ is the solution $X$ of the relaxation in
+\cref{conic:ex:triangle}, and the bound obtained is $\frac94$.}
+\label{conic:fig:maxcut}
+\end{figure}
+
+% =====================================================================
+\section{Modelling with cones}
+\label{conic:sec:modelling}
+% =====================================================================
+
+\paragraph{Motivation.} A conic program has a \emph{linear} objective
+and constraints of three kinds: linear equations, linear inequalities,
+and memberships in a cone. Few problems come in this form. Two devices
+bring them to it. The first moves a convex objective into the
+constraints. The second rewrites a convex constraint $F(x)\le t$ as a
+membership in a cone, sometimes with the help of additional variables.
+The rules of this section are the ones that modelling software applies
+before calling a solver for conic programs.
+
+\begin{lemma}[Epigraph form]
+\label{conic:lem:epigraph-form}
+Let $C\subset\R^n$ and $F\colon C\to\R$. The problem ``minimize $F(x)$
+over $x\in C$'' and the problem in the variable $(x,t)\in\R^n\times\R$
+\[
+  \text{minimize}\quad t\quad\text{subject to}\quad x\in C,\quad
+  F(x)\le t
+\]
+have the same optimal value in $[-\infty,+\infty]$; a point $x$ is a
+solution of the first if and only if $(x,F(x))$ is a solution of the
+second; and every solution of the second has this form.
+\end{lemma}
+
+\begin{proof}
+Let $\alpha$ and $\tilde\alpha$ be the two optimal values. If $C$ is
+empty, both are $+\infty$. Otherwise: if $(x,t)$ is feasible for the
+second problem, then $t\ge F(x)\ge\alpha$; so $\tilde\alpha\ge\alpha$.
+If $x\in C$, then $(x,F(x))$ is feasible for the second problem, so
+$\tilde\alpha\le F(x)$; taking the infimum over $x$,
+$\tilde\alpha\le\alpha$. Hence $\tilde\alpha=\alpha$. If $x$ is a
+solution of the first problem, $(x,F(x))$ is feasible with value
+$F(x)=\alpha=\tilde\alpha$. If $(x,t)$ is a solution of the second,
+then $\tilde\alpha=t\ge F(x)\ge\alpha=\tilde\alpha$; so $t=F(x)=\alpha$,
+and $x$ is a solution of the first.
+\end{proof}
+
+The set $\{(x,t):x\in C,\ F(x)\le t\}$ is the epigraph of $F$
+(\cref{functions:def:epigraph}); so the question is which epigraphs can
+be described with cones. The main tool for the cone of positive
+semidefinite matrices is the following criterion.
+
+\begin{proposition}[Schur complement]
+\label{conic:prop:schur}
+Let $T\in\Sym_k$ be positive definite, $N$ a $k\times l$ real matrix
+and $Z\in\Sym_l$. The matrix $Z-N\tp T^{-1}N\in\Sym_l$ is called the
+\emph{Schur complement} of $T$ in the symmetric matrix
+$\begin{psmallmatrix}T&N\\N\tp&Z\end{psmallmatrix}$. Then
+\[
+  \begin{pmatrix}T&N\\N\tp&Z\end{pmatrix}\psd0
+  \iff Z-N\tp T^{-1}N\psd0 ,\qquad
+  \begin{pmatrix}T&N\\N\tp&Z\end{pmatrix}\succ0
+  \iff Z-N\tp T^{-1}N\succ0 .
+\]
+\end{proposition}
+
+\begin{proof}
+The idea is to complete the square in the first block of variables.
+Write $Y$ for the block matrix and $\Theta=Z-N\tp T^{-1}N$. The inverse
+of the symmetric matrix $T$ is symmetric, so $\Theta$ is symmetric.
+
+\emph{Step 1: an identity.} For $u\in\R^k$ and $v\in\R^l$,
+\[
+  \begin{pmatrix}u\\v\end{pmatrix}\tp Y\begin{pmatrix}u\\v\end{pmatrix}
+  =u\tp Tu+2u\tp Nv+v\tp Zv .
+\]
+On the other hand, with $\tilde u=u+T^{-1}Nv$,
+\[
+  \tilde u\tp T\tilde u
+  =u\tp Tu+2u\tp TT^{-1}Nv+v\tp N\tp T^{-1}TT^{-1}Nv
+  =u\tp Tu+2u\tp Nv+v\tp N\tp T^{-1}Nv .
+\]
+Subtracting,
+\begin{equation}
+\label{conic:eq:schur}
+  \begin{pmatrix}u\\v\end{pmatrix}\tp Y\begin{pmatrix}u\\v\end{pmatrix}
+  =\tilde u\tp T\tilde u+v\tp\Theta v,\qquad\tilde u=u+T^{-1}Nv .
+\end{equation}
+
+\emph{Step 2: positive semidefinite.} If $\Theta\psd0$, both terms of
+the right side of \eqref{conic:eq:schur} are non-negative for all
+$u,v$; so $Y\psd0$. Conversely let $Y\psd0$ and $v\in\R^l$; choose
+$u=-T^{-1}Nv$, so that $\tilde u=0$: \eqref{conic:eq:schur} gives
+$v\tp\Theta v\ge0$. So $\Theta\psd0$.
+
+\emph{Step 3: positive definite.} Let $\Theta\succ0$ and
+$(u,v)\ne(0,0)$. If $v\ne0$, the right side of \eqref{conic:eq:schur}
+is at least $v\tp\Theta v>0$. If $v=0$, then $\tilde u=u\ne0$ and the
+right side is $u\tp Tu>0$. So $Y\succ0$. Conversely let $Y\succ0$ and
+$v\ne0$; with $u=-T^{-1}Nv$ the vector $(u,v)$ is not zero and
+\eqref{conic:eq:schur} gives $v\tp\Theta v>0$. So $\Theta\succ0$.
+\end{proof}
+
+\begin{example}[Two uses of the Schur complement]
+\label{conic:ex:schur}
+\emph{A $2\times2$ matrix.} For
+$\begin{psmallmatrix}2&1\\1&z\end{psmallmatrix}$: $T=2$, $N=1$, and the
+Schur complement is $z-1\cdot\frac12\cdot1=z-\frac12$. The matrix is
+positive semidefinite if and only if $z\ge\frac12$. This agrees with
+\cref{sets:ex:psd2}: the trace $2+z$ and the determinant $2z-1$ are
+both non-negative exactly when $z\ge\frac12$.
+
+\emph{A quadratic constraint as a linear matrix inequality.} Let
+$x\in\R^k$ and $t\in\R$. With $T=I_k$, $N=x$ (a $k\times1$ matrix) and
+$Z=t$, the Schur complement is $t-x\tp x$; so
+\[
+  \norm x^2\le t\iff
+  \begin{pmatrix}I_k&x\\x\tp&t\end{pmatrix}\psd0 .
+\]
+The left side is quadratic in $x$; the matrix on the right depends on
+$(x,t)$ in an affine way. For $k=1$, $x=2$: the matrix
+$\begin{psmallmatrix}1&2\\2&t\end{psmallmatrix}$ has the determinant
+$t-4$ and is positive semidefinite exactly when $t\ge4=x^2$.
+\end{example}
+
+\begin{pitfall}[The block $T$ must be positive definite]
+\pagelabel{conic:pit:schur}
+For $T=0$ the formula $Z-N\tp T^{-1}N$ has no meaning, and no condition
+on $Z$ alone can replace it: the matrix
+$\begin{psmallmatrix}0&1\\1&z\end{psmallmatrix}$ has the determinant
+$-1$ for every $z$, so it is never positive semidefinite
+(\cref{sets:ex:psd2}), although its block $T=0$ is positive
+semidefinite. When $T$ is positive semidefinite and singular, an
+additional condition linking $N$ and $T$ is needed; the two rules below
+that use the Schur complement treat the case $t=0$ separately for this
+reason.
+\end{pitfall}
+
+\bookroom{12\baselineskip}
+\begin{proposition}[Conic representations of epigraphs]
+\label{conic:prop:epigraph}
+In each item, the constraint on the left is equivalent to the
+constraints on the right, which are linear inequalities, memberships in
+a second-order cone, or linear matrix inequalities.
+\begin{enumerate}
+  \item \emph{Absolute value.} For $x,t\in\R$:\quad
+        $\abs x\le t\iff-t\le x\le t$.
+  \item \emph{Sum of absolute values.} For $x\in\R^k$, $t\in\R$:\quad
+        $\norm x_1\le t$ if and only if there is $r\in\R^k$ with
+        $-r_i\le x_i\le r_i$ for all $i$ and $\sum_{i=1}^kr_i\le t$.
+  \item \emph{Maximum of affine functions.} For $a_1,\dots,a_N\in\R^k$,
+        $\beta_1,\dots,\beta_N\in\R$, $x\in\R^k$, $t\in\R$:\quad
+        $\max_i(\inner{a_i}x+\beta_i)\le t\iff\inner{a_i}x+\beta_i\le t$
+        for all $i$. In particular
+        $\norm x_\infty\le t\iff-t\le x_i\le t$ for all $i$.
+  \item \emph{Euclidean norm.} For $x\in\R^k$, $t\in\R$:\quad
+        $\norm x\le t\iff(x,t)\in\mathcal Q_{k+1}$.
+  \item \emph{Product of two variables.} For $x\in\R^k$, $s,t\in\R$:
+        \[
+          \norm x^2\le st,\ \ s\ge0,\ \ t\ge0
+          \iff\bigl\|(2x,\,s-t)\bigr\|\le s+t .
+        \]
+        In particular (with $s=1$):
+        $\norm x^2\le t\iff\norm{(2x,1-t)}\le1+t$.
+  \item \emph{Convex quadratic function.} Let $Q\in\Sym_n^+$,
+        $c\in\R^n$, and let $R\in\Sym_n$ with $R\tp R=Q$ (such a matrix
+        exists). For $x\in\R^n$, $t\in\R$, with
+        $\tau=2(t-\inner cx)$:
+        \[
+          \tfrac12\inner x{Qx}+\inner cx\le t
+          \iff\bigl\|(2Rx,\,1-\tau)\bigr\|\le1+\tau .
+        \]
+  \item \emph{Largest eigenvalue.} For $X\in\Sym_n$ with largest
+        eigenvalue $\lambda_{\max}(X)$, and $t\in\R$:\quad
+        $\lambda_{\max}(X)\le t\iff tI-X\psd0$.
+  \item \emph{Euclidean norm, as a matrix inequality.} For $x\in\R^k$,
+        $t\in\R$:
+        \[
+          \norm x\le t\iff
+          \begin{pmatrix}tI_k&x\\x\tp&t\end{pmatrix}\psd0 .
+        \]
+  \item \emph{Inverse.} For $x,t\in\R$:\quad
+        $x>0$ and $\frac1x\le t\iff
+        \begin{psmallmatrix}x&1\\1&t\end{psmallmatrix}\psd0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(i).} If $\abs x\le t$, then $x\le\abs x\le t$ and
+$-x\le\abs x\le t$. Conversely, $x\le t$ and $-x\le t$ give
+$\abs x=\max(x,-x)\le t$.
+
+\emph{(ii).} If $\norm x_1\le t$, take $r_i=\abs{x_i}$: then
+$-r_i\le x_i\le r_i$ and $\sum_ir_i=\norm x_1\le t$. Conversely, by
+(i), $-r_i\le x_i\le r_i$ gives $\abs{x_i}\le r_i$, so
+$\norm x_1=\sum_i\abs{x_i}\le\sum_ir_i\le t$.
+
+\emph{(iii).} A maximum of finitely many numbers is at most $t$ exactly
+when each of them is. For the norm
+$\norm x_\infty=\max_i\abs{x_i}$, apply this and (i).
+
+\emph{(iv).} This is \cref{conic:def:soc}.
+
+\emph{(v).} The two squares are related by
+\[
+  \bigl\|(2x,s-t)\bigr\|^2=4\norm x^2+(s-t)^2,\qquad
+  (s+t)^2-(s-t)^2=4st .
+\]
+Assume $\norm x^2\le st$, $s\ge0$, $t\ge0$. Then
+$4\norm x^2+(s-t)^2\le4st+(s-t)^2=(s+t)^2$, and $s+t\ge0$; taking
+square roots, $\norm{(2x,s-t)}\le s+t$. Conversely assume
+$\norm{(2x,s-t)}\le s+t$. Then $s+t\ge0$, and squaring gives
+$4\norm x^2+(s-t)^2\le(s+t)^2$, that is, $\norm x^2\le st$. In
+particular $st\ge0$. If $s<0$, then $st\ge0$ forces $t\le0$, and
+$s+t<0$, a contradiction; so $s\ge0$, and in the same way $t\ge0$.
+
+\emph{(vi).} \emph{Existence of $R$.} By \eqref{sets:eq:spectral},
+$Q=\sum_i\lambda_iu_iu_i\tp$ with $u_1,\dots,u_n$ orthonormal and
+$\lambda_i\ge0$. Let $R=\sum_i\sqrt{\lambda_i}\,u_iu_i\tp$, a symmetric
+matrix. Since $u_i\tp u_j$ is $1$ for $i=j$ and $0$ otherwise,
+\[
+  R\tp R=R^2=\sum_{i,j}\sqrt{\lambda_i\lambda_j}\,u_i(u_i\tp u_j)u_j\tp
+  =\sum_i\lambda_iu_iu_i\tp=Q .
+\]
+\emph{The equivalence.} Since
+$\inner x{Qx}=x\tp R\tp Rx=\norm{Rx}^2$, the left side says
+$\norm{Rx}^2\le2(t-\inner cx)=\tau\cdot1$. If this holds, then
+$\tau\ge0$, and (v), applied to the vector $Rx$ and the numbers $s=1$,
+$t=\tau$, gives $\norm{(2Rx,1-\tau)}\le1+\tau$. Conversely, this
+inequality gives $\norm{Rx}^2\le1\cdot\tau$ by (v).
+
+\emph{(vii).} As in \cref{conic:ex:eigenvalue}: if
+$\lambda_1\ge\dots\ge\lambda_n$ are the eigenvalues of $X$, those of
+$tI-X$ are the numbers $t-\lambda_i$, and they are all non-negative if
+and only if $t\ge\lambda_1=\lambda_{\max}(X)$
+(\linalg{Theorem~10.11}).
+
+\emph{(viii).} Write $Y_t$ for the block matrix. If $t>0$, the block
+$T=tI_k$ is positive definite and the Schur complement is
+$t-x\tp(tI_k)^{-1}x=t-\frac{\norm x^2}t$; therefore, by
+\cref{conic:prop:schur}, $Y_t\psd0$ if and only if
+$t-\frac{\norm x^2}t\ge0$, that is, $\norm x^2\le t^2$, that is,
+$\norm x\le t$. If $t=0$: $\norm x\le0$ means $x=0$, and then
+$Y_0=0\psd0$; if $x\ne0$, the vector $(x,-1)\in\R^k\times\R$ gives
+$(x,-1)\tp Y_0(x,-1)=2\cdot(-1)\cdot x\tp x=-2\norm x^2<0$, so $Y_0$ is
+not positive semidefinite. If $t<0$: $\norm x\le t$ is false, and
+$Y_t$ is not positive semidefinite, because its last diagonal entry
+$t=e_{k+1}\tp Y_te_{k+1}$ is negative.
+
+\emph{(ix).} By \cref{sets:ex:psd2}, the matrix is positive
+semidefinite if and only if $x+t\ge0$ and $xt\ge1$. If $x>0$ and
+$t\ge\frac1x$, both hold. Conversely, $xt\ge1$ shows that $x$ and $t$
+are not zero and have the same sign; with $x+t\ge0$ both are positive;
+and dividing $xt\ge1$ by $x>0$ gives $t\ge\frac1x$.
+\end{proof}
+
+\bookroom{16\baselineskip}
+\Cref{conic:tab:epigraph} collects the nine representations.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Constraint & Conic form & Kind\\
+\midrule
+$\abs x\le t$ & $-t\le x\le t$ & linear\\
+$\norm x_1\le t$ & $-r\le x\le r$,\ \ $\sum_ir_i\le t$ & linear\\
+$\max_i(\inner{a_i}x+\beta_i)\le t$ &
+  $\inner{a_i}x+\beta_i\le t$ for all $i$ & linear\\
+$\norm x_\infty\le t$ & $-t\le x_i\le t$ for all $i$ & linear\\
+$\norm x_2\le t$ & $(x,t)\in\mathcal Q_{k+1}$ & second-order cone\\
+$\norm x_2^2\le st$,\ $s,t\ge0$ & $\norm{(2x,s-t)}_2\le s+t$ &
+  second-order cone\\
+$\frac12\inner x{Qx}+\inner cx\le t$ &
+  $\norm{(2Rx,1-\tau)}_2\le1+\tau$,\ \ $\tau=2(t-\inner cx)$ &
+  second-order cone\\
+$\lambda_{\max}(X)\le t$ & $tI-X\psd0$ & matrix inequality\\
+$\norm x_2\le t$ &
+  $\begin{psmallmatrix}tI&x\\x\tp&t\end{psmallmatrix}\psd0$ &
+  matrix inequality\\[2pt]
+$x>0$,\ \ $\frac1x\le t$ &
+  $\begin{psmallmatrix}x&1\\1&t\end{psmallmatrix}\psd0$ &
+  matrix inequality\\
+\bottomrule
+\end{tabular}
+\caption{The representations of \cref{conic:prop:epigraph}. In the
+second row $r$ is a vector of additional variables, and in the seventh
+row $R\tp R=Q$.}
+\label{conic:tab:epigraph}
+\end{table}
+
+\begin{example}[A sum of absolute values as a linear program]
+\label{conic:ex:l1}
+Given numbers $b_1,\dots,b_N$, minimize
+$F(x)=\sum_{i=1}^N\abs{x-b_i}$ over $x\in\R$; the minimizers are the
+medians of the $b_i$ (\cref{subgradients:ex:median}). By
+\cref{conic:lem:epigraph-form} and
+\cref{conic:prop:epigraph}(ii), applied to the vector
+$(x-b_1,\dots,x-b_N)$, the problem is the linear program in the
+variables $(x,r,t)\in\R\times\R^N\times\R$
+\[
+  \text{minimize}\quad t\quad\text{subject to}\quad
+  -r_i\le x-b_i\le r_i\ \ (i=1,\dots,N),\qquad\sum_{i=1}^Nr_i\le t .
+\]
+\emph{With numbers.} For $b=(1,2,6)$: the point $x=2$, $r=(1,0,4)$,
+$t=5$ is feasible, with value $5$. Is this value optimal? The problem
+is also the norm minimisation of \cref{conic:ex:norm-min} with
+the norm $\norm\cdot_1$, $M=(1,1,1)\tp$ and the vector $b$, whose dual
+uses the dual norm $\norm\cdot_\infty$
+(\cref{subgradients:ex:dual-norms}): maximize $\inner by$ subject to
+$y_1+y_2+y_3=0$ and $\abs{y_i}\le1$. The point $y=(-1,0,1)$ is feasible
+for this dual, with value $-1+0+6=5$. By weak duality
+(\cref{conic:thm:fenchel}(i)), no $x$ has $F(x)<5$; so $x=2$ is a
+minimizer and the optimal value is $5$.
+\end{example}
+
+\paragraph{The hierarchy.} The rules above show that the four classes
+of problems of this chapter and of \cref{ch:linear} are nested: each
+class can express the previous one. Say that a problem (P$'$) in the
+variable $(x,z)$ \emph{represents} a problem (P) in the variable $x$
+if, for every $x$ and every real number $\alpha$: $x$ is feasible for
+(P) with an objective value at most $\alpha$ if and only if there is
+$z$ such that $(x,z)$ is feasible for (P$'$) with an objective value at
+most $\alpha$. Then the two problems have the same optimal value, and
+$x$ is a solution of (P) if and only if $(x,z)$ is a solution of (P$'$)
+for some $z$ (the argument is the one of
+\cref{conic:lem:epigraph-form}).
+
+\bookroom{14\baselineskip}
+The next proposition makes the nesting precise;
+\cref{conic:fig:hierarchy} shows the four classes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  \draw[bookkey, thick, rounded corners=6pt, fill=bookkey!6]
+    (0,0) rectangle (13.6,2.6);
+  \draw[bookdef, thick, rounded corners=6pt, fill=bookdef!8]
+    (0.25,0.25) rectangle (10.6,2.15);
+  \draw[bookexample, thick, rounded corners=6pt, fill=bookexample!10]
+    (0.5,0.5) rectangle (6.4,1.75);
+  \draw[bookaccent, thick, rounded corners=6pt, fill=bookaccent!12]
+    (0.75,0.7) rectangle (3.4,1.5);
+  \node[bookaccent] at (2.08,1.28) {\small linear};
+  \node[bookexample!85!black] at (4.9,1.12) {\small quadratic};
+  \node[bookdef] at (8.5,1.3) {\small second-order cone};
+  \node[bookkey] at (12.1,1.4) {\small semidefinite};
+  \node[bookaccent, font=\scriptsize] at (2.08,0.9) {$x\ge0$};
+  \node[bookdef, font=\scriptsize] at (8.5,0.9) {$\norm u\le t$};
+  \node[bookkey, font=\scriptsize] at (12.1,1.0) {$X\psd0$};
+\end{tikzpicture}
+\caption{The hierarchy of \cref{conic:prop:hierarchy}: linear programs
+(blue box) are quadratic programs (orange box), which can be written as
+second-order cone programs (green box), which can be written as
+semidefinite programs (violet box). Under three of the names is the
+cone constraint of the class.}
+\label{conic:fig:hierarchy}
+\end{figure}
+
+\begin{proposition}[From linear to semidefinite programs]
+\label{conic:prop:hierarchy}
+\begin{enumerate}
+  \item \emph{Linear programs are quadratic programs.} The linear
+        program ``minimize $\inner cx$ subject to $Gx\le e$, $Ax=b$''
+        is the quadratic program of \cref{conic:def:qp} with $Q=0$.
+  \item \emph{Quadratic programs are second-order cone programs.} Let
+        $Q\in\Sym_n^+$ and $R\in\Sym_n$ with $R\tp R=Q$. The quadratic
+        program of \cref{conic:def:qp} is represented by the
+        second-order cone program in the variable $(x,t)\in\R^n\times\R$
+        \[
+          \text{minimize}\ \ t+\inner cx\quad\text{subject to}\quad
+          \bigl\|(2Rx,\,1-2t)\bigr\|\le1+2t,\quad
+          Gx\le e,\quad Ax=b .
+        \]
+        So the two programs have the same optimal value, and $x$ is a
+        solution of the quadratic program if and only if
+        $(x,\frac12\inner x{Qx})$ is a solution of the second-order
+        cone program.
+  \item \emph{Second-order cone programs are semidefinite programs.}
+        The feasible set of the second-order cone program of
+        \cref{conic:def:socp}, with or without equality constraints
+        $Ax=b$, is the set of the $x\in\R^n$ that satisfy one linear
+        matrix inequality $Y_0+\sum_{j=1}^nx_jY_j\psd0$, with symmetric
+        matrices $Y_0,\dots,Y_n$ built from the data. So the program
+        is the semidefinite program in inequality form
+        (\cref{conic:def:sdp}(ii)) ``maximize $\inner{-c}x$ subject to
+        $Y_0-\sum_jx_j(-Y_j)\psd0$''.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(i).} With $Q=0$ the objective $\frac12\inner x{Qx}+\inner cx$ is
+$\inner cx$.
+
+\emph{(ii).} By \cref{conic:prop:epigraph}(v) with the vector $Rx$,
+$s=1$ and the number $2t$ in the place of $t$:
+$\norm{(2Rx,1-2t)}\le1+2t$ if and only if $\norm{Rx}^2\le2t$ and
+$2t\ge0$, that is (the second condition follows from the first), if and
+only if $\frac12\inner x{Qx}\le t$, because
+$\norm{Rx}^2=x\tp R\tp Rx=\inner x{Qx}$. Let $x$ satisfy $Gx\le e$ and
+$Ax=b$, and let $\alpha\in\R$. If
+$\frac12\inner x{Qx}+\inner cx\le\alpha$, then $t=\frac12\inner x{Qx}$
+makes $(x,t)$ feasible with $t+\inner cx\le\alpha$. Conversely, if
+$(x,t)$ is feasible with $t+\inner cx\le\alpha$, then
+$\frac12\inner x{Qx}+\inner cx\le t+\inner cx\le\alpha$. So the
+second-order cone program represents the quadratic program. The linear
+inequalities $Gx\le e$ are second-order cone constraints (remark after
+\cref{conic:def:socp}). If $(x,t)$ is a solution, then
+$t=\frac12\inner x{Qx}$: otherwise $(x,\frac12\inner x{Qx})$ would be
+feasible with a smaller value.
+
+\emph{(iii), Step 1: one matrix inequality for each constraint.} By
+\cref{conic:prop:epigraph}(viii), the constraint
+$\norm{B_ix+d_i}\le\inner{a_i}x+\beta_i$ holds if and only if
+\[
+  Y^{(i)}(x)=\begin{pmatrix}(\inner{a_i}x+\beta_i)I_{k_i}&B_ix+d_i\\
+  (B_ix+d_i)\tp&\inner{a_i}x+\beta_i\end{pmatrix}\psd0 .
+\]
+Every entry of $Y^{(i)}(x)$ is an affine function of $x$; so
+$Y^{(i)}(x)=Y^{(i)}_0+\sum_{j=1}^nx_jY^{(i)}_j$ with symmetric
+matrices $Y^{(i)}_j$ of size $k_i+1$. An equality constraint
+$\inner{a}x=\beta$ is the pair of inequalities $\beta-\inner ax\ge0$
+and $\inner ax-\beta\ge0$, each of which says that a $1\times1$ matrix,
+affine in $x$, is positive semidefinite.
+
+\emph{Step 2: a block diagonal matrix.} Let $Y(x)$ be the block
+diagonal matrix whose diagonal blocks are the matrices $Y^{(i)}(x)$ and
+the $1\times1$ matrices of the equality constraints. For a vector
+$v=(v^{(1)},v^{(2)},\dots)$ cut into the corresponding blocks,
+$v\tp Y(x)v=\sum_i(v^{(i)})\tp Y^{(i)}(x)v^{(i)}$. If every block is
+positive semidefinite, each term is non-negative and $Y(x)\psd0$.
+Conversely, if $Y(x)\psd0$, taking $v$ with all blocks equal to zero
+except $v^{(i)}$ shows that the block $i$ is positive semidefinite. So
+$x$ is feasible if and only if
+$Y(x)=Y_0+\sum_jx_jY_j\psd0$, where $Y_j$ is the block diagonal matrix
+of the blocks $Y^{(i)}_j$.
+
+\emph{Step 3: the semidefinite program.} Minimizing $\inner cx$ is
+maximizing $\inner{-c}x$, and $Y_0+\sum_jx_jY_j=Y_0-\sum_jx_j(-Y_j)$;
+this is the inequality form of \cref{conic:def:sdp}(ii) with
+$y=x$, $b=-c$, $C=Y_0$ and $A_j=-Y_j$.
+\end{proof}
+
+\begin{pitfall}[A larger class is not a better formulation]
+\pagelabel{conic:pit:hierarchy}
+\Cref{conic:prop:hierarchy} compares what the classes can express, not
+how fast their problems are solved. Writing a second-order cone
+constraint with $k$ variables as a matrix inequality replaces one cone
+of dimension $k+1$ by a matrix of size $k+1$, with
+$\frac{(k+1)(k+2)}2$ independent entries. A problem should be stated in
+the smallest class that contains it. The inclusions say nothing about
+duality either: a linear program has no duality gap
+(\cref{linear:thm:strong}), a quadratic program with a positive
+definite $Q$ has none (\cref{conic:prop:qp-dual}), and a semidefinite
+program can have one (p.~\pageref{conic:ex:gap}).
+\end{pitfall}
+
+\begin{mlthread}[Fenchel duality and conic programs in machine
+learning]
+\emph{Dual training algorithms.} For a regularised risk
+$\sum_i\ell_i(\inner{a_i}x)+\lambda R(x)$, the dual
+\eqref{conic:eq:erm-dual} has one variable per example, and each term
+$\cj{\ell_i}(-y_i)$ involves a single coordinate. Coordinate ascent on
+this dual updates one example at a time; when $R$ is strongly convex,
+the primal point $x=\nabla\cj R(M\tp y/\lambda)$ of
+\cref{conic:rem:recover} is available at each step, and the gap
+$\varphi(x)-\psi(y)\ge0$ of weak duality is a certificate, computable
+at any time, that bounds the distance to the optimal value. The dual of
+the support vector machine, a quadratic program with box constraints,
+is derived in \cref{ch:models}.
+
+\emph{Robustness.} For a linear classifier with parameter $w$ and an
+example $(a,\eta)$ with label $\eta\in\{-1,1\}$, the margin under the
+worst perturbation of $a$ of Euclidean norm at most $\rho$ is
+$\min_{\norm\delta\le\rho}\eta\inner w{a+\delta}
+=\eta\inner wa-\rho\norm w$: this is the computation
+\eqref{conic:eq:robust}, with the support function of the ball
+(\cref{conjugates:ex:support}(ii)). Asking for a margin at least $1$
+against all such perturbations is a second-order cone constraint on
+$w$; with perturbations bounded in the norm $\norm\cdot_\infty$ the
+term $\rho\norm w$ becomes $\rho\norm w_1$, the dual norm
+(\cref{subgradients:ex:dual-norms}).
+
+\emph{Matrices as variables.} Constraints of the form $X\psd0$ appear
+when the unknown is a covariance matrix or a kernel matrix. The largest
+eigenvalue of a covariance matrix, which is the variance of the first
+principal component, is the value of the semidefinite program of
+\cref{conic:ex:eigenvalue}; relaxations in the style of
+\cref{conic:ex:maxcut} are used for clustering and for partitioning
+graphs.
+
+\emph{Solvers.} The interior-point methods introduced in
+\cref{ch:interior} for inequality constraints extend to second-order
+cone and semidefinite programs, with a barrier function for each cone
+(Boyd--Vandenberghe, §11.6); the splitting methods of
+\cref{ch:splitting} work directly on the Fenchel form $f(x)+h(Mx)$.
+\end{mlthread}
+
+\begin{sources}
+\emph{Boyd--Vandenberghe}: §2.6.1 (dual cones); §4.3 (linear
+programs), §4.4 (quadratic programs; §4.4.2 for second-order cone
+programs and the robust linear program); §4.6 (§4.6.1 conic form
+problems, §4.6.2 semidefinite programs, §4.6.3 examples); §5.1.6 (the
+dual function written with conjugates); Example~5.6 in §5.7.1 (dual of
+the norm approximation problem); §5.9 (duality for problems with
+generalized inequalities, with Examples~5.11 and~5.12 for the duals of
+a semidefinite program and of a cone program in standard form); §A.5.5
+(Schur complement). \emph{Beck}: §4.4.17, Theorem~4.15 (Fenchel's
+duality theorem for $f(x)+g(x)$, quoted there from Rockafellar,
+\emph{Convex Analysis}, Theorem~31.1). \emph{Gallier--Quaintance}:
+Chapter~7 (Schur complements; Proposition~7.4 is
+\cref{conic:prop:schur}). \emph{Bubeck}: §6.6 (the maximum cut problem,
+its semidefinite relaxation and Theorem~6.11, the result of Goemans and
+Williamson quoted in \cref{conic:ex:maxcut}). Here the
+Fenchel--Rockafellar theorem with a matrix $M$ is deduced from the
+conjugate of a sum (\cref{conjugates:thm:sum}) on the product space,
+and conic duality is deduced from it; Boyd--Vandenberghe obtain conic
+duality from the Lagrangian of a problem with generalized inequalities.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item \emph{Fenchel--Rockafellar.} For proper convex $f$, $h$ and a
+        matrix $M$: $\inf_x(f(x)+h(Mx))\ge\sup_y(-\cj f(M\tp y)-\cj
+        h(-y))$ always; with equality, and a dual solution when the
+        value is finite, if some $\tilde x\in\ri\dom f$ has
+        $M\tilde x\in\ri\dom h$ (\cref{conic:thm:fenchel}).
+  \item A pair $(x,y)$ is optimal with equal values exactly when
+        $M\tp y\in\subd f(x)$ and $-y\in\subd h(Mx)$
+        (\cref{conic:thm:fenchel-optimality}). The Lagrangian dual and
+        Slater's condition are special cases
+        (\cref{conic:prop:lagrange-fenchel}).
+  \item \emph{Conic programs.} The dual of ``minimize $\inner cx$
+        subject to $Ax=b$, $x\in K$'' is ``maximize $\inner by$ subject
+        to $c-A\tp y\in\dcone K$''; the dual of the dual is the primal
+        (\cref{conic:prop:forms}). The orthant, the second-order cone
+        and the cone $\Sym_n^+$ are self-dual.
+  \item \emph{Weak duality:} $\inner cx-\inner by=\inner sx\ge0$ with
+        $s=c-A\tp y$. \emph{Strong duality:} if one of the two problems
+        is strictly feasible, the values are equal and the other
+        problem has a solution when the value is finite
+        (\cref{conic:thm:strong}). \emph{Complementary slackness:}
+        $\inner sx=0$; for semidefinite programs, $XS=0$.
+  \item Without strict feasibility, a semidefinite program can have a
+        duality gap (p.~\pageref{conic:ex:gap}) or an optimal value
+        that is not attained (p.~\pageref{conic:ex:unattained}); the
+        cause is an image of the cone that is not closed.
+  \item \emph{Quadratic programs} with $Q\succ0$ have a dual quadratic
+        program, with no gap and solutions on both sides as soon as the
+        primal is feasible (\cref{conic:prop:qp-dual}).
+  \item \emph{Modelling.} The epigraph form makes the objective linear;
+        the Schur complement (\cref{conic:prop:schur}) and the rules of
+        \cref{conic:tab:epigraph} turn constraints into conic ones; and
+        linear, quadratic, second-order cone and semidefinite programs
+        are nested (\cref{conic:prop:hierarchy}).
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[A Fenchel pair with a hinge]
+\label{conic:exr:fenchel-hinge}
+On $\R$ let $f(x)=\frac12x^2$, $h(z)=\max(0,1-z)$ and $M=2$ (a
+$1\times1$ matrix), so that $\varphi(x)=\frac12x^2+\max(0,1-2x)$.
+\begin{enumerate}
+  \item Find the primal solution and $p_\star$.
+  \item Write the dual function $\psi$, find the dual solution and
+        $d_\star$.
+  \item Check the conditions of
+        \cref{conic:thm:fenchel-optimality}(iii).
+\end{enumerate}
+\hint{The conjugate of the hinge loss is computed in
+\cref{conjugates:exr:one-dim}(iv): $\cj h(w)=w$ for $-1\le w\le0$ and
+$+\infty$ otherwise.}
+\end{exercise}
+
+\begin{exercise}[The dual of the Lasso]
+\label{conic:exr:lasso-dual}
+Let $M$ be an $N\times n$ matrix with columns $m_1,\dots,m_n\in\R^N$,
+$b\in\R^N$ and $\lambda>0$. Consider the problem
+\[
+  \text{minimize}\quad\tfrac12\norm{Mx-b}^2+\lambda\norm x_1
+  \quad\text{over }x\in\R^n .
+\]
+\begin{enumerate}
+  \item With $f=\lambda\norm\cdot_1$ and $h(z)=\frac12\norm{z-b}^2$,
+        show that the Fenchel dual is
+        \[
+          \text{maximize}\quad\psi(y)=\inner by-\tfrac12\norm y^2\quad
+          \text{subject to}\quad\abs{\inner{m_j}y}\le\lambda\ \
+          (j=1,\dots,n).
+        \]
+  \item Show that $p_\star=d_\star$, that both problems have
+        solutions, and that the dual solution is unique: it is the
+        projection of $b$ on the set
+        $\{y:\norm{M\tp y}_\infty\le\lambda\}$.
+  \item Let $x$ be a primal solution and $y$ the dual solution. Show
+        that $y=b-Mx$, and that $x_j\ne0$ implies
+        $\inner{m_j}y=\lambda\sign(x_j)$.
+  \item Deduce that $x=0$ is a primal solution if and only if
+        $\norm{M\tp b}_\infty\le\lambda$.
+\end{enumerate}
+\hint{For (ii), write $\psi(y)=\frac12\norm b^2-\frac12\norm{y-b}^2$,
+and use \cref{conic:cor:fenchel-symmetric} with $\tilde y=0$. For
+(iii), use \cref{conic:thm:fenchel-optimality} and the subdifferential
+of the norm $\norm\cdot_1$ (\cref{subgradients:ex:l1}).}
+\end{exercise}
+
+\begin{exercise}[Dual cones]
+\label{conic:exr:dual-cones}
+\begin{enumerate}
+  \item Find the dual cone of
+        $K=\{x\in\R^2:0\le x_2\le2x_1\}$, and draw $K$ and $\dcone K$.
+  \item Let $\norm\cdot$ be a norm on $\R^k$ with dual norm
+        $\dnorm\cdot$, and $K=\{(u,t)\in\R^k\times\R:\norm u\le t\}$.
+        Show that $K$ is a closed convex cone and that
+        $\dcone K=\{(v,\tau):\dnorm v\le\tau\}$.
+  \item Deduce that the cone $\{(u,t)\in\R^2\times\R:
+        \abs{u_1}+\abs{u_2}\le t\}$ is not self-dual, and give a point
+        of its dual cone that is not in the cone.
+\end{enumerate}
+\hint{For (ii), follow the proof of \cref{conic:prop:soc-selfdual}(iii),
+with the inequality $\inner vu\ge-\dnorm v\norm u$
+(\cref{subgradients:lem:dual-norm}(ii)) and a vector $u$ with
+$\norm u\le1$ and $\inner vu=-\dnorm v$.}
+\end{exercise}
+
+\begin{exercise}[Complementary slackness in the second-order cone]
+\label{conic:exr:soc-slack}
+Let $x=(u,t)$ and $s=(v,\tau)$ be two points of $\mathcal Q_{k+1}$ with
+$\inner sx=0$. Show that $\tau u+tv=0$. Check this relation on the
+solutions of \cref{conic:ex:soc-program}.
+\hint{Show first that $\inner uv=-\norm u\norm v$ and
+$\norm u\norm v=t\tau$, then expand $\norm{\tau u+tv}^2$.}
+\end{exercise}
+
+\begin{exercise}[Projection on a half-space by duality]
+\label{conic:exr:projection}
+Let $a,g\in\R^n$ with $g\ne0$ and $e\in\R$. Consider the quadratic
+program: minimize $\frac12\norm{x-a}^2$ subject to $\inner gx\le e$.
+\begin{enumerate}
+  \item Write the dual function $D(\lambda)$ of
+        \cref{conic:prop:qp-dual} for the objective
+        $\frac12\norm x^2-\inner ax$ (which differs from
+        $\frac12\norm{x-a}^2$ by the constant $\frac12\norm a^2$).
+  \item Maximize $D$ over $\lambda\ge0$ and deduce that the solution
+        is
+        \[
+          \xs=a-\lambda_\star g,\qquad
+          \lambda_\star=\max\Bigl(0,\frac{\inner ga-e}{\norm g^2}\Bigr).
+        \]
+  \item Compute $\xs$, $\lambda_\star$ and both optimal values for
+        $a=(3,1)$, $g=(1,1)$, $e=2$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[The dual of a quadratic program with a singular $Q$]
+\label{conic:exr:qp-semidefinite}
+In \cref{conic:def:qp}, let $Q$ be positive semidefinite, and let
+$w(\lambda,\nu)=c+G\tp\lambda+A\tp\nu$.
+\begin{enumerate}
+  \item Show that $\inf_x\Lag(x,\lambda,\nu)=-\infty$ if
+        $w(\lambda,\nu)\notin\Img Q$, and that
+        $\inf_x\Lag(x,\lambda,\nu)=-\frac12\inner z{Qz}-\inner e\lambda
+        -\inner b\nu$ if $w(\lambda,\nu)=Qz$.
+  \item Deduce that the Lagrangian dual is the quadratic program in
+        the variables $(\lambda,\nu,z)$
+        \[
+          \text{maximize}\quad-\tfrac12\inner z{Qz}-\inner e\lambda
+          -\inner b\nu\quad\text{subject to}\quad
+          Qz=c+G\tp\lambda+A\tp\nu,\quad\lambda\ge0 .
+        \]
+  \item What is this dual for $Q=0$? Prove weak duality directly:
+        for $x$ feasible and $(\lambda,\nu,z)$ dual feasible, the
+        difference of the two objective values is
+        $\frac12\inner{x+z}{Q(x+z)}-\sum_i\lambda_i(\inner{g_i}x-e_i)$.
+\end{enumerate}
+\hint{For (i), use \cref{conjugates:exr:semidefinite}(ii).}
+\end{exercise}
+
+\begin{exercise}[A semidefinite program solved by hand]
+\label{conic:exr:sdp-hand}
+Let $n=2$, $q=1$, $C=I$, $A_1=\begin{psmallmatrix}0&1/2\\1/2&0
+\end{psmallmatrix}$ and $b_1=1$.
+\begin{enumerate}
+  \item Solve the standard form program: minimize $X_{11}+X_{22}$
+        subject to $X_{12}=1$, $X\psd0$.
+  \item Solve the inequality form program, and check that
+        $p_\star=d_\star$ and $XS=0$ for the solutions.
+  \item Both programs have solutions here, while the standard form
+        program of the example ``A semidefinite program whose value is
+        not attained'' (p.~\pageref{conic:ex:unattained}), which has
+        the same constraints, has none. Which hypothesis of
+        \cref{conic:prop:sdp-dual} makes the difference?
+\end{enumerate}
+\hint{For (i), use \cref{sets:ex:psd2} and the inequality
+$\alpha+\beta\ge2\sqrt{\alpha\beta}$ for $\alpha,\beta\ge0$.}
+\end{exercise}
+
+\begin{exercise}[Three matrix inequalities]
+\label{conic:exr:schur-apps}
+Let $T\in\Sym_k$ be positive definite, $x\in\R^k$, $t\in\R$.
+\begin{enumerate}
+  \item Show that $x\tp T^{-1}x\le t$ if and only if
+        $\begin{psmallmatrix}T&x\\x\tp&t\end{psmallmatrix}\psd0$.
+  \item Deduce that the set
+        $\{(x,T,t)\in\R^k\times\Sym_k\times\R:T\succ0,\ x\tp
+        T^{-1}x\le t\}$ is convex, and that the function
+        $(x,T)\mapsto x\tp T^{-1}x$ is convex on the convex set
+        $\R^k\times\Sym_k^{++}$.
+  \item Let $N$ be a $k\times l$ matrix and $t>0$. Show that
+        $\norm{Nv}\le t\norm v$ for all $v\in\R^l$ if and only if
+        $\begin{psmallmatrix}tI_k&N\\N\tp&tI_l\end{psmallmatrix}\psd0$.
+\end{enumerate}
+\hint{For (ii), the matrix of (i) depends on $(x,T,t)$ in a linear way;
+use \cref{sets:prop:operations} and \cref{functions:prop:epigraph}.}
+\end{exercise}
+
+\begin{exercise}[An eigenvalue bound for the maximum cut]
+\label{conic:exr:maxcut}
+With the notation of \cref{conic:ex:maxcut}, let $\lambda_{\min}(W)$ be
+the smallest eigenvalue of the weight matrix $W$.
+\begin{enumerate}
+  \item Show that $y=\frac14\lambda_{\min}(W)\,(1,\dots,1)$ is feasible
+        for the inequality form of the relaxation, and deduce
+        \[
+          \operatorname{mc}_\star\le\frac14\sum_{i,j}w_{ij}
+          -\frac n4\lambda_{\min}(W).
+        \]
+  \item Let $W=J-I$ be the weight matrix of the complete graph on $n$
+        vertices (all weights equal to $1$). Show that
+        $\lambda_{\min}(W)=-1$, that the bound of (i) is $\frac{n^2}4$,
+        and that $\operatorname{mc}_\star=\frac{n^2}4$ if $n$ is even
+        and $\frac{n^2-1}4$ if $n$ is odd.
+  \item For the complete graph, show that the bound of (i) is the
+        value of the relaxation: find a feasible matrix $X$ with
+        $\frac14\sum_{i,j}w_{ij}-\inner{\frac14W}X=\frac{n^2}4$.
+\end{enumerate}
+\hint{For (iii), try $X=\alpha I+\beta J$, and use
+$(v_1+\dots+v_n)^2\le n\norm v^2$.}
+\end{exercise}
