@@ -106,7 +106,7 @@ involves all $y$, not only the points $y$ near $x$.
   \addplot[bookaccent, thick, domain=0:4.1] {0.25+1.5*(x-1)};
   \addplot[only marks, mark=*, mark size=1.6pt] coordinates
     {(-1,2.25) (1,0.25)};
-  \node[font=\scriptsize, anchor=east] at (axis cs:3.0,4.8) {$f$};
+  \node[font=\scriptsize, anchor=east] at (axis cs:2.75,4.75) {$f$};
   \node[font=\scriptsize, bookdef, anchor=east] at (axis cs:-1.6,2.9)
     {$g=-\frac32$};
   \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:3.2,3.15)
@@ -427,6 +427,7 @@ when this limit exists in $[-\infty,+\infty]$. Here $t\downarrow0$ means
 that $t$ tends to $0$ through values $t>0$.
 \end{definition}
 
+\bookroom{17\baselineskip}
 For a convex function the limit always exists, because the quotient is
 monotone in $t$: the slope of the chord from $(x,f(x))$ to
 $(x+td,f(x+td))$ can only decrease when $t$ decreases
@@ -774,7 +775,9 @@ $\bigl|\abs y-\abs z\bigr|\le\abs{y-z}$. Part (ii) gives $\abs g\le1$
 for every subgradient, in agreement with \cref{subgradients:ex:abs}.
 
 (b) \emph{Relative interior, not interior: non-empty and unbounded.} On
-$\R^2$ let $f(y)=\abs{y_1}$ if $y_2=0$ and $f(y)=+\infty$ if $y_2\ne0$.
+$\R^2$ let $f(y)=\abs{y_1}$ if $y_2=0$ and $f(y)=+\infty$ if $y_2\ne0$
+(a convex function: the sum of the convex function $y\mapsto\abs{y_1}$
+and of the indicator function of the line $\R\times\{0\}$).
 The domain is the line $\R\times\{0\}$, which is its own relative
 interior and has empty interior. At $x=(0,0)$, a vector $g$ is a
 subgradient if and only if $\abs{y_1}\ge g_1y_1$ for all $y_1\in\R$,
@@ -1297,17 +1300,6 @@ The proof is one line because the subgradient inequality is global; the
 work is in computing $\subd f(x)$, which is what the rules of
 \cref{subgradients:sec:calculus,subgradients:sec:maximum} are for.
 
-\begin{example}[A minimizer at a kink]
-\label{subgradients:ex:fermat}
-For $f(y)=\frac14y^2+\abs{y-1}$, \cref{subgradients:ex:kink} gives
-$\subd f(1)=[-\frac12,\frac32]$, which contains $0$. Therefore, by
-\cref{subgradients:prop:optimality}, $x=1$ is a minimizer of $f$, with
-$f(1)=\frac14$: this is the horizontal blue line of
-\cref{subgradients:fig:definition}. The derivative of $f$ does not
-exist at the minimizer, and the equation $f'(x)=0$ has no solution: for
-$x<1$, $f'(x)=\frac x2-1<0$, and for $x>1$, $f'(x)=\frac x2+1>0$.
-\end{example}
-
 \begin{pitfall}[A negative subgradient need not be a descent direction]
 \pagelabel{subgradients:pit:descent}
 For a differentiable function, $f$ decreases when one leaves $x$ in the
@@ -1330,10 +1322,10 @@ this second fact.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=1.9]
+\begin{tikzpicture}[scale=1.75]
   \draw[->, black!60] (-2.5,0) -- (2.75,0) node[below, font=\small]
     {$y_1$};
-  \draw[->, black!60] (0,-1.3) -- (0,1.4) node[left, font=\small]
+  \draw[->, black!60] (0,-1.2) -- (0,1.3) node[left, font=\small]
     {$y_2$};
   % level sets |y1| + 2|y2| = c for c = 1 and c = 2.2
   \draw[black, thick] (1,0) -- (0,0.5) -- (-1,0) -- (0,-0.5) -- cycle;
@@ -1365,6 +1357,17 @@ inside the dashed blue circle of centre $\xs$ through $x$, and ends on
 this circle.}
 \label{subgradients:fig:descent}
 \end{figure}
+
+\begin{example}[A minimizer at a kink]
+\label{subgradients:ex:fermat}
+For $f(y)=\frac14y^2+\abs{y-1}$, \cref{subgradients:ex:kink} gives
+$\subd f(1)=[-\frac12,\frac32]$, which contains $0$. Therefore, by
+\cref{subgradients:prop:optimality}, $x=1$ is a minimizer of $f$, with
+$f(1)=\frac14$: this is the horizontal blue line of
+\cref{subgradients:fig:definition}. The derivative of $f$ does not
+exist at the minimizer, and the equation $f'(x)=0$ has no solution: for
+$x<1$, $f'(x)=\frac x2-1<0$, and for $x>1$, $f'(x)=\frac x2+1>0$.
+\end{example}
 
 \subsection{Monotonicity and strong convexity}
 
@@ -1883,121 +1886,6 @@ f_k(x)$, and by the induction hypothesis
 $\subd F(x)=\subd f_1(x)+\dots+\subd f_{k-1}(x)$.
 \end{proof}
 
-\begin{example}[The median]
-\label{subgradients:ex:median}
-Let $f(x)=\abs{x-1}+\abs{x-2}+\abs{x-4}$ on $\R$, the sum of the
-distances from $x$ to the three numbers $1,2,4$. The three terms are
-finite everywhere, so \cref{subgradients:cor:sum} applies. The function
-$x\mapsto\abs{x-a}$ has the subdifferential $\{-1\}$ for $x<a$,
-$[-1,1]$ at $x=a$ and $\{1\}$ for $x>a$ (the computation of
-\cref{subgradients:ex:abs}, shifted by $a$). At $x=2$:
-\[
-  \subd f(2)=\{1\}+[-1,1]+\{-1\}=[-1,1]\ni0 ,
-\]
-so $x=2$ is a minimizer by \cref{subgradients:prop:optimality}, with
-$f(2)=1+0+2=3$. At $x=3$, $\subd f(3)=\{1\}+\{1\}+\{-1\}=\{1\}$ does
-not contain $0$, and indeed $f(3)=2+1+1=4>3$. The minimizer is the
-median of the three numbers (\cref{subgradients:exr:median} treats the
-general case).
-\end{example}
-
-\begin{example}[Soft thresholding]
-\label{subgradients:ex:soft}
-Let $a\in\R$ and $c>0$, and minimise over $x\in\R$
-\[
-  F(x)=\tfrac12(x-a)^2+c\abs x .
-\]
-This is the lasso in one variable: a least-squares term that pulls $x$
-towards $a$ and a penalty that pulls $x$ towards $0$. Both terms are
-finite and convex, the first is differentiable with derivative $x-a$,
-so by \cref{subgradients:prop:differentiable}(i),
-\cref{subgradients:prop:scaling}, \cref{subgradients:ex:abs} and
-\cref{subgradients:thm:sum}(ii),
-\[
-  \subd F(x)=\{x-a\}+c\,\subd\abs{\,\cdot\,}(x)=
-  \begin{cases}
-    \{x-a-c\}&\text{if }x<0,\\
-    [-a-c,-a+c]&\text{if }x=0,\\
-    \{x-a+c\}&\text{if }x>0 .
-  \end{cases}
-\]
-By \cref{subgradients:prop:optimality}, $x$ minimises $F$ if and only
-if $0\in\subd F(x)$:
-\begin{itemize}
-  \item $x>0$ and $x-a+c=0$: this is $x=a-c$, possible exactly when
-        $a>c$;
-  \item $x<0$ and $x-a-c=0$: this is $x=a+c$, possible exactly when
-        $a<-c$;
-  \item $x=0$ and $-a-c\le0\le-a+c$: this is $-c\le a\le c$.
-\end{itemize}
-The three cases cover all $a\in\R$ and exclude each other, so the
-minimizer exists, is unique, and is the \emph{soft-thresholding} of
-$a$ at level $c$:
-\[
-  S_c(a)=
-  \begin{cases}
-    a-c&\text{if }a>c,\\
-    0&\text{if }-c\le a\le c,\\
-    a+c&\text{if }a<-c .
-  \end{cases}
-\]
-For $c=1$: $S_1(2.5)=1.5$, $S_1(0.6)=0$ and $S_1(-3)=-2$
-(\cref{subgradients:fig:soft}). The minimizer is \emph{exactly} $0$ for
-a whole interval of values of $a$: at $x=0$ the subdifferential of
-$c\abs{\,\cdot\,}$ is the interval $[-c,c]$, which can absorb the
-derivative $-a$ of the smooth term as long as $\abs a\le c$. A smooth
-penalty such as $cx^2$ has the single slope $0$ at $x=0$ and gives
-$x=0$ only for $a=0$.
-\end{example}
-
-\begin{figure}[H]
-\noindent
-\begin{tikzpicture}
-\begin{axis}[width=6.9cm, height=5.2cm, xmin=-1.6, xmax=3.6, ymin=-0.3,
-    ymax=4.4, xlabel={$x$}, xtick={-1,0,1.5,3},
-    ytick={0,1,2,3,4}, tick label style={font=\scriptsize},
-    label style={font=\small}, samples=201]
-  \addplot[bookaccent, thick, domain=-1.6:3.6] {0.5*(x-2.5)^2+abs(x)};
-  \addplot[bookexample, thick, domain=-1.6:3.6] {0.5*(x-0.6)^2+abs(x)};
-  \addplot[only marks, mark=*, mark size=1.6pt, bookaccent]
-    coordinates {(1.5,2)};
-  \addplot[only marks, mark=*, mark size=1.6pt, bookexample]
-    coordinates {(0,0.18)};
-  \node[bookaccent, font=\scriptsize, anchor=west] at (axis cs:0.3,3.9)
-    {$a=2.5$};
-  \node[bookexample, font=\scriptsize, anchor=west]
-    at (axis cs:-1.5,0.5) {$a=0.6$};
-\end{axis}
-\end{tikzpicture}\hfill
-\begin{tikzpicture}
-\begin{axis}[width=6.9cm, height=5.2cm, xmin=-3.6, xmax=3.6, ymin=-2.8,
-    ymax=2.8, xlabel={$a$}, xtick={-3,-1,0.6,2.5},
-    ytick={-2,0,1.5}, tick label style={font=\scriptsize},
-    label style={font=\small}]
-  \addplot[black!45, dashed, domain=-2.8:2.8, samples=2] {x};
-  \addplot[bookdef, very thick] coordinates
-    {(-3.6,-2.6) (-1,0) (1,0) (3.6,2.6)};
-  \addplot[only marks, mark=*, mark size=1.6pt, bookaccent]
-    coordinates {(2.5,1.5)};
-  \addplot[only marks, mark=*, mark size=1.6pt, bookexample]
-    coordinates {(0.6,0)};
-  \addplot[only marks, mark=*, mark size=1.6pt, black]
-    coordinates {(-3,-2)};
-  \node[bookdef, font=\scriptsize, anchor=north west]
-    at (axis cs:2.0,0.75) {$S_1(a)$};
-\end{axis}
-\end{tikzpicture}
-\caption{Soft thresholding with $c=1$ (\cref{subgradients:ex:soft}).
-Left: the function $F(x)=\frac12(x-a)^2+\abs x$ for $a=2.5$ (blue),
-with its minimizer $x=1.5$ (blue dot), and for $a=0.6$ (orange), with
-its minimizer at the kink $x=0$ (orange dot). Right: the minimizer
-$S_1(a)$ as a function of $a$ (green), equal to $0$ on $[-1,1]$; the
-dashed grey line is the diagonal $x=a$, the minimizer without penalty.
-The dots are the three values computed in the example:
-$S_1(2.5)=1.5$ (blue), $S_1(0.6)=0$ (orange), $S_1(-3)=-2$ (black).}
-\label{subgradients:fig:soft}
-\end{figure}
-
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[scale=1.25]
@@ -2062,6 +1950,119 @@ of both would satisfy the two inequalities above strictly, which gives
 $2y_1^2+2y_2^2<0$. Only inclusion (i) of \cref{subgradients:thm:sum}
 remains.
 \end{example*}
+
+\begin{example}[Soft thresholding]
+\label{subgradients:ex:soft}
+Let $a\in\R$ and $c>0$, and minimise over $x\in\R$
+\[
+  F(x)=\tfrac12(x-a)^2+c\abs x .
+\]
+This is the lasso in one variable: a least-squares term that pulls $x$
+towards $a$ and a penalty that pulls $x$ towards $0$. Both terms are
+finite and convex, the first is differentiable with derivative $x-a$,
+so by \cref{subgradients:prop:differentiable}(i),
+\cref{subgradients:prop:scaling}, \cref{subgradients:ex:abs} and
+\cref{subgradients:thm:sum}(ii),
+\[
+  \subd F(x)=\{x-a\}+c\,\subd\abs{\,\cdot\,}(x)=
+  \begin{cases}
+    \{x-a-c\}&\text{if }x<0,\\
+    [-a-c,-a+c]&\text{if }x=0,\\
+    \{x-a+c\}&\text{if }x>0 .
+  \end{cases}
+\]
+By \cref{subgradients:prop:optimality}, $x$ minimises $F$ if and only
+if $0\in\subd F(x)$:
+\begin{itemize}
+  \item $x>0$ and $x-a+c=0$: this is $x=a-c$, possible exactly when
+        $a>c$;
+  \item $x<0$ and $x-a-c=0$: this is $x=a+c$, possible exactly when
+        $a<-c$;
+  \item $x=0$ and $-a-c\le0\le-a+c$: this is $-c\le a\le c$.
+\end{itemize}
+The three cases cover all $a\in\R$ and exclude each other, so the
+minimizer exists, is unique, and is the \emph{soft-thresholding} of
+$a$ at level $c$:
+\[
+  S_c(a)=
+  \begin{cases}
+    a-c&\text{if }a>c,\\
+    0&\text{if }-c\le a\le c,\\
+    a+c&\text{if }a<-c .
+  \end{cases}
+\]
+For $c=1$: $S_1(2.5)=1.5$, $S_1(0.6)=0$ and $S_1(-3)=-2$
+(\cref{subgradients:fig:soft}). The minimizer is \emph{exactly} $0$ for
+a whole interval of values of $a$: at $x=0$ the subdifferential of
+$c\abs{\,\cdot\,}$ is the interval $[-c,c]$, which can absorb the
+derivative $-a$ of the smooth term as long as $\abs a\le c$. A smooth
+penalty such as $cx^2$ has the single slope $0$ at $x=0$ and gives
+$x=0$ only for $a=0$.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=6.9cm, height=4.1cm, xmin=-1.6, xmax=3.6, ymin=-0.3,
+    ymax=4.4, xlabel={$x$}, xtick={-1,0,1.5,3},
+    ytick={0,1,2,3,4}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=201]
+  \addplot[bookaccent, thick, domain=-1.6:3.6] {0.5*(x-2.5)^2+abs(x)};
+  \addplot[bookexample, thick, domain=-1.6:3.6] {0.5*(x-0.6)^2+abs(x)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookaccent]
+    coordinates {(1.5,2)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookexample]
+    coordinates {(0,0.18)};
+  \node[bookaccent, font=\scriptsize, anchor=west] at (axis cs:0.3,3.9)
+    {$a=2.5$};
+  \node[bookexample, font=\scriptsize, anchor=west]
+    at (axis cs:-1.5,0.5) {$a=0.6$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=6.9cm, height=4.1cm, xmin=-3.6, xmax=3.6, ymin=-2.8,
+    ymax=2.8, xlabel={$a$}, xtick={-3,-1,0.6,2.5},
+    ytick={-2,0,1.5}, tick label style={font=\scriptsize},
+    label style={font=\small}]
+  \addplot[black!45, dashed, domain=-2.8:2.8, samples=2] {x};
+  \addplot[bookdef, very thick] coordinates
+    {(-3.6,-2.6) (-1,0) (1,0) (3.6,2.6)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookaccent]
+    coordinates {(2.5,1.5)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookexample]
+    coordinates {(0.6,0)};
+  \addplot[only marks, mark=*, mark size=1.6pt, black]
+    coordinates {(-3,-2)};
+  \node[bookdef, font=\scriptsize, anchor=north west]
+    at (axis cs:2.0,0.75) {$S_1(a)$};
+\end{axis}
+\end{tikzpicture}
+\caption{Soft thresholding with $c=1$ (\cref{subgradients:ex:soft}).
+Left: $F(x)=\frac12(x-a)^2+\abs x$ for $a=2.5$ (blue; minimizer $1.5$,
+blue dot) and for $a=0.6$ (orange; minimizer at the kink $0$, orange
+dot). Right: the minimizer $S_1(a)$ (green), equal to $0$ on $[-1,1]$,
+and the diagonal (dashed grey); the dots are $S_1(2.5)=1.5$ (blue),
+$S_1(0.6)=0$ (orange) and $S_1(-3)=-2$ (black).}
+\label{subgradients:fig:soft}
+\end{figure}
+
+\begin{example}[The median]
+\label{subgradients:ex:median}
+Let $f(x)=\abs{x-1}+\abs{x-2}+\abs{x-4}$ on $\R$, the sum of the
+distances from $x$ to the three numbers $1,2,4$. The three terms are
+finite everywhere, so \cref{subgradients:cor:sum} applies. The function
+$x\mapsto\abs{x-a}$ has the subdifferential $\{-1\}$ for $x<a$,
+$[-1,1]$ at $x=a$ and $\{1\}$ for $x>a$ (the computation of
+\cref{subgradients:ex:abs}, shifted by $a$). At $x=2$:
+\[
+  \subd f(2)=\{1\}+[-1,1]+\{-1\}=[-1,1]\ni0 ,
+\]
+so $x=2$ is a minimizer by \cref{subgradients:prop:optimality}, with
+$f(2)=1+0+2=3$. At $x=3$, $\subd f(3)=\{1\}+\{1\}+\{-1\}=\{1\}$ does
+not contain $0$, and indeed $f(3)=2+1+1=4>3$. The minimizer is the
+median of the three numbers (\cref{subgradients:exr:median} treats the
+general case).
+\end{example}
 
 \subsection{Composition with an affine map}
 
@@ -2329,6 +2330,30 @@ single point $\nabla f_i(x)$
 $\subd f(x)=\conv\{\nabla f_i(x):i\in I(x)\}$: the convex hull of the
 active gradients.
 
+\begin{example}[The $\ell^\infty$ norm]
+\label{subgradients:ex:linf}
+The function $f(x)=\norm x_\infty=\max_i\abs{x_i}$ on $\R^n$ is the
+maximum of the $2n$ linear functions $x\mapsto x_i$ and
+$x\mapsto-x_i$, with gradients $e_i$ and $-e_i$. At a point $x\ne0$,
+the function $x_i$ is active when $x_i=\norm x_\infty$ and $-x_i$ is
+active when $-x_i=\norm x_\infty$. By \cref{subgradients:thm:max},
+\[
+  \subd\norm\cdot_\infty(x)=\conv\{\sign(x_i)\,e_i:\abs{x_i}
+  =\norm x_\infty\}\qquad(x\ne0) .
+\]
+For $x=(3,-3,1)$, $\norm x_\infty=3$ is attained by the coordinates $1$
+and $2$, so $\subd f(x)=\conv\{e_1,-e_2\}=\{(\lambda,-(1-\lambda),0):
+\lambda\in[0,1]\}$. At $x=0$ all $2n$ functions are active and
+$\subd f(0)=\conv\{\pm e_1,\dots,\pm e_n\}$. By
+\cref{subgradients:prop:norm} and \cref{subgradients:ex:dual-norms}(c),
+$\subd f(0)$ is also the unit ball of the dual norm $\norm\cdot_1$: the
+two results together show that the unit ball of $\norm\cdot_1$ is the
+convex hull of the $2n$ vectors $\pm e_i$
+(\cref{subgradients:exr:linf} finds $\subd f(x)$ from
+\cref{subgradients:prop:norm} for every $x$).
+\end{example}
+
+\bookroom{24\baselineskip}
 \begin{example}[ReLU and hinge]
 \label{subgradients:ex:hinge}
 (a) \emph{ReLU.} The function $r(s)=\max\{0,s\}$ on $\R$ is the maximum
@@ -2417,29 +2442,6 @@ $\{s\,(2,1):s\in[0,1]\}$ from $(0,0)$ to $(2,1)$; at $x=(0,-2)$,
 $\beta\inner ax=2>1$ and the only subgradient is $0$: a point
 classified with a margin larger than $1$ does not pull on the
 parameter.
-\end{example}
-
-\begin{example}[The $\ell^\infty$ norm]
-\label{subgradients:ex:linf}
-The function $f(x)=\norm x_\infty=\max_i\abs{x_i}$ on $\R^n$ is the
-maximum of the $2n$ linear functions $x\mapsto x_i$ and
-$x\mapsto-x_i$, with gradients $e_i$ and $-e_i$. At a point $x\ne0$,
-the function $x_i$ is active when $x_i=\norm x_\infty$ and $-x_i$ is
-active when $-x_i=\norm x_\infty$. By \cref{subgradients:thm:max},
-\[
-  \subd\norm\cdot_\infty(x)=\conv\{\sign(x_i)\,e_i:\abs{x_i}
-  =\norm x_\infty\}\qquad(x\ne0) .
-\]
-For $x=(3,-3,1)$, $\norm x_\infty=3$ is attained by the coordinates $1$
-and $2$, so $\subd f(x)=\conv\{e_1,-e_2\}=\{(\lambda,-(1-\lambda),0):
-\lambda\in[0,1]\}$. At $x=0$ all $2n$ functions are active and
-$\subd f(0)=\conv\{\pm e_1,\dots,\pm e_n\}$. By
-\cref{subgradients:prop:norm} and \cref{subgradients:ex:dual-norms}(c),
-$\subd f(0)$ is also the unit ball of the dual norm $\norm\cdot_1$: the
-two results together show that the unit ball of $\norm\cdot_1$ is the
-convex hull of the $2n$ vectors $\pm e_i$
-(\cref{subgradients:exr:linf} finds $\subd f(x)$ from
-\cref{subgradients:prop:norm} for every $x$).
 \end{example}
 
 \begin{example*}[The max rule needs functions that are finite near the
@@ -2640,31 +2642,6 @@ maximum, and it is the gradient when the maximizer is unique. The
 dependence of the maximizer on $x$ does not have to be differentiated.
 \end{intuition}
 
-\begin{example}[A smooth maximum: the Huber function]
-\label{subgradients:ex:huber}
-Let $\Theta=[-1,1]$ and $\varphi(x,\theta)=\theta x-\frac12\theta^2$
-for $x\in\R$: continuous, and affine (hence convex and differentiable)
-in $x$, with derivative $\theta$. For fixed $x$, the function
-$\theta\mapsto\theta x-\frac12\theta^2=\frac12x^2-\frac12(\theta-x)^2$
-is largest on $[-1,1]$ at the point of $[-1,1]$ closest to $x$:
-$\theta=x$ if $\abs x\le1$, $\theta=1$ if $x>1$, $\theta=-1$ if $x<-1$.
-The maximizer is unique, and substituting it gives
-\[
-  f(x)=\max_{\abs\theta\le1}\bigl(\theta x-\tfrac12\theta^2\bigr)=
-  \begin{cases}
-    \frac12x^2&\text{if }\abs x\le1,\\[2pt]
-    \abs x-\frac12&\text{if }\abs x>1 .
-  \end{cases}
-\]
-By \cref{subgradients:cor:danskin}, $f$ is differentiable everywhere
-and $f'(x)$ is the maximizer: $f'(x)=x$ for $\abs x\le1$, $f'(x)=1$
-for $x>1$, $f'(x)=-1$ for $x<-1$. For instance $f(0.5)=0.125$ with
-$f'(0.5)=0.5$, and $f(3)=3-0.5=2.5$ with $f'(3)=1$. This $f$ is the
-\emph{Huber function}: quadratic near $0$, linear far from $0$. A
-maximum of differentiable functions is differentiable where the
-maximizer is unique.
-\end{example}
-
 \begin{remark}[Euclidean spaces]
 \label{subgradients:rem:euclidean}
 The definitions and results of this chapter use only the vector space
@@ -2716,8 +2693,11 @@ $\lambda_{\max}$ is differentiable at $X$ with gradient $vv\tp$. (The
 script \texttt{tools/subgradients\_data.py} checks the inequality
 $\lambda_{\max}(Y)\ge\lambda_{\max}(X)+\inner{vv\tp}{Y-X}$ on
 \subgeigtrials{} random pairs of symmetric matrices.)
+\end{example}
 
-\emph{A line of matrices.} Let $A_0=\diag(2,1)$, $A_1=\diag(-1,1)$ and
+\begin{example}[The largest eigenvalue along a line of matrices]
+\label{subgradients:ex:eigenvalue-line}
+Let $A_0=\diag(2,1)$, $A_1=\diag(-1,1)$ and
 $\psi(t)=\lambda_{\max}(A_0+tA_1)$ for $t\in\R$. Since
 $A_0+tA_1=\diag(2-t,1+t)$, $\psi(t)=\max\{2-t,1+t\}$, with a kink at
 $t=\frac12$, where the two eigenvalues cross and
@@ -2727,8 +2707,10 @@ the adjoint of $t\mapsto tA_1$ is
 $G\mapsto\inner{A_1}G$, because $\inner G{tA_1}=t\inner{A_1}G$):
 \[
   \subd\psi(\tfrac12)=\bigl\{\inner{A_1}G:G\in\subd\lambda_{\max}
-  (\tfrac32I)\bigr\} .
+  (\tfrac32I)\bigr\} ,
 \]
+where $\subd\lambda_{\max}(\frac32I)$ is the convex hull of the matrices
+$vv\tp$, $\norm v=1$ (\cref{subgradients:ex:eigenvalue}).
 Every unit vector $v=(\cos\alpha,\sin\alpha)$ is an eigenvector of
 $\frac32I$, and $\inner{A_1}{vv\tp}=v\tp A_1v=-\cos^2\alpha
 +\sin^2\alpha=-\cos2\alpha$, which takes all the values of $[-1,1]$.
@@ -2770,7 +2752,7 @@ is differentiable everywhere (\cref{subgradients:fig:eigen}).
 \end{axis}
 \end{tikzpicture}
 \caption{The largest eigenvalue along a line of symmetric matrices
-(\cref{subgradients:ex:eigenvalue}), computed numerically. Black:
+(\cref{subgradients:ex:eigenvalue-line}), computed numerically. Black:
 $\psi(t)=\lambda_{\max}(\diag(2-t,1+t))=\max\{2-t,1+t\}$, with a kink
 at $t=\frac12$ (black dot) where the eigenvalue $\frac32$ is double.
 Blue: three affine minorants touching at the kink, with the slopes
@@ -2780,6 +2762,31 @@ added to the matrices; the two eigenvalues stay at least $\subgeiggap$
 apart and the kink is rounded.}
 \label{subgradients:fig:eigen}
 \end{figure}
+
+\begin{example}[A smooth maximum: the Huber function]
+\label{subgradients:ex:huber}
+Let $\Theta=[-1,1]$ and $\varphi(x,\theta)=\theta x-\frac12\theta^2$
+for $x\in\R$: continuous, and affine (hence convex and differentiable)
+in $x$, with derivative $\theta$. For fixed $x$, the function
+$\theta\mapsto\theta x-\frac12\theta^2=\frac12x^2-\frac12(\theta-x)^2$
+is largest on $[-1,1]$ at the point of $[-1,1]$ closest to $x$:
+$\theta=x$ if $\abs x\le1$, $\theta=1$ if $x>1$, $\theta=-1$ if $x<-1$.
+The maximizer is unique, and substituting it gives
+\[
+  f(x)=\max_{\abs\theta\le1}\bigl(\theta x-\tfrac12\theta^2\bigr)=
+  \begin{cases}
+    \frac12x^2&\text{if }\abs x\le1,\\[2pt]
+    \abs x-\frac12&\text{if }\abs x>1 .
+  \end{cases}
+\]
+By \cref{subgradients:cor:danskin}, $f$ is differentiable everywhere
+and $f'(x)$ is the maximizer: $f'(x)=x$ for $\abs x\le1$, $f'(x)=1$
+for $x>1$, $f'(x)=-1$ for $x<-1$. For instance $f(0.5)=0.125$ with
+$f'(0.5)=0.5$, and $f(3)=3-0.5=2.5$ with $f'(3)=1$. This $f$ is the
+\emph{Huber function}: quadratic near $0$, linear far from $0$. A
+maximum of differentiable functions is differentiable where the
+maximizer is unique.
+\end{example}
 
 % =====================================================================
 \section{Minimising over a convex set}
