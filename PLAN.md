@@ -156,7 +156,7 @@ Statements, proofs, examples and exercises are our own.
 | Ch. | Book | Solutions | Reviewed | Essentials |
 |---|---|---|---|---|
 | Convex Sets | written | written | done | - |
-| Separation and Polyhedra | written | written | in progress | - |
+| Separation and Polyhedra | written | written | done | - |
 | Convex Functions | written | written | done | - |
 | Subgradients | written | written | done | - |
 | Conjugate Functions | written | written | done | - |
