@@ -1,0 +1,410 @@
+% Solutions to the exercises of Chapter 3: Convex Functions
+\solchapter{ch:functions}{Convex Functions}
+\input{figures/functions-data}%
+
+% ---------------------------------------------------------------------
+\solution{functions:exr:recognise}
+(i) \emph{Convex.} The function $\ell(z)=\log(1+e^z)$ is convex on $\R$
+(Example~\ref*{book-functions:ex:logistic}), and $f(x)=\ell(\inner ax)$
+is $\ell$ composed with the linear map $x\mapsto\inner ax$ from $\R^n$
+to $\R$; therefore, by
+Proposition~\ref*{book-functions:prop:operations}(ii), $f$ is convex.
+
+(ii) \emph{Not convex.} Take $x=(1,-1)$, $y=(-1,1)$ and $t=\frac12$.
+Then $f(x)=f(y)=-1$, the midpoint is $(0,0)$, and
+$f(0,0)=0>-1=\frac12f(x)+\frac12f(y)$.
+
+(iii) \emph{Convex.} For $x\in\R^n$, the vector $(x,1)\in\R^{n+1}$ has
+the Euclidean norm $\sqrt{\norm x^2+1}=f(x)$. So $f$ is the Euclidean
+norm of $\R^{n+1}$, which is convex
+(Example~\ref*{book-functions:ex:first}(ii)), composed with the affine
+map $x\mapsto(x,1)$, that is, $x\mapsto Ax+b$ where $A$ is the
+$(n+1)\times n$ matrix with the identity matrix on top of a row of
+zeros and $b=(0,\dots,0,1)$. By
+Proposition~\ref*{book-functions:prop:operations}(ii), $f$ is convex.
+
+(iv) \emph{Convex.} $f$ is the maximum of the two affine functions
+$x\mapsto0$ and $x\mapsto1-\inner ax$; therefore, by
+Proposition~\ref*{book-functions:prop:operations}(iii), $f$ is convex.
+
+(v) \emph{Not convex.} $f(-1)=\min\{2,0\}=0$, $f(1)=\min\{0,2\}=0$ and
+$f(0)=\min\{1,1\}=1$. With $t=\frac12$, $f(0)=1>0=\frac12f(-1)+
+\frac12f(1)$.
+
+% ---------------------------------------------------------------------
+\solution{functions:exr:closure}
+(i) \emph{Convex.} The domain of $f$ is $[-1,1]$. By
+Proposition~\ref*{book-functions:prop:domain}, it is enough to take
+$x,y\in[-1,1]$ and $t\in(0,1)$; let $z=(1-t)x+ty$. Note that
+$x^2\le f(x)$ for every $x\in[-1,1]$ (equality for $\abs x<1$, and
+$1\le2$ for $x=\pm1$).
+\begin{itemize}
+  \item If $\abs z<1$, then $f(z)=z^2\le(1-t)x^2+ty^2\le
+        (1-t)f(x)+tf(y)$; the first inequality is the convexity of the
+        function $x\mapsto x^2$
+        (Example~\ref*{book-functions:ex:first}(iv)).
+  \item If $z=1$: since $x\le1$, $y\le1$ and the weights $1-t$, $t$
+        are positive, $(1-t)x+ty=1$ forces $x=y=1$, and the inequality
+        reads $2\le2$. The case $z=-1$ is the same with $x=y=-1$.
+\end{itemize}
+\emph{Not closed.} The sublevel set $\{f\le1\}$ is the open interval
+$(-1,1)$: for $\abs x<1$, $x^2<1$; and $f(\pm1)=2>1$. This set is not
+closed; therefore, by Proposition~\ref*{book-functions:prop:closed},
+$f$ is not closed.
+
+(ii) \emph{$h$ is convex and closed.} $h$ is the sum of the convex
+function $x\mapsto x^2$ and of the indicator function of the convex
+set $[-1,1]$, so $h$ is convex
+(Proposition~\ref*{book-functions:prop:operations}(i)). Its domain
+$[-1,1]$ is closed and its restriction $x^2$ to the domain is
+continuous; therefore, by
+Lemma~\ref*{book-functions:lem:closed-continuous}, $h$ is closed.
+
+\emph{$\cl\epi f\subset\epi h$.} Since $h\le f$ everywhere ($h=f$
+except at $\pm1$, where $h=1<2=f$), a point $(x,s)$ with $f(x)\le s$
+has $h(x)\le s$: $\epi f\subset\epi h$. The set $\epi h$ is closed,
+and the closure of $\epi f$ is the smallest closed set that contains
+$\epi f$; so $\cl\epi f\subset\epi h$.
+
+\emph{$\epi h\subset\cl\epi f$.} Let $(x,s)\in\epi h$, so
+$\abs x\le1$ and $x^2\le s$. If $\abs x<1$, then $f(x)=x^2\le s$ and
+$(x,s)\in\epi f$. If $x=1$, then $s\ge1$. Let $x_k=1-\frac1k$ for
+$k\ge1$. Then $\abs{x_k}<1$ and $f(x_k)=x_k^2\le1\le s$, so
+$(x_k,s)\in\epi f$, and $(x_k,s)\to(1,s)$. Hence $(1,s)\in\cl\epi f$.
+The case $x=-1$ is the same with $x_k=-1+\frac1k$.
+
+% ---------------------------------------------------------------------
+\solution{functions:exr:young}
+(i) If $a=0$ or $b=0$, the left-hand side is $0$ and the right-hand
+side is non-negative. Let $a,b>0$. Apply Jensen's inequality
+(Proposition~\ref*{book-functions:prop:jensen}) to the convex function
+$-\log$ at the two points $x_1=a^p$, $x_2=b^q$ with the weights
+$t_1=\frac1p$, $t_2=\frac1q$, whose sum is $1$:
+\[
+  -\log\Bigl(\frac{a^p}p+\frac{b^q}q\Bigr)\le-\frac1p\log(a^p)-
+  \frac1q\log(b^q)=-\log a-\log b=-\log(ab) .
+\]
+Multiplying by $-1$ gives $\log(ab)\le\log\bigl(\frac{a^p}p+
+\frac{b^q}q\bigr)$, and since the logarithm is increasing,
+$ab\le\frac{a^p}p+\frac{b^q}q$. For $a=2$, $b=3$, $p=q=2$: $ab=6$ and
+$\frac{a^2}2+\frac{b^2}2=2+4.5=6.5$.
+
+(ii) Let $X=(\sum_i\abs{x_i}^p)^{1/p}$ and
+$Y=(\sum_i\abs{y_i}^q)^{1/q}$. If $X=0$, then every $x_i$ is $0$ and
+both sides of the inequality are $0$; the same if $Y=0$. Assume
+$X,Y>0$.
+
+\emph{Case $X=Y=1$.} By (i) with $a=\abs{x_i}$ and $b=\abs{y_i}$,
+$\abs{x_iy_i}\le\frac{\abs{x_i}^p}p+\frac{\abs{y_i}^q}q$. Adding over
+$i$:
+\[
+  \sum_i\abs{x_iy_i}\le\frac1p\sum_i\abs{x_i}^p+\frac1q\sum_i
+  \abs{y_i}^q=\frac1pX^p+\frac1qY^q=\frac1p+\frac1q=1=XY .
+\]
+
+\emph{General case.} Let $\hat x=x/X$ and $\hat y=y/Y$. Then
+$\sum_i\abs{\hat x_i}^p=X^{-p}\sum_i\abs{x_i}^p=1$ and in the same way
+$\sum_i\abs{\hat y_i}^q=1$. By the first case,
+$\sum_i\abs{\hat x_i\hat y_i}\le1$, that is,
+$\frac1{XY}\sum_i\abs{x_iy_i}\le1$. Multiplying by $XY>0$ gives the
+inequality.
+
+% ---------------------------------------------------------------------
+\solution{functions:exr:slopes}
+(i) Let $t=\frac{y-x}{z-x}\in(0,1)$. Then $1-t=\frac{z-y}{z-x}$ and
+$(1-t)x+tz=\frac{(z-y)x+(y-x)z}{z-x}=\frac{y(z-x)}{z-x}=y$. By
+convexity,
+\begin{equation}
+\label{sol:functions:slopes}
+  f(y)\le(1-t)f(x)+tf(z) .
+\end{equation}
+\emph{First inequality.} Subtract $f(x)$ from both sides of
+\eqref{sol:functions:slopes}: $f(y)-f(x)\le t\bigl(f(z)-f(x)\bigr)=
+\frac{y-x}{z-x}\bigl(f(z)-f(x)\bigr)$. Dividing by $y-x>0$ gives
+$\frac{f(y)-f(x)}{y-x}\le\frac{f(z)-f(x)}{z-x}$.
+
+\emph{Second inequality.} Multiply \eqref{sol:functions:slopes} by
+$-1$ and add $f(z)$: $f(z)-f(y)\ge f(z)-(1-t)f(x)-tf(z)=
+(1-t)\bigl(f(z)-f(x)\bigr)=\frac{z-y}{z-x}\bigl(f(z)-f(x)\bigr)$.
+Dividing by $z-y>0$ gives $\frac{f(z)-f(y)}{z-y}\ge
+\frac{f(z)-f(x)}{z-x}$.
+
+(ii) Let $x$ be fixed and $S(\tau)=\frac{f(x+\tau)-f(x)}\tau$ for
+$\tau>0$.
+
+\emph{Non-decreasing.} Let $0<\tau_1<\tau_2$. The first inequality of
+(i) for the three points $x<x+\tau_1<x+\tau_2$ is
+$S(\tau_1)\le S(\tau_2)$.
+
+\emph{Bounded below.} Let $\tau>0$. Apply (i) to the three points
+$x-1<x<x+\tau$: the first slope is at most the third one,
+\[
+  \frac{f(x)-f(x-1)}{x-(x-1)}\le\frac{f(x+\tau)-f(x)}{(x+\tau)-x} ,
+  \qquad\text{that is,}\qquad f(x)-f(x-1)\le S(\tau) .
+\]
+
+\emph{Right derivative.} A non-decreasing function on $(0,\infty)$
+that is bounded below has a limit at $0^+$, equal to its infimum
+(\realan{Proposition~6.26}(iii)). So
+$\lim_{\tau\to0^+}\frac{f(x+\tau)-f(x)}\tau$ exists in $\R$: this is
+the right derivative of $f$ at $x$, and it is at least $f(x)-f(x-1)$.
+
+% ---------------------------------------------------------------------
+\solution{functions:exr:vector-composition}
+(i) Let $x,y\in\R^n$, $t\in[0,1]$ and $z=(1-t)x+ty$. Write
+$\Phi(x)=(f_1(x),\dots,f_k(x))\in\R^k$. For each $i$, convexity of
+$f_i$ gives $f_i(z)\le(1-t)f_i(x)+tf_i(y)$: each coordinate of
+$\Phi(z)$ is at most the corresponding coordinate of the vector
+$(1-t)\Phi(x)+t\Phi(y)$. Then
+\begin{align*}
+  F(z)=h\bigl(\Phi(z)\bigr)&\le h\bigl((1-t)\Phi(x)+t\Phi(y)\bigr)
+     &&\text{because $h$ is non-decreasing in each variable}\\
+  &\le(1-t)h\bigl(\Phi(x)\bigr)+th\bigl(\Phi(y)\bigr)
+     &&\text{because $h$ is convex}\\
+  &=(1-t)F(x)+tF(y) .
+\end{align*}
+
+(ii) Take $h(u)=\log\bigl(\sum_{i=1}^ke^{u_i}\bigr)$ on $\R^k$. It is
+convex (Example~\ref*{book-functions:ex:hessians}(ii)). It is
+non-decreasing in each variable: if $u_i\le v_i$ for all $i$, then
+$e^{u_i}\le e^{v_i}$, so $\sum_ie^{u_i}\le\sum_ie^{v_i}$, and the
+logarithm is increasing. By (i), $x\mapsto h(f_1(x),\dots,f_k(x))=
+\log\bigl(\sum_ie^{f_i(x)}\bigr)$ is convex.
+
+% ---------------------------------------------------------------------
+\solution{functions:exr:perspective}
+(i) For $c>0$, $P(cx,cu)=\frac{(cx)^2}{cu}=\frac{c^2x^2}{cu}=
+c\,\frac{x^2}u=cP(x,u)$. The function $P$, extended by $+\infty$ for
+$u\le0$, is convex
+(Example~\ref*{book-functions:ex:perspective}(i)). Let $u,v>0$. The
+point $(x+y,u+v)$ is twice the midpoint of $(x,u)$ and $(y,v)$, so by
+the first part with $c=2$ and then by convexity with $t=\frac12$,
+\[
+  P(x+y,u+v)=2P\Bigl(\frac{x+y}2,\frac{u+v}2\Bigr)\le
+  2\Bigl(\frac12P(x,u)+\frac12P(y,v)\Bigr)=P(x,u)+P(y,v) .
+\]
+
+(ii) By induction on $k$. For $k=1$ both sides are $a_1^2/b_1$. Let
+$k\ge2$ and assume the inequality for $k-1$ terms. Apply (i) to
+$(x,u)=(a_1+\dots+a_{k-1},\,b_1+\dots+b_{k-1})$ and $(y,v)=(a_k,b_k)$,
+where $u>0$ and $v>0$:
+\[
+  \frac{(a_1+\dots+a_k)^2}{b_1+\dots+b_k}\le
+  \frac{(a_1+\dots+a_{k-1})^2}{b_1+\dots+b_{k-1}}+\frac{a_k^2}{b_k}
+  \le\frac{a_1^2}{b_1}+\dots+\frac{a_{k-1}^2}{b_{k-1}}+
+  \frac{a_k^2}{b_k} ,
+\]
+the second inequality being the induction hypothesis. For $a=(1,2)$
+and $b=(1,3)$: the left-hand side is $\frac{(1+2)^2}{1+3}=\frac94=
+2.25$, and the right-hand side is $\frac11+\frac43=\frac73\approx
+2.333$.
+
+% ---------------------------------------------------------------------
+\solution{functions:exr:coercive}
+(i) Write $S_\gamma=\{f\le\gamma\}$. For $\gamma\le\alpha$,
+$S_\gamma\subset S_\alpha$ is bounded. Let $\beta>\alpha$, and suppose
+that $S_\beta$ is not bounded. The idea: a far point of $S_\beta$ and
+a point $x_0$ of $S_\alpha$ are joined by a segment on which $f$ is
+at most $\beta$ at the far end and at most $\alpha$ at $x_0$; close to
+$x_0$ in proportion, the value is close to $\alpha$, although the
+point is outside $S_\alpha$. At the limit this gives a point outside
+$S_\alpha$ with $f\le\alpha$.
+
+\emph{Step 1: the points.} Fix $x_0\in S_\alpha$. Since $S_\alpha$ is
+bounded, there is $\varrho>0$ with $\norm{x-x_0}\le\varrho$ for all
+$x\in S_\alpha$. Let $D=\varrho+1$. Since $S_\beta$ is not bounded,
+there are points $y_k\in S_\beta$ with $\norm{y_k-x_0}\ge k$ for every
+integer $k\ge1$. For $k>D$ let
+\[
+  t_k=\frac D{\norm{y_k-x_0}}\in(0,1),\qquad
+  z_k=(1-t_k)x_0+t_ky_k=x_0+t_k(y_k-x_0) .
+\]
+Then $\norm{z_k-x_0}=t_k\norm{y_k-x_0}=D$, and $t_k\le\frac Dk\to0$.
+
+\emph{Step 2: the values.} By convexity, and since $f(x_0)\le\alpha$
+and $f(y_k)\le\beta$,
+\[
+  f(z_k)\le(1-t_k)f(x_0)+t_kf(y_k)\le(1-t_k)\alpha+t_k\beta
+  =\alpha+t_k(\beta-\alpha) .
+\]
+
+\emph{Step 3: the limit.} The points $z_k$ lie on the sphere
+$\{z:\norm{z-x_0}=D\}$, which is closed and bounded, hence compact
+(\acml{Corollary~4.23}). So a subsequence $(z_{k_j})$ converges to a
+point $z$ with $\norm{z-x_0}=D>\varrho$; hence $z\notin S_\alpha$,
+that is, $f(z)>\alpha$. Choose a real number $\gamma$ with
+$\alpha<\gamma<f(z)$. Since $f$ is closed, $f$ is lower semicontinuous
+at $z$ (Proposition~\ref*{book-functions:prop:closed}): there is $r>0$
+with $f>\gamma$ on $B(z,r)$, so $f(z_{k_j})>\gamma$ for $j$ large. But
+by Step~2, $f(z_{k_j})\le\alpha+t_{k_j}(\beta-\alpha)$, and the
+right-hand side tends to $\alpha<\gamma$, so
+$f(z_{k_j})<\gamma$ for $j$ large. This is a contradiction. So
+$S_\beta$ is bounded.
+
+All the sublevel sets are bounded, so $f$ is coercive
+(Definition~\ref*{book-functions:def:coercive} and the sentence that
+follows it). As $f$ is proper, closed and coercive, $f$ has a
+minimizer by Theorem~\ref*{book-functions:thm:existence}.
+
+(ii) If $\xs$ is the only minimizer of $f$, then $\fs=f(\xs)$ is a
+real number and the sublevel set $\{f\le\fs\}=\argmin f=\{\xs\}$ is
+non-empty and bounded. By (i), $f$ is coercive.
+
+(iii) Let $f(x)=\frac{x^2}{1+x^2}$ on $\R$. It is continuous, hence
+proper and closed. For $\alpha=\frac12$: $f(x)\le\frac12$ if and only
+if $2x^2\le1+x^2$, that is, $\abs x\le1$; so $\{f\le\frac12\}=[-1,1]$
+is non-empty and bounded. But $f(x)<1$ for all $x$, so
+$\{f\le1\}=\R$ is not bounded. (And $f$ is not convex:
+$f(0)=0$, $f(2)=\frac45$ and $f(1)=\frac12>\frac12f(0)+\frac12f(2)=
+\frac25$.)
+
+% ---------------------------------------------------------------------
+\solution{functions:exr:ridge}
+(i) Expanding the squares,
+$f(x)=\frac12x\tp(A\tp A+I)x-\inner{A\tp b}x+\frac12\norm b^2$, with
+\[
+  A\tp A=\begin{pmatrix}1+1+0&1-1+0\\1-1+0&1+1+1\end{pmatrix}=
+  \begin{pmatrix}2&0\\0&3\end{pmatrix},\qquad
+  A\tp b=\begin{pmatrix}1+1+0\\1-1+3\end{pmatrix}=
+  \begin{pmatrix}2\\3\end{pmatrix},\qquad\norm b^2=11 .
+\]
+So $\nabla f(x)=(A\tp A+I)x-A\tp b=(3x_1-2,\,4x_2-3)$ and
+$\nabla^2f(x)=A\tp A+I=\diag(3,4)$, with the eigenvalues $3$ and $4$.
+By Example~\ref*{book-functions:ex:strong}(ii), $f$ is $m$-strongly
+convex exactly for $m\le3$; by
+Example~\ref*{book-functions:ex:smooth}(i), $f$ is $L$-smooth exactly
+for $L\ge4$. The largest $m$ is $3$, the smallest $L$ is $4$, and the
+condition number is $\kappa=\frac43$.
+
+(ii) $f$ is convex and differentiable, so its minimizers are the
+points where the gradient vanishes
+(Theorem~\ref*{book-functions:thm:local-global}(iv)): $3x_1-2=0$ and
+$4x_2-3=0$, that is, $\xs=(\frac23,\frac34)$. Then
+$A\xs-b=(\frac23+\frac34-1,\ \frac23-\frac34-1,\ \frac34-3)=
+(\frac5{12},-\frac{13}{12},-\frac{27}{12})$, and
+\[
+  \fs=\frac12\cdot\frac{25+169+729}{144}+\frac12\Bigl(\frac49+
+  \frac9{16}\Bigr)=\frac{923}{288}+\frac{145}{288}=\frac{1068}{288}
+  =\frac{89}{24}\approx\functionsRidgeMin .
+\]
+
+(iii) Let $f$ be convex and $L$-smooth with a minimizer $\xs$. By
+Theorem~\ref*{book-functions:thm:local-global}(iv),
+$\nabla f(\xs)=0$. The descent lemma
+(Lemma~\ref*{book-functions:lem:descent}) at the point $\xs$ gives,
+for every $x$,
+\[
+  f(x)\le f(\xs)+\inner{\nabla f(\xs)}{x-\xs}+\tfrac L2\norm{x-\xs}^2
+  =\fs+\tfrac L2\norm{x-\xs}^2 .
+\]
+For the function of the exercise at $x=0$: $f(0)=\frac12\norm b^2=
+5.5$, so $f(0)-\fs=\frac{132}{24}-\frac{89}{24}=\frac{43}{24}\approx
+\functionsRidgeGap$, and $\norm{0-\xs}^2=\frac49+\frac9{16}=
+\frac{145}{144}$. The lower bound of
+Theorem~\ref*{book-functions:thm:strong-min} is
+$\frac m2\norm{\xs}^2=\frac32\cdot\frac{145}{144}\approx
+\functionsRidgeLow$ and the upper bound is
+$\frac L2\norm{\xs}^2=2\cdot\frac{145}{144}\approx\functionsRidgeUp$:
+indeed $\functionsRidgeLow\le\functionsRidgeGap\le\functionsRidgeUp$.
+
+% ---------------------------------------------------------------------
+\solution{functions:exr:huber}
+(i) Let $F(x,y)=\abs y+\frac12(x-y)^2$ on $\R\times\R$. The function
+$(x,y)\mapsto\abs y$ is the convex function $\abs\cdot$ composed with
+the linear map $(x,y)\mapsto y$, and $(x,y)\mapsto\frac12(x-y)^2$ is
+the convex function $s\mapsto\frac12s^2$ composed with the linear map
+$(x,y)\mapsto x-y$; both are convex by
+Proposition~\ref*{book-functions:prop:operations}(ii), and their sum
+$F$ is convex by Proposition~\ref*{book-functions:prop:operations}(i).
+Since $F\ge0$, $\varphi(x)=\inf_yF(x,y)\ge0>-\infty$ for every $x$;
+therefore, by Proposition~\ref*{book-functions:prop:partial-min},
+$\varphi$ is convex.
+
+(ii) Fix $x$ and let $\psi(y)=\abs y+\frac12(x-y)^2$. For $y>0$,
+$\psi(y)=y+\frac12(x-y)^2$ and $\psi'(y)=1+y-x$. For $y<0$,
+$\psi(y)=-y+\frac12(x-y)^2$ and $\psi'(y)=-1+y-x$. The function
+$\psi$ is continuous on $\R$.
+
+\emph{Case $\abs x\le1$.} For $y>0$, $\psi'(y)=y+(1-x)>0$ because
+$1-x\ge0$: $\psi$ is increasing on $[0,\infty)$. For $y<0$,
+$\psi'(y)=y-(1+x)<0$ because $1+x\ge0$: $\psi$ is decreasing on
+$(-\infty,0]$. So the infimum is attained at $y=0$, and
+$\varphi(x)=\psi(0)=\frac12x^2$.
+
+\emph{Case $x>1$.} For $y<0$, $\psi'(y)=y-(1+x)<0$: $\psi$ is
+decreasing on $(-\infty,0]$. For $y>0$, $\psi'(y)=y-(x-1)$ is
+negative on $(0,x-1)$ and positive on $(x-1,\infty)$, where $x-1>0$.
+So $\psi$ decreases on $(-\infty,x-1]$ and increases on
+$[x-1,\infty)$: the infimum is attained at $y=x-1$, and
+\[
+  \varphi(x)=\psi(x-1)=(x-1)+\tfrac12\bigl(x-(x-1)\bigr)^2=
+  x-1+\tfrac12=x-\tfrac12 .
+\]
+
+\emph{Case $x<-1$.} For $y>0$, $\psi'(y)=y+(1-x)>0$: $\psi$ is
+increasing on $[0,\infty)$. For $y<0$, $\psi'(y)=y-(x+1)$ is negative
+for $y<x+1$ and positive for $x+1<y<0$, where $x+1<0$. So the infimum
+is attained at $y=x+1$, and $\varphi(x)=\psi(x+1)=-(x+1)+\frac12=
+-x-\frac12$.
+
+In the three cases $\varphi(x)=H(x)$: $\frac12x^2$ for $\abs x\le1$
+and $\abs x-\frac12$ for $\abs x>1$. The minimizing point is $y=0$
+for $\abs x\le1$, $y=x-1$ for $x>1$ and $y=x+1$ for $x<-1$: the number
+$x$ moved towards $0$ by $1$, and set to $0$ when $\abs x\le1$.
+
+% ---------------------------------------------------------------------
+\solution{functions:exr:strong-smooth}
+Let $h(x)=f(x)-\frac m2\norm x^2$. It is differentiable, with
+$\nabla h(x)=\nabla f(x)-mx$.
+
+\emph{Step 1: $h$ is convex.} This is
+Proposition~\ref*{book-functions:prop:strong}.
+
+\emph{Step 2: a quadratic upper bound for $h$.} For all $x,y$,
+expanding $\frac m2\norm y^2-\frac m2\norm x^2-m\inner x{y-x}=
+\frac m2\norm y^2-m\inner xy+\frac m2\norm x^2=\frac m2\norm{y-x}^2$,
+\[
+  h(y)-h(x)-\inner{\nabla h(x)}{y-x}=\bigl(f(y)-f(x)-
+  \inner{\nabla f(x)}{y-x}\bigr)-\tfrac m2\norm{y-x}^2\le
+  \tfrac{L-m}2\norm{y-x}^2 ,
+\]
+by the descent lemma (Lemma~\ref*{book-functions:lem:descent}) for
+$f$.
+
+Let $x,y\in\R^n$, and write $d=x-y$ and $G=\nabla f(x)-\nabla f(y)$,
+so that $\nabla h(x)-\nabla h(y)=G-md$.
+
+\emph{Step 3: the case $m<L$.} By Steps~1 and~2, $h$ is convex,
+differentiable, and satisfies statement (ii) of
+Theorem~\ref*{book-functions:thm:smooth} with the constant $L-m>0$;
+therefore $h$ satisfies statement (iv) with the same constant:
+\[
+  \inner{G-md}d\ge\frac1{L-m}\norm{G-md}^2 .
+\]
+Multiply by $L-m>0$ and expand both sides:
+\[
+  (L-m)\inner Gd-m(L-m)\norm d^2\ge\norm G^2-2m\inner Gd+m^2\norm d^2 .
+\]
+Move the terms with $\inner Gd$ to the left and the others to the
+right: $(L-m+2m)\inner Gd\ge\norm G^2+\bigl(m(L-m)+m^2\bigr)\norm d^2$,
+that is,
+\[
+  (L+m)\inner Gd\ge\norm G^2+mL\norm d^2 .
+\]
+Dividing by $m+L>0$ gives the inequality of the exercise.
+
+\emph{Step 4: the case $m=L$.} By Step~2, $h(y)-h(x)-
+\inner{\nabla h(x)}{y-x}\le0$ for all $x,y$, and by Step~1 and the
+gradient inequality
+(Proposition~\ref*{book-functions:prop:differentiable}(ii)) this
+quantity is $\ge0$. So $h(y)=h(x)+\inner{\nabla h(x)}{y-x}$ for all
+$x,y$. Fixing $x$, this shows that $h$ is an affine function of $y$,
+so its gradient is the same at every point:
+$\nabla h(x)-\nabla h(y)=G-md=0$, that is, $G=md$. Then the left-hand
+side of the inequality is $\inner Gd=m\norm d^2$, and the right-hand
+side is
+\[
+  \frac{m\cdot m}{2m}\norm d^2+\frac1{2m}\norm{md}^2=
+  \frac m2\norm d^2+\frac m2\norm d^2=m\norm d^2 ,
+\]
+so the inequality holds, with equality.
