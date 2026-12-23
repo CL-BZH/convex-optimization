@@ -8,29 +8,29 @@ $z-c=(3,4)$, $\norm{z-c}=\sqrt{9+16}=5$, and the unit vector from $c$
 towards $z$ is $u=(\frac35,\frac45)=(0.6,0.8)$. The candidate is the
 point of the circle on the segment from $c$ to $z$:
 \[
-  p=c+u=(1.6,\,2.8).
+  \hat z=c+u=(1.6,\,2.8).
 \]
-It is in $C$, since $\norm{p-c}=\norm u=1$. We check
+It is in $C$, since $\norm{\hat z-c}=\norm u=1$. We check
 \eqref{book-separation:eq:projection}. First
-$z-p=(z-c)-u=5u-u=4u$. For $x\in C$,
+$z-\hat z=(z-c)-u=5u-u=4u$. For $x\in C$,
 \[
-  \inner{z-p}{x-p}=4\inner u{(x-c)-u}=4\bigl(\inner u{x-c}-\norm u^2
+  \inner{z-\hat z}{x-\hat z}=4\inner u{(x-c)-u}=4\bigl(\inner u{x-c}-\norm u^2
   \bigr)\le4\bigl(\norm u\,\norm{x-c}-1\bigr)\le4(1-1)=0,
 \]
 by the Cauchy--Schwarz inequality and $\norm{x-c}\le1$. So
-$p=\proj C(z)$ by Proposition~11.11 of \emph{Advanced Calculus for
+$\hat z=\proj C(z)$ by Proposition~11.11 of \emph{Advanced Calculus for
 Machine Learning}.
 
-\emph{The numbers.} $a=z-p=4u=(2.4,\,3.2)$, and
+\emph{The numbers.} $a=z-\hat z=4u=(2.4,\,3.2)$, and
 \begin{align*}
-  \inner ap&=2.4\cdot1.6+3.2\cdot2.8=3.84+8.96=12.8,\\
+  \inner a{\hat z}&=2.4\cdot1.6+3.2\cdot2.8=3.84+8.96=12.8,\\
   \inner az&=2.4\cdot4+3.2\cdot6=9.6+19.2=28.8,\\
   \norm a^2&=2.4^2+3.2^2=5.76+10.24=16 ,
 \end{align*}
-in agreement with $\inner ap=\inner az-\norm a^2=28.8-16$ of
+in agreement with $\inner a{\hat z}=\inner az-\norm a^2=28.8-16$ of
 Theorem~\ref*{book-separation:thm:point}.
 
-\emph{The hyperplane.} The midpoint of $p$ and $z$ is
+\emph{The hyperplane.} The midpoint of $\hat z$ and $z$ is
 $m=(2.8,\,4.4)$, and $\inner am=\frac12(12.8+28.8)=20.8$. The
 hyperplane is $2.4x_1+3.2x_2=20.8$; dividing by $0.8$, it is the line
 \[
@@ -129,7 +129,7 @@ $s_\star+\eta\le1$. Hence $s_\star+\eta\in T$, which contradicts
 $s_\star=\max T$.
 
 \emph{Step 3: the supporting hyperplane at $q$.} By hypothesis there is
-$a\ne0$ with $\inner a{x'}\le\inner aq$ for all $x'\in S$. The point
+$a\ne0$ with $\inner a{\xi}\le\inner aq$ for all $\xi\in S$. The point
 $w+\frac\eps{2\norm a}a$ is in $B(w,\eps)\subset S$, so
 \[
   \inner aw+\frac\eps{2\norm a}\norm a^2\le\inner aq,
@@ -224,20 +224,20 @@ Multiplying and dividing by $\sqrt{t^2+1}+t$,
 So $w_k\to(0,1,0)$ as the integer $k\to\infty$: the set $K_1+K_2$ is
 not closed.
 
-\emph{(ii).} Let $K_1'=\polar{K_1}$ and $K_2'=\polar{K_2}$; they are
+\emph{(ii).} Let $M_1=\polar{K_1}$ and $M_2=\polar{K_2}$; they are
 non-empty closed convex cones by
 Proposition~\ref*{book-separation:prop:polar}(i). By the bipolar
 theorem (Theorem~\ref*{book-separation:thm:bipolar}) for the non-empty
 closed convex cones $K_1$ and $K_2$,
 \[
-  \polar{(K_1')}=K_1^{\circ\circ}=K_1,\qquad
-  \polar{(K_2')}=K_2^{\circ\circ}=K_2 .
+  \polar{(M_1)}=K_1^{\circ\circ}=K_1,\qquad
+  \polar{(M_2)}=K_2^{\circ\circ}=K_2 .
 \]
-So $\polar{(K_1')}+\polar{(K_2')}=K_1+K_2$, which is not closed by (i).
-The set $\polar{(K_1'\cap K_2')}$ is closed, as every polar
+So $\polar{(M_1)}+\polar{(M_2)}=K_1+K_2$, which is not closed by (i).
+The set $\polar{(M_1\cap M_2)}$ is closed, as every polar
 (Proposition~\ref*{book-separation:prop:polar}(i)). A closed set is not
 equal to a set that is not closed; hence
-$\polar{(K_1'\cap K_2')}\ne\polar{(K_1')}+\polar{(K_2')}$. By
+$\polar{(M_1\cap M_2)}\ne\polar{(M_1)}+\polar{(M_2)}$. By
 Corollary~\ref*{book-separation:cor:polar-intersection}, the left-hand
 side is the closure of the right-hand side, and it contains the point
 $(0,1,0)$, which the right-hand side misses.
@@ -304,8 +304,8 @@ $\sigma_ix_i=\abs{x_i}$ for every $i$, that is,
 $s\in\{-1,1\}$. Then $\norm x_1=1$, and by
 \eqref{sol:separation:active} the active rows are all the $\sigma$
 with $\sigma_i=s$. Let $U$ be their span. For $j\ne i$, take two active
-rows $\sigma,\sigma'$ that differ only in the coordinate $j$, with
-$\sigma_j=1$ and $\sigma'_j=-1$; then $\sigma-\sigma'=2e_j$, so
+rows $\sigma,\tilde\sigma$ that differ only in the coordinate $j$, with
+$\sigma_j=1$ and $\tilde\sigma_j=-1$; then $\sigma-\tilde\sigma=2e_j$, so
 $e_j\in U$. The row $\sigma^0$ with $\sigma^0_i=s$ and all other
 coordinates equal to $1$ is active, and
 $se_i=\sigma^0-\sum_{j\ne i}e_j\in U$, so $e_i\in U$. Hence $U$ contains

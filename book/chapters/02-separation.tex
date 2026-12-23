@@ -109,7 +109,6 @@ hyperplane separates them, or separates them properly. The roles of $C$
 and $D$ can be exchanged by replacing $(a,\beta)$ with $(-a,-\beta)$.
 \end{definition}
 
-\bookroom{9cm}
 Strict separation asks for a gap between the two sets, measured along
 $a$: a slab $\{x:\beta_1<\inner ax<\beta_2\}$ of positive width that
 neither set enters. Some books call this \emph{strong} separation, and
@@ -154,12 +153,11 @@ lie inside the hyperplane (\cref{separation:fig:kinds}).
     \node[font=\small] at (2,-0.6) {separated, not properly};
   \end{scope}
 \end{tikzpicture}
-\caption{Three kinds of separation of a blue set $C$ and a green set $D$
-by a red hyperplane. Left: strict separation; the grey slab around the
-hyperplane meets neither set. Middle: the disc $C$ and the square $D$
-touch at one point; the hyperplane separates them properly, and no slab
-fits between them. Right: two overlapping segments of the same vertical
-line (drawn on either side of the line to be seen) are separated by
+\caption{A blue set $C$, a green set $D$ and a red hyperplane. Left:
+strict separation; the grey slab meets neither set. Middle: the disc
+and the square touch at one point; the separation is proper, and no
+slab fits between the sets. Right: two overlapping segments of the red
+line (drawn on either side of that line to be seen) are separated by
 that line, which contains both: the separation is not proper.}
 \label{separation:fig:kinds}
 \end{figure}
@@ -168,15 +166,15 @@ that line, which contains both: the separation is not proper.}
 
 Let $C$ be a non-empty closed convex set and $z$ a point outside $C$.
 By \acml{Proposition~11.11}, $z$ has a unique closest point
-$p=\proj C(z)$ in $C$, and $p$ is characterized by
+$\hat z=\proj C(z)$ in $C$, and $\hat z$ is characterized by
 \begin{equation}
 \label{separation:eq:projection}
-  p\in C\qquad\text{and}\qquad\inner{z-p}{x-p}\le0
+  \hat z\in C\qquad\text{and}\qquad\inner{z-\hat z}{x-\hat z}\le0
   \quad\text{for all }x\in C .
 \end{equation}
-The inequality says that, seen from $p$, every point $x$ of $C$ makes
+The inequality says that, seen from $\hat z$, every point $x$ of $C$ makes
 an obtuse or right angle with the direction of $z$. So the hyperplane
-through $p$ that is orthogonal to $z-p$ leaves $C$ on one side and $z$
+through $\hat z$ that is orthogonal to $z-\hat z$ leaves $C$ on one side and $z$
 on the other (\cref{separation:fig:point}). That is the whole proof.
 
 \begin{figure}[H]
@@ -192,7 +190,7 @@ on the other (\cref{separation:fig:point}). That is the whole proof.
   \draw[->, bookpitfall, very thick] (2,1) -- (4,3);
   \fill (2,1) circle (1.6pt);
   \fill (4,3) circle (1.6pt);
-  \node[anchor=north east] at (1.97,0.98) {$p=(2,1)$};
+  \node[anchor=north east] at (1.97,0.98) {$\hat z=(2,1)$};
   \node[right] at (4.08,3.05) {$z=(4,3)$};
   \node[bookpitfall] at (3.42,2.12) {$a$};
   \node[bookdef, font=\small, anchor=east] at (0.6,2.5)
@@ -204,8 +202,8 @@ on the other (\cref{separation:fig:point}). That is the whole proof.
 \end{tikzpicture}
 \caption{\Cref{separation:thm:point} for the rectangle
 $C=[0,2]\times[0,1]$ (blue) and the point $z=(4,3)$. The closest point
-of $C$ is the corner $p=(2,1)$ and $a=z-p=(2,2)$ is the red arrow. The
-green line $\inner ax=6$ passes through $p$ and leaves $C$ on one side;
+of $C$ is the corner $\hat z=(2,1)$ and $a=z-\hat z=(2,2)$ is the red arrow. The
+green line $\inner ax=6$ passes through $\hat z$ and leaves $C$ on one side;
 the dashed grey line $\inner ax=14$ passes through $z$; the red line
 $\inner ax=10$, halfway, touches neither $C$ nor $z$.}
 \label{separation:fig:point}
@@ -214,33 +212,33 @@ $\inner ax=10$, halfway, touches neither $C$ nor $z$.}
 \begin{theorem}[Separation of a point from a closed convex set]
 \label{separation:thm:point}
 Let $C\subset\R^n$ be a non-empty closed convex set and $z\in\R^n$ a
-point with $z\notin C$. Let $p=\proj C(z)$ and $a=z-p$. Then $a\ne0$,
+point with $z\notin C$. Let $\hat z=\proj C(z)$ and $a=z-\hat z$. Then $a\ne0$,
 and for every $x\in C$
 \[
-  \inner ax\le\inner ap=\inner az-\norm a^2 .
+  \inner ax\le\inner a{\hat z}=\inner az-\norm a^2 .
 \]
-Consequently $\sup_{x\in C}\inner ax=\inner ap<\inner az$: the set $C$
+Consequently $\sup_{x\in C}\inner ax=\inner a{\hat z}<\inner az$: the set $C$
 and the point $z$ are strictly separated by the normal $a$.
 \end{theorem}
 
 \begin{proof}
-\emph{Step 1: $a\ne0$.} The point $p$ is in $C$ and $z$ is not, so
-$p\ne z$ and $a=z-p\ne0$.
+\emph{Step 1: $a\ne0$.} The point $\hat z$ is in $C$ and $z$ is not, so
+$\hat z\ne z$ and $a=z-\hat z\ne0$.
 
 \emph{Step 2: the inequality.} Let $x\in C$. By
-\eqref{separation:eq:projection}, $\inner a{x-p}\le0$, that is,
-$\inner ax\le\inner ap$.
+\eqref{separation:eq:projection}, $\inner a{x-\hat z}\le0$, that is,
+$\inner ax\le\inner a{\hat z}$.
 
-\emph{Step 3: the value at $z$.} Since $z=p+a$,
+\emph{Step 3: the value at $z$.} Since $z=\hat z+a$,
 \[
-  \inner az=\inner a{p+a}=\inner ap+\norm a^2,
-  \qquad\text{so}\qquad\inner ap=\inner az-\norm a^2 .
+  \inner az=\inner a{\hat z+a}=\inner a{\hat z}+\norm a^2,
+  \qquad\text{so}\qquad\inner a{\hat z}=\inner az-\norm a^2 .
 \]
 
-\emph{Step 4: strict separation.} By Step~2, $\inner ap$ is an upper
-bound of $\{\inner ax:x\in C\}$, and this bound is attained at $x=p\in
-C$; so $\sup_{x\in C}\inner ax=\inner ap$. By Steps~1 and~3,
-$\inner ap=\inner az-\norm a^2<\inner az$. The second set of
+\emph{Step 4: strict separation.} By Step~2, $\inner a{\hat z}$ is an upper
+bound of $\{\inner ax:x\in C\}$, and this bound is attained at $x=\hat z\in
+C$; so $\sup_{x\in C}\inner ax=\inner a{\hat z}$. By Steps~1 and~3,
+$\inner a{\hat z}=\inner az-\norm a^2<\inner az$. The second set of
 \cref{separation:def:separation} is here $\{z\}$, whose infimum is
 $\inner az$.
 \end{proof}
@@ -249,16 +247,16 @@ $\inner az$.
 \begin{example}[A rectangle and a point]
 \label{separation:ex:box}
 Let $C=[0,2]\times[0,1]\subset\R^2$ and $z=(4,3)$
-(\cref{separation:fig:point}). The closest point of $C$ is $p=(2,1)$.
-To see this, note that $p\in C$ and that, for $x=(x_1,x_2)\in C$,
+(\cref{separation:fig:point}). The closest point of $C$ is $\hat z=(2,1)$.
+To see this, note that $\hat z\in C$ and that, for $x=(x_1,x_2)\in C$,
 \[
-  \inner{z-p}{x-p}=2(x_1-2)+2(x_2-1)\le0
+  \inner{z-\hat z}{x-\hat z}=2(x_1-2)+2(x_2-1)\le0
 \]
 because $x_1\le2$ and $x_2\le1$, which is the characterization
-\eqref{separation:eq:projection}. So $a=z-p=(2,2)$ and
+\eqref{separation:eq:projection}. So $a=z-\hat z=(2,2)$ and
 $\norm a^2=4+4=8$. The three numbers of the theorem are
 \[
-  \inner ap=2\cdot2+2\cdot1=6,\qquad
+  \inner a{\hat z}=2\cdot2+2\cdot1=6,\qquad
   \inner az=2\cdot4+2\cdot3=14,\qquad
   \inner az-\norm a^2=14-8=6 .
 \]
@@ -355,15 +353,16 @@ recall that the closure of a convex set is convex
 \emph{(i).} Let $M$ be the intersection of all the closed half-spaces
 that contain $C$. There is at least one such half-space: $C\ne\R^n$, so
 there is a point $z\notin C$, and \cref{separation:thm:point} gives
-$a\ne0$ with $C\subset H_{\le}(a,\inner ap)$, where $p=\proj C(z)$.
+$a\ne0$ with $C\subset H_{\le}(a,\inner a{\hat z})$, where $\hat z=\proj C(z)$.
 
 \emph{Step 1: $C\subset M$.} Each half-space of the family contains
 $C$, so their intersection $M$ contains $C$.
 
-\emph{Step 2: $M\subset C$.} Let $z\notin C$. With $p=\proj C(z)$ and
-$a=z-p$, \cref{separation:thm:point} gives $\inner ax\le\inner ap$ for
-all $x\in C$ and $\inner az>\inner ap$. The half-space
-$H_{\le}(a,\inner ap)$ therefore contains $C$ and does not contain $z$.
+\emph{Step 2: $M\subset C$.} Let $z\notin C$. With $\hat z=\proj C(z)$ and
+$a=z-\hat z$, \cref{separation:thm:point} gives $\inner ax\le\inner a{\hat z}$
+for
+all $x\in C$ and $\inner az>\inner a{\hat z}$. The half-space
+$H_{\le}(a,\inner a{\hat z})$ therefore contains $C$ and does not contain $z$.
 Hence $z\notin M$. This shows that every point outside $C$ is outside
 $M$, that is, $M\subset C$.
 
@@ -570,7 +569,7 @@ $x_1+x_2=2+\frac1{\sqrt2}\approx\sepDiscLevel$
   \fill (2,2) circle (1.5pt);
   \node[bookaccent] at (-0.2,-0.2) {$C$};
   \node[bookdef] at (3.5,2.9) {$D$};
-  \node[below right] at (0.72,0.68) {$c_\star$};
+  \node[anchor=east] at (0.64,0.6) {$c_\star$};
   \node[above right] at (2.02,2.0) {$d_\star$};
   \node[bookpitfall] at (1.95,1.6) {$a$};
 \end{tikzpicture}
@@ -911,14 +910,14 @@ $z_k\notin\cl C$ for every $k$.
 
 \emph{Step 3: separation of each $z_k$.} The set $\cl C$ is non-empty,
 closed and convex (\cref{sets:prop:closure}). Let
-$p_k=\proj{\cl C}(z_k)$ and $a_k=z_k-p_k$. By
+$\hat z_k=\proj{\cl C}(z_k)$ and $a_k=z_k-\hat z_k$. By
 \cref{separation:thm:point}, $a_k\ne0$ and, for every $x\in\cl C$,
 \begin{equation}
 \label{separation:eq:ak}
-  \inner{a_k}x\le\inner{a_k}{p_k}<\inner{a_k}{z_k}.
+  \inner{a_k}x\le\inner{a_k}{\hat z_k}<\inner{a_k}{z_k}.
 \end{equation}
-Both $z_k$ and $p_k$ are in $L$ (Step~1, and $p_k\in\cl C\subset L$),
-so $a_k=z_k-p_k\in V$. Let $u_k=a_k/\norm{a_k}$; then $\norm{u_k}=1$,
+Both $z_k$ and $\hat z_k$ are in $L$ (Step~1, and $\hat z_k\in\cl C\subset L$),
+so $a_k=z_k-\hat z_k\in V$. Let $u_k=a_k/\norm{a_k}$; then $\norm{u_k}=1$,
 $u_k\in V$ because $V$ is a linear subspace, and dividing
 \eqref{separation:eq:ak} by $\norm{a_k}>0$ gives
 \begin{equation}
@@ -1136,7 +1135,7 @@ are two cases.
 
 \emph{Case $0\notin\cl E$.} The set $\cl E$ is non-empty, closed and
 convex (\cref{sets:prop:closure}), so \cref{separation:thm:point}
-applies to $\cl E$ and $z=0$: with $p=\proj{\cl E}(0)$ and $a=0-p$, we
+applies to $\cl E$ and $z=0$: with $\hat z=\proj{\cl E}(0)$ and $a=0-\hat z$, we
 have $a\ne0$ and
 $\inner ae\le\inner a0-\norm a^2=-\norm a^2<0$ for every $e\in\cl E$.
 So every $e\in E$ has $\inner ae<0$, and any point $e_1$ of the
@@ -1367,47 +1366,9 @@ $z-\bar x\in\ncone C{\bar x}$.
 \end{proof}
 
 Property (v) gives a way to see the normal cone: $\bar x+\ncone C{\bar
-x}$ is the set of all points whose closest point in $C$ is $\bar x$
-(\cref{separation:fig:normal}).
-
-\begin{example}[Normal cones of a square]
-\label{separation:ex:normal-square}
-Let $C=[0,1]^2\subset\R^2$, $\bar x\in C$ and $g\in\R^2$. By
-definition, $g\in\ncone C{\bar x}$ if and only if
-\[
-  g_1(x_1-\bar x_1)+g_2(x_2-\bar x_2)\le0
-  \qquad\text{for all }x_1,x_2\in[0,1].
-\]
-Taking $x_2=\bar x_2$ shows that this implies $g_1(x_1-\bar x_1)\le0$
-for all $x_1\in[0,1]$, and taking $x_1=\bar x_1$ that it implies
-$g_2(x_2-\bar x_2)\le0$ for all $x_2\in[0,1]$; conversely, adding these
-two inequalities gives the displayed one. So the two coordinates can be
-treated one at a time. The condition $g_1(x_1-\bar x_1)\le0$ for all
-$x_1\in[0,1]$ depends on where $\bar x_1$ is: if $\bar x_1=1$, the
-factor $x_1-1$ takes all values in $[-1,0]$ and the condition is
-$g_1\ge0$; if $\bar x_1=0$, the factor $x_1$ takes all values in
-$[0,1]$ and the condition is $g_1\le0$; if $0<\bar x_1<1$, the factor
-takes a positive and a negative value and the condition is $g_1=0$:
-\[
-  g_1\ge0\ \text{ if }\bar x_1=1,\qquad
-  g_1\le0\ \text{ if }\bar x_1=0,\qquad
-  g_1=0\ \text{ if }0<\bar x_1<1,
-\]
-and likewise for the second coordinate. This gives:
-\begin{itemize}
-  \item at the corner $\bar x=(1,1)$:
-        $\ncone C{\bar x}=\{g:g_1\ge0,\ g_2\ge0\}$, a quadrant;
-  \item at the point $\bar x=(1,\frac12)$ of the right side:
-        $\ncone C{\bar x}=\{(g_1,0):g_1\ge0\}$, a half-line;
-  \item at the interior point $\bar x=(\frac12,\frac12)$:
-        $\ncone C{\bar x}=\{0\}$, as
-        \cref{separation:prop:normal-cone}(ii) says.
-\end{itemize}
-For instance the point $z=(3,2)$ has $z-(1,1)=(2,1)$ in the quadrant,
-so its projection on the square is the corner $(1,1)$; the point
-$z=(3,\frac12)$ has $z-(1,\frac12)=(2,0)$, so its projection is
-$(1,\frac12)$.
-\end{example}
+x}$ is the set of all points whose closest point in $C$ is $\bar x$.
+\Cref{separation:fig:normal} shows these sets for a square; the
+example that follows computes them.
 
 \begin{figure}[H]
 \centering
@@ -1453,6 +1414,46 @@ $(1,1)+\ncone C{(1,1)}$, so its closest point in $C$ is the corner
 (dashed).}
 \label{separation:fig:normal}
 \end{figure}
+
+\begin{example}[Normal cones of a square]
+\label{separation:ex:normal-square}
+Let $C=[0,1]^2\subset\R^2$, $\bar x\in C$ and $g\in\R^2$. By
+definition, $g\in\ncone C{\bar x}$ if and only if
+\[
+  g_1(x_1-\bar x_1)+g_2(x_2-\bar x_2)\le0
+  \qquad\text{for all }x_1,x_2\in[0,1].
+\]
+Taking $x_2=\bar x_2$ shows that this implies $g_1(x_1-\bar x_1)\le0$
+for all $x_1\in[0,1]$, and taking $x_1=\bar x_1$ that it implies
+$g_2(x_2-\bar x_2)\le0$ for all $x_2\in[0,1]$; conversely, adding these
+two inequalities gives the displayed one. So the two coordinates can be
+treated one at a time. The condition $g_1(x_1-\bar x_1)\le0$ for all
+$x_1\in[0,1]$ depends on where $\bar x_1$ is: if $\bar x_1=1$, the
+factor $x_1-1$ takes all values in $[-1,0]$ and the condition is
+$g_1\ge0$; if $\bar x_1=0$, the factor $x_1$ takes all values in
+$[0,1]$ and the condition is $g_1\le0$; if $0<\bar x_1<1$, the factor
+takes a positive and a negative value and the condition is $g_1=0$:
+\[
+  g_1\ge0\ \text{ if }\bar x_1=1,\qquad
+  g_1\le0\ \text{ if }\bar x_1=0,\qquad
+  g_1=0\ \text{ if }0<\bar x_1<1,
+\]
+and likewise for the second coordinate. This gives:
+\begin{itemize}
+  \item at the corner $\bar x=(1,1)$:
+        $\ncone C{\bar x}=\{g:g_1\ge0,\ g_2\ge0\}$, a quadrant;
+  \item at the point $\bar x=(1,\frac12)$ of the right side:
+        $\ncone C{\bar x}=\{(g_1,0):g_1\ge0\}$, a half-line;
+  \item at the interior point $\bar x=(\frac12,\frac12)$:
+        $\ncone C{\bar x}=\{0\}$, as
+        \cref{separation:prop:normal-cone}(ii) says.
+\end{itemize}
+For instance the point $z=(3,2)$ has $z-(1,1)=(2,1)$ in the quadrant,
+so its projection on the square is the corner $(1,1)$; the point
+$z=(3,\frac12)$ has $z-(1,\frac12)=(2,0)$, so its projection is
+$(1,\frac12)$.
+\end{example}
+
 
 \begin{example}[Normal cones of a half-space, of a subspace, of the
 non-negative orthant]
@@ -2368,14 +2369,14 @@ $s_+-s_-\ge1$) and add up to $1$: $x$ is a convex combination of $u$
 and $v$.
 
 It remains to see that $u\notin\ri C$ and $v\notin\ri C$. Let $q$ be
-one of the two points, $q=x+\sigma h$ with $\sigma\in\{s_-,s_+\}$, and
-let $\theta=1$ if $\sigma=s_+$ and $\theta=-1$ if $\sigma=s_-$. Suppose
+one of the two points, $q=x+s_0 h$ with $s_0\in\{s_-,s_+\}$, and
+let $\theta=1$ if $s_0=s_+$ and $\theta=-1$ if $s_0=s_-$. Suppose
 $q\in\ri C$: there is $\eps>0$ with $B(q,\eps)\cap L\subset C$. Let
-$\delta=\frac\eps{2\norm h}>0$ and $w=q+\theta\delta h=x+(\sigma+\theta
+$\delta=\frac\eps{2\norm h}>0$ and $w=q+\theta\delta h=x+(s_0+\theta
 \delta)h$. The point $w$ is of the form $(1-t)x+ty$ with
-$t=\sigma+\theta\delta$, and $x,y\in L$, so $w\in L$; and
+$t=s_0+\theta\delta$, and $x,y\in L$, so $w\in L$; and
 $\norm{w-q}=\delta\norm h=\frac\eps2<\eps$. Hence $w\in C$, that is,
-$\sigma+\theta\delta\in S$. But $s_++\delta>s_+$ and
+$s_0+\theta\delta\in S$. But $s_++\delta>s_+$ and
 $s_--\delta<s_-$ are not in $S=[s_-,s_+]$. This contradiction shows
 $q\notin\ri C$.
 
@@ -2814,31 +2815,33 @@ the inequality does not involve $t$; it reads $\inner{a_i}w\le b_i$.
 For $i\in I_+$, dividing by $c_i>0$,
 \[
   \inner{a_i}w+c_it\le b_i\iff t\le\frac{b_i-\inner{a_i}w}{c_i}
-  =:\tau_i(w).
+  =:\overline t_i(w).
 \]
 For $j\in I_-$, dividing by $c_j<0$ reverses the inequality:
 \[
   \inner{a_j}w+c_jt\le b_j\iff t\ge\frac{b_j-\inner{a_j}w}{c_j}
-  =:\sigma_j(w).
+  =:\underline t_j(w).
 \]
 So $(w,t)\in Q$ if and only if \eqref{separation:eq:fm0} holds and
-$\sigma_j(w)\le t\le\tau_i(w)$ for all $i\in I_+$ and $j\in I_-$.
+$\underline t_j(w)\le t\le\overline t_i(w)$ for all $i\in I_+$ and $j\in I_-$.
 
 \emph{Step 2: when such a $t$ exists.} Suppose
 \eqref{separation:eq:fm0} holds. A real number $t$ with
-$\sigma_j(w)\le t\le\tau_i(w)$ for all $i\in I_+$, $j\in I_-$ exists if
+$\underline t_j(w)\le t\le\overline t_i(w)$ for all $i\in I_+$, $j\in I_-$
+exists if
 and only if
 \begin{equation}
 \label{separation:eq:fm2}
-  \sigma_j(w)\le\tau_i(w)\qquad\text{for all }i\in I_+,\ j\in I_- .
+  \underline t_j(w)\le\overline t_i(w)\qquad\text{for all }i\in I_+,\ j\in I_- .
 \end{equation}
 If $t$ exists, \eqref{separation:eq:fm2} follows from
-$\sigma_j(w)\le t\le\tau_i(w)$. Conversely, assume
+$\underline t_j(w)\le t\le\overline t_i(w)$. Conversely, assume
 \eqref{separation:eq:fm2}. If $I_+$ and $I_-$ are both non-empty, take
-$t=\max_{j\in I_-}\sigma_j(w)$, which is $\le\tau_i(w)$ for each $i$ by
+$t=\max_{j\in I_-}\underline t_j(w)$, which is $\le\overline t_i(w)$ for each
+$i$ by
 \eqref{separation:eq:fm2}. If $I_-=\emptyset$ and $I_+\ne\emptyset$,
-take $t=\min_{i\in I_+}\tau_i(w)$; if $I_+=\emptyset$ and
-$I_-\ne\emptyset$, take $t=\max_{j\in I_-}\sigma_j(w)$; if both are
+take $t=\min_{i\in I_+}\overline t_i(w)$; if $I_+=\emptyset$ and
+$I_-\ne\emptyset$, take $t=\max_{j\in I_-}\underline t_j(w)$; if both are
 empty, take $t=0$. In the last three cases \eqref{separation:eq:fm2} is
 an empty condition and there are no inequalities
 \eqref{separation:eq:fm1}.
@@ -3056,32 +3059,34 @@ applies, and \eqref{separation:eq:height-one} with
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[scale=1.05]
-  % the cone over the segment P=[1,3] at height 1, and a ray
-  \fill[bookpitfall!12] (0,0) -- (2.3,2.3) -- (4.6,2.3) -- (4.6,0) -- cycle;
-  \draw[->, black!50] (-0.8,0) -- (4.9,0) node[right] {$x$};
-  \draw[->, black!50] (0,-0.3) -- (0,2.6) node[above] {$t$};
-  \draw[black!45, dashed] (-0.8,1) -- (4.9,1);
-  \draw[bookpitfall, thick] (0,0) -- (2.3,2.3);
-  \draw[bookpitfall, thick] (0,0) -- (4.6,0);
-  \draw[bookaccent, line width=2.2pt] (1,1) -- (4.9,1);
-  \fill[bookpitfall] (1,1) circle (2pt);
+  % the cone over the half-line P = [2, infinity) at height 1
+  \fill[bookpitfall!12] (0,0) -- (5.2,2.6) -- (5.6,2.6) -- (5.6,0)
+    -- cycle;
+  \draw[->, black!50] (-0.8,0) -- (5.9,0) node[right] {$x$};
+  \draw[->, black!50] (0,-0.3) -- (0,2.9) node[above] {$t$};
+  \draw[black!45, dashed] (-0.8,1) -- (5.6,1);
+  \draw[bookpitfall, thick] (0,0) -- (5.2,2.6);
+  \draw[bookpitfall, thick] (0,0) -- (5.6,0);
+  \draw[bookaccent, line width=2.2pt] (2,1) -- (5.6,1);
   \draw[->, bookdef, very thick] (0,0) -- (1,0);
-  \draw[->, bookdef, very thick] (0,0) -- (1,1);
+  \draw[->, bookdef, very thick] (0,0) -- (2,1);
+  \fill[bookpitfall] (2,1) circle (2pt);
   \node[bookdef, font=\small, below] at (1,-0.02) {$(r_1,0)$};
-  \node[bookdef, font=\small, anchor=south west] at (1.0,1.08)
+  \node[bookdef, font=\small, anchor=south east] at (1.95,1.08)
     {$(v_1,1)$};
-  \node[bookaccent, above] at (3.6,1.03) {$P\times\{1\}$};
-  \node[bookpitfall] at (3.4,0.45) {$\hat K$};
+  \node[bookaccent, above] at (4.3,1.03) {$P\times\{1\}$};
+  \node[bookpitfall] at (4.3,0.45) {$\hat K$};
   \node[black!60, font=\small, left] at (-0.8,1) {$t=1$};
 \end{tikzpicture}
 \caption{The dictionary of the proof of
 \cref{separation:thm:minkowski-weyl} for $n=1$ and the half-line
-$P=\{x:x\ge1\}=\conv\{1\}+\cone\{1\}$. The cone $\hat K\subset\R^2$
-(red) is generated by $(v_1,1)=(1,1)$ and $(r_1,0)=(1,0)$ (green
-arrows). Its intersection with the dashed line $t=1$ is the copy
-$P\times\{1\}$ of $P$ (blue, continuing to the right). The generator at
-height $1$ gives the point $v_1=1$ of $P$; the generator at height $0$
-gives the direction $r_1=1$ in which $P$ is unbounded.}
+$P=\{x:x\ge2\}=\conv\{2\}+\cone\{1\}$. The cone $\hat K\subset\R^2$
+(red; it continues to the right) is generated by $(v_1,1)=(2,1)$ and
+$(r_1,0)=(1,0)$ (green arrows). Its intersection with the dashed line
+$t=1$ is the copy $P\times\{1\}$ of $P$ (blue, continuing to the
+right). The generator at height $1$ gives the point $v_1=2$ of $P$; the
+generator at height $0$ gives the direction $r_1=1$ in which $P$ is
+unbounded.}
 \label{separation:fig:homogenization}
 \end{figure}
 
@@ -3336,8 +3341,8 @@ Springer, 1995, Lecture~1.
 \begin{chaptersummary}
 \begin{itemize}
   \item \emph{A point and a closed convex set}
-        (\cref{separation:thm:point}): with $p=\proj C(z)$ and
-        $a=z-p$, $\inner ax\le\inner ap<\inner az$ on $C$. A closed
+        (\cref{separation:thm:point}): with $\hat z=\proj C(z)$ and
+        $a=z-\hat z$, $\inner ax\le\inner a{\hat z}<\inner az$ on $C$. A closed
         convex set is the intersection of the closed half-spaces that
         contain it (\cref{separation:cor:half-spaces}).
   \item \emph{Two convex sets.} Compact and closed, disjoint: strictly
@@ -3382,11 +3387,12 @@ Springer, 1995, Lecture~1.
 \begin{exercise}[A ball and a point]
 \label{separation:exr:ball-point}
 In $\R^2$ let $C$ be the closed disc of centre $(1,2)$ and radius $1$,
-and $z=(4,6)$. Compute $p=\proj C(z)$, the vector $a=z-p$ and the three
-numbers $\inner ap$, $\inner az$, $\norm a^2$ of
+and $z=(4,6)$. Compute $\hat z=\proj C(z)$, the vector $a=z-\hat z$ and the
+three
+numbers $\inner a{\hat z}$, $\inner az$, $\norm a^2$ of
 \cref{separation:thm:point}, and give the equation of the hyperplane
-orthogonal to $a$ through the midpoint of $p$ and $z$.
-\hint{Guess $p$ on the segment from the centre to $z$ and check
+orthogonal to $a$ through the midpoint of $\hat z$ and $z$.
+\hint{Guess $\hat z$ on the segment from the centre to $z$ and check
 \eqref{separation:eq:projection}.}
 \end{exercise}
 
@@ -3434,13 +3440,13 @@ $K_2=\{s(-1,0,-1):s\ge0\}$.
 \begin{enumerate}
   \item Show that $(0,1,0)\notin K_1+K_2$ and that $(0,1,0)$ is the
         limit of a sequence of points of $K_1+K_2$.
-  \item Deduce two closed convex cones $K_1',K_2'$ for which
-        $\polar{(K_1'\cap K_2')}\ne\polar{(K_1')}+\polar{(K_2')}$: the
+  \item Deduce two closed convex cones $M_1,M_2$ for which
+        $\polar{(M_1\cap M_2)}\ne\polar{(M_1)}+\polar{(M_2)}$: the
         closure in \cref{separation:cor:polar-intersection} cannot be
         removed.
 \end{enumerate}
 \hint{For (i), use the points $(t,1,\sqrt{t^2+1})$ of $K_1$. For (ii),
-take $K_1'=\polar{K_1}$ and $K_2'=\polar{K_2}$.}
+take $M_1=\polar{K_1}$ and $M_2=\polar{K_2}$.}
 \end{exercise}
 
 \begin{exercise}[Gordan's theorem]
