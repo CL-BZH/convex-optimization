@@ -1,0 +1,349 @@
+% Solutions to the exercises of Chapter 1: Convex Sets
+\solchapter{ch:sets}{Convex Sets}
+
+% ---------------------------------------------------------------------
+\solution{sets:exr:convex-or-not}
+(i) \emph{Convex.} Both sides of $\norm{x-a}\le\norm{x-b}$ are
+non-negative, so the inequality is equivalent to
+$\norm{x-a}^2\le\norm{x-b}^2$, that is, to
+\[
+  \norm x^2-2\inner ax+\norm a^2\le\norm x^2-2\inner bx+\norm b^2,
+  \qquad\text{or}\qquad
+  2\inner{b-a}x\le\norm b^2-\norm a^2 .
+\]
+As $b-a\ne0$, the set is a closed half-space, convex by
+Example~\ref*{book-sets:ex:first}(i).
+
+(ii) \emph{Convex.} First, for real numbers $a,b$ and $t\in[0,1]$,
+\begin{align*}
+  (1-t)a^2+tb^2-\bigl((1-t)a+tb\bigr)^2
+  &=(1-t)a^2+tb^2-(1-t)^2a^2-2t(1-t)ab-t^2b^2\\
+  &=(1-t)\bigl(1-(1-t)\bigr)a^2+t(1-t)b^2-2t(1-t)ab\\
+  &=t(1-t)(a-b)^2\ge0 .
+\end{align*}
+Let $x,y$ be in the set, $t\in[0,1]$ and $z=(1-t)x+ty$. From
+$x_2\ge x_1^2$ and $y_2\ge y_1^2$,
+\[
+  z_2=(1-t)x_2+ty_2\ge(1-t)x_1^2+ty_1^2
+  \ge\bigl((1-t)x_1+ty_1\bigr)^2=z_1^2,
+\]
+the second inequality being the computation above with $a=x_1$,
+$b=y_1$. So $z$ is in the set.
+
+(iii) \emph{Not convex.} The points $(-1,1)$ and $(1,1)$ are in the set
+($1\le1$). Their midpoint $(0,1)$ is not, since $1>0^2$.
+
+(iv) \emph{Convex.} The condition $\abs{x_i}\le1$ means $x_i\le1$ and
+$-x_i\le1$. So the set is the intersection of the $2n$ half-spaces
+$\{x:\inner{e_i}x\le1\}$ and $\{x:\inner{-e_i}x\le1\}$ and of the
+hyperplane $\{x:\inner{(1,\dots,1)}x=0\}$. These sets are convex
+(Example~\ref*{book-sets:ex:first}(i)); therefore, by
+Proposition~\ref*{book-sets:prop:operations}(i), their intersection is
+convex.
+
+% ---------------------------------------------------------------------
+\solution{sets:exr:multiples}
+\emph{The inclusion, for any set $S$.} A point of $(s+t)S$ is $(s+t)x$
+with $x\in S$, and $(s+t)x=sx+tx\in sS+tS$.
+
+\emph{The other inclusion, for a convex set $C$.} Let $x,y\in C$; we
+show $sx+ty\in(s+t)C$. If $s+t=0$, then $s=t=0$ (both are
+non-negative), and $sx+ty=0=0\cdot x\in0\,C$. If $s+t>0$,
+\[
+  sx+ty=(s+t)\Bigl(\frac s{s+t}\,x+\frac t{s+t}\,y\Bigr),
+\]
+and the point in the bracket is on the segment $[x,y]$ (its weights
+are non-negative with sum $1$), hence in $C$. So
+$sx+ty\in(s+t)C$.
+
+\emph{The example.} For $S=\{0,1\}$ and $s=t=1$:
+$2S=\{0,2\}$, while $S+S=\{0+0,\,0+1,\,1+0,\,1+1\}=\{0,1,2\}$ contains
+$1\notin2S$.
+
+% ---------------------------------------------------------------------
+\solution{sets:exr:hull-sum}
+\emph{The inclusion $\subset$.} The set $\conv S+\conv T$ is convex
+(Proposition~\ref*{book-sets:prop:operations}(ii)) and contains $S+T$,
+because $S\subset\conv S$ and $T\subset\conv T$. As $\conv(S+T)$ is
+contained in every convex set containing $S+T$,
+$\conv(S+T)\subset\conv S+\conv T$.
+
+\emph{The inclusion $\supset$, Step 1: $\conv S+y\subset\conv(S+T)$ for
+$y\in T$.} Let $u=\sum_i\lambda_ix_i$ be a convex combination of points
+$x_i\in S$ (Proposition~\ref*{book-sets:prop:hull-combinations}). As
+$\sum_i\lambda_i=1$,
+\[
+  u+y=\sum_i\lambda_ix_i+\Bigl(\sum_i\lambda_i\Bigr)y
+  =\sum_i\lambda_i(x_i+y),
+\]
+a convex combination of the points $x_i+y$ of $S+T$; so
+$u+y\in\conv(S+T)$.
+
+\emph{Step 2: $u+v\in\conv(S+T)$ for $u\in\conv S$, $v\in\conv T$.}
+Write $v=\sum_j\alpha_jy_j$, a convex combination of points
+$y_j\in T$. As $\sum_j\alpha_j=1$,
+\[
+  u+v=\sum_j\alpha_j(u+y_j).
+\]
+By Step 1 each $u+y_j$ is in $\conv(S+T)$, a convex set; therefore, by
+Lemma~\ref*{book-sets:lem:combinations}, $u+v\in\conv(S+T)$.
+
+% ---------------------------------------------------------------------
+\solution{sets:exr:hull-open}
+Let $x\in\conv S$. By
+Proposition~\ref*{book-sets:prop:hull-combinations},
+$x=\sum_{i=1}^k\lambda_ix_i$ with $x_i\in S$, $\lambda_i\ge0$ and
+$\sum_i\lambda_i=1$.
+
+(i) By the triangle inequality,
+$\norm x\le\sum_i\lambda_i\norm{x_i}\le\sum_i\lambda_i\rho=\rho$.
+
+(ii) As $S$ is open, for each $i$ there is $r_i>0$ with
+$B(x_i,r_i)\subset S$. Let $r=\min_ir_i>0$ and let $h\in\R^n$ with
+$\norm h<r$. Each $x_i+h$ is in $B(x_i,r_i)\subset S$, and, since
+$\sum_i\lambda_i=1$,
+\[
+  x+h=\sum_i\lambda_ix_i+\Bigl(\sum_i\lambda_i\Bigr)h
+  =\sum_i\lambda_i(x_i+h)\in\conv S .
+\]
+So $B(x,r)\subset\conv S$. Every point of $\conv S$ is the centre of a
+ball contained in $\conv S$; hence $\conv S$ is open.
+
+% ---------------------------------------------------------------------
+\solution{sets:exr:affine-caratheodory}
+(i) For real numbers $c_0,\dots,c_k$,
+\begin{equation}
+\label{sol:sets:lift}
+  \sum_{i=0}^kc_i\,(x_i,1)=0
+  \iff\sum_{i=0}^kc_ix_i=0\ \text{ and }\ \sum_{i=0}^kc_i=0 .
+\end{equation}
+\emph{Suppose $x_0,\dots,x_k$ affinely independent}, and let
+$\sum_{i=0}^kc_i(x_i,1)=0$. By \eqref{sol:sets:lift},
+$c_0=-\sum_{i\ge1}c_i$, and
+\[
+  0=\sum_{i=0}^kc_ix_i=\sum_{i=1}^kc_ix_i-\Bigl(\sum_{i=1}^kc_i\Bigr)x_0
+  =\sum_{i=1}^kc_i(x_i-x_0).
+\]
+The vectors $x_i-x_0$ are linearly independent, so $c_1=\dots=c_k=0$,
+and then $c_0=0$. So the vectors $(x_i,1)$ are linearly independent.
+
+\emph{Suppose the vectors $(x_i,1)$ linearly independent}, and let
+$\sum_{i=1}^kc_i(x_i-x_0)=0$. Put $c_0=-\sum_{i\ge1}c_i$. Then
+$\sum_{i=0}^kc_i=0$ and
+$\sum_{i=0}^kc_ix_i=\sum_{i=1}^kc_i(x_i-x_0)=0$, so
+$\sum_{i=0}^kc_i(x_i,1)=0$ by \eqref{sol:sets:lift}. Hence all the
+$c_i$ vanish, and $x_1-x_0,\dots,x_k-x_0$ are linearly independent.
+
+(ii) Let $x\in\conv S$. As in the proof of
+Theorem~\ref*{book-sets:thm:caratheodory}, $(x,1)$ is a non-zero vector
+of $\cone\{(y,1):y\in S\}$, and
+Theorem~\ref*{book-sets:thm:conic-caratheodory} gives points
+$x_0,\dots,x_k\in S$ and numbers $\lambda_0,\dots,\lambda_k>0$ such
+that the vectors $(x_i,1)$ are linearly independent and
+$(x,1)=\sum_{i=0}^k\lambda_i(x_i,1)$. Reading the coordinates,
+$\sum_i\lambda_i=1$ and $x=\sum_i\lambda_ix_i$: a convex combination
+with positive weights. By (i), $x_0,\dots,x_k$ are affinely
+independent.
+
+For the number of points: the vectors $x_1-x_0,\dots,x_k-x_0$ are
+linearly independent, and they lie in the direction $V$ of $\aff S$
+(Proposition~\ref*{book-sets:prop:affine-hull}(i)), which has dimension
+$d$. So $k\le d$, and the combination uses $k+1\le d+1$ points. Since
+$d\le n$, this contains Theorem~\ref*{book-sets:thm:caratheodory}.
+
+% ---------------------------------------------------------------------
+\solution{sets:exr:radon}
+The $k\ge n+2$ vectors $(x_i,1)$ of $\R^{n+1}$ are linearly dependent:
+there are numbers $\gamma_1,\dots,\gamma_k$, not all zero, with
+\[
+  \sum_{i=1}^k\gamma_ix_i=0\qquad\text{and}\qquad\sum_{i=1}^k\gamma_i=0 .
+\]
+Let $I=\{i:\gamma_i>0\}$, so that $I^c=\{i:\gamma_i\le0\}$. The
+$\gamma_i$ are not all zero and their sum is $0$, so at least one is
+positive and at least one is negative: $I$ and $I^c$ are not empty. Let
+\[
+  s=\sum_{i\in I}\gamma_i>0;\qquad\text{then}\qquad
+  \sum_{i\in I^c}(-\gamma_i)=s
+\]
+as well, because $\sum_i\gamma_i=0$. The relation
+$\sum_i\gamma_ix_i=0$ reads
+$\sum_{i\in I}\gamma_ix_i=\sum_{i\in I^c}(-\gamma_i)x_i$; dividing by
+$s$,
+\[
+  z=\sum_{i\in I}\frac{\gamma_i}s\,x_i
+  =\sum_{i\in I^c}\frac{-\gamma_i}s\,x_i .
+\]
+On the left the weights $\gamma_i/s$ are positive with sum $1$; on the
+right the weights $-\gamma_i/s$ are non-negative with sum $1$. By
+Proposition~\ref*{book-sets:prop:hull-combinations}, $z$ is in
+$\conv\{x_i:i\in I\}$ and in $\conv\{x_i:i\in I^c\}$.
+
+\emph{The four points.} For $x_1=(0,0)$, $x_2=(4,0)$, $x_3=(4,4)$,
+$x_4=(0,4)$, the relation $x_1-x_2+x_3-x_4=0$ has
+$\gamma=(1,-1,1,-1)$, of sum $0$. So $I=\{1,3\}$, $I^c=\{2,4\}$, $s=2$,
+and
+\[
+  z=\tfrac12(0,0)+\tfrac12(4,4)=(2,2)=\tfrac12(4,0)+\tfrac12(0,4):
+\]
+the two diagonals of the square meet at its centre.
+
+% ---------------------------------------------------------------------
+\solution{sets:exr:compact-cone}
+The idea: a point of $\cone S$ is $sy$ with $s\ge0$ and $y$ in the
+compact set $\conv S$, which stays away from $0$; so in a convergent
+sequence $s_jy_j$ the factors $s_j$ cannot blow up, and one can pass to
+the limit in both factors.
+
+If $S$ is empty, $\cone S=\{0\}$ is closed. Let $S\ne\varnothing$ and
+$D=\conv S$. By Corollary~\ref*{book-sets:cor:hull-compact}, $D$ is
+compact, and by Proposition~\ref*{book-sets:prop:conic-hull}(ii),
+$\cone S=\{sy:s\ge0,\ y\in D\}$.
+
+\emph{Step 1: a lower bound.} The continuous function
+$y\mapsto\norm y$ attains its minimum $\delta$ on the compact set $D$
+(\topo{Corollary~11.9}), at a point of $D$, which is not $0$ by
+hypothesis. So $\delta>0$, and $\norm y\ge\delta$ for all $y\in D$.
+
+\emph{Step 2: passing to the limit.} Let $z_j=s_jy_j$ ($s_j\ge0$,
+$y_j\in D$) be a sequence of points of $\cone S$ converging to
+$z\in\R^n$. A convergent sequence is bounded: $\norm{z_j}\le\rho$ for
+all $j$. Then $s_j\delta\le s_j\norm{y_j}=\norm{z_j}\le\rho$, so
+$0\le s_j\le\rho/\delta$. The sequence $(s_j,y_j)$ of $\R\times\R^n$ is
+bounded, since $D$ is bounded; by the Bolzano--Weierstrass theorem
+(\topo{Theorem~5.19}) a subsequence $(s_{j_l},y_{j_l})$ converges to
+some $(s,y)$. Then $s\ge0$, and $y\in D$ because $D$ is closed. Along
+the subsequence, $z_{j_l}=s_{j_l}y_{j_l}\to sy$; as $z_{j_l}\to z$,
+$z=sy\in\cone S$.
+
+\emph{Step 3: conclusion.} $\cone S$ contains the limit of every
+convergent sequence of its points; therefore, by
+\topo{Theorem~5.13}(iii), $\cone S$ is closed.
+
+\emph{The example.} The disc $S$ of centre $(0,1)$ and radius $1$ is
+compact, but it contains the origin, since
+$\norm{0-(0,1)}=1\le1$. So $0\in\conv S$, and the hypothesis
+$0\notin\conv S$ fails. Step 1 is what breaks: points of $S$ are
+arbitrarily close to $0$.
+
+% ---------------------------------------------------------------------
+\solution{sets:exr:disc}
+(i) Let $P=\{x\in\R^3:x_3=0\}$.
+
+\emph{The affine hull is $P$.} The linear subspace $P$ is an affine
+subspace containing $C$, so $\aff C\subset P$. The points $0$, $e_1$,
+$e_2$ are in $C$. With $x_0=0$,
+Proposition~\ref*{book-sets:prop:affine-hull}(i) shows that the
+direction $V$ of $\aff C$ contains $e_1-0$ and $e_2-0$, hence
+$\spn(e_1,e_2)=P$; so $\aff C=0+V\supset P$.
+
+\emph{The interior is empty.} As $\aff C=P\ne\R^3$,
+Corollary~\ref*{book-sets:cor:interior} gives
+$\intr C=\varnothing$.
+
+\emph{The relative interior is
+$\{x:x_1^2+x_2^2<1,\ x_3=0\}$.} Note that $\norm x^2=x_1^2+x_2^2$ for
+$x\in P$. Let $x\in P$ with $\norm x<1$, and $r=1-\norm x>0$. If
+$y\in B(x,r)\cap P$, then
+$\norm y\le\norm x+\norm{y-x}<\norm x+r=1$, so $y\in C$. Hence
+$B(x,r)\cap\aff C\subset C$ and $x\in\ri C$. Let now $x\in C$ with
+$\norm x=1$. For $\eps>0$ the point $y=(1+\eps)x$ is in $P$, with
+$\norm{y-x}=\eps$ and $\norm y=1+\eps>1$, so $y\notin C$. Every ball
+$B(x,r)$ contains such a point (take $\eps=r/2$); so
+$x\notin\ri C$.
+
+(ii) The set $C$ is not empty, because its closure $E$ is not empty. By
+Proposition~\ref*{book-sets:prop:ri-closure},
+\[
+  \ri C=\ri(\cl C)=\ri E=E,
+\]
+the last equality because an affine subspace is relatively open (third
+remark after Definition~\ref*{book-sets:def:relative-interior}). As
+$\ri C\subset C\subset E$, we get $C=E$. With $E=\R^n$: a convex set
+whose closure is $\R^n$ is $\R^n$.
+
+% ---------------------------------------------------------------------
+\solution{sets:exr:spectraplex}
+Throughout, $\tr X=\sum_iX_{ii}=\inner XI$, where $I$ is the identity
+matrix. For $X\in\Sym_n$ with the spectral decomposition
+$X=\sum_i\lambda_iu_iu_i\tp$ of (\ref*{book-sets:eq:spectral}),
+\begin{equation}
+\label{sol:sets:trace}
+  \tr X=\sum_i\lambda_i\tr(u_iu_i\tp)=\sum_i\lambda_i\norm{u_i}^2
+  =\sum_i\lambda_i,
+\end{equation}
+because $\tr(uu\tp)=\sum_ju_j^2=\norm u^2$.
+
+(i) Let $E=\{X\in\Sym_n:\inner XI=1\}$, a hyperplane of $\Sym_n$. Then
+$T=\Sym_n^+\cap E$. Both sets are convex
+(Proposition~\ref*{book-sets:prop:psd-cone}(i),
+Example~\ref*{book-sets:ex:first}(i)) and closed (the hyperplane is
+closed because $X\mapsto\inner XI$ is continuous); so $T$ is convex and
+closed. It is bounded: for $X\in T$, the eigenvalues satisfy
+$\lambda_i\ge0$ and $\sum_i\lambda_i=1$ by \eqref{sol:sets:trace}, so
+$0\le\lambda_i\le1$. Since
+$\inner{u_iu_i\tp}{u_ju_j\tp}=\tr(u_iu_i\tp u_ju_j\tp)
+=\inner{u_i}{u_j}\tr(u_iu_j\tp)=\inner{u_i}{u_j}^2$, which is $1$ for
+$i=j$ and $0$ otherwise,
+\[
+  \norm X_F^2=\Bigl\langle\sum_i\lambda_iu_iu_i\tp,
+  \sum_j\lambda_ju_ju_j\tp\Bigr\rangle=\sum_i\lambda_i^2
+  \le\sum_i\lambda_i=1 .
+\]
+A closed and bounded subset of $\Sym_n$ (identified with
+$\R^{n(n+1)/2}$) is
+compact (\topo{Theorem~11.7}).
+
+(ii) Let $u\in\R^n$ with $\norm u=1$. Then $uu\tp\psd0$
+(Proposition~\ref*{book-sets:prop:psd-cone}(iii)) and
+$\tr(uu\tp)=\norm u^2=1$, so $uu\tp\in T$. As $T$ is convex,
+$\conv\{uu\tp:\norm u=1\}\subset T$. Conversely let $X\in T$. In
+$X=\sum_i\lambda_iu_iu_i\tp$ the $u_i$ are unit vectors, the
+$\lambda_i$ are non-negative, and $\sum_i\lambda_i=1$ by
+\eqref{sol:sets:trace}: $X$ is a convex combination of the matrices
+$u_iu_i\tp$.
+
+(iii) The hyperplane $E$ is an affine subspace of $\Sym_n$, so
+$\ri E=E$; and $\ri\Sym_n^+=\Sym_n^{++}$
+(Proposition~\ref*{book-sets:prop:psd-cone}(ii)). The two relative
+interiors meet: the matrix $\frac1nI$ has trace $1$ and
+$v\tp(\frac1nI)v=\frac1n\norm v^2>0$ for $v\ne0$. Therefore, by
+Proposition~\ref*{book-sets:prop:ri-operations}(iv),
+\[
+  \ri T=\ri(\Sym_n^+\cap E)=\Sym_n^{++}\cap E
+  =\{X\in\Sym_n:X\succ0,\ \tr X=1\}.
+\]
+
+% ---------------------------------------------------------------------
+\solution{sets:exr:psd-orthogonal}
+(i) Write $X=\sum_i\lambda_iu_iu_i\tp$ as in
+(\ref*{book-sets:eq:spectral}), with $\lambda_i\ge0$ because
+$X\psd0$. By the first equality of (\ref*{book-sets:eq:rayleigh}),
+\[
+  0=v\tp Xv=\sum_i\lambda_i\inner{u_i}v^2 .
+\]
+A sum of non-negative terms is $0$ only if each term is $0$: for every
+$i$, $\lambda_i\inner{u_i}v^2=0$, so $\lambda_i=0$ or
+$\inner{u_i}v=0$, and in both cases $\lambda_i\inner{u_i}v=0$. Hence
+\[
+  Xv=\sum_i\lambda_iu_i(u_i\tp v)=\sum_i\lambda_i\inner{u_i}v\,u_i=0 .
+\]
+
+(ii) By Proposition~\ref*{book-sets:prop:psd-cone}(iii),
+$Y=\sum_j\alpha_jv_jv_j\tp$ with $\alpha_j\ge0$. By
+(\ref*{book-sets:eq:quadratic-form}),
+\[
+  0=\inner XY=\sum_j\alpha_j\inner X{v_jv_j\tp}
+  =\sum_j\alpha_j\,v_j\tp Xv_j .
+\]
+Each term is non-negative ($\alpha_j\ge0$ and $X\psd0$), so each term
+is $0$. For each $j$, either $\alpha_j=0$, or $v_j\tp Xv_j=0$ and then
+$Xv_j=0$ by (i); in both cases $\alpha_jXv_j=0$. Therefore
+\[
+  XY=\sum_j\alpha_j(Xv_j)v_j\tp=0 .
+\]
+
+(iii) $X=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$ and
+$Y=\begin{psmallmatrix}0&0\\0&1\end{psmallmatrix}$ are positive
+semidefinite ($v\tp Xv=v_1^2$, $v\tp Yv=v_2^2$), non-zero, and
+$\inner XY=1\cdot0+0\cdot0+0\cdot0+0\cdot1=0$. Their product is
+$XY=0$, as (ii) predicts.

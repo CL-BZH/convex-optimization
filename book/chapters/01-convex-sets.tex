@@ -1,6 +1,2718 @@
+% Chapter 1: Convex Sets
 \chapter{Convex Sets}
 \label{ch:sets}
+\chaptersubtitle{Segments, hulls, relative interiors and cones}
 
-\begin{chapterplan}
-See \texttt{PLAN.md} for the planned contents.
-\end{chapterplan}
+\begin{chapterintro}
+A convex optimization problem asks for the smallest value of a convex
+function over a convex set. Before any function appears, the sets have
+to be understood: the constraint sets of the problems (boxes, balls,
+simplices, sets of positive semidefinite matrices), and later the
+epigraphs and the sets of subgradients of the functions, are all
+convex sets of $\R^n$, and every theorem of this book rests on their
+geometry. This chapter collects the part of that geometry which does
+not need hyperplanes; separation is the subject of
+\cref{ch:separation}.
+
+You will learn:
+\begin{itemize}
+  \item what a convex set is, and which operations on sets keep
+        convexity;
+  \item the convex hull of a set, described from outside (the smallest
+        convex set containing it) and from inside (convex
+        combinations);
+  \item cones, conic combinations, and why a cone with finitely many
+        generators is closed;
+  \item Carath\'eodory's theorem: in $\R^n$, a point of a convex hull
+        needs at most $n+1$ points, and what this gives for compact
+        sets;
+  \item the affine hull and the relative interior of a convex set, the
+        substitute for the interior when the set is flat, with its
+        rules of calculation;
+  \item the cone of positive semidefinite matrices.
+\end{itemize}
+\prerequisites{Open, closed and compact subsets of $\R^n$, sequences and
+continuity (\topo{Chapters~3 to~5, 7 and~11}); linear independence, bases
+and dimension (\linalg{Chapter~2}); the spectral theorem for real
+symmetric matrices (\linalg{Chapter~10}); affine subspaces and affine
+maps (\acml{Chapter~1}).}
+\end{chapterintro}
+
+\input{figures/sets-cara}%
+
+Throughout the book, $\inner xy=\sum_{i=1}^nx_iy_i$ is the inner product
+of $\R^n$ and $\norm x=\sqrt{\inner xx}$ the Euclidean norm. The
+\emph{open ball} of centre $x\in\R^n$ and radius $r>0$ is
+$B(x,r)=\{y\in\R^n:\norm{y-x}<r\}$. For a set $S\subset\R^n$, $\cl S$ is
+the closure of $S$ and $\intr S$ the interior of $S$.
+
+% =====================================================================
+\section{Convex sets}
+\label{sets:sec:convex}
+% =====================================================================
+
+Take two points $x$ and $y$ of $\R^n$. As $t$ runs from $0$ to $1$, the
+point $(1-t)x+ty=x+t(y-x)$ starts at $x$ and moves in a straight line to
+$y$. The set of these points,
+\[
+  [x,y]=\{(1-t)x+ty:0\le t\le1\},
+\]
+is the \emph{segment} with end points $x$ and $y$. Many arguments of
+optimization compare a point $x$ with a better point $y$ by moving from
+$x$ towards $y$; for this the points in between must still be
+admissible. The sets in which this always works are the convex sets.
+
+\begin{definition}[Convex set]
+\label{sets:def:convex}
+A set $C\subset\R^n$ is \emph{convex} if the set $C$ contains the
+segment joining any two points of $C$:
+\[
+  (1-t)x+ty\in C\qquad\text{for all }x,y\in C\text{ and all }t\in[0,1].
+\]
+\end{definition}
+
+This is \acml{Definition~1.12}, read in $\R^n$. The empty set and the
+sets with one point are convex, because the condition is empty or
+reduces to $(1-t)x+tx=x\in C$. \Cref{sets:fig:convex} shows a convex
+set and a set that is not convex.
+
+\begin{figure}[ht]
+\centering
+\noindent
+\begin{tikzpicture}[scale=0.95]
+  \fill[bookaccent!12] (0,0.3) -- (2.2,0) -- (3.6,1.1) -- (3.0,2.6)
+    -- (0.9,2.7) -- cycle;
+  \draw[bookaccent, thick] (0,0.3) -- (2.2,0) -- (3.6,1.1) -- (3.0,2.6)
+    -- (0.9,2.7) -- cycle;
+  \draw[bookdef, very thick] (0.8,0.8) -- (2.6,1.9);
+  \fill (0.8,0.8) circle (1.6pt) node[below left=-1pt] {$x$};
+  \fill (2.6,1.9) circle (1.6pt) node[above=1pt] {$y$};
+  \node[bookaccent] at (2.5,0.8) {$C$};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[scale=0.95]
+  \fill[bookaccent!12] (0,0) -- (3.6,0) -- (3.6,1.0) -- (1.0,1.0)
+    -- (1.0,2.7) -- (0,2.7) -- cycle;
+  \draw[bookaccent, thick] (0,0) -- (3.6,0) -- (3.6,1.0) -- (1.0,1.0)
+    -- (1.0,2.7) -- (0,2.7) -- cycle;
+  \draw[bookdef, very thick] (0.5,2.3) -- (1.0,1.9);
+  \draw[bookpitfall, very thick, dashed] (1.0,1.9) -- (2.5,0.7);
+  \draw[bookpitfall, very thick, dashed] (2.5,0.7) -- (3.0,0.3);
+  \draw[bookdef, very thick] (2.125,1.0) -- (3.0,0.3);
+  \draw[bookpitfall, very thick] (1.0,1.9) -- (2.125,1.0);
+  \fill (0.5,2.3) circle (1.6pt) node[left=1pt] {$x$};
+  \fill (3.0,0.3) circle (1.6pt) node[right=1pt] {$y$};
+  \node[bookaccent] at (0.5,0.5) {$S$};
+\end{tikzpicture}
+\caption{Left: a convex set $C$ (blue); the segment $[x,y]$ (green)
+between two of its points stays in $C$. Right: the L-shaped set $S$
+(blue) is not convex; the part of the segment $[x,y]$ drawn in red lies
+outside $S$, the two parts drawn in green lie in $S$.}
+\label{sets:fig:convex}
+\end{figure}
+
+\begin{example}[First convex sets]
+\label{sets:ex:first}
+Let $a\in\R^n$ and $\beta\in\R$. In each case we take two points $x,y$
+of the set and $t\in[0,1]$, and check that $z=(1-t)x+ty$ is in the set.
+\begin{enumerate}
+  \item \emph{Half-spaces.} For $a\ne0$, the set
+        $\{x:\inner ax\le\beta\}$ is a \emph{closed half-space}. If
+        $\inner ax\le\beta$ and $\inner ay\le\beta$, then, as
+        $1-t\ge0$ and $t\ge0$,
+        \[
+          \inner az=(1-t)\inner ax+t\inner ay\le(1-t)\beta+t\beta
+          =\beta .
+        \]
+        The same computation with $<$, or with $=$, shows that the
+        \emph{open half-space} $\{x:\inner ax<\beta\}$ and the
+        \emph{hyperplane} $\{x:\inner ax=\beta\}$ are convex.
+  \item \emph{Balls.} Let $\norm\cdot_\bullet$ be any norm on $\R^n$,
+        $x_0\in\R^n$ and $r>0$. If $\norm{x-x_0}_\bullet\le r$ and
+        $\norm{y-x_0}_\bullet\le r$, then
+        $z-x_0=(1-t)(x-x_0)+t(y-x_0)$, and the triangle inequality and
+        the homogeneity of the norm give
+        \[
+          \norm{z-x_0}_\bullet\le(1-t)\norm{x-x_0}_\bullet
+          +t\norm{y-x_0}_\bullet\le(1-t)r+tr=r .
+        \]
+        So the closed ball $\{x:\norm{x-x_0}_\bullet\le r\}$ is convex;
+        with strict inequalities, so is the open ball.
+  \item \emph{Intervals.} A subset $I$ of $\R$ is convex if and only if
+        every number between two points of $I$ is in $I$, that is, if
+        and only if $I$ is an interval.
+\end{enumerate}
+The sphere $\{x:\norm x=1\}$ is not convex when $n\ge1$: the points
+$e_1=(1,0,\dots,0)$ and $-e_1$ are on the sphere, and their midpoint
+$\frac12e_1+\frac12(-e_1)=0$ is not.
+\end{example}
+
+\subsection*{Operations that keep convexity}
+
+In practice a set is rarely shown to be convex from the definition. The
+set is built from simple convex sets by operations that keep convexity. For
+two sets $C_1,C_2\subset\R^n$ and a real number $s$, the \emph{sum} and
+the \emph{multiple} are
+\[
+  C_1+C_2=\{x_1+x_2:x_1\in C_1,\ x_2\in C_2\},\qquad
+  sC_1=\{sx:x\in C_1\},
+\]
+and $C_1-C_2=C_1+(-1)C_2$; for a point $a$, $a+C_1$ stands for
+$\{a\}+C_1$. A map $F\colon\R^n\to\R^m$ is \emph{affine} if
+$F(x)=Mx+b$ for an $m\times n$ matrix $M$ and a vector $b\in\R^m$
+(\acml{Definition~1.18}, in coordinates). The identity used below is
+that an affine map sends segments to segments: for $x,y\in\R^n$ and
+$t\in\R$,
+\begin{equation}
+\label{sets:eq:affine-map}
+  F\bigl((1-t)x+ty\bigr)=(1-t)Mx+tMy+\bigl((1-t)+t\bigr)b
+  =(1-t)F(x)+tF(y).
+\end{equation}
+
+\begin{proposition}[Operations that keep convexity]
+\label{sets:prop:operations}
+Let $C,C_1,C_2\subset\R^n$ and $D\subset\R^m$ be convex sets, let
+$(C_i)_{i\in I}$ be any family of convex subsets of $\R^n$, let
+$s\in\R$, and let $F\colon\R^n\to\R^m$ be an affine map.
+\begin{enumerate}
+  \item \emph{Intersection.} $\bigcap_{i\in I}C_i$ is convex.
+  \item \emph{Sum.} $C_1+C_2$ is convex.
+  \item \emph{Multiple.} $sC$ is convex.
+  \item \emph{Product.} $C\times D=\{(x,y):x\in C,\ y\in D\}$ is a
+        convex subset of $\R^n\times\R^m=\R^{n+m}$.
+  \item \emph{Image.} $F(C)=\{F(x):x\in C\}$ is convex.
+  \item \emph{Preimage.} $F^{-1}(D)=\{x\in\R^n:F(x)\in D\}$ is convex.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In each case we take two points of the set and $t\in[0,1]$, and show
+that the corresponding point of the segment is in the set.
+
+(i) Let $x,y\in\bigcap_iC_i$. For each $i$, both points are in $C_i$,
+which is convex, so $(1-t)x+ty\in C_i$. This holds for every $i$, so
+$(1-t)x+ty\in\bigcap_iC_i$.
+
+(ii) Let $x=x_1+x_2$ and $y=y_1+y_2$ with $x_1,y_1\in C_1$ and
+$x_2,y_2\in C_2$. Then
+\[
+  (1-t)x+ty=\bigl((1-t)x_1+ty_1\bigr)+\bigl((1-t)x_2+ty_2\bigr),
+\]
+where the first bracket is in $C_1$ and the second in $C_2$, by
+convexity of each. So $(1-t)x+ty\in C_1+C_2$.
+
+(iii) Let $x,y\in C$. Then $(1-t)(sx)+t(sy)=s\bigl((1-t)x+ty\bigr)$, and
+$(1-t)x+ty\in C$, so the point is in $sC$.
+
+(iv) Let $(x,y),(u,v)\in C\times D$. Then
+$(1-t)(x,y)+t(u,v)=\bigl((1-t)x+tu,\,(1-t)y+tv\bigr)$; the first
+component is in $C$ and the second in $D$.
+
+(v) Let $x,y\in C$. By \eqref{sets:eq:affine-map},
+$(1-t)F(x)+tF(y)=F\bigl((1-t)x+ty\bigr)$, which is in $F(C)$ because
+$(1-t)x+ty\in C$.
+
+(vi) Let $x,y\in F^{-1}(D)$, so that $F(x),F(y)\in D$. By
+\eqref{sets:eq:affine-map}, $F\bigl((1-t)x+ty\bigr)=(1-t)F(x)+tF(y)\in
+D$, that is, $(1-t)x+ty\in F^{-1}(D)$.
+\end{proof}
+
+\begin{example}[Sets built with the operations]
+\label{sets:ex:operations}
+\begin{enumerate}
+  \item \emph{Systems of linear inequalities.} For $a_1,\dots,a_p\in
+        \R^n$ and $\beta_1,\dots,\beta_p\in\R$, the set
+        $\{x:\inner{a_i}x\le\beta_i,\ i=1,\dots,p\}$ is an intersection
+        of half-spaces (or of copies of $\R^n$ and $\varnothing$ when
+        some $a_i=0$), hence convex by
+        \cref{sets:ex:first}(i) and \cref{sets:prop:operations}(i). Such
+        sets are the \emph{polyhedra} of \cref{ch:separation}; the left
+        panel of \cref{sets:fig:operations} shows one, cut out by five
+        half-planes.
+  \item \emph{The probability simplex.} The set
+        \[
+          \simplex k=\Bigl\{\lambda\in\R^k:\lambda_i\ge0
+          \text{ for all }i,\ \sum_{i=1}^k\lambda_i=1\Bigr\}
+        \]
+        is the intersection of the $k$ half-spaces
+        $\{\lambda:\lambda_i\ge0\}$ and of one hyperplane, hence convex.
+        The points of $\simplex k$ are the probability vectors on $k$
+        outcomes.
+  \item \emph{Ellipsoids.} For an invertible $n\times n$ matrix $M$ and
+        $b\in\R^n$, the set $\{Mu+b:\norm u\le1\}$ is the image of the
+        closed unit ball by the affine map $u\mapsto Mu+b$, hence convex
+        by \cref{sets:prop:operations}(v).
+  \item \emph{A sum.} Let $C_1=[0,1]^2$ be the unit square of $\R^2$
+        (the product of two intervals, convex by (iv)) and
+        $C_2=\{y:\norm y\le\frac12\}$. The sum $C_1+C_2$ is the set of
+        points $z$ with $\norm{z-x}\le\frac12$ for some point $x$ of the
+        square: the square with rounded corners of the right panel of
+        \cref{sets:fig:operations}, convex by (ii). For instance
+        $z=(1.3,1.4)=(1,1)+(0.3,0.4)$ is in $C_1+C_2$, because
+        $\norm{(0.3,0.4)}=\sqrt{0.09+0.16}=0.5$. The point
+        $w=(1.4,1.4)$ is not: every $x\in C_1$ has $x_1\le1$ and
+        $x_2\le1$, so $w_1-x_1\ge0.4$ and $w_2-x_2\ge0.4$, and
+        $\norm{w-x}\ge\sqrt{0.16+0.16}=\sqrt{0.32}>\sqrt{0.25}=0.5$.
+\end{enumerate}
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\noindent
+\begin{tikzpicture}[scale=0.85]
+  \clip (-1.2,-1.0) rectangle (5.0,3.6);
+  \fill[bookaccent!12] (0,0) -- (3,0) -- (4,1.5) -- (2,3) -- (0,2)
+    -- cycle;
+  \foreach \a/\b/\c/\d in {0/0/3/0, 3/0/4/1.5, 4/1.5/2/3, 2/3/0/2,
+      0/2/0/0}
+    \draw[bookaccent, thin] ($(\a,\b)!-1.2!(\c,\d)$)
+      -- ($(\a,\b)!2.2!(\c,\d)$);
+  \draw[bookaccent, very thick] (0,0) -- (3,0) -- (4,1.5) -- (2,3)
+    -- (0,2) -- cycle;
+  \node[bookaccent] at (1.8,1.3) {$\bigcap_iC_i$};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[scale=1.7]
+  \fill[bookexample!15] (0,-0.5) -- (1,-0.5) arc (-90:0:0.5)
+    -- (1.5,1) arc (0:90:0.5) -- (0,1.5) arc (90:180:0.5)
+    -- (-0.5,0) arc (180:270:0.5) -- cycle;
+  \draw[bookexample, thick] (0,-0.5) -- (1,-0.5) arc (-90:0:0.5)
+    -- (1.5,1) arc (0:90:0.5) -- (0,1.5) arc (90:180:0.5)
+    -- (-0.5,0) arc (180:270:0.5) -- cycle;
+  \fill[bookaccent!20] (0,0) rectangle (1,1);
+  \draw[bookaccent, thick] (0,0) rectangle (1,1);
+  \node[bookaccent] at (0.45,0.5) {$C_1$};
+  \draw[bookdef, thick, dashed] (1,1) circle (0.5);
+  \draw[bookdef, thick] (1,1) -- (1.3,1.4);
+  \fill (1,1) circle (0.9pt);
+  \fill (1.3,1.4) circle (0.9pt) node[below=2pt] {$z$};
+  \fill[bookpitfall] (1.4,1.4) circle (0.9pt) node[right] {$w$};
+  \node[bookexample] at (0.45,-0.27) {$C_1+C_2$};
+\end{tikzpicture}
+\caption{Left: five lines (thin blue) bound five half-planes; their
+intersection (shaded, thick blue boundary) is convex. Right: the sum of
+the square $C_1=[0,1]^2$ (blue) and of the disc $C_2$ of radius $\frac12$
+centred at $0$ is the rounded square (orange). The dashed green circle
+is the boundary of $(1,1)+C_2$; the point $z=(1.3,1.4)$ is on this
+circle, at the end of the green radius from $(1,1)$, and the point
+$w=(1.4,1.4)$ (red) is outside $C_1+C_2$.}
+\label{sets:fig:operations}
+\end{figure}
+
+\begin{pitfall}[Unions and complements]
+\pagelabel{sets:pit:union}
+The union of two convex sets is in general not convex: $\{0\}$ and
+$\{1\}$ are convex subsets of $\R$, and $\{0\}\cup\{1\}$ does not
+contain $\frac12=\frac12\cdot0+\frac12\cdot1$. The complement of a
+convex set is in general not convex either: the complement of the
+interval $[0,1]$ contains $-1$ and $2$ and not their midpoint
+$\frac12$.
+\end{pitfall}
+
+The closure and the interior also keep convexity.
+
+\begin{proposition}[Closure and interior]
+\label{sets:prop:closure}
+If $C\subset\R^n$ is convex, then $\cl C$ and $\intr C$ are convex.
+\end{proposition}
+
+\begin{proof}
+\emph{Closure.} Let $x,y\in\cl C$ and $t\in[0,1]$. By \topo{Theorem~5.13}
+there are sequences $(x_j)$ and $(y_j)$ of points of $C$ with $x_j\to x$
+and $y_j\to y$. The points $(1-t)x_j+ty_j$ are in $C$, because $C$ is
+convex, and they converge to $(1-t)x+ty$. Therefore, by
+\topo{Theorem~5.13} again, $(1-t)x+ty\in\cl C$.
+
+\emph{Interior.} Let $x,y\in\intr C$ and $t\in[0,1]$, and let
+$z=(1-t)x+ty$. By \topo{Proposition~4.2} there are radii $r_1,r_2>0$
+with $B(x,r_1)\subset C$ and $B(y,r_2)\subset C$; let
+$r=\min(r_1,r_2)$. Let $w\in B(z,r)$ and put $h=w-z$, so that
+$\norm h<r$. Then $x+h\in B(x,r)\subset C$ and $y+h\in B(y,r)\subset C$,
+and
+\[
+  (1-t)(x+h)+t(y+h)=(1-t)x+ty+h=z+h=w .
+\]
+So $w\in C$, by convexity of $C$. This shows $B(z,r)\subset C$;
+therefore, by \topo{Proposition~4.2}, $z\in\intr C$.
+\end{proof}
+
+% =====================================================================
+\section{Convex combinations and convex hulls}
+\label{sets:sec:hull}
+% =====================================================================
+
+A convex set contains the segments between its points. The points of a
+segment are the weighted means $(1-t)x+ty$ of two points; the next
+definition allows any finite number of points.
+
+\begin{definition}[Convex combination]
+\label{sets:def:combination}
+A \emph{convex combination} of points $x_1,\dots,x_k\in\R^n$ ($k\ge1$)
+is a point
+\[
+  \sum_{i=1}^k\lambda_ix_i\qquad\text{with }\lambda_i\ge0
+  \text{ for all }i\text{ and }\sum_{i=1}^k\lambda_i=1 .
+\]
+The numbers $\lambda_i$ are the \emph{weights} of the combination.
+\end{definition}
+
+The weight vector $(\lambda_1,\dots,\lambda_k)$ is a point of the simplex
+$\simplex k$ of \cref{sets:ex:operations}(ii). If a random vector $X$
+takes the value $x_i$ with probability $\lambda_i$, the convex
+combination is the expectation $\E[X]$.
+
+\begin{lemma}[Convex sets contain convex combinations]
+\label{sets:lem:combinations}
+If $C\subset\R^n$ is convex, every convex combination of points of $C$
+is in $C$.
+\end{lemma}
+
+\begin{proof}
+By induction on the number $k$ of points. For $k=1$ the combination is
+$x_1\in C$. Let $k\ge2$, suppose the statement holds for $k-1$ points,
+and let $z=\sum_{i=1}^k\lambda_ix_i$ be a convex combination of points
+of $C$.
+
+If $\lambda_k=1$, then $\sum_{i<k}\lambda_i=0$ with $\lambda_i\ge0$, so
+$\lambda_i=0$ for $i<k$ and $z=x_k\in C$.
+
+If $\lambda_k<1$, put $s=1-\lambda_k=\sum_{i<k}\lambda_i>0$ and
+$y=\sum_{i<k}\frac{\lambda_i}sx_i$. The weights $\lambda_i/s$ are
+non-negative and their sum is $s/s=1$, so $y$ is a convex combination of
+$k-1$ points of $C$, and $y\in C$ by the induction hypothesis. Finally
+\[
+  z=s\sum_{i<k}\frac{\lambda_i}sx_i+\lambda_kx_k
+  =(1-\lambda_k)\,y+\lambda_k\,x_k
+\]
+is a point of the segment $[y,x_k]$; therefore, by
+\cref{sets:def:convex}, $z\in C$.
+\end{proof}
+
+A set $S$ that is not convex can be completed into a convex set. There
+is a most economical way to do so: by \cref{sets:prop:operations}(i),
+the intersection of all the convex sets that contain $S$ is convex, and
+this intersection is contained in each of them.
+
+\begin{definition}[Convex hull]
+\label{sets:def:hull}
+The \emph{convex hull} $\conv S$ of a set $S\subset\R^n$ is the
+intersection of all the convex subsets of $\R^n$ that contain $S$.
+\end{definition}
+
+The family of convex sets containing $S$ is not empty, since $\R^n$
+belongs to it. So $\conv S$ is the smallest convex set containing $S$:
+the set $\conv S$ is convex, contains $S$, and is contained in every
+convex set that contains $S$. Three consequences are used all the time:
+\begin{itemize}
+  \item $S$ is convex if and only if $\conv S=S$ (if $S$ is convex, $S$
+        is itself the smallest convex set containing $S$);
+  \item if $S\subset T$ then $\conv S\subset\conv T$ (the convex set
+        $\conv T$ contains $T$, hence $S$, hence $\conv S$);
+  \item $\conv(\conv S)=\conv S$ (first item, applied to the convex set
+        $\conv S$).
+\end{itemize}
+This definition describes the hull from outside, and does not say which
+points the hull contains. The next proposition describes the hull from
+inside; this description is the definition used in
+\acml{Definition~1.17}.
+
+\begin{proposition}[The hull is the set of convex combinations]
+\label{sets:prop:hull-combinations}
+For every $S\subset\R^n$, $\conv S$ is the set of all convex
+combinations of points of $S$:
+\[
+  \conv S=\Bigl\{\sum_{i=1}^k\lambda_ix_i:k\ge1,\ x_1,\dots,x_k\in S,\
+  \lambda\in\simplex k\Bigr\}.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $K$ be the set on the right. We prove the two inclusions.
+
+\emph{Step 1: $K\subset\conv S$.} The set $\conv S$ is convex and
+contains $S$. A point of $K$ is a convex combination of points of $S$,
+hence of points of $\conv S$; therefore, by
+\cref{sets:lem:combinations}, this point is in $\conv S$.
+
+\emph{Step 2: $K$ is convex and contains $S$.} A point $x\in S$ is the
+convex combination $1\cdot x$, so $S\subset K$. Let
+$x=\sum_{i=1}^k\lambda_ix_i$ and $y=\sum_{j=1}^l\alpha_jy_j$ be two
+points of $K$ (with $x_i,y_j\in S$, $\lambda\in\simplex k$,
+$\alpha\in\simplex l$), and let $t\in[0,1]$. Then
+\[
+  (1-t)x+ty=\sum_{i=1}^k(1-t)\lambda_i\,x_i+\sum_{j=1}^lt\alpha_j\,y_j .
+\]
+This is a combination of the $k+l$ points $x_1,\dots,x_k,y_1,\dots,y_l$
+of $S$; its weights $(1-t)\lambda_i$ and $t\alpha_j$ are non-negative,
+and their sum is $(1-t)\sum_i\lambda_i+t\sum_j\alpha_j=(1-t)+t=1$. So
+$(1-t)x+ty\in K$, and $K$ is convex.
+
+\emph{Step 3: conclusion.} By Step 2, $K$ is one of the convex sets
+containing $S$, so $\conv S\subset K$ by \cref{sets:def:hull}. With
+Step 1, $\conv S=K$.
+\end{proof}
+
+\begin{example}[Hulls of finite sets]
+\label{sets:ex:hulls}
+\begin{enumerate}
+  \item $\conv\{x,y\}=\{\lambda_1x+\lambda_2y:\lambda_1,\lambda_2\ge0,\
+        \lambda_1+\lambda_2=1\}$ is the segment $[x,y]$ (put
+        $t=\lambda_2$).
+  \item Let $e_1,\dots,e_k$ be the standard basis of $\R^k$. A convex
+        combination $\sum_i\lambda_ie_i$ is the vector
+        $(\lambda_1,\dots,\lambda_k)$ itself, so
+        $\conv\{e_1,\dots,e_k\}=\simplex k$.
+  \item In $\R^2$ let $a_1=(0,0)$, $a_2=(4,0)$, $a_3=(4,4)$,
+        $a_4=(0,4)$. The point $x=(1.6,1.2)$ is in
+        $\conv\{a_1,a_2,a_3,a_4\}$, with the weights
+        $(0.4,0.3,0.1,0.2)$:
+        \[
+          0.4\,(0,0)+0.3\,(4,0)+0.1\,(4,4)+0.2\,(0,4)
+          =(1.2+0.4,\ 0.4+0.8)=(1.6,1.2).
+        \]
+        The weights are not unique: $x=0.3\,a_1+0.4\,a_2+0.3\,a_4$ as
+        well, since $0.4\,(4,0)+0.3\,(0,4)=(1.6,1.2)$. In the second
+        writing only three of the four points are used;
+        \cref{sets:thm:caratheodory} will show that this is always
+        possible in the plane.
+\end{enumerate}
+The convex hull of a finite set is called a \emph{polytope}.
+\Cref{sets:fig:hulls} shows a polytope of the plane and the hull of a
+set that is not finite.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\noindent
+\begin{tikzpicture}[scale=0.9]
+  \fill[bookaccent!12] (0,0.4) -- (2.4,0) -- (4.2,1.2) -- (3.4,2.9)
+    -- (1.0,2.8) -- cycle;
+  \draw[bookaccent, thick] (0,0.4) -- (2.4,0) -- (4.2,1.2) -- (3.4,2.9)
+    -- (1.0,2.8) -- cycle;
+  \foreach \p in {(0,0.4), (2.4,0), (4.2,1.2), (3.4,2.9), (1.0,2.8),
+      (1.3,1.0), (2.9,2.1), (3.0,0.9), (1.4,2.2)}
+    \fill \p circle (1.7pt);
+  \node[bookaccent] at (2.1,1.5) {$\conv S$};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[scale=1.15]
+  % crescent: the disc of radius 1.6 minus the disc of centre (1.6,0)
+  % and radius 1.1; the two circles meet at (1.222, +-1.033)
+  \fill[bookaccent!12] (40.2:1.6) arc (40.2:319.8:1.6) -- cycle;
+  \fill[bookexample!40] (40.2:1.6) arc (40.2:319.8:1.6)
+    arc (249.9:110.1:1.1) -- cycle;
+  \draw[bookexample, thick] (40.2:1.6) arc (40.2:319.8:1.6);
+  \draw[bookexample, thick] (1.222,1.033) arc (110.1:249.9:1.1);
+  \draw[bookaccent, thick, dashed] (1.222,1.033) -- (1.222,-1.033);
+  \node at (-0.5,0) {$S$};
+  \draw[bookaccent, thin] (0.9,0) -- (1.9,0);
+  \node[bookaccent, right] at (1.9,0) {$\conv S$};
+\end{tikzpicture}
+\caption{Left: a set $S$ of nine points (black) and the hull $\conv S$
+(blue), a polygon whose corners are five of the points. Right: a
+crescent $S$ (orange) and the hull $\conv S$: the hull is the crescent
+together with the region shaded in light blue (marked by the thin blue
+line), closed by the dashed blue segment that joins the two tips of the
+crescent.}
+\label{sets:fig:hulls}
+\end{figure}
+
+% =====================================================================
+\section{Cones}
+\label{sets:sec:cones}
+% =====================================================================
+
+The constraint ``all the coordinates of $x$ are non-negative'' has a
+property that balls and simplices do not have: if $x$ satisfies the
+constraint, so does $tx$ for every $t\ge0$. Sets with this property are
+unions of half-lines starting at the origin. They describe sign
+constraints, and in \cref{ch:separation} the directions in which one can
+leave a point of a convex set without leaving the set.
+
+\begin{definition}[Cone, convex cone]
+\label{sets:def:cone}
+A set $K\subset\R^n$ is a \emph{cone} if $tx\in K$ for every $x\in K$
+and every real number $t\ge0$. A \emph{convex cone} is a cone that is a
+convex set.
+\end{definition}
+
+With $t=0$ the definition gives $0\in K$ for every non-empty cone $K$.
+(Some books ask for $tx\in K$ only when $t>0$; a cone in their sense may
+miss the origin.) A cone need not be convex, and convexity of a cone has
+a simple test.
+
+\begin{lemma}[Convex cones are the cones stable under addition]
+\label{sets:lem:convex-cone}
+A cone $K\subset\R^n$ is convex if and only if $x+y\in K$ for all
+$x,y\in K$.
+\end{lemma}
+
+\begin{proof}
+Suppose $K$ is a convex cone and let $x,y\in K$. The midpoint
+$\frac12x+\frac12y$ is in $K$ by convexity, and
+$x+y=2\bigl(\frac12x+\frac12y\bigr)$ is in $K$ because $K$ is a cone.
+
+Conversely, suppose $K$ is a cone stable under addition, and let
+$x,y\in K$ and $t\in[0,1]$. As $1-t\ge0$ and $t\ge0$, the points
+$(1-t)x$ and $ty$ are in $K$, and so is their sum $(1-t)x+ty$. So $K$
+is convex.
+\end{proof}
+
+\bookroom{30\baselineskip}
+\begin{example}[Cones]
+\label{sets:ex:cones}
+\begin{enumerate}
+  \item \emph{The non-negative orthant}
+        $\R^n_+=\{x\in\R^n:x_i\ge0\text{ for all }i\}$ is a convex cone:
+        if $x_i\ge0$, $y_i\ge0$ and $t\ge0$, then $tx_i\ge0$ and
+        $x_i+y_i\ge0$.
+  \item \emph{Linear subspaces} are convex cones, and so is the
+        half-space $\{x:\inner ax\le0\}$ for $a\in\R^n$: if
+        $\inner ax\le0$, $\inner ay\le0$ and $t\ge0$, then
+        $\inner a{tx}=t\inner ax\le0$ and
+        $\inner a{x+y}=\inner ax+\inner ay\le0$.
+  \item \emph{The second-order cone}
+        $\{(x,s)\in\R^n\times\R:\norm x\le s\}$ is a convex cone of
+        $\R^{n+1}$. If $\norm x\le s$ and $t\ge0$, then
+        $\norm{tx}=t\norm x\le ts$. If also $\norm y\le\tau$, the
+        triangle inequality gives
+        $\norm{x+y}\le\norm x+\norm y\le s+\tau$. For $n=2$ this is
+        the solid circular cone $\{(x_1,x_2,s):\sqrt{x_1^2+x_2^2}\le
+        s\}$ of $\R^3$ (left panel of \cref{sets:fig:cones}).
+  \item \emph{A cone that is not convex.} In $\R^2$, the union $K$ of
+        the two half-lines $\{(s,0):s\ge0\}$ and $\{(0,s):s\ge0\}$ is a
+        cone, since a non-negative multiple of a point of a half-line
+        stays on that half-line. The points $(1,0)$ and $(0,1)$ are in
+        $K$ and their sum $(1,1)$ is not; therefore, by
+        \cref{sets:lem:convex-cone}, $K$ is not convex (right panel of
+        \cref{sets:fig:cones}).
+\end{enumerate}
+\end{example}
+
+\begin{figure}[H]
+\centering
+\noindent
+\begin{tikzpicture}[x={(-0.45cm,-0.28cm)}, y={(1cm,0cm)}, z={(0cm,1cm)},
+    scale=0.95, >=Stealth]
+  % silhouette: apex, the arc of the top circle between the two
+  % tangent generators (angles -50.98 and 99.44 degrees), and the disc
+  \fill[bookaccent!14] (0,0,0)
+    -- plot[domain=-50.98:99.44, samples=40, variable=\t]
+       ({2*cos(\t)},{2*sin(\t)},2) -- cycle;
+  \fill[bookaccent!22] plot[domain=0:360, samples=60, variable=\t]
+    ({2*cos(\t)},{2*sin(\t)},2) -- cycle;
+  \draw[bookaccent, thick] plot[domain=0:360, samples=60, variable=\t]
+    ({2*cos(\t)},{2*sin(\t)},2) -- cycle;
+  \draw[bookaccent, thick] (0,0,0)
+    -- ({2*cos(-50.98)},{2*sin(-50.98)},2);
+  \draw[bookaccent, thick] (0,0,0) -- ({2*cos(99.44)},{2*sin(99.44)},2);
+  \draw[->, black!60] (0,0,0) -- (2.8,0,0) node[left] {$x_1$};
+  \draw[->, black!60] (0,0,0) -- (0,3.1,0) node[right] {$x_2$};
+  \draw[->, black!60] (0,0,0) -- (0,0,3.0) node[above] {$s$};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[scale=1.0, >=Stealth]
+  \draw[bookexample, very thick] (0,0) -- (3.4,0);
+  \draw[bookexample, very thick] (0,0) -- (0,3.4);
+  \fill (1,0) circle (1.6pt) node[below] {$(1,0)$};
+  \fill (0,1) circle (1.6pt) node[left] {$(0,1)$};
+  \fill[bookpitfall] (1,1) circle (1.6pt) node[right] {$(1,1)$};
+  \draw[bookpitfall, dashed] (1,0) -- (0,1);
+  \fill (0,0) circle (1.6pt) node[below left=-1pt] {$0$};
+  \node[bookexample, above] at (2.6,0.05) {$K$};
+\end{tikzpicture}
+\caption{Left: the second-order cone
+$\{(x_1,x_2,s):\sqrt{x_1^2+x_2^2}\le s\}$ of $\R^3$, cut at height
+$s=2$ (blue), a convex cone. Right: the union $K$ of the two orange
+half-lines is a cone that is not convex: the sum $(1,1)$ (red) of two
+of its points is not in $K$, nor is any point of the dashed red segment
+other than the end points.}
+\label{sets:fig:cones}
+\end{figure}
+
+As for convex sets, there is a description of the smallest convex cone
+containing given points by combinations, now with weights that are
+non-negative and have no condition on their sum.
+
+\begin{definition}[Conic combination, generated cone]
+\label{sets:def:conic}
+A \emph{conic combination} of points $x_1,\dots,x_k\in\R^n$ ($k\ge1$)
+is a point $\sum_{i=1}^k\lambda_ix_i$ with $\lambda_i\ge0$ for all $i$.
+For a non-empty set $S\subset\R^n$, the \emph{cone generated by $S$},
+written $\cone S$, is the set of all conic combinations of points of
+$S$; and $\cone\varnothing=\{0\}$. A cone is \emph{finitely generated}
+if it is $\cone S$ for a finite set $S$.
+\end{definition}
+
+For a finite set $S=\{a_1,\dots,a_k\}$, a conic combination of points of
+$S$ can be regrouped as $\sum_{i=1}^k\lambda_ia_i$ with $\lambda_i\ge0$
+(add the coefficients of a point that appears several times, and give
+the coefficient $0$ to a point that does not appear). So
+\[
+  \cone\{a_1,\dots,a_k\}
+  =\Bigl\{\sum_{i=1}^k\lambda_ia_i:\lambda\in\R^k_+\Bigr\}.
+\]
+
+\begin{proposition}[The generated cone]
+\label{sets:prop:conic-hull}
+Let $S\subset\R^n$ be non-empty.
+\begin{enumerate}
+  \item $\cone S$ is a convex cone that contains $S$, and every convex
+        cone that contains $S$ contains $\cone S$.
+  \item $\cone S=\{sy:s\ge0,\ y\in\conv S\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) A point $x\in S$ is the conic combination $1\cdot x$, so
+$S\subset\cone S$. Let $x=\sum_{i=1}^k\lambda_ix_i$ and
+$y=\sum_{j=1}^l\alpha_jy_j$ be conic combinations of points of $S$ and
+let $t\ge0$. Then $tx=\sum_i(t\lambda_i)x_i$ with $t\lambda_i\ge0$, and
+$x+y=\sum_i\lambda_ix_i+\sum_j\alpha_jy_j$ is a conic combination of the
+$k+l$ points $x_1,\dots,x_k,y_1,\dots,y_l$. So $\cone S$ is a cone
+stable under addition; therefore, by \cref{sets:lem:convex-cone},
+$\cone S$ is a convex cone.
+
+Let $K$ be a convex cone containing $S$, and let
+$\sum_{i=1}^k\lambda_ix_i$ be a conic combination of points of $S$. Each
+term $\lambda_ix_i$ is in $K$, because $K$ is a cone. By
+\cref{sets:lem:convex-cone}, the sum of two points of $K$ is in $K$;
+adding the terms one at a time, $\lambda_1x_1+\lambda_2x_2\in K$, then
+$(\lambda_1x_1+\lambda_2x_2)+\lambda_3x_3\in K$, and so on up to
+$\sum_{i=1}^k\lambda_ix_i\in K$. So $\cone S\subset K$.
+
+(ii) Let $s\ge0$ and $y\in\conv S$. By
+\cref{sets:prop:hull-combinations}, $y=\sum_i\lambda_ix_i$ with
+$x_i\in S$ and $\lambda\in\simplex k$, so $sy=\sum_i(s\lambda_i)x_i$ is
+a conic combination of points of $S$. Conversely let
+$z=\sum_{i=1}^k\lambda_ix_i$ be a conic combination of points of $S$ and
+put $s=\sum_i\lambda_i\ge0$. If $s=0$, all the $\lambda_i$ vanish and
+$z=0=0\cdot y$ for any $y\in\conv S$ (the set $\conv S$ contains $S$ and
+is not empty). If $s>0$, then $z=s\sum_i\frac{\lambda_i}sx_i$, and
+$\sum_i\frac{\lambda_i}sx_i$ is a convex combination of points of $S$,
+hence a point of $\conv S$ by \cref{sets:prop:hull-combinations}.
+\end{proof}
+
+
+\bookroom{24\baselineskip}
+\begin{example}[Three generated cones]
+\label{sets:ex:generated}
+(i) By \cref{sets:def:conic}, $\cone\{e_1,\dots,e_n\}$ is the set of
+vectors $\sum_i\lambda_ie_i=(\lambda_1,\dots,\lambda_n)$ with
+$\lambda_i\ge0$, that is, the orthant $\R^n_+$.
+
+(ii) In $\R^2$ let $a_1=(1,0)$ and $a_2=(1,1)$
+(\cref{sets:fig:generated}). A conic combination is
+$\lambda_1a_1+\lambda_2a_2=(\lambda_1+\lambda_2,\lambda_2)$, a point $x$
+with $0\le x_2\le x_1$. Conversely, if $0\le x_2\le x_1$, then
+$x=(x_1-x_2)\,a_1+x_2\,a_2$ with coefficients $x_1-x_2\ge0$ and
+$x_2\ge0$. So $\cone\{a_1,a_2\}=\{x\in\R^2:0\le x_2\le x_1\}$. For
+$x=(3,1)$ the coefficients are $3-1=2$ and $1$.
+
+(iii) For the cone $K$ of \cref{sets:ex:cones}(iv), which is not
+convex, $\cone K=\R^2_+$: the points of $K$ have non-negative
+coordinates, so the conic combinations of points of $K$ are in
+$\R^2_+$; and a point $x\in\R^2_+$ is $x_1\,(1,0)+x_2\,(0,1)$, a conic
+combination of two points of $K$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0, >=Stealth]
+  \fill[bookaccent!12] (0,0) -- (5.2,0) -- (5.2,2.6) -- (2.6,2.6)
+    -- cycle;
+  \draw[bookaccent, thick] (0,0) -- (5.2,0);
+  \draw[bookaccent, thick] (0,0) -- (2.6,2.6);
+  \draw[bookdef, thick, ->] (0,0.06) -- (2,0.06);
+  \draw[bookdef, thick, ->] (2,0.06) -- (3,1);
+  \draw[->, very thick] (0,0) -- (1,0) node[below] {$a_1$};
+  \draw[->, very thick] (0,0) -- (1,1) node[above left=-1pt] {$a_2$};
+  \fill (3,1) circle (1.6pt) node[right] {$2a_1+a_2$};
+  \fill (0,0) circle (1.6pt) node[left] {$0$};
+  \node[bookaccent] at (4.0,2.0) {$\cone\{a_1,a_2\}$};
+\end{tikzpicture}
+\caption{The cone generated by $a_1=(1,0)$ and $a_2=(1,1)$ (blue,
+unbounded to the right) is $\{x:0\le x_2\le x_1\}$. The point
+$2a_1+a_2=(3,1)$ is reached by the two green arrows, $2a_1$ then
+$a_2$.}
+\label{sets:fig:generated}
+\end{figure}
+
+\subsection*{Carath\'eodory's theorem for cones}
+
+In \cref{sets:ex:generated}(ii) the coefficients of a point are unique,
+because $a_1$ and $a_2$ are linearly independent. With more generators
+than the dimension allows, a point has many representations, and some
+of them use few generators.
+
+\begin{theorem}[Carath\'eodory's theorem for cones]
+\label{sets:thm:conic-caratheodory}
+Let $S\subset\R^n$ and let $x\in\cone S$ with $x\ne0$. Then there are
+linearly independent vectors $a_1,\dots,a_k$ of $S$ and numbers
+$\lambda_1,\dots,\lambda_k>0$ with
+\[
+  x=\sum_{i=1}^k\lambda_ia_i .
+\]
+In particular $x$ is a conic combination of at most $n$ vectors of $S$.
+\end{theorem}
+
+\begin{proof}
+The idea: among all the ways of writing $x$ as a conic combination of
+vectors of $S$, take one with the smallest number of vectors. If these
+vectors were linearly dependent, the dependence relation would let us
+change the coefficients, keeping $x$ fixed, until one coefficient
+reaches $0$; this would give a shorter writing.
+
+\emph{Step 1: a shortest representation.} As $x\in\cone S$ and $x\ne0$,
+the set $S$ is not empty and $x$ is a conic combination of points of
+$S$. The set of integers $k\ge1$ such that $x$ is a conic combination of
+$k$ vectors of $S$ is a non-empty set of positive integers; let $k$ be
+its smallest element, and write
+\[
+  x=\sum_{i=1}^k\lambda_ia_i,\qquad a_i\in S,\ \lambda_i\ge0 .
+\]
+Every $\lambda_i$ is positive. Otherwise, some $\lambda_j=0$. If
+$k=1$ this gives $x=0$, which is excluded. If $k\ge2$, removing the
+term $\lambda_ja_j=0$ writes $x$ as a conic combination of $k-1$ vectors
+of $S$, against the choice of $k$.
+
+\emph{Step 2: the vectors $a_1,\dots,a_k$ are linearly independent.}
+Suppose they are not. Then there are real numbers
+$\gamma_1,\dots,\gamma_k$, not all zero, with
+$\sum_{i=1}^k\gamma_ia_i=0$. Replacing every $\gamma_i$ by $-\gamma_i$ if
+necessary, we may assume that at least one $\gamma_i$ is positive. For
+every real number $\theta$,
+\begin{equation}
+\label{sets:eq:slide}
+  x=\sum_{i=1}^k\lambda_ia_i-\theta\sum_{i=1}^k\gamma_ia_i
+  =\sum_{i=1}^k(\lambda_i-\theta\gamma_i)\,a_i .
+\end{equation}
+Choose
+\[
+  \theta=\min\Bigl\{\frac{\lambda_i}{\gamma_i}:\gamma_i>0\Bigr\},
+\]
+a minimum over a non-empty finite set of positive numbers; so
+$\theta>0$, and $\theta=\lambda_j/\gamma_j$ for some index $j$ with
+$\gamma_j>0$. We check the signs of the new coefficients
+$\lambda_i-\theta\gamma_i$:
+\begin{itemize}
+  \item if $\gamma_i>0$, then $\theta\le\lambda_i/\gamma_i$, so
+        $\theta\gamma_i\le\lambda_i$ and $\lambda_i-\theta\gamma_i\ge0$;
+  \item if $\gamma_i\le0$, then $-\theta\gamma_i\ge0$ and
+        $\lambda_i-\theta\gamma_i\ge\lambda_i>0$;
+  \item for $i=j$, $\lambda_j-\theta\gamma_j=\lambda_j-\lambda_j=0$.
+\end{itemize}
+So \eqref{sets:eq:slide} writes $x$ as a conic combination of
+$a_1,\dots,a_k$ in which the coefficient of $a_j$ is $0$. As in Step 1,
+this is impossible: for $k=1$ it gives $x=0$, and for $k\ge2$ it gives
+a conic combination of $k-1$ vectors of $S$. Hence $a_1,\dots,a_k$ are
+linearly independent.
+
+\emph{Step 3: at most $n$ vectors.} A linearly independent list of
+vectors of $\R^n$ has at most $n$ elements
+(\linalg{Proposition~2.17}), so $k\le n$.
+\end{proof}
+
+Step 2 is a procedure: starting from any conic combination with positive
+coefficients, as long as the vectors used are linearly dependent, one
+step of the procedure removes at least one of them.
+
+\bookroom{30\baselineskip}
+\begin{example}[The reduction at work]
+\label{sets:ex:reduction}
+In $\R^2$ let $a_1=(1,0)$, $a_2=(1,1)$, $a_3=(0,1)$ and
+\[
+  x=2a_1+a_2+3a_3=(2+1,\ 1+3)=(3,4).
+\]
+Three vectors of $\R^2$ are linearly dependent; here $a_1-a_2+a_3=0$,
+so $\gamma=(1,-1,1)$. The positive $\gamma_i$ are $\gamma_1$ and
+$\gamma_3$, with ratios $\lambda_1/\gamma_1=2$ and $\lambda_3/\gamma_3=3$,
+so $\theta=2$ and the new coefficients are
+\[
+  (2-2\cdot1,\ 1-2\cdot(-1),\ 3-2\cdot1)=(0,3,1):\qquad
+  x=3a_2+a_3=(3,3)+(0,1) .
+\]
+The relation $-a_1+a_2-a_3=0$ is as good. With $\gamma=(-1,1,-1)$ the
+only positive $\gamma_i$ is $\gamma_2$, so $\theta=\lambda_2/\gamma_2=1$,
+and the new coefficients are
+\[
+  (2-1\cdot(-1),\ 1-1\cdot1,\ 3-1\cdot(-1))=(3,0,4):\qquad
+  x=3a_1+4a_3=(3,0)+(0,4) .
+\]
+Both results use two linearly independent vectors
+(\cref{sets:fig:reduction}). The theorem promises a short
+representation, not a unique one.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.15, >=Stealth]
+  \draw[black!25, thin] (0,0) grid (4,4);
+  \draw[->, black!60] (-0.3,0) -- (4.5,0);
+  \draw[->, black!60] (0,-0.3) -- (0,4.5);
+  % the three representations, as broken paths from 0 to x
+  \draw[bookaccent, very thick, ->] (0,0) -- (2,0);
+  \draw[bookaccent, very thick, ->] (2,0) -- (3,1);
+  \draw[bookaccent, very thick, ->] (3,1) -- (3,4);
+  \draw[bookdef, very thick, ->] (0,0) -- (3,3);
+  \draw[bookdef, very thick, ->] (2.92,3) -- (2.92,4);
+  \draw[bookexample, very thick, ->] (0,-0.08) -- (3.08,-0.08);
+  \draw[bookexample, very thick, ->] (3.08,-0.08) -- (3.08,4);
+  \fill (3,4) circle (2pt) node[above] {$x=(3,4)$};
+  \fill (0,0) circle (2pt) node[below left] {$0$};
+  \node[bookaccent, below right=-1pt] at (2.5,0.5) {$a_2$};
+  \node[bookaccent, above=1pt] at (0.9,0.05) {$2a_1$};
+  \node[bookaccent, left=1pt] at (3,2.2) {$3a_3$};
+  \node[bookdef, above left=-1pt] at (1.5,1.5) {$3a_2$};
+  \node[bookdef, left=1pt] at (2.92,3.5) {$a_3$};
+  \node[bookexample, below] at (1.6,-0.1) {$3a_1$};
+  \node[bookexample, right=1pt] at (3.08,2) {$4a_3$};
+\end{tikzpicture}
+\caption{The three representations of $x=(3,4)$ in
+\cref{sets:ex:reduction}, drawn as paths from $0$ to $x$: the starting
+one, $2a_1+a_2+3a_3$ (blue), and the two that the reduction produces,
+$3a_2+a_3$ (green) and $3a_1+4a_3$ (orange). The orange path and the
+last part of the green path are drawn slightly shifted, so that they do
+not hide the blue path.}
+\label{sets:fig:reduction}
+\end{figure}
+
+\subsection*{Finitely generated cones are closed}
+
+A linear system $Jc=x$ with non-negative unknowns has a solution exactly
+when $x$ is in the cone generated by the columns of $J$. Many existence
+theorems of optimization (Farkas' lemma in \cref{ch:separation}, duality
+for linear programs) need to pass to the limit in such systems, and for
+this the cone must be closed. Closedness is not automatic: the next
+example shows a cone generated by a compact convex set that is not
+closed.
+
+\bookroom{27\baselineskip}
+\begin{example*}[Infinitely many generators: a cone that is not closed]
+\pagelabel{sets:ex:disc-cone}
+In $\R^2$ let $S=\{x:\norm{x-(0,1)}\le1\}$, the closed disc of centre
+$(0,1)$ and radius $1$ (\cref{sets:fig:disc-cone}). The set $S$ is
+compact and convex, and yet $\cone S$ is not closed: we show that
+\[
+  \cone S=\{0\}\cup\{x\in\R^2:x_2>0\}.
+\]
+A point $x$ is in $S$ exactly when $x_1^2+(x_2-1)^2\le1$, that is, when
+$x_1^2+x_2^2\le2x_2$. So every $x\in S$ has $x_2\ge0$, and $x_2=0$
+forces $x_1^2\le0$, that is, $x=0$. Hence a conic combination
+$\sum_i\lambda_ix_i$ of points of $S$ has second coordinate
+$\sum_i\lambda_ix_{i,2}\ge0$ (where $x_{i,2}\ge0$ is the second
+coordinate of $x_i$), and this coordinate is $0$ only if
+$\lambda_ix_{i,2}=0$ for every $i$, that is, only if each term
+$\lambda_ix_i$ is $0$; then the combination is $0$. This proves the
+inclusion $\subset$.
+
+Conversely let $x\in\R^2$ with $x_2>0$, and put
+$s=2x_2/(x_1^2+x_2^2)>0$. The point $y=sx$ satisfies
+$y_1^2+y_2^2=s^2(x_1^2+x_2^2)=s\cdot2x_2=2y_2$, so $y\in S$, and
+$x=\frac1sy\in\cone S$. For instance $x=(3,1)$ gives $s=\frac2{10}$
+and $y=(0.6,0.2)$, with $0.36+0.04=0.4=2\cdot0.2$.
+
+The points $(1,\frac1j)$, $j\ge1$, are in $\cone S$, and their limit
+$(1,0)$ is not. So finiteness of the set of generators cannot be
+dropped in \cref{sets:thm:fg-cone-closed} below.
+\end{example*}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.25, >=Stealth]
+  \fill[bookaccent!10] (-3,0) rectangle (4,2.4);
+  \draw[bookpitfall, thick, dashed] (-3,0) -- (4,0);
+  \fill[bookexample!30] (0,1) circle (1);
+  \draw[bookexample, thick] (0,1) circle (1);
+  \draw[black!50] (0,0) -- (3.6,1.2);
+  \fill (0.6,0.2) circle (1.4pt) node[above left=-2pt] {$y$};
+  \fill (3,1) circle (1.4pt) node[above] {$x=(3,1)$};
+  \fill (0,0) circle (1.6pt) node[below] {$0$};
+  \draw[bookpitfall, fill=white, thick] (1,0) circle (1.6pt);
+  \node[bookpitfall, below] at (1,0) {$(1,0)$};
+  \node[bookexample] at (0,1.25) {$S$};
+  \node[bookaccent] at (-2,1.6) {$\cone S$};
+\end{tikzpicture}
+\caption{The cone generated by the closed disc $S$ (orange) is the open
+upper half-plane (blue) together with the origin. The half-line from
+$0$ through $x=(3,1)$ (grey) meets the disc at $y=(0.6,0.2)$. The dashed
+red line $x_2=0$ is not in the cone, except for the point $0$: the point
+$(1,0)$ (red circle) is a limit of points of $\cone S$ and is not in
+$\cone S$.}
+\label{sets:fig:disc-cone}
+\end{figure}
+
+With finitely many generators this cannot happen. The proof has two
+parts: the case of linearly independent generators, where the
+coefficients can be recovered from the point by a continuous formula,
+and the general case, reduced to the first by
+\cref{sets:thm:conic-caratheodory}.
+
+\begin{lemma}[A left inverse]
+\label{sets:lem:left-inverse}
+Let $J$ be an $n\times k$ matrix whose columns are linearly independent.
+Then the $k\times k$ matrix $J\tp J$ is invertible, and the $k\times n$
+matrix $R=(J\tp J)^{-1}J\tp$ satisfies $RJc=c$ for every $c\in\R^k$.
+\end{lemma}
+
+\begin{proof}
+Let $c\in\R^k$ with $J\tp Jc=0$. Then
+$\norm{Jc}^2=(Jc)\tp(Jc)=c\tp(J\tp Jc)=0$, so $Jc=0$. The vector $Jc$
+is the combination of the columns of $J$ with coefficients
+$c_1,\dots,c_k$; as the columns are linearly independent, $c=0$. So the
+square matrix $J\tp J$ has kernel $\{0\}$ and is invertible. Then
+$RJc=(J\tp J)^{-1}(J\tp J)c=c$.
+\end{proof}
+
+\begin{theorem}[Finitely generated cones are closed]
+\label{sets:thm:fg-cone-closed}
+For all $a_1,\dots,a_k\in\R^n$, the cone $\cone\{a_1,\dots,a_k\}$ is a
+closed subset of $\R^n$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: linearly independent generators.} Suppose first that
+$a_1,\dots,a_k$ are linearly independent, let $J$ be the $n\times k$
+matrix with columns $a_1,\dots,a_k$, and let $R$ be the matrix of
+\cref{sets:lem:left-inverse}. The cone is
+$K=\{Jc:c\in\R^k_+\}$. Let $(x_j)$ be a sequence of points of $K$ that
+converges to some $x\in\R^n$, and write $x_j=Jc_j$ with
+$c_j\in\R^k_+$. By \cref{sets:lem:left-inverse}, $c_j=RJc_j=Rx_j$. The
+linear map $y\mapsto Ry$ is continuous (\topo{Theorem~11.16}), so
+$c_j=Rx_j\to Rx$. Put $c=Rx$. Each coordinate of $c$ is the limit of the
+corresponding coordinates of the $c_j$, which are non-negative, so
+$c\in\R^k_+$. The linear map $c\mapsto Jc$ is continuous as well, so
+$Jc_j\to Jc$; as $Jc_j=x_j\to x$, uniqueness of the limit gives $x=Jc$.
+So $x\in K$. The set $K$ contains the limit of every convergent sequence
+of its points; therefore, by \topo{Theorem~5.13}(iii), $K$ is closed.
+
+\emph{Step 2: the general case.} Let $K=\cone\{a_1,\dots,a_k\}$, and let
+$\mathcal I$ be the set of the subsets $I\subset\{1,\dots,k\}$ for which
+the vectors $(a_i)_{i\in I}$ are linearly independent (the empty subset
+included). We claim that
+\begin{equation}
+\label{sets:eq:fg-union}
+  K=\bigcup_{I\in\mathcal I}\cone\{a_i:i\in I\}.
+\end{equation}
+Each cone on the right is contained in $K$, since a conic combination of
+some of the $a_i$ is a conic combination of all of them. Conversely let
+$x\in K$. If $x=0$, then $x\in\cone\varnothing$. If $x\ne0$, by
+\cref{sets:thm:conic-caratheodory} applied to $S=\{a_1,\dots,a_k\}$,
+$x$ is a conic combination of linearly independent vectors of $S$, that
+is, $x\in\cone\{a_i:i\in I\}$ for some $I\in\mathcal I$. This proves
+\eqref{sets:eq:fg-union}.
+
+The set $\mathcal I$ is finite (it has at most $2^k$ elements), and each
+cone $\cone\{a_i:i\in I\}$ with $I\in\mathcal I$ is closed: for
+$I=\varnothing$ it is $\{0\}$, and for $I\ne\varnothing$ this is Step~1.
+A finite union of closed sets is closed (\topo{Theorem~4.8}(iv));
+therefore, by \eqref{sets:eq:fg-union}, $K$ is closed.
+\end{proof}
+
+
+% =====================================================================
+\section{Carath\'eodory's theorem}
+\label{sets:sec:caratheodory}
+% =====================================================================
+
+\Cref{sets:prop:hull-combinations} puts no bound on the number of
+points in a convex combination. In \cref{sets:ex:hulls}(iii) three of
+the four points were enough. The general statement follows from the
+theorem for cones by a device worth remembering: place $\R^n$ at height
+$1$ in $\R^{n+1}$, replacing each point $y$ by the vector $(y,1)$ (the
+homogeneous coordinates of \acml{Proposition~1.28}). A conic
+combination of lifted points whose last coordinate is $1$ is a convex
+combination of the points.
+
+\begin{theorem}[Carath\'eodory]
+\label{sets:thm:caratheodory}
+Let $S\subset\R^n$. Every point of $\conv S$ is a convex combination of
+at most $n+1$ points of $S$.
+\end{theorem}
+
+\begin{proof}
+Let $x\in\conv S$. By \cref{sets:prop:hull-combinations},
+$x=\sum_{i=1}^l\alpha_iy_i$ with $y_i\in S$, $\alpha_i\ge0$ and
+$\sum_i\alpha_i=1$.
+
+\emph{Step 1: lifting.} Let
+$\widehat S=\{(y,1):y\in S\}\subset\R^{n+1}$. Then
+\[
+  \sum_{i=1}^l\alpha_i\,(y_i,1)
+  =\Bigl(\sum_{i=1}^l\alpha_iy_i,\ \sum_{i=1}^l\alpha_i\Bigr)=(x,1),
+\]
+so $(x,1)\in\cone\widehat S$, and $(x,1)\ne0$ because its last
+coordinate is $1$.
+
+\emph{Step 2: reduction.} By \cref{sets:thm:conic-caratheodory}, applied
+in $\R^{n+1}$ to the set $\widehat S$ and the vector $(x,1)$, there are
+points $x_1,\dots,x_k\in S$ and numbers $\lambda_1,\dots,\lambda_k>0$,
+with $k\le n+1$, such that
+\[
+  (x,1)=\sum_{i=1}^k\lambda_i\,(x_i,1)
+  =\Bigl(\sum_{i=1}^k\lambda_ix_i,\ \sum_{i=1}^k\lambda_i\Bigr).
+\]
+
+\emph{Step 3: reading the coordinates.} The last coordinate gives
+$\sum_{i=1}^k\lambda_i=1$, and the first $n$ coordinates give
+$x=\sum_{i=1}^k\lambda_ix_i$. So $x$ is a convex combination of
+$k\le n+1$ points of $S$.
+\end{proof}
+
+\bookroom{16\baselineskip}
+In the plane the theorem says that the hull of a set $S$ is the union of
+the triangles (and segments, and points) with corners in $S$.
+\Cref{sets:fig:caratheodory} shows this for seven points.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=6.6cm, axis equal image,
+    xmin=0, xmax=5.4, ymin=0, ymax=2.9, axis lines=none, clip=false]
+  \addplot[bookaccent, thick, fill=bookaccent!10] table[x=x, y=y]
+    {figures/sets-cara-hull.dat};
+  \addplot[bookdef, very thick, fill=bookdef!18] table[x=x, y=y]
+    {figures/sets-cara-triangle.dat};
+  \addplot[only marks, mark=*, mark size=1.8pt, black]
+    table[x=x, y=y] {figures/sets-cara-points.dat};
+  \input{figures/sets-cara-labels}
+  \addplot[only marks, mark=*, mark size=2.2pt, bookpitfall]
+    coordinates {(\setsCaraX,\setsCaraY)};
+  \node[bookpitfall, anchor=north west, inner sep=2pt]
+    at (axis cs:\setsCaraX,\setsCaraY) {$x$};
+\end{axis}
+\end{tikzpicture}
+\caption{Seven points $p_1,\dots,p_7$ of the plane, their convex hull
+(blue) and the point $x=\frac1{\setsCaraDenominator}(\setsCaraCombination)
+\approx(\setsCaraX,\setsCaraY)$ (red). Reducing
+this combination as in \cref{sets:ex:cara-reduction} leaves three
+points: $x\approx\setsCaraWeightA\,p_{\setsCaraIndexA}
++\setsCaraWeightB\,p_{\setsCaraIndexB}
++\setsCaraWeightC\,p_{\setsCaraIndexC}$, so $x$ lies in the green
+triangle.}
+\label{sets:fig:caratheodory}
+\end{figure}
+
+\bookroom{15\baselineskip}
+\begin{example}[Reducing a convex combination]
+\label{sets:ex:cara-reduction}
+Take again the points $a_1=(0,0)$, $a_2=(4,0)$, $a_3=(4,4)$,
+$a_4=(0,4)$ of \cref{sets:ex:hulls}(iii) and
+$x=0.4\,a_1+0.3\,a_2+0.1\,a_3+0.2\,a_4=(1.6,1.2)$. The lifted vectors
+$(a_i,1)$ are four vectors of $\R^3$, so they are linearly dependent:
+\[
+  (0,0,1)-(4,0,1)+(4,4,1)-(0,4,1)=(0,0,0),\qquad\gamma=(1,-1,1,-1).
+\]
+The procedure of \cref{sets:thm:conic-caratheodory} applies to the
+lifted vectors. The positive $\gamma_i$ are $\gamma_1$ and $\gamma_3$,
+with ratios $0.4/1$ and $0.1/1$; so $\theta=0.1$ and the new weights
+are
+\[
+  (0.4-0.1,\ 0.3+0.1,\ 0.1-0.1,\ 0.2+0.1)=(0.3,\,0.4,\,0,\,0.3).
+\]
+These weights still add up to $1$, because $\sum_i\gamma_i=0$ (the last
+coordinate of the dependence relation). We recover
+$x=0.3\,a_1+0.4\,a_2+0.3\,a_4$, a point of the triangle with corners
+$a_1,a_2,a_4$. With $-\gamma$ in place of $\gamma$, the positive
+coefficients are those of $a_2$ and $a_4$, $\theta=\min(0.3,0.2)=0.2$,
+and the new weights are $(0.4+0.2,\ 0.3-0.2,\ 0.1+0.2,\ 0.2-0.2)
+=(0.6,0.1,0.3,0)$. As a check,
+$0.6\,(0,0)+0.1\,(4,0)+0.3\,(4,4)=(0.4+1.2,\ 1.2)=(1.6,1.2)$. So $x$ is
+also in the triangle with corners $a_1,a_2,a_3$.
+\end{example}
+
+\begin{example*}[The number $n+1$ cannot be lowered]
+\pagelabel{sets:ex:sharp}
+In $\R^2$ let $S=\{(0,0),(1,0),(0,1)\}$. The point
+$x=\bigl(\frac13,\frac13\bigr)$ is the convex combination of the three
+points with weights $\frac13$, so $x\in\conv S$. The point $x$ is not
+a convex combination of two points of $S$, that is, $x$ is on none of
+the three
+segments: the points of $[(0,0),(1,0)]$ have second coordinate $0$, the
+points of $[(0,0),(0,1)]$ have first coordinate $0$, and the points
+$(1-t,t)$ of $[(1,0),(0,1)]$ have coordinates of sum $1$, while the
+coordinates of $x$ are non-zero and have sum $\frac23$. So in $\R^2$ the
+number $n+1=3$ of points is needed.
+\end{example*}
+
+\bookroom{26\baselineskip}
+The first use of the theorem is topological: is the convex hull of a
+closed set closed? Not always.
+
+\begin{example*}[The hull of a closed set need not be closed]
+\pagelabel{sets:ex:hull-not-closed}
+In $\R^2$ let $S=\{(0,1)\}\cup\{(u,0):u\in\R\}$, a point and a line
+(\cref{sets:fig:hull-not-closed}). The set $S$ is closed, as the union
+of two closed sets, and $S$ is not bounded. A convex combination of
+points of $S$ is
+\[
+  \lambda_0\,(0,1)+\sum_{i=1}^k\lambda_i\,(u_i,0)
+  =\Bigl(\sum_{i=1}^k\lambda_iu_i,\ \lambda_0\Bigr),\qquad
+  \lambda_0+\sum_{i=1}^k\lambda_i=1,
+\]
+with all $\lambda_i\ge0$ (allowing $\lambda_0=0$). If $\lambda_0=1$, the
+other weights vanish and the point is $(0,1)$. If $\lambda_0<1$, the
+second coordinate $\lambda_0$ is in $[0,1)$; and every point $(v,s)$
+with $0\le s<1$ is obtained, with $\lambda_0=s$, $k=1$,
+$\lambda_1=1-s$ and $u_1=v/(1-s)$. Hence
+\[
+  \conv S=\{(0,1)\}\cup\{(v,s):v\in\R,\ 0\le s<1\}.
+\]
+This set is not closed: the points $(1,1-\frac1j)$, $j\ge1$, are in
+$\conv S$, and their limit $(1,1)$ is not.
+\end{example*}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.5]
+  \fill[bookaccent!12] (-3,0) rectangle (3,1);
+  \draw[bookpitfall, thick, dashed] (-3,1) -- (3,1);
+  \draw[bookexample, very thick] (-3,0) -- (3,0);
+  \fill[bookexample] (0,1) circle (1.6pt);
+  \node[above] at (0,1) {$(0,1)$};
+  \draw[bookpitfall, fill=white, thick] (1,1) circle (1.4pt);
+  \node[bookpitfall, above] at (1,1) {$(1,1)$};
+  \foreach \j in {2,3,5,9}
+    \fill (1,{1-1/\j}) circle (0.9pt);
+  \node[bookaccent] at (-1.6,0.5) {$\conv S$};
+  \node[bookexample, below] at (-2,0) {$S$};
+\end{tikzpicture}
+\caption{The closed set $S$ (orange: a line and the point $(0,1)$) and
+its convex hull (blue strip). The upper edge of the strip (dashed red)
+is not in the hull, except for the point $(0,1)$. The black points
+$(1,1-\frac1j)$, for $j=2,3,5,9$, are in the hull; their limit $(1,1)$
+(red circle) is not.}
+\label{sets:fig:hull-not-closed}
+\end{figure}
+
+The set $S$ of this example is not bounded. For a closed and bounded
+set the hull is closed, and Carath\'eodory's theorem is what makes the
+proof work. With no bound on the number of points, the hull is a union
+of infinitely many pieces, and nothing can be said about a limit of
+points taken from different pieces; with at most $n+1$ points, the hull
+is the image of one compact set by one continuous map.
+
+\begin{corollary}[The hull of a compact set]
+\label{sets:cor:hull-compact}
+If $S\subset\R^n$ is compact, then $\conv S$ is compact.
+\end{corollary}
+
+\begin{proof}
+If $S$ is empty, so is $\conv S$. Suppose $S\ne\varnothing$, and let
+$l=n+1$.
+
+\emph{Step 1: a compact set of parameters.} Let
+$P=\simplex l\times S\times\dots\times S$ ($l$ factors $S$), a subset
+of $\R^l\times(\R^n)^l$; its elements are written
+$(\lambda,x_1,\dots,x_l)$. The set $P$ is bounded: as $S$ is compact,
+there is $\rho\ge0$ with $\norm y\le\rho$ for all $y\in S$
+(\topo{Theorem~11.7}), and for $\lambda\in\simplex l$,
+$\norm\lambda^2=\sum_i\lambda_i^2\le\sum_i\lambda_i=1$ because
+$0\le\lambda_i\le1$; hence
+\[
+  \norm{(\lambda,x_1,\dots,x_l)}^2
+  =\norm\lambda^2+\sum_{i=1}^l\norm{x_i}^2\le1+l\rho^2 .
+\]
+The set $P$ is closed: if a sequence of points
+$(\lambda^{(j)},x_1^{(j)},\dots,x_l^{(j)})$ of $P$ converges to
+$(\lambda,x_1,\dots,x_l)$, then $\lambda^{(j)}\to\lambda$ and
+$x_i^{(j)}\to x_i$ for each $i$; the limits of the non-negative
+coordinates of $\lambda^{(j)}$ are non-negative, the limit of their sum
+$1$ is $\sum_i\lambda_i=1$, so $\lambda\in\simplex l$; and $x_i\in S$
+because $S$ is closed (\topo{Theorem~5.13}(iii)). Therefore, by the
+Heine--Borel theorem (\topo{Theorem~11.7}), $P$ is compact.
+
+\emph{Step 2: a continuous map onto the hull.} Let
+\[
+  \varphi\colon P\to\R^n,\qquad
+  \varphi(\lambda,x_1,\dots,x_l)=\sum_{i=1}^l\lambda_ix_i .
+\]
+Each coordinate of $\varphi$ is a polynomial in the coordinates of
+$\lambda,x_1,\dots,x_l$, so $\varphi$ is continuous. By
+\cref{sets:prop:hull-combinations}, $\varphi(P)\subset\conv S$.
+Conversely, by \cref{sets:thm:caratheodory} a point $x\in\conv S$ is a
+convex combination $\sum_{i=1}^k\lambda_ix_i$ of $k\le l$ points of $S$;
+if $k<l$, put $\lambda_i=0$ and $x_i=x_1$ for $k<i\le l$, which changes
+neither the sum of the weights nor the combination. Then
+$x=\varphi(\lambda,x_1,\dots,x_l)$. So $\varphi(P)=\conv S$.
+
+\emph{Step 3: conclusion.} The continuous image of a compact set is
+compact (\topo{Theorem~11.8}); therefore, by Steps 1 and 2, $\conv S$
+is compact.
+\end{proof}
+
+In particular every polytope is compact.
+
+
+% =====================================================================
+\section{Affine hulls and dimension}
+\label{sets:sec:affine}
+% =====================================================================
+
+A triangle drawn in $\R^3$ has an empty interior: every ball centred at
+one of its points contains points outside the plane of the triangle.
+Yet the triangle has an obvious inside, the points that are not on its
+three edges. To speak of this inside we first need the plane that the
+triangle spans, its affine hull. This section recalls the vocabulary of
+affine subspaces from \acml{Chapter~1} and adds what the rest of the
+chapter needs.
+
+An \emph{affine combination} of points $x_1,\dots,x_k\in\R^n$ is a
+point $\sum_{i=1}^k\lambda_ix_i$ with $\lambda_i\in\R$ and
+$\sum_{i=1}^k\lambda_i=1$: the weights add up to $1$ as in a convex
+combination, and their signs are free. For two points, the affine
+combinations $(1-t)x+ty$, $t\in\R$, form the whole line through $x$ and
+$y$, while the convex combinations form the segment. An \emph{affine
+subspace} of $\R^n$ is a set $E=x_0+V=\{x_0+v:v\in V\}$, with
+$x_0\in\R^n$ and $V$ a linear subspace of $\R^n$
+(\acml{Definition~1.13}). Three facts are quoted.
+\begin{itemize}
+  \item The subspace $V$ is determined by $E$: $V=\{x-y:x\in E\}$ for
+        every $y\in E$. The subspace $V$ is the \emph{direction} of
+        $E$, and the \emph{dimension} of $E$ is $\dim V$
+        (\acml{Proposition~1.14}).
+  \item A non-empty set $E\subset\R^n$ is an affine subspace if and only
+        if every affine combination of points of $E$ is in $E$
+        (\acml{Proposition~1.15}).
+  \item An affine map $F$ keeps affine combinations:
+        $F\bigl(\sum_i\lambda_ix_i\bigr)=\sum_i\lambda_iF(x_i)$ when
+        $\sum_i\lambda_i=1$ (\acml{Proposition~1.20}); identity
+        \eqref{sets:eq:affine-map} is the case of two points.
+\end{itemize}
+The affine subspaces of dimension $0$, $1$ and $n-1$ are the points,
+the lines and the hyperplanes.
+
+\begin{definition}[Affine hull, dimension of a set]
+\label{sets:def:affine-hull}
+The \emph{affine hull} $\aff S$ of a non-empty set $S\subset\R^n$ is the
+set of all affine combinations of points of $S$. The \emph{dimension}
+of $S$ is the dimension of $\aff S$.
+\end{definition}
+
+The set $\aff S$ is an affine subspace, and it is the smallest one that
+contains $S$: every affine subspace containing $S$ contains $\aff S$
+(\acml{Definition~1.17} and the paragraph ``The affine hull is the
+smallest affine subspace containing $S$'' of Chapter~1). In particular,
+$\aff E=E$ for an affine subspace $E$, and $\aff S\subset\aff T$ when
+$S\subset T$.
+
+\begin{proposition}[Properties of the affine hull]
+\label{sets:prop:affine-hull}
+Let $S\subset\R^n$ be non-empty, let $x_0\in S$, and let $V$ be the
+direction of $\aff S$.
+\begin{enumerate}
+  \item $V=\spn\{x-x_0:x\in S\}$.
+  \item $\aff S$ is a closed subset of $\R^n$.
+  \item $S\subset\conv S\subset\aff S$ and $S\subset\cl S\subset\aff S$;
+        moreover $\aff(\conv S)=\aff S$ and $\aff(\cl S)=\aff S$.
+  \item For every affine map $F\colon\R^n\to\R^m$,
+        $F(\aff S)=\aff F(S)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Let $W=\spn\{x-x_0:x\in S\}$. For $x\in S$, both $x$ and $x_0$ are
+in $\aff S$, so $x-x_0\in V$; as $V$ is a linear subspace, $W\subset
+V$. Conversely, a vector of $V$ is $y-x_0$ with $y\in\aff S$, that is,
+$y=\sum_i\lambda_ix_i$ with $x_i\in S$ and $\sum_i\lambda_i=1$. Then
+\[
+  y-x_0=\sum_i\lambda_ix_i-\Bigl(\sum_i\lambda_i\Bigr)x_0
+  =\sum_i\lambda_i(x_i-x_0)\in W .
+\]
+
+(ii) Let $(y_j)$ be a sequence of points of $\aff S=x_0+V$ converging
+to $y\in\R^n$. The vectors $y_j-x_0$ are in $V$ and converge to
+$y-x_0$. A linear subspace of $\R^n$ is closed
+(\topo{Theorem~11.16}), so $y-x_0\in V$ and $y\in x_0+V$. Therefore, by
+\topo{Theorem~5.13}(iii), $\aff S$ is closed.
+
+(iii) A convex combination is an affine combination, so
+\cref{sets:prop:hull-combinations} gives $\conv S\subset\aff S$. The
+closed set $\aff S$ contains $S$, hence contains $\cl S$, the smallest
+closed set containing $S$. Let $T$ be $\conv S$ or $\cl S$. From
+$S\subset T$ we get $\aff S\subset\aff T$. And $\aff S$ is an affine
+subspace containing $T$, so $\aff T\subset\aff S$.
+
+(iv) A point of $F(\aff S)$ is $F\bigl(\sum_i\lambda_ix_i\bigr)$ with
+$x_i\in S$ and $\sum_i\lambda_i=1$; this point equals
+$\sum_i\lambda_iF(x_i)$, an affine combination of points of $F(S)$.
+Conversely an affine combination of points of $F(S)$ is
+$\sum_i\lambda_iF(x_i)=F\bigl(\sum_i\lambda_ix_i\bigr)$ with $x_i\in
+S$, a point of $F(\aff S)$.
+\end{proof}
+
+\bookroom{22\baselineskip}
+\Cref{sets:fig:affine-hull} shows the affine hulls of a triangle and of
+a segment; the next example computes them.
+
+\begin{figure}[H]
+\centering
+\noindent
+\begin{tikzpicture}[x={(-0.62cm,-0.42cm)}, y={(1cm,0cm)}, z={(0cm,1cm)},
+    scale=1.6, >=Stealth]
+  % the plane lambda_1+lambda_2+lambda_3=1, a piece around the triangle
+  \fill[bookdef!12] (1.8,-0.4,-0.4) -- (-0.4,1.8,-0.4)
+    -- (-0.4,-0.4,1.8) -- cycle;
+  \draw[bookdef, thin, dashed] (1.8,-0.4,-0.4) -- (-0.4,1.8,-0.4)
+    -- (-0.4,-0.4,1.8) -- cycle;
+  \draw[->, black!60] (0,0,0) -- (1.5,0,0) node[below left=-2pt]
+    {$\lambda_1$};
+  \draw[->, black!60] (0,0,0) -- (0,2.1,0) node[right] {$\lambda_2$};
+  \draw[->, black!60] (0,0,0) -- (0,0,2.0) node[above] {$\lambda_3$};
+  \fill[bookaccent!35, opacity=0.85] (1,0,0) -- (0,1,0) -- (0,0,1)
+    -- cycle;
+  \draw[bookaccent, thick] (1,0,0) -- (0,1,0) -- (0,0,1) -- cycle;
+  \fill (1,0,0) circle (1pt) node[left=3pt] {$e_1$};
+  \fill (0,1,0) circle (1pt) node[below=3pt] {$e_2$};
+  \fill (0,0,1) circle (1pt) node[left=3pt] {$e_3$};
+  \node[bookaccent] at (0.4,0.3,0.3) {$\simplex3$};
+  \node[bookdef, right] at (-0.4,0.9,0.9) {$\aff\simplex3$};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[scale=0.9]
+  \draw[bookdef, thick, dashed] (-0.8,-0.2) -- (4.8,2.6);
+  \draw[bookaccent, very thick] (0.8,0.6) -- (3.6,2.0);
+  \fill (0.8,0.6) circle (1.7pt) node[above left=-1pt] {$a$};
+  \fill (3.6,2.0) circle (1.7pt) node[above left=-1pt] {$b$};
+  \node[bookaccent, below right=-1pt] at (2.2,1.3) {$[a,b]$};
+  \node[bookdef, below right=-1pt] at (4.2,2.3) {$\aff[a,b]$};
+  \path (0,-1.2) -- (0,3.2);
+\end{tikzpicture}
+\caption{Left: the simplex $\simplex3$ (blue triangle with corners
+$e_1,e_2,e_3$) in $\R^3$, and a piece of its affine hull, the plane
+$\lambda_1+\lambda_2+\lambda_3=1$ (green, dashed outline). Right: a
+segment $[a,b]$ of the plane (blue) and its affine hull, the line
+through $a$ and $b$ (green, dashed).}
+\label{sets:fig:affine-hull}
+\end{figure}
+
+\begin{example}[Affine hulls]
+\label{sets:ex:affine-hulls}
+\begin{enumerate}
+  \item \emph{A segment.} For $a\ne b$ in $\R^n$,
+        $\aff[a,b]=\aff\{a,b\}=\{(1-t)a+tb:t\in\R\}$ is the line
+        through $a$ and $b$ (by
+        \cref{sets:prop:affine-hull}(iii), since
+        $[a,b]=\conv\{a,b\}$); the dimension of the segment is $1$
+        (right panel of \cref{sets:fig:affine-hull}).
+  \item \emph{The simplex.} For $k\ge1$,
+        $\aff\simplex k=H$, where $H=\{\lambda\in\R^k:\sum_i\lambda_i
+        =1\}$. The set $H$ is $e_1+V$ with
+        $V=\{v\in\R^k:\sum_iv_i=0\}$ (the coordinates of $\lambda$ add
+        up to $1$ exactly when those of $\lambda-e_1$ add up to $0$),
+        an affine subspace containing
+        $\simplex k$, so $\aff\simplex k\subset H$. Conversely a point
+        $\lambda\in H$ is $\sum_i\lambda_ie_i$, an affine combination
+        of the points $e_i\in\simplex k$. The subspace $V$ is the
+        orthogonal complement of the vector $(1,\dots,1)$, of
+        dimension $k-1$ (\linalg{Theorem~9.17}); so $\simplex k$ has
+        dimension $k-1$. For $k=3$ this is the triangle of the left
+        panel of \cref{sets:fig:affine-hull}, in the plane
+        $\lambda_1+\lambda_2+\lambda_3=1$.
+  \item \emph{A set with interior points.} If $\intr S\ne\varnothing$,
+        then $\aff S=\R^n$. Let $B(x_0,r)\subset S$ and let $V$ be the
+        direction of $\aff S$. For $v\ne0$ in $\R^n$, the point
+        $x_0+\frac r{2\norm v}v$ is in $B(x_0,r)\subset S$, so
+        $\frac r{2\norm v}v\in V$ and then $v\in V$. Hence $V=\R^n$ and
+        $\aff S=x_0+\R^n=\R^n$.
+\end{enumerate}
+\end{example}
+
+
+To compute inside an affine hull of dimension $d$ we use coordinates:
+$d+1$ well-chosen points of the set play the role that a basis plays in
+a vector space.
+
+\begin{definition}[Affinely independent points]
+\label{sets:def:affinely-independent}
+Points $x_0,x_1,\dots,x_d$ of $\R^n$ are \emph{affinely independent} if
+the $d$ vectors $x_1-x_0,\dots,x_d-x_0$ are linearly independent. (One
+point $x_0$ alone is affinely independent.)
+\end{definition}
+
+\bookroom{15\baselineskip}
+\begin{lemma}[Affine coordinates]
+\label{sets:lem:affine-basis}
+Let $S\subset\R^n$ be a non-empty set of dimension $d$.
+\begin{enumerate}
+  \item $S$ contains $d+1$ affinely independent points
+        $x_0,\dots,x_d$.
+  \item For such points, let $J$ be the $n\times d$ matrix with columns
+        $x_1-x_0,\dots,x_d-x_0$. The map
+        \[
+          \Phi\colon\R^d\to\R^n,\qquad
+          \Phi(c)=x_0+Jc=\Bigl(1-\sum_{i=1}^dc_i\Bigr)x_0
+          +\sum_{i=1}^dc_ix_i,
+        \]
+        is injective and $\Phi(\R^d)=\aff S$.
+  \item There is an affine map $\Psi\colon\R^n\to\R^d$ with
+        $\Psi(\Phi(c))=c$ for all $c\in\R^d$ and $\Phi(\Psi(y))=y$ for
+        all $y\in\aff S$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $x_0\in S$ and let $V$ be the direction of $\aff S$, so that
+$\dim V=d$. If $d=0$, then $V=\{0\}$, the single point $x_0$ is affinely
+independent, $\R^0=\{0\}$, $\Phi(0)=x_0$ and $\aff S=\{x_0\}$; the three
+claims hold with $\Psi$ the constant map $0$. Let $d\ge1$.
+
+(i) By \cref{sets:prop:affine-hull}(i), the vectors $x-x_0$, $x\in S$,
+span $V$. As $d\ge1$, one of them, say $x_1-x_0$, is not $0$, and the
+list $(x_1-x_0)$ is linearly independent. A linearly independent list
+of vectors of $V$ has at most $d$ elements
+(\linalg{Proposition~2.17}). So among the linearly independent lists of
+the form $(x_1-x_0,\dots,x_k-x_0)$ with $x_i\in S$ there is one of
+largest length $k$, and $1\le k\le d$. Let $x\in S$. The list
+$(x_1-x_0,\dots,x_k-x_0,x-x_0)$ is longer, hence linearly dependent:
+there are numbers $c_1,\dots,c_k,c$, not all zero, with
+$\sum_ic_i(x_i-x_0)+c(x-x_0)=0$. If $c$ were $0$, the independence of
+the first $k$ vectors would give $c_i=0$ for all $i$; so $c\ne0$ and
+$x-x_0=-\sum_i\frac{c_i}c(x_i-x_0)$. Thus every $x-x_0$ with $x\in S$
+is in $\spn(x_1-x_0,\dots,x_k-x_0)$, and so is $V$, which these vectors
+span. The list is then a basis of $V$, so $k=d$, and $x_0,\dots,x_d$
+are affinely independent.
+
+(ii) The columns of $J$ are linearly independent and span $V$ (a
+linearly independent list of $d$ vectors of the $d$-dimensional space
+$V$ is a basis, \linalg{Proposition~2.17}). So $c\mapsto Jc$ is
+injective with image $V$, and $\Phi$ is injective with image
+$x_0+V=\aff S$. The second formula for $\Phi$ comes from
+$x_0+\sum_ic_i(x_i-x_0)=(1-\sum_ic_i)x_0+\sum_ic_ix_i$.
+
+(iii) Let $R=(J\tp J)^{-1}J\tp$ be the matrix of
+\cref{sets:lem:left-inverse} and $\Psi(y)=R(y-x_0)=Ry-Rx_0$, an affine
+map. For $c\in\R^d$, $\Psi(\Phi(c))=R(Jc)=c$. For $y\in\aff S$, by (ii)
+$y=\Phi(c)$ for some $c$; then $\Psi(y)=c$ and $\Phi(\Psi(y))=\Phi(c)
+=y$.
+\end{proof}
+
+The numbers $1-\sum_ic_i,c_1,\dots,c_d$ are the weights of the unique
+affine combination of $x_0,\dots,x_d$ that gives the point $\Phi(c)$.
+For $S=\simplex3$ one can take $x_0=e_1$, $x_1=e_2$, $x_2=e_3$; then
+$\Phi(c_1,c_2)=(1-c_1-c_2,\,c_1,\,c_2)$.
+
+\bookroom{11\baselineskip}
+% =====================================================================
+\section{The relative interior}
+\label{sets:sec:ri}
+% =====================================================================
+
+We can now define the inside of a flat convex set: instead of asking
+that a whole ball around $x$ lies in $C$, we only look at the part of
+the ball that lies in the affine hull of $C$.
+
+\begin{definition}[Relative interior]
+\label{sets:def:relative-interior}
+Let $C\subset\R^n$ be non-empty. The \emph{relative interior} of $C$ is
+\[
+  \ri C=\bigl\{x\in C:\text{there is }r>0\text{ with }
+  B(x,r)\cap\aff C\subset C\bigr\}.
+\]
+The set $\cl C\setminus\ri C$ is the \emph{relative boundary} of $C$,
+and $C$ is \emph{relatively open} if $\ri C=C$.
+\end{definition}
+
+For the empty set we put $\ri\varnothing=\varnothing$. Three remarks
+follow from the definition.
+\begin{itemize}
+  \item $\intr C\subset\ri C\subset C$: if $B(x,r)\subset C$ then
+        $B(x,r)\cap\aff C\subset C$.
+  \item If $\aff C=\R^n$, then $B(x,r)\cap\aff C=B(x,r)$ and
+        $\ri C=\intr C$.
+  \item An affine subspace $E$ is relatively open: $\aff E=E$, so
+        $B(x,r)\cap\aff E\subset E$ for every $x\in E$ and $r>0$.
+\end{itemize}
+
+\begin{example}[The relative interior of a segment]
+\label{sets:ex:ri-segment}
+Let $a\ne b$ in $\R^n$ and $C=[a,b]$. By
+\cref{sets:ex:affine-hulls}(i), $\aff C$ is the line
+$\{a+s(b-a):s\in\R\}$; the parameter $s$ of a point of the line is
+unique, because $b-a\ne0$, and the point is in $C$ exactly when
+$0\le s\le1$. We show that
+\[
+  \ri[a,b]=\{a+s(b-a):0<s<1\}.
+\]
+\emph{A point with $0<s_0<1$.} Let $z=a+s_0(b-a)$ and
+$r=\min(s_0,1-s_0)\,\norm{b-a}>0$. A point $y=a+s(b-a)$ of the line with
+$\norm{y-z}<r$ satisfies $\abs{s-s_0}\,\norm{b-a}<r$, so
+$\abs{s-s_0}<\min(s_0,1-s_0)$, which gives $s>s_0-s_0=0$ and
+$s<s_0+(1-s_0)=1$; so $y\in C$. Hence $B(z,r)\cap\aff C\subset C$ and
+$z\in\ri C$.
+
+\emph{The end points.} Let $r>0$. The point
+$y=a-\frac r{2\norm{b-a}}(b-a)$ of the line has
+$\norm{y-a}=\frac r2<r$ and parameter $s=-\frac r{2\norm{b-a}}<0$, so
+$y\in B(a,r)\cap\aff C$ and $y\notin C$. No $r$ works: $a\notin\ri C$.
+For the other end point, the point
+$y=b+\frac r{2\norm{b-a}}(b-a)$ of the line has
+$\norm{y-b}=\frac r2<r$ and parameter
+$s=1+\frac r{2\norm{b-a}}>1$, so $y\in B(b,r)\cap\aff C$ and
+$y\notin C$: $b\notin\ri C$.
+
+\Cref{sets:fig:ri-example} shows the two cases in the plane, for
+$a=(0,0)$ and $b=(4,2)$. There $\norm{b-a}=\sqrt{20}\approx4.47$; for
+$s_0=\frac14$, $z=(1,0.5)$ and $r=\frac14\sqrt{20}\approx1.12$. In the
+plane, $\intr C$ is empty, since $\intr C\subset\ri C$ and a disc
+centred at a point of the segment is not contained in the line.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.25]
+  \draw[bookdef, thick, dashed] (-1.4,-0.7) -- (5.2,2.6);
+  \draw[bookaccent, very thick] (0,0) -- (4,2);
+  % ball around z = (1,0.5), radius 1.118
+  \draw[black!55] (1,0.5) circle (1.118);
+  % ball around b = (4,2), radius 0.7
+  \draw[black!55] (4,2) circle (0.7);
+  \draw[bookpitfall, very thick] (4,2) -- (4.626,2.313);
+  \fill (0,0) circle (1.3pt) node[above left=-1pt] {$a$};
+  \fill (4,2) circle (1.3pt) node[above left=-1pt] {$b$};
+  \fill (1,0.5) circle (1.3pt) node[below right=-1pt] {$z$};
+  \node[black!70] at (-0.55,1.5) {$B(z,r)$};
+  \node[black!70] at (5.25,1.45) {$B(b,r)$};
+  \node[bookaccent, below right=-1pt] at (2.5,1.25) {$C=[a,b]$};
+  \node[bookdef, below right=-1pt] at (4.9,2.4) {$\aff C$};
+\end{tikzpicture}
+\caption{The segment $C=[a,b]$ (blue) with $a=(0,0)$, $b=(4,2)$, and
+the line $\aff C$ (green, dashed). The disc $B(z,r)$ around
+$z=(1,0.5)$ meets the line inside the segment: $z$ is a relative
+interior point. Every disc around the end point $b$ meets the line
+outside the segment (red part): $b$ is on the relative boundary. No
+disc is contained in $C$: the interior of $C$ is empty.}
+\label{sets:fig:ri-example}
+\end{figure}
+
+\bookroom{13\baselineskip}
+\begin{example}[The relative interior of the simplex]
+\label{sets:ex:ri-simplex}
+For $k\ge2$,
+$\ri\simplex k=\{\lambda\in\simplex k:\lambda_i>0\text{ for all }i\}$.
+Recall $\aff\simplex k=H=\{\lambda:\sum_i\lambda_i=1\}$
+(\cref{sets:ex:affine-hulls}(ii)).
+
+Let $\lambda\in\simplex k$ with all $\lambda_i>0$ and put
+$r=\min_i\lambda_i$. If $\alpha\in H$ and $\norm{\alpha-\lambda}<r$,
+then for each $i$,
+$\abs{\alpha_i-\lambda_i}\le\norm{\alpha-\lambda}<r\le\lambda_i$, so
+$\alpha_i>0$; with $\sum_i\alpha_i=1$ this gives
+$\alpha\in\simplex k$. So $\lambda\in\ri\simplex k$.
+
+Let $\lambda\in\simplex k$ with $\lambda_j=0$ for some $j$, and choose
+an index $l\ne j$. For $\eps>0$ the point
+$\alpha=\lambda-\eps e_j+\eps e_l$ is in $H$ (its coordinates add up to
+$1-\eps+\eps$), $\norm{\alpha-\lambda}=\eps\sqrt2$, and
+$\alpha_j=-\eps<0$, so $\alpha\notin\simplex k$. Every ball
+$B(\lambda,r)$ contains such a point (take $\eps=r/2$), so
+$\lambda\notin\ri\simplex k$.
+
+For instance $(0.2,0.3,0.5)\in\ri\simplex3$, with $r=0.2$, and
+$(0,0.5,0.5)$ is on the relative boundary. In terms of probabilities,
+the relative interior of the simplex is the set of the probability
+vectors that give a positive probability to every outcome.
+\end{example}
+
+\begin{pitfall}[A smaller set can have a relative interior that is not
+smaller]
+\pagelabel{sets:pit:monotone}
+For interiors, $C\subset D$ implies $\intr C\subset\intr D$. For
+relative interiors this fails: with $a\ne b$, the set $C=\{a\}$ is
+contained in $D=[a,b]$, and $\ri C=\{a\}$ (an affine subspace is
+relatively open) while $a\notin\ri D$
+(\cref{sets:ex:ri-segment}). The reason is that the affine hull has
+changed. If $C\subset D$ \emph{and} $\aff C=\aff D$, then
+$\ri C\subset\ri D$: for $x\in\ri C$ there is $r>0$ with
+$B(x,r)\cap\aff D=B(x,r)\cap\aff C\subset C\subset D$.
+\end{pitfall}
+
+\subsection*{The relative interior is not empty}
+
+The interior of a convex set can be empty. The relative interior
+cannot, and this is the reason for introducing it.
+
+\begin{theorem}[Non-empty relative interior]
+\label{sets:thm:ri-nonempty}
+Let $C\subset\R^n$ be a non-empty convex set. Then $\ri C$ is not
+empty, and $\aff(\ri C)=\aff C$.
+\end{theorem}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.15]
+  \fill[bookaccent!10] (0,0.5) .. controls (1,-0.4) and (4,-0.3) ..
+    (5.2,0.8) .. controls (5.8,1.8) and (4.6,3.1) .. (3,3.1)
+    .. controls (1.2,3.1) and (-0.6,1.9) .. (0,0.5);
+  \draw[bookaccent, thick] (0,0.5) .. controls (1,-0.4) and (4,-0.3) ..
+    (5.2,0.8) .. controls (5.8,1.8) and (4.6,3.1) .. (3,3.1)
+    .. controls (1.2,3.1) and (-0.6,1.9) .. (0,0.5);
+  \fill[bookdef!20] (0.8,0.7) -- (4.4,0.9) -- (2.6,2.7) -- cycle;
+  \draw[bookdef, thick] (0.8,0.7) -- (4.4,0.9) -- (2.6,2.7) -- cycle;
+  \fill (0.8,0.7) circle (1.5pt) node[below left=-1pt] {$x_0$};
+  \fill (4.4,0.9) circle (1.5pt) node[below right=-1pt] {$x_1$};
+  \fill (2.6,2.7) circle (1.5pt) node[above] {$x_2$};
+  \draw[black!60, fill=white] (2.6,1.4333) circle (0.45);
+  \fill (2.6,1.4333) circle (1.5pt) node[right=1pt] {$x$};
+  \node[bookaccent] at (4.6,2.1) {$C$};
+  \node[bookdef] at (1.75,1.05) {$\Phi(U)$};
+\end{tikzpicture}
+\caption{The proof of \cref{sets:thm:ri-nonempty} when $C$ (blue) has
+dimension $2$; the picture is drawn in the plane $\aff C$. The set
+$\Phi(U)$ is the inside of the triangle with corners $x_0,x_1,x_2$
+(green), and $x=\Phi(\bar c)=\frac13(x_0+x_1+x_2)$. A small disc of the
+plane $\aff C$ around $x$ (white) stays in the triangle, hence in $C$.}
+\label{sets:fig:ri-nonempty}
+\end{figure}
+
+\begin{proof}
+The idea: $C$ contains $d+1$ affinely independent points, where $d$ is
+the dimension of $C$, hence the convex hull of these points. The
+points of this hull whose $d+1$ weights are all positive are relative
+interior points of $C$, because the weights of a point of $\aff C$
+depend continuously on the point: a small move inside $\aff C$ keeps
+them positive (\cref{sets:fig:ri-nonempty}).
+
+\emph{Step 1: coordinates.} If $d=0$, then $\aff C$ is one point, so
+$C=\aff C=\{x_0\}$ is an affine subspace; hence $\ri C=C\ne
+\varnothing$ and $\aff(\ri C)=\aff C$. Let $d\ge1$. By
+\cref{sets:lem:affine-basis} there are affinely independent points
+$x_0,\dots,x_d$ of $C$, an injective map $\Phi(c)=x_0+Jc$ from $\R^d$
+onto $\aff C$, and an affine map $\Psi(y)=R(y-x_0)$ with
+$\Psi(\Phi(c))=c$ on $\R^d$ and $\Phi(\Psi(y))=y$ on $\aff C$.
+
+\emph{Step 2: an open set of weights.} Let
+\[
+  U=\Bigl\{c\in\R^d:c_i>0\text{ for all }i,\ \sum_{i=1}^dc_i<1\Bigr\}.
+\]
+For $c\in U$, the point
+$\Phi(c)=(1-\sum_ic_i)x_0+\sum_ic_ix_i$ is a convex combination of
+points of $C$, with weights $1-\sum_ic_i>0$ and $c_i>0$; therefore, by
+\cref{sets:lem:combinations}, $\Phi(c)\in C$. So $\Phi(U)\subset C$.
+The set $U$ is the intersection of the $d+1$ open half-spaces
+$\{c:c_i>0\}$ and $\{c:\sum_ic_i<1\}$, so $U$ is open
+(\topo{Theorem~4.8}(iii)); and $U$ contains the point
+$\bar c=\bigl(\frac1{d+1},\dots,\frac1{d+1}\bigr)$, whose coordinates
+are positive with sum $\frac d{d+1}<1$.
+
+\emph{Step 3: $\Phi(U)\subset\ri C$.} Let $c\in U$ and $x=\Phi(c)$. As
+$U$ is open, there is $\rho>0$ with $B(c,\rho)\subset U$ (a ball of
+$\R^d$). The linear map $h\mapsto Rh$ is continuous, hence bounded:
+there is $\kappa\ge0$ with $\norm{Rh}\le\kappa\norm h$ for all
+$h\in\R^n$ (\topo{Theorems~11.16 and~7.13}). Let $r=\rho/(\kappa+1)$,
+and let $y\in B(x,r)\cap\aff C$. Then
+\[
+  \norm{\Psi(y)-c}=\norm{\Psi(y)-\Psi(x)}=\norm{R(y-x)}
+  \le\kappa\norm{y-x}\le\kappa r<\rho,
+\]
+so $\Psi(y)\in B(c,\rho)\subset U$, and
+$y=\Phi(\Psi(y))\in\Phi(U)\subset C$. This shows
+$B(x,r)\cap\aff C\subset C$; therefore, by
+\cref{sets:def:relative-interior}, $x\in\ri C$. In particular
+$\Phi(\bar c)\in\ri C$, and $\ri C$ is not empty.
+
+\emph{Step 4: the affine hull of $\ri C$.} From $\ri C\subset C$ we get
+$\aff(\ri C)\subset\aff C$. For the other inclusion, let
+$\eps=\frac1{2(d+1)}$ and consider the $d+1$ points
+\[
+  y_0=\Phi(\bar c),\qquad y_i=\Phi(\bar c+\eps e_i)\quad(i=1,\dots,d).
+\]
+The vector $\bar c+\eps e_i$ has positive coordinates, of sum
+$\frac d{d+1}+\frac1{2(d+1)}<1$, so this vector is in $U$; by Step 3 all the
+$y_i$ are in $\ri C$. Now $y_i-y_0=J(\eps e_i)=\eps(x_i-x_0)$, so the
+vectors $y_1-y_0,\dots,y_d-y_0$ are linearly independent, and they are
+in the direction $V_0$ of $\aff(\ri C)$. So $\dim V_0\ge d$. As
+$V_0$ is a subspace of the direction $V$ of $\aff C$, which has
+dimension $d$, $V_0=V$ (\linalg{Proposition~2.19}). Finally
+$\aff(\ri C)=y_0+V_0=y_0+V=\aff C$, because $y_0\in\aff C$.
+\end{proof}
+
+
+\begin{corollary}[Convex sets with interior points]
+\label{sets:cor:interior}
+A convex set $C\subset\R^n$ has a non-empty interior if and only if
+$\aff C=\R^n$, that is, if and only if $C$ has dimension $n$. In this
+case $\ri C=\intr C$.
+\end{corollary}
+
+\begin{proof}
+If $\intr C\ne\varnothing$, then $\aff C=\R^n$ by
+\cref{sets:ex:affine-hulls}(iii). Conversely, if $\aff C=\R^n$, then
+$C\ne\varnothing$ and $\ri C=\intr C$ (second remark after
+\cref{sets:def:relative-interior}); therefore, by
+\cref{sets:thm:ri-nonempty}, $\intr C\ne\varnothing$. An affine
+subspace of $\R^n$ of dimension $n$ has direction $\R^n$
+(\linalg{Proposition~2.19}) and is $\R^n$.
+\end{proof}
+
+\begin{example*}[Without convexity the relative interior can be empty]
+\pagelabel{sets:ex:ri-empty}
+Let $a\ne b$ in $\R^n$ and $S=\{a,b\}$. Then $\aff S$ is the line
+through $a$ and $b$. For every $r>0$, the point $a+s(b-a)$ with
+$s=\min\bigl(\frac12,\frac r{2\norm{b-a}}\bigr)$ is in
+$B(a,r)\cap\aff S$ and is neither $a$ (as $s\ne0$) nor $b$ (as
+$s\ne1$); so $a\notin\ri S$. The point $b+s(a-b)$, with the same $s$,
+is in $B(b,r)\cap\aff S$ and is neither $b$ (as $s\ne0$) nor $a$ (as
+$s\ne1$); so $b\notin\ri S$. Hence $\ri S=\varnothing$.
+\end{example*}
+
+\subsection*{Segments from a relative interior point}
+
+The next proposition is the main tool for computing with relative
+interiors. The proposition says that the relative interior is reached
+at once when moving from a point of the closure towards a relative
+interior point.
+The reason is visible in \cref{sets:fig:ri-segment}: shrinking the
+relative ball around $x$ towards $y$ in the ratio $1-t$ gives a
+relative ball around $z=(1-t)x+ty$, and if $y$ is in $C$, convexity
+puts this ball in $C$.
+
+\bookroom{20\baselineskip}
+\begin{proposition}[Segment principle]
+\label{sets:prop:ri-segment}
+Let $C\subset\R^n$ be convex, $x\in\ri C$ and $y\in\cl C$. Then
+\[
+  (1-t)x+ty\in\ri C\qquad\text{for every }t\in[0,1).
+\]
+\end{proposition}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.2]
+  \fill[bookaccent!10] (6,1.5) -- (3.2,3.0) .. controls (1,3.4) and
+    (-0.6,2.4) .. (-0.4,1.4) .. controls (-0.3,0.2) and (1.4,-0.4) ..
+    (3.2,0) -- cycle;
+  \draw[bookaccent, thick] (6,1.5) -- (3.2,3.0) .. controls (1,3.4) and
+    (-0.6,2.4) .. (-0.4,1.4) .. controls (-0.3,0.2) and (1.4,-0.4) ..
+    (3.2,0) -- cycle;
+  % x = (1.5,1.5), r = 1 ; y = (6,1.5) ; t = 0.6 ; z = (4.2,1.5)
+  \draw[black!60] (1.5,1.5) circle (1);
+  \draw[black!60] (4.2,1.5) circle (0.4);
+  \draw[black!40, dashed] (6,1.5) -- (1.722,2.475);
+  \draw[black!40, dashed] (6,1.5) -- (1.722,0.525);
+  \draw[black!50] (1.5,1.5) -- (6,1.5);
+  % w and u: w = z + (0.1,0.25); u = (w - t y)/(1-t)
+  \draw[bookdef, thick] (1.75,2.125) -- (6,1.5);
+  \fill (1.5,1.5) circle (1.4pt) node[below] {$x$};
+  \fill (6,1.5) circle (1.4pt) node[right] {$y$};
+  \fill (4.2,1.5) circle (1.4pt) node[below] {$z$};
+  \fill[bookdef] (4.3,1.75) circle (1.4pt);
+  \node[bookdef, above=1pt] at (4.3,1.75) {$w$};
+  \fill[bookdef] (1.75,2.125) circle (1.4pt);
+  \node[bookdef, above left=-1pt] at (1.75,2.125) {$u$};
+  \node[black!70] at (1.5,0.95) {\small$B(x,r)$};
+  \node[bookaccent] at (3.3,2.5) {$C$};
+\end{tikzpicture}
+\caption{The segment principle, drawn in the plane $\aff C$ with
+$t=0.6$ and with $y$ a point of $C$ (so that $\tilde y=y$). The disc of
+radius $(1-t)r$ around $z=(1-t)x+ty$ is the disc $B(x,r)$ shrunk
+towards $y$ (dashed lines). A point $w$ of the small disc is on the
+green segment from $y$ to a point $u$ of $B(x,r)$; both ends are in
+$C$, so $w\in C$.}
+\label{sets:fig:ri-segment}
+\end{figure}
+
+\begin{proof}
+The idea is the one of \cref{sets:fig:ri-segment}: the relative ball
+around $x$, shrunk towards $y$, is a relative ball around
+$z=(1-t)x+ty$. When $y$ is only in the closure of $C$, we replace $y$
+by a nearby point $\tilde y$ of $C$, chosen after the point $w$ of the
+small ball that we want to reach.
+
+For $t=0$ the point is $x\in\ri C$. Let $0<t<1$ and $z=(1-t)x+ty$.
+Let $r>0$ with $B(x,r)\cap\aff C\subset C$. By
+\cref{sets:prop:affine-hull}(iii), $\cl C\subset\aff C$, so
+$y\in\aff C$, and $z\in\aff C$ as an affine combination of $x$ and $y$.
+
+\emph{Step 1: every point $w\in\aff C$ with $\norm{w-z}<(1-t)r$ is in
+$C$.} Let $w$ be such a point and put
+$\eps=(1-t)r-\norm{w-z}>0$. As $y\in\cl C$, there is a point
+$\tilde y\in C$ with $\norm{\tilde y-y}<\eps/t$
+(\topo{Proposition~4.2}). Define
+\[
+  u=\frac1{1-t}\,w-\frac t{1-t}\,\tilde y,\qquad\text{so that}\qquad
+  w=(1-t)u+t\tilde y .
+\]
+The point $u$ is an affine combination of $w\in\aff C$ and
+$\tilde y\in\aff C$ (the weights $\frac1{1-t}$ and $-\frac t{1-t}$ add
+up to $1$), so $u\in\aff C$. Using $(1-t)x=z-ty$,
+\[
+  (1-t)(u-x)=w-t\tilde y-(z-ty)=(w-z)+t(y-\tilde y),
+\]
+hence
+\[
+  (1-t)\norm{u-x}\le\norm{w-z}+t\norm{y-\tilde y}
+  <\norm{w-z}+\eps=(1-t)r,
+\]
+and $\norm{u-x}<r$. So $u\in B(x,r)\cap\aff C\subset C$. Now
+$w=(1-t)u+t\tilde y$ with $u\in C$ and $\tilde y\in C$; therefore, by
+convexity of $C$, $w\in C$.
+
+\emph{Step 2: conclusion.} Step 1 with $w=z$ gives $z\in C$, and Step 1
+as a whole says $B(z,(1-t)r)\cap\aff C\subset C$. Therefore, by
+\cref{sets:def:relative-interior}, $z\in\ri C$.
+\end{proof}
+
+
+\begin{example*}[The two hypotheses of the segment principle]
+\pagelabel{sets:ex:ri-segment-hyp}
+Let $C=[0,1]^2$ be the unit square of $\R^2$. Its interior is
+$(0,1)^2$, not empty, so $\ri C=\intr C=(0,1)^2$
+(\cref{sets:cor:interior}).
+
+\emph{The value $t=1$ is excluded.} With $x=(0.5,0.5)\in\ri C$ and
+$y=(1,0.5)\in C$, the point $(1-t)x+ty=(0.5+0.5t,\,0.5)$ is in
+$(0,1)^2$ for $0\le t<1$, as the proposition says, and for $t=1$ the point is
+$y$, which is not in $\ri C$.
+
+\emph{The point $x$ must be in $\ri C$.} With $x=(0,0)$ and $y=(1,0)$,
+two points of $C$ outside $\ri C$, every point $(t,0)$ of the segment
+$[x,y]$ has second coordinate $0$ and is outside $(0,1)^2$.
+\end{example*}
+
+Two consequences. First, \emph{the relative interior of a convex set
+$C$ is convex}: for $x,y\in\ri C$ and $t\in[0,1)$,
+\cref{sets:prop:ri-segment} gives $(1-t)x+ty\in\ri C$, and for $t=1$
+the point is $y\in\ri C$. Second, relative interior points are those
+from which the set can be left only after a while, in every direction
+that points away from a point of the set.
+
+\begin{lemma}[Prolongation]
+\label{sets:lem:prolongation}
+Let $C\subset\R^n$ be a non-empty convex set and $z\in\R^n$. The
+following are equivalent:
+\begin{enumerate}
+  \item $z\in\ri C$;
+  \item for every $x\in C$ there is $\eps>0$ with
+        $z+\eps(z-x)\in C$;
+  \item there are $x\in\ri C$ and $\eps>0$ with
+        $z+\eps(z-x)\in\cl C$.
+\end{enumerate}
+\end{lemma}
+
+The point $z+\eps(z-x)$ is obtained by prolonging the segment from $x$
+to $z$ beyond $z$, by the fraction $\eps$ of its length.
+
+\begin{proof}
+(i)$\Rightarrow$(ii). Let $r>0$ with $B(z,r)\cap\aff C\subset C$, and
+let $x\in C$. If $x=z$, any $\eps$ works, since $z+\eps(z-z)=z\in C$.
+If $x\ne z$, let $\eps=\frac r{2\norm{z-x}}$ and $y=z+\eps(z-x)$. Then
+$y=(1+\eps)z-\eps x$ is an affine combination of the points $z,x$ of
+$\aff C$, so $y\in\aff C$; and $\norm{y-z}=\eps\norm{z-x}=\frac r2<r$.
+So $y\in B(z,r)\cap\aff C\subset C$.
+
+(ii)$\Rightarrow$(iii). By \cref{sets:thm:ri-nonempty} there is a point
+$x\in\ri C$. As $x\in C$, (ii) gives $\eps>0$ with
+$z+\eps(z-x)\in C\subset\cl C$.
+
+(iii)$\Rightarrow$(i). Let $y=z+\eps(z-x)\in\cl C$, with $x\in\ri C$
+and $\eps>0$. Solving for $z$: $(1+\eps)z=y+\eps x$, so
+\[
+  z=\frac\eps{1+\eps}\,x+\frac1{1+\eps}\,y=(1-t)x+ty
+  \qquad\text{with }t=\frac1{1+\eps}\in(0,1).
+\]
+Therefore, by \cref{sets:prop:ri-segment}, $z\in\ri C$.
+\end{proof}
+
+\subsection*{Closure and relative interior}
+
+A convex set $C$, its closure and its relative interior differ only by
+points of the relative boundary. The next proposition says that each of
+$\cl C$ and $\ri C$ can be computed from the other.
+
+\begin{proposition}[Closure and relative interior]
+\label{sets:prop:ri-closure}
+Let $C\subset\R^n$ be convex. Then
+\[
+  \cl(\ri C)=\cl C\qquad\text{and}\qquad\ri(\cl C)=\ri C .
+\]
+Consequently, two convex sets $C_1,C_2$ with $\cl C_1=\cl C_2$ have the
+same relative interior.
+\end{proposition}
+
+\begin{proof}
+If $C$ is empty, all the sets are empty. Let $C\ne\varnothing$. Recall
+that $\cl C$ is convex (\cref{sets:prop:closure}) and that
+$\aff(\cl C)=\aff C$ (\cref{sets:prop:affine-hull}(iii)).
+
+\emph{Step 1: $\cl(\ri C)=\cl C$.} As $\ri C\subset C$,
+$\cl(\ri C)\subset\cl C$. Conversely let $y\in\cl C$. By
+\cref{sets:thm:ri-nonempty} there is $x\in\ri C$. For $j\ge1$, the point
+$y_j=\frac1jx+\bigl(1-\frac1j\bigr)y$ is in $\ri C$ by
+\cref{sets:prop:ri-segment} (with $t=1-\frac1j<1$), and
+$\norm{y_j-y}=\frac1j\norm{x-y}\to0$. So $y$ is the limit of a sequence
+of points of $\ri C$; therefore, by \topo{Theorem~5.13}(i),
+$y\in\cl(\ri C)$.
+
+\emph{Step 2: $\ri C\subset\ri(\cl C)$.} Let $z\in\ri C$ and $r>0$
+with $B(z,r)\cap\aff C\subset C$. Then
+$B(z,r)\cap\aff(\cl C)=B(z,r)\cap\aff C\subset C\subset\cl C$, and
+$z\in\cl C$; so $z\in\ri(\cl C)$.
+
+\emph{Step 3: $\ri(\cl C)\subset\ri C$.} Let $z\in\ri(\cl C)$, and let
+$x\in\ri C$ (\cref{sets:thm:ri-nonempty}). Then $x\in\cl C$, and
+\cref{sets:lem:prolongation}, (i)$\Rightarrow$(ii), applied to the
+convex set $\cl C$, gives $\eps>0$ with $z+\eps(z-x)\in\cl C$. This is
+condition (iii) of \cref{sets:lem:prolongation} for the set $C$;
+therefore $z\in\ri C$.
+
+\emph{Step 4: the consequence.} If $\cl C_1=\cl C_2$, then
+$\ri C_1=\ri(\cl C_1)=\ri(\cl C_2)=\ri C_2$.
+\end{proof}
+
+\begin{example*}[Convexity is needed in \cref{sets:prop:ri-closure}]
+\pagelabel{sets:ex:rationals}
+Let $S=\Q\cap[0,1]\subset\R$. The set $S$ contains $0$ and $1$, so
+$\aff S=\R$ and $\ri S=\intr S$. Every open interval contains
+irrational numbers, so $\intr S=\varnothing$. Every real number of
+$[0,1]$ is a limit of rational numbers of $[0,1]$, so $\cl S=[0,1]$.
+Hence
+\[
+  \cl(\ri S)=\varnothing\ne[0,1]=\cl S,\qquad
+  \ri(\cl S)=(0,1)\ne\varnothing=\ri S .
+\]
+\end{example*}
+
+\subsection*{Relative interiors and operations}
+
+How does the relative interior behave under the operations of
+\cref{sets:prop:operations}? Better than the closure: the relative
+interior of an affine image is the image of the relative interior, with
+no hypothesis.
+
+\bookroom{13\baselineskip}
+\begin{proposition}[Relative interiors and operations]
+\label{sets:prop:ri-operations}
+Let $C,C_1,C_2\subset\R^n$ and $D\subset\R^m$ be convex sets, let
+$s\in\R$, and let $F\colon\R^n\to\R^m$ be an affine map.
+\begin{enumerate}
+  \item \emph{Image.} $\ri F(C)=F(\ri C)$.
+  \item \emph{Product.} $\ri(C\times D)=\ri C\times\ri D$.
+  \item \emph{Sum and multiple.} $\ri(C_1+C_2)=\ri C_1+\ri C_2$ and
+        $\ri(sC)=s\,\ri C$.
+  \item \emph{Intersection.} If $\ri C_1\cap\ri C_2\ne\varnothing$, then
+        \[
+          \ri(C_1\cap C_2)=\ri C_1\cap\ri C_2\qquad\text{and}\qquad
+          \cl(C_1\cap C_2)=\cl C_1\cap\cl C_2 .
+        \]
+  \item \emph{Preimage.} If $F^{-1}(\ri D)\ne\varnothing$, then
+        $\ri F^{-1}(D)=F^{-1}(\ri D)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+If one of the sets involved is empty, both sides of the corresponding
+equality are empty; we suppose the sets non-empty. All the sets
+$F(C)$, $C\times D$, $C_1+C_2$, $sC$, $C_1\cap C_2$, $F^{-1}(D)$ are
+convex by \cref{sets:prop:operations}, and $\ri C$ is convex, as shown
+after \cref{sets:prop:ri-segment}.
+
+\emph{(i), Step 1: $F(\ri C)\subset\ri F(C)$.} Let $z\in\ri C$. We
+check condition (ii) of \cref{sets:lem:prolongation} for the point
+$F(z)$ and the set $F(C)$. A point of $F(C)$ is $F(x)$ with $x\in C$.
+By \cref{sets:lem:prolongation} for $C$, there is $\eps>0$ with
+$z+\eps(z-x)\in C$. As $z+\eps(z-x)=(1+\eps)z-\eps x$ is an affine
+combination and $F$ keeps affine combinations,
+\[
+  F(z)+\eps\bigl(F(z)-F(x)\bigr)=(1+\eps)F(z)-\eps F(x)
+  =F\bigl(z+\eps(z-x)\bigr)\in F(C).
+\]
+Therefore, by \cref{sets:lem:prolongation}, $F(z)\in\ri F(C)$.
+
+\emph{(i), Step 2: $\ri F(C)\subset F(\ri C)$.} The map $F$ is
+continuous, so $F(\cl A)\subset\cl F(A)$ for every set $A\subset\R^n$
+(\topo{Theorem~7.6}(v)). With
+$A=\ri C$ and \cref{sets:prop:ri-closure},
+\[
+  F(C)\subset F(\cl C)=F\bigl(\cl(\ri C)\bigr)\subset\cl F(\ri C).
+\]
+Taking closures, $\cl F(C)\subset\cl F(\ri C)$; and
+$\cl F(\ri C)\subset\cl F(C)$ because $\ri C\subset C$. So the two
+convex sets $F(C)$ and $F(\ri C)$ have the same closure; therefore, by
+\cref{sets:prop:ri-closure}, they have the same relative interior:
+$\ri F(C)=\ri F(\ri C)\subset F(\ri C)$.
+
+\emph{(ii), Step 1: $\aff(C\times D)=\aff C\times\aff D$.} The set
+$\aff C\times\aff D$ contains $C\times D$, and this set is stable under affine
+combinations, because an affine combination in $\R^n\times\R^m$ is
+computed in each factor; so $\aff C\times\aff D$ is an affine subspace
+(\acml{Proposition~1.15}) and contains $\aff(C\times D)$. Conversely let
+$u=\sum_i\lambda_ix_i\in\aff C$ and $v=\sum_j\alpha_jy_j\in\aff D$, with
+$x_i\in C$, $y_j\in D$, $\sum_i\lambda_i=1=\sum_j\alpha_j$. Then
+\[
+  \sum_i\sum_j\lambda_i\alpha_j\,(x_i,y_j)
+  =\Bigl(\sum_i\lambda_ix_i\sum_j\alpha_j,\
+   \sum_j\alpha_jy_j\sum_i\lambda_i\Bigr)=(u,v),
+\]
+and the weights $\lambda_i\alpha_j$ have sum
+$\sum_i\lambda_i\sum_j\alpha_j=1$. So $(u,v)\in\aff(C\times D)$.
+
+\emph{(ii), Step 2: the equality.} In $\R^n\times\R^m$,
+$\norm{(u,v)-(x,y)}^2=\norm{u-x}^2+\norm{v-y}^2$. Let $x\in\ri C$ and
+$y\in\ri D$, and let $r>0$ be a radius that works for both:
+$B(x,r)\cap\aff C\subset C$ and $B(y,r)\cap\aff D\subset D$. If
+$(u,v)\in B((x,y),r)\cap\aff(C\times D)$, then $\norm{u-x}<r$,
+$\norm{v-y}<r$, $u\in\aff C$ and $v\in\aff D$ by Step 1; so $u\in C$,
+$v\in D$ and $(u,v)\in C\times D$. Hence $(x,y)\in\ri(C\times D)$.
+
+Conversely let $(x,y)\in\ri(C\times D)$, with
+$B((x,y),r)\cap\aff(C\times D)\subset C\times D$. If
+$u\in B(x,r)\cap\aff C$, then $\norm{(u,y)-(x,y)}=\norm{u-x}<r$ and
+$(u,y)\in\aff C\times\aff D$ (as $y\in D$), so $(u,y)\in C\times D$ and
+$u\in C$. Hence $x\in\ri C$. If $v\in B(y,r)\cap\aff D$, then
+$\norm{(x,v)-(x,y)}=\norm{v-y}<r$ and $(x,v)\in\aff C\times\aff D$, so
+$(x,v)\in C\times D$ and $v\in D$. Hence $y\in\ri D$.
+
+\emph{(iii).} The map $A\colon\R^n\times\R^n\to\R^n$,
+$A(x,y)=x+y$, is linear and $A(C_1\times C_2)=C_1+C_2$. By (i)
+and (ii),
+\[
+  \ri(C_1+C_2)=A\bigl(\ri(C_1\times C_2)\bigr)
+  =A(\ri C_1\times\ri C_2)=\ri C_1+\ri C_2 .
+\]
+The map $x\mapsto sx$ is linear and sends $C$ to $sC$, so
+$\ri(sC)=s\,\ri C$ by (i).
+
+\emph{(iv), Step 1: the closures.} Fix $x\in\ri C_1\cap\ri C_2$. Let
+$y\in\cl C_1\cap\cl C_2$. For $j\ge1$, the point
+$y_j=\frac1jx+(1-\frac1j)y$ is in $\ri C_1$ and in $\ri C_2$, by
+\cref{sets:prop:ri-segment} applied to each set, and $y_j\to y$. So
+$y\in\cl(\ri C_1\cap\ri C_2)$. This gives the middle inclusion of
+\[
+  \cl(C_1\cap C_2)\subset\cl C_1\cap\cl C_2
+  \subset\cl(\ri C_1\cap\ri C_2)\subset\cl(C_1\cap C_2);
+\]
+the first inclusion holds because $\cl C_1\cap\cl C_2$ is a closed set
+containing $C_1\cap C_2$, and the last one because
+$\ri C_1\cap\ri C_2\subset C_1\cap C_2$. So the three sets are equal;
+this is the second claim of (iv).
+
+\emph{(iv), Step 2: $\ri(C_1\cap C_2)\subset\ri C_1\cap\ri C_2$.} By
+Step 1 the convex sets $C_1\cap C_2$ and $\ri C_1\cap\ri C_2$ have the
+same closure; therefore, by \cref{sets:prop:ri-closure},
+$\ri(C_1\cap C_2)=\ri(\ri C_1\cap\ri C_2)\subset\ri C_1\cap\ri C_2$.
+
+\emph{(iv), Step 3: $\ri C_1\cap\ri C_2\subset\ri(C_1\cap C_2)$.} Let
+$z\in\ri C_1\cap\ri C_2$ and $x\in C_1\cap C_2$. By
+\cref{sets:lem:prolongation} there are $\eps_1,\eps_2>0$ with
+$z+\eps_1(z-x)\in C_1$ and $z+\eps_2(z-x)\in C_2$. Let
+$\eps=\min(\eps_1,\eps_2)$. For $i=1,2$, the point $z+\eps(z-x)$ is on
+the segment between $z$ and $z+\eps_i(z-x)$:
+\[
+  z+\eps(z-x)=\Bigl(1-\frac\eps{\eps_i}\Bigr)z
+  +\frac\eps{\eps_i}\bigl(z+\eps_i(z-x)\bigr),\qquad
+  0<\frac\eps{\eps_i}\le1,
+\]
+and both end points are in $C_i$; so $z+\eps(z-x)\in C_i$ by
+convexity. Thus $z+\eps(z-x)\in C_1\cap C_2$, and condition (ii) of
+\cref{sets:lem:prolongation} holds for $z$ and the set $C_1\cap C_2$;
+therefore $z\in\ri(C_1\cap C_2)$.
+
+\emph{(v).} The idea is to write the preimage as the image, by a
+projection, of an intersection. Let
+$\Gamma=\{(x,F(x)):x\in\R^n\}\subset\R^n\times\R^m$ be the graph of
+$F$. The graph $\Gamma$ is the image of $\R^n$ by the affine map
+$x\mapsto(x,F(x))$;
+by \cref{sets:prop:affine-hull}(iv), $\aff\Gamma$ is the image of
+$\aff\R^n=\R^n$, that is, $\aff\Gamma=\Gamma$. So $\Gamma$ is an affine
+subspace, and $\ri\Gamma=\Gamma$. By (ii),
+$\ri(\R^n\times D)=\R^n\times\ri D$. The two relative interiors meet:
+by hypothesis there is $x$ with $F(x)\in\ri D$, and then
+$(x,F(x))\in\Gamma\cap(\R^n\times\ri D)$. Therefore, by (iv),
+\[
+  \ri\bigl(\Gamma\cap(\R^n\times D)\bigr)
+  =\Gamma\cap(\R^n\times\ri D)=\{(x,F(x)):F(x)\in\ri D\}.
+\]
+Let $\pi(x,y)=x$, a linear map. Then
+$\pi\bigl(\Gamma\cap(\R^n\times D)\bigr)=\{x:F(x)\in D\}=F^{-1}(D)$, and
+by (i),
+\[
+  \ri F^{-1}(D)=\pi\Bigl(\ri\bigl(\Gamma\cap(\R^n\times D)\bigr)\Bigr)
+  =\{x:F(x)\in\ri D\}=F^{-1}(\ri D).
+  \qedhere
+\]
+\end{proof}
+
+\bookroom{11\baselineskip}
+\begin{example}[Computing relative interiors]
+\label{sets:ex:ri-computed}
+\begin{enumerate}
+  \item \emph{A sum.} In $\R^2$ let $C_1=[(0,0),(1,0)]$ and
+        $C_2=[(0,0),(0,1)]$. Then $C_1+C_2=\{(s,0)+(0,t)\}=[0,1]^2$. By
+        \cref{sets:ex:ri-segment}, $\ri C_1=\{(s,0):0<s<1\}$ and
+        $\ri C_2=\{(0,t):0<t<1\}$; so
+        \cref{sets:prop:ri-operations}(iii) gives
+        $\ri[0,1]^2=\{(s,t):0<s<1,\ 0<t<1\}$, the open square, as it
+        should be.
+  \item \emph{An image.} Let $F\colon\R^3\to\R$,
+        $F(\lambda)=\lambda_1$. For $\lambda\in\simplex3$,
+        $0\le\lambda_1\le1$, and $F(s,1-s,0)=s$; so
+        $F(\simplex3)=[0,1]$. By \cref{sets:prop:ri-operations}(i) and
+        \cref{sets:ex:ri-simplex},
+        $\ri[0,1]=F(\ri\simplex3)=\{\lambda_1:\lambda\in\simplex3,\
+        \lambda_i>0\}=(0,1)$: the value $\lambda_1=s\in(0,1)$ is taken
+        at $\bigl(s,\frac{1-s}2,\frac{1-s}2\bigr)$, and
+        $\lambda_1=1-\lambda_2-\lambda_3<1$ when
+        $\lambda_2,\lambda_3>0$.
+\end{enumerate}
+\end{example}
+
+\bookroom{19\baselineskip}
+\begin{example*}[The hypothesis of
+\cref{sets:prop:ri-operations}(iv)]
+\pagelabel{sets:ex:ri-intersection}
+In $\R^2$ let $C_1=[0,1]^2$ and $C_2=\{x:x_2=0\}$, a line through one
+side of the square (\cref{sets:fig:ri-intersection}). Then
+$\ri C_1=(0,1)^2$ and $\ri C_2=C_2$ (an affine subspace) do not meet,
+since the points of $(0,1)^2$ have $x_2>0$. The conclusion fails:
+\[
+  \ri(C_1\cap C_2)=\ri\bigl([0,1]\times\{0\}\bigr)
+  =(0,1)\times\{0\}\ne\varnothing=\ri C_1\cap\ri C_2,
+\]
+by \cref{sets:ex:ri-segment}. For the closures, let
+$C_3=\{0\}\cup\{x\in\R^2:x_2>0\}$, the convex cone of
+\cref{sets:fig:disc-cone}. The interior $\{x:x_2>0\}$ of $C_3$ is not empty, so
+$\ri C_3=\intr C_3$ (\cref{sets:cor:interior}), and $\ri C_3$ does not
+meet $\ri C_2=C_2$. Here $C_3\cap C_2=\{0\}$, so $\cl(C_3\cap C_2)=\{0\}$, while
+$\cl C_3\cap\cl C_2=\{x:x_2\ge0\}\cap C_2=C_2$ is the whole line.
+\end{example*}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.8]
+  \fill[bookaccent!12] (0,0) rectangle (1,1);
+  \draw[bookaccent, thick] (0,0) rectangle (1,1);
+  \draw[bookexample, very thick] (-1.6,0) -- (2.6,0);
+  \draw[bookdef, line width=2.2pt] (0.03,0) -- (0.97,0);
+  \draw[bookdef, fill=white, thick] (0,0) circle (1pt);
+  \draw[bookdef, fill=white, thick] (1,0) circle (1pt);
+  \node[bookaccent] at (0.5,0.55) {$C_1$};
+  \node[bookexample, below] at (2.2,0) {$C_2$};
+  \node[bookdef, below] at (0.5,-0.03) {$\ri(C_1\cap C_2)$};
+\end{tikzpicture}
+\caption{The square $C_1$ (blue) and the line $C_2$ (orange) have
+relative interiors that do not meet. The relative interior of
+$C_1\cap C_2$ is the green open segment (its two end points, the white
+circles, are excluded), and is not
+$\ri C_1\cap\ri C_2=\varnothing$.}
+\label{sets:fig:ri-intersection}
+\end{figure}
+
+\bookroom{30\baselineskip}
+\begin{pitfall}[The closure does not pass to images]
+\pagelabel{sets:pit:closure-image}
+For closures, only $F(\cl C)\subset\cl F(C)$ holds in general, and
+the image of a closed convex set need not be closed. Let
+$C=\{(x_1,x_2)\in\R^2:x_1>0,\ x_1x_2\ge1\}$, the region above a branch
+of hyperbola (\cref{sets:fig:closure-image}), and
+$F(x_1,x_2)=x_1$. The set $C$ is convex: if $x,y\in C$ and
+$t\in[0,1]$, then $z_1=(1-t)x_1+ty_1>0$, $x_2\ge\frac1{x_1}$ and
+$y_2\ge\frac1{y_1}$, so
+\begin{align*}
+  z_1\bigl((1-t)x_2+ty_2\bigr)
+  &\ge\bigl((1-t)x_1+ty_1\bigr)\Bigl(\frac{1-t}{x_1}+\frac t{y_1}\Bigr)
+  =(1-t)^2+t^2+t(1-t)\Bigl(\frac{x_1}{y_1}+\frac{y_1}{x_1}\Bigr)\\
+  &\ge(1-t)^2+t^2+2t(1-t)=\bigl((1-t)+t\bigr)^2=1,
+\end{align*}
+because $a+\frac1a\ge2$ for $a>0$ (as $a+\frac1a-2=\frac{(a-1)^2}a$).
+The set $C$ is closed: if $x^{(j)}\in C$ and $x^{(j)}\to x$, then
+$x_1\ge0$ and $x_1x_2\ge1$ in the limit, so $x_1\ne0$, hence $x_1>0$.
+The image of $C$ is $F(C)=(0,\infty)$: every $s>0$ is $F(s,\frac1s)$. So
+$F(\cl C)=F(C)=(0,\infty)$ is not closed, and
+$\cl F(C)=[0,\infty)$ is strictly larger.
+\end{pitfall}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.85, >=Stealth]
+  \fill[bookaccent!12] plot[domain=0.3125:5.2, samples=40] (\x,{1/\x})
+    -- (5.2,3.2) -- (0.3125,3.2) -- cycle;
+  \draw[bookaccent, thick] plot[domain=0.3125:5.2, samples=40]
+    (\x,{1/\x});
+  \draw[->, black!60] (-0.4,0) -- (5.6,0) node[below] {$x_1$};
+  \draw[->, black!60] (0,-0.4) -- (0,3.4) node[left] {$x_2$};
+  \draw[bookexample, very thick] (0,0) -- (5.2,0);
+  \draw[bookpitfall, fill=white, thick] (0,0) circle (2pt);
+  \foreach \x in {0.5,1,2,3,4}
+    \draw[black!45, dashed, ->] (\x,{1/\x}) -- (\x,0.06);
+  \node[bookaccent] at (2.8,2.0) {$C$};
+  \node[bookexample, below] at (2.5,0) {$F(C)$};
+\end{tikzpicture}
+\caption{The closed convex set $C$ above the hyperbola $x_1x_2=1$
+(blue) and its projection $F(C)$ on the first axis (orange, along the
+dashed arrows): the open half-line $x_1>0$, which does not contain its
+end point $0$ (red circle).}
+\label{sets:fig:closure-image}
+\end{figure}
+
+
+% =====================================================================
+\section{The cone of positive semidefinite matrices}
+\label{sets:sec:psd}
+% =====================================================================
+
+The unknown of an optimization problem is often a matrix: a covariance
+matrix, a kernel matrix, the matrix of a quadratic form. The constraint
+``the matrix is positive semidefinite'' then plays the role that the
+constraint ``the coordinates are non-negative'' plays for vectors, and
+the set of positive semidefinite matrices plays the role of the orthant
+$\R^n_+$. This section shows that this set is a closed convex cone and
+describes it.
+
+Let $\Sym_n$ be the vector space of real symmetric $n\times n$
+matrices, with the inner product and the norm
+\[
+  \inner XY=\tr(XY)=\sum_{i,j=1}^nX_{ij}Y_{ij},\qquad
+  \norm X_F=\sqrt{\inner XX}=\Bigl(\sum_{i,j}X_{ij}^2\Bigr)^{1/2}
+\]
+(the second expression of $\inner XY$ uses $Y_{ji}=Y_{ij}$). A
+symmetric matrix is determined by its entries on and above the
+diagonal, so $\Sym_n$ has dimension $\frac{n(n+1)}2$. An orthonormal basis of
+$\Sym_n$ identifies $\Sym_n$ with $\R^{n(n+1)/2}$, inner product
+included; so the definitions and the results of this chapter apply to
+subsets of $\Sym_n$, with $\norm\cdot_F$ as the Euclidean norm.
+
+A matrix $X\in\Sym_n$ is \emph{positive semidefinite}, written
+$X\psd0$, if $v\tp Xv\ge0$ for all $v\in\R^n$, and \emph{positive
+definite}, written $X\succ0$, if $v\tp Xv>0$ for all $v\ne0$
+(\linalg{Definition~10.10}). We write
+\[
+  \Sym_n^+=\{X\in\Sym_n:X\psd0\},\qquad
+  \Sym_n^{++}=\{X\in\Sym_n:X\succ0\},
+\]
+and $X\psd Y$ when $X-Y\psd0$. Two facts from linear algebra are used.
+\begin{itemize}
+  \item \emph{Spectral decomposition}
+        (\linalg{Theorem~10.8 and Corollary~10.9}): every $X\in\Sym_n$
+        is
+        \begin{equation}
+        \label{sets:eq:spectral}
+          X=\sum_{i=1}^n\lambda_i\,u_iu_i\tp,
+        \end{equation}
+        where $u_1,\dots,u_n$ is an orthonormal basis of $\R^n$ made of
+        eigenvectors of $X$ and $\lambda_i$ is the eigenvalue of $u_i$.
+  \item $X\psd0$ if and only if all the eigenvalues of $X$ are
+        non-negative (\linalg{Theorem~10.11}).
+\end{itemize}
+For instance, the matrix
+$\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ has the eigenvalues
+$3$ and $1$, with unit eigenvectors $u_1=\frac1{\sqrt2}(1,1)$ and
+$u_2=\frac1{\sqrt2}(1,-1)$, and \eqref{sets:eq:spectral} reads
+\[
+  \begin{pmatrix}2&1\\1&2\end{pmatrix}
+  =3\cdot\frac12\begin{pmatrix}1&1\\1&1\end{pmatrix}
+  +1\cdot\frac12\begin{pmatrix}1&-1\\-1&1\end{pmatrix}.
+\]
+Both eigenvalues are positive, so this matrix is positive semidefinite.
+The link between positivity and the inner product of $\Sym_n$ is the
+identity, valid for $X\in\Sym_n$ and $v\in\R^n$,
+\begin{equation}
+\label{sets:eq:quadratic-form}
+  v\tp Xv=\sum_{i,j}X_{ij}v_iv_j=\sum_{i,j}X_{ij}(vv\tp)_{ij}
+  =\inner X{vv\tp}.
+\end{equation}
+This identity says that $v\tp Xv$ is a \emph{linear} function of $X$. With
+\eqref{sets:eq:spectral}, since $v\tp(u_iu_i\tp)v=\inner{u_i}v^2$, and
+by Parseval's identity $\sum_i\inner{u_i}v^2=\norm v^2$
+(\linalg{Proposition~9.10}),
+\begin{equation}
+\label{sets:eq:rayleigh}
+  v\tp Xv=\sum_{i=1}^n\lambda_i\inner{u_i}v^2
+  \ge\Bigl(\min_i\lambda_i\Bigr)\sum_{i=1}^n\inner{u_i}v^2
+  =\Bigl(\min_i\lambda_i\Bigr)\norm v^2 .
+\end{equation}
+
+\bookroom{9\baselineskip}
+\begin{proposition}[The positive semidefinite cone]
+\label{sets:prop:psd-cone}
+\begin{enumerate}
+  \item $\Sym_n^+$ is a closed convex cone of $\Sym_n$.
+  \item The interior of $\Sym_n^+$ is $\Sym_n^{++}$. Consequently
+        $\aff\Sym_n^+=\Sym_n$ and $\ri\Sym_n^+=\Sym_n^{++}$.
+  \item $\Sym_n^+=\cone\{vv\tp:v\in\R^n\}$; more precisely, every
+        $X\in\Sym_n^+$ is a conic combination of at most $n$ matrices
+        $vv\tp$.
+  \item For $X\in\Sym_n$: $X\psd0$ if and only if $\inner XY\ge0$ for
+        every $Y\in\Sym_n^+$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) By \eqref{sets:eq:quadratic-form},
+\[
+  \Sym_n^+=\bigcap_{v\in\R^n}H_v,\qquad
+  H_v=\{X\in\Sym_n:\inner X{vv\tp}\ge0\}.
+\]
+Each $H_v$ is a convex cone: if $\inner X{vv\tp}\ge0$,
+$\inner Y{vv\tp}\ge0$ and $t\ge0$, then $\inner{tX}{vv\tp}\ge0$ and
+$\inner{X+Y}{vv\tp}\ge0$ (\cref{sets:lem:convex-cone}). Each $H_v$ is
+closed: if $X_j\in H_v$ and $X_j\to X$, then
+$\inner{X_j}{vv\tp}\to\inner X{vv\tp}$, because
+$\abs{\inner{X_j-X}{vv\tp}}\le\norm{X_j-X}_F\norm{vv\tp}_F$ by the
+Cauchy--Schwarz inequality (\linalg{Theorem~9.6}); so
+$\inner X{vv\tp}\ge0$. An intersection of closed sets is closed
+(\topo{Theorem~4.8}(iv)), an intersection of convex sets is convex
+(\cref{sets:prop:operations}(i)), and an intersection of cones is a
+cone (if $X$ is in every $H_v$ and $t\ge0$, so is $tX$).
+
+(ii) \emph{Step 1: a bound.} For $Z\in\Sym_n$ and $v\in\R^n$, by
+\eqref{sets:eq:quadratic-form} and the Cauchy--Schwarz inequality,
+\[
+  \abs{v\tp Zv}=\abs{\inner Z{vv\tp}}\le\norm Z_F\,\norm{vv\tp}_F
+  =\norm Z_F\,\norm v^2,
+\]
+because $\norm{vv\tp}_F^2=\sum_{i,j}v_i^2v_j^2=\bigl(\sum_iv_i^2\bigr)^2
+=\norm v^4$.
+
+\emph{Step 2: $\Sym_n^{++}\subset\intr\Sym_n^+$.} Let $X\succ0$. Each
+eigenvalue of $X$ is positive: if $Xu=\lambda u$ with $\norm u=1$, then
+$\lambda=u\tp Xu>0$. Let $r=\min_i\lambda_i>0$, and let $Y\in\Sym_n$
+with $\norm{Y-X}_F<r$. For $v\ne0$, by \eqref{sets:eq:rayleigh} and
+Step 1 (with $Z=Y-X$),
+\[
+  v\tp Yv=v\tp Xv+v\tp(Y-X)v\ge r\norm v^2-\norm{Y-X}_F\norm v^2
+  =\bigl(r-\norm{Y-X}_F\bigr)\norm v^2>0 .
+\]
+So the ball $B(X,r)$ of $\Sym_n$ is contained in $\Sym_n^{++}\subset
+\Sym_n^+$; therefore $X\in\intr\Sym_n^+$.
+
+\emph{Step 3: $\intr\Sym_n^+\subset\Sym_n^{++}$.} Let $X\in\Sym_n^+$
+be not positive definite: there is $v\ne0$ with $v\tp Xv=0$. For
+$\eps>0$ let $Y=X-\eps vv\tp$. Then $\norm{Y-X}_F=\eps\norm v^2$ and
+\[
+  v\tp Yv=v\tp Xv-\eps\,v\tp vv\tp v=0-\eps\norm v^4<0,
+\]
+so $Y\notin\Sym_n^+$. Every ball centred at $X$ contains such a $Y$
+(take $\eps$ small); so $X\notin\intr\Sym_n^+$.
+
+\emph{Step 4: the consequences.} The identity matrix is positive
+definite, so $\intr\Sym_n^+\ne\varnothing$; therefore, by
+\cref{sets:cor:interior}, $\aff\Sym_n^+=\Sym_n$ and
+$\ri\Sym_n^+=\intr\Sym_n^+=\Sym_n^{++}$.
+
+(iii) Each $vv\tp$ is in $\Sym_n^+$: the matrix $vv\tp$ is symmetric and
+$w\tp vv\tp w=\inner vw^2\ge0$. By (i), $\Sym_n^+$ is a convex cone;
+therefore, by \cref{sets:prop:conic-hull}(i),
+$\cone\{vv\tp:v\in\R^n\}\subset\Sym_n^+$. Conversely let $X\psd0$. In
+the decomposition \eqref{sets:eq:spectral} all the $\lambda_i$ are
+non-negative, so $X=\sum_{i=1}^n\lambda_iu_iu_i\tp$ is a conic
+combination of the $n$ matrices $u_iu_i\tp$.
+
+(iv) Suppose $\inner XY\ge0$ for all $Y\psd0$. For $v\in\R^n$, the
+matrix $vv\tp$ is positive semidefinite by (iii), so
+$v\tp Xv=\inner X{vv\tp}\ge0$ by \eqref{sets:eq:quadratic-form}; hence
+$X\psd0$. Conversely let $X\psd0$ and $Y\psd0$. By (iii),
+$Y=\sum_j\alpha_jv_jv_j\tp$ with $\alpha_j\ge0$, and
+\[
+  \inner XY=\sum_j\alpha_j\inner X{v_jv_j\tp}
+  =\sum_j\alpha_j\,v_j\tp Xv_j\ge0 .
+  \qedhere
+\]
+\end{proof}
+
+Part (iv) says that the cone $\Sym_n^+$ is described by the linear
+inequalities $\inner XY\ge0$ whose coefficients $Y$ are the points of
+$\Sym_n^+$ itself; \cref{ch:separation} will call such a cone
+self-dual. The orthant has the same property: $x\in\R^n_+$ if and only
+if $\inner xy\ge0$ for all $y\in\R^n_+$.
+
+
+\begin{example}[Linear matrix inequalities]
+\label{sets:ex:lmi}
+Let $M_0,M_1,\dots,M_k\in\Sym_n$. The map $F\colon\R^k\to\Sym_n$,
+$F(x)=M_0+x_1M_1+\dots+x_kM_k$, is affine, so the set
+\[
+  F^{-1}(\Sym_n^+)=\{x\in\R^k:M_0+x_1M_1+\dots+x_kM_k\psd0\}
+\]
+is convex by \cref{sets:prop:operations}(vi), and closed, because $F$
+is continuous and $\Sym_n^+$ is closed (\topo{Theorem~7.6}(iii)). The
+constraint sets of the semidefinite programs of \cref{ch:conic} are of
+this form; \cref{sets:ex:psd2} ends with an instance.
+\end{example}
+
+\bookroom{40\baselineskip}
+\begin{example}[The cone $\Sym_2^+$]
+\label{sets:ex:psd2}
+A matrix of $\Sym_2$ is
+$X=\begin{psmallmatrix}x&y\\y&z\end{psmallmatrix}$, with three free
+entries. Its eigenvalues $\lambda_1,\lambda_2$ satisfy
+$\lambda_1+\lambda_2=\tr X=x+z$ and $\lambda_1\lambda_2=\det X=xz-y^2$.
+Two real numbers are both non-negative if and only if their sum and
+their product are non-negative (a non-negative product means that the
+two numbers have the same sign or that one of them is $0$). Hence
+\[
+  X\psd0\iff x+z\ge0\ \text{ and }\ xz-y^2\ge0 .
+\]
+Change coordinates: $p=\frac{x-z}2$, $q=y$, $w=\frac{x+z}2$, so that
+$x=w+p$, $z=w-p$ and $xz-y^2=w^2-p^2-q^2$. The condition becomes
+$w\ge0$ and $w^2\ge p^2+q^2$, that is,
+\[
+  X\psd0\iff\sqrt{p^2+q^2}\le w .
+\]
+In the coordinates $(p,q,w)$, the cone $\Sym_2^+$ is the second-order
+cone of \cref{sets:ex:cones}(iii), a solid circular cone with axis $w$
+(\cref{sets:fig:psd}). By \cref{sets:prop:psd-cone}(ii), the positive
+definite matrices are the points inside, $\sqrt{p^2+q^2}<w$; the
+points of the surface other than $0$ have $\det X=0$ and $\tr X>0$, so
+their eigenvalues are $0$ and $\tr X$: these are the matrices
+$\lambda\,uu\tp$ of rank one. Three matrices, with their coordinates
+$(p,q,w)$:
+\[
+  \begin{pmatrix}2&1\\1&2\end{pmatrix}:\ (0,1,2),\qquad
+  \begin{pmatrix}1&1\\1&1\end{pmatrix}:\ (0,1,1),\qquad
+  \begin{pmatrix}1&2\\2&1\end{pmatrix}:\ (0,2,1).
+\]
+The first one is inside the cone ($\sqrt{0+1}<2$), positive definite.
+The second is on the surface ($\sqrt{0+1}=1$); this matrix is $vv\tp$
+for $v=(1,1)$. The third is outside ($\sqrt{0+4}>1$), not positive
+semidefinite: the determinant of the third matrix is $1-4=-3$.
+
+An instance of \cref{sets:ex:lmi}: for $x\in\R^2$, the matrix
+$\begin{psmallmatrix}1+x_1&x_2\\x_2&1-x_1\end{psmallmatrix}$ has the
+coordinates $(p,q,w)=(x_1,x_2,1)$, so this matrix is positive
+semidefinite exactly when $\sqrt{x_1^2+x_2^2}\le1$: the set of
+\cref{sets:ex:lmi} is here the closed unit disc.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x={(-0.45cm,-0.28cm)}, y={(1cm,0cm)}, z={(0cm,1cm)},
+    scale=1.2, >=Stealth]
+  % silhouette: apex, the arc of the top circle between the two
+  % tangent generators (angles -50.98 and 99.44 degrees), and the disc
+  \fill[bookaccent!14] (0,0,0)
+    -- plot[domain=-50.98:99.44, samples=40, variable=\t]
+       ({2*cos(\t)},{2*sin(\t)},2) -- cycle;
+  \fill[bookaccent!22] plot[domain=0:360, samples=60, variable=\t]
+    ({2*cos(\t)},{2*sin(\t)},2) -- cycle;
+  \draw[bookaccent, thick] plot[domain=0:360, samples=60, variable=\t]
+    ({2*cos(\t)},{2*sin(\t)},2) -- cycle;
+  \draw[bookaccent, thick] (0,0,0)
+    -- ({2*cos(-50.98)},{2*sin(-50.98)},2);
+  \draw[bookaccent, thick] (0,0,0) -- ({2*cos(99.44)},{2*sin(99.44)},2);
+  \draw[->, black!60] (0,0,0) -- (2.6,0,0) node[left] {$p$};
+  \draw[->, black!60] (0,0,0) -- (0,3.2,0) node[right] {$q$};
+  \draw[->, black!60] (0,0,0) -- (0,0,2.9) node[above] {$w$};
+  % the three matrices of the example, in the plane p = 0
+  \draw[black, thick, dashed] (0,0,0) -- (0,2,2);
+  \fill[bookdef] (0,1,2) circle (1.5pt);
+  \node[bookdef, below left=-1pt] at (0,1,2) {\small$(0,1,2)$};
+  \fill[bookexample] (0,1,1) circle (1.5pt);
+  \node[bookexample, below right=-1pt] at (0,1,1) {\small$(0,1,1)$};
+  \fill[bookpitfall] (0,2,1) circle (1.5pt);
+  \node[bookpitfall, right=1pt] at (0,2,1) {\small$(0,2,1)$};
+  \fill (0,0,1) circle (1.2pt) node[left=1pt] {$I$};
+\end{tikzpicture}
+\caption{The cone $\Sym_2^+$ in the coordinates $p=\frac{x-z}2$, $q=y$,
+$w=\frac{x+z}2$ of the matrix
+$\begin{psmallmatrix}x&y\\y&z\end{psmallmatrix}$, cut at height $w=2$
+(blue). The identity matrix $I$ is the point $(0,0,1)$ of the axis. The
+three matrices of \cref{sets:ex:psd2} lie in the plane $p=0$: $(0,1,2)$
+(green) is inside the cone, $(0,1,1)$ (orange) is on the surface, on
+the dashed generator through $(0,2,2)$, and $(0,2,1)$ (red) is
+outside.}
+\label{sets:fig:psd}
+\end{figure}
+
+\begin{mlthread}[Convex sets in machine learning]
+\emph{Probabilities and softmax.} A model that classifies into $k$
+classes outputs a point of the simplex $\simplex k$. The map
+$\operatorname{softmax}\colon\R^k\to\R^k$,
+$\operatorname{softmax}(z)_i=e^{z_i}/\sum_je^{z_j}$, has all its
+values in $\ri\simplex k$, the probability vectors with positive
+coordinates (\cref{sets:ex:ri-simplex}), and every
+$\lambda\in\ri\simplex k$ is a value: at
+$z=(\log\lambda_1,\dots,\log\lambda_k)$,
+$\operatorname{softmax}(z)_i=\lambda_i/\sum_j\lambda_j=\lambda_i$. So a
+softmax layer parametrizes exactly the relative interior of the
+simplex. A one-hot label $e_i$ is on the relative boundary and is never
+an output: for $k\ge2$, $\operatorname{softmax}(z)_i<1$, so the
+cross-entropy loss $-\log\operatorname{softmax}(z)_i$ is positive for
+every $z$.
+
+\emph{Attention and averaging.} An attention layer computes
+$\sum_j\alpha_jv_j$ with
+$\alpha=\operatorname{softmax}(\text{scores})\in\simplex k$: a
+convex combination of the value vectors $v_j$, hence a point of
+$\conv\{v_1,\dots,v_k\}$ (\cref{sets:prop:hull-combinations}). The same
+holds for the mean of a data set, for the centroids of $k$-means, and
+for the average of the parameters of several models. By Carath\'eodory's
+theorem (\cref{sets:thm:caratheodory}), the mean of any number of points
+of $\R^n$ is also a weighted mean of at most $n+1$ of them.
+
+\emph{Covariances and kernels.} An empirical covariance matrix
+$\frac1N\sum_k(x_k-\bar x)(x_k-\bar x)\tp$ is a conic combination of
+matrices $vv\tp$, hence positive semidefinite
+(\cref{sets:prop:psd-cone}(iii)). The Gram matrices of kernels are
+positive semidefinite as well, and since $\Sym_n^+$ is a convex cone, a
+combination of kernels with non-negative coefficients has positive
+semidefinite Gram matrices: sums and positive multiples of kernels are
+kernels.
+\end{mlthread}
+
+\begin{sources}
+\textbf{Boyd--Vandenberghe}, Sections~2.1 to~2.3: affine and convex
+sets, hulls and cones (2.1), relative interior (2.1.3, definition
+only), the positive semidefinite cone (2.2.5), operations (2.3).
+\textbf{Moklyachuk}, Sections~2.1 to~2.3: hulls (Theorem~2.7),
+Carath\'eodory's theorem in its convex, conic and affine forms
+(Theorem~2.8), closedness of polyhedral cones (Theorem~2.10), relative
+interior (Definition~2.13, Lemma~2.9, Theorems~2.14 and~2.15).
+\textbf{Gallier--Quaintance}, Section~8.2 (convex sets, hulls,
+Carath\'eodory's theorem stated) and Definition~15.9 (relative
+interior). \textbf{Beck} quotes the non-emptiness of the relative
+interior without proof (Theorem~3.17). \textbf{Krantz}, Section~1.1:
+convex hulls, and Radon's theorem (Proposition~1.5), which is
+\cref{sets:exr:radon}. \textbf{Nesterov}, Definition~2.1.1. The
+standard reference for relative interiors, followed here for
+\cref{sets:prop:ri-segment,sets:prop:ri-closure,sets:prop:ri-operations},
+is R.~T.~Rockafellar, \emph{Convex Analysis} (Princeton, 1970),
+Section~6.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item A set is convex if it contains the segment between any two of
+        its points. Intersections, sums, multiples, products, images
+        and preimages by affine maps, closures and interiors of convex
+        sets are convex (\cref{sets:prop:operations,sets:prop:closure}).
+  \item The convex hull $\conv S$ is the smallest convex set containing
+        $S$, and the set of all convex combinations of points of $S$
+        (\cref{sets:prop:hull-combinations}). In $\R^n$, $n+1$ points
+        are enough (\cref{sets:thm:caratheodory}); the hull of a
+        compact set is compact (\cref{sets:cor:hull-compact}).
+  \item A cone is stable under multiplication by $t\ge0$. A non-zero
+        point of $\cone S$ is a positive combination of linearly
+        independent vectors of $S$
+        (\cref{sets:thm:conic-caratheodory}); a cone with finitely many
+        generators is closed (\cref{sets:thm:fg-cone-closed}).
+  \item The relative interior $\ri C$ is the interior of $C$ inside
+        the affine hull of $C$. For a non-empty convex set it is not
+        empty and has the same affine hull
+        (\cref{sets:thm:ri-nonempty}).
+  \item Segment principle: from $x\in\ri C$ to $y\in\cl C$, all the
+        points except possibly $y$ are in $\ri C$
+        (\cref{sets:prop:ri-segment}). Hence $\cl(\ri C)=\cl C$ and
+        $\ri(\cl C)=\ri C$ (\cref{sets:prop:ri-closure}).
+  \item The relative interior passes to affine images, products and
+        sums; to intersections and preimages when the relative
+        interiors meet (\cref{sets:prop:ri-operations}).
+  \item $\Sym_n^+$ is a closed convex cone, generated by the matrices
+        $vv\tp$, with interior $\Sym_n^{++}$; and $X\psd0$ if and only
+        if $\inner XY\ge0$ for all $Y\psd0$
+        (\cref{sets:prop:psd-cone}).
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Convex or not]
+\label{sets:exr:convex-or-not}
+Decide which of the following sets are convex, with a proof.
+\begin{enumerate}
+  \item $\{x\in\R^n:\norm{x-a}\le\norm{x-b}\}$, for $a\ne b$ in $\R^n$
+        (the points at least as close to $a$ as to $b$).
+  \item $\{x\in\R^2:x_2\ge x_1^2\}$.
+  \item $\{x\in\R^2:x_2\le x_1^2\}$.
+  \item $\{x\in\R^n:\abs{x_i}\le1\text{ for all }i,\ \sum_ix_i=0\}$.
+\end{enumerate}
+\hint{For (i), square both sides. For (ii), compute
+$(1-t)a^2+tb^2-((1-t)a+tb)^2$.}
+\end{exercise}
+
+\begin{exercise}[Sums of multiples]
+\label{sets:exr:multiples}
+Let $C\subset\R^n$ be convex and $s,t\ge0$. Show that
+$(s+t)C=sC+tC$. Show that the inclusion $(s+t)S\subset sS+tS$ holds for
+every set $S$, and that equality fails for $S=\{0,1\}\subset\R$ and
+$s=t=1$.
+\end{exercise}
+
+\begin{exercise}[The hull of a sum]
+\label{sets:exr:hull-sum}
+Let $S,T\subset\R^n$ be non-empty. Show that
+$\conv(S+T)=\conv S+\conv T$.
+\hint{For $\supset$, first fix $y\in T$ and show
+$\conv S+y\subset\conv(S+T)$.}
+\end{exercise}
+
+\begin{exercise}[Hulls of bounded sets and of open sets]
+\label{sets:exr:hull-open}
+Let $S\subset\R^n$.
+\begin{enumerate}
+  \item If $\norm x\le\rho$ for all $x\in S$, show that
+        $\norm x\le\rho$ for all $x\in\conv S$.
+  \item If $S$ is open, show that $\conv S$ is open.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Carath\'eodory with affinely independent points]
+\label{sets:exr:affine-caratheodory}
+\begin{enumerate}
+  \item Show that points $x_0,\dots,x_k$ of $\R^n$ are affinely
+        independent if and only if the vectors
+        $(x_0,1),\dots,(x_k,1)$ of $\R^{n+1}$ are linearly independent.
+  \item Let $S\subset\R^n$ be non-empty, of dimension $d$. Show that
+        every point of $\conv S$ is a convex combination, with positive
+        weights, of affinely independent points of $S$, and that these
+        are at most $d+1$ points.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Radon's theorem]
+\label{sets:exr:radon}
+Let $x_1,\dots,x_k$ be points of $\R^n$ with $k\ge n+2$. Show that
+$\{1,\dots,k\}$ can be split into two disjoint non-empty sets $I$ and
+$I^c$ such that $\conv\{x_i:i\in I\}$ and $\conv\{x_i:i\in I^c\}$ have
+a common point. Find such a splitting, and a common point, for the four
+points $(0,0)$, $(4,0)$, $(4,4)$, $(0,4)$ of the plane.
+\hint{The $k$ vectors $(x_i,1)$ of $\R^{n+1}$ are linearly dependent.
+Sort the coefficients of a dependence relation by sign.}
+\end{exercise}
+
+\begin{exercise}[The cone generated by a compact set]
+\label{sets:exr:compact-cone}
+Let $S\subset\R^n$ be compact with $0\notin\conv S$. Show that
+$\cone S$ is closed. Which hypothesis fails in the example ``Infinitely
+many generators: a cone that is not closed''
+(p.~\pageref{sets:ex:disc-cone})?
+\hint{Use \cref{sets:prop:conic-hull}(ii) and
+\cref{sets:cor:hull-compact}; a sequence $s_jy_j$ that converges, with
+$\norm{y_j}\ge\delta>0$, has bounded $s_j$.}
+\end{exercise}
+
+\begin{exercise}[A disc in space; a dense convex set]
+\label{sets:exr:disc}
+\begin{enumerate}
+  \item Let $C=\{x\in\R^3:x_1^2+x_2^2\le1,\ x_3=0\}$. Find $\aff C$,
+        $\intr C$ and $\ri C$.
+  \item Let $E$ be an affine subspace of $\R^n$ and $C\subset E$ a
+        convex set with $\cl C=E$. Show that $C=E$. In particular the
+        only convex set that is dense in $\R^n$ is $\R^n$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Density matrices]
+\label{sets:exr:spectraplex}
+Let $T=\{X\in\Sym_n:X\psd0,\ \tr X=1\}$.
+\begin{enumerate}
+  \item Show that $T$ is convex and compact.
+  \item Show that $T=\conv\{uu\tp:u\in\R^n,\ \norm u=1\}$.
+  \item Show that $\ri T=\{X\in\Sym_n:X\succ0,\ \tr X=1\}$.
+\end{enumerate}
+\hint{For (iii), $T$ is the intersection of $\Sym_n^+$ and of an affine
+subspace; use \cref{sets:prop:ri-operations}(iv).}
+\end{exercise}
+
+\begin{exercise}[Orthogonal positive semidefinite matrices]
+\label{sets:exr:psd-orthogonal}
+Let $X,Y\in\Sym_n^+$.
+\begin{enumerate}
+  \item Show that if $v\tp Xv=0$ for some $v\in\R^n$, then $Xv=0$.
+  \item Show that if $\inner XY=0$, then $XY=0$ (the zero matrix).
+  \item Give two non-zero matrices $X,Y\in\Sym_2^+$ with
+        $\inner XY=0$.
+\end{enumerate}
+\hint{For (i) use \eqref{sets:eq:rayleigh}; for (ii) write $Y$ as in
+\cref{sets:prop:psd-cone}(iii).}
+\end{exercise}
