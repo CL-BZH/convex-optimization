@@ -113,9 +113,9 @@ Strict separation asks for a gap between the two sets, measured along
 $a$: a slab $\{x:\beta_1<\inner ax<\beta_2\}$ of positive width that
 neither set enters. Some books call this \emph{strong} separation, and
 call strict the weaker requirement $\inner ax<\beta<\inner ay$ for all
-$x\in C$, $y\in D$; the counterexample of \cref{separation:fig:hyperbola}
-fails both. Proper separation excludes the useless case where both sets
-lie inside the hyperplane (\cref{separation:fig:kinds}).
+$x\in C$, $y\in D$; the two sets of the counterexample on
+p.~\pageref{separation:ex:hyperbola} can be separated in neither of
+these two ways.
 
 \begin{figure}[H]
 \centering
@@ -161,6 +161,12 @@ line (drawn on either side of that line to be seen) are separated by
 that line, which contains both: the separation is not proper.}
 \label{separation:fig:kinds}
 \end{figure}
+
+\Cref{separation:fig:kinds} shows the three situations. Proper
+separation excludes only the useless case of the right panel, where
+both sets lie inside the hyperplane; in the middle panel the square $D$
+lies partly inside the hyperplane and the disc $C$ does not, so the
+separation is proper.
 
 \subsection{The theorem}
 
@@ -406,14 +412,23 @@ intersection is exactly $C$ (\cref{separation:cor:half-spaces}).}
 \label{separation:fig:half-spaces}
 \end{figure}
 
-For the closed unit disc, the half-spaces $H_{\le}(a,1)$ with $\norm
-a=1$ suffice: a point $z$ with $\norm z>1$ violates the inequality of
-normal $a=z/\norm z$, since $\inner az=\norm z>1$, while every $x$ of
+\Cref{separation:fig:half-spaces} illustrates the corollary for the
+closed unit disc, with eight of the half-spaces $H_{\le}(a,1)$,
+$\norm a=1$. All these half-spaces together give the disc: a point $z$
+with $\norm z>1$ violates the inequality of normal $a=z/\norm z$,
+since $\inner az=\norm z>1$, while every $x$ of
 the disc satisfies $\inner ax\le\norm a\norm x\le1$ by the
-Cauchy--Schwarz inequality. \Cref{separation:fig:half-spaces} shows
-eight of them. Infinitely many half-spaces are needed for the disc;
-the sets that need only finitely many are the polyhedra of
-\cref{separation:sec:polyhedra}.
+Cauchy--Schwarz inequality. Finitely many of these half-spaces never
+suffice. Let $a_1,\dots,a_k$ be unit vectors and $u$ a unit vector
+different from all of them. For each $i$,
+$\norm{a_i-u}^2=2-2\inner{a_i}u>0$, so $\inner{a_i}u<1$. Let
+$\theta=\max(\frac12,\max_i\inner{a_i}u)$, a number with $0<\theta<1$.
+The point $z=u/\theta$ satisfies
+$\inner{a_i}z=\inner{a_i}u/\theta\le1$ for every $i$, so $z$ is in the
+$k$ half-spaces $H_{\le}(a_i,1)$; and $\norm z=1/\theta>1$, so $z$ is
+not in the disc. In the figure, the corners of the octagon are such
+points. The sets that are intersections of finitely many half-spaces
+are the polyhedra of \cref{separation:sec:polyhedra}.
 
 \begin{pitfall}[Closed and convex, both needed]
 \pagelabel{separation:pit:half-spaces}
@@ -425,9 +440,11 @@ larger set $\cl\conv S$ (\cref{separation:cor:half-spaces}). For the
 open unit disc $S$, $\conv S=S$ and $\cl\conv S$ is the closed unit
 disc. For the unit circle $S$, $\conv S$ is the closed unit disc as
 well: $\conv S$ is contained in the closed disc, which is convex and
-contains $S$; and a point $x$ of the closed disc lies on a segment
-whose two end points are on the circle (a chord through $x$), so
-$x\in\conv S$.
+contains $S$; and a point $x=(x_1,x_2)$ of the closed disc lies on the
+horizontal chord through $x$: with $h=\sqrt{1-x_2^2}$, the points
+$(-h,x_2)$ and $(h,x_2)$ are on the circle, and $x_1^2\le1-x_2^2=h^2$
+gives $-h\le x_1\le h$, so $x$ is on the segment between them and
+$x\in\conv S$ (if $h=0$ the two points coincide with $x$).
 \end{pitfall}
 
 % =====================================================================
@@ -520,13 +537,44 @@ closest points $c_\star$ and $d_\star$, and cut the segment between
 them at a right angle. The slab between the two hyperplanes through
 $c_\star$ and $d_\star$ has width $\norm{d_\star-c_\star}$, the distance
 between the sets, and no slab that separates the sets is wider
-(\cref{separation:exr:margin}).
+(\cref{separation:exr:margin}). \Cref{separation:fig:strict} shows the
+construction for the two sets of \cref{separation:ex:disc}.
 \end{intuition}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \clip (-1.3,-1.3) rectangle (4.3,3.6);
+  \fill[bookdef!22] (0.4,3.6) -- (4.3,-0.3) -- (4.3,3.6) -- cycle;
+  \draw[bookdef, thick] (0.4,3.6) -- (4.3,-0.3);
+  \fill[bookaccent!22] (0,0) circle (1);
+  \draw[bookaccent, thick] (0,0) circle (1);
+  \draw[bookpitfall, thick] (-0.9,3.607) -- (4,-1.293);
+  \draw[black!60, dashed] (-1.3,2.714) -- (2.714,-1.3);
+  \draw[->, bookpitfall, very thick] (0.707,0.707) -- (2,2);
+  \fill (0.707,0.707) circle (1.5pt);
+  \fill (2,2) circle (1.5pt);
+  \node[bookaccent] at (-0.2,-0.2) {$C$};
+  \node[bookdef] at (3.5,2.9) {$D$};
+  \node[anchor=east] at (0.64,0.6) {$c_\star$};
+  \node[above right] at (2.02,2.0) {$d_\star$};
+  \node[bookpitfall] at (1.95,1.6) {$a$};
+\end{tikzpicture}
+\caption{The ruler construction of \cref{separation:cor:strict}, for
+the sets of \cref{separation:ex:disc}: the disc $C$ (blue) and the
+half-plane $D$ (green), their closest points $c_\star$ and $d_\star$,
+the red arrow $a=d_\star-c_\star$, and the red line through the middle
+of the segment, orthogonal to $a$. The dashed grey line is the
+hyperplane through $c_\star$; the boundary of $D$ is the one through
+$d_\star$.}
+\label{separation:fig:strict}
+\end{figure}
 
 \begin{example}[A disc and a half-plane]
 \label{separation:ex:disc}
 In $\R^2$ let $C$ be the closed unit disc, which is compact and convex,
-and $D=\{y:y_1+y_2\ge4\}$, a closed half-plane. They are disjoint: for
+and $D=\{y:y_1+y_2\ge4\}$, a closed half-plane
+(\cref{separation:fig:strict}). They are disjoint: for
 $x\in C$, the Cauchy--Schwarz inequality gives
 $x_1+x_2=\inner{(1,1)}x\le\sqrt2\,\norm x\le\sqrt2<4$.
 
@@ -549,31 +597,17 @@ the distance between the sets is
 $\norm a=s\sqrt2=2\sqrt2-1\approx\sepDiscGap$. The midpoint of
 $c_\star$ and $d_\star$ is $\approx(\sepDiscMid,\sepDiscMid)$, and the
 hyperplane through it orthogonal to $a$ is the line
-$x_1+x_2=2+\frac1{\sqrt2}\approx\sepDiscLevel$
-(\cref{separation:fig:strict}, left).
+$x_1+x_2=2+\frac1{\sqrt2}\approx\sepDiscLevel$, the red line of
+\cref{separation:fig:strict}.
 \end{example}
+
+
+If neither set is compact, the conclusion can fail, although both sets
+are closed: two closed sets can come arbitrarily close to each other
+without meeting (\cref{separation:fig:hyperbola}).
 
 \begin{figure}[H]
 \centering
-\noindent
-\begin{tikzpicture}[scale=0.95]
-  \clip (-1.3,-1.3) rectangle (4.3,3.6);
-  \fill[bookdef!22] (0.4,3.6) -- (4.3,-0.3) -- (4.3,3.6) -- cycle;
-  \draw[bookdef, thick] (0.4,3.6) -- (4.3,-0.3);
-  \fill[bookaccent!22] (0,0) circle (1);
-  \draw[bookaccent, thick] (0,0) circle (1);
-  \draw[bookpitfall, thick] (-0.9,3.607) -- (4,-1.293);
-  \draw[black!60, dashed] (-1.3,2.714) -- (2.714,-1.3);
-  \draw[->, bookpitfall, very thick] (0.707,0.707) -- (2,2);
-  \fill (0.707,0.707) circle (1.5pt);
-  \fill (2,2) circle (1.5pt);
-  \node[bookaccent] at (-0.2,-0.2) {$C$};
-  \node[bookdef] at (3.5,2.9) {$D$};
-  \node[anchor=east] at (0.64,0.6) {$c_\star$};
-  \node[above right] at (2.02,2.0) {$d_\star$};
-  \node[bookpitfall] at (1.95,1.6) {$a$};
-\end{tikzpicture}
-\hfill
 \begin{tikzpicture}[scale=0.95]
   \clip (-0.4,-1.2) rectangle (5.6,3.7);
   \fill[bookdef!22] (-0.4,-1.2) rectangle (5.6,0);
@@ -593,24 +627,14 @@ $x_1+x_2=2+\frac1{\sqrt2}\approx\sepDiscLevel$
   \node[font=\small, right] at (2.02,0.27) {$\frac12$};
   \node[font=\small, above] at (3.0,0.36) {$\frac13$};
 \end{tikzpicture}
-\caption{Left: \cref{separation:ex:disc}. The disc $C$ (blue) and the
-half-plane $D$ (green), their closest points $c_\star$ and $d_\star$,
-the red arrow $a=d_\star-c_\star$, and the red line through the middle
-of the segment, orthogonal to $a$. The dashed grey line is the
-hyperplane through $c_\star$; the boundary of $D$ is the one through
-$d_\star$. Right: the counterexample of
-p.~\pageref{separation:ex:hyperbola}. The set $C$ above the hyperbola
-$x_1x_2=1$ (blue) and the half-plane $D$ below the red line $x_2=0$
-(green) are closed, convex and disjoint; the black segments join
-$(k,\frac1k)\in C$ to $(k,0)\in D$ for $k=1,\dots,5$ and have length
-$\frac1k$, so the distance between the sets is $0$.}
-\label{separation:fig:strict}
+\caption{The counterexample of p.~\pageref{separation:ex:hyperbola}.
+The set $C$ above the hyperbola $x_1x_2=1$ (blue) and the half-plane
+$D$ below the red line $x_2=0$ (green) are closed, convex and disjoint;
+the black segments join $(k,\frac1k)\in C$ to $(k,0)\in D$ for
+$k=1,\dots,5$ and have length $\frac1k$, so the distance between the
+sets is $0$.}
 \label{separation:fig:hyperbola}
 \end{figure}
-
-If neither set is compact, the conclusion can fail, although both sets
-are closed: two closed sets can come arbitrarily close to each other
-without meeting.
 
 \begin{example*}[Two disjoint closed convex sets that cannot be strictly
 separated]
@@ -619,7 +643,7 @@ In $\R^2$ let
 \[
   C=\{x\in\R^2:x_1>0,\ x_1x_2\ge1\},\qquad D=\{x\in\R^2:x_2\le0\}
 \]
-(\cref{separation:fig:hyperbola}, right).
+(\cref{separation:fig:hyperbola}).
 
 \emph{$C$ is closed.} If $x_1\ge0$, $x_2\ge0$ and $x_1x_2\ge1$, then
 $x_1\ne0$, so $x_1>0$. Conversely, if $x_1>0$ and $x_1x_2\ge1$, then
@@ -979,14 +1003,13 @@ $\inner ax=a_1x_1+a_2x_2\le a_1+a_2=\inner a{\bar x}$, because
 $x_1\le1$, $x_2\le1$ and the coefficients are non-negative. For
 instance $a=(1,0)$, $a=(0,1)$ and $a=(1,2)$ give the three lines
 $x_1=1$, $x_2=1$ and $x_1+2x_2=3$ through the corner
-(\cref{separation:fig:supporting}, left). At a corner the supporting
+(\cref{separation:fig:supporting-square}). At a corner the supporting
 hyperplane is not unique; the set of all possible normals is the normal
 cone of \cref{separation:sec:cones}.
 \end{example}
 
 \begin{figure}[H]
 \centering
-\noindent
 \begin{tikzpicture}[scale=1.5]
   \fill[bookaccent!22] (0,0) rectangle (1,1);
   \draw[bookaccent, thick] (0,0) rectangle (1,1);
@@ -997,7 +1020,19 @@ cone of \cref{separation:sec:cones}.
   \node[above right] at (1.0,1.02) {$\bar x$};
   \node[bookaccent] at (0.45,0.45) {$C$};
 \end{tikzpicture}
-\hfill
+\caption{Three of the supporting lines (red) of the square $C$ (blue)
+at its corner $\bar x=(1,1)$: $x_1=1$, $x_2=1$ and $x_1+2x_2=3$.}
+\label{separation:fig:supporting-square}
+\end{figure}
+
+Both hypotheses of \cref{separation:thm:supporting}, that $\bar x$ is
+not in the relative interior and that the set is convex, are needed;
+\cref{separation:fig:supporting} shows the two counterexamples that
+follow.
+
+\begin{figure}[H]
+\centering
+\noindent
 \begin{tikzpicture}[scale=1.5]
   \draw[bookpitfall, very thick] (-1.5,0) -- (1.5,0);
   \draw[bookaccent, line width=2.4pt] (-1,0.05) -- (1,0.05);
@@ -1021,17 +1056,17 @@ cone of \cref{separation:sec:cones}.
   \node[above] at (1,0.62) {$\bar x$};
   \node[bookaccent] at (0.45,0.3) {$S$};
 \end{tikzpicture}
-\caption{Left: three of the supporting lines (red) of the square $C$ at
-its corner $\bar x$. Middle: the segment $C$ (blue) in the plane and a
-point $\bar x$ of its relative interior ($C$ is drawn just above the
-line that carries it); the only supporting line at $\bar x$ is the red
-line that contains $C$, because any other line
-through $\bar x$ (dashed grey) has the two orange points of $C$ on
-opposite sides. Right: a set $S$ that is not convex; at the boundary
-point $\bar x$ of the notch no line supports $S$, since every line
-through $\bar x$ (two are dashed) has points of $S$ on both sides.}
+\caption{Left: the segment $C$ (blue) in the plane and a point
+$\bar x$ of its relative interior ($C$ is drawn just above the line
+that carries it); the only supporting line at $\bar x$ is the red line
+that contains $C$, because any other line through $\bar x$ (dashed
+grey) has the two orange points of $C$ on opposite sides. Right: a set
+$S$ (blue) that is not convex; at the boundary point $\bar x$ of the
+notch no line supports $S$, since every line through $\bar x$ (two are
+dashed) has points of $S$ on both sides.}
 \label{separation:fig:supporting}
 \end{figure}
+
 
 \begin{example*}[No proper support at a relative interior point]
 \pagelabel{separation:ex:ri-support}
@@ -1042,7 +1077,7 @@ $\inner ax=\inner a{\bar x}$ for all $x\in C$: the hyperplane contains
 $C$. This is \cref{separation:lem:touch} below, with
 $\beta=\inner a{\bar x}$. For the segment
 $C=[-1,1]\times\{0\}$ of $\R^2$ and $\bar x=(0,0)$
-(\cref{separation:fig:supporting}, middle): if $a=(a_1,a_2)$ supports
+(\cref{separation:fig:supporting}, left): if $a=(a_1,a_2)$ supports
 $C$ at $\bar x$, then $\inner a{(\pm1,0)}=\pm a_1\le0$, so $a_1=0$, and
 the supporting line is $x_2=0$, which contains $C$.
 \end{example*}
@@ -1196,33 +1231,9 @@ separation obtained is not strict in general: the sets $C$ and $D$ of
 the counterexample on p.~\pageref{separation:ex:hyperbola} are
 separated by $x_2=0$ and by no slab.
 
-\begin{example}[Sets that touch or cross]
-\label{separation:ex:proper}
-All sets are in $\R^2$ (\cref{separation:fig:proper}).
-
-\emph{A disc and a tangent line.} Let $C$ be the closed unit disc and
-$D=\{y:y_2=1\}$. They meet at $(0,1)$. Here $\ri C=\intr C=B(0,1)$ and
-$\ri D=D$ (the line $D$ is an affine subspace, so $\aff D=D$ and every
-point of $D$ is in $\ri D$). For $x\in\ri C$,
-$x_2\le\norm x<1$, so $\ri C\cap\ri D=\emptyset$, and the theorem
-promises a proper separation. The hyperplane $x_2=1$ gives one:
-$x_2\le1$ on $C$, $y_2=1\ge1$ on $D$, and $C$ is not contained in the
-line.
-
-\emph{Two segments in a corner.} Let $C=[-1,1]\times\{0\}$ and
-$D=\{0\}\times[0,1]$, which meet at the origin. Their relative
-interiors are $(-1,1)\times\{0\}$ and $\{0\}\times(0,1)$
-(\cref{sets:ex:ri-segment}): a common point
-would have $x_2=0$ and $x_2>0$. So they are properly separated; the
-line $x_2=0$ does it, with $x_2\le0$ on $C$, $x_2\ge0$ on $D$, and the
-point $(0,1)$ of $D$ off the line.
-
-\emph{Two overlapping segments.} Let $C=[-1,1]\times\{0\}$ and
-$D=[0,2]\times\{0\}$. The point $(\frac12,0)$ is in
-$\ri C\cap\ri D=(0,1)\times\{0\}$, so by the theorem $C$ and $D$ are
-not properly separated. They are separated, by the line $x_2=0$ that
-contains both.
-\end{example}
+\Cref{separation:fig:proper} shows three pairs of convex sets that
+meet; the theorem decides which pairs are properly separated, and
+\cref{separation:ex:proper} checks the answer directly.
 
 \begin{figure}[H]
 \centering
@@ -1265,6 +1276,35 @@ slightly apart to be seen); their relative interiors meet, and the only
 separating hyperplane contains both.}
 \label{separation:fig:proper}
 \end{figure}
+
+\begin{example}[Sets that touch or cross]
+\label{separation:ex:proper}
+All sets are in $\R^2$ (\cref{separation:fig:proper}).
+
+\emph{A disc and a tangent line.} Let $C$ be the closed unit disc and
+$D=\{y:y_2=1\}$. They meet at $(0,1)$. Here $\ri C=\intr C=B(0,1)$ and
+$\ri D=D$ (the line $D$ is an affine subspace, so $\aff D=D$ and every
+point of $D$ is in $\ri D$). For $x\in\ri C$,
+$x_2\le\norm x<1$, so $\ri C\cap\ri D=\emptyset$, and the theorem
+promises a proper separation. The hyperplane $x_2=1$ gives one:
+$x_2\le1$ on $C$, $y_2=1\ge1$ on $D$, and $C$ is not contained in the
+line.
+
+\emph{Two segments in a corner.} Let $C=[-1,1]\times\{0\}$ and
+$D=\{0\}\times[0,1]$, which meet at the origin. Their relative
+interiors are $(-1,1)\times\{0\}$ and $\{0\}\times(0,1)$
+(\cref{sets:ex:ri-segment}): a common point
+would have $x_2=0$ and $x_2>0$. So they are properly separated; the
+line $x_2=0$ does it, with $x_2\le0$ on $C$, $x_2\ge0$ on $D$, and the
+point $(0,1)$ of $D$ off the line.
+
+\emph{Two overlapping segments.} Let $C=[-1,1]\times\{0\}$ and
+$D=[0,2]\times\{0\}$. The point $(\frac12,0)$ is in
+$\ri C\cap\ri D=(0,1)\times\{0\}$, so by the theorem $C$ and $D$ are
+not properly separated. They are separated, by the line $x_2=0$ that
+contains both.
+\end{example}
+
 
 \begin{pitfall}[Disjoint interiors are not enough]
 \pagelabel{separation:pit:interiors}
@@ -1605,7 +1645,7 @@ $\le0$).
 This is the cone between the half-lines of directions $(0,-1)$ and
 $(-1,1)$, of opening angle $135^\circ$: its two boundary half-lines are
 orthogonal to those of $K$, since $\inner{(0,-1)}{(1,0)}=0$ and
-$\inner{(-1,1)}{(1,1)}=0$ (\cref{separation:fig:polar}, left). The
+$\inner{(-1,1)}{(1,1)}=0$ (\cref{separation:fig:polar}). The
 opening angles add up to $180^\circ$.
 
 \emph{The orthant.} $\polar{(\R^n_+)}=-\R^n_+=\{y:y\le0\}$, by
@@ -1617,7 +1657,6 @@ orthant itself: $\dcone{(\R^n_+)}=\R^n_+$.
 
 \begin{figure}[H]
 \centering
-\noindent
 \begin{tikzpicture}[scale=1.25]
   \fill[bookaccent!22] (0,0) -- (1.9,0) -- (1.9,1.9) -- cycle;
   \fill[bookpitfall!16] (0,0) -- (0,-1.6) -- (-1.7,-1.6) -- (-1.7,1.7)
@@ -1634,29 +1673,13 @@ orthant itself: $\dcone{(\R^n_+)}=\R^n_+$.
   \node[font=\small, right] at (0,-1.5) {$(0,-1)$};
   \node[font=\small, above] at (-1.5,1.7) {$(-1,1)$};
 \end{tikzpicture}
-\hfill
-\begin{tikzpicture}[scale=1.25]
-  \fill[bookexample!22] (0,0) -- (1.9,0) -- (1.9,1.9) -- (0,1.9) -- cycle;
-  \fill[bookpitfall!16] (0,0) -- (0,-1.6) -- (-1.7,-1.6) -- (-1.7,0)
-    -- cycle;
-  \draw[bookpitfall, thick] (0,-1.6) -- (0,0) -- (-1.7,0);
-  \draw[bookaccent, line width=1.8pt] (1.9,0) -- (0,0) -- (0,1.9);
-  \fill (0,0) circle (1.3pt);
-  \node[bookaccent, below] at (1.3,-0.03) {$K$};
-  \node[bookaccent, left] at (-0.03,1.3) {$K$};
-  \node[bookpitfall] at (-0.85,-0.8) {$\polar K$};
-  \node[bookexample!80!black] at (1.0,1.0) {$K^{\circ\circ}$};
-\end{tikzpicture}
-\caption{Left: the wedge $K$ generated by $(1,0)$ and $(1,1)$ (blue)
-and its polar $\polar K$ (red); the black marks show the two right
-angles between a boundary half-line of $K$ and one of $\polar K$.
-Right: a cone that is not convex, the union $K$ of the two blue
-half-lines of directions $(1,0)$ and $(0,1)$. Its polar is the red
-quadrant, and its bipolar $K^{\circ\circ}$ is the orange quadrant
-(boundary included), the closed convex hull of $K$
-(\cref{separation:thm:bipolar}).}
+\caption{The wedge $K$ generated by $(1,0)$ and $(1,1)$ (blue) and its
+polar $\polar K$ (red); both continue beyond the picture. The black
+marks show the two right angles between a boundary half-line of $K$ and
+one of $\polar K$.}
 \label{separation:fig:polar}
 \end{figure}
+
 
 \subsection{The bipolar theorem}
 
@@ -1718,11 +1741,37 @@ Step~1, $K^{\circ\circ}=M$. If $K$ is closed and convex, then
 $\conv K=K$ and $\cl K=K$, so $M=K$.
 \end{proof}
 
+When $K$ is not convex, or not closed, the bipolar is strictly larger
+than $K$; \cref{separation:fig:bipolar} shows the first of the two
+examples that follow.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.25]
+  \fill[bookexample!22] (0,0) -- (1.9,0) -- (1.9,1.9) -- (0,1.9) -- cycle;
+  \fill[bookpitfall!16] (0,0) -- (0,-1.6) -- (-1.7,-1.6) -- (-1.7,0)
+    -- cycle;
+  \draw[bookpitfall, thick] (0,-1.6) -- (0,0) -- (-1.7,0);
+  \draw[bookaccent, line width=1.8pt] (1.9,0) -- (0,0) -- (0,1.9);
+  \fill (0,0) circle (1.3pt);
+  \node[bookaccent, below] at (1.3,-0.03) {$K$};
+  \node[bookaccent, left] at (-0.03,1.3) {$K$};
+  \node[bookpitfall] at (-0.85,-0.8) {$\polar K$};
+  \node[bookexample!80!black] at (1.0,1.0) {$K^{\circ\circ}$};
+\end{tikzpicture}
+\caption{A cone that is not convex: the union $K$ of the two blue
+half-lines of directions $(1,0)$ and $(0,1)$. Its polar is the red
+quadrant, and its bipolar $K^{\circ\circ}$ is the orange quadrant
+(boundary included), the closed convex hull of $K$
+(\cref{separation:thm:bipolar}).}
+\label{separation:fig:bipolar}
+\end{figure}
+
 \begin{example*}[The bipolar of a cone that is not convex, or not
 closed]
 \pagelabel{separation:ex:bipolar}
 \emph{Not convex.} In $\R^2$ let $K=\{(t,0):t\ge0\}\cup\{(0,t):t\ge0\}$,
-the union of two half-lines (\cref{separation:fig:polar}, right). It is
+the union of two half-lines (\cref{separation:fig:bipolar}). It is
 a closed cone, and it is not convex: $(1,0)$ and $(0,1)$ are in $K$ and
 their midpoint $(\frac12,\frac12)$ is not. A vector $y$ is in
 $\polar K$ if and only if $ty_1\le0$ and $ty_2\le0$ for all $t\ge0$,
@@ -2039,7 +2088,31 @@ $0\le\inner by<0$.
 The certificate exists because the cone generated by the columns is
 closed. For cones that are not finitely generated, the image of a
 closed convex cone under a linear map need not be closed, and the
-alternative breaks down.
+alternative breaks down. \Cref{separation:fig:farkas-psd} shows the
+image cone of the pitfall that follows.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  \fill[bookaccent!22] (0,-1.5) rectangle (3.2,1.9);
+  \draw[->, black!50] (-1.2,0) -- (3.5,0) node[right] {$u$};
+  \draw[bookaccent, thick, dashed] (0,-1.5) -- (0,1.9);
+  \node[black!60, above] at (0,1.9) {$v$};
+  \fill[bookaccent] (0,0) circle (1.8pt);
+  \fill[bookpitfall] (0,1) circle (1.8pt);
+  \foreach \e in {1.6,0.8,0.4,0.2} {\fill[bookdef] (\e,1) circle (1.3pt);}
+  \node[bookpitfall, left] at (-0.05,1) {$b=(0,1)$};
+  \node[bookdef, font=\small, above] at (1.2,1.05) {$F(X_\eps)=(\eps,1)$};
+  \node[bookaccent] at (2.2,-0.8) {$F(\Sym_2^+)$};
+  \node[bookaccent, font=\small, below left] at (0,0) {$(0,0)$};
+\end{tikzpicture}
+\caption{The image $F(\Sym_2^+)$ of the pitfall: the open half-plane
+$u>0$ (blue) together with the origin (blue dot); the dashed part of
+the $v$-axis is not in the image. The red point $b=(0,1)$ is not in the
+image, and it is the limit of the green points $F(X_\eps)=(\eps,1)$,
+drawn for $\eps=1.6,\ 0.8,\ 0.4,\ 0.2$.}
+\label{separation:fig:farkas-psd}
+\end{figure}
 
 \begin{pitfall}[Farkas' lemma needs finitely many generators]
 \pagelabel{separation:pit:farkas-psd}
@@ -2083,28 +2156,6 @@ it off. This phenomenon is the source of the duality gaps of
 semidefinite programs in \cref{ch:conic}.
 \end{pitfall}
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[scale=1.0]
-  \fill[bookaccent!22] (0,-1.5) rectangle (3.2,1.9);
-  \draw[->, black!50] (-1.2,0) -- (3.5,0) node[right] {$u$};
-  \draw[bookaccent, thick, dashed] (0,-1.5) -- (0,1.9);
-  \node[black!60, above] at (0,1.9) {$v$};
-  \fill[bookaccent] (0,0) circle (1.8pt);
-  \fill[bookpitfall] (0,1) circle (1.8pt);
-  \foreach \e in {1.6,0.8,0.4,0.2} {\fill[bookdef] (\e,1) circle (1.3pt);}
-  \node[bookpitfall, left] at (-0.05,1) {$b=(0,1)$};
-  \node[bookdef, font=\small, above] at (1.2,1.05) {$F(X_\eps)=(\eps,1)$};
-  \node[bookaccent] at (2.2,-0.8) {$F(\Sym_2^+)$};
-  \node[bookaccent, font=\small, below left] at (0,0) {$(0,0)$};
-\end{tikzpicture}
-\caption{The image $F(\Sym_2^+)$ of the pitfall: the open half-plane
-$u>0$ (blue) together with the origin (blue dot); the dashed part of
-the $v$-axis is not in the image. The red point $b=(0,1)$ is not in the
-image, and it is the limit of the green points $F(X_\eps)=(\eps,1)$,
-drawn for $\eps=1.6,\ 0.8,\ 0.4,\ 0.2$.}
-\label{separation:fig:farkas-psd}
-\end{figure}
 
 % =====================================================================
 \section{Extreme points and Minkowski's theorem}
@@ -2127,6 +2178,51 @@ $C$: whenever
 \]
 then $y=z=x$. The set of extreme points of $C$ is written $\ext C$.
 \end{definition}
+
+\begin{figure}[H]
+\centering
+\noindent
+\begin{tikzpicture}[scale=1.05]
+  \fill[bookaccent!22] (0,0) circle (1);
+  \draw[bookpitfall, very thick] (0,0) circle (1);
+  \node[bookaccent] at (0,0) {$C$};
+  \path (0,-1.2) -- (0,1.3);
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[scale=1.05]
+  \fill[bookaccent!22] (0,0) rectangle (2,2);
+  \draw[bookaccent, thick] (0,0) rectangle (2,2);
+  \foreach \p in {(0,0),(2,0),(2,2),(0,2)} {\fill[bookpitfall] \p
+    circle (2.2pt);}
+  \draw[bookdef, thick] (0.3,2) -- (1.3,2);
+  \fill[bookdef] (0.8,2) circle (1.5pt);
+  \fill[bookdef] (0.3,2) circle (1.4pt);
+  \fill[bookdef] (1.3,2) circle (1.4pt);
+  \node[bookdef, above] at (0.8,2.02) {$x$};
+  \node[bookaccent] at (1,1) {$C$};
+  \path (0,-0.2) -- (0,2.3);
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[scale=1.05]
+  \fill[bookaccent!22] (-1.5,-1.2) rectangle (1.5,1);
+  \draw[bookaccent, thick] (-1.5,1) -- (1.5,1);
+  \draw[bookdef, thick] (-0.6,1) -- (0.6,1);
+  \fill[bookdef] (0,1) circle (1.5pt);
+  \fill[bookdef] (-0.6,1) circle (1.4pt);
+  \fill[bookdef] (0.6,1) circle (1.4pt);
+  \node[bookdef, above] at (0,1.02) {$x$};
+  \node[bookaccent] at (0,-0.2) {$C$};
+  \path (0,-1.2) -- (0,1.3);
+\end{tikzpicture}
+\caption{Extreme points, in red. Left: all the points of the circle
+are extreme points of the closed disc. Middle: the four corners of the
+square; the green point $x$ of an edge is the midpoint of the two
+smaller green points of the same edge, so it is not extreme. Right: a
+closed half-plane (it continues to the left, to the right and
+downwards) has no extreme point; every boundary point $x$ is the
+midpoint of two other boundary points.}
+\label{separation:fig:extreme}
+\end{figure}
 
 \begin{example}[Extreme points of familiar sets]
 \label{separation:ex:extreme}
@@ -2170,50 +2266,6 @@ every $x\in C$ is the midpoint of $x-(1,0)$ and $x+(1,0)$, which are in
 $C$.
 \end{example}
 
-\begin{figure}[H]
-\centering
-\noindent
-\begin{tikzpicture}[scale=1.05]
-  \fill[bookaccent!22] (0,0) circle (1);
-  \draw[bookpitfall, very thick] (0,0) circle (1);
-  \node[bookaccent] at (0,0) {$C$};
-  \path (0,-1.2) -- (0,1.3);
-\end{tikzpicture}
-\hfill
-\begin{tikzpicture}[scale=1.05]
-  \fill[bookaccent!22] (0,0) rectangle (2,2);
-  \draw[bookaccent, thick] (0,0) rectangle (2,2);
-  \foreach \p in {(0,0),(2,0),(2,2),(0,2)} {\fill[bookpitfall] \p
-    circle (2.2pt);}
-  \draw[bookdef, thick] (0.3,2) -- (1.3,2);
-  \fill[bookdef] (0.8,2) circle (1.5pt);
-  \fill[bookdef] (0.3,2) circle (1pt);
-  \fill[bookdef] (1.3,2) circle (1pt);
-  \node[bookdef, above] at (0.8,2.02) {$x$};
-  \node[bookaccent] at (1,1) {$C$};
-  \path (0,-0.2) -- (0,2.3);
-\end{tikzpicture}
-\hfill
-\begin{tikzpicture}[scale=1.05]
-  \fill[bookaccent!22] (-1.5,-1.2) rectangle (1.5,1);
-  \draw[bookaccent, thick] (-1.5,1) -- (1.5,1);
-  \draw[bookdef, thick] (-0.6,1) -- (0.6,1);
-  \fill[bookdef] (0,1) circle (1.5pt);
-  \fill[bookdef] (-0.6,1) circle (1pt);
-  \fill[bookdef] (0.6,1) circle (1pt);
-  \node[bookdef, above] at (0,1.02) {$x$};
-  \node[bookaccent] at (0,-0.2) {$C$};
-  \path (0,-1.2) -- (0,1.3);
-\end{tikzpicture}
-\caption{Extreme points, in red. Left: all the points of the circle
-are extreme points of the closed disc. Middle: the four corners of the
-square; the green point $x$ of an edge is the midpoint of the two
-smaller green points of the same edge, so it is not extreme. Right: a
-closed half-plane (it continues to the left, to the right and
-downwards) has no extreme point; every boundary point $x$ is the
-midpoint of two other boundary points.}
-\label{separation:fig:extreme}
-\end{figure}
 
 The disc and the square are the convex hulls of their extreme points;
 the half-plane is not, having none. The difference is compactness.
@@ -2264,10 +2316,7 @@ In particular $\ext C\ne\emptyset$.
 \begin{proof}
 Since $\ext C\subset C$ and $C$ is convex, $\conv(\ext C)\subset C$
 (\cref{sets:def:hull}). The other inclusion is proved by induction on
-$d=\dim C$. The idea (\cref{separation:fig:minkowski}): a point that is
-not in the relative interior lies in a supporting hyperplane, where
-the problem has a smaller dimension; any other point lies on a segment
-between two such points.
+$d=\dim C$.
 
 \begin{figure}[H]
 \centering
@@ -2309,6 +2358,11 @@ are extreme points of $C$. The five extreme points of $C$ are the red
 dots.}
 \label{separation:fig:minkowski}
 \end{figure}
+
+The idea of the induction (\cref{separation:fig:minkowski}): a point
+that is not in the relative interior lies in a supporting hyperplane,
+where the problem has a smaller dimension; any other point lies on a
+segment between two such points.
 
 \emph{Base case: $d=0$.} Then $C=\{\bar x\}$. If $\bar x=(1-t)y+tz$ with
 $y,z\in C$, then $y=z=\bar x$; so $\bar x$ is extreme and
@@ -2592,8 +2646,7 @@ Let $P\subset\R^2$ be defined by the $p=4$ inequalities
 \]
 with rows $a_1=(-1,0)$, $a_2=(0,-1)$, $a_3=(1,1)$, $a_4=(1,3)$ and
 $b=(0,0,4,6)$. Any two of the four rows are linearly independent, so
-there are $\binom42=6$ systems to solve
-(\cref{separation:fig:polygon}):
+there are $\binom42=6$ systems to solve:
 \begin{center}
 \begin{tabular}{clll}
 \toprule
@@ -2611,7 +2664,8 @@ $P$\\
 \end{center}
 (For the last system, subtracting the equations gives $2x_2=2$.) By
 \cref{separation:thm:polyhedron-extreme}, the extreme points of $P$ are
-$(0,0)$, $(0,2)$, $(3,1)$ and $(4,0)$. The point $(2,0)$ of $P$ has the
+$(0,0)$, $(0,2)$, $(3,1)$ and $(4,0)$ (\cref{separation:fig:polygon}).
+The point $(2,0)$ of $P$ has the
 single active constraint $-x_2\le0$; one row does not span $\R^2$, and
 $(2,0)$ is the midpoint of $(1,0)$ and $(3,0)$.
 \end{example}
@@ -2717,31 +2771,9 @@ are $\lambda_i\ge0$, $i\in I(\bar x)$, with
 $g=\sum_{i\in I(\bar x)}\lambda_ia_i$.
 \end{proof}
 
-\begin{example}[Which linear functions are maximized at a vertex]
-\label{separation:ex:polygon-normal}
-In the polygon of \cref{separation:ex:polygon}, the active set at
-$\bar x=(3,1)$ is $\{3,4\}$, so
-\[
-  \ncone P{(3,1)}=\{\lambda_3(1,1)+\lambda_4(1,3):\lambda_3,\lambda_4
-  \ge0\},
-\]
-the wedge between the directions $(1,1)$ and $(1,3)$
-(\cref{separation:fig:polygon-normal}). By
-\cref{separation:prop:normal-cone}(iv), the linear function
-$\inner cx$ is maximized over $P$ at $(3,1)$ exactly when $c$ is in
-this wedge. For $c=(1,2)=\frac12(1,1)+\frac12(1,3)$ it is: the values
-of $\inner cx=x_1+2x_2$ at the four extreme points $(0,0)$, $(4,0)$,
-$(3,1)$, $(0,2)$ are $0$, $4$, $5$, $4$, and the largest is at $(3,1)$,
-as \cref{separation:cor:linear-extreme} requires it to be at an extreme
-point. For $c=(1,0)$ it is not: $(1,0)=\lambda_3(1,1)+\lambda_4(1,3)$
-forces $\lambda_3+3\lambda_4=0$ and $\lambda_3+\lambda_4=1$, that is,
-$\lambda_4=-\frac12<0$; and the maximum of $x_1$ over $P$ is at
-$(4,0)$, with value $4>3$.
-\end{example}
-
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=1.45]
+\begin{tikzpicture}[scale=1.15]
   \clip (0.6,-0.45) rectangle (7.0,3.75);
   \fill[bookpitfall!14] (3,1) -- (5.6,3.6) -- (3.867,3.6) -- cycle;
   \fill[bookaccent!22] (0,0) -- (4,0) -- (3,1) -- (0,2) -- cycle;
@@ -2757,7 +2789,7 @@ $(4,0)$, with value $4>3$.
   \node[anchor=north east] at (2.95,0.95) {$(3,1)$};
   \node[bookpitfall, font=\small, anchor=north west] at (4.03,1.97)
     {$(1,1)$};
-  \node[bookpitfall, font=\small, anchor=east] at (3.52,2.8)
+  \node[bookpitfall, font=\small, anchor=east] at (3.4,2.8)
     {$0.6\,(1,3)$};
   \node[bookdef, anchor=west] at (4.03,3.02) {$c$};
   \node[bookexample, font=\small, anchor=west] at (4.05,1.0) {$(1,0)$};
@@ -2766,13 +2798,36 @@ $(4,0)$, with value $4>3$.
 \end{tikzpicture}
 \caption{\Cref{separation:ex:polygon-normal}. The normal cone of the
 polygon $P$ (blue; only its right part is shown) at the vertex $(3,1)$,
-drawn from that vertex, is the red wedge generated by the active rows
+drawn from that vertex: the red wedge generated by the active rows
 $(1,1)$ and $(1,3)$ (red arrows; the second one is drawn with length
 scaled by $0.6$). The vector $c=(1,2)$ (green arrow) lies in the wedge,
 and the dashed green level line $x_1+2x_2=5$ touches $P$ only at
 $(3,1)$. The orange vector $(1,0)$ is outside the wedge.}
 \label{separation:fig:polygon-normal}
 \end{figure}
+
+\begin{example}[Which linear functions are maximized at a vertex]
+\label{separation:ex:polygon-normal}
+In the polygon of \cref{separation:ex:polygon}, drawn again in
+\cref{separation:fig:polygon-normal}, the active set at $\bar x=(3,1)$
+is $\{3,4\}$, so
+\[
+  \ncone P{(3,1)}=\{\lambda_3(1,1)+\lambda_4(1,3):\lambda_3,\lambda_4
+  \ge0\},
+\]
+the wedge between the directions $(1,1)$ and $(1,3)$. By
+\cref{separation:prop:normal-cone}(iv), the linear function
+$\inner cx$ is maximized over $P$ at $(3,1)$ exactly when $c$ is in
+this wedge. For $c=(1,2)=\frac12(1,1)+\frac12(1,3)$ it is: the values
+of $\inner cx=x_1+2x_2$ at the four extreme points $(0,0)$, $(4,0)$,
+$(3,1)$, $(0,2)$ are $0$, $4$, $5$, $4$, and the largest is at $(3,1)$,
+as \cref{separation:cor:linear-extreme} requires it to be at an extreme
+point. For $c=(1,0)$ it is not: $(1,0)=\lambda_3(1,1)+\lambda_4(1,3)$
+forces $\lambda_3+3\lambda_4=0$ and $\lambda_3+\lambda_4=1$, that is,
+$\lambda_4=-\frac12<0$; and the maximum of $x_1$ over $P$ is at
+$(4,0)$, with value $4>3$.
+\end{example}
+
 
 \subsection{Eliminating a variable}
 
@@ -2956,10 +3011,12 @@ of the second half of the proof.
 
 A polyhedron that is not a cone is turned into a cone by adding one
 coordinate: the polyhedron is placed at height $1$ in $\R^{n+1}$, and
-the cone is made of all the half-lines from the origin through it
-(\cref{separation:fig:homogenization}). A generator of this cone at
+the cone is made of all the half-lines from the origin through it,
+together with the half-lines at height $0$ that are limits of these.
+A generator of this cone at
 positive height gives a point of the polyhedron; a generator at height
 $0$ gives a direction in which the polyhedron is unbounded.
+
 
 \begin{theorem}[Minkowski--Weyl]
 \label{separation:thm:minkowski-weyl}
@@ -2980,7 +3037,45 @@ Let $P\subset\R^n$ be a non-empty set. The following are equivalent:
 \end{theorem}
 
 \begin{proof}
-Both directions use the same dictionary between $\R^n$ and $\R^{n+1}$.
+Both directions use the same dictionary between $\R^n$ and
+$\R^{n+1}$, which \cref{separation:fig:homogenization} shows for a
+half-line of $\R$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  % the cone over the half-line P = [2, infinity) at height 1
+  \fill[bookpitfall!12] (0,0) -- (5.2,2.6) -- (5.6,2.6) -- (5.6,0)
+    -- cycle;
+  \draw[->, black!50] (-0.8,0) -- (5.9,0) node[right] {$x$};
+  \draw[->, black!50] (0,-0.3) -- (0,2.9) node[above] {$t$};
+  \draw[black!45, dashed] (-0.8,1) -- (5.6,1);
+  \draw[bookpitfall, thick] (0,0) -- (5.2,2.6);
+  \draw[bookpitfall, thick] (0,0) -- (5.6,0);
+  \draw[bookaccent, line width=2.2pt] (2,1) -- (5.6,1);
+  \draw[->, bookdef, very thick] (0,0) -- (1,0);
+  \draw[->, bookdef, very thick] (0,0) -- (2,1);
+  \fill[bookpitfall] (2,1) circle (2pt);
+  \node[bookdef, font=\small, below] at (1,-0.02) {$(r_1,0)$};
+  \node[bookdef, font=\small, anchor=south east] at (1.95,1.08)
+    {$(v_1,1)$};
+  \node[bookaccent, above] at (4.3,1.03) {$P\times\{1\}$};
+  \node[bookpitfall] at (4.3,0.45) {$\hat K$};
+  \node[black!60, font=\small, left] at (-0.8,1) {$t=1$};
+\end{tikzpicture}
+\caption{The cone over a polyhedron, for $n=1$ and the half-line
+$P=\{x\in\R:x\ge2\}$; the horizontal axis carries $x$ and the vertical
+axis the added coordinate $t$. The copy $P\times\{1\}$ of $P$ at height
+$t=1$ (blue, continuing to the right) lies on the dashed line $t=1$.
+The cone, called $\hat K$ in the proof of
+\cref{separation:thm:minkowski-weyl} (red; it continues to the right),
+is generated by the two green arrows: the vector $(2,1)$, written
+$(v_1,1)$ in the proof, at height $1$, which gives the point $v_1=2$ of
+$P$; and the vector $(1,0)$, written $(r_1,0)$, at height $0$, which
+gives the direction $r_1=1$ in which $P$ is unbounded. Indeed
+$P=\conv\{2\}+\cone\{1\}$.}
+\label{separation:fig:homogenization}
+\end{figure}
 
 \emph{Step 0: a dictionary.} Let $v_1,\dots,v_k$ and $r_1,\dots,r_l$ be
 vectors of $\R^n$, with $k\ge1$, and let $\hat K\subset\R^{n+1}$ be the
@@ -3057,66 +3152,10 @@ applies, and \eqref{separation:eq:height-one} with
 \]
 \end{proof}
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[scale=1.05]
-  % the cone over the half-line P = [2, infinity) at height 1
-  \fill[bookpitfall!12] (0,0) -- (5.2,2.6) -- (5.6,2.6) -- (5.6,0)
-    -- cycle;
-  \draw[->, black!50] (-0.8,0) -- (5.9,0) node[right] {$x$};
-  \draw[->, black!50] (0,-0.3) -- (0,2.9) node[above] {$t$};
-  \draw[black!45, dashed] (-0.8,1) -- (5.6,1);
-  \draw[bookpitfall, thick] (0,0) -- (5.2,2.6);
-  \draw[bookpitfall, thick] (0,0) -- (5.6,0);
-  \draw[bookaccent, line width=2.2pt] (2,1) -- (5.6,1);
-  \draw[->, bookdef, very thick] (0,0) -- (1,0);
-  \draw[->, bookdef, very thick] (0,0) -- (2,1);
-  \fill[bookpitfall] (2,1) circle (2pt);
-  \node[bookdef, font=\small, below] at (1,-0.02) {$(r_1,0)$};
-  \node[bookdef, font=\small, anchor=south east] at (1.95,1.08)
-    {$(v_1,1)$};
-  \node[bookaccent, above] at (4.3,1.03) {$P\times\{1\}$};
-  \node[bookpitfall] at (4.3,0.45) {$\hat K$};
-  \node[black!60, font=\small, left] at (-0.8,1) {$t=1$};
-\end{tikzpicture}
-\caption{The dictionary of the proof of
-\cref{separation:thm:minkowski-weyl} for $n=1$ and the half-line
-$P=\{x:x\ge2\}=\conv\{2\}+\cone\{1\}$. The cone $\hat K\subset\R^2$
-(red; it continues to the right) is generated by $(v_1,1)=(2,1)$ and
-$(r_1,0)=(1,0)$ (green arrows). Its intersection with the dashed line
-$t=1$ is the copy $P\times\{1\}$ of $P$ (blue, continuing to the
-right). The generator at height $1$ gives the point $v_1=2$ of $P$; the
-generator at height $0$ gives the direction $r_1=1$ in which $P$ is
-unbounded.}
-\label{separation:fig:homogenization}
-\end{figure}
 
-\begin{example}[An unbounded polyhedron]
-\label{separation:ex:unbounded}
-Let $P=\{x\in\R^2:x_1\ge0,\ x_2\ge0,\ x_2-x_1\le1\}$
-(\cref{separation:fig:unbounded}). We check that
-\[
-  P=\conv\{(0,0),(0,1)\}+\cone\{(1,0),(1,1)\}.
-\]
-A point of the right-hand side is
-$x=\lambda(0,1)+\mu_1(1,0)+\mu_2(1,1)=(\mu_1+\mu_2,\ \lambda+\mu_2)$
-with $0\le\lambda\le1$ and $\mu_1,\mu_2\ge0$ (the weight of $(0,0)$ is
-$1-\lambda$). It satisfies $x_1\ge0$, $x_2\ge0$ and
-$x_2-x_1=\lambda-\mu_1\le1$, so it is in $P$. Conversely, let $x\in P$.
-\begin{itemize}
-  \item If $x_2\le1$: take $\lambda=x_2\in[0,1]$, $\mu_1=x_1\ge0$,
-        $\mu_2=0$. Then $(\mu_1+\mu_2,\lambda+\mu_2)=(x_1,x_2)$.
-  \item If $x_2>1$: take $\lambda=1$, $\mu_2=x_2-1>0$ and
-        $\mu_1=x_1-x_2+1$, which is $\ge0$ because $x_2-x_1\le1$. Then
-        $(\mu_1+\mu_2,\lambda+\mu_2)=(x_1,x_2)$.
-\end{itemize}
-For instance $(3,2.5)=(0,1)+1.5\,(1,0)+1.5\,(1,1)$. The two points
-$(0,0)$ and $(0,1)$ are the extreme points of $P$ (the rows active at
-$(0,0)$ are $(-1,0),(0,-1)$, at $(0,1)$ they are $(-1,0),(-1,1)$, and
-the third pair of constraint lines, $x_2=0$ and $x_2-x_1=1$, meets at
-$(-1,0)\notin P$); the two directions $(1,0)$ and $(1,1)$ are those of
-the two unbounded edges.
-\end{example}
+\Cref{separation:fig:unbounded} shows an unbounded polyhedron of the
+plane with its two descriptions; \cref{separation:ex:unbounded} checks
+that they agree.
 
 \begin{figure}[H]
 \centering
@@ -3152,6 +3191,34 @@ directions are the green arrows, drawn along the two unbounded edges.
 The orange path shows $(3,2.5)=(0,1)+1.5\,(1,0)+1.5\,(1,1)$.}
 \label{separation:fig:unbounded}
 \end{figure}
+
+\begin{example}[An unbounded polyhedron]
+\label{separation:ex:unbounded}
+Let $P=\{x\in\R^2:x_1\ge0,\ x_2\ge0,\ x_2-x_1\le1\}$
+(\cref{separation:fig:unbounded}). We check that
+\[
+  P=\conv\{(0,0),(0,1)\}+\cone\{(1,0),(1,1)\}.
+\]
+A point of the right-hand side is
+$x=\lambda(0,1)+\mu_1(1,0)+\mu_2(1,1)=(\mu_1+\mu_2,\ \lambda+\mu_2)$
+with $0\le\lambda\le1$ and $\mu_1,\mu_2\ge0$ (the weight of $(0,0)$ is
+$1-\lambda$). It satisfies $x_1\ge0$, $x_2\ge0$ and
+$x_2-x_1=\lambda-\mu_1\le1$, so it is in $P$. Conversely, let $x\in P$.
+\begin{itemize}
+  \item If $x_2\le1$: take $\lambda=x_2\in[0,1]$, $\mu_1=x_1\ge0$,
+        $\mu_2=0$. Then $(\mu_1+\mu_2,\lambda+\mu_2)=(x_1,x_2)$.
+  \item If $x_2>1$: take $\lambda=1$, $\mu_2=x_2-1>0$ and
+        $\mu_1=x_1-x_2+1$, which is $\ge0$ because $x_2-x_1\le1$. Then
+        $(\mu_1+\mu_2,\lambda+\mu_2)=(x_1,x_2)$.
+\end{itemize}
+For instance $(3,2.5)=(0,1)+1.5\,(1,0)+1.5\,(1,1)$. The two points
+$(0,0)$ and $(0,1)$ are the extreme points of $P$ (the rows active at
+$(0,0)$ are $(-1,0),(0,-1)$, at $(0,1)$ they are $(-1,0),(-1,1)$, and
+the third pair of constraint lines, $x_2=0$ and $x_2-x_1=1$, meets at
+$(-1,0)\notin P$); the two directions $(1,0)$ and $(1,1)$ are those of
+the two unbounded edges.
+\end{example}
+
 
 \subsection{Consequences}
 
@@ -3333,10 +3400,12 @@ Krein--Milman theorem); Moklyachuk, \S2.6 (Theorem~2.26 is Minkowski's
 theorem, Theorem~2.27 the extreme points of a polyhedron).
 Boyd--Vandenberghe define polyhedra in \S2.2.4; Gallier--Quaintance,
 \S8.3, define the two kinds of polyhedra (Definitions~8.10 and~8.11)
-and quote their equivalence, and treat vertices in \S9.2. The proof of
-the Minkowski--Weyl theorem by Fourier--Motzkin elimination is the
-classical one; see G.~M.~Ziegler, \emph{Lectures on Polytopes},
-Springer, 1995, Lecture~1.
+and state their equivalence without proof (end of \S8.3, where they
+call the proof nontrivial), and treat vertices in \S9.2; they mention
+Fourier--Motzkin elimination in \S11.1 as another way to prove Farkas'
+lemma (the method of our \cref{separation:lem:elimination}). Here the
+equivalence is proved in full
+(\cref{separation:thm:cone-weyl,separation:thm:minkowski-weyl}).
 \end{sources}
 
 \begin{chaptersummary}
