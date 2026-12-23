@@ -1,0 +1,495 @@
+% Solutions to the exercises of Chapter 5: Conjugate Functions
+\solchapter{ch:conjugates}{Conjugate Functions}
+\input{figures/conjugates-data}%
+
+% ---------------------------------------------------------------------
+\solution{conjugates:exr:one-dim}
+In each case we fix the slope $g$ and study
+$\theta(x)=gx-f(x)$ on $\dom f$.
+
+\emph{(i) $f(x)=-\log x$ on $(0,+\infty)$.} Here
+$\theta(x)=gx+\log x$ for $x>0$.
+
+If $g\ge0$: $gx\ge0$ and $\log x\to+\infty$ as $x\to+\infty$, so
+$\theta(x)\to+\infty$ and $\cj f(g)=+\infty$.
+
+If $g<0$: $\theta'(x)=g+\frac1x$ is positive for $x<-\frac1g$ and
+negative for $x>-\frac1g$, so $\theta$ is largest at $x=-\frac1g>0$,
+where $\theta(-\frac1g)=-1+\log(-\frac1g)=-1-\log(-g)$.
+
+Hence $\cj f(g)=-1-\log(-g)$ for $g<0$ and $\cj f(g)=+\infty$ for
+$g\ge0$; the supremum is attained for every $g<0$, at the single point
+$x=-\frac1g$.
+
+\emph{(ii) $f(x)=\sqrt{1+x^2}$.} Here
+$\theta(x)=gx-\sqrt{1+x^2}$ and
+$\theta'(x)=g-\rho(x)$ with $\rho(x)=\frac x{\sqrt{1+x^2}}$. Since
+$\rho'(x)=(1+x^2)^{-3/2}>0$, the function $\rho$ is increasing; its
+limits at $-\infty$ and $+\infty$ are $-1$ and $1$, so $\rho$ takes
+each value of $(-1,1)$ exactly once and no other value.
+
+If $\abs g<1$: the equation $\rho(x)=g$ gives
+$\frac{x^2}{1+x^2}=g^2$, that is, $x^2=\frac{g^2}{1-g^2}$, and $x$ has
+the sign of $g$; so the solution is $x_g=\frac g{\sqrt{1-g^2}}$. Then
+$\theta'>0$ on the left of $x_g$ and $\theta'<0$ on the right, so
+$\theta$ is largest at $x_g$. Since
+$1+x_g^2=\frac1{1-g^2}$,
+\[
+  \cj f(g)=\theta(x_g)=\frac{g^2}{\sqrt{1-g^2}}-\frac1{\sqrt{1-g^2}}
+  =-\frac{1-g^2}{\sqrt{1-g^2}}=-\sqrt{1-g^2}.
+\]
+If $g=1$: multiplying and dividing by $x+\sqrt{1+x^2}$, which is
+positive because $\sqrt{1+x^2}>\abs x$,
+\[
+  \theta(x)=x-\sqrt{1+x^2}=\frac{x^2-(1+x^2)}{x+\sqrt{1+x^2}}
+  =-\frac1{x+\sqrt{1+x^2}}<0 ,
+\]
+and $\theta(x)\to0$ as $x\to+\infty$. So $\cj f(1)=0$, not attained.
+For $g=-1$, the change of $x$ into $-x$ gives the same function, so
+$\cj f(-1)=0$, not attained.
+
+If $g>1$: since $\sqrt{1+x^2}\le1+\abs x$, for $x>0$ we get
+$\theta(x)\ge gx-1-x=(g-1)x-1\to+\infty$ as $x\to+\infty$. For $g<-1$
+the same holds with $x\to-\infty$. So $\cj f(g)=+\infty$.
+
+Hence $\cj f(g)=-\sqrt{1-g^2}$ for $\abs g\le1$ (the formula also gives
+$0$ at $g=\pm1$) and $+\infty$ otherwise; the supremum is attained
+exactly for $\abs g<1$.
+
+\emph{(iii) $f(x)=\max(0,x)$.} For $x\le0$, $\theta(x)=gx$; for
+$x\ge0$, $\theta(x)=(g-1)x$.
+
+If $g<0$: $\theta(x)=gx\to+\infty$ as $x\to-\infty$. If $g>1$:
+$\theta(x)=(g-1)x\to+\infty$ as $x\to+\infty$. In both cases
+$\cj f(g)=+\infty$.
+
+If $0\le g\le1$: for $x\le0$, $gx\le0$; for $x\ge0$, $(g-1)x\le0$; and
+$\theta(0)=0$. So $\cj f(g)=0$.
+
+Hence $\cj f=\chf{[0,1]}$. The supremum is attained for every
+$g\in[0,1]$: at $x=0$ only if $0<g<1$, at every $x\le0$ if $g=0$, and at
+every $x\ge0$ if $g=1$.
+
+\emph{(iv) The hinge loss.} Write $f_0(x)=\max(0,x)$ for the function
+of (iii), with $\cj{f_0}=\chf{[0,1]}$, and
+$\kappa(x)=\max(0,-x)=f_0(-x)$. By rule (v) of
+Proposition~\ref*{book-conjugates:prop:calculus} with $t=-1$,
+$\cj\kappa(g)=\cj{f_0}(-g)=\chf{[0,1]}(-g)=\chf{[-1,0]}(g)$. The hinge
+loss is $f(x)=\max(0,1-x)=\kappa(x-1)$; by rule (iii) with $b=1$,
+\[
+  \cj f(g)=\cj\kappa(g)+g\cdot1=g+\chf{[-1,0]}(g):
+\]
+$\cj f(g)=g$ for $-1\le g\le0$, and $+\infty$ otherwise. For every
+$g\in[-1,0]$ the supremum is attained at $x=1$, where
+$g\cdot1-f(1)=g$.
+
+% ---------------------------------------------------------------------
+\solution{conjugates:exr:semidefinite}
+\emph{(i)} Let $w\in\Ker Q$ and $v=Qz\in\Img Q$. Since $Q$ is symmetric,
+$\inner wv=\inner w{Qz}=\inner{Qw}z=0$. So every vector of $\Ker Q$ is
+orthogonal to every vector of $\Img Q$; in particular a vector in both
+subspaces is orthogonal to itself, hence zero:
+$\Img Q\cap\Ker Q=\{0\}$. Therefore the subspace $\Img Q+\Ker Q$ has
+dimension $\dim\Img Q+\dim\Ker Q$, which is $n$ by the rank--nullity
+theorem (\linalg{Theorem~3.10}). So
+$\Img Q+\Ker Q=\R^n$: every vector is a sum $v+w$ with $v\in\Img Q$,
+$w\in\Ker Q$, and $\inner vw=0$.
+
+\emph{(ii)} Here $\inner gx-f(x)=\inner{g-b}x-\frac12\inner x{Qx}$.
+
+\emph{Case $g-b\notin\Img Q$.} By (i), $g-b=v+w$ with $v\in\Img Q$,
+$w\in\Ker Q$, $\inner vw=0$, and $w\ne0$ because $g-b\notin\Img Q$. At
+the points $x=tw$, $t>0$, we have $Qx=0$, so
+\[
+  \inner gx-f(x)=t\inner{v+w}w-0=t\norm w^2\to+\infty
+  \quad\text{as }t\to+\infty .
+\]
+Hence $\cj f(g)=+\infty$.
+
+\emph{Case $g-b=Qy$.} As in
+Example~\ref*{book-conjugates:ex:quadratic}, using the symmetry of $Q$,
+\[
+  \tfrac12\inner{x-y}{Q(x-y)}
+  =\tfrac12\inner x{Qx}-\inner x{Qy}+\tfrac12\inner y{Qy}
+  =\tfrac12\inner x{Qx}-\inner x{g-b}+\tfrac12\inner y{Qy},
+\]
+so
+\[
+  \inner gx-f(x)=\inner{g-b}x-\tfrac12\inner x{Qx}
+  =\tfrac12\inner y{Qy}-\tfrac12\inner{x-y}{Q(x-y)}
+  \le\tfrac12\inner y{Qy},
+\]
+because $Q$ is positive semidefinite; and there is equality at $x=y$.
+Hence $\cj f(g)=\frac12\inner y{Qy}=\frac12\inner y{g-b}$.
+
+\emph{The value does not depend on the solution $y$.} If
+$Qy=Q\tilde y=g-b$, then $w=\tilde y-y\in\Ker Q$, and
+$\inner{g-b}w=\inner{Qy}w=\inner y{Qw}=0$; so
+$\inner{g-b}{\tilde y}=\inner{g-b}y$. (One solution is
+$y=\pinv Q(g-b)$, with the Moore--Penrose inverse $\pinv Q$ of $Q$.)
+
+\emph{(iii)} For $Q=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$ and
+$b=0$: $\Img Q=\{g:g_2=0\}$. If $g_2\ne0$, $\cj f(g)=+\infty$. If
+$g_2=0$, then $g=Qy$ with $y=(g_1,0)$, and
+$\cj f(g)=\frac12\inner yg=\frac12g_1^2$. This is the result of the
+example on p.~\pageref*{book-conjugates:ex:degenerate} of the book.
+
+% ---------------------------------------------------------------------
+\solution{conjugates:exr:self-conjugate}
+Write $q=\frac12\norm\cdot^2$; by
+Example~\ref*{book-conjugates:ex:first}(iv), $\cj q=q$.
+
+\emph{Step 1: $f\ge q$.} Let $x\in\R^n$. The Fenchel--Young inequality
+(Proposition~\ref*{book-conjugates:prop:fenchel-young}) with the slope
+$g=x$ gives $f(x)+\cj f(x)\ge\inner xx=\norm x^2$. Since $\cj f=f$,
+this reads $2f(x)\ge\norm x^2$, that is, $f(x)\ge q(x)$.
+
+\emph{Step 2: $f\le q$.} The functions $q$ and $f$ are proper and
+$q\le f$; by rule (vi) of
+Proposition~\ref*{book-conjugates:prop:calculus}, $\cj f\le\cj q=q$.
+Since $\cj f=f$, this is $f\le q$.
+
+Hence $f=q$. Conversely $q$ is its own conjugate, so
+$\frac12\norm\cdot^2$ is the only proper function equal to its
+conjugate.
+
+% ---------------------------------------------------------------------
+\solution{conjugates:exr:biconjugates}
+\emph{(i)} The domain of $f=\chf{\{-1,1\}}$ is $\{-1,1\}$, where $f=0$.
+So $\cj f(g)=\max(g\cdot(-1),g\cdot1)=\max(-g,g)=\abs g$. By
+Example~\ref*{book-conjugates:ex:first}(ii), the conjugate of
+$g\mapsto\abs g$ is $\chf{[-1,1]}$; so $f^{**}=\chf{[-1,1]}$. The
+biconjugate has filled the segment between the two points: its epigraph
+$[-1,1]\times[0,+\infty)$ is the closed convex hull of
+$\epi f=\{-1,1\}\times[0,+\infty)$ (left panel of the figure below).
+
+\emph{(ii)} Let $f(x)=\sqrt{\abs x}$. For $g\ne0$, at the points
+$x=t\sign(g)$, $t>0$,
+\[
+  gx-\sqrt{\abs x}=\abs gt-\sqrt t=\sqrt t\bigl(\abs g\sqrt t-1\bigr)
+  \to+\infty\quad\text{as }t\to+\infty ,
+\]
+so $\cj f(g)=+\infty$. For $g=0$, $-\sqrt{\abs x}\le0$ with equality at
+$x=0$, so $\cj f(0)=0$. Hence $\cj f=\chf{\{0\}}$, and
+\[
+  f^{**}(x)=\sup_{g\in\{0\}}\bigl(gx-\cj f(g)\bigr)=0
+  \quad\text{for every }x .
+\]
+The only affine minorants of $\sqrt{\abs x}$ are the constants $c\le0$:
+the square root grows more slowly than any line that is not horizontal
+(right panel of the figure below).
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[x=1.6cm,y=1.1cm]
+  \fill[bookexample!15] (-1,0) rectangle (1,2.6);
+  \draw[->] (-2,0) -- (2.2,0) node[right, font=\scriptsize] {$x$};
+  \draw[->] (0,-0.4) -- (0,2.9);
+  \draw[bookaccent, very thick] (-1,0) -- (-1,2.6);
+  \draw[bookaccent, very thick] (1,0) -- (1,2.6);
+  \draw[bookexample, very thick] (-1,0) -- (1,0);
+  \fill[bookaccent] (-1,0) circle (1.8pt) (1,0) circle (1.8pt);
+  \node[font=\scriptsize, below] at (-1,0) {$-1$};
+  \node[font=\scriptsize, below] at (1,0) {$1$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (1.08,1.9)
+    {$\epi f$};
+  \node[font=\scriptsize, bookexample] at (0.45,1.2) {$\epi f^{**}$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.2cm, height=4.6cm, xmin=-4.4, xmax=4.4, ymin=-0.5,
+    ymax=2.4, axis lines=middle, xlabel={$x$}, xtick={-4,-2,2,4},
+    ytick={1,2}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=201]
+  \addplot[bookaccent, very thick, domain=-4.4:4.4] {sqrt(abs(x))};
+  \addplot[bookexample, very thick, domain=-4.4:4.4] {0};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:0.3,2.15)
+    {$f(x)=\sqrt{\abs x}$};
+  \node[font=\scriptsize, bookexample, anchor=south west] at
+    (axis cs:-4.2,0.05) {$f^{**}=0$};
+\end{axis}
+\end{tikzpicture}
+\caption*{Left, (i): the epigraph of $f=\chf{\{-1,1\}}$ is the two blue
+vertical half-lines; the epigraph of $f^{**}=\chf{[-1,1]}$ is the
+orange strip between them, and the graph of $f^{**}$ on its domain is
+the thick orange segment. Right, (ii): $f(x)=\sqrt{\abs x}$ (blue) and
+its biconjugate $f^{**}=0$ (orange, on the horizontal axis).}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\solution{conjugates:exr:half-inverse}
+\emph{(i)} Let $g\in\subd f(x)$. By the equality case of the
+Fenchel--Young inequality
+(Proposition~\ref*{book-conjugates:prop:fenchel-young}),
+$\cj f(g)=\inner gx-f(x)$; in particular $x\in\dom f$ and
+$g\in\dom\cj f$. For every $u\in\R^n$, the definition of $\cj f(u)$ as a
+supremum over $\dom f\ni x$ gives
+\[
+  \cj f(u)\ge\inner ux-f(x)
+  =\bigl(\inner gx-f(x)\bigr)+\inner{u-g}x
+  =\cj f(g)+\inner x{u-g}.
+\]
+This is the subgradient inequality for $\cj f$ at $g$ with the vector
+$x$: $x\in\subd\cj f(g)$.
+
+\emph{(ii)} Let $g\in\subd f(x)$. As in (i), $\cj f(g)=\inner gx-f(x)$
+is finite, so $g\in\dom\cj f$ and $f$ has an affine minorant
+(Lemma~\ref*{book-conjugates:lem:minorants}); the biconjugate is
+defined. By its definition as a supremum over $\dom\cj f\ni g$,
+\[
+  f^{**}(x)\ge\inner gx-\cj f(g)=\inner gx-\bigl(\inner gx-f(x)\bigr)
+  =f(x).
+\]
+Since $f^{**}\le f$
+(Theorem~\ref*{book-conjugates:thm:biconjugate}(i)),
+$f^{**}(x)=f(x)$.
+
+\emph{(iii)} Let $f$ be proper and convex and $x\in\ri\dom f$. By
+Theorem~\ref*{book-subgradients:thm:existence},
+$\subd f(x)\ne\varnothing$; by (ii), $f^{**}(x)=f(x)$. So a proper convex
+function can differ from its biconjugate only outside $\ri\dom f$, as
+in the example on p.~\pageref*{book-conjugates:ex:not-closed} of the
+book, where $f=\chf{(-1,1)}$ and $f^{**}=\chf{[-1,1]}$ differ only at
+$\pm1$.
+
+% ---------------------------------------------------------------------
+\solution{conjugates:exr:holder}
+We use that $\norm{tx}_\alpha=\abs t\norm x_\alpha$ and that
+$\norm x_\alpha=0$ only for $x=0$, which are clear from the formula, and
+the same for $\norm\cdot_\beta$.
+
+\emph{(i)} If $x=0$ or $g=0$, both sides are $0$. Otherwise put
+$\hat x=x/\norm x_\alpha$ and $\hat g=g/\norm g_\beta$, so that
+$\sum_i\abs{\hat x_i}^\alpha=1$ and $\sum_i\abs{\hat g_i}^\beta=1$.
+Young's inequality (Example~\ref*{book-conjugates:ex:young}) for each
+coordinate gives
+$\hat g_i\hat x_i\le\frac1\alpha\abs{\hat x_i}^\alpha
++\frac1\beta\abs{\hat g_i}^\beta$. Summing over $i$,
+\[
+  \inner{\hat g}{\hat x}\le\frac1\alpha\sum_i\abs{\hat x_i}^\alpha
+  +\frac1\beta\sum_i\abs{\hat g_i}^\beta=\frac1\alpha+\frac1\beta=1 .
+\]
+Multiplying by $\norm g_\beta\norm x_\alpha>0$ gives
+$\inner gx\le\norm g_\beta\norm x_\alpha$.
+
+\emph{(ii)} If $g=0$, take $x=0$. Let $g\ne0$ and define
+\[
+  x_i=\frac{\sign(g_i)\abs{g_i}^{\beta-1}}{\norm g_\beta^{\beta-1}}
+  \qquad(i=1,\dots,n).
+\]
+Since $\beta-1=\frac\alpha{\alpha-1}-1=\frac1{\alpha-1}$, we have
+$(\beta-1)\alpha=\frac\alpha{\alpha-1}=\beta$. Therefore
+\[
+  \sum_i\abs{x_i}^\alpha
+  =\frac{\sum_i\abs{g_i}^{(\beta-1)\alpha}}{\norm g_\beta^{(\beta-1)\alpha}}
+  =\frac{\sum_i\abs{g_i}^\beta}{\norm g_\beta^\beta}=1,
+  \qquad
+  \inner gx=\frac{\sum_i\abs{g_i}^\beta}{\norm g_\beta^{\beta-1}}
+  =\frac{\norm g_\beta^\beta}{\norm g_\beta^{\beta-1}}=\norm g_\beta .
+\]
+So $\norm x_\alpha=1$ and $\inner gx=\norm g_\beta$. By (i),
+$\inner gx\le\norm g_\beta$ whenever $\norm x_\alpha\le1$; hence
+$\norm g_\beta=\max_{\norm x_\alpha\le1}\inner gx$.
+
+\emph{Minkowski's inequality.} Let $g,u\in\R^n$. For every $x$ with
+$\norm x_\alpha\le1$,
+$\inner{g+u}x=\inner gx+\inner ux\le\norm g_\beta+\norm u_\beta$ by
+(i). Taking the maximum over these $x$ gives
+$\norm{g+u}_\beta\le\norm g_\beta+\norm u_\beta$. With the two
+properties recalled at the start, $\norm\cdot_\beta$ is a norm. The
+relation $\frac1\alpha+\frac1\beta=1$ is symmetric and $\beta>1$, so
+the same argument with $\alpha$ and $\beta$ exchanged shows that
+$\norm\cdot_\alpha$ is a norm.
+
+\emph{(iii)} Since $\norm\cdot_\alpha$ is a norm, its dual norm is
+defined (Definition~\ref*{book-subgradients:def:dual-norm}) as
+$g\mapsto\sup_{\norm x_\alpha\le1}\inner gx$, which is
+$\norm g_\beta$ by (ii). For general measures, (i) and Minkowski's
+inequality are \measure{Theorems~12.6 and~12.8}.
+
+% ---------------------------------------------------------------------
+\solution{conjugates:exr:softplus}
+Fix $g$ and let $\theta(x)=gx-\log(1+e^x)$. Then
+$\theta'(x)=g-s(x)$ with $s(x)=\frac{e^x}{1+e^x}=\frac1{1+e^{-x}}$, an
+increasing function with limits $0$ at $-\infty$ and $1$ at $+\infty$.
+
+\emph{Case $0<g<1$.} The equation $s(x)=g$ reads $e^x=g(1+e^x)$, that
+is, $e^x=\frac g{1-g}$; its solution is $x_g=\log\frac g{1-g}$. Since
+$s$ is increasing, $\theta'>0$ on the left of $x_g$ and $\theta'<0$ on
+the right, so $\theta$ is largest at $x_g$. There
+$1+e^{x_g}=\frac1{1-g}$, so
+\begin{align*}
+  \cj f(g)=g\log\frac g{1-g}-\log\frac1{1-g}
+  &=g\log g-g\log(1-g)+\log(1-g)\\
+  &=g\log g+(1-g)\log(1-g).
+\end{align*}
+
+\emph{Case $g=0$.} $\theta(x)=-\log(1+e^x)<0$, and $\theta(x)\to0$ as
+$x\to-\infty$; so $\cj f(0)=0$, which is the formula with $0\log0=0$
+(and $1\log1=0$).
+
+\emph{Case $g=1$.}
+$\theta(x)=x-\log(1+e^x)=-\log\bigl(e^{-x}(1+e^x)\bigr)
+=-\log(1+e^{-x})<0$, and $\theta(x)\to0$ as $x\to+\infty$; so
+$\cj f(1)=0$, again the formula.
+
+\emph{Case $g<0$.} As $x\to-\infty$, $gx\to+\infty$ and
+$\log(1+e^x)\to0$; so $\cj f(g)=+\infty$.
+
+\emph{Case $g>1$.} As in the case $g=1$,
+$\theta(x)=(g-1)x-\log(1+e^{-x})$, which tends to $+\infty$ as
+$x\to+\infty$; so $\cj f(g)=+\infty$.
+
+\emph{The logistic loss.} Let $\ell(x)=\log(1+e^{-x})=f(-x)$. By rule
+(v) of Proposition~\ref*{book-conjugates:prop:calculus} with $t=-1$,
+$\cj\ell(g)=\cj f(-g)$:
+\[
+  \cj\ell(g)=(-g)\log(-g)+(1+g)\log(1+g)\ \text{ for }g\in[-1,0],
+  \qquad\cj\ell(g)=+\infty\ \text{ otherwise}.
+\]
+
+\emph{The inequality.} For $x\in\R$ and $g\in[0,1]$, the Fenchel--Young
+inequality (Proposition~\ref*{book-conjugates:prop:fenchel-young})
+$f(x)+\cj f(g)\ge gx$ is
+$\log(1+e^x)\ge gx-g\log g-(1-g)\log(1-g)$. For instance, with $x=1$
+and $g=\frac12$: $\log(1+e)\approx\conjSoftplus$ and
+$\frac12+\log2\approx\conjSoftplusLower$.
+
+% ---------------------------------------------------------------------
+\solution{conjugates:exr:projection}
+\emph{(i)} The domain of $f$ is $C$. As in
+Example~\ref*{book-conjugates:ex:first}(iv), for $x\in C$,
+\[
+  \inner gx-f(x)=\inner gx-\tfrac12\norm x^2
+  =\tfrac12\norm g^2-\tfrac12\norm{x-g}^2 .
+\]
+Taking the supremum over $x\in C$:
+$\cj f(g)=\frac12\norm g^2-\frac12\inf_{x\in C}\norm{x-g}^2$. By
+\acml{Proposition~11.11}, the point $g$ has a unique closest point
+$\proj C(g)$ in $C$; so the infimum is a minimum, equal to
+$\dist(g,C)^2$, attained only at $x=\proj C(g)$. Hence
+$\cj f(g)=\frac12\norm g^2-\frac12\dist(g,C)^2$, and the supremum
+defining $\cj f(g)$ is attained exactly at $\proj C(g)$.
+
+\emph{(ii)} $f$ is proper because $C$ is not empty. For $c\in\R$, the
+sublevel set $\{x\in C:\frac12\norm x^2\le c\}$ is the intersection of
+the closed set $C$ with a closed ball (or is empty), hence closed;
+therefore, by Proposition~\ref*{book-functions:prop:closed}, $f$ is
+closed. The function $f-\frac12\norm\cdot^2=\chf C$ is convex, because
+$C$ is convex; therefore, by
+Proposition~\ref*{book-functions:prop:strong}, $f$ is $1$-strongly
+convex (and convex).
+
+By Theorem~\ref*{book-conjugates:thm:strong-smooth}(i) with $m=1$ and
+the Euclidean norm, which is its own dual norm, $\cj f$ is
+differentiable on $\R^n$, $\nabla\cj f(g)$ is the unique maximizer of
+$x\mapsto\inner gx-f(x)$, and
+$\norm{\nabla\cj f(g)-\nabla\cj f(u)}\le\norm{g-u}$. By (i) this
+maximizer is $\proj C(g)$. Hence $\nabla\cj f=\proj C$, and
+$\norm{\proj C(g)-\proj C(u)}\le\norm{g-u}$: the projection is
+$1$-Lipschitz, as \acml{Proposition~11.11} also says.
+
+\emph{(iii)} For $C=[-1,1]$: $\dist(g,C)=0$ if $\abs g\le1$ and
+$\dist(g,C)=\abs g-1$ if $\abs g>1$. So $\cj f(g)=\frac12g^2$ for
+$\abs g\le1$, and for $\abs g>1$,
+\[
+  \cj f(g)=\tfrac12g^2-\tfrac12(\abs g-1)^2
+  =\tfrac12g^2-\tfrac12g^2+\abs g-\tfrac12=\abs g-\tfrac12 .
+\]
+This is the Huber function $M$ of
+Example~\ref*{book-conjugates:ex:huber}, in agreement with
+$\cj M=\frac12(\cdot)^2+\chf{[-1,1]}=f$ found there and the biconjugate
+theorem. Its derivative is $g$ for $\abs g\le1$, $1$ for $g>1$ and $-1$
+for $g<-1$: the projection of $g$ on $[-1,1]$.
+
+% ---------------------------------------------------------------------
+\solution{conjugates:exr:lipschitz}
+\emph{(i)$\Rightarrow$(ii).} Let $g$ be a slope with $\dnorm g>G$; we
+show $\cj f(g)=+\infty$. By
+Lemma~\ref*{book-subgradients:lem:dual-norm}(i) there is $x_1$ with
+$\norm{x_1}\le1$ and $\inner g{x_1}=\dnorm g$. For $t>0$, (i) gives
+$f(tx_1)\le f(0)+G\norm{tx_1}\le f(0)+Gt$, so
+\[
+  \inner g{tx_1}-f(tx_1)\ge t\dnorm g-f(0)-Gt=t(\dnorm g-G)-f(0)
+  \to+\infty\quad\text{as }t\to+\infty .
+\]
+Hence $\cj f(g)=+\infty$: every $g\in\dom\cj f$ has $\dnorm g\le G$.
+
+\emph{(ii)$\Rightarrow$(i).} Let $x,y\in\R^n$. The function $f$ is
+convex and finite on $\R^n$, so $x\in\ri\dom f=\R^n$ and
+$\subd f(x)\ne\varnothing$
+(Theorem~\ref*{book-subgradients:thm:existence}(i)). Let
+$g\in\subd f(x)$. By the equality case of
+Proposition~\ref*{book-conjugates:prop:fenchel-young},
+$\cj f(g)=\inner gx-f(x)$ is finite, so $g\in\dom\cj f$ and, by (ii),
+$\dnorm g\le G$. The subgradient inequality
+$f(y)\ge f(x)+\inner g{y-x}$ and the generalised Cauchy--Schwarz
+inequality~(\ref*{book-conjugates:eq:cauchy-schwarz}) give
+\[
+  f(x)-f(y)\le\inner g{x-y}\le\dnorm g\norm{x-y}\le G\norm{x-y}.
+\]
+Exchanging $x$ and $y$ gives $f(y)-f(x)\le G\norm{x-y}$; hence (i).
+
+\emph{Checks.} For $f=\norm\cdot$:
+$\dom\cj f=B_*=\{g:\dnorm g\le1\}$
+(Example~\ref*{book-conjugates:ex:norm}), so the statement with $G=1$
+gives $\abs{\norm x-\norm y}\le\norm{x-y}$, the reverse triangle
+inequality. For $f=\lse$ and the norm $\norm\cdot_\infty$, whose dual
+norm is $\norm\cdot_1$
+(Example~\ref*{book-subgradients:ex:dual-norms}):
+$\dom\cj{\lse}=\simplex n$
+(Example~\ref*{book-conjugates:ex:entropy}), and every $p\in\simplex n$
+has $\norm p_1=\sum_ip_i=1$. So $G=1$ works:
+$\abs{\lse(x)-\lse(y)}\le\norm{x-y}_\infty$ for all $x,y\in\R^n$.
+
+% ---------------------------------------------------------------------
+\solution{conjugates:exr:sharper}
+Fix $g$ and put $x=\nabla\cj f(g)$. By
+Theorem~\ref*{book-conjugates:thm:strong-smooth}(i), $x$ is the
+maximizer of $y\mapsto\inner gy-f(y)$, so
+\begin{equation}
+\label{sol:eq:conj-value}
+  \cj f(g)=\inner gx-f(x),
+\end{equation}
+and inequality~(\ref*{book-conjugates:eq:growth}) of the book holds: for
+every $y\in\R^n$,
+\[
+  f(y)\ge\kappa(y),\qquad\text{where}\qquad
+  \kappa(y)=f(x)+\inner g{y-x}+\frac m2\norm{y-x}^2 .
+\]
+\emph{Step 1: conjugating.} The functions $\kappa$ and $f$ are proper and
+$\kappa\le f$; by rule (vi) of
+Proposition~\ref*{book-conjugates:prop:calculus}, $\cj f\le\cj\kappa$.
+
+\emph{Step 2: the conjugate of $\kappa$.} Let $u\in\R^n$. Writing $y=x+d$,
+\begin{align*}
+  \cj\kappa(u)&=\sup_{d\in\R^n}\Bigl(\inner u{x+d}-f(x)-\inner gd
+     -\frac m2\norm d^2\Bigr)\\
+  &=\inner ux-f(x)
+    +\sup_{d\in\R^n}\Bigl(\inner{u-g}d-\frac m2\norm d^2\Bigr).
+\end{align*}
+The last supremum is the conjugate of $m\cdot\frac12\norm\cdot^2$ at
+the slope $u-g$. The conjugate of $\frac12\norm\cdot^2$ is
+$\frac12\dnorm\cdot^2$
+(Example~\ref*{book-conjugates:ex:norm-squared}); by rule (iv) of
+Proposition~\ref*{book-conjugates:prop:calculus} with the factor $m$,
+the supremum equals
+$m\cdot\frac12\dnorm{(u-g)/m}^2=\frac1{2m}\dnorm{u-g}^2$. By
+\eqref{sol:eq:conj-value},
+$\inner ux-f(x)=\inner gx-f(x)+\inner{u-g}x=\cj f(g)+\inner x{u-g}$.
+Hence
+\[
+  \cj\kappa(u)=\cj f(g)+\inner{\nabla\cj f(g)}{u-g}
+  +\frac1{2m}\dnorm{u-g}^2 ,
+\]
+and Step~1 gives the inequality.
+
+\emph{The case of equality.} Let $f=\frac m2\norm\cdot^2$ with the
+Euclidean norm. By rule (iv) and
+Example~\ref*{book-conjugates:ex:first}(iv),
+$\cj f(g)=m\cdot\frac12\norm{g/m}^2=\frac1{2m}\norm g^2$, so
+$\nabla\cj f(g)=\frac gm$. The right side of the inequality is
+\[
+  \frac1{2m}\norm g^2+\frac1m\inner g{u-g}+\frac1{2m}\norm{u-g}^2
+  =\frac1{2m}\norm{g+(u-g)}^2=\frac1{2m}\norm u^2=\cj f(u):
+\]
+equality for all $g,u$.
