@@ -62,12 +62,15 @@ assert np.allclose(eig, [1.0, 3.0])
 # --- Young's inequality: alpha = 3, beta = 3/2 --------------------------
 al, be = 3.0, 1.5
 x, gy = 2.0, 1.5
-macro("YoungA", abs(x) ** al / al)
-macro("YoungB", abs(gy) ** be / be)
-macro("YoungSum", abs(x) ** al / al + abs(gy) ** be / be)
+# four decimals: the rounded terms then add up to the rounded sum
+macro("YoungA", abs(x) ** al / al, 4)
+macro("YoungB", abs(gy) ** be / be, 4)
+macro("YoungSum", abs(x) ** al / al + abs(gy) ** be / be, 4)
+assert abs(round(abs(x) ** al / al, 4) + round(abs(gy) ** be / be, 4)
+           - round(abs(x) ** al / al + abs(gy) ** be / be, 4)) < 1e-9
 assert x * gy <= abs(x) ** al / al + abs(gy) ** be / be
 ge = x ** (al - 1)                      # the slope of equality, 4
-macro("YoungEqB", ge ** be / be)
+macro("YoungEqB", ge ** be / be, 4)
 assert abs(x * ge - (x ** al / al + ge ** be / be)) < 1e-12
 
 # --- the shifted, scaled square -----------------------------------------
@@ -119,8 +122,12 @@ macro("Lse", lse(xe3))
 macro("SoftA", p[0])
 macro("SoftB", p[1])
 macro("SoftC", p[2])
-macro("NegentSoft", negent(p))
-macro("InnerSoft", xe3 @ p)
+# four decimals: the rounded terms then add up to the rounded sum
+macro("LseFour", lse(xe3), 4)
+macro("NegentSoft", negent(p), 4)
+macro("InnerSoft", xe3 @ p, 4)
+assert abs(round(float(xe3 @ p), 4) - round(negent(p), 4)
+           - round(float(lse(xe3)), 4)) < 1e-9
 assert abs(xe3 @ p - negent(p) - lse(xe3)) < 1e-12
 u = np.ones(3) / 3
 macro("UnifValue", xe3 @ u - negent(u))

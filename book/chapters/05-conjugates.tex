@@ -258,13 +258,17 @@ $\inner{(1-t)g_1+tg_2}x-((1-t)r_1+tr_2)
 =(1-t)(\inner{g_1}x-r_1)+t(\inner{g_2}x-r_2)\le(1-t)f(x)+tf(x)=f(x)$.
 
 \emph{Step 3: conclusion.} An intersection of closed sets is closed, and
-an intersection of convex sets is convex (\cref{sets:prop:operations});
-therefore $\epi\cj f$ is closed and convex. Thus $\cj f$ is closed
+an intersection of convex sets is convex
+(\cref{sets:prop:operations}(i)); therefore $\epi\cj f$ is closed and
+convex. Thus $\cj f$ is closed
 (\cref{functions:def:closed}) and convex (\cref{functions:prop:epigraph}).
 
-\emph{Step 4: properness.} If $f$ is proper and convex, $f$ has an
-affine minorant (\cref{functions:prop:minorant}); therefore, by
-\cref{conjugates:lem:minorants}, $\cj f$ is proper.
+\emph{Step 4: properness.} Let $f$ be proper and convex. The convex set
+$\dom f$ is not empty, so $\ri\dom f$ contains a point $x_0$
+(\cref{sets:thm:ri-nonempty}), and \cref{functions:prop:minorant} gives
+a vector $g_0$ with $f(x)\ge f(x_0)+\inner{g_0}{x-x_0}$ for every
+$x\in\R^n$: the function $f$ has an affine minorant, of slope $g_0$.
+Therefore, by \cref{conjugates:lem:minorants}, $\cj f$ is proper.
 \end{proof}
 
 \begin{example*}[A function without affine minorant]
@@ -404,7 +408,7 @@ $\subd f(x)=\{f'(x)\}$ for the convex differentiable function $f$
 
 \emph{With numbers.} Take $\alpha=3$, so $\beta=\frac32$, and $x=2$.
 For $g=1.5$: $xg=3$, while $\frac{2^3}3+\frac{1.5^{3/2}}{3/2}
-\approx\conjYoungA+\conjYoungB=\conjYoungSum$. For
+\approx\conjYoungA+\conjYoungB=\conjYoungSum>3$. For
 $g=x^{\alpha-1}=4$: $xg=8$ and $\frac{2^3}3+\frac{4^{3/2}}{3/2}
 =\frac83+\frac{16}3=8$ (in decimals,
 $\conjYoungA+\conjYoungEqB$): equality.
@@ -572,8 +576,12 @@ $\cj f$ is proper (\cref{conjugates:lem:minorants}). The
 \]
 \end{definition}
 
-Every proper convex function has an affine minorant
-(\cref{functions:prop:minorant}), so its biconjugate is defined. A
+The hypothesis of an affine minorant is there for one reason: the
+conjugate is defined for proper functions only
+(\cref{conjugates:def:conjugate}), and $\cj f$ is proper exactly when
+$f$ has an affine minorant (\cref{conjugates:lem:minorants}). Every
+proper convex function has an affine minorant (Step~4 of the proof of
+\cref{conjugates:prop:closed-convex}), so its biconjugate is defined. A
 proper function without affine minorant, such as $-x^2$
 (p.~\pageref{conjugates:ex:no-minorant}), has $\cj f\equiv+\infty$ and
 no biconjugate.
@@ -614,10 +622,10 @@ $g\in\R^n$ and $c\in\R$ such that
 \begin{proof}
 The idea (\cref{conjugates:fig:envelope}): the point $(x_0,r_0)$ lies
 outside the closed convex set $\epi f\subset\R^{n+1}$, so a hyperplane
-separates them strictly. If this hyperplane is not vertical, it is the
-graph of the affine function we want. If it is vertical, which can
-happen only when $x_0\notin\dom f$, we tilt it with the help of one
-affine minorant of $f$.
+separates them strictly. If this hyperplane is not vertical, the
+hyperplane is the graph of the affine function we want. If the
+hyperplane is vertical, which can happen only when $x_0\notin\dom f$, we
+tilt the hyperplane with the help of one affine minorant of $f$.
 
 \emph{Step 1: separation.} The set $\epi f$ is non-empty ($f$ is
 proper), convex (\cref{functions:prop:epigraph}) and closed
@@ -737,6 +745,7 @@ $a_5(-0.5)=1.25>r_0$.}
 \label{conjugates:fig:envelope}
 \end{figure}
 
+\bookroom{13\baselineskip}
 \begin{theorem}[Biconjugate theorem; Fenchel--Moreau]
 \label{conjugates:thm:biconjugate}
 Let $f\colon\R^n\to\Rx$ be proper with an affine minorant.
@@ -793,9 +802,33 @@ then $f$ is closed and convex by (iii).
 Conjugation is an involution on the set of proper closed convex
 functions: $f\mapsto\cj f$ maps this set to itself, and doing it twice
 gives back $f$. Outside this set, $f^{**}$ is what the affine minorants
-can see of $f$: the closed convex function whose epigraph is the
-smallest closed convex set containing $\epi f$ is $f^{**}$, by (ii).
+can see of $f$: the largest closed convex function below $f$.
 \end{intuition}
+
+\paragraph{What the affine minorant is for.}
+\pagelabel{conjugates:par:minorant-needed}
+The hypothesis ``with an affine minorant'' of
+\cref{conjugates:thm:biconjugate} is needed to define $f^{**}$, and it
+takes nothing away from (ii) and (iii), because for a proper function
+$f\colon\R^n\to\Rx$ the following are equivalent:
+\begin{enumerate}
+  \item[(a)] $f$ has an affine minorant;
+  \item[(b)] there is a closed convex function $h\colon\R^n\to\Rx$ with
+        $h\le f$.
+\end{enumerate}
+\emph{(a) implies (b).} An affine function $a$ is convex, and $a$ is
+finite and continuous, hence lower semicontinuous, hence closed
+(\cref{functions:prop:closed}); so $h=a$ is a closed convex minorant.
+\emph{(b) implies (a).} Since $h\le f$ and $f$ is finite at some point,
+$h$ is proper; a proper convex function has an affine minorant $a$
+(Step~4 of the proof of \cref{conjugates:prop:closed-convex}), and
+$a\le h\le f$.
+
+So a proper function without affine minorant, such as $-x^2$, has no
+closed convex minorant with values in $\Rx$ at all: there is nothing for
+(ii) to describe. And in (iii) the hypothesis is automatic for the
+functions that matter, the closed convex ones; this is the last sentence
+of the theorem.
 
 The first example computes a biconjugate from part (ii) of the theorem
 (\cref{conjugates:fig:biconjugate}); the two examples after it show
@@ -804,7 +837,7 @@ that neither hypothesis of (iii) can be dropped.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=10cm, height=5.6cm, xmin=-1.75, xmax=1.75, ymin=-0.3,
+\begin{axis}[width=10cm, height=5cm, xmin=-1.75, xmax=1.75, ymin=-0.3,
     ymax=2.7, axis lines=middle, xlabel={$x$}, xtick={-1,1},
     ytick={1,2}, tick label style={font=\scriptsize},
     label style={font=\small}, samples=121, clip=true]
@@ -831,22 +864,24 @@ numerically on a grid.}
 \label{conjugates:ex:double-well}
 Let $f(x)=(x^2-1)^2$ on $\R$, which is not convex: $f(\pm1)=0$ and
 $f(0)=1$. Since $f\ge0$, the zero function is an affine minorant of $f$.
-We show that
+We show that (\cref{conjugates:fig:biconjugate})
 \[
   f^{**}(x)=h(x),\qquad\text{where}\qquad
   h(x)=\begin{cases}0&\text{if }\abs x\le1,\\
-  (x^2-1)^2&\text{if }\abs x>1\end{cases}
+  (x^2-1)^2&\text{if }\abs x>1.\end{cases}
 \]
-(\cref{conjugates:fig:biconjugate}).
 
-\emph{Step 1: $h$ is a closed convex minorant of $f$.} Clearly
-$0\le h\le f$. The function $h$ is differentiable on $\R$, with
+\emph{Step 1: $h$ is a closed convex minorant of $f$.} For
+$\abs x\le1$, $h(x)=0\le f(x)$, and for $\abs x>1$, $h(x)=f(x)$; so
+$h\le f$. The function $h$ is differentiable on $\R$, with
 $h'(x)=4x(x^2-1)$ for $\abs x\ge1$ and $h'(x)=0$ for $\abs x\le1$ (the
-two formulas agree at $x=\pm1$). On $[1,+\infty)$, the derivative of
-$4x(x^2-1)=4x^3-4x$ is $12x^2-4\ge8>0$, so $h'$ is increasing there,
-from $h'(1)=0$; in the same way $h'$ is increasing on $(-\infty,-1]$, up
-to $h'(-1)=0$. So $h'$ is non-decreasing on $\R$; therefore, by
-\cref{functions:prop:differentiable}, $h$ is convex. Being finite and
+two formulas agree at $x=\pm1$). The derivative of
+$4x(x^2-1)=4x^3-4x$ is $12x^2-4$, which is at least $8$ when
+$\abs x\ge1$. So $h'$ is increasing on $(-\infty,-1]$, up to
+$h'(-1)=0$, equal to $0$ on $[-1,1]$, and increasing on $[1,+\infty)$,
+from $h'(1)=0$: the function $h'$ is non-decreasing on $\R$, that is,
+$(h'(y)-h'(x))(y-x)\ge0$ for all $x,y$. Therefore, by
+\cref{functions:prop:differentiable}(iii), $h$ is convex. Being finite and
 continuous, $h$ is lower semicontinuous, hence closed
 (\cref{functions:prop:closed}).
 
@@ -883,6 +918,55 @@ $gx\to\abs g$ as $x\to\sign(g)$ (and $\cj f(0)=0$). By
 $\chf{[-1,1]}$; so $f^{**}=\chf{[-1,1]}$. At $x=1$:
 $f^{**}(1)=0\ne+\infty=f(1)$. The biconjugate has closed the epigraph.
 \end{example*}
+
+\paragraph{The epigraph of the biconjugate.}
+\pagelabel{conjugates:par:epi-biconjugate}
+Let $f$ be proper with an affine minorant $a$, and let
+$E=\cl\conv(\epi f)\subset\R^{n+1}$, a closed set, convex by
+\cref{sets:prop:closure}. Then
+\[
+  \epi f^{**}=E :
+\]
+the biconjugate is obtained by taking the closed convex hull of the
+epigraph. In \cref{conjugates:ex:double-well} the convex hull fills the
+well between the two minima (\cref{conjugates:fig:biconjugate}); in the
+example ``A convex function that is not closed'' the epigraph is already
+convex, and the closure adds the two half-lines above $x=\pm1$.
+
+\emph{Step 1: $E\subset\epi f^{**}$.} The set $\epi f^{**}$ is convex
+and closed (\cref{conjugates:thm:biconjugate}(i)) and contains $\epi f$,
+because $f^{**}\le f$. A convex set that contains $\epi f$ contains
+$\conv(\epi f)$ (\cref{sets:def:hull}), and a closed set that contains
+$\conv(\epi f)$ contains its closure $E$.
+
+\emph{Step 2: $E$ is the epigraph of a function
+$h\colon\R^n\to\Rx$.} For $x\in\R^n$ let
+$h(x)=\inf\{r\in\R:(x,r)\in E\}$, with $h(x)=+\infty$ when no such $r$
+exists. Three facts:
+\begin{itemize}
+  \item $h(x)\ge a(x)>-\infty$. The set $\epi a$ is convex and closed
+        and contains $\epi f$ (because $a\le f$); as in Step~1,
+        $E\subset\epi a$, so $(x,r)\in E$ implies $r\ge a(x)$.
+  \item If $(x,r)\in E$ and $s\ge0$, then $(x,r+s)\in E$. The
+        translation $T(x,r)=(x,r+s)$ maps $\epi f$ into $\epi f$. It
+        maps a convex combination $\sum_jt_j(x_j,r_j)$ to the convex
+        combination $\sum_jt_jT(x_j,r_j)$, so it maps $\conv(\epi f)$
+        into $\conv(\epi f)$ (\cref{sets:prop:hull-combinations}); and
+        it is continuous, so it maps a limit of points of
+        $\conv(\epi f)$ to a limit of points of $\conv(\epi f)$, that
+        is, $E$ into $E$.
+  \item If $h(x)<+\infty$, then $(x,h(x))\in E$: there are numbers
+        $r_k\to h(x)$ with $(x,r_k)\in E$, and $E$ is closed.
+\end{itemize}
+By the second and third facts, $(x,r)\in E$ if and only if
+$r\ge h(x)$; that is, $E=\epi h$.
+
+\emph{Step 3: $\epi f^{**}\subset E$.} The function $h$ is closed
+(its epigraph $E$ is closed) and convex (its epigraph is convex,
+\cref{functions:prop:epigraph}), and $h\le f$ because
+$\epi f\subset E=\epi h$. Therefore, by
+\cref{conjugates:thm:biconjugate}(ii), $h\le f^{**}$, which says
+$\epi f^{**}\subset\epi h=E$.
 
 \paragraph{Subgradients of the conjugate.} For a closed convex function,
 the Fenchel--Young equality is symmetric in $f$ and $\cj f$. This gives
@@ -1024,8 +1108,9 @@ implication (i)$\Rightarrow$(iii) holds for every proper function
 \label{conjugates:sec:support}
 % =====================================================================
 
-\paragraph{Motivation.} A closed convex set is the intersection of the
-closed half-spaces that contain it (\cref{separation:cor:half-spaces}).
+\paragraph{Motivation.} A non-empty closed convex set other than $\R^n$
+is the intersection of the closed half-spaces that contain it
+(\cref{separation:cor:half-spaces}).
 Fix a normal vector $g\ne0$. The half-space
 $\{x:\inner gx\le c\}$ contains a set $C$ exactly when
 $c\ge\inner gx$ for every $x\in C$, that is, when
@@ -1105,15 +1190,16 @@ $\supf C(g)/\norm g$.}
   \item \emph{A cone.} Let $K$ be a non-empty cone, with polar cone
         $\polar K=\{g:\inner gx\le0\text{ for every }x\in K\}$
         (\cref{separation:def:polar}). If $g\in\polar K$, then
-        $\inner gx\le0$ on $K$, and $\inner g{tx}=t\inner gx\to0$ as
-        $t\to0^+$ for a fixed $x\in K$, so $\supf K(g)=0$. If
-        $g\notin\polar K$, there is $x\in K$ with $\inner gx>0$, and
-        $tx\in K$ gives $\inner g{tx}=t\inner gx\to+\infty$ as
-        $t\to+\infty$. Hence $\supf K=\chf{\polar K}$. For a linear
+        $\inner gx\le0$ on $K$, with the value $0$ at the point $0$,
+        which is in $K$ (\cref{sets:def:cone}); so $\supf K(g)=0$. If
+        $g\notin\polar K$, there is $x\in K$ with $\inner gx>0$; the
+        points $tx$, $t>0$, are in $K$, and
+        $\inner g{tx}=t\inner gx\to+\infty$ as $t\to+\infty$. Hence
+        $\supf K=\chf{\polar K}$. For a linear
         subspace $V$, $\polar V$ is the orthogonal complement of $V$.
   \item \emph{An ellipsoid with axes along the coordinates.} Let
         $q_1,\dots,q_n>0$ and $C=\{x:\sum_ix_i^2/q_i\le1\}$. Then
-        $\supf C(g)=\bigl(\sum_iq_ig_i^2\bigr)^{1/2}$. Indeed the
+        $\supf C(g)=\bigl(\sum_iq_ig_i^2\bigr)^{1/2}$. Proof: the
         substitution $x_i=\sqrt{q_i}\,y_i$ maps the Euclidean unit ball
         $\{y:\norm y\le1\}$ onto $C$, and
         $\inner gx=\sum_i\sqrt{q_i}\,g_iy_i$; by (ii) the supremum over
@@ -1140,12 +1226,24 @@ $\sigma(0)=0$ and, for all $g,u\in\R^n$ and $t>0$,
 \]
 \end{definition}
 
-For functions with finite values this is the definition of
-\cref{subgradients:def:sublinear}: a finite positively homogeneous
-function $p$ satisfies $p(0)=p(2\cdot0)=2p(0)$, so $p(0)=0$. For
-functions that take the value $+\infty$, the condition $\sigma(0)=0$
-has to be asked, because $0=2\cdot0$ only gives
-$\sigma(0)\in\{0,+\infty\}$. A sublinear function is convex and proper:
+\Cref{subgradients:def:sublinear} called a function
+$p\colon\R^n\to\R$, with finite values, sublinear when $p$ is positively
+homogeneous and subadditive, without the condition $p(0)=0$. The two
+definitions agree for functions with finite values: \emph{a function
+$\sigma\colon\R^n\to\R$ is sublinear in the sense of
+\cref{subgradients:def:sublinear} if and only if $\sigma$ is sublinear
+in the sense of \cref{conjugates:def:sublinear}.} The reason: positive
+homogeneity with $g=0$ and $t=2$ gives $\sigma(0)=2\sigma(0)$; when
+$\sigma(0)$ is a real number this forces $\sigma(0)=0$, so the condition
+$\sigma(0)=0$ holds by itself. When the value $+\infty$ is allowed,
+$\sigma(0)=2\sigma(0)$ leaves the two possibilities
+$\sigma(0)\in\{0,+\infty\}$, and the condition $\sigma(0)=0$ has to be
+asked: the function equal to $+\infty$ everywhere is positively
+homogeneous and subadditive, and we do not call it sublinear. So
+\cref{conjugates:def:sublinear} extends the definition of
+\cref{ch:subgradients} to functions that can take the value $+\infty$,
+such as the indicator function of a cone. A sublinear function is convex
+and proper:
 for $t\in(0,1)$,
 $\sigma((1-t)g+tu)\le\sigma((1-t)g)+\sigma(tu)=(1-t)\sigma(g)+t\sigma(u)$,
 and $\sigma(0)=0$ is finite. Norms are sublinear; so are linear
@@ -1271,9 +1369,12 @@ $\sigma$ is proper and convex, $\cj\sigma$ is proper
 $\cj\sigma=\chf{C_\sigma}$, the set $C_\sigma$ is not empty. For each
 $g\in\dom\sigma$ the set $\{x:\inner gx\le\sigma(g)\}$ is closed and
 convex (a closed half-space, or $\R^n$ when $g=0$), and for
-$g\notin\dom\sigma$ the condition $\inner gx\le+\infty$ is empty. So
-$C_\sigma$ is an intersection of closed convex sets; therefore, by
-\cref{sets:prop:operations}, $C_\sigma$ is closed and convex.
+$g\notin\dom\sigma$ the condition $\inner gx\le+\infty$ holds for every
+$x$. So $C_\sigma$ is the intersection of the closed convex sets
+$\{x:\inner gx\le\sigma(g)\}$, $g\in\dom\sigma$. An intersection of
+closed sets is closed, and an intersection of convex sets is convex
+(\cref{sets:prop:operations}(i)); therefore $C_\sigma$ is closed and
+convex.
 
 \emph{Step 5: $\sigma=\supf{C_\sigma}$.} The function $\sigma$ is
 proper, closed and convex; therefore, by
@@ -1334,15 +1435,23 @@ inequality}
 \end{equation}
 The Euclidean norm is its own dual norm, and the norms
 $\norm x_1=\sum_i\abs{x_i}$ and $\norm g_\infty=\max_i\abs{g_i}$ are
-dual to each other (\cref{subgradients:ex:dual-norms}).
-\Cref{conjugates:fig:dual-balls} shows the last two facts for one
-slope; they are also \cref{conjugates:ex:support}(ii) and (iii). That
-the dual of $\norm\cdot_1$ is $\norm\cdot_\infty$ and the dual of
+dual to each other (\cref{subgradients:ex:dual-norms}). The first fact
+and the dual of $\norm\cdot_\infty$ are also
+\cref{conjugates:ex:support}(ii) and (iii): the support functions of
+the Euclidean unit ball and of the cube. That the dual of
+$\norm\cdot_1$ is $\norm\cdot_\infty$ and the dual of
 $\norm\cdot_\infty$ is $\norm\cdot_1$ is no accident: by
 \cref{conjugates:thm:support}, a closed convex set is recovered from its
-support function, and this gives back any norm from its dual norm.
+support function, and this gives back any norm from its dual norm
+(\cref{conjugates:prop:bidual-norm} below).
 
-\begin{figure}[!t]
+\bookroom{17\baselineskip}
+\Cref{conjugates:fig:dual-balls} shows the two dualities between
+$\norm\cdot_1$ and $\norm\cdot_\infty$ on $\R^2$ for one slope,
+$g=(2,1)$: the dual norm of $g$ is the largest value of $\inner gx$ on
+the unit ball.
+
+\begin{figure}[H]
 \noindent
 \begin{tikzpicture}[scale=1.25]
   \fill[bookaccent!12] (1,0) -- (0,1) -- (-1,0) -- (0,-1) -- cycle;
@@ -1527,14 +1636,28 @@ $-\log n\le\psi(p)\le0$ for every $p\in\simplex n$.
 \begin{proof}
 \emph{Step 1: one variable.} Let $\varphi(t)=t\log t$ for $t>0$ and
 $\varphi(0)=0$. On $(0,+\infty)$, $\varphi''(t)=\frac1t>0$, so
-$\varphi$ is convex there (\cref{functions:prop:differentiable}). Since
-$t\log t\to0$ as $t\to0^+$, the function $\varphi$ is continuous on
-$[0,+\infty)$; letting one end of a segment tend to $0$ in the convexity
-inequality shows that $\varphi$ is convex on $[0,+\infty)$.
+$\varphi$ is convex there (\cref{functions:prop:differentiable}(iv)).
+The convexity inequality also holds when one of the two points is $0$:
+for $t>0$ and $s\in(0,1)$, since $\log s<0$,
+\[
+  \varphi\bigl((1-s)\cdot0+st\bigr)=st\log(st)=st\log s+st\log t
+  \le s\,t\log t=(1-s)\varphi(0)+s\varphi(t).
+\]
+So $\varphi$ is convex on $[0,+\infty)$. Since $t\log t\to0$ as
+$t\to0^+$, the function $\varphi$ is also continuous on $[0,+\infty)$.
 
-\emph{Step 2: $\psi$ is proper, closed and convex.} The simplex is
-convex and non-empty, and on the simplex $\psi(p)=\sum_i\varphi(p_i)$ is
-a sum of convex functions of $p$; so $\psi$ is proper and convex. For
+\emph{Step 2: $\psi$ is proper, closed and convex.} The simplex is not
+empty, and $\psi(p)=\sum_i\varphi(p_i)$ is finite on it; so $\psi$ is
+proper, with $\dom\psi=\simplex n$. For convexity it is enough to take
+two points of the domain (\cref{functions:prop:domain}). Let
+$p,q\in\simplex n$ and $t\in[0,1]$. The simplex is convex, so
+$(1-t)p+tq\in\simplex n$, and by Step~1 applied to each coordinate,
+\[
+  \psi\bigl((1-t)p+tq\bigr)=\sum_i\varphi\bigl((1-t)p_i+tq_i\bigr)
+  \le\sum_i\bigl((1-t)\varphi(p_i)+t\varphi(q_i)\bigr)
+  =(1-t)\psi(p)+t\psi(q).
+\]
+So $\psi$ is convex. For
 $c\in\R$, the sublevel set
 $\{p:\psi(p)\le c\}=\{p\in\simplex n:\sum_i\varphi(p_i)\le c\}$ is
 closed, because $\simplex n$ is closed and
@@ -1613,39 +1736,20 @@ $\{\softmax(x)\}$ by Step~3.
 $\lse(x)=\log(e+e^2+e^3)\approx\conjLse$ and
 $p=\softmax(x)\approx(\conjSoftA,\conjSoftB,\conjSoftC)$. Then
 $\inner xp\approx\conjInnerSoft$ and $\psi(p)\approx\conjNegentSoft$,
-and $\inner xp-\psi(p)=\lse(x)$, as Step~3 says (with the rounded
-values, $\conjInnerSoft+0.832=3.407$; the script checks the equality to
-twelve decimals). For the uniform vector $\bar p=(\frac13,\frac13,\frac13)$,
+and $\inner xp-\psi(p)=\lse(x)$, as Step~3 says: to four decimals,
+$\conjInnerSoft-(\conjNegentSoft)=\conjLseFour$ (the script checks the
+equality to twelve decimals). For the uniform vector
+$\bar p=(\frac13,\frac13,\frac13)$,
 $\inner x{\bar p}-\psi(\bar p)=2+\log3\approx\conjUnifValue$, which is smaller.
 \end{example}
 
-\paragraph{A smooth maximum.} The bounds
-$-\log n\le\psi\le0$ on the simplex
-(\cref{conjugates:lem:entropy-closed}) say
-$\chf{\simplex n}-\log n\le\psi\le\chf{\simplex n}$ on $\R^n$. Rule (vi)
-of \cref{conjugates:prop:calculus} reverses these inequalities, and rule
-(i) gives $\cj{(\chf{\simplex n}-\log n)}=\supf{\simplex n}+\log n$;
-since $\supf{\simplex n}(x)=\max_ix_i$
-(\cref{conjugates:ex:support}(iv)),
-\[
-  \max_ix_i\le\lse(x)\le\max_ix_i+\log n\qquad(x\in\R^n).
-\]
-For $x=(1,2,3)$: $3\le\conjLse\le3+\log3\approx\conjMaxPlusLog$. With a
-\emph{temperature} $\tau>0$, the function $\tau\psi$ has conjugate
-$x\mapsto\tau\lse(x/\tau)$ by rule (iv), and the same argument applied
-to $-\tau\log n\le\tau\psi\le0$ gives
-\[
-  \max_ix_i\le\tau\lse(x/\tau)\le\max_ix_i+\tau\log n ,
-\]
-so $\tau\lse(x/\tau)\to\max_ix_i$ as $\tau\to0^+$. For $x=(1,2,3)$ and
-$\tau=\frac12$: $\tau\lse(x/\tau)\approx\conjLseCold$, between $3$ and
-$3+\frac12\log3\approx\conjColdBound$.
-
-For $n=2$ and $x=(x_1,0)$, the function $\lse$ becomes the
-\emph{softplus} function $x_1\mapsto\log(1+e^{x_1})$, a smooth version
-of $\max(0,x_1)$, and the negative entropy becomes the binary negative
-entropy; \cref{conjugates:fig:entropy} shows this pair of conjugate
-functions of one variable.
+\bookroom{18\baselineskip}
+\paragraph{The case of two classes.} For $n=2$ and $x=(x_1,0)$, the
+function $\lse$ becomes the \emph{softplus} function
+$x_1\mapsto\log(1+e^{x_1})$, which stays close to $\max(0,x_1)$, and the
+negative entropy becomes the binary negative entropy;
+\cref{conjugates:fig:entropy} shows this pair of conjugate functions of
+one variable.
 
 \begin{figure}[H]
 \noindent
@@ -1701,6 +1805,32 @@ equality.}
 \label{conjugates:fig:entropy}
 \end{figure}
 
+\paragraph{A smooth maximum.} The bounds
+$-\log n\le\psi\le0$ on the simplex
+(\cref{conjugates:lem:entropy-closed}) say
+$\chf{\simplex n}-\log n\le\psi\le\chf{\simplex n}$ on $\R^n$. Rule (vi)
+of \cref{conjugates:prop:calculus} reverses these inequalities, and rule
+(i) gives $\cj{(\chf{\simplex n}-\log n)}=\supf{\simplex n}+\log n$;
+since $\supf{\simplex n}(x)=\max_ix_i$
+(\cref{conjugates:ex:support}(iv)),
+\[
+  \max_ix_i\le\lse(x)\le\max_ix_i+\log n\qquad(x\in\R^n).
+\]
+For $x=(1,2,3)$: $3\le\conjLse\le3+\log3\approx\conjMaxPlusLog$. With a
+\emph{temperature} $\tau>0$, the function $\tau\psi$ has conjugate
+$x\mapsto\tau\lse(x/\tau)$ by rule (iv). Multiplying the bounds by
+$\tau$ gives
+$\chf{\simplex n}-\tau\log n\le\tau\psi\le\chf{\simplex n}$ on $\R^n$
+(the indicator function is not changed by the factor $\tau>0$), and
+rules (vi) and (i) give, as above,
+\[
+  \max_ix_i\le\tau\lse(x/\tau)\le\max_ix_i+\tau\log n ,
+\]
+so $\tau\lse(x/\tau)\to\max_ix_i$ as $\tau\to0^+$. For $x=(1,2,3)$ and
+$\tau=\frac12$: $\tau\lse(x/\tau)\approx\conjLseCold$, between $3$ and
+$3+\frac12\log3\approx\conjColdBound$.
+
+
 % =====================================================================
 \section{Infimal convolution and the conjugate of a sum}
 \label{conjugates:sec:infconv}
@@ -1738,6 +1868,7 @@ $f\infconv h\equiv-\infty$. The next proposition excludes this by asking
 for one slope common to an affine minorant of $f$ and one of $h$; here
 $\dom\cj f=\{1\}$ and $\dom\cj h=\{-1\}$ have no common point.
 
+\bookroom{10\baselineskip}
 \begin{proposition}[Conjugate of an infimal convolution]
 \label{conjugates:prop:infconv}
 Let $f,h\colon\R^n\to\Rx$ be proper, and assume that
@@ -1807,24 +1938,62 @@ not in $\dom(f\infconv h)$ and $0<t<1$, the right side of the convexity
 inequality is $+\infty$ and there is nothing to prove.
 \end{proof}
 
+\paragraph{What the common slope is for.}
+\pagelabel{conjugates:par:common-slope}
+The hypothesis $\dom\cj f\cap\dom\cj h\ne\varnothing$ says exactly that
+$f\infconv h$ has an affine minorant. Precisely, for proper functions
+$f,h$, a slope $g\in\R^n$ and $c\in\R$,
+\[
+  \inner gx-c\le(f\infconv h)(x)\ \text{ for every }x\in\R^n
+  \qquad\Longleftrightarrow\qquad\cj f(g)+\cj h(g)\le c .
+\]
+\emph{Proof.} By the definition of the infimum, the left side says
+$\inner gx-c\le f(y)+h(x-y)$ for all $x,y\in\R^n$. This inequality holds
+when $y\notin\dom f$ or $x-y\notin\dom h$, its right side being
+$+\infty$; writing $z=x-y$, the left side therefore says
+\[
+  \bigl(\inner gy-f(y)\bigr)+\bigl(\inner gz-h(z)\bigr)\le c
+  \qquad\text{for all }(y,z)\in\dom f\times\dom h,
+\]
+and by \cref{conjugates:lem:sup-sum} the supremum of the left side of
+this inequality over $(y,z)$ is $\cj f(g)+\cj h(g)$.
+
+Three consequences. First, without a common slope there is no formula
+to state between proper functions: $\cj f+\cj h\equiv+\infty$, and
+$f\infconv h$ has no affine minorant. Second, when $f$ and $h$ are
+convex, the hypothesis is also necessary for (i): if $f\infconv h$ takes
+its values in $\Rx$, then $f\infconv h$ is proper (its domain is
+$\dom f+\dom h$) and convex (Step~3 uses only that the values are real
+on the domain), so $f\infconv h$ has an affine minorant (Step~4 of the
+proof of \cref{conjugates:prop:closed-convex}), and the equivalence
+gives a slope $g$ with $\cj f(g)+\cj h(g)<+\infty$. Third, without
+convexity the hypothesis is sufficient for (i) but not necessary: on
+$\R$, for $f(x)=-x^2$ and $h=\chf{\{0\}}$, the only $y$ with
+$h(x-y)<+\infty$ is $y=x$, so $f\infconv h=f$ has real values, although
+$\dom\cj f=\varnothing$ (p.~\pageref{conjugates:ex:no-minorant}).
+
 \begin{example}[Three infimal convolutions]
 \label{conjugates:ex:infconv}
-In each case $0$ or every slope is common to $\dom\cj f$ and
-$\dom\cj h$, so \cref{conjugates:prop:infconv} applies.
+In each case a slope common to $\dom\cj f$ and $\dom\cj h$ is named, so
+\cref{conjugates:prop:infconv} applies.
 \begin{enumerate}
-  \item \emph{Translation.} For $h=\chf{\{b\}}$, the only $y$ with
-        $h(x-y)<+\infty$ is $y=x-b$, so
+  \item \emph{Translation.} Let $f$ be proper with an affine minorant,
+        and $h=\chf{\{b\}}$. Here $\cj h(g)=\inner gb$ is finite for
+        every $g$, so every slope of $\dom\cj f$ is common. The only $y$
+        with $h(x-y)<+\infty$ is $y=x-b$, so
         $(f\infconv\chf{\{b\}})(x)=f(x-b)$. Its conjugate is
         $\cj f(g)+\supf{\{b\}}(g)=\cj f(g)+\inner gb$: rule (iii) of
         \cref{conjugates:prop:calculus} again.
-  \item \emph{Sum of sets.} For non-empty sets $C,D$,
+  \item \emph{Sum of sets.} For non-empty sets $C,D$, the slope $0$
+        is common: $\supf C(0)=\supf D(0)=0$. The number
         $\chf C(y)+\chf D(x-y)$ is $0$ if $y\in C$ and $x-y\in D$, and
         $+\infty$ otherwise; so
         $\chf C\infconv\chf D=\chf{C+D}$. Conjugating gives
         $\supf{C+D}=\supf C+\supf D$
         (\cref{conjugates:prop:support-basic}(iii)).
   \item \emph{Distance to a set.} For a norm $\norm\cdot$ and a
-        non-empty set $C$,
+        non-empty set $C$, the slope $0$ is common again
+        ($\dnorm0=0\le1$ and $\supf C(0)=0$), and
         $(\norm\cdot\infconv\chf C)(x)=\inf_{y\in C}\norm{x-y}$ is the
         distance $\dist(x,C)$ from $x$ to $C$ for this norm. By
         \cref{conjugates:ex:norm}, its conjugate is
@@ -2037,17 +2206,11 @@ a real number that does not depend on $x_1$; taking the infimum over
 $x_1$ gives $v(z_1)>-\infty$.
 
 \emph{Step 6: $v$ is proper and convex.} By Steps~3 and~5, $v$ takes its
-values in $\Rx$, with $\dom v=D\ni0$. For convexity (the argument is the
-one of \cref{functions:prop:partial-min}), let $z_1,z_2\in D$,
-$t\in[0,1]$ and $\eps>0$, and choose $x_1,x_2$ with
-$F(x_j,z_j)\le v(z_j)+\eps$. Then
-\begin{align*}
-  v\bigl((1-t)z_1+tz_2\bigr)
-  &\le F\bigl((1-t)x_1+tx_2,\,(1-t)z_1+tz_2\bigr)\\
-  &\le(1-t)F(x_1,z_1)+tF(x_2,z_2)
-  \le(1-t)v(z_1)+tv(z_2)+\eps ,
-\end{align*}
-and $\eps\to0$ gives the convexity inequality.
+values in $\Rx$, with $\dom v=D\ni0$; so $v$ is proper. The function
+$(z,x)\mapsto F(x,z)$ is convex on $\R^n\times\R^n$ (Step~3), and $v(z)$
+is the infimum of this function over the second variable $x$, with
+$v(z)>-\infty$ for every $z$ (Step~5); therefore, by
+\cref{functions:prop:partial-min}, $v$ is convex.
 
 \emph{Step 7: a subgradient of $v$ at $0$.} The function $v$ is proper
 and convex, and $0\in\ri\dom v$ (Step~4); therefore, by
@@ -2103,8 +2266,11 @@ for $g<-1$.
 formula fails]
 \pagelabel{conjugates:ex:sum-fails}
 On $\R$ let $f=\chf{(-\infty,0]}$, and let $h(x)=+\infty$ for $x<0$,
-$h(0)=1$, $h(x)=0$ for $x>0$. The function $h$ is convex: for $x>0$ and
-$t\in(0,1)$, $h(tx)=0\le(1-t)h(0)+th(x)$. Here $\dom f=(-\infty,0]$ and
+$h(0)=1$, $h(x)=0$ for $x>0$. The function $h$ is convex: its domain is
+$[0,+\infty)$; for two points $x,y>0$ the three values in the convexity
+inequality are $0$; and for the points $0$ and $x>0$ and $t\in(0,1)$,
+$h\bigl((1-t)\cdot0+tx\bigr)=0\le(1-t)\cdot1+t\cdot0=(1-t)h(0)+th(x)$.
+Here $\dom f=(-\infty,0]$ and
 $\dom h=[0,+\infty)$ meet only at $0$, while their relative interiors
 $(-\infty,0)$ and $(0,+\infty)$ are disjoint.
 
@@ -2120,6 +2286,7 @@ otherwise, and $(\cj f\infconv\cj h)(g)=0$ for every $g$.
 Hence $\cj{(f+h)}(g)=-1<0=(\cj f\infconv\cj h)(g)$.
 \end{example*}
 
+\bookroom{14\baselineskip}
 In this first counterexample $h$ is not closed. With closed functions
 the infimum can still fail to be attained; the second counterexample is
 drawn in \cref{conjugates:fig:sum-counter}.
@@ -2175,8 +2342,9 @@ the domains meet only at $0$ (\cref{conjugates:fig:sum-counter}, left).
 \emph{The left side.} $(f+h)(0)=0$ and $(f+h)(x)=+\infty$ for $x\ne0$,
 so $\cj{(f+h)}(g)=0$ for every $g$.
 
-\emph{The right side.} As before, $\cj f(u)=0$ for $u\ge0$ and $+\infty$
-for $u<0$. For $w\ge0$, $wx+\sqrt x\to+\infty$ as $x\to+\infty$, so
+\emph{The right side.} The function $f$ is the one of the first
+counterexample: $\cj f(u)=0$ for $u\ge0$ and $+\infty$ for $u<0$. For
+$w\ge0$, $wx+\sqrt x\to+\infty$ as $x\to+\infty$, so
 $\cj h(w)=+\infty$. For $w<0$, put $s=\sqrt x\ge0$:
 $wx+\sqrt x=ws^2+s$, a concave function of $s$ with derivative
 $2ws+1$, largest at $s=-\frac1{2w}>0$, where the value is
@@ -2207,7 +2375,8 @@ the conjugate is flat on $[-1,1]$, although $f$ is curved everywhere.
 quadratic form of $Q$ becomes that of $Q^{-1}$, so a large curvature of
 $f$ is a small curvature of $\cj f$. The general statement is that
 \emph{a lower bound $m$ on the curvature of $f$ is an upper bound
-$\frac1m$ on the curvature of $\cj f$}. It is the reason why algorithms
+$\frac1m$ on the curvature of $\cj f$}. This exchange is the reason why
+algorithms
 that work on a dual problem see a smooth function when the primal
 function is strongly convex (Part~III).
 
@@ -2281,13 +2450,17 @@ $f(y_s)\le(1-s)f(y)+sf(x_0)$. So
   f(z_s)\le(1-s)\bigl((1-t)f(x)+tf(y)\bigr)+sf(x_0)
   -\frac m2t(1-t)(1-s)^2\norm{x-y}^2 .
 \]
-Let $s\to0^+$. The right side tends to
-$(1-t)f(x)+tf(y)-\frac m2t(1-t)\norm{x-y}^2$. On the left, $z_s\to z$
-and $f$ is closed, hence lower semicontinuous
-(\cref{functions:prop:closed}): $f(z)\le\liminf_{s\to0^+}f(z_s)$. This
-gives \eqref{conjugates:eq:strong}.
+Take $s=\frac1k$, $k=1,2,\dots$, and let $k\to\infty$. The right side
+tends to $(1-t)f(x)+tf(y)-\frac m2t(1-t)\norm{x-y}^2$. On the left, the
+points $z_{1/k}$ tend to $z$, and $f$ is closed, hence lower
+semicontinuous (\cref{functions:prop:closed}); therefore, by
+\cref{functions:lem:liminf}, $f(z)\le\liminf_{k\to\infty}f(z_{1/k})$.
+A lower limit of numbers that are at most the terms of a convergent
+sequence is at most the limit of that sequence; this gives
+\eqref{conjugates:eq:strong}.
 \end{proof}
 
+\bookroom{17\baselineskip}
 \begin{theorem}[Strong convexity of $f$ and smoothness of $\cj f$]
 \label{conjugates:thm:strong-smooth}
 Let $f\colon\R^n\to\Rx$ be proper, closed and convex, let $\norm\cdot$
@@ -2333,8 +2506,11 @@ $m$-strongly convex for $\norm\cdot$. The function $\phi_g$ is proper,
 with $\dom\phi_g=\dom f$, and closed: for $c\in\R$, if $x_k\to x$ and
 $\phi_g(x_k)\le c$, then
 $f(x)\le\liminf_kf(x_k)\le\liminf_k(c+\inner g{x_k})=c+\inner gx$,
-because $f$ is lower semicontinuous (\cref{functions:prop:closed}); so
-the sublevel sets of $\phi_g$ are closed. Therefore, by
+because $f$ is closed, hence lower semicontinuous
+(\cref{functions:prop:closed}), which gives the first inequality by
+\cref{functions:lem:liminf}. So $\phi_g(x)\le c$: the sublevel sets of
+$\phi_g$ are closed, and $\phi_g$ is closed
+(\cref{functions:prop:closed}). Therefore, by
 \cref{functions:thm:strong-min}, $\phi_g$ has exactly one minimizer,
 which we call $x_g$, and
 $\phi_g(y)-\phi_g(x_g)\ge\frac m2\norm{y-x_g}^2$ for every $y\in\R^n$.
@@ -2362,8 +2538,9 @@ $0\ge\inner{g-u}{x_u-x_g}+m\norm{x_g-x_u}^2$, that is,
   m\norm{x_g-x_u}^2\le\inner{g-u}{x_g-x_u}
   \le\dnorm{g-u}\,\norm{x_g-x_u},
 \]
-by \eqref{conjugates:eq:cauchy-schwarz}. If $x_g=x_u$ the claim is
-trivial; otherwise divide by $m\norm{x_g-x_u}>0$.
+by \eqref{conjugates:eq:cauchy-schwarz}. If $x_g=x_u$, the claim
+$0\le\frac1m\dnorm{g-u}$ holds; otherwise divide by
+$m\norm{x_g-x_u}>0$.
 
 \emph{Step 4: $\cj f$ is differentiable at $g$, with gradient $x_g$.}
 Let $g,u\in\R^n$ and
@@ -2661,7 +2838,7 @@ collects the pairs obtained in this chapter. In every line $f$ is
 proper, closed and convex, so the table can be read in both directions
 (\cref{conjugates:thm:biconjugate}).
 
-\begin{table}[!t]
+\begin{table}[H]
 \centering
 \renewcommand{\arraystretch}{1.35}
 \begin{tabular}{@{}lll@{}}
@@ -2734,11 +2911,21 @@ $\inner gx\le\dnorm g\norm x$.
 space of slopes: it maps $x$ to $\nabla\Phi(x)$, takes a gradient step
 there, and comes back with $\nabla\cj\Phi=(\nabla\Phi)^{-1}$. For the
 entropy on the simplex, the way back is the softmax, and the method is
-the exponentiated gradient algorithm. Its rate depends on the strong
-convexity of $\Phi$ for a norm: the $1$-strong convexity of the entropy
-for $\norm\cdot_1$ (\cref{conjugates:ex:pinsker}) is what gives, for
-gradients bounded in the norm $\norm\cdot_\infty$, a factor
-$\sqrt{\log n}$ where the Euclidean method has $\sqrt n$.
+the exponentiated gradient algorithm. The guaranteed rate of mirror
+descent depends on the strong convexity of $\Phi$ for a norm, and the
+$1$-strong convexity of the entropy for $\norm\cdot_1$
+(\cref{conjugates:ex:pinsker}) is the property used on the simplex. The
+following comparison is \emph{not} proved in this chapter; it is proved
+in \cref{ch:mirror}. Let $f$ be convex on $\simplex n$, with
+subgradients bounded by $G$ in the norm $\norm\cdot_\infty$, and start
+from the uniform vector. After $k$ iterations, the bound on the error
+$f-\min_{\simplex n}f$ is proportional to $G\sqrt{(\log n)/k}$ for
+mirror descent with the entropy, and to $G\sqrt{n/k}$ for the projected
+subgradient method, whose bound is written with the Euclidean norm of
+the subgradients, which can be as large as $\sqrt n\,G$. The gain is in
+the dependence on the dimension, $\sqrt{\log n}$ against $\sqrt n$; both
+statements are upper bounds, for the step sizes chosen in
+\cref{ch:mirror}.
 
 \emph{Smoothing.} Replacing $\abs x$ by the Huber function, or
 $\max_ix_i$ by $\tau\lse(x/\tau)$, is adding a strongly convex term to
@@ -2775,7 +2962,8 @@ conjugating the quadratic upper bound, a route different from Beck's.
   \item Fenchel--Young: $f(x)+\cj f(g)\ge\inner gx$, with equality if
         and only if $g\in\subd f(x)$
         (\cref{conjugates:prop:fenchel-young}).
-  \item $f^{**}$ is the largest closed convex minorant of $f$, and
+  \item For $f$ with an affine minorant, $f^{**}$ is the largest closed
+        convex minorant of $f$, and
         $f^{**}=f$ if and only if $f$ is closed and convex
         (\cref{conjugates:thm:biconjugate}). Then
         $g\in\subd f(x)\iff x\in\subd\cj f(g)$
@@ -2787,13 +2975,15 @@ conjugating the quadratic upper bound, a route different from Beck's.
         $\frac12\norm\cdot^2$ is $\frac12\dnorm\cdot^2$.
   \item The negative entropy on the simplex and $\lse$ are conjugate,
         with $\nabla\lse=\softmax$ (\cref{conjugates:ex:entropy}).
-  \item $\cj{(f\infconv h)}=\cj f+\cj h$
-        (\cref{conjugates:prop:infconv}), and
+  \item $\cj{(f\infconv h)}=\cj f+\cj h$ when $\cj f$ and $\cj h$ are
+        finite at a common slope (\cref{conjugates:prop:infconv}), and
+        for proper convex $f,h$,
         $\cj{(f+h)}=\cj f\infconv\cj h$ with an attained infimum when
         $\ri\dom f\cap\ri\dom h\ne\varnothing$
         (\cref{conjugates:thm:sum}).
-  \item $f$ is $m$-strongly convex for $\norm\cdot$ if and only if
-        $\cj f$ is differentiable with
+  \item A proper closed convex function $f$ is $m$-strongly convex for
+        $\norm\cdot$ if and only if $\cj f$ is finite and differentiable
+        on $\R^n$ with
         $\norm{\nabla\cj f(g)-\nabla\cj f(u)}\le\frac1m\dnorm{g-u}$
         (\cref{conjugates:thm:strong-smooth}).
 \end{itemize}
@@ -2836,7 +3026,7 @@ $b\in\R^n$ and $f(x)=\frac12\inner x{Qx}+\inner bx$.
 \begin{exercise}[The only self-conjugate function]
 \label{conjugates:exr:self-conjugate}
 Let $f\colon\R^n\to\Rx$ be proper with $\cj f=f$. Show that
-$f=\frac12\norm\cdot^2$, the Euclidean norm.
+$f=\frac12\norm\cdot^2$, where $\norm\cdot$ is the Euclidean norm.
 \hint{Apply the Fenchel--Young inequality with $g=x$, then rule (vi) of
 \cref{conjugates:prop:calculus}.}
 \end{exercise}
