@@ -121,7 +121,19 @@ Theorem~\ref*{book-lagrangian:thm:kkt} for $(x,\lambda,\nu)$ are
   \qquad c-\lambda+A\tp\nu=0 .
 \]
 Eliminating $\lambda=c+A\tp\nu$: $x\ge0$, $Ax=b$, $A\tp\nu+c\ge0$, and
-$x_i\,(A\tp\nu+c)_i=0$ for every $i$.
+$x_i\,(A\tp\nu+c)_i=0$ for every $i$. These are: $x$ feasible for the
+primal, $\nu$ feasible for the dual, and the complementary slackness
+condition of Theorem~\ref*{book-linear:thm:slackness} for the standard
+form. That theorem says that a feasible $x$ and a dual feasible $\nu$
+are both optimal if and only if this condition holds. This chapter
+gives the same statement. If the condition holds, both are optimal by
+Theorem~\ref*{book-lagrangian:thm:kkt}(i). Conversely, let $x$ and
+$\nu$ be optimal. All the constraints are affine and the cost is
+finite, so the feasible point $x$ is a Slater point relative to the set
+of all the inequality constraints, and $p_\star=\inner cx$ is finite;
+by Theorem~\ref*{book-lagrangian:thm:slater}(ii), $d_\star=p_\star$.
+So the dual solution $(c+A\tp\nu,\nu)$ is a Lagrange multiplier, and
+Theorem~\ref*{book-lagrangian:thm:kkt}(ii) gives the KKT conditions.
 
 \emph{(iii)} The problem is: minimise $x_1+2x_2$ subject to $x_1+x_2=1$,
 $x_1\ge0$, $x_2\ge0$.
@@ -361,30 +373,30 @@ cone.
 
 % ---------------------------------------------------------------------
 \solution{lagrangian:exr:penalty}
-\emph{(i)} Let $\tau=h(\bar x)$. The point $\bar x$ is feasible for the
-constrained problem, since $h(\bar x)\le\tau$. Let $x$ be any feasible
-point: $h(x)\le\tau=h(\bar x)$. Since $\bar x$ minimises
-$f+\lambda h$, and since $\lambda\ge0$,
+\emph{(i)} Let $\tau=r(\bar x)$. The point $\bar x$ is feasible for the
+constrained problem, since $r(\bar x)\le\tau$. Let $x$ be any feasible
+point: $r(x)\le\tau=r(\bar x)$. Since $\bar x$ minimises
+$f+\lambda r$, and since $\lambda\ge0$,
 \[
-  f(\bar x)+\lambda h(\bar x)\le f(x)+\lambda h(x)
-  \le f(x)+\lambda h(\bar x).
+  f(\bar x)+\lambda r(\bar x)\le f(x)+\lambda r(x)
+  \le f(x)+\lambda r(\bar x).
 \]
-Subtracting the real number $\lambda h(\bar x)$:
+Subtracting the real number $\lambda r(\bar x)$:
 $f(\bar x)\le f(x)$. So $\bar x$ is a solution of the constrained
 problem. (No hypothesis on the constraint is used.)
 
 \emph{(ii)} The constrained problem is the convex problem
 (\ref*{book-lagrangian:eq:problem}) with $f_0=f$, one inequality
-constraint $f_1=h-\tau$ and no equality. The function $f$ is finite, so
-$\ri\dom f_0=\R^n$, and $f_1(\tilde x)=h(\tilde x)-\tau<0$: the point
+constraint $f_1=r-\tau$ and no equality. The function $f$ is finite, so
+$\ri\dom f_0=\R^n$, and $f_1(\tilde x)=r(\tilde x)-\tau<0$: the point
 $\tilde x$ is a Slater point. By
 Theorem~\ref*{book-lagrangian:thm:kkt}(iii), since $\bar x$ is a
 solution, there is $\lambda\ge0$ such that $(\bar x,\lambda)$ satisfies
 the KKT conditions. By stationarity and
 Lemma~\ref*{book-lagrangian:lem:stationarity}, $\bar x$ minimises
-$\Lag(\,\cdot\,,\lambda)=f+\lambda(h-\tau)$ over $\R^n$. This function
-differs from $f+\lambda h$ by the constant $\lambda\tau$, so $\bar x$
-minimises $f+\lambda h$.
+$\Lag(\,\cdot\,,\lambda)=f+\lambda(r-\tau)$ over $\R^n$. This function
+differs from $f+\lambda r$ by the constant $\lambda\tau$, so $\bar x$
+minimises $f+\lambda r$.
 
 \emph{(iii) The constrained problem:} minimise $(x-3)^2$ subject to
 $\abs x\le\tau$, with $\tau>0$. The feasible set is $[-\tau,\tau]$, and
@@ -429,13 +441,13 @@ between $\tau$ and $\lambda$ is decreasing, and it is not one-to-one at
 the two ends: all the budgets $\tau\ge3$ have the multiplier $0$, and
 all the penalties $\lambda\ge6$ give the budget $0$.
 
-\emph{(iv)} For $f(x)=x$, $h(x)=x^2$ and $\tau=0$, the only feasible
+\emph{(iv)} For $f(x)=x$, $r(x)=x^2$ and $\tau=0$, the only feasible
 point is $0$, so $\bar x=0$ is the solution of the constrained problem.
-For $\lambda=0$, $f+\lambda h=x$ has no minimizer. For $\lambda>0$,
+For $\lambda=0$, $f+\lambda r=x$ has no minimizer. For $\lambda>0$,
 $x+\lambda x^2$ has the derivative $1+2\lambda x$, which is $1\ne0$ at
 $x=0$: the point $0$ is not a minimizer (the minimizer is
 $-\frac1{2\lambda}$). So no $\lambda\ge0$ makes $\bar x=0$ a minimizer
-of $f+\lambda h$. Here no point satisfies $h(\tilde x)<0$: without this
+of $f+\lambda r$. Here no point satisfies $r(\tilde x)<0$: without this
 hypothesis, (ii) fails. This is the example ``No duality gap, and no
 Lagrange multiplier'' (p.~\pageref*{book-lagrangian:ex:no-multiplier}
 of the book).
