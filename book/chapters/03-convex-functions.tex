@@ -76,10 +76,11 @@ following rules, for every real number $a$ and every real number $c>0$:
 The rule $0\cdot(+\infty)=0$ is a convention; it is chosen so that
 $(1-t)f(x)+tf(y)$ equals $f(x)$ for $t=0$ and $f(y)$ for $t=1$, whatever
 the values $f(x)$ and $f(y)$. With these rules, a sum of elements of
-$\Rx$ is $+\infty$ exactly when one of its terms is $+\infty$, and
-$a\le b$ implies $a+c\le b+c$ and $ca\le cb$ for all $a,b,c\in\Rx$ with
-$c\ge0$ in the product. The infimum of the empty set is
-$\inf\emptyset=+\infty$.
+$\Rx$ is $+\infty$ exactly when one of its terms is $+\infty$. The
+order is kept by sums and by products with non-negative real numbers:
+for $a,b\in\Rx$ with $a\le b$, we have $a+c\le b+c$ for every
+$c\in\Rx$, and $ca\le cb$ for every real number $c\ge0$. The infimum of
+the empty set is $\inf\emptyset=+\infty$.
 
 \begin{definition}[Domain, proper function, convex function]
 \label{functions:def:convex}
@@ -235,10 +236,13 @@ way from its restriction to $C=\dom f$.
   \item \emph{Negative entropy.} Let $f(x)=x\log x$ for $x>0$, $f(0)=0$
         and $f(x)=+\infty$ for $x<0$. On $(0,\infty)$ the second
         derivative of $x\log x$ is $1/x>0$, so
-        \eqref{functions:eq:convex} holds for $x,y>0$. For $x=0$, $y>0$
+        \eqref{functions:eq:convex} holds for $x,y>0$
+        (\realan{Theorem~7.24}). For $x=0$, $y>0$
         and $t\in(0,1)$: $f(ty)=ty\log(ty)=ty\log y+ty\log t\le
         ty\log y=(1-t)f(0)+tf(y)$, because $\log t<0$ and $ty>0$. For
-        $x=y=0$ both sides are $0$. So $f$ is convex.
+        $x>0$ and $y=0$, exchange the names of the two points (and
+        $t$ with $1-t$). For $x=y=0$ both sides are $0$. By
+        \cref{functions:prop:domain}, $f$ is convex.
 \end{enumerate}
 \end{example}
 
@@ -430,9 +434,12 @@ $\frac12\log1+\frac14\log4+\frac14\log16=\frac32\log2\approx
 \functionsMeanLog$.
 \end{example}
 
-Jensen's inequality for an expectation,
-$f(\E[X])\le\E[f(X)]$ (\measure{Theorem~14.8}), contains the finite
-form: take a random variable $X$ with $\Prob(X=x_i)=t_i$.
+In the language of probability, the proposition is the inequality
+$f(\E[X])\le\E[f(X)]$ for a random vector $X$ that takes finitely many
+values: if $\Prob(X=x_i)=t_i$ for distinct points $x_1,\dots,x_k$, then
+$\E[X]=\sum_it_ix_i$ and $\E[f(X)]=\sum_it_if(x_i)$. For a real random
+variable that takes infinitely many values, and a convex function on
+an open interval, the same inequality is \measure{Theorem~14.8}.
 
 \subsection{Convexity along lines}
 
@@ -483,8 +490,9 @@ the value $f(x)$ must not be larger than what the sequence promised.
 
 \begin{definition}[Lower semicontinuous function, closed function]
 \label{functions:def:closed}
-Let $f:\R^n\to\Rx$, and write $B(x,r)=\{y\in\R^n:\norm{y-x}<r\}$ for
-the open ball of centre $x$ and radius $r>0$.
+Let $f:\R^n\to\Rx$. As in \cref{ch:sets},
+$B(x,r)=\{y\in\R^n:\norm{y-x}<r\}$ is the open ball of centre $x$ and
+radius $r>0$.
 \begin{enumerate}
   \item $f$ is \emph{lower semicontinuous at the point} $x\in\R^n$ if,
         for every real number $\alpha<f(x)$, there is a radius $r>0$
@@ -552,7 +560,50 @@ $f(x)\le\alpha$, which contradicts $\alpha<f(x)$. Hence $f(x)\le s$:
 the limit $(x,s)$ is in $\epi f$, and $\epi f$ is closed.
 \end{proof}
 
-The proposition does not use convexity. For convex functions it gives:
+Lower semicontinuity is often used along a sequence, in the following
+form. For a sequence $(a_k)$ of elements of $\Rx$, the \emph{lower
+limit} is
+\[
+  \liminf_{k\to\infty}a_k=\sup_{k\ge1}\,\inf_{j\ge k}a_j ,
+\]
+an element of $\R\cup\{-\infty,+\infty\}$: the numbers
+$\inf_{j\ge k}a_j$ do not decrease when $k$ grows, and the lower limit
+is their limit. For a bounded sequence of real numbers this is the
+lower limit of \realan{Definition~3.27}, and for a convergent sequence
+it is the limit.
+
+\begin{lemma}[Lower semicontinuity along sequences]
+\label{functions:lem:liminf}
+Let $f:\R^n\to\Rx$ and $x\in\R^n$. The function $f$ is lower
+semicontinuous at $x$ if and only if
+\[
+  \liminf_{k\to\infty}f(x_k)\ge f(x)\qquad
+  \text{for every sequence $(x_k)$ of $\R^n$ with $x_k\to x$.}
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{If $f$ is lower semicontinuous at $x$.} Let $x_k\to x$ and let
+$\alpha<f(x)$ be a real number. There is $r>0$ with $f(y)>\alpha$ for
+all $y\in B(x,r)$, and there is an index $k_0$ with $x_j\in B(x,r)$ for
+all $j\ge k_0$. So $\inf_{j\ge k_0}f(x_j)\ge\alpha$, hence
+$\liminf_kf(x_k)\ge\alpha$. This holds for every real number
+$\alpha<f(x)$; therefore $\liminf_kf(x_k)\ge f(x)$.
+
+\emph{If $f$ is not lower semicontinuous at $x$.} There is a real
+number $\alpha<f(x)$ such that, for every integer $k\ge1$, the ball
+$B(x,\frac1k)$ contains a point $x_k$ with $f(x_k)\le\alpha$. Then
+$x_k\to x$, and $\inf_{j\ge k}f(x_j)\le\alpha$ for every $k$, so
+$\liminf_kf(x_k)\le\alpha<f(x)$: the inequality of the lemma fails for
+this sequence.
+\end{proof}
+
+In particular, if $f$ is closed, $x_k\to x$ and the sequence
+$(f(x_k))$ converges in $\R$, then $f(x)\le\lim_kf(x_k)$
+(\cref{functions:prop:closed,functions:lem:liminf}).
+
+\Cref{functions:prop:closed} does not use convexity. For convex
+functions it gives:
 a closed convex function is a function whose epigraph is a closed
 convex set, the kind of set to which the separation theorems of
 \cref{ch:separation} apply best.
@@ -683,8 +734,8 @@ $+\infty$ at the boundary of its domain loses nothing there.
 
 \begin{pitfall}[A closed function need not be continuous on its domain]
 \pagelabel{functions:pit:closed-not-continuous}
-The converse of \cref{functions:lem:closed-continuous} is false, even
-for convex functions, as soon as $n\ge2$: the pitfall ``The perspective
+A closed function, even a convex one, need not be continuous on its
+domain: the pitfall ``The perspective
 at the origin'' (p.~\pageref{functions:pit:perspective}) gives a closed
 convex function on $\R^2$ whose restriction to its domain is not
 continuous at the origin.
@@ -743,7 +794,7 @@ holds with $K=0$. Assume $k\ge1$ from now on.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=Stealth, scale=0.85]
+\begin{tikzpicture}[>=Stealth, scale=1.0]
   % Step 1: cross-polytope inside the ball of radius rho
   \draw[gray, dashed] (0,0) circle (2.6);
   \fill[bookaccent!14] (1.3,0) -- (0,1.3) -- (-1.3,0) -- (0,-1.3)
@@ -778,7 +829,8 @@ radius $r_1=\delta/\sqrt2$ (green circle), on which $f\le M$.}
 \end{figure}
 
 
-\emph{Step 1: $f$ is bounded above near $x_0$.} Let $(w_1,\dots,w_k)$
+\emph{Step 1: $f$ is bounded above near $x_0$
+(\cref{functions:fig:continuity}).} Let $(w_1,\dots,w_k)$
 be an orthonormal basis of $W$ and let $\delta=\frac\rho2$. The $2k$
 points $x_0+\delta w_i$ and $x_0-\delta w_i$ ($1\le i\le k$) are in $A$
 and at the distance $\delta<\rho$ of $x_0$, so they are in $\dom f$.
@@ -858,8 +910,8 @@ $y$ beyond $y$ by the length $r$
   \node[font=\scriptsize, anchor=south east] at ($(Y)+(0,0.04)$) {$y$};
   \node[bookpitfall, font=\scriptsize, anchor=west] at ($(Z)+(0.05,0)$)
     {$z$};
-  \node[bookpitfall, font=\scriptsize, anchor=north west]
-    at ($(Y)!0.5!(Z)+(0,-0.03)$) {$r$};
+  \node[bookpitfall, font=\scriptsize, anchor=south east]
+    at ($(Y)!0.4!(Z)+(0.02,0.03)$) {$r$};
   \node[bookexample, font=\scriptsize, anchor=north] at (0,-1.35)
     {$\norm{\cdot-x_0}=r$};
   \node[bookdef, font=\scriptsize, anchor=south west] at (1.9,1.85)
@@ -888,8 +940,10 @@ By convexity, $f(y)\le(1-t)f(x)+tf(z)$, so
   =\frac{\ell}{\ell+r}\,(M-\mu)\le\frac{M-\mu}{r}\,\norm{y-x} ,
 \]
 where the second inequality uses $f(z)\le M$ and $f(x)\ge\mu$, and the
-last one uses $\ell+r\ge r$ and $M-\mu\ge0$. Exchanging the roles of
-$x$ and $y$ gives $f(x)-f(y)\le\frac{M-\mu}r\norm{x-y}$. So the theorem
+last one uses $\ell+r\ge r$, $\ell=\norm{y-x}$ and $M-\mu=
+2\bigl(M-f(x_0)\bigr)\ge0$ ($M\ge f(x_0)$ by the definition of $M$).
+Exchanging the roles of $x$ and $y$ gives
+$f(x)-f(y)\le\frac{M-\mu}r\norm{x-y}$. So the theorem
 holds with $K=(M-\mu)/r$.
 
 \emph{Step 4: the two particular cases.} Let $x\in\ri\dom f$ and let
@@ -914,7 +968,7 @@ proof takes $\delta=\frac12$ and
 \]
 then $r=\frac14$ and $K=(M-\mu)/r=8$. So
 $\abs{\frac1x-\frac1y}\le8\abs{x-y}$ for $x,y\in(\frac34,\frac54)$. The
-true Lipschitz constant on this interval is the largest value of
+smallest Lipschitz constant on this interval is the supremum of
 $\abs{f'(x)}=1/x^2$ there, $1/(\frac34)^2=\frac{16}9\approx
 \functionsInvTrueLip$: the proof gives a valid constant, not the best
 one.
@@ -952,7 +1006,6 @@ the graph at a given point. This is the function form of the supporting
 hyperplane of \cref{separation:thm:supporting}, applied to the
 epigraph.
 
-\bookroom{24\baselineskip}
 \begin{proposition}[Affine minorant]
 \label{functions:prop:minorant}
 Let $f:\R^n\to\Rx$ be a proper convex function and let
@@ -962,6 +1015,7 @@ $x_0\in\ri\dom f$. There is a vector $g\in\R^n$ such that
 \]
 \end{proposition}
 
+\bookroom{16\baselineskip}
 The right-hand side is an affine function of $x$ that is below $f$
 everywhere, a \emph{minorant} of $f$, and that has the value $f(x_0)$
 at $x_0$ (\cref{functions:fig:minorant}). Since $\ri\dom f$ is
@@ -970,7 +1024,7 @@ every proper convex function has an affine minorant.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=Stealth, scale=1.05,
+\begin{tikzpicture}[>=Stealth, scale=0.95,
     declare function={af(\x)=0.5*abs(\x-1.5)+0.35*(\x-1.5)^2+0.5;}]
   \fill[bookaccent!14] plot[domain=-0.6:3.6, samples=85] (\x,{af(\x)})
     -- (3.6,3.2) -- (-0.6,3.2) -- cycle;
@@ -1006,17 +1060,22 @@ Let $E=\epi f$; $E$ is convex (\cref{functions:prop:epigraph}) and
 contains $p_0$.
 
 \emph{Step 1: $p_0\notin\ri E$.} The point $p_1=(x_0,f(x_0)+1)$ is in
-$E$. For $\eps>0$, the point $q_\eps=(x_0,f(x_0)-\eps)$ equals
-$(1+\eps)p_0-\eps p_1$, an affine combination of two points of $E$, so
-$q_\eps\in\aff E$ (\cref{sets:def:affine-hull}). But $q_\eps\notin E$,
-because $f(x_0)>f(x_0)-\eps$, and $\norm{q_\eps-p_0}=\eps$. So no ball
-$B(p_0,\eps)$ satisfies $B(p_0,\eps)\cap\aff E\subset E$: by
-\cref{sets:def:relative-interior}, $p_0\notin\ri E$.
+$E$. Let $r>0$ and $\eps=\frac r2$. The point
+$q=(x_0,f(x_0)-\eps)$ equals $(1+\eps)p_0-\eps p_1$, an affine
+combination of two points of $E$, so $q\in\aff E$
+(\cref{sets:def:affine-hull}); and $\norm{q-p_0}=\eps<r$, so
+$q\in B(p_0,r)$. But $q\notin E$, because $f(x_0)>f(x_0)-\eps$. So, for
+every $r>0$, the set $B(p_0,r)\cap\aff E$ is not contained in $E$;
+therefore, by \cref{sets:def:relative-interior}, $p_0\notin\ri E$.
 
 \emph{Step 2: a supporting hyperplane.} Since $p_0\in E\subset\cl E$
-and $p_0\notin\ri E$, \cref{separation:thm:supporting} gives a
-supporting hyperplane to $E$ at $p_0$ that does not contain $E$: there
-are $a\in\R^n$ and $\beta\in\R$, with $(a,\beta)\ne(0,0)$, such that
+and $p_0\notin\ri E$, \cref{separation:thm:supporting}, applied in
+$\R^{n+1}$ to the non-empty convex set $E$ and to the point $p_0$,
+gives a supporting hyperplane to $E$ at $p_0$ that does not contain
+$E$. Its normal vector is a non-zero vector of $\R^{n+1}=\R^n\times\R$,
+which we write $(a,\beta)$ with $a\in\R^n$ and $\beta\in\R$; the inner
+product of $(a,\beta)$ with a point $(x,s)$ is $\inner ax+\beta s$. So
+$(a,\beta)\ne(0,0)$ and
 \begin{equation}
 \label{functions:eq:support}
   \inner ax+\beta s\le\inner a{x_0}+\beta f(x_0)\qquad
@@ -1044,7 +1103,8 @@ $\dom f$, so $y\in\aff\dom f$, and $\norm{y-x_0}=\eps\norm{x-x_0}=
 \frac\rho2<\rho$; hence $y\in\dom f$. By \eqref{functions:eq:vertical}
 at $y$, $\inner a{y-x_0}=-\eps\inner a{x-x_0}\le0$, that is,
 $\inner a{x-x_0}\ge0$. With \eqref{functions:eq:vertical} at $x$, this
-gives $\inner a{x-x_0}=0$ for every $x\in\dom f$. Then, for every
+gives $\inner a{x-x_0}=0$ for every $x\in\dom f$ (for $x=x_0$ both
+sides are $0$). Then, for every
 $(x,s)\in E$, $\inner ax+\beta s=\inner ax=\inner a{x_0}=
 \inner a{x_0}+\beta f(x_0)$: the inequality
 \eqref{functions:eq:support} is an equality on all of $E$, which
@@ -1227,8 +1287,11 @@ $z=(1-t)x+ty$ and $s=(1-t)f(x)+tf(y)\in\R$. Then
         $u\mapsto\norm u$ on $\R^p$ is convex
         (\cref{functions:ex:first}(ii)) with values in $[0,\infty)$;
         the function $h(s)=s^2$ for $s\ge0$, $h(s)=0$ for $s<0$ is
-        convex and non-decreasing on $\R$, so $u\mapsto\norm u^2$ is
-        convex by (iv); then $x\mapsto\norm{Ax-b}^2$ is convex by (ii),
+        differentiable with the derivative $h'(s)=2\max\{s,0\}\ge0$,
+        which is non-decreasing; so $h$ is non-decreasing and convex
+        (\realan{Theorem~7.24}(i)). Since $h(\norm u)=\norm u^2$, the
+        function $u\mapsto\norm u^2$ is convex by (iv); then
+        $x\mapsto\norm{Ax-b}^2$ is convex by (ii),
         and the sum with $\lambda\norm x_1$ by (i).
   \item \emph{Piecewise affine functions.} A maximum of finitely many
         affine functions, $f(x)=\max_{1\le i\le k}(\inner{a_i}x+
@@ -1242,8 +1305,10 @@ $z=(1-t)x+ty$ and $s=(1-t)f(x)+tf(y)\in\R$. Then
         $\lambda_{\max}(X)=\max\{u\tp Xu:\norm u=1\}$
         (\acml{Theorem~5.12}). For each fixed $u$, the function
         $X\mapsto u\tp Xu$ is linear in $X$. So $\lambda_{\max}$ is a
-        supremum of linear functions on the space $\Sym_n$: a convex
-        function of the matrix, by (iii).
+        supremum of linear functions on the space $\Sym_n$ (a vector
+        space of dimension $\frac{n(n+1)}2$, identified with
+        $\R^{n(n+1)/2}$ by listing the entries on and above the
+        diagonal): a convex function of the matrix, by (iii).
   \item \emph{Exponential of a convex function.} If $f$ is convex,
         then $e^f$ (with $e^{+\infty}=+\infty$) is convex, by (iv) with
         $h=\exp$.
@@ -1483,6 +1548,42 @@ and $((1-t)x+ty,w)=(1-t)(x,u)+t(y,v)$: this is
 \end{enumerate}
 \end{example}
 
+\bookroom{15\baselineskip}
+The perspective is defined for $u>0$ only. The next pitfall looks at
+what happens at $u=0$, on the function drawn in
+\cref{functions:fig:perspective}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.25]
+  \fill[bookaccent!10] (-2.6,0) rectangle (2.6,2.3);
+  \fill[bookpitfall!12] (-2.6,0) rectangle (2.6,-0.5);
+  \draw[->, gray] (-2.8,0) -- (2.9,0) node[right, black] {$x$};
+  \draw[->, gray] (0,-0.6) -- (0,2.6) node[above, black] {$u$};
+  \foreach \c/\xm in {0.25/0.75, 1/1.5, 4/2.6}
+    \draw[bookaccent, thick, domain=-\xm:\xm, samples=60]
+      plot (\x,{\x*\x/\c});
+  \draw[bookpitfall, very thick] (-2.6,0) -- (2.6,0);
+  \draw[bookaccent, thick, fill=white] (0,0) circle (1.8pt);
+  \node[bookaccent, font=\small, anchor=south] at (0.75,2.3)
+    {$\bar P=\frac14$};
+  \node[bookaccent, font=\small, anchor=south] at (1.9,2.3)
+    {$\bar P=1$};
+  \node[bookaccent, font=\small, anchor=west] at (2.65,1.69)
+    {$\bar P=4$};
+  \node[bookpitfall, font=\small, anchor=north] at (1.6,-0.08)
+    {$\bar P=+\infty$};
+  \node[font=\small, anchor=north east] at (-0.05,-0.05)
+    {$\bar P(0,0)=0$};
+\end{tikzpicture}
+\caption{The function $\bar P$ of the pitfall ``The perspective at the
+origin''. The level curves $\bar P=\frac14$, $1$, $4$ (blue) are the
+parabolas $u=x^2/c$; all of them reach the origin (white dot), where
+$\bar P=0$. On the rest of the line $u=0$ (red) and below this line
+(light red), $\bar P=+\infty$.}
+\label{functions:fig:perspective}
+\end{figure}
+
 \begin{pitfall}[The perspective at the origin]
 \pagelabel{functions:pit:perspective}
 The perspective is $+\infty$ on the whole hyperplane $u=0$, and is not
@@ -1517,36 +1618,6 @@ restriction to its domain is not continuous. This does not contradict
 interior of the domain $\{u>0\}\cup\{(0,0)\}$.
 \end{pitfall}
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[>=Stealth, scale=1.25]
-  \fill[bookaccent!10] (-2.6,0) rectangle (2.6,2.3);
-  \fill[bookpitfall!12] (-2.6,0) rectangle (2.6,-0.5);
-  \draw[->, gray] (-2.8,0) -- (2.9,0) node[right, black] {$x$};
-  \draw[->, gray] (0,-0.6) -- (0,2.6) node[above, black] {$u$};
-  \foreach \c/\xm in {0.25/0.75, 1/1.5, 4/2.6}
-    \draw[bookaccent, thick, domain=-\xm:\xm, samples=60]
-      plot (\x,{\x*\x/\c});
-  \draw[bookpitfall, very thick] (-2.6,0) -- (2.6,0);
-  \draw[bookaccent, thick, fill=white] (0,0) circle (1.8pt);
-  \node[bookaccent, font=\small, anchor=south] at (0.75,2.3)
-    {$\bar P=\frac14$};
-  \node[bookaccent, font=\small, anchor=south] at (1.9,2.3)
-    {$\bar P=1$};
-  \node[bookaccent, font=\small, anchor=west] at (2.65,1.69)
-    {$\bar P=4$};
-  \node[bookpitfall, font=\small, anchor=north] at (1.6,-0.08)
-    {$\bar P=+\infty$};
-  \node[font=\small, anchor=north east] at (-0.05,-0.05)
-    {$\bar P(0,0)=0$};
-\end{tikzpicture}
-\caption{The function $\bar P$ of the pitfall ``The perspective at the
-origin''. The level curves $\bar P=\frac14$, $1$, $4$ (blue) are the
-parabolas $u=x^2/c$; all of them reach the origin (white dot), where
-$\bar P=0$. On the rest of the line $u=0$ (red) and below this line
-(light red), $\bar P=+\infty$.}
-\label{functions:fig:perspective}
-\end{figure}
 
 % =====================================================================
 \section{Differentiable convex functions}
@@ -1659,28 +1730,9 @@ decrease the slope of $f$ in the direction $d$. (iv): the curvature is
 non-negative in every direction.
 \end{intuition}
 
-\begin{example}[The logistic loss]
-\label{functions:ex:logistic}
-Let $\ell(z)=\log(1+e^z)$ on $\R$. Its derivative is
-$\ell'(z)=\frac{e^z}{1+e^z}=\frac1{1+e^{-z}}$, the \emph{sigmoid}
-$s(z)$, and
-\[
-  \ell''(z)=\frac{e^{-z}}{(1+e^{-z})^2}=s(z)\bigl(1-s(z)\bigr)>0 ,
-\]
-because $1-s(z)=\frac{e^{-z}}{1+e^{-z}}$. By
-\cref{functions:prop:differentiable}, $\ell$ is strictly convex
-(\cref{functions:fig:logistic}). In numbers, with $x=0$ and $y=2$:
-$\ell(0)=\log2\approx\functionsLogTwo$, $\ell'(0)=\frac12$,
-$\ell(2)=\log(1+e^2)\approx\functionsEllTwo$ and
-$\ell'(2)\approx\functionsSigTwo$.
-\begin{itemize}
-  \item Gradient inequality: $\ell(0)+\ell'(0)(2-0)\approx
-        \functionsLogTwo+1=\functionsEllTangent$, which is below
-        $\ell(2)\approx\functionsEllTwo$.
-  \item Monotone gradient: $(\ell'(2)-\ell'(0))(2-0)\approx
-        (\functionsSigTwo-0.5)\cdot2=\functionsEllMonotone\ge0$.
-\end{itemize}
-\end{example}
+\bookroom{18\baselineskip}
+\Cref{functions:fig:logistic} shows the function of the next example
+with two of its tangents.
 
 \begin{figure}[H]
 \centering
@@ -1712,6 +1764,31 @@ $\ell(2)-\ell(0)-2\ell'(0)\approx\functionsEllTwo-\functionsEllTangent$
 of the gradient inequality between the points $0$ and $2$.}
 \label{functions:fig:logistic}
 \end{figure}
+
+\begin{example}[The logistic loss]
+\label{functions:ex:logistic}
+Let $\ell(z)=\log(1+e^z)$ on $\R$. Its derivative is
+$\ell'(z)=\frac{e^z}{1+e^z}=\frac1{1+e^{-z}}$, the \emph{sigmoid}
+$s(z)$, and
+\[
+  \ell''(z)=\frac{e^{-z}}{(1+e^{-z})^2}=s(z)\bigl(1-s(z)\bigr)>0 ,
+\]
+because $1-s(z)=\frac{e^{-z}}{1+e^{-z}}$. By
+\cref{functions:prop:differentiable}, $\ell$ is strictly convex
+(\cref{functions:fig:logistic}). In numbers, with $x=0$ and $y=2$:
+$\ell(0)=\log2\approx\functionsLogTwo$, $\ell'(0)=\frac12$,
+$\ell(2)=\log(1+e^2)\approx\functionsEllTwo$ and
+$\ell'(2)\approx\functionsSigTwo$.
+\begin{itemize}
+  \item Gradient inequality: $\ell(0)+\ell'(0)(2-0)\approx
+        \functionsLogTwo+1=\functionsEllTangent$, which is below
+        $\ell(2)\approx\functionsEllTwo$.
+  \item Monotone gradient: $(\ell'(2)-\ell'(0))(2-0)\approx
+        (\functionsSigTwo-0.5)\cdot2=\functionsEllMonotone\ge0$.
+\end{itemize}
+\end{example}
+
+
 
 \begin{example}[Quadratic functions and log-sum-exp]
 \label{functions:ex:hessians}
@@ -1801,6 +1878,40 @@ Let $f:\R^n\to\Rx$ be convex.
 \end{enumerate}
 \end{theorem}
 
+\bookroom{13\baselineskip}
+\Cref{functions:fig:local-global} shows the argument for (i).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.05,
+    declare function={cf(\x)=0.5+0.28*(\x-3.3)^2;}]
+  \draw[->, gray] (-0.2,0) -- (5.0,0);
+  \draw[bookaccent, very thick, domain=0.3:4.8, samples=50]
+    plot (\x,{cf(\x)});
+  \draw[bookpitfall, thick] (1.3,{cf(1.3)}) -- (3.6,{cf(3.6)});
+  \fill (1.3,{cf(1.3)}) circle (1.6pt);
+  \fill (3.6,{cf(3.6)}) circle (1.6pt);
+  \fill[bookpitfall] (1.9,{cf(1.3)+0.6/2.3*(cf(3.6)-cf(1.3))})
+    circle (1.6pt);
+  \draw[densely dotted] (1.3,0) -- (1.3,{cf(1.3)});
+  \draw[densely dotted] (3.6,0) -- (3.6,{cf(3.6)});
+  \draw[densely dotted] (1.9,0) --
+    (1.9,{cf(1.3)+0.6/2.3*(cf(3.6)-cf(1.3))});
+  \node[below] at (1.3,0) {$\bar x$};
+  \node[below] at (3.6,0) {$y$};
+  \node[below] at (1.95,0) {$x_t$};
+  \draw[bookdef, line width=1.6pt] (0.5,0) -- (2.1,0);
+  \node[bookdef, font=\small, anchor=south] at (0.72,0.05)
+    {$B(\bar x,r)$};
+\end{tikzpicture}
+\caption{The proof of \cref{functions:thm:local-global}(i). If
+$f(y)<f(\bar x)$, the chord (red) from $(\bar x,f(\bar x))$ to
+$(y,f(y))$ goes down, and the graph (blue) is below the chord; so the
+point $x_t$ of the ball $B(\bar x,r)$ (green segment) has
+$f(x_t)<f(\bar x)$, and $\bar x$ is not a local minimizer.}
+\label{functions:fig:local-global}
+\end{figure}
+
 \begin{proof}
 (i) The idea: if some point $y$ were lower than the local minimizer
 $\bar x$, the whole segment from $\bar x$ towards $y$ would be lower
@@ -1846,29 +1957,16 @@ $\inner{\nabla f(\bar x)}{y-\bar x}=0$. So $f(y)\ge f(\bar x)$ for
 $y\in\dom f$, and for $y\notin\dom f$, $f(y)=+\infty$.
 \end{proof}
 
+
+
+
+\bookroom{17\baselineskip}
+Without convexity, (i) fails; without strict convexity, (iii) fails.
+\Cref{functions:fig:not-global} shows the function of the first part of
+the next example.
+
 \begin{figure}[H]
-\noindent
-\begin{tikzpicture}[>=Stealth, scale=1.05,
-    declare function={cf(\x)=0.5+0.28*(\x-3.3)^2;}]
-  \draw[->, gray] (-0.2,0) -- (5.0,0);
-  \draw[bookaccent, very thick, domain=0.3:4.8, samples=50]
-    plot (\x,{cf(\x)});
-  \draw[bookpitfall, thick] (1.3,{cf(1.3)}) -- (3.6,{cf(3.6)});
-  \fill (1.3,{cf(1.3)}) circle (1.6pt);
-  \fill (3.6,{cf(3.6)}) circle (1.6pt);
-  \fill[bookpitfall] (1.9,{cf(1.3)+0.6/2.3*(cf(3.6)-cf(1.3))})
-    circle (1.6pt);
-  \draw[densely dotted] (1.3,0) -- (1.3,{cf(1.3)});
-  \draw[densely dotted] (3.6,0) -- (3.6,{cf(3.6)});
-  \draw[densely dotted] (1.9,0) --
-    (1.9,{cf(1.3)+0.6/2.3*(cf(3.6)-cf(1.3))});
-  \node[below] at (1.3,0) {$\bar x$};
-  \node[below] at (3.6,0) {$y$};
-  \node[below] at (1.95,0) {$x_t$};
-  \draw[bookdef, line width=1.6pt] (0.5,0) -- (2.1,0);
-  \node[bookdef, font=\small, anchor=south] at (0.72,0.05)
-    {$B(\bar x,r)$};
-\end{tikzpicture}\hfill
+\centering
 \begin{tikzpicture}[>=Stealth, scale=1.05,
     declare function={nf(\x)=0.8*((\x)^4-2*(\x)^2+0.5*(\x)+1.8);}]
   \draw[->, gray] (-2.6,0) -- (2.6,0);
@@ -1881,20 +1979,17 @@ $y\in\dom f$, and for $y\notin\dom f$, $f(y)=+\infty$.
   \draw[densely dotted] (-1.5,0) -- (-1.5,{nf(-1)});
   \node[below] at (-1.5,0) {$-1$};
 \end{tikzpicture}
-\caption{Left: the proof of \cref{functions:thm:local-global}(i). If
-$f(y)<f(\bar x)$, the chord (red) from $(\bar x,f(\bar x))$ to
-$(y,f(y))$ goes down, and the graph (blue) is below the chord; so the
-point $x_t$ of the ball $B(\bar x,r)$ (green segment) has
-$f(x_t)<f(\bar x)$, and $\bar x$ is not a local minimizer. Right: the
-function $x^4-2x^2+\frac12x$ of the example that follows is not convex;
-its local minimizer $\bar x$ is not a minimizer, since the function is
-lower near $-1$.}
-\label{functions:fig:local-global}
+\caption{The function $x^4-2x^2+\frac12x$ (blue), drawn shifted upwards
+and with different scales on the two axes, is not convex. Its local minimizer
+$\bar x\approx0.93$ is not a minimizer: the function is lower near
+$-1$.}
+\label{functions:fig:not-global}
 \end{figure}
 
 \begin{example*}[Without convexity; without strictness]
 \pagelabel{functions:ex:local-not-global}
-\emph{Not convex.} $f(x)=x^4-2x^2+\frac12x$ has
+\emph{Not convex.} $f(x)=x^4-2x^2+\frac12x$
+(\cref{functions:fig:not-global}) has
 $f'(x)=4x^3-4x+\frac12$ and $f''(x)=12x^2-4$. Since $f'(0.9)=-0.184<0<
 f'(1)=0.5$, $f'$ vanishes at a point $\bar x\in(0.9,1)$, where
 $f''(\bar x)\ge12\cdot0.81-4=5.72>0$: $\bar x$ is a local minimizer
@@ -1910,6 +2005,7 @@ is not convex, as $f''(0)=-4<0$.
 $\argmin f=[-1,1]$: a whole segment of minimizers, convex as (ii)
 says.
 \end{example*}
+
 
 \subsection{Existence of a minimizer}
 
@@ -1980,11 +2076,53 @@ $\argmin f$ is convex by \cref{functions:thm:local-global}(ii).
 \end{proof}
 
 The theorem does not use convexity. Each of its three hypotheses is
-needed, and convexity does not replace any of them.
+needed, and convexity does not replace any of them:
+\cref{functions:fig:no-minimizer} shows the three convex functions of
+the next example.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=0.82]
+  \draw[->, gray] (-2.4,0) -- (1.9,0);
+  \draw[->, gray] (0,-0.3) -- (0,2.9);
+  \draw[bookaccent, very thick, domain=-2.3:1.0, samples=50]
+    plot (\x,{exp(\x)});
+  \node[bookaccent, font=\small, anchor=west] at (0.55,1.3) {$e^x$};
+  \draw[bookpitfall, ->, thick] (-0.9,0.22) -- (-2.2,0.22);
+  \node[bookpitfall, font=\small, anchor=south] at (-1.45,0.85)
+    {$f(x_k)\to0$};
+  \node[below, font=\small] at (-0.25,-0.35) {not coercive};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, scale=0.82]
+  \fill[bookpitfall!12] (-1.5,0.03) rectangle (-0.03,2.8);
+  \draw[->, gray] (-1.6,0) -- (2.9,0);
+  \draw[->, gray] (0,-0.3) -- (0,2.9);
+  \draw[bookaccent, very thick] (0,0) -- (2.6,2.6);
+  \draw[bookaccent, thick, fill=white] (0,0) circle (2pt);
+  \node[bookpitfall, font=\small] at (-0.75,1.4) {$+\infty$};
+  \node[below, font=\small] at (0.65,-0.35) {not closed};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, scale=0.82]
+  \fill[bookpitfall!12] (-1.5,0.03) rectangle (-0.03,2.8);
+  \draw[->, gray] (-1.6,0) -- (2.9,0);
+  \draw[->, gray] (0,-0.3) -- (0,2.9);
+  \draw[bookaccent, very thick] (0,0) -- (2.6,2.6);
+  \fill[bookaccent] (0,0) circle (2.2pt);
+  \node[bookpitfall, font=\small] at (-0.75,1.4) {$+\infty$};
+  \node[font=\small, anchor=west] at (0.55,0.22) {$\xs=0$};
+  \node[below, font=\small] at (0.65,-0.35) {closed, coercive};
+\end{tikzpicture}
+\caption{Left: $e^x$ approaches its infimum $0$ only as $x\to-\infty$
+(red arrow). Middle: $f(x)=x$ on $(0,\infty)$; the infimum $0$ is
+approached at the point $0$, which is not in the domain (white dot;
+$f=+\infty$ on the light red region). Right: with $f(0)=0$ (blue dot)
+the function is closed and coercive, and $0$ is its minimizer.}
+\label{functions:fig:no-minimizer}
+\end{figure}
 
 \begin{example*}[Convex functions bounded below with no minimizer]
 \pagelabel{functions:ex:no-minimizer}
-\Cref{functions:fig:no-minimizer} shows the three functions.
+The three functions are drawn in \cref{functions:fig:no-minimizer}.
 
 \emph{Not coercive.} $f(x)=e^x$ on $\R$ is convex, closed (it is
 continuous, \cref{functions:lem:closed-continuous}) and bounded below
@@ -2007,47 +2145,6 @@ proper, closed and coercive, and has the minimizer $0$, as
 \cref{functions:thm:existence} says.
 \end{example*}
 
-\begin{figure}[H]
-\noindent
-\begin{tikzpicture}[>=Stealth, scale=0.95]
-  \draw[->, gray] (-2.4,0) -- (1.9,0);
-  \draw[->, gray] (0,-0.3) -- (0,2.9);
-  \draw[bookaccent, very thick, domain=-2.3:1.0, samples=50]
-    plot (\x,{exp(\x)});
-  \node[bookaccent, font=\small, anchor=west] at (0.55,1.3) {$e^x$};
-  \draw[bookpitfall, ->, thick] (-0.9,0.22) -- (-2.2,0.22);
-  \node[bookpitfall, font=\small, anchor=south] at (-1.45,0.85)
-    {$f(x_k)\to0$};
-  \node[below, font=\small] at (-0.25,-0.35) {not coercive};
-\end{tikzpicture}\hfill
-\begin{tikzpicture}[>=Stealth, scale=0.95]
-  \fill[bookpitfall!12] (-1.5,0.03) rectangle (-0.03,2.8);
-  \draw[->, gray] (-1.6,0) -- (2.9,0);
-  \draw[->, gray] (0,-0.3) -- (0,2.9);
-  \draw[bookaccent, very thick] (0,0) -- (2.6,2.6);
-  \draw[bookaccent, thick, fill=white] (0,0) circle (2pt);
-  \node[bookpitfall, font=\small] at (-0.75,1.4) {$+\infty$};
-  \node[below, font=\small] at (0.65,-0.35) {not closed};
-\end{tikzpicture}\hfill
-\begin{tikzpicture}[>=Stealth, scale=0.95]
-  \fill[bookpitfall!12] (-1.5,0.03) rectangle (-0.03,2.8);
-  \draw[->, gray] (-1.6,0) -- (2.9,0);
-  \draw[->, gray] (0,-0.3) -- (0,2.9);
-  \draw[bookaccent, very thick] (0,0) -- (2.6,2.6);
-  \fill[bookaccent] (0,0) circle (2.2pt);
-  \node[bookpitfall, font=\small] at (-0.75,1.4) {$+\infty$};
-  \node[font=\small, anchor=west] at (0.25,0.2) {$\xs=0$};
-  \node[below, font=\small] at (0.65,-0.35) {closed, coercive};
-\end{tikzpicture}
-\caption{The three functions of the example ``Convex functions bounded
-below with no minimizer''. Left: $e^x$ approaches its infimum $0$ only
-as $x\to-\infty$ (red arrow). Middle: $f(x)=x$ on $(0,\infty)$; the
-infimum $0$ is approached at the point $0$, which is not in the domain
-(white dot; $f=+\infty$ on the light red region). Right: with
-$f(0)=0$ (blue dot) the function is closed and coercive, and $0$ is
-its minimizer.}
-\label{functions:fig:no-minimizer}
-\end{figure}
 
 % =====================================================================
 \section{Strong convexity}
@@ -2063,8 +2160,7 @@ For $f(x)=\frac m2x^2$ on $\R$ a direct computation gives
 \[
   (1-t)f(x)+tf(y)-f\bigl((1-t)x+ty\bigr)=\tfrac m2\,t(1-t)(x-y)^2 ,
 \]
-and the definition takes this gap as the model
-(\cref{functions:fig:strong}).
+and the definition takes this gap as the model.
 
 \begin{definition}[Strongly convex function]
 \label{functions:def:strong}
@@ -2079,14 +2175,9 @@ When no norm is named, $N$ is the Euclidean norm $\norm\cdot$, and $f$
 is called \emph{$m$-strongly convex}.
 \end{definition}
 
-As for convexity (\cref{functions:prop:domain}), the inequality needs
-to be checked only for $x,y\in\dom f$ and $t\in(0,1)$: for $t\in\{0,1\}$
-the last term vanishes, and if $x$ or $y$ is outside $\dom f$ and
-$t\in(0,1)$ the right-hand side is $+\infty$. Since the subtracted term
-is non-negative, and positive when $x\ne y$ and $t\in(0,1)$, an
-$m$-strongly convex function is convex and strictly convex. If $f$ is
-$m$-strongly convex, $f$ is also $c$-strongly convex for every constant
-$c$ with $0<c<m$.
+\bookroom{15\baselineskip}
+\Cref{functions:fig:strong} shows the inequality
+\eqref{functions:eq:strong} on a function of one variable.
 
 \begin{figure}[H]
 \centering
@@ -2122,6 +2213,17 @@ $(y,f(y))$ (red), and even below the chord lowered by the gap
 $\frac m2t(1-t)N(x-y)^2$ (green, dashed), an arc of parabola.}
 \label{functions:fig:strong}
 \end{figure}
+
+As for convexity (\cref{functions:prop:domain}), the inequality needs
+to be checked only for $x,y\in\dom f$ and $t\in(0,1)$: for $t\in\{0,1\}$
+the last term vanishes, and if $x$ or $y$ is outside $\dom f$ and
+$t\in(0,1)$ the right-hand side is $+\infty$. Since the subtracted term
+is non-negative, and positive when $x\ne y$ and $t\in(0,1)$, an
+$m$-strongly convex function is convex and strictly convex. If $f$ is
+$m$-strongly convex, $f$ is also $c$-strongly convex for every constant
+$c$ with $0<c<m$.
+
+
 
 
 \subsection{The Euclidean case}
@@ -2347,6 +2449,7 @@ $f(x)\ge f(x_0)+\inner g{x-x_0}$ for all $x\in\R^n$. Then
 \]
 \end{lemma}
 
+\bookroom{13\baselineskip}
 \Cref{functions:fig:strong-minorant} shows the lemma: the affine
 minorant is replaced by a parabola.
 
@@ -2803,8 +2906,7 @@ right-hand side of (iv) is $(y-x)^2>0$.
 When a differentiable function is $m$-strongly convex and $L$-smooth,
 \cref{functions:prop:strong-differentiable}(i) and
 \cref{functions:lem:descent} enclose it between two paraboloids that
-touch its graph at any chosen point $x$
-(\cref{functions:fig:sandwich}):
+touch its graph at any chosen point $x$:
 \begin{equation}
 \label{functions:eq:sandwich}
   \frac m2\norm{y-x}^2\le f(y)-f(x)-\inner{\nabla f(x)}{y-x}\le
@@ -2819,9 +2921,13 @@ $f(y)=f(x)+\inner{\nabla f(x)}{y-x}+\frac L2\norm{y-x}^2$: it is a
 quadratic function whose level sets are spheres. The larger $\kappa$,
 the more elongated the level sets can be, and the weaker the guarantee
 for gradient descent with the step $\frac1L$: the bound of
-\acml{Theorem~8.26} on the error after $k$ steps is
-$(1-\frac1\kappa)^k$ times the initial error. \Cref{ch:descent}
+\acml{Theorem~8.26} on the gap $f(x_k)-\fs$ after $k$ steps is
+$(1-\frac1\kappa)^k$ times the initial gap $f(x_0)-\fs$. \Cref{ch:descent}
 returns to these rates.
+
+\bookroom{18\baselineskip}
+\Cref{functions:fig:sandwich} shows the two paraboloids of
+\eqref{functions:eq:sandwich} for a function of one variable.
 
 \begin{figure}[H]
 \centering
@@ -2907,8 +3013,9 @@ because $\sum_i\inner{a_i}h^2=\norm{Ah}^2\le\lambda_{\max}(A\tp A)
 \norm h^2$. By \cref{functions:cor:smooth-hessian}, $F$ is $L$-smooth
 with $L=\frac1{4N}\lambda_{\max}(A\tp A)+\lambda$, and $m=\lambda$.
 The step size of gradient descent is set from $L$, and the bound
-$(1-\frac mL)^k$ of \acml{Theorem~8.26} on the error after $k$ steps
-is closer to $1$ when the condition number $L/m$ is larger
+$(1-\frac mL)^k$ of \acml{Theorem~8.26} on the gap $F(w_k)-F_*$
+between the value after $k$ steps and the minimum value $F_*$ is closer
+to $1$ when the condition number $L/m$ is larger
 (\cref{ch:descent} returns to these rates): a small $\lambda$
 regularises little and makes the problem badly conditioned.
 \end{mlthread}
@@ -2950,7 +3057,9 @@ regularises little and makes the problem badly conditioned.
         the definition to finite means
         (\cref{functions:prop:jensen}).
   \item Closed epigraph, lower semicontinuity and closed sublevel sets
-        are the same property (\cref{functions:prop:closed}). A convex
+        are the same property (\cref{functions:prop:closed}); along a
+        sequence $x_k\to x$ it reads $\liminf_kf(x_k)\ge f(x)$
+        (\cref{functions:lem:liminf}). A convex
         function need not be closed
         (\cref{functions:ex:not-closed}).
   \item A convex function is locally Lipschitz on the relative
@@ -2973,8 +3082,9 @@ regularises little and makes the problem badly conditioned.
   \item Local minimizers of a convex function are global
         (\cref{functions:thm:local-global}). A proper, closed,
         coercive function has a minimizer
-        (\cref{functions:thm:existence}); $e^x$ and a function that is
-        not closed show that neither hypothesis can be dropped.
+        (\cref{functions:thm:existence}); $e^x$, which is not coercive,
+        and a coercive function that is not closed show that neither
+        of the last two hypotheses can be dropped.
   \item $m$-strong convexity:
         $f((1-t)x+ty)\le(1-t)f(x)+tf(y)-\frac m2t(1-t)N(x-y)^2$. For
         the Euclidean norm this says that $f-\frac m2\norm\cdot^2$ is
