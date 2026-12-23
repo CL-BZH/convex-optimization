@@ -96,8 +96,6 @@ set and a set that is not convex.
   \draw[bookaccent, thick] (0,0) -- (3.6,0) -- (3.6,1.0) -- (1.0,1.0)
     -- (1.0,2.7) -- (0,2.7) -- cycle;
   \draw[bookdef, very thick] (0.5,2.3) -- (1.0,1.9);
-  \draw[bookpitfall, very thick, dashed] (1.0,1.9) -- (2.5,0.7);
-  \draw[bookpitfall, very thick, dashed] (2.5,0.7) -- (3.0,0.3);
   \draw[bookdef, very thick] (2.125,1.0) -- (3.0,0.3);
   \draw[bookpitfall, very thick] (1.0,1.9) -- (2.125,1.0);
   \fill (0.5,2.3) circle (1.6pt) node[left=1pt] {$x$};
@@ -285,7 +283,7 @@ D$, that is, $(1-t)x+ty\in F^{-1}(D)$.
   \draw[bookdef, thick, dashed] (1,1) circle (0.5);
   \draw[bookdef, thick] (1,1) -- (1.3,1.4);
   \fill (1,1) circle (0.9pt);
-  \fill (1.3,1.4) circle (0.9pt) node[below=2pt] {$z$};
+  \fill (1.3,1.4) circle (0.9pt) node[above left=2.5pt and 0pt] {$z$};
   \fill[bookpitfall] (1.4,1.4) circle (0.9pt) node[right] {$w$};
   \node[bookexample] at (0.45,-0.27) {$C_1+C_2$};
 \end{tikzpicture}
@@ -926,7 +924,7 @@ dropped in \cref{sets:thm:fg-cone-closed} below.
   \draw[bookexample, thick] (0,1) circle (1);
   \draw[black!50] (0,0) -- (3.6,1.2);
   \fill (0.6,0.2) circle (1.4pt) node[above left=-2pt] {$y$};
-  \fill (3,1) circle (1.4pt) node[above] {$x=(3,1)$};
+  \fill (3,1) circle (1.4pt) node[below right=-1pt] {$x=(3,1)$};
   \fill (0,0) circle (1.6pt) node[below] {$0$};
   \draw[bookpitfall, fill=white, thick] (1,0) circle (1.6pt);
   \node[bookpitfall, below] at (1,0) {$(1,0)$};
@@ -978,7 +976,8 @@ matrix with columns $a_1,\dots,a_k$, and let $R$ be the matrix of
 $K=\{Jc:c\in\R^k_+\}$. Let $(x_j)$ be a sequence of points of $K$ that
 converges to some $x\in\R^n$, and write $x_j=Jc_j$ with
 $c_j\in\R^k_+$. By \cref{sets:lem:left-inverse}, $c_j=RJc_j=Rx_j$. The
-linear map $y\mapsto Ry$ is continuous (\topo{Theorem~11.16}), so
+linear map $y\mapsto Ry$ is continuous (\topo{Theorem~11.16}: every
+linear map from a finite-dimensional normed space is continuous), so
 $c_j=Rx_j\to Rx$. Put $c=Rx$. Each coordinate of $c$ is the limit of the
 corresponding coordinates of the $c_j$, which are non-negative, so
 $c\in\R^k_+$. The linear map $c\mapsto Jc$ is continuous as well, so
@@ -1279,8 +1278,18 @@ $x_0\in\R^n$ and $V$ a linear subspace of $\R^n$
         $\sum_i\lambda_i=1$ (\acml{Proposition~1.20}); identity
         \eqref{sets:eq:affine-map} is the case of two points.
 \end{itemize}
-The affine subspaces of dimension $0$, $1$ and $n-1$ are the points,
-the lines and the hyperplanes.
+The affine subspaces of dimension $0$ and $1$ are the points and the
+lines. The hyperplanes of \cref{sets:ex:first}(i) are the affine
+subspaces of dimension $n-1$: for $a\ne0$, the set
+$\{x:\inner ax=\beta\}$ is $x_0+V$ with
+$x_0=\frac\beta{\norm a^2}a$ and $V=\{v:\inner av=0\}$ (since
+$\inner a{x_0}=\beta$, a point $x$ satisfies $\inner ax=\beta$ exactly
+when $\inner a{x-x_0}=0$), and $V$, the orthogonal complement of the
+line $\spn(a)$, has dimension $n-1$ (\linalg{Theorem~9.17}). Conversely
+a linear subspace $V$ of dimension $n-1$ is $\{v:\inner av=0\}$ for a
+vector $a\ne0$ that spans the line $V^\perp$, by the same theorem
+($\dim V^\perp=1$ and $(V^\perp)^\perp=V$), and then
+$x_0+V=\{x:\inner ax=\inner a{x_0}\}$.
 
 \begin{definition}[Affine hull, dimension of a set]
 \label{sets:def:affine-hull}
@@ -1295,6 +1304,50 @@ contains $S$: every affine subspace containing $S$ contains $\aff S$
 smallest affine subspace containing $S$'' of Chapter~1). In particular,
 $\aff E=E$ for an affine subspace $E$, and $\aff S\subset\aff T$ when
 $S\subset T$.
+
+\Cref{sets:fig:affine-hull} shows two affine hulls, a plane of $\R^3$
+and a line of $\R^2$; \cref{sets:ex:affine-hulls} computes them.
+
+\begin{figure}[H]
+\centering
+\noindent
+\begin{tikzpicture}[x={(-0.62cm,-0.42cm)}, y={(1cm,0cm)}, z={(0cm,1cm)},
+    scale=1.6, >=Stealth]
+  % the plane lambda_1+lambda_2+lambda_3=1, a piece around the triangle
+  \fill[bookdef!12] (1.8,-0.4,-0.4) -- (-0.4,1.8,-0.4)
+    -- (-0.4,-0.4,1.8) -- cycle;
+  \draw[bookdef, thin, dashed] (1.8,-0.4,-0.4) -- (-0.4,1.8,-0.4)
+    -- (-0.4,-0.4,1.8) -- cycle;
+  \draw[->, black!60] (0,0,0) -- (1.5,0,0) node[below left=-2pt]
+    {$\lambda_1$};
+  \draw[->, black!60] (0,0,0) -- (0,2.1,0) node[right] {$\lambda_2$};
+  \draw[->, black!60] (0,0,0) -- (0,0,2.0) node[above] {$\lambda_3$};
+  \fill[bookaccent!35, opacity=0.85] (1,0,0) -- (0,1,0) -- (0,0,1)
+    -- cycle;
+  \draw[bookaccent, thick] (1,0,0) -- (0,1,0) -- (0,0,1) -- cycle;
+  \fill (1,0,0) circle (1pt) node[left=3pt] {$e_1$};
+  \fill (0,1,0) circle (1pt) node[below=3pt] {$e_2$};
+  \fill (0,0,1) circle (1pt) node[left=3pt] {$e_3$};
+  \node[bookaccent] at (0.14,0.43,0.43) {$\simplex3$};
+  \node[bookdef, right] at (-0.4,0.9,0.9) {$\aff\simplex3$};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[scale=0.9]
+  \draw[bookdef, thick, dashed] (-0.8,-0.2) -- (4.8,2.6);
+  \draw[bookaccent, very thick] (0.8,0.6) -- (3.6,2.0);
+  \fill (0.8,0.6) circle (1.7pt) node[above left=-1pt] {$a$};
+  \fill (3.6,2.0) circle (1.7pt) node[above left=-1pt] {$b$};
+  \node[bookaccent, below right=-1pt] at (2.2,1.3) {$[a,b]$};
+  \node[bookdef, below right=-1pt] at (4.2,2.3) {$\aff[a,b]$};
+  \path (0,-1.2) -- (0,3.2);
+\end{tikzpicture}
+\caption{Left: the simplex $\simplex3$ (blue triangle with corners
+$e_1,e_2,e_3$) in $\R^3$, and a piece of its affine hull, the plane
+$\lambda_1+\lambda_2+\lambda_3=1$ (green, dashed outline). Right: a
+segment $[a,b]$ of the plane (blue) and its affine hull, the line
+through $a$ and $b$ (green, dashed).}
+\label{sets:fig:affine-hull}
+\end{figure}
 
 \begin{proposition}[Properties of the affine hull]
 \label{sets:prop:affine-hull}
@@ -1322,8 +1375,9 @@ $y=\sum_i\lambda_ix_i$ with $x_i\in S$ and $\sum_i\lambda_i=1$. Then
 
 (ii) Let $(y_j)$ be a sequence of points of $\aff S=x_0+V$ converging
 to $y\in\R^n$. The vectors $y_j-x_0$ are in $V$ and converge to
-$y-x_0$. A linear subspace of $\R^n$ is closed
-(\topo{Theorem~11.16}), so $y-x_0\in V$ and $y\in x_0+V$. Therefore, by
+$y-x_0$. A linear subspace of $\R^n$ is closed (\topo{Theorem~11.16}:
+every finite-dimensional subspace of a normed space is closed), so
+$y-x_0\in V$ and $y\in x_0+V$. Therefore, by
 \topo{Theorem~5.13}(iii), $\aff S$ is closed.
 
 (iii) A convex combination is an affine combination, so
@@ -1340,51 +1394,6 @@ Conversely an affine combination of points of $F(S)$ is
 $\sum_i\lambda_iF(x_i)=F\bigl(\sum_i\lambda_ix_i\bigr)$ with $x_i\in
 S$, a point of $F(\aff S)$.
 \end{proof}
-
-\bookroom{22\baselineskip}
-\Cref{sets:fig:affine-hull} shows the affine hulls of a triangle and of
-a segment; the next example computes them.
-
-\begin{figure}[H]
-\centering
-\noindent
-\begin{tikzpicture}[x={(-0.62cm,-0.42cm)}, y={(1cm,0cm)}, z={(0cm,1cm)},
-    scale=1.6, >=Stealth]
-  % the plane lambda_1+lambda_2+lambda_3=1, a piece around the triangle
-  \fill[bookdef!12] (1.8,-0.4,-0.4) -- (-0.4,1.8,-0.4)
-    -- (-0.4,-0.4,1.8) -- cycle;
-  \draw[bookdef, thin, dashed] (1.8,-0.4,-0.4) -- (-0.4,1.8,-0.4)
-    -- (-0.4,-0.4,1.8) -- cycle;
-  \draw[->, black!60] (0,0,0) -- (1.5,0,0) node[below left=-2pt]
-    {$\lambda_1$};
-  \draw[->, black!60] (0,0,0) -- (0,2.1,0) node[right] {$\lambda_2$};
-  \draw[->, black!60] (0,0,0) -- (0,0,2.0) node[above] {$\lambda_3$};
-  \fill[bookaccent!35, opacity=0.85] (1,0,0) -- (0,1,0) -- (0,0,1)
-    -- cycle;
-  \draw[bookaccent, thick] (1,0,0) -- (0,1,0) -- (0,0,1) -- cycle;
-  \fill (1,0,0) circle (1pt) node[left=3pt] {$e_1$};
-  \fill (0,1,0) circle (1pt) node[below=3pt] {$e_2$};
-  \fill (0,0,1) circle (1pt) node[left=3pt] {$e_3$};
-  \node[bookaccent] at (0.4,0.3,0.3) {$\simplex3$};
-  \node[bookdef, right] at (-0.4,0.9,0.9) {$\aff\simplex3$};
-\end{tikzpicture}
-\hfill
-\begin{tikzpicture}[scale=0.9]
-  \draw[bookdef, thick, dashed] (-0.8,-0.2) -- (4.8,2.6);
-  \draw[bookaccent, very thick] (0.8,0.6) -- (3.6,2.0);
-  \fill (0.8,0.6) circle (1.7pt) node[above left=-1pt] {$a$};
-  \fill (3.6,2.0) circle (1.7pt) node[above left=-1pt] {$b$};
-  \node[bookaccent, below right=-1pt] at (2.2,1.3) {$[a,b]$};
-  \node[bookdef, below right=-1pt] at (4.2,2.3) {$\aff[a,b]$};
-  \path (0,-1.2) -- (0,3.2);
-\end{tikzpicture}
-\caption{Left: the simplex $\simplex3$ (blue triangle with corners
-$e_1,e_2,e_3$) in $\R^3$, and a piece of its affine hull, the plane
-$\lambda_1+\lambda_2+\lambda_3=1$ (green, dashed outline). Right: a
-segment $[a,b]$ of the plane (blue) and its affine hull, the line
-through $a$ and $b$ (green, dashed).}
-\label{sets:fig:affine-hull}
-\end{figure}
 
 \begin{example}[Affine hulls]
 \label{sets:ex:affine-hulls}
@@ -1554,8 +1563,10 @@ $y\notin C$: $b\notin\ri C$.
 \Cref{sets:fig:ri-example} shows the two cases in the plane, for
 $a=(0,0)$ and $b=(4,2)$. There $\norm{b-a}=\sqrt{20}\approx4.47$; for
 $s_0=\frac14$, $z=(1,0.5)$ and $r=\frac14\sqrt{20}\approx1.12$. In the
-plane, $\intr C$ is empty, since $\intr C\subset\ri C$ and a disc
-centred at a point of the segment is not contained in the line.
+plane, $\intr C$ is empty: a disc $B(x,r)$ centred at a point $x$ of
+the segment contains points that are not on the line $\aff C$ (for
+instance $x+\frac r2u$ with $u$ a unit vector orthogonal to $b-a$),
+hence not in $C$.
 \end{example}
 
 \begin{figure}[H]
@@ -1630,7 +1641,7 @@ $B(x,r)\cap\aff D=B(x,r)\cap\aff C\subset C\subset D$.
 \subsection*{The relative interior is not empty}
 
 The interior of a convex set can be empty. The relative interior
-cannot, and this is the reason for introducing it.
+cannot, and this is the reason for introducing the relative interior.
 
 \begin{theorem}[Non-empty relative interior]
 \label{sets:thm:ri-nonempty}
@@ -1690,8 +1701,11 @@ $\Phi(c)=(1-\sum_ic_i)x_0+\sum_ic_ix_i$ is a convex combination of
 points of $C$, with weights $1-\sum_ic_i>0$ and $c_i>0$; therefore, by
 \cref{sets:lem:combinations}, $\Phi(c)\in C$. So $\Phi(U)\subset C$.
 The set $U$ is the intersection of the $d+1$ open half-spaces
-$\{c:c_i>0\}$ and $\{c:\sum_ic_i<1\}$, so $U$ is open
-(\topo{Theorem~4.8}(iii)); and $U$ contains the point
+$\{c:c_i>0\}$ and $\{c:\sum_ic_i<1\}$. Each of them is open, as the
+preimage of an open interval, $(0,\infty)$ or $(-\infty,1)$, by a
+continuous linear function, $c\mapsto c_i$ or $c\mapsto\sum_ic_i$
+(\topo{Theorem~7.6}(ii)). A finite intersection of open sets is open
+(\topo{Theorem~4.8}(iii)); so $U$ is open. The set $U$ contains the point
 $\bar c=\bigl(\frac1{d+1},\dots,\frac1{d+1}\bigr)$, whose coordinates
 are positive with sum $\frac d{d+1}<1$.
 
@@ -1699,7 +1713,9 @@ are positive with sum $\frac d{d+1}<1$.
 $U$ is open, there is $\rho>0$ with $B(c,\rho)\subset U$ (a ball of
 $\R^d$). The linear map $h\mapsto Rh$ is continuous, hence bounded:
 there is $\kappa\ge0$ with $\norm{Rh}\le\kappa\norm h$ for all
-$h\in\R^n$ (\topo{Theorems~11.16 and~7.13}). Let $r=\rho/(\kappa+1)$,
+$h\in\R^n$ (continuity of linear maps on $\R^n$, stated in
+\topo{Theorem~11.16}, and \topo{Theorem~7.13}, by which a continuous
+linear map is bounded). Let $r=\rho/(\kappa+1)$,
 and let $y\in B(x,r)\cap\aff C$. Then
 \[
   \norm{\Psi(y)-c}=\norm{\Psi(y)-\Psi(x)}=\norm{R(y-x)}
@@ -1730,19 +1746,21 @@ $\aff(\ri C)=y_0+V_0=y_0+V=\aff C$, because $y_0\in\aff C$.
 
 \begin{corollary}[Convex sets with interior points]
 \label{sets:cor:interior}
-A convex set $C\subset\R^n$ has a non-empty interior if and only if
-$\aff C=\R^n$, that is, if and only if $C$ has dimension $n$. In this
-case $\ri C=\intr C$.
+A non-empty convex set $C\subset\R^n$ has a non-empty interior if and
+only if $\aff C=\R^n$, that is, if and only if $C$ has dimension $n$. In
+this case $\ri C=\intr C$.
 \end{corollary}
 
 \begin{proof}
 If $\intr C\ne\varnothing$, then $\aff C=\R^n$ by
 \cref{sets:ex:affine-hulls}(iii). Conversely, if $\aff C=\R^n$, then
-$C\ne\varnothing$ and $\ri C=\intr C$ (second remark after
-\cref{sets:def:relative-interior}); therefore, by
-\cref{sets:thm:ri-nonempty}, $\intr C\ne\varnothing$. An affine
-subspace of $\R^n$ of dimension $n$ has direction $\R^n$
-(\linalg{Proposition~2.19}) and is $\R^n$.
+$\ri C=\intr C$ (second remark after
+\cref{sets:def:relative-interior}), and $\ri C\ne\varnothing$ by
+\cref{sets:thm:ri-nonempty}; therefore $\intr C\ne\varnothing$. The two
+conditions on $\aff C$ say the same: $\R^n$ has dimension $n$, and an
+affine subspace of $\R^n$ of dimension $n$ has a direction of dimension
+$n$, which is $\R^n$ (\linalg{Proposition~2.19}), so this affine subspace
+is $\R^n$.
 \end{proof}
 
 \begin{example*}[Without convexity the relative interior can be empty]
@@ -1797,7 +1815,8 @@ Let $C\subset\R^n$ be convex, $x\in\ri C$ and $y\in\cl C$. Then
   \fill (6,1.5) circle (1.4pt) node[right] {$y$};
   \fill (4.2,1.5) circle (1.4pt) node[below] {$z$};
   \fill[bookdef] (4.3,1.75) circle (1.4pt);
-  \node[bookdef, above=1pt] at (4.3,1.75) {$w$};
+  \draw[bookdef, thin] (4.3,1.75) -- (4.17,2.04);
+  \node[bookdef, above=-1.5pt] at (4.15,2.04) {$w$};
   \fill[bookdef] (1.75,2.125) circle (1.4pt);
   \node[bookdef, above left=-1pt] at (1.75,2.125) {$u$};
   \node[black!70] at (1.5,0.95) {\small$B(x,r)$};
@@ -1808,7 +1827,8 @@ $t=0.6$ and with $y$ a point of $C$ (so that $\tilde y=y$). The disc of
 radius $(1-t)r$ around $z=(1-t)x+ty$ is the disc $B(x,r)$ shrunk
 towards $y$ (dashed lines). A point $w$ of the small disc is on the
 green segment from $y$ to a point $u$ of $B(x,r)$; both ends are in
-$C$, so $w\in C$.}
+$C$, so $w\in C$. (The label $w$ is drawn above the small disc, joined
+to the point by a thin line.)}
 \label{sets:fig:ri-segment}
 \end{figure}
 
@@ -2412,9 +2432,12 @@ $Y=\sum_j\alpha_jv_jv_j\tp$ with $\alpha_j\ge0$, and
 
 Part (iv) says that the cone $\Sym_n^+$ is described by the linear
 inequalities $\inner XY\ge0$ whose coefficients $Y$ are the points of
-$\Sym_n^+$ itself; \cref{ch:separation} will call such a cone
-self-dual. The orthant has the same property: $x\in\R^n_+$ if and only
-if $\inner xy\ge0$ for all $y\in\R^n_+$.
+$\Sym_n^+$ itself. In the vocabulary of \cref{separation:def:polar},
+the dual cone of $\Sym_n^+$ is $\Sym_n^+$; a cone with this property is
+called \emph{self-dual}. The orthant is self-dual as well:
+$x\in\R^n_+$ if and only if $\inner xy\ge0$ for all $y\in\R^n_+$ (if
+$x\in\R^n_+$, each product $x_iy_i$ is non-negative; conversely
+$y=e_i$ gives $x_i=\inner x{e_i}\ge0$).
 
 
 \begin{example}[Linear matrix inequalities]
@@ -2568,7 +2591,13 @@ convex hulls, and Radon's theorem (Proposition~1.5), which is
 standard reference for relative interiors, followed here for
 \cref{sets:prop:ri-segment,sets:prop:ri-closure,sets:prop:ri-operations},
 is R.~T.~Rockafellar, \emph{Convex Analysis} (Princeton, 1970),
-Section~6.
+Section~6, ``Relative interiors of convex sets''. In that section,
+Theorem~6.1 is the segment principle, Theorem~6.2 is
+\cref{sets:thm:ri-nonempty}, Theorem~6.3 is
+\cref{sets:prop:ri-closure}, Theorem~6.4 is the equivalence of (i) and
+(ii) in \cref{sets:lem:prolongation}, and Theorem~6.5 is the rule for
+intersections; images and preimages by linear maps come next in the
+same section.
 \end{sources}
 
 \begin{chaptersummary}
@@ -2588,8 +2617,8 @@ Section~6.
         (\cref{sets:thm:conic-caratheodory}); a cone with finitely many
         generators is closed (\cref{sets:thm:fg-cone-closed}).
   \item The relative interior $\ri C$ is the interior of $C$ inside
-        the affine hull of $C$. For a non-empty convex set it is not
-        empty and has the same affine hull
+        the affine hull of $C$. For a non-empty convex set $C$, the
+        set $\ri C$ is not empty and $\aff(\ri C)=\aff C$
         (\cref{sets:thm:ri-nonempty}).
   \item Segment principle: from $x\in\ri C$ to $y\in\cl C$, all the
         points except possibly $y$ are in $\ri C$
