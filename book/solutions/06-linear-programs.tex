@@ -1,0 +1,659 @@
+% Solutions to the exercises of Chapter 6: Linear Programs
+\solchapter{ch:linear}{Linear Programs}
+
+% ---------------------------------------------------------------------
+\solution{linear:exr:forms}
+\emph{(i).} Maximizing $x_1+x_2$ is minimizing $-x_1-x_2$. The
+inequalities are $x_1+2x_2\le4$ and $-x_1\le0$; the equality is
+$x_1-x_2=1$. So
+\[
+  c=\begin{pmatrix}-1\\-1\end{pmatrix},\qquad
+  G=\begin{pmatrix}1&2\\-1&0\end{pmatrix},\qquad
+  h=\begin{pmatrix}4\\0\end{pmatrix},\qquad
+  A=\begin{pmatrix}1&-1\end{pmatrix},\qquad b=1 ,
+\]
+with $n=2$, $p=2$, $q=1$.
+
+\emph{(ii).} The dual has the unknowns $\lambda=(\lambda_1,\lambda_2)$
+and $\nu\in\R$. Its objective is
+$-\inner h\lambda-b\nu=-4\lambda_1-\nu$. Since
+\[
+  G\tp\lambda+A\tp\nu+c
+  =\begin{pmatrix}\lambda_1-\lambda_2\\2\lambda_1\end{pmatrix}
+  +\begin{pmatrix}\nu\\-\nu\end{pmatrix}
+  +\begin{pmatrix}-1\\-1\end{pmatrix},
+\]
+the dual is
+\[
+  \text{maximize}\quad-4\lambda_1-\nu\qquad\text{subject to}\quad
+  \lambda_1-\lambda_2+\nu-1=0,\quad2\lambda_1-\nu-1=0,\quad
+  \lambda_1\ge0,\ \lambda_2\ge0 .
+\]
+
+\emph{(iii), the primal.} The equality gives $x_1=1+x_2$. Then
+$x_1+2x_2\le4$ reads $1+3x_2\le4$, that is, $x_2\le1$, and $x_1\ge0$
+reads $x_2\ge-1$. The feasible points are the points $(1+x_2,x_2)$ with
+$-1\le x_2\le1$, and on them $x_1+x_2=1+2x_2$, which is largest for
+$x_2=1$. The optimal solution is $\bar x=(2,1)$, the largest value of
+$x_1+x_2$ is $3$, and $p_\star=-3$.
+
+\emph{The dual.} At $\bar x$, $h-G\bar x=(4-4,\ 0+2)=(0,2)$: the second
+inequality is inactive, so complementary slackness
+(Theorem~\ref*{book-linear:thm:slackness}(iii)) requires
+$\lambda_2=0$. The dual constraints become
+\[
+  \lambda_1+\nu=1,\qquad2\lambda_1-\nu=1 .
+\]
+Adding them, $3\lambda_1=2$: $\lambda_1=\frac23$ and
+$\nu=1-\frac23=\frac13$. The pair $\lambda=(\frac23,0)$,
+$\nu=\frac13$ is dual feasible ($\lambda\ge0$), and its value is
+\[
+  -4\cdot\tfrac23-\tfrac13=-\tfrac83-\tfrac13=-3=\inner c{\bar x}.
+\]
+By Corollary~\ref*{book-linear:cor:weak}(iii), $\bar x$ is optimal,
+$(\lambda,\nu)$ is dual optimal, and $p_\star=d_\star=-3$.
+
+% ---------------------------------------------------------------------
+\solution{linear:exr:graphical}
+\emph{(i).} By Example~\ref*{book-separation:ex:polygon}, the extreme
+points of the feasible set $P$ are $(0,0)$, $(4,0)$, $(3,1)$ and
+$(0,2)$. The problem is ``minimize $-2x_1-3x_2$ subject to $Gx\le h$,
+$x\ge0$'' with $G=\begin{pmatrix}1&1\\1&3\end{pmatrix}$, $h=(4,6)$. Its
+feasible set is not empty, and on it $x_1\le4$ and $3x_2\le6$, so
+$2x_1+3x_2\le8+6$: the optimal value is finite. By
+Corollary~\ref*{book-linear:cor:vertex-inequality}, an optimal solution
+is an extreme point. The values of $2x_1+3x_2$ at the four extreme
+points are
+\[
+  0,\qquad 2\cdot4=8,\qquad 2\cdot3+3\cdot1=9,\qquad 3\cdot2=6 .
+\]
+The optimal solution is $\bar x=(3,1)$, with value $9$ (so
+$p_\star=-9$ for the minimization).
+
+\emph{(ii).} With $c=(-2,-3)$ and multipliers
+$\lambda_1,\lambda_2\ge0$ for the two rows of $G$, and
+$\lambda_3,\lambda_4\ge0$ for $-x_1\le0$, $-x_2\le0$, the dual
+constraints $G\tp\lambda+c=0$ of the inequality form are
+\[
+  \lambda_1+\lambda_2-\lambda_3-2=0,\qquad
+  \lambda_1+3\lambda_2-\lambda_4-3=0 .
+\]
+Eliminating $\lambda_3=\lambda_1+\lambda_2-2\ge0$ and
+$\lambda_4=\lambda_1+3\lambda_2-3\ge0$, and replacing ``maximize
+$-(4\lambda_1+6\lambda_2)$'' by ``minimize $4\lambda_1+6\lambda_2$'',
+the dual is
+\[
+  \text{minimize}\quad4\lambda_1+6\lambda_2\qquad\text{subject to}\quad
+  \lambda_1+\lambda_2\ge2,\quad\lambda_1+3\lambda_2\ge3,\quad
+  \lambda_1,\lambda_2\ge0 .
+\]
+
+\emph{(iii).} At $\bar x=(3,1)$ the constraints $-x_1\le0$ and
+$-x_2\le0$ are inactive ($3>0$, $1>0$), so complementary slackness
+gives $\lambda_3=\lambda_4=0$, that is,
+\[
+  \lambda_1+\lambda_2=2,\qquad\lambda_1+3\lambda_2=3 .
+\]
+Subtracting, $2\lambda_2=1$: $\lambda_2=\frac12$,
+$\lambda_1=\frac32$. Both are $\ge0$, and the value is
+$4\cdot\frac32+6\cdot\frac12=6+3=9$, equal to the primal value: by
+Corollary~\ref*{book-linear:cor:weak}(iii),
+$\bar\lambda=(\frac32,\frac12)$ is the dual optimal solution (it is
+the only one, since every dual optimal solution satisfies these two
+equations).
+
+\emph{The change of the right-hand side.} Let the first right-hand
+side be $4+w$. In standard form, with slacks $s_1,s_2$, the point
+$(3,1,0,0)$ is the basic feasible solution of the basis
+$\{x_1,x_2\}$; it is non-degenerate. For the right-hand side
+$(4+w,6)$ the basic solution of this basis solves $x_1+x_2=4+w$,
+$x_1+3x_2=6$: subtracting, $2x_2=2-w$, so
+\[
+  x_2=1-\tfrac w2,\qquad x_1=4+w-x_2=3+\tfrac{3w}2 ,
+\]
+which is $\ge0$ for $-2\le w\le2$. On this interval the basis is
+feasible and its reduced costs do not depend on the right-hand side:
+the multiplier vector solves $\nu_1+\nu_2=2$, $\nu_1+3\nu_2=3$ (the
+columns of $x_1$ and $x_2$ are $(1,1)$ and $(1,3)$, and
+$-c_B=(2,3)$), so $\nu=(\frac32,\frac12)$, and the reduced costs of
+$s_1$ and $s_2$ are $\nu_1=\frac32\ge0$ and $\nu_2=\frac12\ge0$. By
+Proposition~\ref*{book-linear:prop:simplex-step}(ii) the basic
+solution is optimal, with value
+\[
+  2x_1+3x_2=6+3w+3-\tfrac{3w}2=9+\tfrac32w .
+\]
+For $w=0.3$ the optimal value increases by $\frac32\cdot0.3=0.45$, to
+$9.45$, at the point $(3.45,\,0.85)$. The rate $\frac32$ is the
+multiplier $\bar\lambda_1$.
+
+% ---------------------------------------------------------------------
+\solution{linear:exr:simplex}
+The standard form has the unknowns $(x_1,x_2,s_1,s_2)$, numbered $1$ to
+$4$, the cost $c=(-2,-3,0,0)$ and
+\[
+  A=\begin{pmatrix}1&1&1&0\\1&3&0&1\end{pmatrix},\qquad
+  b=\begin{pmatrix}4\\6\end{pmatrix}.
+\]
+
+\emph{First pass: the basis $\{s_1,s_2\}$.} $A_B=I$, $x=(0,0,4,6)$,
+cost $0$. $\nu=0$ and $r=c=(-2,-3,0,0)$. The most negative reduced
+cost is $r_2=-3$: $x_2$ enters. $\alpha=a_2=(1,3)$ (coordinates of
+$s_1,s_2$). Ratios:
+\[
+  s_1:\ \frac41=4,\qquad s_2:\ \frac63=2 .
+\]
+So $t_\star=2$ and $s_2$ leaves. New point: $x_2=2$,
+$s_1=4-2\cdot1=2$, $s_2=6-2\cdot3=0$, that is, $x=(0,2,2,0)$, of cost
+$0+2\cdot(-3)=-6$.
+
+\emph{Second pass: the basis $\{x_2,s_1\}$.}
+$A_B=\begin{pmatrix}1&1\\3&0\end{pmatrix}$ (columns $a_2$, $a_3$) and
+$c_B=(-3,0)$. The system $A_B\tp\nu=-c_B$ is
+\[
+  \nu_1+3\nu_2=3,\qquad\nu_1=0,
+\]
+so $\nu=(0,1)$. Reduced costs of the non-basic variables:
+\[
+  r_1=c_1+\inner{a_1}\nu=-2+(0+1)=-1,\qquad
+  r_4=0+\inner{a_4}\nu=\nu_2=1 .
+\]
+Only $r_1$ is negative: $x_1$ enters. The system $A_B\alpha=a_1=(1,1)$
+is $\alpha_{x_2}+\alpha_{s_1}=1$, $3\alpha_{x_2}=1$:
+$\alpha_{x_2}=\frac13$, $\alpha_{s_1}=\frac23$. Ratios:
+\[
+  x_2:\ \frac2{1/3}=6,\qquad s_1:\ \frac2{2/3}=3 .
+\]
+So $t_\star=3$ and $s_1$ leaves. New point: $x_1=3$,
+$x_2=2-3\cdot\frac13=1$, $s_1=2-3\cdot\frac23=0$, that is,
+$x=(3,1,0,0)$, of cost $-6+3\cdot(-1)=-9$.
+
+\emph{Third pass: the basis $\{x_1,x_2\}$.}
+$A_B=\begin{pmatrix}1&1\\1&3\end{pmatrix}$, $c_B=(-2,-3)$. The system
+$A_B\tp\nu=-c_B$ is
+\[
+  \nu_1+\nu_2=2,\qquad\nu_1+3\nu_2=3,
+\]
+so $\nu_2=\frac12$, $\nu_1=\frac32$. Reduced costs of the non-basic
+variables: $r_3=\nu_1=\frac32$, $r_4=\nu_2=\frac12$. So
+$r=(0,0,\frac32,\frac12)\ge0$: stop. The optimal solution is
+$(3,1,0,0)$, of cost $-9$, and $\nu=(\frac32,\frac12)$ is dual optimal,
+with value $-\inner b\nu=-(6+3)=-9$; it is the vector $\bar\lambda$ of
+Exercise~\ref*{book-linear:exr:graphical}.
+
+The path in the plane is $(0,0)\to(0,2)\to(3,1)$
+(Figure~\ref{sol:linear:fig:simplex}): two changes of basis.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  \fill[bookaccent!22] (0,0) -- (4,0) -- (3,1) -- (0,2) -- cycle;
+  \draw[->, black!50] (-0.6,0) -- (5.2,0) node[below] {$x_1$};
+  \draw[->, black!50] (0,-0.6) -- (0,2.9) node[left] {$x_2$};
+  \draw[bookaccent, thick] (0,0) -- (4,0) -- (3,1) -- (0,2) -- cycle;
+  \draw[->, bookpitfall, line width=1.6pt] (0,0.08) -- (0,1.9);
+  \draw[->, bookpitfall, line width=1.6pt] (0.1,1.97) -- (2.9,1.03);
+  \foreach \p in {(0,0),(0,2),(3,1)} {\fill[bookpitfall] \p circle
+    (2.2pt);}
+  \fill[bookaccent] (4,0) circle (1.8pt);
+  \node[font=\small, anchor=north east] at (-0.05,-0.05) {$(0,0)$: $0$};
+  \node[font=\small, anchor=east] at (-0.1,2) {$(0,2)$: $-6$};
+  \node[font=\small, anchor=south west] at (3.05,1.02) {$(3,1)$: $-9$};
+  \node[font=\small, anchor=north] at (4,-0.1) {$(4,0)$: $-8$};
+\end{tikzpicture}
+\caption{The path of the simplex method (red arrows) on the polygon of
+Exercise~\ref*{book-linear:exr:simplex}, with the cost $-2x_1-3x_2$ of
+each corner. The blue corner $(4,0)$ is not visited.}
+\label{sol:linear:fig:simplex}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\solution{linear:exr:slackness-test}
+Here $A=\begin{pmatrix}1&1&1\\1&-1&0\end{pmatrix}$, $b=(4,1)$,
+$c=(2,3,1)$, and the dual is ``maximize $-4\nu_1-\nu_2$ subject to
+$A\tp\nu+c\ge0$'', that is,
+\[
+  \nu_1+\nu_2+2\ge0,\qquad\nu_1-\nu_2+3\ge0,\qquad\nu_1+1\ge0 .
+\]
+
+\emph{(i).} The point $x=(\frac52,\frac32,0)$ is feasible:
+$\frac52+\frac32+0=4$, $\frac52-\frac32=1$, $x\ge0$. Suppose that it is
+optimal. By Corollary~\ref*{book-linear:cor:optimality} (in the form of
+Theorem~\ref*{book-linear:thm:slackness} for the standard form) there
+is a dual feasible $\nu$ with $x_j\,(A\tp\nu+c)_j=0$ for $j=1,2,3$.
+Since $x_1>0$ and $x_2>0$,
+\[
+  \nu_1+\nu_2+2=0,\qquad\nu_1-\nu_2+3=0 .
+\]
+Adding, $2\nu_1+5=0$: $\nu_1=-\frac52$, and
+$\nu_2=-2-\nu_1=\frac12$. But then the third dual constraint fails:
+$\nu_1+1=-\frac32<0$. So no dual feasible $\nu$ satisfies complementary
+slackness with $x$, and $x$ is not optimal.
+
+\emph{(ii).} The failed constraint is the one of $x_3$, which suggests
+a solution with $x_3>0$. Take $x_2=0$: the equations give $x_1=1$ and
+$x_3=4-1=3$, so $\tilde x=(1,0,3)$ is feasible, with cost
+$2\cdot1+0+3=5$ (the point of (i) costs
+$2\cdot\frac52+3\cdot\frac32=\frac{19}2$). Complementary slackness
+with $\tilde x_1>0$, $\tilde x_3>0$ requires
+\[
+  \nu_1+\nu_2+2=0,\qquad\nu_1+1=0,
+\]
+so $\nu_1=-1$, $\nu_2=-1$. This $\nu$ is dual feasible: the remaining
+constraint is $\nu_1-\nu_2+3=-1+1+3=3\ge0$. Its value is
+$-4\nu_1-\nu_2=4+1=5$, the cost of $\tilde x$. By
+Corollary~\ref*{book-linear:cor:weak}(iii) (applied to the pair
+$(A\tp\nu+c,\nu)$ of the general form), $\tilde x=(1,0,3)$ is an
+optimal solution, $\nu=(-1,-1)$ is a dual optimal solution, and
+$p_\star=d_\star=5$.
+
+% ---------------------------------------------------------------------
+\solution{linear:exr:strip-standard}
+\emph{(i).} Here $c=(1,-1)$,
+$G=\begin{pmatrix}1&-1\\-1&1\end{pmatrix}$, $h=(1,2)$. The program
+(S$_\pm$) is: minimize $\xi_1-\xi_2-\zeta_1+\zeta_2$ subject to
+\[
+  \xi_1-\xi_2-\zeta_1+\zeta_2+s_1=1,\qquad
+  -\xi_1+\xi_2+\zeta_1-\zeta_2+s_2=2,\qquad\xi,\zeta,s\ge0 .
+\]
+With the unknowns $(\xi_1,\xi_2,\zeta_1,\zeta_2,s_1,s_2)$ numbered $1$
+to $6$, the matrix is
+\[
+  \begin{pmatrix}1&-1&-1&1&1&0\\-1&1&1&-1&0&1\end{pmatrix}.
+\]
+Its last two columns are the canonical basis of $\R^2$, so its rank is
+$2$.
+
+\emph{(ii).} Let $e=(1,-1)$. The columns are $a_1=e$, $a_2=-e$,
+$a_3=-e$, $a_4=e$, $a_5=(1,0)$, $a_6=(0,1)$. Two of the first four
+columns are parallel, so they never form a basis ($6$ pairs). Each of
+the other $\binom62-6=9$ pairs is a basis: $a_5,a_6$ are independent,
+and $\pm e$ is independent of $(1,0)$ and of $(0,1)$ because both
+coordinates of $e$ are non-zero. The basic solutions:
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+basis & equations & basic solution & \\
+\midrule
+$\{s_1,s_2\}$ & $s_1=1$, $s_2=2$ & $s=(1,2)$ & feasible, cost $0$\\
+$\{\xi_1,s_2\}$ & $\xi_1=1$, $-\xi_1+s_2=2$ & $\xi_1=1$, $s_2=3$ &
+  feasible, cost $1$\\
+$\{\xi_2,s_2\}$ & $-\xi_2=1$ & $\xi_2=-1$ & not feasible\\
+$\{\zeta_1,s_2\}$ & $-\zeta_1=1$ & $\zeta_1=-1$ & not feasible\\
+$\{\zeta_2,s_2\}$ & $\zeta_2=1$, $-\zeta_2+s_2=2$ & $\zeta_2=1$,
+  $s_2=3$ & feasible, cost $1$\\
+$\{\xi_1,s_1\}$ & $-\xi_1=2$ & $\xi_1=-2$ & not feasible\\
+$\{\xi_2,s_1\}$ & $\xi_2=2$, $-\xi_2+s_1=1$ & $\xi_2=2$, $s_1=3$ &
+  feasible, cost $-2$\\
+$\{\zeta_1,s_1\}$ & $\zeta_1=2$, $-\zeta_1+s_1=1$ & $\zeta_1=2$,
+  $s_1=3$ & feasible, cost $-2$\\
+$\{\zeta_2,s_1\}$ & $-\zeta_2=2$ & $\zeta_2=-2$ & not feasible\\
+\bottomrule
+\end{tabular}
+\end{center}
+(In each row the unknowns that are not named are $0$; the costs are
+$\xi_1-\xi_2-\zeta_1+\zeta_2$.) There are five basic feasible
+solutions.
+
+\emph{(iii).} The optimal value is $-2$
+(Example~\ref*{book-linear:ex:strip}(b) and
+Proposition~\ref*{book-linear:prop:forms}(iii)(c)). The two basic
+feasible solutions of cost $-2$ are optimal:
+\[
+  (\xi,\zeta,s)=\bigl((0,2),(0,0),(3,0)\bigr)\ \mapsto\ x=\xi-\zeta
+  =(0,2),\qquad
+  \bigl((0,0),(2,0),(3,0)\bigr)\ \mapsto\ x=(-2,0).
+\]
+Both points lie on the optimal edge $x_2=x_1+2$ of the strip
+($2=0+2$ and $0=-2+2$). They are not extreme points of the strip, which
+has none (the pitfall ``Outside the standard form there may be no
+corner'', p.~\pageref*{book-linear:pit:no-vertex} of the book): for
+instance $(0,2)=\frac12(-1,1)+\frac12(1,3)$ with both points on the
+edge. The other three basic feasible solutions give $x=(0,0)$,
+$x=(1,0)$ and $x=(0,-1)$, of costs $0$, $1$, $1$. So the extreme
+points of the feasible set of (S$_\pm$) do not correspond to extreme
+points of the strip: splitting the variables creates corners.
+
+% ---------------------------------------------------------------------
+\solution{linear:exr:farkas}
+Let $A$ be a $p\times n$ matrix and $b\in\R^p$. Consider the program in
+standard form
+\[
+  \text{(P)}\quad\text{minimize}\quad\inner0x\qquad
+  \text{subject to}\quad Ax=b,\ x\ge0 ,
+\]
+whose cost vector is $c=0$. By
+Definition~\ref*{book-linear:def:dual}(iii) its dual is
+\[
+  \text{(D)}\quad\text{maximize}\quad-\inner b\nu\qquad
+  \text{subject to}\quad A\tp\nu\ge0 ,
+\]
+with $\nu\in\R^p$. The dual is feasible: $\nu=0$ satisfies
+$A\tp0=0\ge0$. Statement (i) of
+Theorem~\ref*{book-separation:thm:farkas} says that (P) is feasible;
+statement (ii) says that some dual feasible $\nu$ (called $y$ there)
+has $\inner b\nu<0$, that is, a value $-\inner b\nu>0$.
+
+\emph{(i) and (ii) cannot both hold.} If $x$ is feasible for (P) and
+$y$ is feasible for (D), weak duality
+(Theorem~\ref*{book-linear:thm:weak}, for the standard form seen as a
+general form with the dual feasible pair $(A\tp y,y)$) gives
+$\inner0x\ge-\inner by$, that is, $\inner by\ge0$. So $\inner by<0$ is
+impossible.
+
+\emph{If (i) fails, (ii) holds.} If (i) fails, (P) is infeasible, and
+(D) is feasible. By Theorem~\ref*{book-linear:thm:strong}(iii),
+$d_\star=+\infty$. In particular some dual feasible $\nu$ has a value
+$-\inner b\nu>0$: then $A\tp\nu\ge0$ and $\inner b\nu<0$, which is
+(ii) with $y=\nu$.
+
+So exactly one of the two statements holds. (In the book
+Theorem~\ref*{book-linear:thm:strong} was itself proved with Farkas'
+lemma, so this is not a new proof of the lemma: it shows that the two
+results are equivalent, each one following from the other in a few
+lines.)
+
+% ---------------------------------------------------------------------
+\solution{linear:exr:sparse}
+\emph{(i).} The set $P=\{x:Ax=b,\ x\ge0\}$ is not empty and
+$\rank A=q$. By Theorem~\ref*{book-linear:thm:vertices}(ii), $P$ has a
+basic feasible solution $x$, with a basis $B$ of $q$ indices. By
+Definition~\ref*{book-linear:def:basic}, $x_j=0$ for $j\notin B$; so
+$x$ has at most $q$ positive coordinates.
+
+\emph{(ii).} Let $a_1=(1,1)$, $a_2=(1,2)$, $a_3=(1,3)$, $a_4=(1,4)$ be
+the columns, and $\bar x=(1,1,1,1)$, with support $\{1,2,3,4\}$:
+$A\bar x=(4,\ 1+2+3+4)=(4,10)=b$.
+
+\emph{First reduction.} The columns satisfy
+$a_1-2a_2+a_3=(1-2+1,\ 1-4+3)=(0,0)$. Take $\delta=(1,-2,1,0)$;
+$A\delta=0$. Then
+\[
+  \eps=\min\Bigl\{\frac11,\frac12,\frac11\Bigr\}=\frac12,
+\]
+attained at $j_0=2$. Since $\delta_2<0$, $\sigma=1$ and
+\[
+  y=\bar x+\tfrac12\delta=\bigl(\tfrac32,\ 0,\ \tfrac32,\ 1\bigr).
+\]
+Check: $\frac32+0+\frac32+1=4$ and
+$\frac32+0+\frac92+4=10$. The support is now $\{1,3,4\}$.
+
+\emph{Second reduction.} Three vectors of $\R^2$ are dependent. A
+relation $\beta_1a_1+\beta_3a_3+\beta_4a_4=0$ means
+$\beta_1+\beta_3+\beta_4=0$ and $\beta_1+3\beta_3+4\beta_4=0$;
+subtracting, $2\beta_3+3\beta_4=0$. Take $\beta_3=3$, $\beta_4=-2$,
+$\beta_1=-1$: $\delta=(-1,0,3,-2)$, and
+$A\delta=(-1+3-2,\ -1+9-8)=(0,0)$. Then
+\[
+  \eps=\min\Bigl\{\frac{3/2}1,\frac{3/2}3,\frac12\Bigr\}
+  =\min\Bigl\{\frac32,\frac12,\frac12\Bigr\}=\frac12,
+\]
+attained at $j_0=3$ (and also at $4$). With $j_0=3$ and $\delta_3>0$,
+$\sigma=-1$ and
+\[
+  y-\tfrac12\delta=\bigl(\tfrac32+\tfrac12,\ 0,\ \tfrac32-\tfrac32,\
+  1+1\bigr)=(2,0,0,2).
+\]
+Check: $2+2=4$ and $2+4\cdot2=10$. The point $(2,0,0,2)$ is a solution
+with two positive coordinates; its columns $a_1=(1,1)$ and
+$a_4=(1,4)$ are linearly independent, so it is a basic feasible
+solution. (Because of the tie, two coordinates vanished at once. The
+choice $j_0=4$, with $\sigma=1$, gives instead
+$y+\frac12\delta=(1,0,3,0)$, another solution with two positive
+coordinates: $1+3=4$, $1+9=10$.)
+
+\emph{(iii), the two values are equal.} Let $v_1$ be the infimum of
+$\sum_j\abs{x_j}$ over the solutions of $Ax=b$, and $v_2$ the optimal
+value of the linear program. Let $Ax=b$, and
+$\xi_j=\max(x_j,0)$, $\zeta_j=\max(-x_j,0)$. As in the proof of
+Proposition~\ref*{book-linear:prop:forms}(iii)(b), $\xi\ge0$,
+$\zeta\ge0$ and $\xi-\zeta=x$, so $A\xi-A\zeta=b$; and for each $j$ one
+of $\xi_j,\zeta_j$ is $\abs{x_j}$ and the other is $0$, so
+$\sum_j(\xi_j+\zeta_j)=\sum_j\abs{x_j}$. Hence
+$v_2\le\sum_j\abs{x_j}$ for every solution $x$, and $v_2\le v_1$.
+Conversely let $(\xi,\zeta)$ be feasible for the linear program and
+$x=\xi-\zeta$. Then $Ax=b$ and, by the triangle inequality,
+$\abs{x_j}\le\abs{\xi_j}+\abs{\zeta_j}=\xi_j+\zeta_j$; so
+$v_1\le\sum_j\abs{x_j}\le\sum_j(\xi_j+\zeta_j)$, and $v_1\le v_2$.
+Hence $v_1=v_2$.
+
+\emph{A sparse optimal solution.} The linear program is in standard
+form, with the $q\times2n$ matrix $\begin{pmatrix}A&-A\end{pmatrix}$,
+whose rank is $q$ (its first $n$ columns already span a space of
+dimension $\rank A=q$). It is feasible, because $Ax=b$ has a solution,
+and its cost is $\ge0$ on the feasible set; so $v_2$ is finite. By
+Theorem~\ref*{book-linear:thm:vertices}(iii), it has an optimal
+solution $(\xi,\zeta)$ that is a basic feasible solution, with at most
+$q$ positive coordinates among the $2n$. Let $x=\xi-\zeta$. Then
+$Ax=b$ and
+$\sum_j\abs{x_j}\le\sum_j(\xi_j+\zeta_j)=v_2=v_1$, so $x$ is an optimal
+solution of the $\ell^1$ problem. If $x_j\ne0$, then $\xi_j>0$ or
+$\zeta_j>0$; different indices $j$ use different coordinates of
+$(\xi,\zeta)$, so $x$ has at most $q$ non-zero coordinates.
+
+% ---------------------------------------------------------------------
+\solution{linear:exr:rps}
+\emph{(i).} Let $\bar x=\bar y=(\frac13,\frac13,\frac13)$. Each column
+of $M$ has the sum $0+(-1)+1=0$, and each row has the sum $0$; so
+\[
+  M\tp\bar x=\tfrac13\,(0,0,0)=0,\qquad M\bar y=\tfrac13\,(0,0,0)=0 .
+\]
+In the proof of Theorem~\ref*{book-linear:thm:minimax}, the pair
+$(\bar x,0)$ is feasible for the program
+\eqref{book-linear:eq:row} of the row player
+($M\tp\bar x-0\cdot\mathbf 1=0\le0$, $\bar x\in\simplex3$), with cost
+$0$; and $(\bar y,0)$ is feasible for its dual
+\eqref{book-linear:eq:column} ($M\bar y=0\ge0\cdot\mathbf 1$), with
+value $0$. The two values are equal; by
+Corollary~\ref*{book-linear:cor:weak}(iii) both are optimal, and the
+value of the game is $\theta=0$. Then
+$\max_j(M\tp\bar x)_j=0=\theta$ and $\min_i(M\bar y)_i=0=\theta$:
+$\bar x$ and $\bar y$ are optimal strategies.
+
+\emph{Pure strategies.} Each row of $M$ contains the entry $1$, and no
+entry is larger, so $\max_jM_{ij}=1$ for every $i$ and
+$\min_i\max_jM_{ij}=1$. Each column contains the entry $-1$, and no
+entry is smaller, so $\min_iM_{ij}=-1$ for every $j$ and
+$\max_j\min_iM_{ij}=-1$. Whoever announces a choice first loses $1$.
+
+\emph{(ii).} Let $M$ be an $n\times n$ matrix with $M\tp=-M$. For
+$x\in\R^n$,
+\[
+  \inner x{Mx}=\inner{M\tp x}x=-\inner{Mx}x=-\inner x{Mx},
+\]
+so $\inner x{Mx}=0$. Both players have the strategy set $\simplex n$.
+Let $\theta$ be the value of the game
+(Theorem~\ref*{book-linear:thm:minimax}). For every $x\in\simplex n$,
+the maximum over $y$ is at least the value at $y=x$:
+\[
+  \max_{y\in\simplex n}\inner x{My}\ge\inner x{Mx}=0 ,
+\]
+so $\theta=\min_x\max_y\inner x{My}\ge0$. For every $y\in\simplex n$,
+the minimum over $x$ is at most the value at $x=y$:
+$\min_{x\in\simplex n}\inner x{My}\le\inner y{My}=0$, so
+$\theta=\max_y\min_x\inner x{My}\le0$. Hence $\theta=0$: a game that
+looks the same from both sides favours nobody.
+
+% ---------------------------------------------------------------------
+\solution{linear:exr:chebyshev}
+\emph{(i).} Fix $x\in\R^n$ and let $u=Ax-b$. The two constraints say
+$u_i\le\tau$ and $-u_i\le\tau$ for every $i$, that is,
+$\abs{u_i}\le\tau$ for every $i$, that is, $\tau\ge\norm{Ax-b}_\infty$.
+So the smallest feasible $\tau$ for this $x$ is $\norm{Ax-b}_\infty$,
+and the optimal value of the linear program is
+$p_\star=\inf_x\norm{Ax-b}_\infty$. The program is feasible
+($x=0$, $\tau=\norm b_\infty$), and its cost $\tau$ is $\ge0$ on the
+feasible set; so $p_\star$ is finite, and by
+Theorem~\ref*{book-linear:thm:existence} there is an optimal solution
+$(\bar x,\bar\tau)$. Since $\bar\tau\ge\norm{A\bar x-b}_\infty\ge
+p_\star=\bar\tau$, the infimum is attained at $\bar x$:
+$\norm{A\bar x-b}_\infty=p_\star$.
+
+\emph{(ii), the dual.} The program is in inequality form, with the
+unknown $(x,\tau)\in\R^{n+1}$, the cost vector $(0,1)$ and
+\[
+  G=\begin{pmatrix}A&-\mathbf 1\\-A&-\mathbf 1\end{pmatrix},\qquad
+  h=\begin{pmatrix}b\\-b\end{pmatrix},\qquad
+  G\tp=\begin{pmatrix}A\tp&-A\tp\\-\mathbf 1\tp&-\mathbf 1\tp
+  \end{pmatrix}.
+\]
+With multipliers $\lambda^+,\lambda^-\in\R^q$ for the two blocks, the
+dual \eqref{book-linear:eq:dual-inequality} is
+\begin{align*}
+  \text{maximize}\quad
+  &-\inner b{\lambda^+}+\inner b{\lambda^-}\\
+  \text{subject to}\quad
+  &A\tp\lambda^+-A\tp\lambda^-=0,\qquad
+  -\inner{\mathbf 1}{\lambda^+}-\inner{\mathbf 1}{\lambda^-}+1=0,
+  \qquad\lambda^+\ge0,\ \lambda^-\ge0 .
+\end{align*}
+It is feasible: $\lambda^+=\lambda^-=\frac1{2q}\mathbf 1$. Both
+programs are feasible; by Theorem~\ref*{book-linear:thm:strong}(i),
+the dual has an optimal solution and $d_\star=p_\star$.
+
+\emph{The formula.} Let
+$Y=\{y\in\R^q:A\tp y=0,\ \norm y_1\le1\}$. If
+$(\lambda^+,\lambda^-)$ is dual feasible, let $y=\lambda^--\lambda^+$.
+Then $A\tp y=0$,
+$\norm y_1=\sum_i\abs{\lambda^-_i-\lambda^+_i}
+\le\sum_i(\lambda^-_i+\lambda^+_i)=1$, so $y\in Y$, and the dual value
+is $\inner by$. Conversely let $y\in Y$, and
+$\gamma=\frac1{2q}(1-\norm y_1)\ge0$. Define
+\[
+  \lambda^-_i=\max(y_i,0)+\gamma,\qquad
+  \lambda^+_i=\max(-y_i,0)+\gamma .
+\]
+Then $\lambda^\pm\ge0$, $\lambda^--\lambda^+=y$ (because
+$\max(y_i,0)-\max(-y_i,0)=y_i$), so
+$A\tp\lambda^+-A\tp\lambda^-=-A\tp y=0$; and
+$\sum_i(\lambda^+_i+\lambda^-_i)=\sum_i\abs{y_i}+2q\gamma
+=\norm y_1+1-\norm y_1=1$. So $(\lambda^+,\lambda^-)$ is dual feasible
+with value $\inner by$. The set of dual values is therefore
+$\{\inner by:y\in Y\}$, whose supremum $d_\star$ is attained (at the
+$y$ of a dual optimal solution). Hence
+\[
+  \min_x\norm{Ax-b}_\infty=p_\star=d_\star=\max_{y\in Y}\inner by .
+\]
+
+\emph{(iii).} For $A=(1,1,1)\tp$ and $b=(0,2,1)$ the left-hand side is
+$\min_{x\in\R}\max(\abs x,\abs{x-2},\abs{x-1})$. For every $x$,
+$\abs x+\abs{x-2}\ge\abs{x-(x-2)}=2$, so
+$\max(\abs x,\abs{x-2})\ge1$; and for $x=1$ the three numbers are
+$1,1,0$. So the minimum is $1$, at $x=1$, the midpoint of the smallest
+and the largest data. On the right-hand side, $A\tp y=y_1+y_2+y_3$ and
+$\inner by=2y_2+y_3$. The vector $y=(-\frac12,\frac12,0)$ satisfies
+$y_1+y_2+y_3=0$ and $\norm y_1=1$, with $\inner by=1$. Since every
+$y\in Y$ has $\inner by\le1$ by the formula (or by weak duality), the
+maximum is $1$: the two sides agree. The vector $y$ is supported on
+the two data points, $0$ and $2$, that determine the fit.
+
+% ---------------------------------------------------------------------
+\solution{linear:exr:labour}
+\emph{(i).} With $h_2$ hours of labour the problem is: maximize
+$5x_1+4x_2$ subject to $2x_1+x_2\le8$, $x_1+2x_2\le h_2$, $x_2\le3$,
+$x\ge0$. As in the beginning of
+Section~\ref*{book-linear:sec:dual}, multipliers
+$\lambda_1,\lambda_2,\lambda_3\ge0$ with
+$2\lambda_1+\lambda_2\ge5$ and $\lambda_1+2\lambda_2+\lambda_3\ge4$
+give the bound
+\[
+  5x_1+4x_2\le8\lambda_1+h_2\lambda_2+3\lambda_3
+\]
+for every feasible plan (this is weak duality). For each $h_2$ we
+exhibit a feasible plan and multipliers for which the two sides are
+equal; the plan is then optimal.
+
+\emph{Case $0\le h_2\le4$.} Plan $x=(h_2,0)$: machine hours
+$2h_2\le8$, labour $h_2$, material $0\le3$; profit $5h_2$. Multipliers
+$\lambda=(0,5,0)$: $0+5\ge5$ and $0+10+0\ge4$; bound
+$0+5h_2+0=5h_2$. Best profit: $5h_2$.
+
+\emph{Case $4\le h_2\le\frac{17}2$.} Let the machine and labour
+constraints be active: $2x_1+x_2=8$, $x_1+2x_2=h_2$. Subtracting twice
+the second from the first, $-3x_2=8-2h_2$:
+\[
+  x_2=\frac{2h_2-8}3,\qquad x_1=h_2-2x_2=\frac{16-h_2}3 .
+\]
+This plan is feasible: $x_2\ge0$ because $h_2\ge4$, $x_1\ge0$ because
+$h_2\le16$, and $x_2\le3$ because $2h_2-8\le9$. Its profit is
+\[
+  \frac{5(16-h_2)+4(2h_2-8)}3=\frac{48+3h_2}3=16+h_2 .
+\]
+Multipliers $\lambda=(2,1,0)$: $4+1\ge5$, $2+2+0\ge4$; bound
+$16+h_2$. Best profit: $16+h_2$ (for $h_2=7$: $23$).
+
+\emph{Case $h_2\ge\frac{17}2$.} Plan $x=(\frac52,3)$: machine hours
+$5+3=8$, labour $\frac52+6=\frac{17}2\le h_2$, material $3$; profit
+$\frac{25}2+12=\frac{49}2$. Multipliers
+$\lambda=(\frac52,0,\frac32)$: $5+0\ge5$,
+$\frac52+0+\frac32=4\ge4$; bound
+$8\cdot\frac52+0+3\cdot\frac32=20+\frac92=\frac{49}2$. Best profit:
+$\frac{49}2=24.5$.
+
+The three formulas agree at the junctions ($5\cdot4=20=16+4$ and
+$16+\frac{17}2=\frac{49}2$). The graph
+(Figure~\ref{sol:linear:fig:labour}) has the slopes $5$, $1$ and $0$.
+The three vectors of multipliers are three of the four extreme points
+of the dual feasible set found in
+Example~\ref*{book-linear:ex:dual-corners}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.75cm, y=0.16cm]
+  \draw[->, black!50] (-0.3,0) -- (12.8,0) node[below] {$h_2$};
+  \draw[->, black!50] (0,-1.5) -- (0,29) node[left] {best profit};
+  \draw[black!30, densely dashed] (4,0) -- (4,20) -- (0,20);
+  \draw[black!30, densely dashed] (8.5,0) -- (8.5,24.5) -- (0,24.5);
+  \draw[black!50] (7,-0.4) -- (7,0.4);
+  \draw[bookaccent, very thick] (0,0) -- (4,20) -- (8.5,24.5)
+    -- (12.4,24.5);
+  \fill[bookaccent] (4,20) circle (1.8pt);
+  \fill[bookaccent] (8.5,24.5) circle (1.8pt);
+  \fill[bookpitfall] (7,23) circle (2.2pt);
+  \node[font=\small, below] at (4,-0.2) {$4$};
+  \node[font=\small, below] at (7,-0.2) {$7$};
+  \node[font=\small, below] at (8.5,-0.2) {$\frac{17}2$};
+  \node[font=\small, left] at (0,19.6) {$20$};
+  \node[font=\small, left] at (0,24.9) {$24.5$};
+  \node[font=\small, anchor=east] at (1.9,13.5) {slope $5$};
+  \node[font=\small, anchor=north west] at (5.5,20.3) {slope $1$};
+  \node[font=\small, anchor=south] at (10.6,24.9) {slope $0$};
+\end{tikzpicture}
+\caption{The best profit of the production problem as a function of
+the number $h_2$ of hours of labour (blue), with the slope of each of
+its three pieces. The blue dots are the points $(4,20)$ and
+$(\frac{17}2,24.5)$ where the slope changes, located by the dashed grey
+lines; the red dot is the original problem, $(7,23)$.}
+\label{sol:linear:fig:labour}
+\end{figure}
+
+\emph{(ii).} An hour of labour is worth exactly $1$, in both
+directions, when $h_2$ is inside the middle piece: $4<h_2<\frac{17}2$.
+At $h_2=4$ one more hour brings $1$ and one hour less costs $5$; at
+$h_2=\frac{17}2$ one more hour brings nothing and one hour less costs
+$1$.
+
+\emph{(iii).} For $h_2=4$ the plan $\bar x=(4,0)$ is optimal (first
+case), with profit $20$. In the inequality form with five rows, the
+dual constraints are
+$2\lambda_1+\lambda_2-\lambda_4=5$ and
+$\lambda_1+2\lambda_2+\lambda_3-\lambda_5=4$, $\lambda\ge0$
+(Example~\ref*{book-linear:ex:production-dual}; they do not depend on
+$h_2$). By Corollary~\ref*{book-linear:cor:optimality}, the dual
+optimal solutions are the dual feasible $\lambda$ that satisfy
+complementary slackness with $\bar x$. The slacks are
+$h-G\bar x=(8-8,\ 4-4,\ 3-0,\ 4,\ 0)=(0,0,3,4,0)$: so
+$\lambda_3=\lambda_4=0$, and
+\[
+  \lambda_2=5-2\lambda_1,\qquad
+  \lambda_5=\lambda_1+2(5-2\lambda_1)-4=6-3\lambda_1 .
+\]
+The conditions $\lambda_1\ge0$, $\lambda_2\ge0$ ($\lambda_1\le\frac52$)
+and $\lambda_5\ge0$ ($\lambda_1\le2$) leave $0\le\lambda_1\le2$. The
+dual optimal solutions are
+\[
+  \lambda=(t,\ 5-2t,\ 0,\ 0,\ 6-3t),\qquad0\le t\le2 ,
+\]
+a segment; in the variables $(\lambda_1,\lambda_2,\lambda_3)$ it joins
+$(0,5,0)$ to $(2,1,0)$. Each of them has the value
+$8t+4(5-2t)=20$. The price $\lambda_2$ of labour ranges over $[1,5]$,
+the interval between the two slopes at the kink $h_2=4$.

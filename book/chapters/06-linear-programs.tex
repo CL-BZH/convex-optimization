@@ -1,6 +1,3497 @@
+% Chapter 6: Linear Programs
 \chapter{Linear Programs}
 \label{ch:linear}
+\chaptersubtitle{Corners of polyhedra, prices of constraints, and the
+first duality theorem}
 
-\begin{chapterplan}
-See \texttt{PLAN.md} for the planned contents.
-\end{chapterplan}
+\begin{chapterintro}
+A linear program asks for the smallest value of a linear function on a
+polyhedron. It is the simplest constrained problem of the book, and the
+one in which everything can be computed by hand: the feasible set has
+finitely many corners, an optimal solution sits at one of them, and
+optimality is proved by a finite list of multipliers, one per
+constraint. These multipliers solve a second linear program, the
+\emph{dual}, and the two programs have the same value. This is the
+first duality theorem of the book; its proof is one application of
+Farkas' lemma (\cref{ch:separation}), and the general theory of
+\cref{ch:lagrangian,ch:conic} extends it to convex problems, where it
+needs a hypothesis that linear programs do without.
+
+One small problem, a workshop that makes two products from three
+resources, is followed through the whole chapter: it is solved by
+drawing, by listing corners, by the simplex method, and through its
+dual, whose solution gives the price of each resource.
+
+You will learn:
+\begin{itemize}
+  \item the forms of a linear program (general, inequality, standard)
+        and how to pass from one to another;
+  \item why a feasible linear program that is bounded below has an
+        optimal solution, and why, in standard form, one of the optimal
+        solutions is a corner, described algebraically as a
+        \emph{basic feasible solution};
+  \item the dual program, weak and strong duality, the four possible
+        states of a primal--dual pair, and complementary slackness;
+  \item one step of the simplex method (reduced costs, ratio test), and
+        why the method stops;
+  \item dual solutions as \emph{shadow prices}: the rate at which the
+        optimal value changes with the right-hand sides;
+  \item the minimax theorem for matrix games, as a consequence of
+        strong duality.
+\end{itemize}
+\prerequisites{\Cref{ch:separation}: Farkas' lemma
+(\cref{separation:thm:farkas,separation:cor:gale}), extreme points and
+polyhedra (\cref{separation:thm:polyhedron-extreme}), the normal cone of
+a polyhedron (\cref{separation:prop:polyhedron-normal}) and the
+attainment of a bounded linear function on a polyhedron
+(\cref{separation:cor:lp-attained}). From the series: bases, rank and
+invertible matrices (\linalg{Chapters~2 and~3}).}
+\end{chapterintro}
+
+\input{figures/linear-data}%
+
+Throughout the chapter, $\inner xy=\sum_{i=1}^nx_iy_i$ is the dot
+product of $\R^n$. For two vectors $u,v$ of the same space, $u\le v$
+means $u_i\le v_i$ for every $i$, and $u\ge0$ means that every
+component of $u$ is non-negative. For a matrix $G$ with $p$ rows and
+$n$ columns, $G\tp$ is the transpose, and
+$\inner{Gx}\lambda=\inner x{G\tp\lambda}$ for $x\in\R^n$ and
+$\lambda\in\R^p$. The infimum of the empty set is $+\infty$ and its
+supremum is $-\infty$.
+
+% =====================================================================
+\section{Linear programs and their forms}
+\label{linear:sec:forms}
+% =====================================================================
+
+\subsection{A production problem}
+
+A workshop makes two products. One unit of the first product takes
+$2$ machine hours and $1$ hour of labour, and brings a profit of $5$.
+One unit of the second product takes $1$ machine hour, $2$ hours of
+labour and $1$ unit of a raw material, and brings a profit of $4$. Each
+day $8$ machine hours, $7$ hours of labour and $3$ units of the
+material are available. How much of each product should be made to
+earn the largest profit?
+
+Let $x_1\ge0$ and $x_2\ge0$ be the quantities made in a day (any real
+numbers: a unit can be divided). The plan $(x_1,x_2)$ uses $2x_1+x_2$
+machine hours, $x_1+2x_2$ hours of labour and $x_2$ units of material,
+and earns $5x_1+4x_2$. The problem is
+\begin{equation}
+\label{linear:eq:production}
+\begin{aligned}
+  \text{maximize}\quad & 5x_1+4x_2\\
+  \text{subject to}\quad & 2x_1+x_2\le8\quad\text{(machine hours)},\\
+  & x_1+2x_2\le7\quad\text{(labour)},\\
+  & x_2\le3\quad\text{(material)},\\
+  & x_1\ge0,\ x_2\ge0 .
+\end{aligned}
+\end{equation}
+Every expression is linear in $(x_1,x_2)$. The plans that satisfy the
+five constraints form the polygon of \cref{linear:fig:production}, and
+the plans with a given profit $\beta$ form the line $5x_1+4x_2=\beta$.
+Raising $\beta$ moves this line in the direction of the vector $(5,4)$,
+and the largest profit is the largest $\beta$ for which the line still
+meets the polygon. In the figure the line leaves the polygon at the
+corner $(3,2)$, with $\beta=5\cdot3+4\cdot2=23$. The chapter turns this
+reading of a picture into theorems: why a corner, how to find the
+corner without a picture, and how to \emph{prove} that no plan earns
+more than $23$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.02]
+  \clip (-1.3,-1.15) rectangle (8.3,4.5);
+  \fill[bookaccent!22] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3) -- cycle;
+  \draw[->, black!50] (-0.5,0) -- (8.1,0) node[below left] {$x_1$};
+  \draw[->, black!50] (0,-0.5) -- (0,4.4) node[below left] {$x_2$};
+  % constraint lines
+  \draw[bookdef, thick] (1.8,4.4) -- (4.3,-0.6);
+  \draw[bookexample, thick] (-0.3,3.65) -- (7.6,-0.3);
+  \draw[bookkey, line width=1.1pt] (-0.3,3) -- (5.8,3);
+  \draw[bookaccent, very thick] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3)
+    -- cycle;
+  % level lines of the profit
+  \draw[black!65, densely dashed] (2.48,-0.6) -- (0,2.5);
+  \draw[bookpitfall, thick, densely dashed] (5.08,-0.6) -- (1.4,4.0);
+  \draw[black!65, densely dashed] (6.48,-0.6) -- (3.12,3.6);
+  \draw[->, bookpitfall, very thick] (3,2) -- (4,2.8);
+  \foreach \p in {(0,0),(4,0),(1,3),(0,3)} {\fill[bookaccent] \p circle
+    (1.8pt);}
+  \fill[bookpitfall] (3,2) circle (2.3pt);
+  \node[anchor=north east] at (-0.03,-0.03) {$(0,0)$};
+  \node[anchor=north east] at (3.95,-0.05) {$(4,0)$};
+  \node[anchor=east] at (2.85,1.85) {$(3,2)$};
+  \node[anchor=north east] at (1.3,2.88) {$(1,3)$};
+  \node[anchor=north east] at (-0.08,2.95) {$(0,3)$};
+  \node[bookaccent] at (2.2,1.1) {$P$};
+  \node[bookdef, font=\small, anchor=west] at (2.05,4.05)
+    {$2x_1+x_2=8$};
+  \node[bookexample, font=\small, anchor=south west] at (5.7,0.72)
+    {$x_1+2x_2=7$};
+  \node[bookkey, font=\small, anchor=south] at (5.0,3.02) {$x_2=3$};
+  \node[black!65, font=\small, anchor=north] at (2.48,-0.62) {$10$};
+  \node[bookpitfall, font=\small, anchor=north] at (5.08,-0.62) {$23$};
+  \node[black!65, font=\small, anchor=north] at (6.48,-0.62) {$30$};
+  \node[bookpitfall, font=\small, anchor=west] at (4.08,2.72)
+    {$(5,4)$};
+\end{tikzpicture}
+\caption{The production problem \eqref{linear:eq:production}. The
+feasible plans form the blue polygon $P$, bounded by the two axes and
+the lines $2x_1+x_2=8$ (green), $x_1+2x_2=7$ (orange) and $x_2=3$
+(purple). The dashed lines are the plans of profit $10$ and $30$ (grey)
+and $23$ (red); the red arrow, drawn from $(3,2)$ with one fifth of its
+length, is the direction $(5,4)$ in which the profit grows. The line of
+profit $23$ touches $P$ only at the red corner $(3,2)$, and the line of
+profit $30$ does not meet $P$.}
+\label{linear:fig:production}
+\end{figure}
+
+\subsection{Definitions}
+
+The production problem has a linear objective and constraints that are
+linear inequalities. Problems met later in the book also have linear
+equalities (the weights of a probability vector sum to $1$; a
+transport plan has prescribed marginals in \cref{ch:transport}). The
+general definition allows both kinds of constraints, with one matrix
+for each: $G$ for the inequalities and $A$ for the equalities. All
+problems are written as minimizations, the convention of the book; a
+maximization is brought to this form by changing the sign of the
+objective.
+
+\begin{definition}[Linear program, optimal value, optimal solution]
+\label{linear:def:program}
+Let $n\ge1$ and $p,q\ge0$ be integers, $c\in\R^n$, $G$ a $p\times n$
+matrix with rows $g_1,\dots,g_p\in\R^n$, $h\in\R^p$, $A$ a $q\times n$
+matrix and $b\in\R^q$.
+\begin{enumerate}
+  \item The \emph{linear program in general form} with these data is
+        the problem
+        \begin{equation}
+        \label{linear:eq:general}
+        \begin{aligned}
+          \text{minimize}\quad & \inner cx\\
+          \text{subject to}\quad & Gx\le h,\\
+          & Ax=b,
+        \end{aligned}
+        \end{equation}
+        where $x\in\R^n$ is the unknown (if $p=0$ there is no
+        inequality, if $q=0$ no equality). The function
+        $x\mapsto\inner cx$ is the \emph{objective}, or \emph{cost}. A
+        point $x\in\R^n$ is \emph{feasible} if $Gx\le h$ and $Ax=b$;
+        the \emph{feasible set} is
+        \[
+          P=\{x\in\R^n:Gx\le h,\ Ax=b\}.
+        \]
+        The program is \emph{feasible} if $P\ne\varnothing$ and
+        \emph{infeasible} if $P=\varnothing$.
+  \item The \emph{optimal value} is
+        \[
+          p_\star=\inf\{\inner cx:x\in P\}\in[-\infty,+\infty],
+        \]
+        so that $p_\star=+\infty$ exactly when the program is
+        infeasible. A feasible program with $p_\star=-\infty$ is called
+        \emph{unbounded}. An \emph{optimal solution} is a feasible
+        point $\bar x$ with $\inner c{\bar x}=p_\star$, that is, with
+        $\inner c{\bar x}\le\inner cx$ for every $x\in P$.
+  \item The program is in \emph{inequality form} if it has no equality
+        ($q=0$):
+        \begin{equation}
+        \label{linear:eq:inequality}
+          \text{minimize}\quad\inner cx\qquad
+          \text{subject to}\quad Gx\le h .
+        \end{equation}
+  \item The program is in \emph{standard form} if its constraints are
+        equalities and the sign constraints $x\ge0$:
+        \begin{equation}
+        \label{linear:eq:standard}
+          \text{minimize}\quad\inner cx\qquad
+          \text{subject to}\quad Ax=b,\ x\ge0 .
+        \end{equation}
+        It is the general form with $p=n$, $G=-I$ (minus the identity
+        matrix of size $n$) and $h=0$, since $-x\le0$ means $x\ge0$.
+\end{enumerate}
+A problem ``maximize $\inner cx$ subject to $x\in P$'' is treated as
+the linear program ``minimize $\inner{-c}x$ subject to $x\in P$'':
+since $\sup_{x\in P}\inner cx=-\inf_{x\in P}\inner{-c}x$, a point of
+$P$ maximizes $\inner c\cdot$ over $P$ if and only if it minimizes
+$\inner{-c}\cdot$ over $P$.
+\end{definition}
+
+Three remarks on the definition. First, the letter $p$ counts the
+inequalities, and the symbol $p_\star$ (read ``the primal value'') is
+the optimal value; the star is a subscript, as for a minimizer $\xs$,
+because the superscript star is kept for conjugate functions. Second,
+the feasible set $P$ is a polyhedron in the sense of
+\cref{separation:def:polyhedron}: the equality $Ax=b$ is the pair of
+inequalities $Ax\le b$, $-Ax\le-b$, so
+\begin{equation}
+\label{linear:eq:stacked}
+  P=\{x\in\R^n:\tilde Gx\le\tilde h\},\qquad
+  \tilde G=\begin{pmatrix}G\\A\\-A\end{pmatrix},\qquad
+  \tilde h=\begin{pmatrix}h\\b\\-b\end{pmatrix},
+\end{equation}
+a system of $p+2q$ inequalities. Hence $P$ is closed and convex. Third,
+an optimal solution need not exist, and when one exists it need not be
+unique; \cref{linear:ex:strip} below shows each case.
+
+\begin{example}[The production problem as a linear program]
+\label{linear:ex:production}
+Problem \eqref{linear:eq:production} is a maximization; as a
+minimization in inequality form \eqref{linear:eq:inequality} it has
+$n=2$, $p=5$ and
+\[
+  c=\begin{pmatrix}-5\\-4\end{pmatrix},\qquad
+  G=\begin{pmatrix}2&1\\1&2\\0&1\\-1&0\\0&-1\end{pmatrix},\qquad
+  h=\begin{pmatrix}8\\7\\3\\0\\0\end{pmatrix}.
+\]
+Rows $1$ to $3$ are the three resources; rows $4$ and $5$ are
+$-x_1\le0$ and $-x_2\le0$. The cost $\inner cx=-5x_1-4x_2$ is minus the
+profit.
+
+\emph{The feasible set is compact.} $P$ is closed, as a polyhedron. For
+$x\in P$: $x_1\ge0$, $x_2\ge0$; then $2x_1\le2x_1+x_2\le8$ gives
+$x_1\le4$, and row $3$ gives $x_2\le3$. So $P\subset[0,4]\times[0,3]$
+is bounded.
+
+\emph{The extreme points.} By
+\cref{separation:thm:polyhedron-extreme}, a point of $P$ is extreme if
+and only if two linearly independent rows of $G$ are active at this
+point. Following the method of \cref{separation:ex:polygon}, we solve
+the $2\times2$ system of each of the $\binom52=10$ pairs of rows and
+keep the solutions that satisfy the other three inequalities:
+\begin{center}
+\begin{tabular}{clll}
+\toprule
+rows & equations & solution & other constraints\\
+\midrule
+$1,2$ & $2x_1+x_2=8$, $x_1+2x_2=7$ & $(3,2)$ & $2\le3$, $3\ge0$,
+  $2\ge0$: in $P$\\
+$1,3$ & $2x_1+x_2=8$, $x_2=3$ & $(\frac52,3)$ & $\frac52+6=\frac{17}2
+  >7$: not in $P$\\
+$1,4$ & $2x_1+x_2=8$, $x_1=0$ & $(0,8)$ & $8>3$: not in $P$\\
+$1,5$ & $2x_1+x_2=8$, $x_2=0$ & $(4,0)$ & $4\le7$, $0\le3$, $4\ge0$:
+  in $P$\\
+$2,3$ & $x_1+2x_2=7$, $x_2=3$ & $(1,3)$ & $5\le8$, $1\ge0$, $3\ge0$:
+  in $P$\\
+$2,4$ & $x_1+2x_2=7$, $x_1=0$ & $(0,\frac72)$ & $\frac72>3$: not in
+  $P$\\
+$2,5$ & $x_1+2x_2=7$, $x_2=0$ & $(7,0)$ & $14>8$: not in $P$\\
+$3,4$ & $x_2=3$, $x_1=0$ & $(0,3)$ & $3\le8$, $6\le7$, $3\ge0$: in
+  $P$\\
+$3,5$ & $x_2=3$, $x_2=0$ & none & rows $(0,1)$, $(0,-1)$ are
+  dependent\\
+$4,5$ & $x_1=0$, $x_2=0$ & $(0,0)$ & $0\le8$, $0\le7$, $0\le3$: in
+  $P$\\
+\bottomrule
+\end{tabular}
+\end{center}
+(For the pair $1,2$: subtracting twice the second equation from the
+first gives $-3x_2=-6$, so $x_2=2$ and $x_1=7-4=3$.) The extreme points
+of $P$ are $(0,0)$, $(4,0)$, $(3,2)$, $(1,3)$ and $(0,3)$.
+
+\emph{The optimal solution.} $P$ is non-empty, compact and convex;
+therefore, by \cref{separation:cor:linear-extreme}, the profit
+$5x_1+4x_2$ has a maximum on $P$, attained at an extreme point. Its
+values at the five extreme points are
+\[
+  0,\qquad 5\cdot4=20,\qquad 5\cdot3+4\cdot2=23,\qquad
+  5\cdot1+4\cdot3=17,\qquad 4\cdot3=12 .
+\]
+The largest is $23$, at $(3,2)$: the best plan makes $3$ units of the
+first product and $2$ of the second. In the notation of
+\cref{linear:def:program}, $p_\star=-23$ and $\bar x=(3,2)$ is an
+optimal solution. That it is the only one is proved in
+\cref{linear:ex:slackness}.
+\end{example}
+
+\begin{example}[No solution, many solutions, no feasible point]
+\label{linear:ex:strip}
+Let $S=\{x\in\R^2:x_1-x_2\le1,\ -x_1+x_2\le2\}$, the strip between the
+parallel lines $x_2=x_1-1$ and $x_2=x_1+2$
+(\cref{linear:fig:strip}).
+
+\emph{(a) An unbounded program.} Minimize $-x_1-x_2$ over $S$. For
+$t\ge0$ the point $(t,t)$ is in $S$, since $t-t=0\le1$ and
+$-t+t=0\le2$, and its cost is $-2t$, which tends to $-\infty$ as
+$t\to\infty$. So $p_\star=-\infty$: the program is unbounded and has no
+optimal solution.
+
+\emph{(b) Infinitely many optimal solutions.} Minimize $x_1-x_2$ over
+$S$. The second constraint says $x_1-x_2\ge-2$ on $S$, so
+$p_\star\ge-2$; and the cost is $-2$ at every point of the line
+$x_2=x_1+2$, which lies in $S$ (there $x_1-x_2=-2\le1$ and
+$-x_1+x_2=2\le2$). So
+$p_\star=-2$, and the optimal solutions are exactly the points of this
+line.
+
+\emph{(c) An infeasible program.} Minimize $x$ over the $x\in\R$ with
+$x\le-1$ and $-x\le0$. No real number is both $\le-1$ and $\ge0$, so
+$P=\varnothing$ and $p_\star=+\infty$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\noindent
+\begin{tikzpicture}[scale=0.8]
+  \clip (-2.6,-2.3) rectangle (5.3,5.1);
+  \fill[bookaccent!22] (-2.6,-3.6) -- (5.3,4.3) -- (5.3,7.3)
+    -- (-2.6,-0.6) -- cycle;
+  \draw[->, black!50] (-2.4,0) -- (5.1,0) node[below left] {$x_1$};
+  \draw[->, black!50] (0,-2.1) -- (0,4.9) node[below right] {$x_2$};
+  \draw[bookaccent, very thick] (-1.3,-2.3) -- (5.3,4.3);
+  \draw[bookaccent, very thick] (-2.6,-0.6) -- (3.1,5.1);
+  \foreach \b in {0,2,4,6} {\draw[black!60, densely dashed]
+    (\b/2+1.7,\b/2-1.7) -- (\b/2-1.2,\b/2+1.2);}
+  \draw[->, bookpitfall, very thick] (0,0) -- (3.8,3.8);
+  \fill[bookpitfall] (0,0) circle (2pt);
+  \node[bookpitfall, font=\small] at (2.05,2.95) {$(t,t)$};
+  \node[bookaccent] at (-1.3,-0.6) {$S$};
+  \node[black!60, font=\small, anchor=south east] at (-1.2,1.2) {$0$};
+  \node[black!60, font=\small, anchor=south east] at (-0.2,2.2) {$-2$};
+  \node[black!60, font=\small, anchor=south east] at (0.8,3.2) {$-4$};
+  \node[black!60, font=\small, anchor=south east] at (1.8,4.2) {$-6$};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[scale=0.8]
+  \clip (-3.8,-2.3) rectangle (4.1,5.1);
+  \fill[bookaccent!22] (-3.8,-4.8) -- (4.1,3.1) -- (4.1,6.1)
+    -- (-3.8,-1.8) -- cycle;
+  \draw[->, black!50] (-3.6,0) -- (3.9,0) node[below left] {$x_1$};
+  \draw[->, black!50] (0,-2.1) -- (0,4.9) node[below right] {$x_2$};
+  \draw[bookaccent, very thick] (-1.3,-2.3) -- (4.1,3.1);
+  \draw[black!60, densely dashed] (-2.3,-2.3) -- (3.3,3.3);
+  \draw[black!60, densely dashed] (-3.3,-2.3) -- (2.7,3.7);
+  \draw[bookpitfall, line width=2pt] (-3.8,-1.8) -- (3.1,5.1);
+  \draw[->, bookdef, very thick] (2.5,1.8) -- (1.4,2.9);
+  \node[bookaccent] at (3.75,3.15) {$S$};
+  \node[black!60, font=\small, anchor=south west] at (3.25,3.25) {$0$};
+  \node[black!60, font=\small, anchor=south west] at (2.65,3.65)
+    {$-1$};
+  \node[bookpitfall, font=\small, anchor=south east] at (-0.2,2.3)
+    {$x_1-x_2=-2$};
+\end{tikzpicture}
+\caption{\Cref{linear:ex:strip}. The strip $S$ is blue. Left, case (a):
+the dashed grey lines are the level lines $-x_1-x_2=0,-2,-4,-6$ of the
+cost; along the red half-line of the points $(t,t)$, $t\ge0$, the cost
+decreases without bound. Right, case (b): the dashed grey lines are the
+level lines $x_1-x_2=0$ and $x_1-x_2=-1$ of the cost; the cost
+decreases in the direction of the green arrow, and every point of the
+red edge $x_1-x_2=-2$ is an optimal solution.}
+\label{linear:fig:strip}
+\end{figure}
+
+\subsection{Passing from one form to another}
+
+Theorems are easier to prove in a special form: the geometry of
+\cref{ch:separation} is written for inequalities $Gx\le h$, and the
+simplex method needs the standard form. Nothing is lost, because every
+linear program can be rewritten in each form. Two devices do the work,
+both already used for \cref{separation:cor:gale}: a \emph{slack
+variable} $s_i=h_i-\inner{g_i}x\ge0$ measures by how much the
+inequality $i$ holds, and turns this inequality into an equality; and a
+variable of any sign is the difference of two non-negative variables.
+
+\begin{proposition}[The three forms are equivalent]
+\label{linear:prop:forms}
+Let $c\in\R^n$, $G$ a $p\times n$ matrix, $h\in\R^p$, $A$ a
+$q\times n$ matrix and $b\in\R^q$.
+\begin{enumerate}
+  \item \emph{General form to inequality form.} The general form
+        \eqref{linear:eq:general} and the program in inequality form
+        \[
+          \text{minimize}\quad\inner cx\qquad\text{subject to}\quad
+          Gx\le h,\ Ax\le b,\ -Ax\le-b
+        \]
+        have the same feasible set; hence they have the same optimal
+        value and the same optimal solutions.
+  \item \emph{Inequalities with sign constraints to standard form.}
+        Consider the two programs
+        \begin{align*}
+          \text{(I)}\quad&\text{minimize }\inner cx\quad
+          \text{subject to }Gx\le h,\ x\ge0,
+          &&x\in\R^n,\\
+          \text{(S)}\quad&\text{minimize }\inner cx\quad
+          \text{subject to }Gx+s=h,\ x\ge0,\ s\ge0,
+          &&(x,s)\in\R^n\times\R^p .
+        \end{align*}
+        The map $x\mapsto(x,h-Gx)$ is a bijection from the feasible set
+        of (I) onto the feasible set of (S), and its inverse is
+        $(x,s)\mapsto x$. The two programs have the same optimal value,
+        and $x$ is an optimal solution of (I) if and only if
+        $(x,h-Gx)$ is an optimal solution of (S). Moreover $x$ is an
+        extreme point of the feasible set of (I) if and only if
+        $(x,h-Gx)$ is an extreme point of the feasible set of (S).
+  \item \emph{Inequality form to standard form.} Consider the program
+        in inequality form \eqref{linear:eq:inequality} and the program
+        in standard form
+        \begin{align*}
+          \text{(S$_\pm$)}\quad&\text{minimize }\inner c\xi-\inner c\zeta
+          \quad\text{subject to }G\xi-G\zeta+s=h,\ \xi\ge0,\ \zeta\ge0,\
+          s\ge0,
+        \end{align*}
+        with unknown $(\xi,\zeta,s)\in\R^n\times\R^n\times\R^p$.
+        \begin{enumerate}[label=(\alph*)]
+          \item If $(\xi,\zeta,s)$ is feasible for (S$_\pm$), then
+                $x=\xi-\zeta$ is feasible for
+                \eqref{linear:eq:inequality}, with the same cost:
+                $\inner cx=\inner c\xi-\inner c\zeta$.
+          \item If $x$ is feasible for \eqref{linear:eq:inequality},
+                then the triple $(\xi,\zeta,s)$ with
+                $\xi_j=\max(x_j,0)$, $\zeta_j=\max(-x_j,0)$ for
+                $j=1,\dots,n$ and $s=h-Gx$ is feasible for (S$_\pm$),
+                with $\xi-\zeta=x$ and the same cost.
+          \item The two programs have the same optimal value. If
+                $(\xi,\zeta,s)$ is an optimal solution of (S$_\pm$),
+                then $\xi-\zeta$ is an optimal solution of
+                \eqref{linear:eq:inequality}; if $x$ is an optimal
+                solution of \eqref{linear:eq:inequality}, the triple of
+                (b) is an optimal solution of (S$_\pm$).
+        \end{enumerate}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(i).} For $x\in\R^n$, the two inequalities $Ax\le b$ and
+$-Ax\le-b$ (that is, $Ax\ge b$) hold together if and only if $Ax=b$.
+So a point is feasible for one program if and only if it is feasible
+for the other. The two programs then minimize the same function over
+the same set: they have the same infimum and the same points where the
+infimum is attained.
+
+\emph{(ii).} Let $P_{\mathrm I}$ and $P_{\mathrm S}$ be the two
+feasible sets. If $x\in P_{\mathrm I}$, let $s=h-Gx$; then $Gx+s=h$,
+$x\ge0$ and $s\ge0$ (because $Gx\le h$), so $(x,s)\in P_{\mathrm S}$.
+If $(x,s)\in P_{\mathrm S}$, then $x\ge0$ and $Gx=h-s\le h$ (because
+$s\ge0$), so $x\in P_{\mathrm I}$; moreover $s=h-Gx$, so $(x,s)$ is the
+image of $x$. Hence $x\mapsto(x,h-Gx)$ maps $P_{\mathrm I}$ onto
+$P_{\mathrm S}$; it is injective, since $x$ can be read from $(x,s)$,
+and its inverse is $(x,s)\mapsto x$. The cost of (S) at $(x,s)$ is
+$\inner cx$, the cost of (I) at $x$. So the two costs take the same
+values on corresponding points: the two infima are equal (both
+$+\infty$ if the sets are empty), and one is attained at $x$ if and
+only if the other is attained at $(x,h-Gx)$.
+
+For the extreme points, write $\Phi(x)=(x,h-Gx)$. For
+$y,z\in P_{\mathrm I}$ and $t\in[0,1]$,
+\[
+  \Phi\bigl((1-t)y+tz\bigr)=\bigl((1-t)y+tz,\ (1-t)(h-Gy)+t(h-Gz)\bigr)
+  =(1-t)\Phi(y)+t\Phi(z),
+\]
+because $h=(1-t)h+th$. Let $x\in P_{\mathrm I}$. If $x$ is not extreme,
+$x=(1-t)y+tz$ with $y\ne z$ in $P_{\mathrm I}$ and $0<t<1$; then
+$\Phi(x)=(1-t)\Phi(y)+t\Phi(z)$ with $\Phi(y)\ne\Phi(z)$ in
+$P_{\mathrm S}$ (the map $\Phi$ is injective), so $\Phi(x)$ is not
+extreme. Conversely, if $\Phi(x)$ is not extreme,
+$\Phi(x)=(1-t)(y,s)+t(z,\tilde s)$ with two different points
+$(y,s),(z,\tilde s)$ of $P_{\mathrm S}$ and $0<t<1$; taking the first
+component, $x=(1-t)y+tz$ with $y,z\in P_{\mathrm I}$, and $y\ne z$
+because $(y,s)=\Phi(y)$ and $(z,\tilde s)=\Phi(z)$ are different. So
+$x$ is not extreme.
+
+\emph{(iii)(a).} Let $(\xi,\zeta,s)$ be feasible for (S$_\pm$) and
+$x=\xi-\zeta$. Then $Gx=G\xi-G\zeta=h-s\le h$, because $s\ge0$; and
+$\inner cx=\inner c{\xi-\zeta}=\inner c\xi-\inner c\zeta$.
+
+\emph{(iii)(b).} Let $Gx\le h$. For each $j$: if $x_j\ge0$, then
+$\xi_j=x_j$ and $\zeta_j=0$; if $x_j<0$, then $\xi_j=0$ and
+$\zeta_j=-x_j$. In both cases $\xi_j\ge0$, $\zeta_j\ge0$ and
+$\xi_j-\zeta_j=x_j$. So $\xi\ge0$, $\zeta\ge0$, $\xi-\zeta=x$, and
+$s=h-Gx\ge0$ satisfies $G\xi-G\zeta+s=Gx+(h-Gx)=h$. The cost is
+$\inner c\xi-\inner c\zeta=\inner cx$.
+
+\emph{(iii)(c).} Let $p_\star$ be the optimal value of
+\eqref{linear:eq:inequality} and $\tilde p_\star$ that of (S$_\pm$).
+By (a), every cost of a feasible point of (S$_\pm$) is the cost of a
+feasible point of \eqref{linear:eq:inequality}, so it is
+$\ge p_\star$; taking the infimum, $\tilde p_\star\ge p_\star$ (if
+(S$_\pm$) is infeasible, $\tilde p_\star=+\infty\ge p_\star$). By (b),
+every cost of a feasible point of \eqref{linear:eq:inequality} is the
+cost of a feasible point of (S$_\pm$), so $p_\star\ge\tilde p_\star$
+in the same way. Hence $p_\star=\tilde p_\star$. If $(\xi,\zeta,s)$ is
+optimal for (S$_\pm$), the point $x=\xi-\zeta$ is feasible by (a), with
+cost $\tilde p_\star=p_\star$: it is optimal. If $x$ is optimal for
+\eqref{linear:eq:inequality}, the triple of (b) is feasible with cost
+$\inner cx=p_\star=\tilde p_\star$: it is optimal.
+\end{proof}
+
+Combining (i) and (iii), every linear program in general form has the
+same optimal value as a program in standard form, and an optimal
+solution of either one gives an optimal solution of the other. The
+standard form \eqref{linear:eq:standard} is itself a general form
+(\cref{linear:def:program}(iv)), so no rule is needed in that
+direction.
+
+\begin{example}[The production problem in standard form]
+\label{linear:ex:production-standard}
+The production problem has the shape (I) of
+\cref{linear:prop:forms}(ii), with the three resource rows as $G$.
+Three slack variables give the standard form (S) with $n=5$ unknowns
+$(x_1,x_2,s_1,s_2,s_3)$ and $q=3$ equations:
+\begin{equation}
+\label{linear:eq:production-standard}
+\begin{aligned}
+  \text{minimize}\quad & -5x_1-4x_2\\
+  \text{subject to}\quad & 2x_1+x_2+s_1=8,\\
+  & x_1+2x_2+s_2=7,\\
+  & x_2+s_3=3,\\
+  & x_1,x_2,s_1,s_2,s_3\ge0 .
+\end{aligned}
+\end{equation}
+The slack $s_1$ is the number of machine hours left unused, $s_2$ the
+unused labour and $s_3$ the unused material. The plan $(3,2)$
+corresponds to the point $(3,2,0,0,1)$: $s_1=8-2\cdot3-2=0$,
+$s_2=7-3-2\cdot2=0$, $s_3=3-2=1$. Machine hours and labour are used
+up, and one unit of material is left.
+\end{example}
+
+\Cref{linear:fig:slack} shows what a slack variable does in the
+smallest case: the segment $\{x\in\R:x\le2,\ x\ge0\}$ of the line
+becomes the segment $\{(x,s):x+s=2,\ x\ge0,\ s\ge0\}$ of the plane, and
+the bijection of \cref{linear:prop:forms}(ii) is $x\mapsto(x,2-x)$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  \draw[->, black!50] (-0.6,0) -- (3.4,0) node[below] {$x$};
+  \draw[->, black!50] (0,-0.5) -- (0,2.7) node[left] {$s$};
+  \draw[bookaccent, line width=2pt] (0,0) -- (2,0);
+  \draw[bookpitfall, line width=2pt] (0,2) -- (2,0);
+  \draw[black!55, densely dashed] (-0.5,2.5) -- (0,2);
+  \draw[black!55, densely dashed] (2,0) -- (2.5,-0.5);
+  \draw[bookdef, densely dashed, ->] (1.2,0.06) -- (1.2,0.74);
+  \fill[bookaccent] (1.2,0) circle (1.8pt);
+  \fill[bookpitfall] (1.2,0.8) circle (1.8pt);
+  \fill[bookpitfall] (0,2) circle (1.8pt);
+  \fill[bookpitfall] (2,0) circle (1.8pt);
+  \node[bookaccent, below] at (1.2,-0.05) {$x$};
+  \node[bookpitfall, anchor=south west] at (1.25,0.8) {$(x,2-x)$};
+  \node[bookpitfall, anchor=south west] at (0.05,2.0) {$(0,2)$};
+  \node[bookpitfall, anchor=south west] at (2.05,0.02) {$(2,0)$};
+  \node[black!55, font=\small, anchor=east] at (-0.5,2.45) {$x+s=2$};
+\end{tikzpicture}
+\caption{A slack variable. The blue segment $[0,2]$ of the $x$-axis is
+the feasible set of $x\le2$, $x\ge0$. The red segment from $(0,2)$ to
+$(2,0)$ is the feasible set of $x+s=2$, $x\ge0$, $s\ge0$; the dashed
+grey line is the rest of the line $x+s=2$. The green dashed arrow sends
+the point $x$ to the point $(x,2-x)$.}
+\label{linear:fig:slack}
+\end{figure}
+
+\begin{pitfall}[Splitting a free variable loses uniqueness]
+\pagelabel{linear:pit:split}
+In \cref{linear:prop:forms}(iii) the map
+$(\xi,\zeta,s)\mapsto\xi-\zeta$ is not injective. For the program
+``minimize $x$ subject to $-x\le1$'' in one unknown, the only optimal
+solution is $x=-1$. The program (S$_\pm$) is ``minimize $\xi-\zeta$
+subject to $-\xi+\zeta+s=1$, $\xi,\zeta,s\ge0$'', and for every
+$a\ge0$ the triple $(\xi,\zeta,s)=(a,1+a,0)$ is feasible
+($-a+1+a+0=1$) with cost $a-(1+a)=-1$. So (S$_\pm$) has infinitely many
+optimal solutions, all of which give back $x=\xi-\zeta=-1$. The triple
+of \cref{linear:prop:forms}(iii)(b) is the one with $a=0$.
+\end{pitfall}
+
+\subsection{Existence of an optimal solution}
+
+A continuous function that is bounded below on a closed set need not
+have a minimizer: $e^x$ on $\R$ has infimum $0$ and never takes the
+value $0$. For linear programs this cannot happen.
+
+\begin{theorem}[Existence of an optimal solution]
+\label{linear:thm:existence}
+A linear program in general form \eqref{linear:eq:general} whose
+optimal value $p_\star$ is finite has an optimal solution. In other
+words: if the program is feasible and its cost is bounded below on the
+feasible set, then the infimum of the cost is attained.
+\end{theorem}
+
+\begin{proof}
+The idea is that the feasible set is a polyhedron, and that on a
+polyhedron a linear function that is bounded above attains its
+supremum; this is \cref{separation:cor:lp-attained}, a consequence of
+the Minkowski--Weyl theorem.
+
+Since $p_\star<+\infty$, the feasible set $P$ is non-empty, and $P$ is
+the polyhedron \eqref{linear:eq:stacked}. By the definition of
+$p_\star$,
+\[
+  \sup_{x\in P}\inner{-c}x=-\inf_{x\in P}\inner cx=-p_\star<+\infty,
+\]
+because $p_\star>-\infty$. Therefore, by
+\cref{separation:cor:lp-attained} applied to the polyhedron $P$ and
+the vector $-c$, there is $\bar x\in P$ with
+$\inner{-c}{\bar x}=-p_\star$, that is, $\inner c{\bar x}=p_\star$. The
+point $\bar x$ is an optimal solution.
+\end{proof}
+
+So a linear program is in exactly one of three states: infeasible
+($p_\star=+\infty$), unbounded ($p_\star=-\infty$), or solvable
+($p_\star$ finite and attained). \Cref{linear:ex:strip} shows the three
+states.
+
+\begin{example*}[Without linearity of the constraints the infimum can
+be missed]
+\pagelabel{linear:ex:not-attained}
+Replace the polyhedron by the closed convex set
+$C=\{x\in\R^2:x_1>0,\ x_1x_2\ge1\}$, the region above a branch of
+hyperbola. The linear cost $\inner cx=x_2$ is bounded below by $0$ on
+$C$ and has infimum $0$, since the points $(k,\frac1k)$, $k=1,2,\dots$,
+are in $C$; but no point of $C$ has $x_2=0$. This is the example of
+p.~\pageref{separation:ex:not-attained}, read as a minimization: the
+problem ``minimize $x_2$ subject to $x\in C$'' has the finite value
+$0$ and no optimal solution. The constraint $x_1x_2\ge1$ is not
+linear, and \cref{linear:thm:existence} does not apply.
+\end{example*}
+
+% =====================================================================
+\section{Corners: basic feasible solutions}
+\label{linear:sec:vertices}
+% =====================================================================
+
+In the production problem the optimal plan is a corner of the feasible
+polygon. To prove that this is the rule, and to compute with corners,
+we need an algebraic description of the extreme points of a feasible
+set. In inequality form \cref{separation:thm:polyhedron-extreme} gives
+one: $n$ linearly independent active rows. In standard form the
+description is even simpler, and it is the one that the simplex method
+uses: an extreme point is obtained by choosing some columns of $A$,
+setting the other variables to zero, and solving a square system.
+
+In this section the program is in standard form
+\eqref{linear:eq:standard}, $a_1,\dots,a_n\in\R^q$ are the columns of
+the $q\times n$ matrix $A$, so that $Ax=\sum_{j=1}^nx_ja_j$, and
+\[
+  P=\{x\in\R^n:Ax=b,\ x\ge0\}
+\]
+is the feasible set. For $x\in P$, the \emph{support} of $x$ is the set
+of its positive coordinates,
+\[
+  J(x)=\{j\in\{1,\dots,n\}:x_j>0\}.
+\]
+
+\subsection{Extreme points and columns}
+
+At a point of $P$ the coordinates outside the support are stuck at
+zero: they cannot decrease, and they cannot increase on one side
+without decreasing on the other side of a segment. The point can only
+move by changing the coordinates of its support, and such a move must
+keep $Ax$ equal to $b$. It is impossible exactly when the columns of
+the support are linearly independent.
+
+\begin{lemma}[Extreme points in standard form]
+\label{linear:lem:support}
+Let $A$ be a $q\times n$ matrix with columns $a_1,\dots,a_n$,
+$b\in\R^q$ and $P=\{x\in\R^n:Ax=b,\ x\ge0\}$. A point $x\in P$ is an
+extreme point of $P$ if and only if the columns $a_j$, $j\in J(x)$, are
+linearly independent. (The empty family is linearly independent: if
+$J(x)=\varnothing$, that is, if $x=0\in P$, then $x$ is extreme.)
+\end{lemma}
+
+This is the statement of \cref{separation:exr:standard-form}; here is a
+direct proof.
+
+\begin{proof}
+Let $x\in P$ and $J=J(x)$.
+
+\emph{Step 1: independent columns $\Rightarrow$ extreme.} Suppose that
+the $a_j$, $j\in J$, are linearly independent, and let
+$x=(1-t)y+tz$ with $y,z\in P$ and $0<t<1$. For $j\notin J$,
+\[
+  0=x_j=(1-t)y_j+tz_j,\qquad (1-t)y_j\ge0,\qquad tz_j\ge0,
+\]
+and a sum of two non-negative numbers is $0$ only if both are $0$; as
+$1-t>0$ and $t>0$, this gives $y_j=z_j=0$. Hence
+\[
+  0=b-b=Ay-Az=\sum_{j=1}^n(y_j-z_j)a_j=\sum_{j\in J}(y_j-z_j)a_j .
+\]
+The columns $a_j$, $j\in J$, are linearly independent, so
+$y_j-z_j=0$ for every $j\in J$. With $y_j=z_j=0$ for $j\notin J$, this
+is $y=z$, and then $x=(1-t)y+ty=y$. So $x$ is an extreme point
+(\cref{separation:def:extreme}).
+
+\emph{Step 2: dependent columns $\Rightarrow$ not extreme.} Suppose
+that the $a_j$, $j\in J$, are linearly dependent: there are numbers
+$\beta_j$, $j\in J$, not all zero, with $\sum_{j\in J}\beta_ja_j=0$.
+Define $\delta\in\R^n$ by $\delta_j=\beta_j$ for $j\in J$ and
+$\delta_j=0$ for $j\notin J$. Then $\delta\ne0$ and
+$A\delta=\sum_{j\in J}\beta_ja_j=0$. Let
+\[
+  \eps=\min\Bigl\{\frac{x_j}{\abs{\delta_j}}:j\in J,\
+  \delta_j\ne0\Bigr\},
+\]
+the minimum of finitely many positive numbers (at least one, since
+$\delta\ne0$, and each is positive since $x_j>0$ on $J$); so $\eps>0$.
+Let $y=x-\eps\delta$ and $z=x+\eps\delta$. Then
+$Ay=Ax-\eps A\delta=b$ and $Az=b$. For $j\notin J$,
+$y_j=z_j=x_j=0$. For $j\in J$ with $\delta_j=0$, $y_j=z_j=x_j>0$. For
+$j\in J$ with $\delta_j\ne0$,
+\[
+  x_j\pm\eps\delta_j\ge x_j-\eps\abs{\delta_j}
+  \ge x_j-\frac{x_j}{\abs{\delta_j}}\abs{\delta_j}=0 .
+\]
+So $y\ge0$ and $z\ge0$: both points are in $P$. They are different,
+because $z-y=2\eps\delta\ne0$, and $x=\frac12y+\frac12z$. So $x$ is not
+an extreme point.
+\end{proof}
+
+\begin{example}[A triangle in $\R^3$]
+\label{linear:ex:triangle}
+Let $n=3$, $q=1$, $A=\begin{pmatrix}1&1&1\end{pmatrix}$ and $b=1$. The
+feasible set $P=\{x\in\R^3:x_1+x_2+x_3=1,\ x\ge0\}$ is the probability
+simplex $\simplex3$ (\cref{sets:ex:operations}(ii)), a triangle with
+corners $(1,0,0)$, $(0,1,0)$, $(0,0,1)$ (\cref{linear:fig:triangle}).
+The three columns of $A$ are the same number $a_1=a_2=a_3=1$ of
+$\R^1$.
+
+The point $x=(1,0,0)$ has support $J(x)=\{1\}$; the single column
+$a_1=1\ne0$ is linearly independent, so $x$ is extreme.
+
+The point $x=(\frac12,\frac12,0)$ has support $\{1,2\}$; the columns
+$a_1=1$ and $a_2=1$ are dependent, since $1\cdot a_1+(-1)\cdot a_2=0$.
+So $x$ is not extreme. Step~2 of the proof gives $\delta=(1,-1,0)$,
+$\eps=\min\{\frac12/1,\frac12/1\}=\frac12$, and
+\[
+  y=x-\tfrac12\delta=(0,1,0),\qquad z=x+\tfrac12\delta=(1,0,0),\qquad
+  x=\tfrac12y+\tfrac12z :
+\]
+moving along $\pm\delta$ slides $x$ along the edge of the triangle
+until one coordinate of the support reaches $0$.
+
+The point $x=(\frac13,\frac13,\frac13)$ has support $\{1,2,3\}$, three
+dependent columns: not extreme. By \cref{linear:lem:support} the
+extreme points of $P$ are the points of $P$ with a single positive
+coordinate, which must then be $1$: the three corners.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=2.6]
+  % projection: e1 -> (-0.62,-0.42), e2 -> (1,0), e3 -> (0,1)
+  \coordinate (O) at (0,0);
+  \coordinate (E1) at (-0.62,-0.42);
+  \coordinate (E2) at (1,0);
+  \coordinate (E3) at (0,1);
+  \draw[->, black!50] (O) -- (-0.87,-0.59) node[left] {$x_1$};
+  \draw[->, black!50] (O) -- (1.35,0) node[below] {$x_2$};
+  \draw[->, black!50] (O) -- (0,1.3) node[left] {$x_3$};
+  \fill[bookaccent!22, opacity=0.85] (E1) -- (E2) -- (E3) -- cycle;
+  \draw[bookaccent, very thick] (E1) -- (E2) -- (E3) -- cycle;
+  \coordinate (X) at (0.19,-0.21);
+  \coordinate (C) at (0.127,0.193);
+  \draw[->, bookdef, very thick] (X) -- (-0.215,-0.315);
+  \draw[->, bookdef, very thick] (X) -- (0.595,-0.105);
+  \fill[bookpitfall] (E1) circle (0.9pt);
+  \fill[bookpitfall] (E2) circle (0.9pt);
+  \fill[bookpitfall] (E3) circle (0.9pt);
+  \fill (X) circle (0.8pt);
+  \fill (C) circle (0.8pt);
+  \node[bookpitfall, anchor=north west] at (-0.6,-0.44) {$(1,0,0)$};
+  \node[bookpitfall, anchor=south west] at (1.0,0.03) {$(0,1,0)$};
+  \node[bookpitfall, anchor=west] at (0.04,1.02) {$(0,0,1)$};
+  \node[anchor=north west] at (0.2,-0.24) {$(\frac12,\frac12,0)$};
+  \node[anchor=south west] at (0.15,0.2)
+    {$(\frac13,\frac13,\frac13)$};
+  \node[bookdef, font=\small, anchor=south east] at (-0.2,-0.3)
+    {$+\delta$};
+  \node[bookdef, font=\small, anchor=south] at (0.5,-0.05)
+    {$-\delta$};
+  \node[bookaccent] at (-0.12,0.18) {$P$};
+\end{tikzpicture}
+\caption{\Cref{linear:ex:triangle}. The feasible set $P$ of
+$x_1+x_2+x_3=1$, $x\ge0$ is the blue triangle. The three red corners
+are its extreme points: each has one positive coordinate. From the
+black point $(\frac12,\frac12,0)$ the two green arrows show the moves
+$\pm\frac14\delta$ with $\delta=(1,-1,0)$, which stay in $P$: this point
+is not extreme. The black point $(\frac13,\frac13,\frac13)$, inside the
+triangle, is not extreme either.}
+\label{linear:fig:triangle}
+\end{figure}
+
+\subsection{Bases and basic solutions}
+
+\Cref{linear:lem:support} describes an extreme point by its support.
+To \emph{produce} extreme points one goes the other way: choose the
+columns first. For a set of indices $B\subset\{1,\dots,n\}$ with $q$
+elements $j_1<\dots<j_q$, write
+\[
+  A_B=\begin{pmatrix}a_{j_1}&\cdots&a_{j_q}\end{pmatrix}
+  \quad(\text{a }q\times q\text{ matrix}),\qquad
+  x_B=(x_{j_1},\dots,x_{j_q})\in\R^q\quad\text{for }x\in\R^n .
+\]
+If $x_j=0$ for every $j\notin B$, then
+$Ax=\sum_{j\in B}x_ja_j=A_Bx_B$. So, when $A_B$ is invertible, the
+system
+\[
+  Ax=b,\qquad x_j=0\ \text{ for all }j\notin B
+\]
+has exactly one solution: the vector $x$ with $x_B=A_B^{-1}b$ and zeros
+elsewhere. A square matrix is invertible if and only if its columns are
+linearly independent (if they are, $A_Bu=0$ only for $u=0$, so the map
+$u\mapsto A_Bu$ of $\R^q$ is injective, hence invertible by
+\linalg{Theorem~3.25 and Proposition~3.27}; conversely an invertible
+matrix has $A_Bu=0$ only for $u=A_B^{-1}0=0$).
+
+\begin{definition}[Basis, basic solution, basic feasible solution]
+\label{linear:def:basic}
+Let $A$ be a $q\times n$ matrix of rank $q$, with columns
+$a_1,\dots,a_n$, and $b\in\R^q$.
+\begin{enumerate}
+  \item A \emph{basis} is a set $B\subset\{1,\dots,n\}$ of $q$ indices
+        such that the columns $a_j$, $j\in B$, are linearly
+        independent, that is, such that $A_B$ is invertible. (These
+        $q$ columns then form a basis of the vector space $\R^q$.)
+  \item The \emph{basic solution} of a basis $B$ is the unique
+        $x\in\R^n$ with
+        \[
+          x_B=A_B^{-1}b\qquad\text{and}\qquad x_j=0\ \text{ for }
+          j\notin B .
+        \]
+        The $x_j$ with $j\in B$ are the \emph{basic variables}, the
+        others the \emph{non-basic variables}.
+  \item A \emph{basic feasible solution} is a basic solution $x$ with
+        $x\ge0$, that is, a basic solution that belongs to
+        $P=\{x:Ax=b,\ x\ge0\}$; its basis $B$ is then called a
+        \emph{feasible basis}.
+  \item A basic feasible solution $x$ of a basis $B$ is
+        \emph{non-degenerate} if $x_j>0$ for every $j\in B$, and
+        \emph{degenerate} if $x_j=0$ for some $j\in B$.
+\end{enumerate}
+\end{definition}
+
+The rank condition says that the $q$ rows of $A$ are linearly
+independent (\linalg{Theorem~3.34}: the rank is the dimension of the
+span of the rows, and also of the span of the columns). It forces
+$q\le n$, and it guarantees that bases exist: the columns of $A$ span a
+subspace of $\R^q$ of dimension $q$, which is $\R^q$
+(\linalg{Proposition~2.19}), and a finite spanning family contains a
+basis (\linalg{Proposition~2.12}). There are at most $\binom nq$ bases,
+hence at most $\binom nq$ basic solutions.
+
+\begin{remark}[The rank condition costs nothing]
+\label{linear:rem:rank}
+Let $\rho_1,\dots,\rho_q\in\R^n$ be the rows of $A$, so that $Ax=b$ is
+the system $\inner{\rho_i}x=b_i$, $i=1,\dots,q$, and suppose that
+$\rank A=r<q$. If the system has no solution, the program is
+infeasible and there is nothing to compute. If it has a solution
+$x_0$, choose $r$ rows that form a basis of the span of the rows
+(\linalg{Proposition~2.12}); let $R$ be the set of their indices. Each
+other row is a combination $\rho_i=\sum_{k\in R}\gamma_{ik}\rho_k$, and
+then
+\[
+  b_i=\inner{\rho_i}{x_0}=\sum_{k\in R}\gamma_{ik}\inner{\rho_k}{x_0}
+  =\sum_{k\in R}\gamma_{ik}b_k .
+\]
+So every $x$ that satisfies the $r$ equations of $R$ satisfies the
+others:
+$\inner{\rho_i}x=\sum_{k\in R}\gamma_{ik}\inner{\rho_k}x
+=\sum_{k\in R}\gamma_{ik}b_k=b_i$. Deleting the equations outside $R$
+does not change the feasible set, and leaves a matrix with $r$ rows and
+rank $r$.
+\end{remark}
+
+\begin{example}[The basic solutions of the production problem]
+\label{linear:ex:production-bases}
+In the standard form \eqref{linear:eq:production-standard}, number the
+unknowns $(x_1,x_2,s_1,s_2,s_3)$ from $1$ to $5$. Then $n=5$, $q=3$,
+\[
+  A=\begin{pmatrix}2&1&1&0&0\\1&2&0&1&0\\0&1&0&0&1\end{pmatrix},\qquad
+  b=\begin{pmatrix}8\\7\\3\end{pmatrix},
+\]
+and $\rank A=3$, because the last three columns are the canonical basis
+of $\R^3$. There are $\binom53=10$ sets of three columns. For
+$B=\{1,2,5\}$, the non-basic variables are $s_1=s_2=0$, and the system
+$A_Bx_B=b$ is
+\[
+  2x_1+x_2=8,\qquad x_1+2x_2=7,\qquad x_2+s_3=3,
+\]
+with solution $x_1=3$, $x_2=2$ (as in \cref{linear:ex:production}) and
+$s_3=3-2=1$: the basic solution is $(3,2,0,0,1)\ge0$, a basic feasible
+solution. The ten cases:
+\begin{center}
+\begin{tabular}{cccl}
+\toprule
+$B$ & basic variables & basic solution $(x_1,x_2,s_1,s_2,s_3)$ &\\
+\midrule
+$\{1,2,3\}$ & $x_1,x_2,s_1$ & $(1,3,3,0,0)$ & feasible\\
+$\{1,2,4\}$ & $x_1,x_2,s_2$ & $(\frac52,3,0,-\frac32,0)$ & $s_2<0$\\
+$\{1,2,5\}$ & $x_1,x_2,s_3$ & $(3,2,0,0,1)$ & feasible\\
+$\{1,3,4\}$ & $x_1,s_1,s_2$ & none & not a basis\\
+$\{1,3,5\}$ & $x_1,s_1,s_3$ & $(7,0,-6,0,3)$ & $s_1<0$\\
+$\{1,4,5\}$ & $x_1,s_2,s_3$ & $(4,0,0,3,3)$ & feasible\\
+$\{2,3,4\}$ & $x_2,s_1,s_2$ & $(0,3,5,1,0)$ & feasible\\
+$\{2,3,5\}$ & $x_2,s_1,s_3$ & $(0,\frac72,\frac92,0,-\frac12)$ &
+  $s_3<0$\\
+$\{2,4,5\}$ & $x_2,s_2,s_3$ & $(0,8,0,-9,-5)$ & $s_2<0$, $s_3<0$\\
+$\{3,4,5\}$ & $s_1,s_2,s_3$ & $(0,0,8,7,3)$ & feasible\\
+\bottomrule
+\end{tabular}
+\end{center}
+The set $\{1,3,4\}$ is not a basis: the columns $a_1=(2,1,0)$,
+$a_3=(1,0,0)$, $a_4=(0,1,0)$ all have third coordinate $0$, so they
+span at most a plane of $\R^3$ and are linearly dependent. There are
+nine basic solutions, of which five are feasible. Their first two
+coordinates are $(1,3)$, $(3,2)$, $(4,0)$, $(0,3)$, $(0,0)$: the five
+extreme points of the polygon found in \cref{linear:ex:production}. All
+five are non-degenerate: their three basic variables are positive.
+
+\Cref{linear:fig:bases} shows the nine basic solutions in the plane
+$(x_1,x_2)$. Setting a non-basic variable to zero puts the point on a
+line: $x_1=0$ or $x_2=0$ is an axis, and $s_i=0$ says that the
+resource $i$ is used up. Each basic solution is the intersection of the
+two lines of its two non-basic variables; this is the table of
+\cref{linear:ex:production}, read with the complementary sets of
+indices.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.15cm, y=0.6cm]
+  \clip (-2.6,-1.3) rectangle (10.1,9.0);
+  \fill[bookaccent!22] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3) -- cycle;
+  \draw[->, black!50] (-0.6,0) -- (8.6,0) node[below] {$x_1$};
+  \draw[->, black!50] (0,-0.8) -- (0,8.8) node[left] {$x_2$};
+  \draw[bookdef, thick] (-0.3,8.6) -- (4.4,-0.8);
+  \draw[bookexample, thick] (-0.3,3.65) -- (8.2,-0.6);
+  \draw[bookkey, line width=1.1pt] (-0.3,3) -- (5.2,3);
+  \draw[bookaccent, very thick] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3)
+    -- cycle;
+  \foreach \p in {(0,0),(4,0),(3,2),(1,3),(0,3)} {\fill[bookpitfall] \p
+    circle (2.3pt);}
+  \foreach \p in {(2.5,3),(0,8),(0,3.5),(7,0)} {\draw[bookpitfall, thick,
+    fill=white] \p circle (2.3pt);}
+  \node[font=\small, anchor=north east] at (-0.05,-0.1)
+    {$\{s_1,s_2,s_3\}$};
+  \node[font=\small, anchor=north east] at (3.95,-0.15)
+    {$\{x_1,s_2,s_3\}$};
+  \node[font=\small, anchor=south west] at (3.3,2.05)
+    {$\{x_1,x_2,s_3\}$};
+  \draw[black!45, thin] (3.38,2.2) -- (3.08,2.04);
+  \node[font=\small, anchor=north west] at (0.1,2.5)
+    {$\{x_1,x_2,s_1\}$};
+  \draw[black!45, thin] (0.9,2.45) -- (0.98,2.88);
+  \node[font=\small, anchor=east] at (-0.1,2.7) {$\{x_2,s_1,s_2\}$};
+  \node[font=\small, anchor=south west] at (2.62,3.1)
+    {$\{x_1,x_2,s_2\}$};
+  \node[font=\small, anchor=west] at (0.15,8.0) {$\{x_2,s_2,s_3\}$};
+  \node[font=\small, anchor=south east] at (-0.1,3.8)
+    {$\{x_2,s_1,s_3\}$};
+  \node[font=\small, anchor=south] at (7.3,0.25) {$\{x_1,s_1,s_3\}$};
+  \node[bookdef, font=\small, anchor=west] at (1.75,5.3) {$s_1=0$};
+  \node[bookexample, font=\small, anchor=south west] at (5.0,1.1)
+    {$s_2=0$};
+  \node[bookkey, font=\small, anchor=west] at (5.25,3) {$s_3=0$};
+\end{tikzpicture}
+\caption{The nine basic solutions of the production problem
+(\cref{linear:ex:production-bases}), each labelled with its basic
+variables. The lines $s_1=0$ (green), $s_2=0$ (orange) and $s_3=0$
+(purple) are the three resource constraints; the axes are $x_1=0$ and
+$x_2=0$. The five red dots are the basic feasible solutions, the
+corners of the blue polygon. The four hollow red circles are the basic
+solutions that are not feasible. The vertical scale is compressed.}
+\label{linear:fig:bases}
+\end{figure}
+
+\subsection{Corners are basic feasible solutions, and one of them is
+optimal}
+
+\begin{theorem}[Basic feasible solutions]
+\label{linear:thm:vertices}
+Let $A$ be a $q\times n$ matrix of rank $q$, $b\in\R^q$, $c\in\R^n$,
+and consider the program in standard form
+\eqref{linear:eq:standard} with feasible set
+$P=\{x\in\R^n:Ax=b,\ x\ge0\}$.
+\begin{enumerate}
+  \item A point of $P$ is an extreme point of $P$ if and only if it is
+        a basic feasible solution. In particular $P$ has at most
+        $\binom nq$ extreme points.
+  \item If $P\ne\varnothing$, then $P$ has a basic feasible solution.
+  \item If the optimal value $p_\star$ is finite, then some basic
+        feasible solution is an optimal solution.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The plan: (i) translates \cref{linear:lem:support} into the language of
+bases, by completing the columns of the support into a basis. For
+(iii), we take an optimal solution with as few positive coordinates as
+possible, and show that the columns of its support are independent:
+otherwise the move $\pm\delta$ of \cref{linear:lem:support} keeps the
+point optimal, and pushed far enough it removes a coordinate from the
+support. Statement (ii) is (iii) for the cost $c=0$.
+
+\emph{Step 1: a basic feasible solution is an extreme point.} Let $x$
+be the basic feasible solution of a basis $B$. Since $x_j=0$ for
+$j\notin B$, the support satisfies $J(x)\subset B$. The columns $a_j$,
+$j\in B$, are linearly independent, and a subfamily of a linearly
+independent family is linearly independent; so the columns $a_j$,
+$j\in J(x)$, are linearly independent. Therefore, by
+\cref{linear:lem:support}, $x$ is an extreme point of $P$.
+
+\emph{Step 2: an extreme point is a basic feasible solution.} Let $x$
+be an extreme point of $P$ and $J=J(x)$. By \cref{linear:lem:support},
+the columns $a_j$, $j\in J$, are linearly independent. Consider the
+sets $S$ with $J\subset S\subset\{1,\dots,n\}$ such that the columns
+$a_j$, $j\in S$, are linearly independent; $J$ is one of them. Among
+these sets, let $B$ be one with the largest number of elements.
+
+We claim that every column $a_k$, $k\notin B$, belongs to
+$U=\spn\{a_j:j\in B\}$. Suppose that some $a_k$ with $k\notin B$ is
+not in $U$, and let
+$\sum_{j\in B}\beta_ja_j+\beta_ka_k=0$ be a linear relation. If
+$\beta_k\ne0$, then $a_k=-\sum_{j\in B}(\beta_j/\beta_k)a_j\in U$,
+which is excluded; so $\beta_k=0$, the relation is
+$\sum_{j\in B}\beta_ja_j=0$, and $\beta_j=0$ for all $j\in B$ by
+independence. Hence the columns of $B\cup\{k\}$ are linearly
+independent, and $B\cup\{k\}$ is a set of the family with one more
+element than $B$: a contradiction.
+
+So $U$ contains all the columns of $A$, hence their span, which has
+dimension $\rank A=q$. A subspace of $\R^q$ of dimension at least $q$
+is $\R^q$ (\linalg{Proposition~2.19}), so $U=\R^q$: the columns $a_j$,
+$j\in B$, are linearly independent and span $\R^q$. They form a basis
+of $\R^q$, so there are exactly $q$ of them
+(\linalg{Theorem~2.13}), and $B$ is a basis in the sense of
+\cref{linear:def:basic}. Finally $x_j=0$ for $j\notin B$ (because
+$J\subset B$) and $Ax=b$, so $A_Bx_B=b$ and $x_B=A_B^{-1}b$: the point
+$x$ is the basic solution of $B$, and it is feasible since $x\in P$.
+
+Steps~1 and~2 prove the equivalence in (i). Each basic feasible
+solution is determined by its basis, and there are at most $\binom nq$
+sets of $q$ indices; so $P$ has at most $\binom nq$ extreme points.
+
+\emph{Step 3: proof of (iii).} Suppose $p_\star$ finite. By
+\cref{linear:thm:existence}, the set of optimal solutions is not
+empty. Each optimal solution $x$ has a number of positive coordinates,
+the number of elements of $J(x)$, which is an integer between $0$ and
+$n$. Choose an optimal solution $\bar x$ for which this number is the
+smallest, and let $J=J(\bar x)$. We show that the columns $a_j$,
+$j\in J$, are linearly independent.
+
+Suppose that they are dependent. As in Step~2 of the proof of
+\cref{linear:lem:support}, there is $\delta\in\R^n$ with $\delta\ne0$,
+$A\delta=0$ and $\delta_j=0$ for $j\notin J$; let
+\[
+  \eps=\min\Bigl\{\frac{\bar x_j}{\abs{\delta_j}}:j\in J,\
+  \delta_j\ne0\Bigr\}>0 ,
+\]
+and let $j_0\in J$ be an index at which this minimum is attained. That
+proof shows that $\bar x-\eps\delta$ and $\bar x+\eps\delta$ are in
+$P$. Since $\bar x$ is optimal,
+\[
+  \inner c{\bar x}\le\inner c{\bar x+\eps\delta}
+  =\inner c{\bar x}+\eps\inner c\delta
+  \qquad\text{and}\qquad
+  \inner c{\bar x}\le\inner c{\bar x-\eps\delta}
+  =\inner c{\bar x}-\eps\inner c\delta .
+\]
+The first inequality gives $\inner c\delta\ge0$ and the second
+$\inner c\delta\le0$ (recall $\eps>0$); so $\inner c\delta=0$, and
+both points $\bar x\pm\eps\delta$ have the cost
+$\inner c{\bar x}=p_\star$: both are optimal solutions. Let
+$\sigma=1$ if $\delta_{j_0}<0$ and $\sigma=-1$ if $\delta_{j_0}>0$, so
+that $\sigma\delta_{j_0}=-\abs{\delta_{j_0}}$, and let
+$y=\bar x+\sigma\eps\delta$, one of the two optimal solutions. Then
+\[
+  y_{j_0}=\bar x_{j_0}-\eps\abs{\delta_{j_0}}
+  =\bar x_{j_0}-\frac{\bar x_{j_0}}{\abs{\delta_{j_0}}}
+  \abs{\delta_{j_0}}=0,
+\]
+and $y_j=\bar x_j+0=0$ for $j\notin J$. So $J(y)\subset J$ and
+$j_0\notin J(y)$: the optimal solution $y$ has fewer positive
+coordinates than $\bar x$. This contradicts the choice of $\bar x$.
+
+Hence the columns $a_j$, $j\in J(\bar x)$, are linearly independent;
+therefore, by \cref{linear:lem:support}, $\bar x$ is an extreme point
+of $P$, and by Step~2, $\bar x$ is a basic feasible solution. It is
+optimal by construction.
+
+\emph{Step 4: proof of (ii).} Suppose $P\ne\varnothing$ and apply (iii)
+to the program with the same $A$ and $b$ and the cost $0$: its
+optimal value is $\inf_{x\in P}\inner0x=0$, which is finite. By (iii)
+some basic feasible solution exists (basic feasible solutions depend
+only on $A$ and $b$).
+\end{proof}
+
+\begin{intuition}
+In standard form, ``corner'' and ``basic feasible solution'' are two
+names for the same points: the first is geometric, the second is a
+recipe (choose $q$ independent columns, set the other variables to
+$0$, solve). A solvable program in standard form can be solved by
+trying the finitely many bases. The simplex method
+(\cref{linear:sec:simplex}) tries them in a clever order.
+\end{intuition}
+
+\begin{corollary}[Inequalities with sign constraints]
+\label{linear:cor:vertex-inequality}
+Let $G$ be a $p\times n$ matrix, $h\in\R^p$ and $c\in\R^n$. If the
+program
+\[
+  \text{minimize}\quad\inner cx\qquad\text{subject to}\quad
+  Gx\le h,\ x\ge0
+\]
+has a finite optimal value, then one of its optimal solutions is an
+extreme point of its feasible set.
+\end{corollary}
+
+\begin{proof}
+This is the program (I) of \cref{linear:prop:forms}(ii). The program
+(S) has the same optimal value, which is finite. It is in standard form
+with the $p\times(n+p)$ matrix $\begin{pmatrix}G&I\end{pmatrix}$, whose
+last $p$ columns are the canonical basis of $\R^p$; so this matrix has
+rank $p$, its number of rows. Therefore, by
+\cref{linear:thm:vertices}(iii) and~(i), (S) has an optimal solution
+$(x,s)$ that is an extreme point of its feasible set. By
+\cref{linear:prop:forms}(ii), $s=h-Gx$, the point $x$ is an optimal
+solution of (I), and $x$ is an extreme point of the feasible set of
+(I).
+\end{proof}
+
+\begin{example}[Checking the theorem on the production problem]
+\label{linear:ex:production-vertices}
+For the standard form \eqref{linear:eq:production-standard}, the table
+of \cref{linear:ex:production-bases} lists five basic feasible
+solutions; their costs $-5x_1-4x_2$ are
+\begin{align*}
+  &(1,3,3,0,0):\ -17,\qquad (3,2,0,0,1):\ -23,\qquad
+  (4,0,0,3,3):\ -20,\\
+  &(0,3,5,1,0):\ -12,\qquad (0,0,8,7,3):\ 0 .
+\end{align*}
+The value $p_\star$ is finite (the feasible set is bounded, by
+\cref{linear:ex:production}, since each slack is determined by
+$(x_1,x_2)$); therefore, by \cref{linear:thm:vertices}(iii), the
+smallest of these five numbers is $p_\star$: $p_\star=-23$, attained at
+$(3,2,0,0,1)$. No picture was used.
+\end{example}
+
+\begin{pitfall}[Outside the standard form there may be no corner]
+\pagelabel{linear:pit:no-vertex}
+\Cref{linear:thm:vertices} is a statement about the standard form. In
+case (b) of \cref{linear:ex:strip} the program is solvable, and the
+strip $S=\{x\in\R^2:x_1-x_2\le1,\ -x_1+x_2\le2\}$ has no extreme point
+at all: by \cref{separation:thm:polyhedron-extreme} an extreme point
+needs two linearly independent active rows, and the two rows $(1,-1)$
+and $(-1,1)$ of this system are dependent. The strip contains whole
+lines; a set $\{x:Ax=b,\ x\ge0\}$ contains none, because along a line
+$\{x+t\delta:t\in\R\}$ with $\delta\ne0$ some coordinate
+$x_j+t\delta_j$ with $\delta_j\ne0$ becomes negative. After the
+conversion to standard form of \cref{linear:prop:forms}(iii), the
+program of case (b) does have an optimal basic feasible solution; it
+corresponds to one of the points of the optimal edge, for instance to
+$(0,2)$ (\cref{linear:exr:strip-standard}).
+\end{pitfall}
+
+\begin{example*}[A degenerate corner has several bases]
+\pagelabel{linear:ex:degenerate}
+Add to the production problem a fourth resource, used at the rate of
+one unit per unit of either product, with $5$ units available:
+$x_1+x_2\le5$. The feasible polygon does not change, because the new
+inequality follows from the first two: adding $2x_1+x_2\le8$ and
+$x_1+2x_2\le7$ gives $3x_1+3x_2\le15$. But the new line passes through
+the corner $(3,2)$, since $3+2=5$ (\cref{linear:fig:degenerate}). The
+standard form now has $n=6$ unknowns $(x_1,x_2,s_1,s_2,s_3,s_4)$ and
+$q=4$ equations, the fourth being $x_1+x_2+s_4=5$, and the corner is
+the point
+\[
+  x=(3,2,0,0,1,0),
+\]
+with only three positive coordinates for $q=4$ basic variables. The
+sets $\{x_1,x_2,s_3,s_1\}$, $\{x_1,x_2,s_3,s_2\}$ and
+$\{x_1,x_2,s_3,s_4\}$ are three different bases with this same basic
+solution: in each of them one basic variable ($s_1$, $s_2$ or $s_4$) has
+the value $0$. The point is a degenerate basic feasible solution.
+Geometrically, three constraint lines pass through one point of the
+plane, where two are enough to define it.
+\end{example*}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \clip (-1.0,-0.9) rectangle (7.6,4.3);
+  \fill[bookaccent!22] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3) -- cycle;
+  \draw[->, black!50] (-0.6,0) -- (7.3,0) node[below left] {$x_1$};
+  \draw[->, black!50] (0,-0.6) -- (0,4.2) node[below left] {$x_2$};
+  \draw[bookdef, thick] (1.9,4.2) -- (4.3,-0.6);
+  \draw[bookexample, thick] (-0.6,3.8) -- (7.0,0);
+  \draw[bookkey, line width=1.1pt] (-0.6,3) -- (5.2,3);
+  \draw[bookpitfall, thick, densely dashed] (0.8,4.2) -- (5.6,-0.6);
+  \draw[bookaccent, very thick] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3)
+    -- cycle;
+  \fill[bookpitfall] (3,2) circle (2.3pt);
+  \node[anchor=east] at (2.85,1.75) {$(3,2)$};
+  \node[bookdef, font=\small, anchor=west] at (2.2,3.95) {$s_1=0$};
+  \node[bookexample, font=\small, anchor=south west] at (5.6,0.75)
+    {$s_2=0$};
+  \node[bookkey, font=\small, anchor=west] at (5.25,3) {$s_3=0$};
+  \node[bookpitfall, font=\small, anchor=west] at (4.9,0.28)
+    {$s_4=0$};
+\end{tikzpicture}
+\caption{A degenerate corner. The dashed red line $x_1+x_2=5$ (that
+is, $s_4=0$) passes through the corner $(3,2)$ of the blue polygon,
+where the green line $s_1=0$ and the orange line $s_2=0$ already meet;
+the purple line is $s_3=0$. The polygon is the same as in
+\cref{linear:fig:production}.}
+\label{linear:fig:degenerate}
+\end{figure}
+
+% =====================================================================
+\section{The dual program}
+\label{linear:sec:dual}
+% =====================================================================
+
+\subsection{Bounds from the constraints}
+
+Listing corners finds the plan $(3,2)$ of profit $23$. Here is another
+way to be sure that no plan does better, which needs no list. Every
+feasible plan satisfies $2x_1+x_2\le8$ and $x_1+2x_2\le7$. Multiply the
+first inequality by $2$, the second by $1$, and add:
+\[
+  5x_1+4x_2=2\,(2x_1+x_2)+1\,(x_1+2x_2)\le2\cdot8+1\cdot7=23 .
+\]
+The left-hand side is the profit: no feasible plan earns more than
+$23$. Other multipliers give other bounds. With $3$ and $1$,
+\[
+  7x_1+5x_2=3\,(2x_1+x_2)+1\,(x_1+2x_2)\le3\cdot8+7=31,
+\]
+and since $x_1\ge0$ and $x_2\ge0$, the profit $5x_1+4x_2$ is at most
+$7x_1+5x_2$, hence at most $31$: a true bound, but a poor one. In
+general, multipliers $\lambda_1,\lambda_2,\lambda_3\ge0$ for the three
+resources give the inequality
+\[
+  (2\lambda_1+\lambda_2)x_1+(\lambda_1+2\lambda_2+\lambda_3)x_2
+  \le8\lambda_1+7\lambda_2+3\lambda_3 ,
+\]
+and the left-hand side is at least the profit $5x_1+4x_2$ for every
+$x\ge0$ as soon as $2\lambda_1+\lambda_2\ge5$ and
+$\lambda_1+2\lambda_2+\lambda_3\ge4$. The best bound of this kind is
+the value of a second linear program, in the unknowns $\lambda$:
+\begin{equation}
+\label{linear:eq:production-dual}
+\begin{aligned}
+  \text{minimize}\quad & 8\lambda_1+7\lambda_2+3\lambda_3\\
+  \text{subject to}\quad & 2\lambda_1+\lambda_2\ge5,\\
+  & \lambda_1+2\lambda_2+\lambda_3\ge4,\\
+  & \lambda_1,\lambda_2,\lambda_3\ge0 .
+\end{aligned}
+\end{equation}
+
+The same idea works for every linear program. Take the general form
+\eqref{linear:eq:general}, a vector $\lambda\in\R^p$ with
+$\lambda\ge0$ and any vector $\nu\in\R^q$. For a feasible $x$,
+$h-Gx\ge0$ and $Ax-b=0$, so
+$\inner\lambda{Gx-h}\le0$ and $\inner\nu{Ax-b}=0$, and
+\begin{equation}
+\label{linear:eq:bound}
+  \inner cx\ \ge\ \inner cx+\inner\lambda{Gx-h}+\inner\nu{Ax-b}
+  =\inner{c+G\tp\lambda+A\tp\nu}x-\inner h\lambda-\inner b\nu .
+\end{equation}
+The right-hand side still depends on $x$, unless the vector in front of
+$x$ is zero. If $c+G\tp\lambda+A\tp\nu=0$, then
+\eqref{linear:eq:bound} reads
+$\inner cx\ge-\inner h\lambda-\inner b\nu$ for every feasible $x$: the
+number $-\inner h\lambda-\inner b\nu$ is a lower bound of the optimal
+value. The dual program looks for the best lower bound.
+
+\begin{definition}[Dual program]
+\label{linear:def:dual}
+Let $c\in\R^n$, $G$ a $p\times n$ matrix, $h\in\R^p$, $A$ a
+$q\times n$ matrix and $b\in\R^q$.
+\begin{enumerate}
+  \item The \emph{dual} of the linear program in general form
+        \eqref{linear:eq:general} is the problem
+        \begin{equation}
+        \label{linear:eq:dual}
+        \begin{aligned}
+          \text{maximize}\quad & -\inner h\lambda-\inner b\nu\\
+          \text{subject to}\quad & G\tp\lambda+A\tp\nu+c=0,\\
+          & \lambda\ge0,
+        \end{aligned}
+        \end{equation}
+        with unknown $(\lambda,\nu)\in\R^p\times\R^q$. A pair
+        $(\lambda,\nu)$ that satisfies the two constraints is
+        \emph{dual feasible}. The \emph{dual optimal value} is
+        \[
+          d_\star=\sup\{-\inner h\lambda-\inner b\nu:
+          (\lambda,\nu)\text{ dual feasible}\}\in[-\infty,+\infty],
+        \]
+        so that $d_\star=-\infty$ exactly when no pair is dual
+        feasible (the dual is \emph{infeasible}); the dual is
+        \emph{unbounded} if $d_\star=+\infty$. A \emph{dual optimal
+        solution} is a dual feasible pair whose value
+        $-\inner h\lambda-\inner b\nu$ equals $d_\star$. The program
+        \eqref{linear:eq:general} is then called the \emph{primal}.
+  \item For the inequality form \eqref{linear:eq:inequality} (no
+        equality, no $\nu$), the dual is
+        \begin{equation}
+        \label{linear:eq:dual-inequality}
+          \text{maximize}\quad-\inner h\lambda\qquad
+          \text{subject to}\quad G\tp\lambda+c=0,\ \lambda\ge0 .
+        \end{equation}
+  \item For the standard form \eqref{linear:eq:standard}, the dual is
+        \begin{equation}
+        \label{linear:eq:dual-standard}
+          \text{maximize}\quad-\inner b\nu\qquad
+          \text{subject to}\quad A\tp\nu+c\ge0,
+        \end{equation}
+        with unknown $\nu\in\R^q$.
+\end{enumerate}
+\end{definition}
+
+The dual \eqref{linear:eq:dual} is itself a linear program: a linear
+function of $(\lambda,\nu)$ is maximized under linear equalities and
+inequalities. The rule that builds it is: one multiplier for each
+constraint of the primal ($\lambda_i\ge0$ for an inequality, $\nu_k$ of
+any sign for an equality), and one equality for each unknown of the
+primal (the $j$-th coordinate of $G\tp\lambda+A\tp\nu+c=0$).
+
+Item (iii) agrees with item (i). The standard form is the general form
+with $G=-I$ and $h=0$, for which \eqref{linear:eq:dual} reads
+``maximize $-\inner b\nu$ subject to $-\lambda+A\tp\nu+c=0$,
+$\lambda\ge0$''. The equality determines $\lambda=A\tp\nu+c$, and the
+remaining condition $\lambda\ge0$ is $A\tp\nu+c\ge0$. So the pairs
+$(\lambda,\nu)$ feasible for \eqref{linear:eq:dual} are the pairs
+$(A\tp\nu+c,\nu)$ with $\nu$ feasible for
+\eqref{linear:eq:dual-standard}, and the two problems have the same
+objective $-\inner b\nu$. The vector $A\tp\nu+c$ is the vector of
+multipliers of the sign constraints $x\ge0$.
+
+\begin{remark}[Signs in other books]
+\label{linear:rem:signs}
+With $y=-\nu$, the dual \eqref{linear:eq:dual-standard} of the standard
+form is ``maximize $\inner by$ subject to $A\tp y\le c$'', which is
+how most books on linear programming write it. The signs of
+\cref{linear:def:dual} are those of the Lagrangian
+$\inner cx+\inner\lambda{Gx-h}+\inner\nu{Ax-b}$ of
+\eqref{linear:eq:bound}, which \cref{ch:lagrangian} uses for all convex
+problems; they are the signs of Boyd--Vandenberghe.
+\end{remark}
+
+\begin{example}[The dual of the production problem]
+\label{linear:ex:production-dual}
+In the inequality form of \cref{linear:ex:production}, with $p=5$ rows,
+the dual \eqref{linear:eq:dual-inequality} has the unknown
+$\lambda\in\R^5$, the objective
+$-\inner h\lambda=-(8\lambda_1+7\lambda_2+3\lambda_3)$ and the two
+equalities $G\tp\lambda+c=0$:
+\[
+  2\lambda_1+\lambda_2-\lambda_4-5=0,\qquad
+  \lambda_1+2\lambda_2+\lambda_3-\lambda_5-4=0,\qquad\lambda\ge0 .
+\]
+The multipliers $\lambda_4,\lambda_5\ge0$ of the sign constraints can
+be eliminated: $\lambda_4=2\lambda_1+\lambda_2-5$ is $\ge0$ if and only
+if $2\lambda_1+\lambda_2\ge5$, and
+$\lambda_5=\lambda_1+2\lambda_2+\lambda_3-4$ is $\ge0$ if and only if
+$\lambda_1+2\lambda_2+\lambda_3\ge4$. Maximizing
+$-(8\lambda_1+7\lambda_2+3\lambda_3)$ is minimizing
+$8\lambda_1+7\lambda_2+3\lambda_3$. So the dual is problem
+\eqref{linear:eq:production-dual}, found above by looking for bounds.
+
+The pair of multipliers $(2,1)$ of the first computation of this
+section is the dual feasible point $\bar\lambda=(2,1,0,0,0)$:
+$2\cdot2+1-0-5=0$ and $2+2\cdot1+0-0-4=0$. Its value is
+$-(8\cdot2+7\cdot1+3\cdot0)=-23$.
+
+\emph{An economic reading.} A buyer offers to purchase the resources
+of the workshop at the prices $\lambda_1$ per machine hour,
+$\lambda_2$ per hour of labour and $\lambda_3$ per unit of material.
+The workshop accepts only if selling the resources needed for one unit
+of a product brings at least the profit of that unit:
+$2\lambda_1+\lambda_2\ge5$ for the first product and
+$\lambda_1+2\lambda_2+\lambda_3\ge4$ for the second. The buyer looks for
+the acceptable prices that make the total payment
+$8\lambda_1+7\lambda_2+3\lambda_3$ smallest.
+\end{example}
+
+\begin{remark}[The dual does not depend on the use of slack variables]
+\label{linear:rem:dual-forms}
+The programs (I) and (S) of \cref{linear:prop:forms}(ii) have the same
+dual. Program (I) is in inequality form with the matrix
+$\begin{pmatrix}G\\-I\end{pmatrix}$ and the right-hand side
+$\begin{pmatrix}h\\0\end{pmatrix}$; with multipliers $\lambda\in\R^p$
+and $\mu\in\R^n$, its dual \eqref{linear:eq:dual-inequality} is
+``maximize $-\inner h\lambda$ subject to $G\tp\lambda-\mu+c=0$,
+$\lambda\ge0$, $\mu\ge0$'', that is, after eliminating
+$\mu=G\tp\lambda+c$,
+\[
+  \text{maximize}\quad-\inner h\lambda\qquad\text{subject to}\quad
+  G\tp\lambda+c\ge0,\ \lambda\ge0 .
+\]
+Program (S) is in standard form with the matrix
+$\begin{pmatrix}G&I\end{pmatrix}$, the right-hand side $h$ and the cost
+$(c,0)\in\R^n\times\R^p$; its dual \eqref{linear:eq:dual-standard} is
+``maximize $-\inner h\nu$ subject to
+$\begin{pmatrix}G\tp\\I\end{pmatrix}\nu
++\begin{pmatrix}c\\0\end{pmatrix}\ge0$'', that is, $G\tp\nu+c\ge0$ and
+$\nu\ge0$: the same problem, with $\nu$ in the place of $\lambda$.
+\end{remark}
+
+\subsection{Weak duality}
+
+\begin{theorem}[Weak duality]
+\label{linear:thm:weak}
+Let $x$ be feasible for the linear program in general form
+\eqref{linear:eq:general} and $(\lambda,\nu)$ feasible for its dual
+\eqref{linear:eq:dual}. Then
+\begin{equation}
+\label{linear:eq:gap}
+  \inner cx-\bigl(-\inner h\lambda-\inner b\nu\bigr)
+  =\inner\lambda{h-Gx}=\sum_{i=1}^p\lambda_i\bigl(h_i-\inner{g_i}x\bigr)
+  \ \ge0 .
+\end{equation}
+Consequently the optimal values satisfy $d_\star\le p_\star$, whether
+or not the two programs are feasible.
+\end{theorem}
+
+The number on the left of \eqref{linear:eq:gap} is called the
+\emph{duality gap} of the pair $x$, $(\lambda,\nu)$.
+
+\begin{proof}
+\emph{Step 1: the formula.} Since $(\lambda,\nu)$ is dual feasible,
+$c=-G\tp\lambda-A\tp\nu$. Hence
+\[
+  \inner cx=-\inner{G\tp\lambda}x-\inner{A\tp\nu}x
+  =-\inner\lambda{Gx}-\inner\nu{Ax}=-\inner\lambda{Gx}-\inner\nu b,
+\]
+because $Ax=b$. Adding $\inner h\lambda+\inner b\nu$ to both sides,
+\[
+  \inner cx+\inner h\lambda+\inner b\nu
+  =\inner h\lambda-\inner\lambda{Gx}=\inner\lambda{h-Gx}
+  =\sum_{i=1}^p\lambda_i\bigl(h_i-\inner{g_i}x\bigr).
+\]
+Each term of the sum is the product of $\lambda_i\ge0$ and
+$h_i-\inner{g_i}x\ge0$ (because $Gx\le h$), so the sum is $\ge0$.
+
+\emph{Step 2: the optimal values.} If the primal is infeasible,
+$p_\star=+\infty\ge d_\star$. If the dual is infeasible,
+$d_\star=-\infty\le p_\star$. Otherwise, fix a feasible $x$. By
+Step~1, $-\inner h\lambda-\inner b\nu\le\inner cx$ for every dual
+feasible pair; taking the supremum over these pairs,
+$d_\star\le\inner cx$. This holds for every feasible $x$; taking the
+infimum over $x$, $d_\star\le p_\star$.
+\end{proof}
+
+\begin{corollary}[What weak duality already gives]
+\label{linear:cor:weak}
+For a linear program in general form and its dual:
+\begin{enumerate}
+  \item if the primal is unbounded ($p_\star=-\infty$), the dual is
+        infeasible;
+  \item if the dual is unbounded ($d_\star=+\infty$), the primal is
+        infeasible;
+  \item if $x$ is primal feasible, $(\lambda,\nu)$ is dual feasible and
+        $\inner cx=-\inner h\lambda-\inner b\nu$, then $x$ is an
+        optimal solution of the primal, $(\lambda,\nu)$ is an optimal
+        solution of the dual, and $p_\star=d_\star$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\emph{(i).} By \cref{linear:thm:weak}, $d_\star\le p_\star=-\infty$, so
+$d_\star=-\infty$, which means that the dual is infeasible.
+
+\emph{(ii).} By \cref{linear:thm:weak}, $p_\star\ge d_\star=+\infty$, so
+$p_\star=+\infty$, which means that the primal is infeasible.
+
+\emph{(iii).} Let $\beta=\inner cx=-\inner h\lambda-\inner b\nu$. Since
+$x$ is feasible, $p_\star\le\beta$; since $(\lambda,\nu)$ is dual
+feasible, $d_\star\ge\beta$. With $d_\star\le p_\star$
+(\cref{linear:thm:weak}),
+\[
+  \beta\le d_\star\le p_\star\le\beta ,
+\]
+so $p_\star=d_\star=\beta$: the cost of $x$ is the primal optimal
+value and the value of $(\lambda,\nu)$ is the dual optimal value.
+\end{proof}
+
+\begin{example}[A certificate of optimality]
+\label{linear:ex:certificate}
+For the production problem, $\bar x=(3,2)$ is feasible with cost
+$\inner c{\bar x}=-23$ (\cref{linear:ex:production}), and
+$\bar\lambda=(2,1,0,0,0)$ is dual feasible with value $-23$
+(\cref{linear:ex:production-dual}). Therefore, by
+\cref{linear:cor:weak}(iii), $\bar x$ is an optimal solution,
+$\bar\lambda$ is a dual optimal solution, and $p_\star=d_\star=-23$.
+The vector $\bar\lambda$ is a \emph{certificate}: with it, the
+optimality of $\bar x$ is checked by two multiplications of a matrix by
+a vector, without looking at any other feasible point. The duality gap
+\eqref{linear:eq:gap} of the pair is
+\[
+  \sum_{i=1}^5\bar\lambda_i\bigl(h_i-\inner{g_i}{\bar x}\bigr)
+  =2\cdot0+1\cdot0+0\cdot1+0\cdot3+0\cdot2=0,
+\]
+where $h-G\bar x=(8-8,\ 7-7,\ 3-2,\ 0+3,\ 0+2)=(0,0,1,3,2)$.
+
+For the feasible plan $x=(2,2)$, of cost $-18$, and the dual feasible
+point $\lambda=(3,1,0,2,1)$ (the multipliers $3$ and $1$ of the bound
+$31$ above: $2\cdot3+1-2-5=0$ and $3+2-1-4=0$), of value
+$-(24+7)=-31$, the gap is $-18-(-31)=13$, and formula
+\eqref{linear:eq:gap} gives the same number from
+$h-Gx=(8-6,\ 7-6,\ 3-2,\ 2,\ 2)=(2,1,1,2,2)$:
+\[
+  3\cdot2+1\cdot1+0\cdot1+2\cdot2+1\cdot2=6+1+0+4+2=13 .
+\]
+\end{example}
+
+\subsection{Strong duality}
+
+Weak duality says that every dual feasible pair gives a lower bound of
+$p_\star$. Strong duality says that the best of these bounds is exact:
+there is no hidden reason for optimality other than a non-negative
+combination of the constraints. The proof looks at an optimal solution
+$\bar x$. Minimizing $\inner c\cdot$ over the polyhedron $P$ means that
+$-c$ belongs to the normal cone of $P$ at $\bar x$, and Farkas' lemma,
+in the form of \cref{separation:prop:polyhedron-normal}, says that this
+cone is generated by the rows of the active constraints. The
+coefficients of $-c$ on these rows are the dual solution
+(\cref{linear:fig:multipliers}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  \clip (-0.9,-0.8) rectangle (8.4,4.7);
+  \fill[bookpitfall!12] (3,2) -- (4.35,4.7) -- (8.4,4.7) -- cycle;
+  \fill[bookaccent!22] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3) -- cycle;
+  \draw[->, black!50] (-0.6,0) -- (6.2,0) node[below] {$x_1$};
+  \draw[->, black!50] (0,-0.6) -- (0,4.4) node[left] {$x_2$};
+  \draw[bookaccent, very thick] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3)
+    -- cycle;
+  \draw[bookpitfall, thick] (8.4,4.7) -- (3,2) -- (4.35,4.7);
+  \draw[->, bookdef, very thick, densely dashed] (3,2) -- (5,3);
+  \draw[->, bookexample, very thick, densely dashed] (5,3) -- (5.5,4);
+  \draw[->, bookdef, very thick] (3,2) -- (4,2.5);
+  \draw[->, bookexample, very thick] (3,2) -- (3.5,3);
+  \draw[->, bookpitfall, line width=1.6pt] (3,2) -- (5.5,4);
+  \fill (3,2) circle (1.6pt);
+  \node[anchor=east] at (2.9,1.9) {$\bar x=(3,2)$};
+  \node[bookaccent] at (1.3,1.3) {$P$};
+  \node[bookdef, font=\small, anchor=north west] at (3.75,2.4)
+    {$g_1$};
+  \node[bookexample, font=\small, anchor=east] at (3.3,2.85)
+    {$g_2$};
+  \node[bookdef, font=\small, anchor=north west] at (4.7,2.85)
+    {$2g_1$};
+  \node[bookexample, font=\small, anchor=north west] at (5.45,3.15)
+    {$1\,g_2$};
+  \node[bookpitfall, font=\small, anchor=south east] at (4.45,3.25)
+    {$-c$};
+\end{tikzpicture}
+\caption{The multipliers of the production problem at the optimal
+corner $\bar x=(3,2)$ of the blue polygon $P$; all the arrows are drawn
+with half their length. The rows $g_1=(2,1)$ (solid green arrow) and
+$g_2=(1,2)$ (solid orange arrow) of the two active constraints generate
+the normal cone of $P$ at $\bar x$, the light red wedge. The vector
+$-c=(5,4)$ (red arrow) lies in the wedge: it is the sum of $2g_1$
+(dashed green arrow, from $\bar x$) and $1\,g_2$ (dashed orange arrow,
+drawn from the tip of $2g_1$). The coefficients $2$ and $1$ are the
+dual solution.}
+\label{linear:fig:multipliers}
+\end{figure}
+
+\begin{theorem}[Strong duality]
+\label{linear:thm:strong}
+Consider a linear program in general form \eqref{linear:eq:general},
+with at least one constraint ($p+q\ge1$), its dual
+\eqref{linear:eq:dual}, and their optimal values $p_\star$ and
+$d_\star$.
+\begin{enumerate}
+  \item If the primal and the dual are both feasible, then both have
+        an optimal solution, and $p_\star=d_\star$ is finite.
+  \item If $p_\star$ is finite, the dual is feasible; if $d_\star$ is
+        finite, the primal is feasible. In both cases (i) applies.
+  \item If the primal is infeasible and the dual is feasible, then
+        $d_\star=+\infty$. If the dual is infeasible and the primal is
+        feasible, then $p_\star=-\infty$.
+\end{enumerate}
+In particular $p_\star=d_\star$ unless both programs are infeasible, in
+which case $p_\star=+\infty$ and $d_\star=-\infty$.
+\end{theorem}
+
+\begin{proof}
+Let $P$ be the feasible set of the primal, written with inequalities
+only as in \eqref{linear:eq:stacked}:
+$P=\{x:\tilde Gx\le\tilde h\}$, where the rows of $\tilde G$ are the
+rows $g_1,\dots,g_p$ of $G$, the rows $\rho_1,\dots,\rho_q$ of $A$, and
+their opposites $-\rho_1,\dots,-\rho_q$. Three steps: Step~1 builds a
+dual optimal solution from a primal optimal solution; Steps~2 and~3
+show that when one program is infeasible, Farkas' lemma provides a
+direction along which the other one, if feasible, is unbounded. The
+three statements follow in Step~4.
+
+\emph{Step 1: if $p_\star$ is finite, there is a dual feasible pair
+with value $p_\star$.} By \cref{linear:thm:existence} there is an
+optimal solution $\bar x\in P$. It minimizes $\inner c\cdot$ over $P$,
+so it maximizes $\inner{-c}\cdot$ over the convex set $P$; therefore,
+by \cref{separation:prop:normal-cone}(iv),
+$-c\in\ncone P{\bar x}$. The constraints of
+$\tilde Gx\le\tilde h$ that are active at $\bar x$ are: the rows $g_i$
+with $i\in I=\{i:\inner{g_i}{\bar x}=h_i\}$, and all the rows $\rho_k$
+and $-\rho_k$, because $A\bar x=b$ gives
+$\inner{\rho_k}{\bar x}=b_k$ and $\inner{-\rho_k}{\bar x}=-b_k$.
+Therefore, by \cref{separation:prop:polyhedron-normal}, there are
+numbers $\lambda_i\ge0$ ($i\in I$), $\alpha_k\ge0$ and $\beta_k\ge0$
+($k=1,\dots,q$) with
+\[
+  -c=\sum_{i\in I}\lambda_ig_i+\sum_{k=1}^q\alpha_k\rho_k
+  +\sum_{k=1}^q\beta_k(-\rho_k) .
+\]
+Let $\lambda_i=0$ for $i\notin I$, so that $\lambda\in\R^p$ and
+$\lambda\ge0$, and let $\nu=\alpha-\beta\in\R^q$. Since
+$G\tp\lambda=\sum_{i=1}^p\lambda_ig_i$ and
+$A\tp\nu=\sum_{k=1}^q\nu_k\rho_k$, the displayed relation is
+$-c=G\tp\lambda+A\tp\nu$: the pair $(\lambda,\nu)$ is dual feasible.
+Its value is computed with $h_i=\inner{g_i}{\bar x}$ for $i\in I$,
+$\lambda_i=0$ for $i\notin I$ and $b=A\bar x$:
+\begin{align*}
+  -\inner h\lambda-\inner b\nu
+  &=-\sum_{i\in I}\lambda_ih_i-\inner{A\bar x}\nu
+  =-\sum_{i\in I}\lambda_i\inner{g_i}{\bar x}-\inner{\bar x}{A\tp\nu}\\
+  &=-\inner{G\tp\lambda+A\tp\nu}{\bar x}=\inner c{\bar x}=p_\star .
+\end{align*}
+
+\emph{Step 2: if the primal is infeasible and the dual feasible, then
+$d_\star=+\infty$.} The system $\tilde Gx\le\tilde h$ has no solution.
+Therefore, by \cref{separation:cor:gale}, there is a vector
+$(\mu,\alpha,\beta)\in\R^p\times\R^q\times\R^q$ with
+$(\mu,\alpha,\beta)\ge0$,
+\[
+  \tilde G\tp\begin{pmatrix}\mu\\\alpha\\\beta\end{pmatrix}
+  =G\tp\mu+A\tp\alpha-A\tp\beta=0
+  \qquad\text{and}\qquad
+  \inner h\mu+\inner b\alpha-\inner b\beta<0 .
+\]
+Let $\omega=\alpha-\beta$; then $G\tp\mu+A\tp\omega=0$ and
+$\inner h\mu+\inner b\omega<0$. Let $(\lambda,\nu)$ be dual feasible
+and $t\ge0$. The pair $(\lambda+t\mu,\nu+t\omega)$ is dual feasible:
+$\lambda+t\mu\ge0$ and
+\[
+  G\tp(\lambda+t\mu)+A\tp(\nu+t\omega)+c
+  =\bigl(G\tp\lambda+A\tp\nu+c\bigr)+t\bigl(G\tp\mu+A\tp\omega\bigr)
+  =0+t\cdot0=0 .
+\]
+Its value is
+$-\inner h\lambda-\inner b\nu
+-t\bigl(\inner h\mu+\inner b\omega\bigr)$, which tends to $+\infty$ as
+$t\to\infty$, because $\inner h\mu+\inner b\omega<0$. So
+$d_\star=+\infty$.
+
+\emph{Step 3: if the dual is infeasible and the primal feasible, then
+$p_\star=-\infty$.} Let $M=\begin{pmatrix}G\tp&A\tp&-A\tp\end{pmatrix}$,
+a matrix with $n$ rows and $p+2q$ columns. We claim that the dual is
+feasible if and only if there is $w\in\R^{p+2q}$ with $Mw=-c$ and
+$w\ge0$. If $(\lambda,\nu)$ is dual feasible, let
+$\alpha_k=\max(\nu_k,0)$ and $\beta_k=\max(-\nu_k,0)$, so that
+$\alpha\ge0$, $\beta\ge0$ and $\alpha-\beta=\nu$; then
+$w=(\lambda,\alpha,\beta)\ge0$ and
+$Mw=G\tp\lambda+A\tp\alpha-A\tp\beta=G\tp\lambda+A\tp\nu=-c$.
+Conversely, if $w=(\lambda,\alpha,\beta)\ge0$ and $Mw=-c$, the pair
+$(\lambda,\alpha-\beta)$ is dual feasible.
+
+Since the dual is infeasible, the system $Mw=-c$, $w\ge0$ has no
+solution. Therefore, by \cref{separation:thm:farkas} (for the matrix
+$M$ and the vector $-c$), there is $y\in\R^n$ with $M\tp y\ge0$ and
+$\inner{-c}y<0$. Now
+\[
+  M\tp y=\begin{pmatrix}Gy\\Ay\\-Ay\end{pmatrix},
+\]
+so $Gy\ge0$, $Ay\ge0$ and $-Ay\ge0$, that is, $Ay=0$. Let $\delta=-y$:
+\[
+  G\delta\le0,\qquad A\delta=0,\qquad\inner c\delta=\inner{-c}y<0 .
+\]
+Let $x$ be a feasible point and $t\ge0$. Then
+$G(x+t\delta)=Gx+tG\delta\le h$ and $A(x+t\delta)=b+0=b$, so
+$x+t\delta$ is feasible, with cost $\inner cx+t\inner c\delta$, which
+tends to $-\infty$ as $t\to\infty$. So $p_\star=-\infty$.
+
+\emph{Step 4: conclusion.} \emph{(iii)} is Steps~2 and~3.
+
+\emph{(i).} Let both programs be feasible, with a feasible $x$ and a
+dual feasible $(\lambda,\nu)$. Then $p_\star\le\inner cx<+\infty$, and
+$p_\star\ge d_\star\ge-\inner h\lambda-\inner b\nu>-\infty$ by
+\cref{linear:thm:weak}. So $p_\star$ is finite. By
+\cref{linear:thm:existence} the primal has an optimal solution
+$\bar x$, and by Step~1 there is a dual feasible pair
+$(\bar\lambda,\bar\nu)$ with value $p_\star=\inner c{\bar x}$.
+Therefore, by \cref{linear:cor:weak}(iii), $(\bar\lambda,\bar\nu)$ is a
+dual optimal solution and $p_\star=d_\star$.
+
+\emph{(ii).} If $p_\star$ is finite, the primal is feasible
+($p_\star<+\infty$) and Step~1 gives a dual feasible pair. If $d_\star$
+is finite, the dual is feasible ($d_\star>-\infty$); if the primal were
+infeasible, Step~2 would give $d_\star=+\infty$; so the primal is
+feasible.
+
+\emph{The last sentence.} If both programs are feasible,
+$p_\star=d_\star$ by (i). If only the dual is feasible,
+$p_\star=+\infty$ and $d_\star=+\infty$ by (iii). If only the primal is
+feasible, $d_\star=-\infty$ and $p_\star=-\infty$ by (iii). If neither
+is feasible, $p_\star=+\infty$ and $d_\star=-\infty$ by the
+definitions.
+\end{proof}
+
+\begin{example}[Step~1 on the production problem]
+\label{linear:ex:strong}
+At $\bar x=(3,2)$ the active rows are $g_1=(2,1)$ and $g_2=(1,2)$
+(\cref{linear:ex:certificate}: the first two coordinates of
+$h-G\bar x$ are $0$, the others are not). Step~1 asks to write
+$-c=(5,4)$ as $\lambda_1g_1+\lambda_2g_2$ with
+$\lambda_1,\lambda_2\ge0$:
+\[
+  2\lambda_1+\lambda_2=5,\qquad\lambda_1+2\lambda_2=4 .
+\]
+Subtracting twice the second equation from the first gives
+$-3\lambda_2=-3$, so $\lambda_2=1$ and $\lambda_1=4-2=2$: both are
+$\ge0$, as the theorem promises (\cref{linear:fig:multipliers},
+p.~\pageref{linear:fig:multipliers}). With
+zeros for the inactive rows, $\lambda=(2,1,0,0,0)$, the certificate of
+\cref{linear:ex:certificate}.
+\end{example}
+
+\begin{pitfall}[Strong duality is special to linear constraints]
+\pagelabel{linear:pit:strong}
+The proof used twice that the constraints are finitely many linear
+inequalities: for the existence of $\bar x$
+(\cref{linear:thm:existence}) and for the description of the normal
+cone by the active rows (\cref{separation:prop:polyhedron-normal},
+which rests on Farkas' lemma). Both fail for general convex
+constraints: the example on p.~\pageref{linear:ex:not-attained} has no
+optimal solution, and the pitfall ``Farkas' lemma needs finitely many
+generators'' (p.~\pageref{separation:pit:farkas-psd}) shows a cone of
+constraints for which no certificate exists. For convex problems,
+\cref{ch:lagrangian} proves strong duality under an extra hypothesis
+(Slater's condition), and \cref{ch:conic} gives a semidefinite program
+whose primal and dual values differ.
+\end{pitfall}
+
+\subsection{The four states of a primal--dual pair}
+
+Each of the two programs is infeasible, unbounded, or solvable, which
+makes nine combinations. Duality leaves four.
+
+\begin{proposition}[The possible states]
+\label{linear:prop:cases}
+For a linear program in general form with $p+q\ge1$ and its dual,
+exactly one of the following four cases holds, and each case occurs
+for some program:
+\begin{enumerate}[label=(\alph*)]
+  \item both programs are feasible; then both have optimal solutions
+        and $p_\star=d_\star$ is finite;
+  \item the primal is unbounded ($p_\star=-\infty$) and the dual is
+        infeasible ($d_\star=-\infty$);
+  \item the primal is infeasible ($p_\star=+\infty$) and the dual is
+        unbounded ($d_\star=+\infty$);
+  \item both programs are infeasible ($p_\star=+\infty$,
+        $d_\star=-\infty$).
+\end{enumerate}
+\end{proposition}
+
+In the following table the rows are the three states of the primal,
+the columns those of the dual, and ``yes'' marks the combinations that
+occur:
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & dual solvable & dual unbounded & dual infeasible\\
+ & ($d_\star$ finite) & ($d_\star=+\infty$) & ($d_\star=-\infty$)\\
+\midrule
+primal solvable ($p_\star$ finite) & yes: (a) & no & no\\
+primal unbounded ($p_\star=-\infty$) & no & no & yes: (b)\\
+primal infeasible ($p_\star=+\infty$) & no & yes: (c) & yes: (d)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proof}
+\emph{Step 1: one of the four cases holds, and only one.} Each program
+is either feasible or infeasible, which gives four exclusive
+situations. If both are feasible, \cref{linear:thm:strong}(i) gives
+(a). If the primal is feasible and the dual is not,
+\cref{linear:thm:strong}(iii) gives $p_\star=-\infty$: case (b). If
+the dual is feasible and the primal is not,
+\cref{linear:thm:strong}(iii) gives $d_\star=+\infty$: case (c). If
+neither is feasible, it is case (d). In the table, the rows are the
+three exclusive states of the primal and the columns those of the
+dual; the four cases fill the four cells marked ``yes'', and no other
+cell.
+
+\emph{Step 2: each case occurs.}
+
+\emph{(a)} The production problem: $p_\star=d_\star=-23$
+(\cref{linear:ex:certificate}).
+
+\emph{(b)} Case (a) of \cref{linear:ex:strip}: minimize $-x_1-x_2$
+subject to $x_1-x_2\le1$, $-x_1+x_2\le2$, with $p_\star=-\infty$. Here
+$G=\begin{pmatrix}1&-1\\-1&1\end{pmatrix}$ and $c=(-1,-1)$, and the
+dual constraints $G\tp\lambda+c=0$ are
+\[
+  \lambda_1-\lambda_2-1=0,\qquad-\lambda_1+\lambda_2-1=0 .
+\]
+Adding them gives $-2=0$: no $\lambda$ satisfies both, and the dual is
+infeasible.
+
+\emph{(c)} Case (c) of \cref{linear:ex:strip}: minimize $x$ subject to
+$x\le-1$, $-x\le0$, which is infeasible. Here
+$G=\begin{pmatrix}1\\-1\end{pmatrix}$, $h=(-1,0)$, $c=1$, and the dual
+is ``maximize $-\inner h\lambda=\lambda_1$ subject to
+$\lambda_1-\lambda_2+1=0$, $\lambda\ge0$''. For every $t\ge0$ the point
+$\lambda=(t,1+t)$ is dual feasible ($t-(1+t)+1=0$) with value $t$; so
+$d_\star=+\infty$.
+
+\emph{(d)} Minimize $x_2$ subject to $x_1\le-1$, $-x_1\le0$, with
+$x\in\R^2$. The primal is infeasible, as in (c). Here
+$G=\begin{pmatrix}1&0\\-1&0\end{pmatrix}$ and $c=(0,1)$; the second
+coordinate of $G\tp\lambda+c$ is $0\cdot\lambda_1+0\cdot\lambda_2+1=1$
+for every $\lambda$, so $G\tp\lambda+c=0$ is impossible and the dual
+is infeasible.
+\end{proof}
+
+In case (c) the direction $(\mu,\omega)$ of Step~2 of the proof of
+\cref{linear:thm:strong} can be read on the example: $\mu=(1,1)$
+satisfies $G\tp\mu=1-1=0$ and $\inner h\mu=-1<0$, and
+$(t,1+t)=(0,1)+t\,(1,1)$. It is a certificate of infeasibility of the
+kind read in \cref{separation:ex:gale}.
+
+\subsection{The dual of the dual}
+
+The dual of \cref{linear:def:dual} is a maximization. Written as a
+minimization in general form, it has a dual of its own.
+
+\begin{proposition}[The dual of the dual is the primal]
+\label{linear:prop:dual-dual}
+Write the dual \eqref{linear:eq:dual} as the linear program in general
+form, with unknown $(\lambda,\nu)\in\R^p\times\R^q$,
+\begin{equation}
+\label{linear:eq:dual-min}
+  \text{minimize}\quad\inner h\lambda+\inner b\nu\qquad
+  \text{subject to}\quad-\lambda\le0,\quad G\tp\lambda+A\tp\nu=-c .
+\end{equation}
+The dual of \eqref{linear:eq:dual-min}, in the sense of
+\cref{linear:def:dual}, has the unknown $(\mu,\omega)\in\R^p\times\R^n$,
+and the change of unknown $x=-\omega$ turns it into
+\[
+  \text{maximize}\quad-\inner cx\qquad\text{subject to}\quad
+  Gx\le h,\quad Ax=b ,
+\]
+that is, into the primal \eqref{linear:eq:general} written as a
+maximization: same feasible set, same optimal solutions, and the value
+$-p_\star$.
+\end{proposition}
+
+\begin{proof}
+Problem \eqref{linear:eq:dual-min} has the same feasible set as
+\eqref{linear:eq:dual} and the opposite objective. It is a general form
+\eqref{linear:eq:general} with the following data: the unknown
+$(\lambda,\nu)\in\R^{p+q}$; the cost vector $(h,b)$; the $p$
+inequalities $-\lambda\le0$, with matrix
+$\begin{pmatrix}-I&0\end{pmatrix}$ ($p$ rows, $p+q$ columns) and
+right-hand side $0\in\R^p$; the $n$ equalities
+$G\tp\lambda+A\tp\nu=-c$, with matrix
+$\begin{pmatrix}G\tp&A\tp\end{pmatrix}$ ($n$ rows, $p+q$ columns) and
+right-hand side $-c\in\R^n$.
+
+By \cref{linear:def:dual}(i), its dual has a multiplier
+$\mu\in\R^p$, $\mu\ge0$, for the inequalities and a multiplier
+$\omega\in\R^n$ for the equalities; its objective is minus the inner
+products of the right-hand sides with the multipliers,
+$-\inner0\mu-\inner{-c}\omega=\inner c\omega$; and its equality
+constraint is
+\[
+  \begin{pmatrix}-I\\0\end{pmatrix}\mu
+  +\begin{pmatrix}G\\A\end{pmatrix}\omega
+  +\begin{pmatrix}h\\b\end{pmatrix}=0,
+  \qquad\text{that is,}\qquad
+  -\mu+G\omega+h=0\quad\text{and}\quad A\omega+b=0 .
+\]
+(The transposes of $\begin{pmatrix}-I&0\end{pmatrix}$ and
+$\begin{pmatrix}G\tp&A\tp\end{pmatrix}$ are
+$\begin{pmatrix}-I\\0\end{pmatrix}$ and
+$\begin{pmatrix}G\\A\end{pmatrix}$.) So the dual of
+\eqref{linear:eq:dual-min} is
+\[
+  \text{maximize}\quad\inner c\omega\qquad\text{subject to}\quad
+  \mu=G\omega+h,\quad\mu\ge0,\quad A\omega=-b .
+\]
+The first equality determines $\mu$, and $\mu\ge0$ is
+$G\omega+h\ge0$. With $x=-\omega$: $G\omega+h\ge0$ is $Gx\le h$,
+$A\omega=-b$ is $Ax=b$, and $\inner c\omega=-\inner cx$. The problem
+becomes ``maximize $-\inner cx$ subject to $Gx\le h$, $Ax=b$''. Its
+feasible set is that of the primal; a point maximizes $-\inner c\cdot$
+on this set if and only if it minimizes $\inner c\cdot$; and
+$\sup_{x\in P}(-\inner cx)=-\inf_{x\in P}\inner cx=-p_\star$.
+\end{proof}
+
+So the roles of the two programs are symmetric: every statement about
+a primal--dual pair can be read with the dual as the starting point.
+The symmetry is visible in \cref{linear:thm:strong,linear:prop:cases}.
+
+\subsection{Complementary slackness}
+
+The duality gap \eqref{linear:eq:gap} is a sum of products
+$\lambda_i\,(h_i-\inner{g_i}x)$ of two non-negative numbers: a
+multiplier and the slack of its constraint. The gap is zero exactly
+when every product is zero. This turns optimality into a system of
+equations.
+
+\begin{theorem}[Complementary slackness]
+\label{linear:thm:slackness}
+Let $x$ be feasible for the linear program in general form
+\eqref{linear:eq:general}, with $p+q\ge1$, and let $(\lambda,\nu)$ be
+feasible for its dual \eqref{linear:eq:dual}. The following are
+equivalent:
+\begin{enumerate}
+  \item $x$ is an optimal solution of the primal and $(\lambda,\nu)$ is
+        an optimal solution of the dual;
+  \item $\inner cx=-\inner h\lambda-\inner b\nu$ (the duality gap is
+        zero);
+  \item for every $i\in\{1,\dots,p\}$,
+        $\lambda_i\bigl(h_i-\inner{g_i}x\bigr)=0$: for each inequality,
+        the multiplier is zero or the constraint is active.
+\end{enumerate}
+For the standard form \eqref{linear:eq:standard} and its dual
+\eqref{linear:eq:dual-standard}, with $x$ feasible and $\nu$ dual
+feasible, condition (iii) reads: $x_j\,(A\tp\nu+c)_j=0$ for every
+$j\in\{1,\dots,n\}$.
+\end{theorem}
+
+\begin{proof}
+\emph{(ii) $\Leftrightarrow$ (iii).} By \eqref{linear:eq:gap},
+\[
+  \inner cx+\inner h\lambda+\inner b\nu
+  =\sum_{i=1}^p\lambda_i\bigl(h_i-\inner{g_i}x\bigr),
+\]
+and each term of the sum is $\ge0$, as the product of $\lambda_i\ge0$
+and $h_i-\inner{g_i}x\ge0$. A sum of non-negative numbers is $0$ if
+and only if each of them is $0$. So the left-hand side is $0$, which is
+(ii), if and only if every term is $0$, which is (iii).
+
+\emph{(ii) $\Rightarrow$ (i).} This is \cref{linear:cor:weak}(iii).
+
+\emph{(i) $\Rightarrow$ (ii).} Both programs are feasible; therefore,
+by \cref{linear:thm:strong}(i), $p_\star=d_\star$. Since $x$ is
+optimal, $\inner cx=p_\star$; since $(\lambda,\nu)$ is dual optimal,
+$-\inner h\lambda-\inner b\nu=d_\star$. Hence
+$\inner cx=-\inner h\lambda-\inner b\nu$.
+
+\emph{The standard form.} The standard form is the general form with
+$G=-I$, $h=0$, so that $h_i-\inner{g_i}x=0+x_i=x_i$; and the multiplier
+of the constraint $-x_j\le0$ is $\lambda_j=(A\tp\nu+c)_j$, by the
+discussion that follows \cref{linear:def:dual}. Condition (iii)
+becomes $(A\tp\nu+c)_j\,x_j=0$ for every $j$.
+\end{proof}
+
+\begin{corollary}[Optimality conditions of a linear program]
+\label{linear:cor:optimality}
+A point $x\in\R^n$ is an optimal solution of the linear program in
+general form \eqref{linear:eq:general}, with $p+q\ge1$, if and only if
+there is a pair $(\lambda,\nu)\in\R^p\times\R^q$ such that
+\begin{align*}
+  &Gx\le h,\quad Ax=b &&\text{(primal feasibility)},\\
+  &G\tp\lambda+A\tp\nu+c=0,\quad\lambda\ge0 &&\text{(dual feasibility)},\\
+  &\lambda_i\bigl(h_i-\inner{g_i}x\bigr)=0\ \text{ for }i=1,\dots,p
+  &&\text{(complementary slackness)}.
+\end{align*}
+The pairs $(\lambda,\nu)$ with these properties are then the optimal
+solutions of the dual.
+\end{corollary}
+
+\begin{proof}
+If such a pair exists, $x$ is feasible, $(\lambda,\nu)$ is dual
+feasible and condition (iii) of \cref{linear:thm:slackness} holds;
+therefore, by that theorem, $x$ is optimal and $(\lambda,\nu)$ is dual
+optimal. Conversely, let $x$ be an optimal solution. Then $p_\star$ is
+finite, so by \cref{linear:thm:strong}(ii) and~(i) the dual has an
+optimal solution $(\lambda,\nu)$; by \cref{linear:thm:slackness},
+(i)~$\Rightarrow$~(iii), the pair satisfies complementary slackness.
+The same implication shows that every dual optimal solution has the
+three properties.
+\end{proof}
+
+\begin{intuition}
+A resource that is not used up has price zero; a resource with a
+positive price is used up. For a given feasible $x$, the conditions of
+\cref{linear:cor:optimality} are a \emph{linear system} in
+$(\lambda,\nu)$: the multipliers of the inactive constraints are set to
+zero, and the others must reproduce $-c$. Solving this system either
+yields a certificate of optimality or shows that $x$ is not optimal.
+\end{intuition}
+
+\begin{example}[The dual of the production problem solved by
+slackness]
+\label{linear:ex:slackness}
+\emph{The dual solution from the primal solution.} At $\bar x=(3,2)$,
+$h-G\bar x=(0,0,1,3,2)$ (\cref{linear:ex:certificate}). A dual optimal
+solution $\lambda$ must satisfy \cref{linear:thm:slackness}(iii) with
+the optimal solution $\bar x$: the constraints $3$, $4$, $5$ are
+inactive, so $\lambda_3=\lambda_4=\lambda_5=0$. Dual feasibility
+(\cref{linear:ex:production-dual}) then reads
+$2\lambda_1+\lambda_2=5$, $\lambda_1+2\lambda_2=4$, whose only solution
+is $\lambda_1=2$, $\lambda_2=1$ (\cref{linear:ex:strong}). So
+$\bar\lambda=(2,1,0,0,0)$ is the \emph{only} dual optimal solution: a
+machine hour is worth $2$, an hour of labour $1$, and the material,
+which is not used up, is worth $0$.
+
+\emph{The primal solution is unique.} An optimal solution $x$ of the
+primal must satisfy \cref{linear:thm:slackness}(iii) with the dual
+optimal solution $\bar\lambda$. Since $\bar\lambda_1=2>0$ and
+$\bar\lambda_2=1>0$, the constraints $1$ and $2$ are active at $x$:
+$2x_1+x_2=8$ and $x_1+2x_2=7$, so $x=(3,2)$.
+
+\emph{Testing another corner.} Is the corner $x=(4,0)$ optimal? Here
+$h-Gx=(8-8,\ 7-4,\ 3-0,\ 4,\ 0)=(0,3,3,4,0)$: the constraints $2$, $3$,
+$4$ are inactive, so a certificate would have
+$\lambda_2=\lambda_3=\lambda_4=0$. Dual feasibility becomes
+$2\lambda_1-5=0$ and $\lambda_1-\lambda_5-4=0$, that is,
+$\lambda_1=\frac52$ and $\lambda_5=\frac52-4=-\frac32<0$. No dual
+feasible $\lambda$ satisfies complementary slackness with $(4,0)$;
+therefore, by \cref{linear:cor:optimality}, $(4,0)$ is not optimal.
+The negative multiplier belongs to the constraint $x_2\ge0$: the
+simplex method will read it as the advice to let $x_2$ increase
+(\cref{linear:ex:simplex}).
+\end{example}
+
+\begin{example}[The dual of the production problem solved by its
+corners]
+\label{linear:ex:dual-corners}
+Problem \eqref{linear:eq:production-dual} can also be solved alone, as
+the primal was in \cref{linear:ex:production}. Its feasible set is the
+polyhedron of $\R^3$ defined by the five inequalities
+\[
+  -2\lambda_1-\lambda_2\le-5,\qquad
+  -\lambda_1-2\lambda_2-\lambda_3\le-4,\qquad
+  -\lambda_1\le0,\qquad-\lambda_2\le0,\qquad-\lambda_3\le0 .
+\]
+By \cref{separation:thm:polyhedron-extreme}, its extreme points are the
+feasible points at which three linearly independent constraints are
+active. Among the $\binom53=10$ choices of three constraints, four give
+a feasible point:
+\begin{center}
+\begin{tabular}{llc}
+\toprule
+active constraints & point $(\lambda_1,\lambda_2,\lambda_3)$ &
+  $8\lambda_1+7\lambda_2+3\lambda_3$\\
+\midrule
+first, second, $\lambda_3=0$ & $(2,1,0)$ & $23$\\
+first, second, $\lambda_2=0$ & $(\frac52,0,\frac32)$ &
+  $20+\frac92=24.5$\\
+second, $\lambda_2=0$, $\lambda_3=0$ & $(4,0,0)$ & $32$\\
+first, $\lambda_1=0$, $\lambda_3=0$ & $(0,5,0)$ & $35$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The six other choices give no extreme point: ``first, second,
+$\lambda_1=0$'' gives $(0,5,-6)$, with $\lambda_3<0$; ``first,
+$\lambda_2=0$, $\lambda_3=0$'' gives $(\frac52,0,0)$, which violates
+the second constraint ($\frac52<4$); ``second, $\lambda_1=0$,
+$\lambda_3=0$'' gives $(0,2,0)$, which violates the first ($2<5$);
+``second, $\lambda_1=0$, $\lambda_2=0$'' gives $(0,0,4)$, which
+violates the first ($0<5$); ``first, $\lambda_1=0$, $\lambda_2=0$''
+has no solution ($0=5$); and
+``$\lambda_1=\lambda_2=\lambda_3=0$'' gives $(0,0,0)$, which violates
+the first. Problem \eqref{linear:eq:production-dual} has the shape ``minimize a
+linear function subject to inequalities and $\lambda\ge0$'', it is
+feasible, and its cost is $\ge0$ on the feasible set, so its optimal
+value is finite; therefore, by \cref{linear:cor:vertex-inequality}, one
+of its optimal solutions is an extreme point of its feasible set, that
+is, one of the four points of the table. The smallest cost in the table
+is $23$, at $(2,1,0)$: the optimal value of
+\eqref{linear:eq:production-dual} is $23$, and $d_\star=-23$, as found
+in \cref{linear:ex:certificate}.
+\end{example}
+
+\bookroom{12.5cm}
+\Cref{linear:fig:dual} shows the dual problem
+\eqref{linear:eq:production-dual} of the production problem. It has
+three unknowns; since its optimal solution has $\lambda_3=0$, the
+figure shows the part $\lambda_3=0$ of its feasible set, in the plane
+$(\lambda_1,\lambda_2)$. Three of the four extreme points of
+\cref{linear:ex:dual-corners} lie in this plane.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.92]
+  \clip (-3.4,-1.25) rectangle (8.6,6.4);
+  \fill[bookdef!18] (0,6.4) -- (0,5) -- (2,1) -- (4,0) -- (8.6,0)
+    -- (8.6,6.4) -- cycle;
+  \draw[->, black!50] (-0.5,0) -- (8.4,0) node[above left] {$\lambda_1$};
+  \draw[->, black!50] (0,-0.5) -- (0,6.3) node[below right] {$\lambda_2$};
+  \draw[bookdef, very thick] (0,6.4) -- (0,5) -- (2,1) -- (4,0)
+    -- (8.6,0);
+  \draw[bookdef, thin] (2,1) -- (2.8,-0.6);
+  \draw[bookdef, thin] (2,1) -- (-0.6,2.3);
+  % level lines of 8 l1 + 7 l2
+  \draw[bookpitfall, thick, densely dashed] (-0.6,3.971)
+    -- (3.1375,-0.3);
+  \draw[black!60, densely dashed] (-0.6,5.257) -- (4.2625,-0.3);
+  \foreach \p in {(0,5),(4,0)} {\fill[bookdef] \p circle (1.9pt);}
+  \fill[bookpitfall] (2,1) circle (2.3pt);
+  \node[anchor=north east] at (1.9,0.92) {$(2,1)$};
+  \node[anchor=south west] at (0.05,5.0) {$(0,5)$};
+  \node[anchor=south west] at (4.05,0.05) {$(4,0)$};
+  \node[bookdef, font=\small, anchor=north] at (2.8,-0.62)
+    {$2\lambda_1+\lambda_2=5$};
+  \node[bookdef, font=\small, anchor=east] at (-0.62,2.3)
+    {$\lambda_1+2\lambda_2=4$};
+  \node[bookpitfall, font=\small, anchor=east] at (-0.62,3.98) {$23$};
+  \node[black!60, font=\small, anchor=east] at (-0.62,5.27) {$32$};
+  \node[bookdef] at (5.4,3.4) {dual feasible, $\lambda_3=0$};
+\end{tikzpicture}
+\caption{The dual \eqref{linear:eq:production-dual} of the production
+problem, in the plane $\lambda_3=0$. The green region is the feasible
+set: the points of the quadrant $\lambda_1,\lambda_2\ge0$ above the
+lines $2\lambda_1+\lambda_2=5$ and $\lambda_1+2\lambda_2=4$ (the thin
+green lines continue the two sloping edges and carry their equations);
+it is unbounded. The dashed lines are the level lines
+$8\lambda_1+7\lambda_2=23$ (red) and $32$ (grey). The smallest payment
+is $23$, at the red corner $(2,1)$; the corner $(4,0)$ costs $32$ and
+the corner $(0,5)$ costs $35$.}
+\label{linear:fig:dual}
+\end{figure}
+
+% =====================================================================
+\section{The simplex method}
+\label{linear:sec:simplex}
+% =====================================================================
+
+\Cref{linear:thm:vertices} reduces a solvable program in standard form
+to a finite search among basic feasible solutions, but there can be
+$\binom nq$ of them. The simplex method, due to G.~B.~Dantzig, visits
+only a few: it walks from a corner to a neighbouring corner of smaller
+cost, and stops when a certificate of optimality appears. A
+neighbouring corner is obtained by exchanging one index of the basis.
+This section describes one step exactly, proves what each test of the
+step means, and shows why the walk ends.
+
+Throughout the section the program is in standard form
+\eqref{linear:eq:standard}, $A$ is a $q\times n$ matrix of rank $q$
+with columns $a_1,\dots,a_n$, and $B$ is a feasible basis with basic
+feasible solution $x$ (\cref{linear:def:basic}); so $x_B=A_B^{-1}b\ge0$
+and $x_j=0$ for $j\notin B$. For $u\in\R^n$, $u_B\in\R^q$ is the vector
+of the coordinates $u_j$, $j\in B$.
+
+\subsection{Reduced costs}
+
+Moving away from the corner $x$ means giving a positive value to some
+non-basic variable $x_k$. Is it worth it? The cost coefficient $c_k$
+alone does not tell, because the basic variables must change at the
+same time to keep $Ax=b$, and they have costs too. The \emph{reduced
+cost} of $x_k$ is the net effect on the cost of raising $x_k$ by one
+unit, the basic variables being adjusted. It is computed with a vector
+of multipliers, which will turn out to be a candidate solution of the
+dual.
+
+\begin{definition}[Multipliers and reduced costs of a basis]
+\label{linear:def:reduced}
+Let $B$ be a basis. The \emph{multiplier vector} of $B$ is the solution
+$\nu\in\R^q$ of the square system
+\[
+  A_B\tp\nu=-c_B,
+\]
+and the \emph{reduced cost vector} of $B$ is
+\[
+  r=c+A\tp\nu\in\R^n,\qquad\text{that is,}\qquad
+  r_j=c_j+\inner{a_j}\nu\quad(j=1,\dots,n).
+\]
+\end{definition}
+
+The system has a unique solution, because $A_B\tp$ is invertible with
+$A_B$ (its inverse is the transpose of $A_B^{-1}$). The vector $r$ is
+the left-hand side $A\tp\nu+c$ of the dual constraint
+\eqref{linear:eq:dual-standard}: the multiplier vector is dual
+feasible exactly when $r\ge0$.
+
+\begin{proposition}[One step of the simplex method]
+\label{linear:prop:simplex-step}
+Let $B$ be a feasible basis of the program in standard form
+\eqref{linear:eq:standard} ($A$ of rank $q$), $x$ its basic feasible
+solution, $\nu$ its multiplier vector and $r$ its reduced cost vector.
+\begin{enumerate}
+  \item \emph{Reduced costs.} $r_j=0$ for every $j\in B$, and
+        $\inner cx=-\inner b\nu$. For every $\tilde x\in\R^n$ with
+        $A\tilde x=b$,
+        \begin{equation}
+        \label{linear:eq:reduced}
+          \inner c{\tilde x}=\inner cx+\sum_{j\notin B}r_j\tilde x_j .
+        \end{equation}
+  \item \emph{Optimality test.} If $r\ge0$, then $x$ is an optimal
+        solution of the program and $\nu$ is an optimal solution of the
+        dual \eqref{linear:eq:dual-standard}.
+  \item \emph{Improving direction.} Let $k\notin B$ with $r_k<0$, and
+        let $\alpha\in\R^q$, with coordinates $\alpha_j$ indexed by
+        $j\in B$, be the solution of $A_B\alpha=a_k$, so that
+        $a_k=\sum_{j\in B}\alpha_ja_j$. Define $\delta\in\R^n$ by
+        \[
+          \delta_k=1,\qquad\delta_j=-\alpha_j\ (j\in B),\qquad
+          \delta_j=0\ (j\notin B,\ j\ne k).
+        \]
+        Then $A\delta=0$ and $\inner c\delta=r_k<0$: for every
+        $t\in\R$ the point $x+t\delta$ satisfies $A(x+t\delta)=b$ and
+        has cost $\inner cx+t\,r_k$.
+  \item \emph{Unboundedness test.} In (iii), if $\alpha\le0$, then
+        $x+t\delta$ is feasible for every $t\ge0$, and the program is
+        unbounded: $p_\star=-\infty$.
+  \item \emph{Ratio test.} In (iii), if $\alpha_j>0$ for some
+        $j\in B$, let
+        \[
+          t_\star=\min\Bigl\{\frac{x_j}{\alpha_j}:j\in B,\
+          \alpha_j>0\Bigr\}\ \ge0,
+        \]
+        and let $\ell\in B$ be an index at which the minimum is
+        attained. Then $x+t\delta$ is feasible if and only if
+        $0\le t\le t_\star$; the set
+        $\tilde B=(B\setminus\{\ell\})\cup\{k\}$ is a feasible basis;
+        its basic feasible solution is $x+t_\star\delta$, with cost
+        $\inner cx+t_\star r_k\le\inner cx$. If $x$ is non-degenerate,
+        then $t_\star>0$ and the cost decreases strictly.
+\end{enumerate}
+\end{proposition}
+
+The index $k$ is said to \emph{enter} the basis and $\ell$ to
+\emph{leave} it.
+
+\begin{proof}
+\emph{(i).} By the definition of $\nu$,
+$r_B=c_B+A_B\tp\nu=c_B-c_B=0$. Let $\tilde x\in\R^n$ with
+$A\tilde x=b$. Then
+\[
+  \inner r{\tilde x}=\inner c{\tilde x}+\inner{A\tp\nu}{\tilde x}
+  =\inner c{\tilde x}+\inner\nu{A\tilde x}
+  =\inner c{\tilde x}+\inner\nu b .
+\]
+For $\tilde x=x$: $\inner rx=\sum_{j\in B}r_jx_j+\sum_{j\notin B}r_jx_j
+=0$, because $r_j=0$ for $j\in B$ and $x_j=0$ for $j\notin B$; hence
+$\inner cx=-\inner\nu b$. For a general $\tilde x$,
+\[
+  \inner c{\tilde x}=\inner r{\tilde x}-\inner\nu b
+  =\inner r{\tilde x}+\inner cx
+  =\inner cx+\sum_{j\notin B}r_j\tilde x_j,
+\]
+again because $r_j=0$ for $j\in B$.
+
+\emph{(ii).} Let $r\ge0$. Then $A\tp\nu+c=r\ge0$: $\nu$ is feasible
+for the dual \eqref{linear:eq:dual-standard}, and its value is
+$-\inner b\nu=\inner cx$ by (i). The standard form is the general form
+with $G=-I$, $h=0$, whose dual feasible pairs are the pairs
+$(A\tp\nu+c,\nu)$, with value $-\inner b\nu$ (see the discussion after
+\cref{linear:def:dual}). So $x$ is primal feasible, $(r,\nu)$ is dual
+feasible, and their values are equal; therefore, by
+\cref{linear:cor:weak}(iii), $x$ is optimal and $\nu$ is dual optimal.
+(Formula \eqref{linear:eq:reduced} shows the optimality of $x$
+directly: for a feasible $\tilde x$, each $r_j\tilde x_j$ is $\ge0$,
+so $\inner c{\tilde x}\ge\inner cx$.)
+
+\emph{(iii).} Since $\delta$ has the coordinates $-\alpha_j$ on $B$,
+$1$ at $k$ and $0$ elsewhere,
+\[
+  A\delta=a_k-\sum_{j\in B}\alpha_ja_j=a_k-A_B\alpha=a_k-a_k=0 .
+\]
+So $A(x+t\delta)=Ax+tA\delta=b$ for every $t$. Apply
+\eqref{linear:eq:reduced} to $\tilde x=x+t\delta$: its coordinates
+outside $B$ are $\tilde x_k=x_k+t=t$ and $\tilde x_j=0$ for
+$j\notin B$, $j\ne k$. Hence
+$\inner c{x+t\delta}=\inner cx+r_kt$, and, subtracting
+$\inner cx$ and taking $t=1$, $\inner c\delta=r_k$.
+
+\emph{(iv) and the first claim of (v).} The coordinates of
+$x(t)=x+t\delta$ are
+\begin{equation}
+\label{linear:eq:move}
+  x(t)_k=t,\qquad x(t)_j=x_j-t\alpha_j\ (j\in B),\qquad
+  x(t)_j=0\ (j\notin B,\ j\ne k),
+\end{equation}
+and $Ax(t)=b$ by (iii). So $x(t)$ is feasible if and only if $t\ge0$
+and $x_j-t\alpha_j\ge0$ for every $j\in B$. Let $t\ge0$. For $j\in B$
+with $\alpha_j\le0$, $x_j-t\alpha_j\ge x_j\ge0$: no condition. For
+$j\in B$ with $\alpha_j>0$, $x_j-t\alpha_j\ge0$ if and only if
+$t\le x_j/\alpha_j$.
+
+If $\alpha\le0$, there is no condition at all: $x(t)$ is feasible for
+every $t\ge0$, with cost $\inner cx+t\,r_k$, which tends to $-\infty$
+as $t\to\infty$ because $r_k<0$. So $p_\star=-\infty$: this is (iv).
+
+If some $\alpha_j$ is positive, the conditions say $t\le x_j/\alpha_j$
+for every $j\in B$ with $\alpha_j>0$, that is, $t\le t_\star$. So
+$x(t)$ is feasible if and only if $0\le t\le t_\star$. Each ratio
+$x_j/\alpha_j$ is $\ge0$, so $t_\star\ge0$.
+
+\emph{(v), the new basis.} Let $\tilde B=(B\setminus\{\ell\})\cup\{k\}$,
+a set of $q$ indices. We show that its columns are linearly
+independent. Let
+$\sum_{j\in B,\,j\ne\ell}\beta_ja_j+\beta_ka_k=0$. Replacing $a_k$ by
+$\sum_{j\in B}\alpha_ja_j$,
+\[
+  \sum_{j\in B,\,j\ne\ell}(\beta_j+\beta_k\alpha_j)\,a_j
+  +\beta_k\alpha_\ell\,a_\ell=0 .
+\]
+The columns $a_j$, $j\in B$, are linearly independent, so every
+coefficient is zero. The coefficient of $a_\ell$ gives
+$\beta_k\alpha_\ell=0$, and $\alpha_\ell>0$, so $\beta_k=0$; the other
+coefficients then give $\beta_j=0$ for $j\in B$, $j\ne\ell$. So
+$\tilde B$ is a basis.
+
+Let $\tilde x=x(t_\star)$. By \eqref{linear:eq:move}, $\tilde x_j=0$
+for $j\notin B$, $j\ne k$, and
+$\tilde x_\ell=x_\ell-t_\star\alpha_\ell
+=x_\ell-\frac{x_\ell}{\alpha_\ell}\alpha_\ell=0$. So $\tilde x_j=0$ for
+every $j\notin\tilde B$. With $A\tilde x=b$, this says that $\tilde x$
+is the basic solution of $\tilde B$ (\cref{linear:def:basic}); it is
+feasible by the first claim of (v), applied with $t=t_\star$. Its cost
+is
+$\inner cx+t_\star r_k$ by (iii), and $t_\star r_k\le0$ since
+$t_\star\ge0$ and $r_k<0$.
+
+\emph{(v), the non-degenerate case.} If $x_j>0$ for every $j\in B$,
+each ratio $x_j/\alpha_j$ with $\alpha_j>0$ is positive, so
+$t_\star>0$ and $t_\star r_k<0$.
+\end{proof}
+
+\begin{intuition}
+The vector $\delta$ is an edge of the feasible set leaving the corner
+$x$: one non-basic variable grows, the others stay at $0$. The reduced
+cost $r_k$ is the slope of the cost along this edge. The ratio test
+follows the edge until the first basic variable hits $0$; that
+variable leaves the basis, and the point reached is the next corner.
+If no basic variable ever decreases, the edge is a half-line along
+which the cost falls for ever.
+\end{intuition}
+
+\subsection{The method, and why it stops}
+
+The simplex method repeats the step of
+\cref{linear:prop:simplex-step}. Starting from a feasible basis $B$:
+\begin{enumerate}[label=\arabic*.]
+  \item Compute the basic feasible solution ($A_Bx_B=b$), the
+        multiplier vector ($A_B\tp\nu=-c_B$) and the reduced costs
+        $r=c+A\tp\nu$.
+  \item If $r\ge0$: stop. The point $x$ is optimal and $\nu$ is dual
+        optimal.
+  \item Otherwise choose $k\notin B$ with $r_k<0$ and solve
+        $A_B\alpha=a_k$.
+  \item If $\alpha\le0$: stop. The program is unbounded.
+  \item Otherwise compute $t_\star$, choose $\ell$, replace $B$ by
+        $(B\setminus\{\ell\})\cup\{k\}$, and go back to 1.
+\end{enumerate}
+When several indices $k$ have $r_k<0$, or several $\ell$ attain the
+minimum, a rule must choose one; a common rule for $k$ takes the most
+negative reduced cost.
+
+\begin{theorem}[The simplex method stops]
+\label{linear:thm:simplex}
+Consider a program in standard form \eqref{linear:eq:standard} with
+$A$ of rank $q$, and suppose that every basic feasible solution is
+non-degenerate. Then the simplex method, started from any feasible
+basis and with any rule for the choices of $k$ and $\ell$, stops after
+at most $\binom nq-1$ changes of basis. It stops either at step~2,
+with an optimal basic feasible solution and an optimal solution of the
+dual, or at step~4, with a proof that $p_\star=-\infty$.
+\end{theorem}
+
+\begin{proof}
+The idea is that the cost goes down strictly at every change of
+basis, so no basis can come back.
+
+Each time step~5 is executed, the basis $B$, whose basic feasible
+solution is $x$, is replaced by a basis $\tilde B$ whose basic
+feasible solution $\tilde x$ has the cost
+$\inner c{\tilde x}=\inner cx+t_\star r_k$
+(\cref{linear:prop:simplex-step}(v)). The basis $\tilde B$ is
+feasible, so the method can go on. Since $x$ is non-degenerate by
+hypothesis, $t_\star>0$, and $r_k<0$; hence
+$\inner c{\tilde x}<\inner cx$.
+
+The basic solution of a basis is determined by the basis, so its cost
+is too. Along the run of the method these costs decrease strictly;
+therefore the bases met are pairwise different. There are at most
+$\binom nq$ sets of $q$ indices, hence at most $\binom nq$ bases in
+the run and at most $\binom nq-1$ changes of basis. So the method
+cannot execute step~5 for ever: it stops at step~2 or at step~4, and
+\cref{linear:prop:simplex-step}(ii) and~(iv) say what each stop
+means.
+\end{proof}
+
+For a program all of whose basic feasible solutions are
+non-degenerate, \cref{linear:thm:simplex} is a second, constructive
+proof of strong duality: when $p_\star$ is finite, the method cannot
+stop at step~4, so it stops at step~2 with a primal solution $x$ and a
+dual solution $\nu$ of the same value.
+
+\begin{example}[The production problem by the simplex method]
+\label{linear:ex:simplex}
+The standard form \eqref{linear:eq:production-standard} has the
+unknowns $(x_1,x_2,s_1,s_2,s_3)$, numbered $1$ to $5$, the cost
+$c=(-5,-4,0,0,0)$ and
+\[
+  A=\begin{pmatrix}2&1&1&0&0\\1&2&0&1&0\\0&1&0&0&1\end{pmatrix},\qquad
+  b=\begin{pmatrix}8\\7\\3\end{pmatrix}.
+\]
+All its basic feasible solutions are non-degenerate
+(\cref{linear:ex:production-bases}), so \cref{linear:thm:simplex}
+applies. We choose for $k$ the most negative reduced cost.
+
+\emph{First pass: the basis $\{s_1,s_2,s_3\}$.} $B=\{3,4,5\}$ and
+$A_B=I$. The basic feasible solution is $x_B=b$:
+$x=(0,0,8,7,3)$, the corner $(0,0)$, with cost $0$. The multiplier
+vector solves $I\nu=-c_B=0$: $\nu=0$, and $r=c=(-5,-4,0,0,0)$. Two
+reduced costs are negative; the most negative is $r_1=-5$, so $k=1$:
+$x_1$ enters. $A_B\alpha=a_1$ gives $\alpha=a_1=(2,1,0)$, the
+coordinates being those of $s_1,s_2,s_3$. The ratios $x_j/\alpha_j$
+for $\alpha_j>0$ are
+\[
+  s_1:\ \frac82=4,\qquad s_2:\ \frac71=7 ,
+\]
+($\alpha$ is $0$ for $s_3$: no ratio). So $t_\star=4$ and $s_1$
+leaves. By \eqref{linear:eq:move} the new point has $x_1=4$,
+$s_1=8-4\cdot2=0$, $s_2=7-4\cdot1=3$, $s_3=3-4\cdot0=3$:
+\[
+  x=(4,0,0,3,3),\qquad\text{cost }0+4\cdot(-5)=-20 .
+\]
+
+\emph{Second pass: the basis $\{x_1,s_2,s_3\}$.} $B=\{1,4,5\}$,
+\[
+  A_B=\begin{pmatrix}2&0&0\\1&1&0\\0&0&1\end{pmatrix},\qquad
+  c_B=(-5,0,0).
+\]
+The system $A_B\tp\nu=-c_B$ is $2\nu_1+\nu_2=5$, $\nu_2=0$, $\nu_3=0$:
+$\nu=(\frac52,0,0)$. The reduced costs of the non-basic variables are
+\[
+  r_2=c_2+\inner{a_2}\nu=-4+1\cdot\tfrac52=-\tfrac32,\qquad
+  r_3=c_3+\inner{a_3}\nu=0+1\cdot\tfrac52=\tfrac52 .
+\]
+Only $r_2$ is negative: $k=2$, $x_2$ enters. The system
+$A_B\alpha=a_2=(1,2,1)$ is $2\alpha_1=1$, $\alpha_1+\alpha_4=2$,
+$\alpha_5=1$ (indices of $x_1,s_2,s_3$):
+$\alpha=(\frac12,\frac32,1)$. The ratios are
+\[
+  x_1:\ \frac4{1/2}=8,\qquad s_2:\ \frac3{3/2}=2,\qquad
+  s_3:\ \frac31=3 .
+\]
+So $t_\star=2$ and $s_2$ leaves. The new point has $x_2=2$,
+$x_1=4-2\cdot\frac12=3$, $s_2=3-2\cdot\frac32=0$, $s_3=3-2\cdot1=1$:
+\[
+  x=(3,2,0,0,1),\qquad\text{cost }-20+2\cdot\bigl(-\tfrac32\bigr)=-23 .
+\]
+
+\emph{Third pass: the basis $\{x_1,x_2,s_3\}$.} $B=\{1,2,5\}$,
+\[
+  A_B=\begin{pmatrix}2&1&0\\1&2&0\\0&1&1\end{pmatrix},\qquad
+  c_B=(-5,-4,0).
+\]
+The system $A_B\tp\nu=-c_B$ is $2\nu_1+\nu_2=5$,
+$\nu_1+2\nu_2+\nu_3=4$, $\nu_3=0$, the system of
+\cref{linear:ex:strong}: $\nu=(2,1,0)$. The reduced costs of the
+non-basic variables are
+\[
+  r_3=0+\inner{a_3}\nu=\nu_1=2,\qquad r_4=0+\inner{a_4}\nu=\nu_2=1 .
+\]
+So $r=(0,0,2,1,0)\ge0$: stop. The point $x=(3,2,0,0,1)$ is optimal,
+with cost $-23$, and $\nu=(2,1,0)$ is an optimal solution of the dual,
+with value $-\inner b\nu=-(16+7+0)=-23$.
+
+In the second pass, the numbers $r_3=\frac52$ and $r_2=-\frac32$ are
+the multipliers $\lambda_1=\frac52$ and $\lambda_5=-\frac32$ found when
+testing the corner $(4,0)$ in \cref{linear:ex:slackness}: the simplex
+method computes, at each corner, the only multipliers compatible with
+complementary slackness, and reads their signs.
+\end{example}
+
+\bookroom{11.5cm}
+In \cref{linear:ex:simplex} the method made two changes of basis and
+looked at three of the five corners (\cref{linear:fig:simplex}, left).
+The ratio test of the second pass has a geometric meaning
+(\cref{linear:fig:simplex}, right): the moving point is
+$(x_1,x_2)=(4-\frac t2,t)$, which meets the line $s_2=0$ at $t=2$, the
+line $s_3=0$ at $t=3$ and the line $x_1=0$ at $t=8$; the first line
+met, at the smallest ratio, is where the point must stop to remain
+feasible.
+
+\begin{figure}[H]
+\centering
+\noindent
+\begin{tikzpicture}[scale=0.98]
+  \clip (-1.2,-1.0) rectangle (5.6,4.4);
+  \fill[bookaccent!22] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3) -- cycle;
+  \draw[->, black!50] (-0.5,0) -- (5.3,0) node[below left] {$x_1$};
+  \draw[->, black!50] (0,-0.5) -- (0,4.2) node[below left] {$x_2$};
+  \draw[bookaccent, thick] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3)
+    -- cycle;
+  \draw[->, bookpitfall, line width=1.6pt] (0.08,0) -- (3.9,0);
+  \draw[->, bookpitfall, line width=1.6pt] (3.97,0.08) -- (3.05,1.9);
+  \draw[->, black!60, thick, densely dashed] (0.14,0.14) -- (0.14,2.8);
+  \draw[->, black!60, thick, densely dashed] (0.2,2.86) -- (0.9,2.86);
+  \draw[->, black!60, thick, densely dashed] (1.0,2.85) -- (2.8,1.95);
+  \foreach \p in {(0,0),(4,0),(3,2)} {\fill[bookpitfall] \p circle
+    (2.2pt);}
+  \foreach \p in {(1,3),(0,3)} {\fill[black!60] \p circle (1.8pt);}
+  \node[font=\small, anchor=north east] at (-0.02,-0.05) {$0$};
+  \node[font=\small, anchor=north] at (4,-0.1) {$-20$};
+  \node[font=\small, anchor=west] at (3.12,2.05) {$-23$};
+  \node[black!60, font=\small, anchor=south] at (1.05,3.08) {$-17$};
+  \node[black!60, font=\small, anchor=south east] at (-0.03,3.03)
+    {$-12$};
+  \node[bookpitfall, font=\small, anchor=south] at (2,0.05)
+    {$x_1$ enters};
+  \node[bookpitfall, font=\small, anchor=west] at (3.6,1.0)
+    {$x_2$ enters};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[x=1.0cm, y=0.52cm]
+  \clip (-1.9,-1.9) rectangle (6.4,9.0);
+  \fill[bookaccent!22] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3) -- cycle;
+  \draw[->, black!50] (-0.5,0) -- (6.2,0) node[below left] {$x_1$};
+  \draw[->, black!50] (0,-0.9) -- (0,8.8) node[below left] {$x_2$};
+  \draw[bookexample, thick] (-0.6,3.8) -- (6.0,0.5);
+  \draw[bookkey, line width=1.1pt] (-0.6,3) -- (5.0,3);
+  \draw[bookaccent, thick] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3)
+    -- cycle;
+  \draw[bookdef, densely dashed, thick] (3,2) -- (-0.2,8.4);
+  \draw[->, bookpitfall, line width=1.6pt] (4,0) -- (3.04,1.92);
+  \fill[bookpitfall] (4,0) circle (2.2pt);
+  \fill[bookpitfall] (3,2) circle (2.2pt);
+  \draw[bookpitfall, thick, fill=white] (2.5,3) circle (2.2pt);
+  \draw[bookpitfall, thick, fill=white] (0,8) circle (2.2pt);
+  \node[font=\small, anchor=north] at (4,-0.25) {$t=0$};
+  \node[font=\small, anchor=north east] at (2.85,1.75) {$t=2$};
+  \node[font=\small, anchor=south west] at (2.6,3.1) {$t=3$};
+  \node[font=\small, anchor=west] at (0.15,8.0) {$t=8$};
+  \node[bookexample, font=\small, anchor=south west] at (4.6,1.25)
+    {$s_2=0$};
+  \node[bookkey, font=\small, anchor=south] at (4.5,3.05) {$s_3=0$};
+  \node[black!60, font=\small, anchor=east] at (-0.08,5.6) {$x_1=0$};
+\end{tikzpicture}
+\caption{The simplex method on the production problem
+(\cref{linear:ex:simplex}). Left: the red arrows are the two changes
+of basis, from $(0,0)$ to $(4,0)$ and to $(3,2)$; the numbers are the
+costs of the corners. The dashed grey arrows are the path taken when
+$x_2$ enters first, through $(0,3)$ and $(1,3)$. Right (vertical scale
+compressed): the ratio test of the second pass. From $(4,0)$ the point
+$(4-\frac t2,t)$ moves along the red arrow and its dashed green
+continuation; it meets the orange line $s_2=0$ at $t=2$ (red dot), the
+purple line $s_3=0$ at $t=3$ and the axis $x_1=0$ at $t=8$ (hollow
+circles, outside the blue polygon).}
+\label{linear:fig:simplex}
+\end{figure}
+
+\begin{example*}[The simplex method detects an unbounded program]
+\pagelabel{linear:ex:simplex-unbounded}
+Minimize $-x_1-x_2$ subject to $x_1-x_2\le1$, $-x_1+x_2\le2$,
+$x\ge0$: the strip of \cref{linear:ex:strip}, cut by the quadrant. In
+standard form, with slacks $s_1,s_2$ and the unknowns
+$(x_1,x_2,s_1,s_2)$ numbered $1$ to $4$,
+\[
+  A=\begin{pmatrix}1&-1&1&0\\-1&1&0&1\end{pmatrix},\qquad
+  b=\begin{pmatrix}1\\2\end{pmatrix},\qquad c=(-1,-1,0,0).
+\]
+\emph{First pass.} $B=\{3,4\}$, $A_B=I$, $x=(0,0,1,2)$, $\nu=0$,
+$r=c=(-1,-1,0,0)$. Take $k=1$: $\alpha=a_1=(1,-1)$. Only
+$\alpha_3=1$ is positive; $t_\star=\frac11=1$ and $s_1$ leaves. New
+point: $x_1=1$, $s_1=1-1=0$, $s_2=2-1\cdot(-1)=3$, that is,
+$x=(1,0,0,3)$, of cost $-1$.
+
+\emph{Second pass.} $B=\{1,4\}$,
+$A_B=\begin{pmatrix}1&0\\-1&1\end{pmatrix}$, $c_B=(-1,0)$. The system
+$A_B\tp\nu=-c_B$ is $\nu_1-\nu_2=1$, $\nu_2=0$: $\nu=(1,0)$. Then
+$r_2=c_2+\inner{a_2}\nu=-1+(-1)\cdot1=-2$ and $r_3=0+1\cdot1=1$. Take
+$k=2$. The system $A_B\alpha=a_2=(-1,1)$ is $\alpha_1=-1$,
+$-\alpha_1+\alpha_4=1$: $\alpha=(-1,0)\le0$. Stop: by
+\cref{linear:prop:simplex-step}(iv) the program is unbounded. The
+direction is $\delta=(1,1,0,0)$ ($\delta_2=1$, $\delta_1=-\alpha_1=1$,
+$\delta_4=-\alpha_4=0$), and the points
+$x+t\delta=(1+t,\ t,\ 0,\ 3)$, $t\ge0$, are feasible with cost
+$-1-2t$.
+\end{example*}
+
+\begin{pitfall}[At a degenerate corner a step can have length zero]
+\pagelabel{linear:pit:degenerate-step}
+Take the production problem with the extra constraint $x_1+x_2\le5$
+(p.~\pageref{linear:ex:degenerate}): unknowns
+$(x_1,x_2,s_1,s_2,s_3,s_4)$, cost $c=(-5,-4,0,0,0,0)$, and the
+degenerate optimal corner $x=(3,2,0,0,1,0)$. Use its basis
+$B=\{x_1,x_2,s_1,s_3\}$, in which $s_1=0$ is basic. The system
+$A_B\tp\nu=-c_B$ reads
+\[
+  2\nu_1+\nu_2+\nu_4=5,\qquad\nu_1+2\nu_2+\nu_3+\nu_4=4,\qquad
+  \nu_1=0,\qquad\nu_3=0,
+\]
+so $\nu_2+\nu_4=5$ and $2\nu_2+\nu_4=4$: $\nu=(0,-1,0,6)$. The
+non-basic variables are $s_2$ and $s_4$, with reduced costs
+$r_{s_2}=\nu_2=-1$ and $r_{s_4}=\nu_4=6$. The optimality test fails,
+although $x$ is optimal: with $r\not\ge0$ the test says nothing.
+
+Let $s_2$ enter. The system $A_B\alpha=a_{s_2}=(0,1,0,0)$ is
+\[
+  2\alpha_{x_1}+\alpha_{x_2}+\alpha_{s_1}=0,\quad
+  \alpha_{x_1}+2\alpha_{x_2}=1,\quad
+  \alpha_{x_2}+\alpha_{s_3}=0,\quad
+  \alpha_{x_1}+\alpha_{x_2}=0,
+\]
+with solution $\alpha_{x_2}=1$, $\alpha_{x_1}=-1$, $\alpha_{s_3}=-1$,
+$\alpha_{s_1}=2-1=1$. The ratios for $\alpha_j>0$ are
+\[
+  x_2:\ \frac21=2,\qquad s_1:\ \frac01=0 .
+\]
+So $t_\star=0$: $s_1$ leaves, the basis becomes
+$\{x_1,x_2,s_2,s_3\}$, and the point does not move. For the new basis,
+$A_B\tp\nu=-c_B$ reads $2\nu_1+\nu_2+\nu_4=5$,
+$\nu_1+2\nu_2+\nu_3+\nu_4=4$, $\nu_2=0$, $\nu_3=0$, so
+$\nu=(1,0,0,3)$, and the non-basic variables $s_1$, $s_4$ have
+$r_{s_1}=\nu_1=1$, $r_{s_4}=\nu_4=3$: now $r\ge0$ and the method
+stops.
+
+Here one step of length zero was enough. In general a run of such
+steps can come back to a basis already met, and then repeats for ever:
+this is called \emph{cycling}. It is rare, but it exists:
+Gallier--Quaintance (\S10.2, and Problem~10.3 for an example due to
+E.~M.~L.~Beale, with seven unknowns in standard form) describe it, and
+state that suitable rules for the choice of $k$ and $\ell$ exclude it,
+for instance \emph{Bland's rule} (always choose the smallest eligible
+index $k$, then the smallest eligible $\ell$). With such a rule the
+simplex method, started from a feasible basis, stops for every program
+in standard form. We do not
+prove this; Gallier--Quaintance refer to V.~Chv\'atal, \emph{Linear
+Programming} (1983), Chapter~3, for the proof.
+\end{pitfall}
+
+\begin{remark}[Where the first basis comes from]
+\label{linear:rem:phase-one}
+For a program (S) of \cref{linear:prop:forms}(ii) with $h\ge0$, the
+slack variables form a feasible basis, with basic feasible solution
+$(x,s)=(0,h)$; this is how \cref{linear:ex:simplex} starts. For a
+general program in standard form, first multiply by $-1$ the equations
+with $b_i<0$, so that $b\ge0$, and consider the auxiliary program
+\[
+  \text{minimize}\quad z_1+\dots+z_q\qquad\text{subject to}\quad
+  Ax+z=b,\ x\ge0,\ z\ge0 ,
+\]
+with unknown $(x,z)\in\R^n\times\R^q$. The columns of $z$ form a
+feasible basis, with basic feasible solution $(0,b)$, and the cost is
+$\ge0$ on the feasible set. If $x$ is feasible for the original
+program, $(x,0)$ is feasible for the auxiliary one, with cost $0$.
+Conversely a feasible $(x,z)$ of cost $0$ has $z=0$ (a sum of
+non-negative numbers is $0$ only if each is $0$), so $Ax=b$ and
+$x\ge0$. Hence the original program is feasible if and only if the
+auxiliary program has optimal value $0$, and the simplex method applied
+to the auxiliary program (``phase one'') decides which case holds and,
+in the first case, produces a feasible point. Gallier--Quaintance,
+\S10.2 (Proposition~10.1), give the details, including how to obtain a
+feasible basis of the original program from the last basis of phase
+one.
+\end{remark}
+
+% =====================================================================
+\section{Dual solutions as prices}
+\label{linear:sec:sensitivity}
+% =====================================================================
+
+In \cref{linear:ex:slackness} the dual solution $(2,1,0)$ was called a
+list of prices. The name is justified by what happens when the
+right-hand sides change. Suppose that the workshop can obtain one more
+machine hour: $8$ becomes $9$. The dual feasible set does not depend
+on the right-hand sides, so $\bar\lambda=(2,1,0,0,0)$ is still dual
+feasible, and by weak duality the new profit is at most
+$9\cdot2+7\cdot1=25$, that is, $2$ more than before. The extra hour is
+worth at most $2$, whatever the new plan; and we shall see that it is
+worth exactly $2$. To state this in general, the optimal value is
+regarded as a function of the right-hand sides.
+
+\begin{proposition}[Dual solutions are shadow prices]
+\label{linear:prop:sensitivity}
+Consider the linear program in general form \eqref{linear:eq:general}
+with $p+q\ge1$. For $(u,w)\in\R^p\times\R^q$, let
+$v(u,w)\in[-\infty,+\infty]$ be the optimal value of the perturbed
+program
+\[
+  \text{minimize}\quad\inner cx\qquad\text{subject to}\quad
+  Gx\le h+u,\quad Ax=b+w ,
+\]
+so that $v(0,0)=p_\star$. Suppose that $p_\star$ is finite, and let
+$(\bar\lambda,\bar\nu)$ be an optimal solution of the dual
+\eqref{linear:eq:dual}.
+\begin{enumerate}
+  \item \emph{A global bound.} For every
+        $(u,w)\in\R^p\times\R^q$,
+        \[
+          v(u,w)\ \ge\ p_\star-\inner{\bar\lambda}u-\inner{\bar\nu}w .
+        \]
+  \item \emph{An exact formula near a non-degenerate solution.}
+        Suppose in addition that the program is in standard form
+        \eqref{linear:eq:standard} with $A$ of rank $q$ (so there is no
+        $u$, and $v$ is a function of $w\in\R^q$), and that it has an
+        optimal solution $\bar x$ that is a non-degenerate basic
+        feasible solution, of basis $B$. Then the multiplier vector
+        $\bar\nu$ of $B$ (\cref{linear:def:reduced}) is the unique
+        optimal solution of the dual \eqref{linear:eq:dual-standard},
+        and there is $\eps>0$ such that, for every $w\in\R^q$ with
+        $\norm w\le\eps$,
+        \[
+          v(w)=p_\star-\inner{\bar\nu}w ,
+        \]
+        an optimal solution of the perturbed program being the basic
+        solution of the same basis $B$:
+        $x_B=A_B^{-1}(b+w)$, $x_j=0$ for $j\notin B$. In particular
+        $v$ is differentiable at $0$ and its partial derivatives are
+        $\frac{\partial v}{\partial w_i}(0)=-\bar\nu_i$.
+\end{enumerate}
+\end{proposition}
+
+The vector $\bar\lambda$ (or $-\bar\nu$) is called the vector of
+\emph{shadow prices} of the constraints: relaxing the inequality $i$
+by $u_i>0$ lowers the optimal cost by at most $\bar\lambda_iu_i$, and
+in the situation of (ii) the change is exactly linear.
+
+\begin{proof}
+\emph{(i).} The perturbed program is a general form with the same $c$,
+$G$, $A$ and the right-hand sides $h+u$, $b+w$. Its dual
+(\cref{linear:def:dual}) is ``maximize
+$-\inner{h+u}\lambda-\inner{b+w}\nu$ subject to
+$G\tp\lambda+A\tp\nu+c=0$, $\lambda\ge0$'': the constraints are those of
+the unperturbed dual. So $(\bar\lambda,\bar\nu)$ is feasible for the
+perturbed dual, and by \cref{linear:thm:weak} applied to the perturbed
+pair of programs, the value of $(\bar\lambda,\bar\nu)$ is at most the
+perturbed dual optimal value, which is at most $v(u,w)$:
+\[
+  v(u,w)\ \ge\ -\inner{h+u}{\bar\lambda}-\inner{b+w}{\bar\nu}
+  =\bigl(-\inner h{\bar\lambda}-\inner b{\bar\nu}\bigr)
+  -\inner{\bar\lambda}u-\inner{\bar\nu}w .
+\]
+The bracket is the value of the dual optimal solution
+$(\bar\lambda,\bar\nu)$, that is $d_\star$, and $d_\star=p_\star$ by
+\cref{linear:thm:strong}(ii) and~(i), since $p_\star$ is finite.
+
+\emph{(ii), Step 1: the reduced costs of $B$ are non-negative.} Let
+$r$ be the reduced cost vector of $B$, and suppose that $r_k<0$ for
+some $k\notin B$. With $\alpha$ as in
+\cref{linear:prop:simplex-step}(iii): if $\alpha\le0$, then
+$p_\star=-\infty$ by \cref{linear:prop:simplex-step}(iv), which is
+excluded; otherwise, since $\bar x$ is non-degenerate,
+\cref{linear:prop:simplex-step}(v) gives a feasible point of cost
+$\inner c{\bar x}+t_\star r_k<\inner c{\bar x}$, which contradicts the
+optimality of $\bar x$. So $r\ge0$ (recall $r_j=0$ on $B$).
+
+\emph{Step 2: $\bar\nu$ is the unique dual optimal solution.} By
+Step~1 and \cref{linear:prop:simplex-step}(ii), $\bar\nu$ is an optimal
+solution of the dual. Let $\nu$ be any optimal solution of the dual.
+By \cref{linear:thm:slackness} (standard form),
+$\bar x_j\,(A\tp\nu+c)_j=0$ for every $j$. For $j\in B$,
+$\bar x_j>0$, so $(A\tp\nu+c)_j=0$; these $q$ equations are
+$A_B\tp\nu=-c_B$, whose only solution is the multiplier vector
+$\bar\nu$ of $B$. So $\nu=\bar\nu$.
+
+\emph{Step 3: the basis stays feasible for small $w$.} Let
+$\pi_j\in\R^q$ ($j\in B$) be the rows of $A_B^{-1}$, so that the
+$j$-th coordinate of $A_B^{-1}w$ is $\inner{\pi_j}w$, and let
+$\kappa=\max_{j\in B}\norm{\pi_j}$, which is positive because an
+invertible matrix has no zero row. Let
+\[
+  \eps=\frac1\kappa\,\min_{j\in B}\bar x_j>0 ,
+\]
+positive because $\bar x$ is non-degenerate. Let $\norm w\le\eps$ and
+let $x(w)$ be the basic solution of $B$ for the right-hand side $b+w$:
+$x(w)_B=A_B^{-1}(b+w)=\bar x_B+A_B^{-1}w$. For $j\in B$, by the
+Cauchy--Schwarz inequality,
+\[
+  x(w)_j=\bar x_j+\inner{\pi_j}w\ \ge\ \bar x_j-\norm{\pi_j}\,\norm w
+  \ \ge\ \bar x_j-\kappa\eps\ =\ \bar x_j-\min_{i\in B}\bar x_i\ \ge0 .
+\]
+So $x(w)\ge0$: the basis $B$ is feasible for the perturbed program.
+
+\emph{Step 4: the value.} The multiplier vector and the reduced costs
+of $B$ are defined from $A$ and $c$ only
+(\cref{linear:def:reduced}); they are the same $\bar\nu$ and $r\ge0$
+for the perturbed program. Therefore, by
+\cref{linear:prop:simplex-step}(ii) applied to the perturbed program,
+$x(w)$ is an optimal solution of this program, and by
+\cref{linear:prop:simplex-step}(i) its cost is
+\[
+  v(w)=\inner c{x(w)}=-\inner{b+w}{\bar\nu}
+  =-\inner b{\bar\nu}-\inner{\bar\nu}w=p_\star-\inner{\bar\nu}w ,
+\]
+because $-\inner b{\bar\nu}=\inner c{\bar x}=p_\star$. On the ball
+$\norm w\le\eps$ the function $v$ is thus affine, with gradient
+$-\bar\nu$ at $0$.
+\end{proof}
+
+\begin{example}[The prices of the three resources]
+\label{linear:ex:prices}
+For the production problem in the standard form
+\eqref{linear:eq:production-standard}, the optimal solution
+$\bar x=(3,2,0,0,1)$ is a non-degenerate basic feasible solution of
+basis $B=\{1,2,5\}$, and $\bar\nu=(2,1,0)$
+(\cref{linear:ex:simplex}). By \cref{linear:prop:sensitivity}(ii), for
+small changes $w=(w_1,w_2,w_3)$ of the available amounts $(8,7,3)$,
+\[
+  v(w)=-23-2w_1-w_2-0\cdot w_3,\qquad\text{that is,}\qquad
+  \text{best profit}=23+2w_1+w_2 .
+\]
+A machine hour is worth $2$, an hour of labour $1$, and more material
+is worth nothing: one unit is already left over.
+
+\emph{For which $w_1$?} Let only the machine hours change:
+$w=(w_1,0,0)$. The basic solution of $B$ is the solution of
+$2x_1+x_2=8+w_1$, $x_1+2x_2=7$, $x_2+s_3=3$. Subtracting twice the
+second equation from the first: $-3x_2=-6+w_1$, so
+\[
+  x_2=2-\tfrac{w_1}3,\qquad x_1=7-2x_2=3+\tfrac{2w_1}3,\qquad
+  s_3=3-x_2=1+\tfrac{w_1}3 .
+\]
+These three numbers are $\ge0$ if and only if $w_1\le6$,
+$w_1\ge-\frac92$ and $w_1\ge-3$, that is, $-3\le w_1\le6$. On this
+interval the basis stays feasible, hence optimal (Step~4 of the proof),
+and the profit is
+\[
+  5\bigl(3+\tfrac{2w_1}3\bigr)+4\bigl(2-\tfrac{w_1}3\bigr)
+  =23+\tfrac{10w_1}3-\tfrac{4w_1}3=23+2w_1 .
+\]
+With one more machine hour ($w_1=1$) the plan is
+$(\frac{11}3,\frac53)$ and the profit is \linSensNine. The price $2$
+is valid between $8-3=5$ and $8+6=14$ machine hours.
+\end{example}
+
+\bookroom{11.5cm}
+Outside the interval $5\le h_1\le14$ only the bound of
+\cref{linear:prop:sensitivity}(i) remains: the best profit is at most
+$23+2w_1$. \Cref{linear:fig:sensitivity} shows the best profit for
+every number $h_1=8+w_1$ of machine hours between $0$ and $18$,
+computed by solving the linear program for each value. The graph is
+made of four segments, of slopes $4$, $\frac52$, $2$ and $0$, and lies
+below the line of slope $2$ through the point $(8,23)$: the more
+machine hours there are, the less an extra hour is worth. Beyond $14$
+hours, machine time is no longer scarce and its price is $0$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm, height=6.6cm, xmin=0, xmax=18, ymin=0,
+  ymax=44, xlabel={machine hours $h_1$}, ylabel={best profit},
+  xtick={0,3,5,8,14,18}, ytick={0,12,17,23,35},
+  axis lines=left, grid=major, grid style={black!12},
+  tick label style={font=\small}, label style={font=\small}]
+  \addplot[bookpitfall, thick, densely dashed, domain=0:18, samples=2]
+    {23+2*(x-8)};
+  \addplot[bookaccent, very thick] table[x=h1, y=profit]
+    {figures/linear-sensitivity.dat};
+  \addplot[only marks, mark=*, mark size=1.8pt, bookaccent]
+    coordinates {(3,12) (5,17) (14,35)};
+  \addplot[only marks, mark=*, mark size=2.4pt, bookpitfall]
+    coordinates {(8,23)};
+  \node[font=\small, anchor=north west] at (axis cs:1.2,6) {slope $4$};
+  \node[font=\small, anchor=north west] at (axis cs:4.0,14.4)
+    {slope $\frac52$};
+  \node[font=\small, anchor=north west] at (axis cs:10.2,26.5)
+    {slope $2$};
+  \node[font=\small, anchor=north] at (axis cs:16.2,34.4) {slope $0$};
+  \node[bookpitfall, font=\small, anchor=south east] at (axis cs:13.6,36.5)
+    {$23+2(h_1-8)$};
+\end{axis}
+\end{tikzpicture}
+\caption{The best profit of the production problem as a function of the
+number $h_1$ of machine hours (blue), the other data being unchanged.
+The blue dots are the points $(3,12)$, $(5,17)$ and $(14,35)$ where the
+slope changes. The dashed red line $23+2(h_1-8)$ passes through the red
+point $(8,23)$ of the original problem; it coincides with the blue
+graph for $5\le h_1\le14$ and lies above it elsewhere.}
+\label{linear:fig:sensitivity}
+\end{figure}
+
+\begin{pitfall}[At a kink there are two prices]
+\pagelabel{linear:pit:kink}
+With $h_1=14$ machine hours the optimal plan is $(7,0)$, of profit
+$35$ (\cref{linear:fig:sensitivity}), and three constraints are active
+there: $2x_1+x_2=14$, $x_1+2x_2=7$ and $x_2=0$. One more machine hour
+brings nothing (slope $0$ on the right), one hour less costs $2$
+(slope $2$ on the left): there is no single price. On the dual side,
+the optimal solution is no longer unique. Complementary slackness with
+$(7,0)$ gives $\lambda_3=0$ (material is left) and $\lambda_4=0$
+($x_1>0$), and dual feasibility reads
+$2\lambda_1+\lambda_2=5$, $\lambda_1+2\lambda_2-\lambda_5=4$, so
+$\lambda_2=5-2\lambda_1$ and
+$\lambda_5=\lambda_1+2(5-2\lambda_1)-4=6-3\lambda_1$; the conditions
+$\lambda_2\ge0$, $\lambda_5\ge0$, $\lambda_1\ge0$ leave
+$0\le\lambda_1\le2$. Every $\lambda_1$ between the two slopes $0$ and
+$2$ gives a dual optimal solution, and each of them gives a valid
+bound in \cref{linear:prop:sensitivity}(i). The hypothesis ``non-degenerate''
+of (ii) excludes this situation: in standard form the point
+$(7,0)$ is $(7,0,0,0,3)$, with two positive coordinates for three
+basic variables.
+\end{pitfall}
+
+% =====================================================================
+\section{Matrix games}
+\label{linear:sec:games}
+% =====================================================================
+
+Two players play the following game. The first chooses a row $i$ of a
+matrix $M$ with $m$ rows and $n$ columns, the second chooses a column
+$j$, both without knowing the choice of the other, and the first player
+pays the amount $M_{ij}$ to the second (a negative $M_{ij}$ means that
+the second pays). The row player wants a small entry, the column
+player a large one. If a player always makes the same choice, the
+other will exploit it; so the players choose at random. A \emph{mixed
+strategy} of the row player is a probability vector
+$x\in\simplex m$ ($x_i$ is the probability of choosing the row $i$),
+and one of the column player is $y\in\simplex n$, where
+$\simplex k=\{z\in\R^k:z\ge0,\ z_1+\dots+z_k=1\}$ is the probability
+simplex (\cref{sets:ex:operations}(ii)). If the two choices are
+independent, with laws $x$ and $y$, the expected payment is
+\[
+  \E[M_{ij}]=\sum_{i=1}^m\sum_{j=1}^nx_iM_{ij}y_j=\inner x{My}
+  =\inner{M\tp x}y .
+\]
+If the row player must announce the strategy $x$ first, the column
+player answers with the $y$ that maximizes $\inner x{My}$, and the row
+player should choose $x$ to minimize $\max_y\inner x{My}$. If the
+column player announces first, the roles are exchanged and the
+payment is $\max_y\min_x\inner x{My}$. Announcing first can only be a
+disadvantage. The minimax theorem says that, with mixed strategies, it
+is none.
+
+\begin{theorem}[Minimax theorem for matrix games]
+\label{linear:thm:minimax}
+Let $M$ be a real matrix with $m$ rows and $n$ columns. Then
+\[
+  \min_{x\in\simplex m}\ \max_{y\in\simplex n}\ \inner x{My}
+  \ =\ \max_{y\in\simplex n}\ \min_{x\in\simplex m}\ \inner x{My},
+\]
+all the minima and maxima being attained. The common value $\theta$ is
+called the \emph{value of the game}. Moreover there are
+$\bar x\in\simplex m$ and $\bar y\in\simplex n$ (\emph{optimal
+strategies}) such that
+\[
+  \inner{\bar x}{My}\ \le\ \theta\ \le\ \inner x{M\bar y}
+  \qquad\text{for all }x\in\simplex m,\ y\in\simplex n .
+\]
+\end{theorem}
+
+\begin{proof}
+The plan: the best answer to a mixed strategy is a single row or
+column (Step~1), so the problem of each player is a linear program
+(Steps~2 and~3); the two programs are dual to each other, and strong
+duality gives the equality (Step~4). We write $\mathbf 1$ for a vector
+whose coordinates are all $1$, of the size required by the context.
+
+\emph{Step 1: inner optimizations.} Let $u\in\R^n$ and
+$y\in\simplex n$. Since $y_j\ge0$ and $\sum_jy_j=1$,
+\[
+  \inner uy=\sum_{j=1}^nu_jy_j\le\sum_{j=1}^n\bigl(\max_ku_k\bigr)y_j
+  =\max_ku_k ,
+\]
+with equality for $y=e_j$, the $j$-th vector of the canonical basis,
+where $j$ is an index with $u_j=\max_ku_k$; and $e_j\in\simplex n$. So
+$\max_{y\in\simplex n}\inner uy=\max_ju_j$, and in the same way
+$\min_{x\in\simplex m}\inner xu=\min_iu_i$ for $u\in\R^m$ (apply the
+first statement to $-u$). With $u=M\tp x$ and $u=My$:
+\begin{equation}
+\label{linear:eq:inner}
+  \max_{y\in\simplex n}\inner x{My}=\max_{1\le j\le n}(M\tp x)_j,
+  \qquad
+  \min_{x\in\simplex m}\inner x{My}=\min_{1\le i\le m}(My)_i .
+\end{equation}
+
+\emph{Step 2: the program of the row player.} Consider the linear
+program, with unknown $(x,\tau)\in\R^m\times\R$,
+\begin{equation}
+\label{linear:eq:row}
+  \text{minimize}\quad\tau\qquad\text{subject to}\quad
+  M\tp x-\tau\mathbf 1\le0,\quad-x\le0,\quad\inner{\mathbf 1}x=1 .
+\end{equation}
+A pair $(x,\tau)$ is feasible if and only if $x\in\simplex m$ and
+$\tau\ge(M\tp x)_j$ for every $j$, that is,
+$\tau\ge\max_j(M\tp x)_j$. So for each $x\in\simplex m$ the
+smallest feasible $\tau$ is $\max_j(M\tp x)_j$, and the optimal
+value of \eqref{linear:eq:row} is
+\[
+  p_\star=\inf_{x\in\simplex m}\max_j(M\tp x)_j
+  =\inf_{x\in\simplex m}\max_{y\in\simplex n}\inner x{My}
+\]
+by \eqref{linear:eq:inner}. The program is feasible: $x=e_1$ and
+$\tau=\max_jM_{1j}$.
+
+\emph{Step 3: its dual.} Problem \eqref{linear:eq:row} is a general
+form \eqref{linear:eq:general} in the unknown
+$(x,\tau)\in\R^{m+1}$, with the cost vector $(0,1)$ ($0\in\R^m$),
+$n+m$ inequalities and one equality:
+\[
+  G=\begin{pmatrix}M\tp&-\mathbf 1\\-I&0\end{pmatrix},\qquad
+  h=0,\qquad
+  A=\begin{pmatrix}\mathbf 1\tp&0\end{pmatrix},\qquad b=1 .
+\]
+Its dual \eqref{linear:eq:dual} has the multipliers $y\in\R^n$ (for
+the first $n$ inequalities), $\mu\in\R^m$ (for $-x\le0$) and
+$\nu\in\R$ (for the equality); the objective is
+$-\inner h{(y,\mu)}-b\nu=-\nu$. Since
+\[
+  G\tp=\begin{pmatrix}M&-I\\-\mathbf 1\tp&0\end{pmatrix},\qquad
+  A\tp=\begin{pmatrix}\mathbf 1\\0\end{pmatrix},
+\]
+the constraint $G\tp(y,\mu)+A\tp\nu+(0,1)=0$ reads, for the first $m$
+coordinates and for the last one,
+\[
+  My-\mu+\nu\mathbf 1=0,\qquad-\inner{\mathbf 1}y+1=0 .
+\]
+So the dual is: maximize $-\nu$ subject to $\mu=My+\nu\mathbf 1$,
+$\mu\ge0$, $y\ge0$, $\inner{\mathbf 1}y=1$. Eliminating $\mu$ and
+writing $\kappa=-\nu$:
+\begin{equation}
+\label{linear:eq:column}
+  \text{maximize}\quad\kappa\qquad\text{subject to}\quad
+  My\ge\kappa\mathbf 1,\quad y\in\simplex n .
+\end{equation}
+A pair $(y,\kappa)$ is feasible if and only if $y\in\simplex n$ and
+$\kappa\le\min_i(My)_i$; so the dual optimal value is
+\[
+  d_\star=\sup_{y\in\simplex n}\min_i(My)_i
+  =\sup_{y\in\simplex n}\min_{x\in\simplex m}\inner x{My}
+\]
+by \eqref{linear:eq:inner}. The dual is feasible: $y=e_1$,
+$\kappa=\min_iM_{i1}$.
+
+\emph{Step 4: strong duality.} Both programs are feasible; therefore,
+by \cref{linear:thm:strong}(i), both have optimal solutions
+$(\bar x,\bar\tau)$ and $(\bar y,\bar\kappa)$, and
+$\bar\tau=p_\star=d_\star=\bar\kappa$; call this number
+$\theta$. Since $(\bar x,\theta)$ is feasible and $\theta$ is the
+smallest cost, $\theta=\max_j(M\tp\bar x)_j$ (Step~2: a smaller
+$\tau$ would be feasible otherwise). So the infimum
+$\inf_{x}\max_y\inner x{My}=\theta$ is attained at $\bar x$: it is a
+minimum. In the same way $\theta=\min_i(M\bar y)_i$, and the supremum
+over $y$ is a maximum, attained at $\bar y$. This proves the equality
+of the theorem. Finally, by \eqref{linear:eq:inner}, for all
+$x\in\simplex m$ and $y\in\simplex n$,
+\[
+  \inner{\bar x}{My}\le\max_j(M\tp\bar x)_j=\theta
+  \qquad\text{and}\qquad
+  \inner x{M\bar y}\ge\min_i(M\bar y)_i=\theta .\qedhere
+\]
+\end{proof}
+
+\begin{intuition}
+By playing $\bar x$ the row player pays at most $\theta$ on average,
+whatever the column player does; by playing $\bar y$ the column player
+receives at least $\theta$ on average, whatever the row player does.
+Neither can do better against a clever opponent, and neither loses
+anything by revealing the strategy (but not the random draw).
+\end{intuition}
+
+\begin{example}[A $2\times2$ game]
+\label{linear:ex:game}
+Let $M=\begin{pmatrix}3&-1\\-2&1\end{pmatrix}$.
+
+\emph{Without randomness the order matters.} If the row player
+announces a row, the column player takes the largest entry of that
+row: $3$ in the first row, $1$ in the second; the row player announces
+the second row and pays $\min(3,1)=1$. If the column player announces a
+column, the row player takes its smallest entry: $-2$ in the first
+column, $-1$ in the second; the column player announces the second
+column and receives $\max(-2,-1)=-1$. The two numbers $1$ and $-1$
+differ: whoever announces first loses $1$.
+
+\emph{The row player.} With $x=(x_1,1-x_1)$, $0\le x_1\le1$,
+\[
+  M\tp x=\begin{pmatrix}3x_1-2(1-x_1)\\-x_1+(1-x_1)\end{pmatrix}
+  =\begin{pmatrix}5x_1-2\\1-2x_1\end{pmatrix}.
+\]
+The row player minimizes $\max(5x_1-2,\ 1-2x_1)$. The first function
+increases and the second decreases; they are equal when $7x_1=3$. For
+$x_1<\frac37$ the maximum is $1-2x_1>1-\frac67=\frac17$, for
+$x_1>\frac37$ it is $5x_1-2>\frac{15}7-2=\frac17$. So the minimum is
+$\frac17$, at $\bar x=(\frac37,\frac47)$.
+
+\emph{The column player.} With $y=(y_1,1-y_1)$,
+\[
+  My=\begin{pmatrix}3y_1-(1-y_1)\\-2y_1+(1-y_1)\end{pmatrix}
+  =\begin{pmatrix}4y_1-1\\1-3y_1\end{pmatrix}.
+\]
+The column player maximizes $\min(4y_1-1,\ 1-3y_1)$; the two functions
+are equal when $7y_1=2$, and the same reasoning gives the maximum
+$\frac87-1=\frac17$ at $\bar y=(\frac27,\frac57)$.
+
+The two values agree, as \cref{linear:thm:minimax} says: the value of
+the game is $\theta=\frac17$. On average the row player pays
+$\frac17$ per round; the game favours the column player. As a check by
+duality: $(\bar x,\frac17)$ is feasible for \eqref{linear:eq:row},
+$(\bar y,\frac17)$ is feasible for \eqref{linear:eq:column}, and the
+two values are equal, so both are optimal by
+\cref{linear:cor:weak}(iii).
+\end{example}
+
+\bookroom{10.5cm}
+\Cref{linear:fig:game} shows the two computations of
+\cref{linear:ex:game}: on the left the problem of the row player, on
+the right the problem of the column player.
+
+\begin{figure}[H]
+\centering
+\noindent
+\begin{tikzpicture}[x=5.2cm, y=0.85cm]
+  \draw[->, black!50] (-0.08,0) -- (1.16,0) node[below] {$x_1$};
+  \draw[->, black!50] (0,-2.3) -- (0,3.6);
+  \draw[black!40] (1,-2.3) -- (1,3.4);
+  \draw[bookdef, thick] (0,-2) -- (1,3);
+  \draw[bookexample, thick] (0,1) -- (1,-1);
+  \draw[bookaccent, line width=2pt] (0,1) -- (0.4286,0.1429) -- (1,3);
+  \draw[black!55, densely dashed] (0.4286,0) -- (0.4286,0.1429);
+  \fill[bookpitfall] (0.4286,0.1429) circle (2.3pt);
+  \node[font=\small, left] at (0,1) {$1$};
+  \node[font=\small, left] at (0,-2) {$-2$};
+  \node[font=\small, right] at (1,3) {$3$};
+  \node[font=\small, right] at (1,-1) {$-1$};
+  \node[font=\small, below] at (0.4286,-0.05) {$\frac37$};
+  \node[font=\small, below] at (1.04,-0.05) {$1$};
+  \node[bookdef, font=\small, anchor=north west] at (0.62,1.0)
+    {$5x_1-2$};
+  \node[bookexample, font=\small, anchor=north east] at (0.9,-0.95)
+    {$1-2x_1$};
+  \node[bookpitfall, font=\small, anchor=south] at (0.4286,0.3)
+    {$\frac17$};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[x=5.2cm, y=0.85cm]
+  \draw[->, black!50] (-0.08,0) -- (1.16,0) node[below] {$y_1$};
+  \draw[->, black!50] (0,-2.3) -- (0,3.6);
+  \draw[black!40] (1,-2.3) -- (1,3.4);
+  \draw[bookdef, thick] (0,-1) -- (1,3);
+  \draw[bookexample, thick] (0,1) -- (1,-2);
+  \draw[bookaccent, line width=2pt] (0,-1) -- (0.2857,0.1429)
+    -- (1,-2);
+  \draw[black!55, densely dashed] (0.2857,0) -- (0.2857,0.1429);
+  \fill[bookpitfall] (0.2857,0.1429) circle (2.3pt);
+  \node[font=\small, left] at (0,1) {$1$};
+  \node[font=\small, left] at (0,-1) {$-1$};
+  \node[font=\small, right] at (1,3) {$3$};
+  \node[font=\small, right] at (1,-2) {$-2$};
+  \node[font=\small, below] at (0.2857,-0.05) {$\frac27$};
+  \node[font=\small, below] at (1.04,-0.05) {$1$};
+  \node[bookdef, font=\small, anchor=south east] at (0.72,1.9)
+    {$4y_1-1$};
+  \node[bookexample, font=\small, anchor=south west] at (0.04,1.15)
+    {$1-3y_1$};
+  \node[bookpitfall, font=\small, anchor=south] at (0.2857,0.3)
+    {$\frac17$};
+\end{tikzpicture}
+\caption{The game of \cref{linear:ex:game}. Left: the two coordinates
+$5x_1-2$ (green) and $1-2x_1$ (orange) of $M\tp x$ as functions of the
+probability $x_1$ of the first row; the row player minimizes their
+maximum (thick blue), and the minimum $\frac17$ is at the red point
+$x_1=\frac37$. Right: the two coordinates $4y_1-1$ (green) and
+$1-3y_1$ (orange) of $My$; the column player maximizes their minimum
+(thick blue), and the maximum $\frac17$ is at the red point
+$y_1=\frac27$.}
+\label{linear:fig:game}
+\end{figure}
+
+\begin{pitfall}[Without mixed strategies the two values differ]
+\pagelabel{linear:pit:pure}
+\Cref{linear:thm:minimax} is about the simplices
+$\simplex m$ and $\simplex n$, which are convex. Over the finite sets
+of rows and columns the equality fails: in \cref{linear:ex:game},
+$\min_i\max_jM_{ij}=1$ and $\max_j\min_iM_{ij}=-1$. Only the inequality
+$\max_j\min_iM_{ij}\le\min_i\max_jM_{ij}$ holds for every matrix: for
+all $i_0$ and $j_0$,
+$\min_iM_{ij_0}\le M_{i_0j_0}\le\max_jM_{i_0j}$, so every number
+$\min_iM_{ij_0}$ is at most every number $\max_jM_{i_0j}$. The general
+minimax theorem of \cref{ch:lagrangian} replaces the simplices by
+compact convex sets and the function $\inner x{My}$ by a function that
+is convex in $x$ and concave in $y$.
+\end{pitfall}
+
+\begin{mlthread}[Linear programs in machine learning]
+\emph{Sparse solutions.} A basic feasible solution has at most $q$
+non-zero coordinates, where $q$ is the number of equations
+(\cref{linear:def:basic}), and a solvable program in standard form has
+an optimal solution of this kind (\cref{linear:thm:vertices}).
+Minimizing the $\ell^1$ norm $\sum_j\abs{x_j}$ under linear equations
+is a linear program (\cref{linear:exr:sparse}); this is one reason
+why $\ell^1$ penalties select few variables (\cref{ch:models}).
+
+\emph{Robust fitting.} Fitting a linear model by minimizing the largest
+residual $\max_i\abs{\inner{\rho_i}x-b_i}$, or the sum of the absolute
+residuals, which is less sensitive to outliers than least squares, is
+a linear program after the introduction of one or several auxiliary
+variables (\cref{linear:exr:chebyshev}).
+
+\emph{Optimal transport.} Moving a distribution of mass onto another
+at the least cost is a linear program in standard form whose unknown
+is the matrix of transported masses (\cref{ch:transport}). Its dual
+solutions are prices attached to the sources and to the destinations,
+its basic feasible solutions are transport plans with few non-zero
+entries, and complementary slackness says along which routes mass may
+travel.
+
+\emph{Support vectors.} In a support vector machine
+(\cref{ch:models}), each training point carries a multiplier, and
+complementary slackness, in the form proved for convex problems in
+\cref{ch:lagrangian}, says that the multiplier is zero unless the
+constraint of the point is active. The points with a non-zero
+multiplier are the support vectors: the classifier depends only on
+them.
+
+\emph{Games.} Training against an adversary (adversarial examples,
+generative adversarial networks) is a min-max problem. The matrix game
+is the model case, in which the order of ``min'' and ``max'' does not
+matter (\cref{linear:thm:minimax}); for general min-max problems the
+order matters, and \cref{ch:lagrangian} gives conditions under which
+it does not.
+
+\emph{Algorithms.} The simplex method walks on the boundary of the
+feasible set. The interior-point methods of \cref{ch:interior} go
+through the inside, and use the duality gap \eqref{linear:eq:gap} to
+know how far they are from the optimal value.
+\end{mlthread}
+
+\begin{sources}
+\emph{Forms and geometry.} Boyd--Vandenberghe, \S4.3, define the
+general, standard and inequality forms with the same letters as here
+($G$, $h$ for inequalities, $A$, $b$ for equalities) and the
+conversion by slack variables. Gallier--Quaintance, \S9.1, give the
+existence of an optimal solution in standard form (Proposition~9.1)
+and, \S9.2, basic feasible solutions: an optimal one exists
+(Theorem~9.1), they are the vertices of the feasible set
+(Theorem~9.2), and a feasible program in standard form has one
+(Theorem~9.3). They write linear programs as
+maximizations. Moklyachuk, Theorem~2.24, proves the existence of an
+optimal solution from a theorem of the alternative for inequalities
+(his Theorem~2.23).
+
+\emph{Duality.} Boyd--Vandenberghe derive the duals of the standard
+and inequality forms from the Lagrangian in \S5.2.1, with the signs of
+\cref{linear:def:dual}; complementary slackness is in \S5.5.2 and the
+sensitivity results (the global inequality and the local one) in
+\S5.6. Gallier--Quaintance, \S11.2, prove weak duality
+(Proposition~11.6) and strong duality (Theorem~11.1) from the second
+version of Farkas' lemma, and list the four possible states
+(Theorem~11.3); complementary slackness is their ``equilibrium
+theorem'' (Theorem~11.4, \S11.3), and \S11.4 treats the standard form.
+Here strong duality is obtained from the normal cone of a polyhedron
+(\cref{separation:prop:polyhedron-normal}), which is Farkas' lemma in
+geometric form.
+
+\emph{The simplex method.} Gallier--Quaintance, Chapter~10: the idea
+on examples (\S10.1), the general method with the discussion of
+degenerate steps, cycling and Bland's rule (\S10.2), phase one
+(Proposition~10.1), tableaux (\S10.4), and remarks on the number of
+steps (\S10.5).
+
+\emph{Matrix games.} Boyd--Vandenberghe, \S5.2.5, treat mixed
+strategies for matrix games through the same pair of dual linear
+programs.
+
+\emph{Optimal transport as a linear program.} Peyr\'e--Cuturi, \S2.3
+and \S3.1.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item \emph{Forms.} General: minimize $\inner cx$ subject to
+        $Gx\le h$, $Ax=b$; inequality form: no equality; standard form:
+        $Ax=b$, $x\ge0$. Slack variables and differences of
+        non-negative variables pass from one form to another without
+        changing the optimal value (\cref{linear:prop:forms}).
+  \item \emph{Existence} (\cref{linear:thm:existence}): a linear
+        program is infeasible, unbounded, or has an optimal solution.
+  \item \emph{Corners} (\cref{linear:thm:vertices}): in standard form
+        with $\rank A=q$, the extreme points of the feasible set are
+        the basic feasible solutions ($q$ independent columns, the
+        other variables at $0$); a feasible program has one, a
+        solvable program has an optimal one.
+  \item \emph{Dual} (\cref{linear:def:dual}): maximize
+        $-\inner h\lambda-\inner b\nu$ subject to
+        $G\tp\lambda+A\tp\nu+c=0$, $\lambda\ge0$; for the standard
+        form, maximize $-\inner b\nu$ subject to $A\tp\nu+c\ge0$. The
+        dual of the dual is the primal
+        (\cref{linear:prop:dual-dual}).
+  \item \emph{Weak duality} (\cref{linear:thm:weak}): the gap
+        $\inner cx+\inner h\lambda+\inner b\nu
+        =\inner\lambda{h-Gx}$ is $\ge0$, so $d_\star\le p_\star$.
+  \item \emph{Strong duality} (\cref{linear:thm:strong}): if both
+        programs are feasible, both are solvable and
+        $p_\star=d_\star$; otherwise one is infeasible and the other
+        infeasible or unbounded (\cref{linear:prop:cases}).
+  \item \emph{Complementary slackness} (\cref{linear:thm:slackness}):
+        feasible $x$ and $(\lambda,\nu)$ are optimal if and only if
+        $\lambda_i\,(h_i-\inner{g_i}x)=0$ for every $i$.
+  \item \emph{Simplex step} (\cref{linear:prop:simplex-step}): for a
+        feasible basis $B$, solve $A_B\tp\nu=-c_B$ and form
+        $r=c+A\tp\nu$. If $r\ge0$: optimal. If $r_k<0$: solve
+        $A_B\alpha=a_k$; if $\alpha\le0$ the program is unbounded;
+        otherwise the smallest ratio $x_j/\alpha_j$ ($\alpha_j>0$)
+        gives the variable that leaves. Without degenerate corners
+        the method stops (\cref{linear:thm:simplex}).
+  \item \emph{Prices} (\cref{linear:prop:sensitivity}):
+        $v(u,w)\ge p_\star-\inner{\bar\lambda}u-\inner{\bar\nu}w$, with
+        equality near a non-degenerate optimal solution.
+  \item \emph{Matrix games} (\cref{linear:thm:minimax}):
+        $\min_x\max_y\inner x{My}=\max_y\min_x\inner x{My}$ over the
+        probability simplices.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Writing a program and its dual]
+\label{linear:exr:forms}
+Consider the problem: maximize $x_1+x_2$ subject to $x_1+2x_2\le4$,
+$x_1-x_2=1$, $x_1\ge0$ ($x_2$ has no sign constraint).
+\begin{enumerate}
+  \item Write it in the general form \eqref{linear:eq:general}: give
+        $c$, $G$, $h$, $A$, $b$.
+  \item Write its dual \eqref{linear:eq:dual} explicitly.
+  \item Solve the primal by eliminating $x_1$, then find a dual
+        optimal solution with complementary slackness, and check that
+        the two optimal values agree.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[A problem solved by its corners and by its dual]
+\label{linear:exr:graphical}
+Consider the problem: maximize $2x_1+3x_2$ subject to $x_1+x_2\le4$,
+$x_1+3x_2\le6$, $x_1\ge0$, $x_2\ge0$. Its feasible set is the polygon
+of \cref{separation:ex:polygon}.
+\begin{enumerate}
+  \item Find the optimal solution and the optimal value from the
+        extreme points.
+  \item Write the dual, with multipliers $\lambda_1,\lambda_2$ for the
+        first two constraints and the multipliers of the sign
+        constraints eliminated as in
+        \cref{linear:ex:production-dual}.
+  \item Find the dual optimal solution by complementary slackness, and
+        say how much the optimal value of the maximization changes if
+        the right-hand side $4$ becomes $4.3$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[The simplex method by hand]
+\label{linear:exr:simplex}
+Solve the problem of \cref{linear:exr:graphical} by the simplex
+method, in standard form with slack variables $s_1,s_2$, starting from
+the basis $\{s_1,s_2\}$ and choosing each time the most negative
+reduced cost. Give at each pass the basis, the point, the multiplier
+vector, the reduced costs and the ratios. Draw the path in the plane
+$(x_1,x_2)$.
+\end{exercise}
+
+\begin{exercise}[Testing a candidate]
+\label{linear:exr:slackness-test}
+Consider the program in standard form: minimize $2x_1+3x_2+x_3$
+subject to $x_1+x_2+x_3=4$, $x_1-x_2=1$, $x\ge0$.
+\begin{enumerate}
+  \item Use complementary slackness to decide whether
+        $x=(\frac52,\frac32,0)$ is an optimal solution.
+  \item Find an optimal solution and a dual optimal solution, and
+        verify them with \cref{linear:cor:weak}(iii).
+\end{enumerate}
+\hint{For (i), the conditions $x_j\,(A\tp\nu+c)_j=0$ with $x_1,x_2>0$
+determine $\nu$. For (ii), the same computation with another basis.}
+\end{exercise}
+
+\begin{exercise}[A program without corner, put in standard form]
+\label{linear:exr:strip-standard}
+Case (b) of \cref{linear:ex:strip} is: minimize $x_1-x_2$ subject to
+$x_1-x_2\le1$, $-x_1+x_2\le2$.
+\begin{enumerate}
+  \item Write the standard form (S$_\pm$) of
+        \cref{linear:prop:forms}(iii), with unknowns
+        $(\xi_1,\xi_2,\zeta_1,\zeta_2,s_1,s_2)$, and check that its
+        matrix has rank $2$.
+  \item Find all its bases and all its basic feasible solutions.
+  \item Which basic feasible solutions are optimal, and to which
+        points $x=\xi-\zeta$ of the strip do they correspond? Are
+        these points extreme points of the strip?
+\end{enumerate}
+\hint{Four of the six columns are parallel.}
+\end{exercise}
+
+\begin{exercise}[Farkas' lemma from strong duality]
+\label{linear:exr:farkas}
+In this chapter strong duality was deduced from Farkas' lemma. Show
+the converse: deduce \cref{separation:thm:farkas} from
+\cref{linear:thm:strong,linear:thm:weak}.
+\hint{For a $p\times n$ matrix $A$ and $b\in\R^p$, consider the
+program in standard form ``minimize $\inner0x$ subject to $Ax=b$,
+$x\ge0$'' and its dual. Is the dual feasible?}
+\end{exercise}
+
+\begin{exercise}[Solutions with few non-zero coordinates]
+\label{linear:exr:sparse}
+Let $A$ be a $q\times n$ matrix of rank $q$ and $b\in\R^q$.
+\begin{enumerate}
+  \item Show that if the system $Ax=b$, $x\ge0$ has a solution, then
+        it has a solution with at most $q$ positive coordinates.
+  \item For
+        $A=\begin{pmatrix}1&1&1&1\\1&2&3&4\end{pmatrix}$ and
+        $b=(4,10)$, the point $(1,1,1,1)$ is a solution. Following
+        Step~3 of the proof of \cref{linear:thm:vertices} (with the
+        cost $c=0$), compute from it a solution with at most two
+        positive coordinates.
+  \item Suppose that $Ax=b$ has a solution (of any sign). Show that
+        the problem ``minimize $\sum_{j=1}^n\abs{x_j}$ subject to
+        $Ax=b$'' has the same optimal value as the linear program
+        \[
+          \text{minimize}\quad\sum_{j=1}^n(\xi_j+\zeta_j)\qquad
+          \text{subject to}\quad A\xi-A\zeta=b,\ \xi\ge0,\ \zeta\ge0,
+        \]
+        and deduce that it has an optimal solution with at most $q$
+        non-zero coordinates.
+\end{enumerate}
+\end{exercise}
+
+\bookroom{6cm}
+\begin{exercise}[Rock, paper, scissors, and symmetric games]
+\label{linear:exr:rps}
+\begin{enumerate}
+  \item In the game of rock, paper, scissors, the loser pays $1$ to
+        the winner and nothing is paid in case of a tie; with the
+        choices in the order (rock, paper, scissors) for both players,
+        the matrix of payments of the row player is
+        \[
+          M=\begin{pmatrix}0&1&-1\\-1&0&1\\1&-1&0\end{pmatrix}.
+        \]
+        Show that the value of the game is $0$ and that
+        $(\frac13,\frac13,\frac13)$ is an optimal strategy for both
+        players. Compute $\min_i\max_jM_{ij}$ and
+        $\max_j\min_iM_{ij}$.
+  \item Let $M$ be any square matrix with $M\tp=-M$. Show that the
+        value of the game is $0$.
+\end{enumerate}
+\hint{For (ii), $\inner x{Mx}=0$ for every $x$.}
+\end{exercise}
+
+\begin{exercise}[The best fit in the maximum norm]
+\label{linear:exr:chebyshev}
+Let $A$ be a $q\times n$ matrix with rows $\rho_1,\dots,\rho_q$ and
+$b\in\R^q$. For $u\in\R^q$ write
+$\norm u_\infty=\max_i\abs{u_i}$ and $\norm u_1=\sum_i\abs{u_i}$.
+\begin{enumerate}
+  \item Show that the optimal value of ``minimize
+        $\norm{Ax-b}_\infty$ over $x\in\R^n$'' is the optimal value of
+        the linear program, with unknown $(x,\tau)\in\R^n\times\R$,
+        \[
+          \text{minimize}\quad\tau\qquad\text{subject to}\quad
+          Ax-\tau\mathbf 1\le b,\quad-Ax-\tau\mathbf 1\le-b,
+        \]
+        where $\mathbf 1=(1,\dots,1)\in\R^q$, and that this value is
+        attained.
+  \item Write the dual of this program, and deduce that
+        \[
+          \min_{x\in\R^n}\norm{Ax-b}_\infty
+          =\max\bigl\{\inner by:y\in\R^q,\ A\tp y=0,\
+          \norm y_1\le1\bigr\}.
+        \]
+  \item Check the formula on the fit of three numbers by a constant:
+        $n=1$, $A=(1,1,1)\tp$, $b=(0,2,1)$.
+\end{enumerate}
+\hint{For (ii), the dual has two vectors of multipliers
+$\lambda^+,\lambda^-\ge0$ in $\R^q$; consider $y=\lambda^--\lambda^+$.}
+\end{exercise}
+
+\begin{exercise}[The price of labour]
+\label{linear:exr:labour}
+In the production problem \eqref{linear:eq:production}, let the number
+of hours of labour be $h_2\ge0$ instead of $7$, the other data being
+unchanged.
+\begin{enumerate}
+  \item Compute the best profit as a function of $h_2$, and draw its
+        graph.
+  \item For which values of $h_2$ is an hour of labour worth exactly
+        $1$, as in \cref{linear:ex:prices}?
+  \item For $h_2=4$, find all the dual optimal solutions.
+\end{enumerate}
+\hint{Three regimes, according to which constraints are active at the
+optimal corner.}
+\end{exercise}
