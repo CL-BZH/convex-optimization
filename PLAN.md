@@ -155,11 +155,11 @@ Statements, proofs, examples and exercises are our own.
 
 | Ch. | Book | Solutions | Reviewed | Essentials |
 |---|---|---|---|---|
-| Convex Sets | written | written | in progress | - |
+| Convex Sets | written | written | done | - |
 | Separation and Polyhedra | written | written | in progress | - |
-| Convex Functions | written | written | in progress | - |
-| Subgradients | written | written | in progress | - |
-| Conjugate Functions | written | written | in progress | - |
+| Convex Functions | written | written | done | - |
+| Subgradients | written | written | done | - |
+| Conjugate Functions | written | written | done | - |
 | Linear Programs | planned | - | - | - |
 | Lagrangian Duality | planned | - | - | - |
 | Fenchel Duality and Conic Programs | planned | - | - | - |
