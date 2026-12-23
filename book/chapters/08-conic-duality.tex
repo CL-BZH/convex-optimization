@@ -11,9 +11,9 @@ of $-\cj f(M\tp y)-\cj h(-y)$ as soon as the domains of $f$ and $h$
 overlap well enough. This is the Fenchel--Rockafellar theorem; the
 Lagrangian duality of \cref{ch:lagrangian} can be read off from this
 theorem, and so can the dual of every problem of this chapter. The
-second idea is that the linear programs of \cref{ch:linear} keep their
-whole theory when the condition $x\ge0$ is replaced by ``$x$ belongs to
-a closed convex cone $K$''. With the cone of the Euclidean norm and the
+second idea is that the linear programs of \cref{ch:linear} keep most
+of their theory when the condition $x\ge0$ is replaced by ``$x$ belongs
+to a closed convex cone $K$''. With the cone of the Euclidean norm and the
 cone of positive semidefinite matrices, these \emph{conic programs}
 contain quadratic programs, problems with norms, problems with
 eigenvalues, and relaxations of combinatorial problems. One fact
@@ -755,7 +755,11 @@ $\Lag(x,\lambda,\nu)=f_0(x)+\sum_{i=1}^p\lambda_if_i(x)
 $\lambda\ge0$, and $\nu\in\R^q$; and the Lagrangian dual problem
 (\cref{lagrangian:def:dual}) is to maximize
 $\inf_{x\in\dom f_0}\Lag(x,\lambda,\nu)$ over the pairs
-$(\lambda,\nu)$ with $\lambda\ge0$.
+$(\lambda,\nu)$ with $\lambda\ge0$. In \cref{ch:lagrangian} this
+infimum, the dual function, is called $\varphi(\lambda,\nu)$; in the
+present chapter the letter $\varphi$ is the primal function of a
+Fenchel pair, so the dual function of \cref{ch:lagrangian} is always
+written out as an infimum of the Lagrangian.
 
 \begin{proposition}[Lagrangian duality and Fenchel duality]
 \label{conic:prop:lagrange-fenchel}
@@ -810,10 +814,10 @@ $(\lambda,\nu)$ with $\lambda\ge0$.
 \end{enumerate}
 \end{proposition}
 
-Part (iii) is the first statement of Slater's theorem
-(\cref{lagrangian:thm:slater}), obtained here from the conjugate of a
-sum; the two proofs rest on the same argument, a subgradient of a value
-function.
+Part (iii) is \cref{lagrangian:thm:slater}(i): the point $\tilde x$ is
+a Slater point in the sense of \cref{lagrangian:def:slater}. In
+\cref{ch:lagrangian} the theorem is proved by separating two convex
+sets; here it is obtained from the conjugate of a sum.
 
 \begin{proof}
 \emph{Step 1: (i).} A pair $(x,z)$ satisfies $Mx-z=0$ exactly when
@@ -863,8 +867,9 @@ $(\lambda,\nu)\in\R^p\times\R^q$,
 \]
 If $\lambda\ge0$, then $\inner\lambda u=\sum_i\lambda_iu_i\le0$ for
 $u\le0$, with the value $0$ at $u=0$: the supremum is $0$. If
-$\lambda_j<0$ for some $j$, the points $u=-te_j$, $t>0$, give
-$\inner\lambda u=-t\lambda_j\to+\infty$. Hence
+$\lambda_j<0$ for some $j$, the points $u$ whose $j$-th coordinate is
+$-t$ and whose other coordinates are $0$, for $t>0$, satisfy $u\le0$
+and give $\inner\lambda u=-t\lambda_j\to+\infty$ as $t\to+\infty$. Hence
 $\cj H(\lambda,\nu)=\inner\nu b$ if $\lambda\ge0$, and
 $\cj H(\lambda,\nu)=+\infty$ otherwise.
 
@@ -902,7 +907,7 @@ With Step~4, $\cj H(-y)=\cj H(\lambda,\nu)=\inner\nu b$, and
 \emph{Step 6: (iii), a point of $\ri\dom H$.} Put
 $\tilde u_i=\frac12f_i(\tilde x)$ for $i=1,\dots,p$ and
 $\delta=\min_i\frac14\abs{f_i(\tilde x)}>0$ (if $p=0$ there is no
-variable $u$, and what concerns $u$ below is empty). Since
+variable $u$: put $\delta=1$, and what concerns $u$ below is empty). Since
 $f_i(\tilde x)<0$,
 \begin{equation}
 \label{conic:eq:slater-room}
@@ -1044,6 +1049,7 @@ program itself. By part (iv), a variable that is \emph{free} (cone
 $\R^n$) is dual to an \emph{equality} (cone $\{0\}$), and by part (iii)
 these can be mixed with other cones in a product.
 
+\bookroom{27\baselineskip}
 \begin{example}[A wedge and its dual]
 \label{conic:ex:wedge}
 In $\R^2$ let $K=\cone\{(1,0),(1,1)\}$, the wedge of opening angle
@@ -1065,23 +1071,24 @@ $\inner y{(1,1)}=0$, $\inner y{(1,0)}=1\ge0$.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=0.9, >=Stealth]
-  \fill[bookdef!14] (0,0) -- (0,3) -- (3,3) -- (3,-3) -- cycle;
-  \fill[bookaccent!30] (0,0) -- (3,0) -- (3,3) -- cycle;
+\begin{tikzpicture}[scale=0.85, >=Stealth]
+  \fill[bookdef!14] (0,0) -- (0,2.5) -- (2.9,2.5) -- (2.9,-2.3)
+    -- (2.3,-2.3) -- cycle;
+  \fill[bookaccent!30] (0,0) -- (2.9,0) -- (2.9,2.5) -- (2.5,2.5)
+    -- cycle;
   \draw[->, black!45] (-1.3,0) -- (3.6,0) node[right] {$x_1$};
-  \draw[->, black!45] (0,-3.2) -- (0,3.4) node[above] {$x_2$};
-  \draw[bookdef, very thick] (0,3) -- (0,0) -- (3,-3);
-  \draw[bookaccent, very thick] (3,0) -- (0,0) -- (3,3);
-  \node[bookaccent] at (2.35,0.95) {$K$};
-  \node[bookdef] at (2.45,-1.45) {$\dcone K$};
-  \node[bookdef] at (1.55,2.6) {$\dcone K$};
+  \draw[->, black!45] (0,-2.5) -- (0,2.9) node[above] {$x_2$};
+  \draw[bookdef, very thick] (0,2.5) -- (0,0) -- (2.3,-2.3);
+  \draw[bookaccent, very thick] (2.9,0) -- (0,0) -- (2.5,2.5);
+  \node[bookaccent] at (2.45,1.45) {$K$};
+  \node[bookdef] at (2.5,-1.7) {$\dcone K$};
+  \node[bookdef] at (0.75,1.9) {$\dcone K$};
   \fill (1,0) circle (1.5pt);
-  \node[anchor=south] at (1.5,0.02) {\small$(1,0)$};
+  \node[anchor=north] at (1.4,-0.03) {\small$(1,0)$};
   \fill (1,1) circle (1.5pt);
-  \draw[thin] (1,1) -- (0.8,1.7);
-  \node[anchor=south] at (0.78,1.68) {\small$(1,1)$};
+  \node[anchor=north west] at (1.05,0.98) {\small$(1,1)$};
   \fill[bookdef] (1,-1) circle (1.5pt);
-  \node[bookdef, anchor=south west] at (1.12,-0.98) {\small$(1,-1)$};
+  \node[bookdef, anchor=west] at (1.15,-0.88) {\small$(1,-1)$};
   \fill[bookdef] (0,1) circle (1.5pt);
   \node[bookdef, left] at (-0.02,1) {\small$(0,1)$};
 \end{tikzpicture}
@@ -1251,7 +1258,9 @@ standard form, or $e-Gx\in\ri K$ in inequality form.
 \end{definition}
 
 With $K=\R^n_+$ these are the linear programs in standard form and in
-inequality form of \cref{linear:def:program}. When $K$ has a non-empty
+inequality form of \cref{linear:def:program}; the right-hand side of
+the inequalities, written $h$ in \cref{ch:linear}, is written $e$ in
+this chapter, where $h$ is a function. When $K$ has a non-empty
 interior, $\ri K=\intr K$ (\cref{sets:cor:interior}), and strict
 feasibility means that the conic constraint holds with room to spare:
 $x>0$ coordinate by coordinate for the orthant, $\norm u<t$ for the
@@ -1295,10 +1304,17 @@ $\lambda\in\ri\dcone K$ in (ii). In (i), the vector $s=c-A\tp y$ is
 called the \emph{slack} of $y$.
 \end{definition}
 
-For $K=\R^n_+=\dcone K$, the dual (i) is ``maximize $\inner by$ subject
-to $A\tp y\le c$'', the dual of a linear program in standard form
-(\cref{linear:def:dual}). The two definitions are two views of one
-construction, and the construction is an involution:
+For $K=\R^n_+=\dcone K$, the dual (ii) is the dual of a linear program
+in inequality form (\cref{linear:def:dual}(ii)), and the dual (i) is
+``maximize $\inner by$ subject to $A\tp y\le c$''. With $\nu=-y$ this
+is the dual of a linear program in standard form as written in
+\cref{linear:def:dual}(iii), ``maximize $-\inner b\nu$ subject to
+$A\tp\nu+c\ge0$'': there $\nu$ is a multiplier of the equalities
+$Ax=b$, with the sign convention of the Lagrangian. For conic programs
+we keep the variable $y=-\nu$, as in \cref{conic:sec:fenchel}; this is
+the usual convention for semidefinite programs. The two definitions
+are two views of one construction, and the construction is an
+involution:
 
 \bookroom{19\baselineskip}
 \begin{proposition}[The two forms, and the dual of the dual]
@@ -1366,6 +1382,7 @@ $\dcone{(\dcone K)}=K$ (\cref{conic:lem:dual-cone}(i)), the
 constraints are $Ax=b$ and $x\in K$.
 \end{proof}
 
+\bookroom{9\baselineskip}
 \begin{theorem}[Weak duality for conic programs]
 \label{conic:thm:weak}
 Let $K\subset\R^n$ be a non-empty closed convex cone, and consider the
@@ -1677,8 +1694,9 @@ shows that the strictly feasible problem itself may have no solution.
 When neither problem is strictly feasible, the two values can differ:
 the example ``A semidefinite program with a duality gap''
 (p.~\pageref{conic:ex:gap}) has $p_\star=1$ and $d_\star=0$, both
-attained. Linear programs are the exception: for $K=\R^n_+$ the
-conclusions of \cref{conic:thm:strong} hold without strict feasibility
+attained. Linear programs are the exception: for $K=\R^n_+$, a
+feasible point of the primal is enough in \cref{conic:thm:strong}(i),
+and a feasible point of the dual is enough in (ii)
 (\cref{linear:thm:strong}).
 \end{pitfall}
 
@@ -1765,7 +1783,8 @@ $\inner{a_j}x=b_j$ ($j=1,\dots,q$).
 The objective is convex because its Hessian matrix $Q$ is positive
 semidefinite (\cref{functions:ex:hessians}), and the feasible set is a
 polyhedron (\cref{separation:def:polyhedron}). For $Q=0$ the problem is
-a linear program. The problem has the form
+a linear program in general form (\cref{linear:def:program}, where the
+vector $e$ is called $h$). The problem has the form
 \eqref{conic:eq:constrained} with $f_0(x)=\frac12\inner x{Qx}+\inner cx$
 and $f_i(x)=\inner{g_i}x-e_i$, so its Lagrangian is
 \begin{equation}
@@ -2570,8 +2589,9 @@ feasible. So
 \]
 The two optimal values differ: the duality gap is $p_\star-d_\star=1$.
 This does not contradict \cref{conic:prop:sdp-dual}: no feasible $X$ is
-positive definite, since $X_{22}=e_2\tp Xe_2=0$, and no slack matrix is
-positive definite, since $S_{11}=e_1\tp Se_1=0$.
+positive definite, since $v\tp Xv=X_{22}=0$ for the vector
+$v=(0,1,0)\ne0$, and no slack matrix is positive definite, since
+$v\tp Sv=S_{11}=0$ for $v=(1,0,0)$.
 
 \end{example*}
 
@@ -2750,8 +2770,9 @@ is feasible, with value
 $\inner{\frac14W}X=\frac14\cdot6\cdot\bigl(-\frac12\bigr)=-\frac34$.
 The slack matrix of $y$ is
 $\frac14(J-I)+\frac14I=\frac14J\psd0$: the point $y$ is feasible, with
-value $-\frac34$. The two values agree; so $p_\star=-\frac34$, and
-\eqref{conic:eq:maxcut} reads
+value $-\frac34$. The two values agree; so, by
+\cref{conic:prop:sdp-dual}(v), $X$ and $y$ are solutions and
+$p_\star=-\frac34$. Then \eqref{conic:eq:maxcut} reads
 \[
   \operatorname{mc}_\star=2\le\tfrac32+\tfrac34=\tfrac94=2.25 .
 \]
@@ -2760,9 +2781,8 @@ $X$ is the matrix of the inner products of three unit vectors of the
 plane at angles of $120^\circ$, since $\cos120^\circ=-\frac12$: the
 relaxation replaces the numbers $x_i=\pm1$ by unit vectors, and for the
 triangle the best vectors are spread as far apart as possible.
-The ratio $\operatorname{mc}_\star/\frac94=2/2.25\approx\conicCutRatio$
-is above the constant $0.878$ of the result quoted in
-\cref{conic:ex:maxcut}.
+The maximum cut is the fraction $2/2.25\approx\conicCutRatio$ of the
+bound.
 \end{example}
 
 \begin{figure}[H]
@@ -2897,6 +2917,10 @@ right side is $u\tp Tu>0$. So $Y\succ0$. Conversely let $Y\succ0$ and
 $v\ne0$; with $u=-T^{-1}Nv$ the vector $(u,v)$ is not zero and
 \eqref{conic:eq:schur} gives $v\tp\Theta v>0$. So $\Theta\succ0$.
 \end{proof}
+
+The criterion is classical; it is Proposition~7.4 of
+Gallier--Quaintance (volume~II, Chapter~7), and §A.5.5 of
+Boyd--Vandenberghe.
 
 \begin{example}[Two uses of the Schur complement]
 \label{conic:ex:schur}
@@ -3041,8 +3065,8 @@ $\norm x\le t$. If $t=0$: $\norm x\le0$ means $x=0$, and then
 $Y_0=0\psd0$; if $x\ne0$, the vector $(x,-1)\in\R^k\times\R$ gives
 $(x,-1)\tp Y_0(x,-1)=2\cdot(-1)\cdot x\tp x=-2\norm x^2<0$, so $Y_0$ is
 not positive semidefinite. If $t<0$: $\norm x\le t$ is false, and
-$Y_t$ is not positive semidefinite, because its last diagonal entry
-$t=e_{k+1}\tp Y_te_{k+1}$ is negative.
+$Y_t$ is not positive semidefinite, because the vector
+$v=(0,1)\in\R^k\times\R$ gives $v\tp Y_tv=t<0$.
 
 \emph{(ix).} By \cref{sets:ex:psd2}, the matrix is positive
 semidefinite if and only if $x+t\ge0$ and $xt\ge1$. If $x>0$ and
@@ -3159,8 +3183,9 @@ cone constraint of the class.}
 \label{conic:prop:hierarchy}
 \begin{enumerate}
   \item \emph{Linear programs are quadratic programs.} The linear
-        program ``minimize $\inner cx$ subject to $Gx\le e$, $Ax=b$''
-        is the quadratic program of \cref{conic:def:qp} with $Q=0$.
+        program in general form (\cref{linear:def:program}) ``minimize
+        $\inner cx$ subject to $Gx\le e$, $Ax=b$'' is the quadratic
+        program of \cref{conic:def:qp} with $Q=0$.
   \item \emph{Quadratic programs are second-order cone programs.} Let
         $Q\in\Sym_n^+$ and $R\in\Sym_n$ with $R\tp R=Q$. The quadratic
         program of \cref{conic:def:qp} is represented by the
@@ -3247,10 +3272,11 @@ constraint with $k$ variables as a matrix inequality replaces one cone
 of dimension $k+1$ by a matrix of size $k+1$, with
 $\frac{(k+1)(k+2)}2$ independent entries. A problem should be stated in
 the smallest class that contains it. The inclusions say nothing about
-duality either: a linear program has no duality gap
-(\cref{linear:thm:strong}), a quadratic program with a positive
-definite $Q$ has none (\cref{conic:prop:qp-dual}), and a semidefinite
-program can have one (p.~\pageref{conic:ex:gap}).
+duality either: a feasible linear program has no duality gap
+(\cref{linear:thm:strong}), a feasible quadratic program with a
+positive definite $Q$ has none (\cref{conic:prop:qp-dual}), and a
+feasible semidefinite program can have one
+(p.~\pageref{conic:ex:gap}).
 \end{pitfall}
 
 \begin{mlthread}[Fenchel duality and conic programs in machine
