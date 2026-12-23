@@ -1,0 +1,466 @@
+% Solutions to the exercises of Chapter 2: Separation and Polyhedra
+\solchapter{ch:separation}{Separation and Polyhedra}
+
+% ---------------------------------------------------------------------
+\solution{separation:exr:ball-point}
+\emph{The projection.} Let $c=(1,2)$ be the centre. Then
+$z-c=(3,4)$, $\norm{z-c}=\sqrt{9+16}=5$, and the unit vector from $c$
+towards $z$ is $u=(\frac35,\frac45)=(0.6,0.8)$. The candidate is the
+point of the circle on the segment from $c$ to $z$:
+\[
+  p=c+u=(1.6,\,2.8).
+\]
+It is in $C$, since $\norm{p-c}=\norm u=1$. We check
+\eqref{book-separation:eq:projection}. First
+$z-p=(z-c)-u=5u-u=4u$. For $x\in C$,
+\[
+  \inner{z-p}{x-p}=4\inner u{(x-c)-u}=4\bigl(\inner u{x-c}-\norm u^2
+  \bigr)\le4\bigl(\norm u\,\norm{x-c}-1\bigr)\le4(1-1)=0,
+\]
+by the Cauchy--Schwarz inequality and $\norm{x-c}\le1$. So
+$p=\proj C(z)$ by Proposition~11.11 of \emph{Advanced Calculus for
+Machine Learning}.
+
+\emph{The numbers.} $a=z-p=4u=(2.4,\,3.2)$, and
+\begin{align*}
+  \inner ap&=2.4\cdot1.6+3.2\cdot2.8=3.84+8.96=12.8,\\
+  \inner az&=2.4\cdot4+3.2\cdot6=9.6+19.2=28.8,\\
+  \norm a^2&=2.4^2+3.2^2=5.76+10.24=16 ,
+\end{align*}
+in agreement with $\inner ap=\inner az-\norm a^2=28.8-16$ of
+Theorem~\ref*{book-separation:thm:point}.
+
+\emph{The hyperplane.} The midpoint of $p$ and $z$ is
+$m=(2.8,\,4.4)$, and $\inner am=\frac12(12.8+28.8)=20.8$. The
+hyperplane is $2.4x_1+3.2x_2=20.8$; dividing by $0.8$, it is the line
+\[
+  3x_1+4x_2=26 .
+\]
+On $C$, $\inner ax\le12.8<20.8$, and $\inner az=28.8>20.8$.
+
+% ---------------------------------------------------------------------
+\solution{separation:exr:margin}
+Let $u$ be a unit vector. An infimum over $D$ is at most the value at
+the point $d_\star\in D$, and a supremum over $C$ is at least the value
+at the point $c_\star\in C$:
+\[
+  \gamma(u)=\inf_{y\in D}\inner uy-\sup_{x\in C}\inner ux
+  \le\inner u{d_\star}-\inner u{c_\star}=\inner u{d_\star-c_\star}
+  \le\norm u\,\norm{d_\star-c_\star}=\norm{d_\star-c_\star},
+\]
+by the Cauchy--Schwarz inequality and $\norm u=1$.
+
+For the equality, let $a=d_\star-c_\star\ne0$ and $u=a/\norm a$. By
+Corollary~\ref*{book-separation:cor:strict}(iii),
+$\sup_{x\in C}\inner ax=\inner a{c_\star}$ and
+$\inf_{y\in D}\inner ay=\inner a{d_\star}$. Dividing by $\norm a>0$
+(which does not change which point attains a supremum or an infimum),
+\[
+  \gamma(u)=\frac{\inner a{d_\star}-\inner a{c_\star}}{\norm a}
+  =\frac{\inner a{d_\star-c_\star}}{\norm a}=\frac{\norm a^2}{\norm a}
+  =\norm{d_\star-c_\star}.
+\]
+So the slab orthogonal to $d_\star-c_\star$ is the widest slab that
+separates $C$ and $D$, and its width is the distance between the sets.
+
+% ---------------------------------------------------------------------
+\solution{separation:exr:normal-ball}
+\emph{Step 1: $\{t\bar x:t\ge0\}\subset\ncone C{\bar x}$.} Let $t\ge0$
+and $x\in C$. By the Cauchy--Schwarz inequality,
+$\inner{\bar x}x\le\norm{\bar x}\norm x\le1=\inner{\bar x}{\bar x}$, so
+$\inner{t\bar x}{x-\bar x}=t\bigl(\inner{\bar x}x-1\bigr)\le0$.
+
+\emph{Step 2: $\ncone C{\bar x}\subset\{t\bar x:t\ge0\}$.} Let
+$g\in\ncone C{\bar x}$. If $g=0$, then $g=0\cdot\bar x$. Suppose
+$g\ne0$ and let $w=g/\norm g$, a point of $C$ since $\norm w=1$. By
+Proposition~\ref*{book-separation:prop:normal-cone}(iv), $\bar x$
+maximizes $\inner g\cdot$ over $C$, so
+\[
+  \inner g{\bar x}\ge\inner gw=\frac{\norm g^2}{\norm g}=\norm g .
+\]
+Then
+\[
+  \norm{\bar x-w}^2=\norm{\bar x}^2-2\inner{\bar x}w+\norm w^2
+  =1-\frac{2\inner g{\bar x}}{\norm g}+1\le2-2=0 .
+\]
+Hence $\bar x=w=g/\norm g$, that is, $g=\norm g\,\bar x$ with
+$\norm g\ge0$.
+
+\emph{Step 3: uniqueness of the supporting hyperplane.} Let $H(a,\beta)$
+support $C$ at $\bar x$: $a\ne0$, $\inner a{\bar x}=\beta$ and
+$\inner ax\le\inner a{\bar x}$ for all $x\in C$. Then
+$a\in\ncone C{\bar x}$, so by Step~2, $a=t\bar x$ with $t\ge0$, and
+$t>0$ because $a\ne0$. Then $\beta=\inner{t\bar x}{\bar x}=t$, and
+\[
+  H(a,\beta)=\{x:t\inner{\bar x}x=t\}=\{x:\inner{\bar x}x=1\}
+  =H(\bar x,1).
+\]
+Conversely $H(\bar x,1)$ supports $C$ at $\bar x$ by Step~1 with $t=1$.
+
+% ---------------------------------------------------------------------
+\solution{separation:exr:convex-support}
+The idea: if a point $z$ of a segment between two points of $S$ were
+outside $S$, the segment from an interior point $w$ to $z$ would leave
+$S$ at a point $q$ that is not interior; a supporting hyperplane at $q$
+has $w$ strictly on the side of $S$, hence $z$ strictly on the other
+side, although $z$ is between two points of $S$.
+
+Suppose, for a contradiction, that there are $x,y\in S$ and
+$t\in[0,1]$ with $z=(1-t)x+ty\notin S$. Fix $w\in\intr S$ and $\eps>0$
+with $B(w,\eps)\subset S$. Since $z\notin S$ and $w\in S$, $z\ne w$.
+
+\emph{Step 1: the last point of $S$ on the way from $w$ to $z$.} Let
+\[
+  T=\{s\in[0,1]:w+s(z-w)\in S\}.
+\]
+The set $T$ is closed, because $S$ is closed and
+$s\mapsto w+s(z-w)$ is continuous; it is bounded and contains $0$. So
+$s_\star=\max T$ exists. Since $z\notin S$, $1\notin T$ and $s_\star<1$.
+For $0\le s\le\frac\eps{2\norm{z-w}}$ the point $w+s(z-w)$ is in
+$B(w,\eps)\subset S$, so $s_\star\ge\min\bigl(1,\frac\eps{2\norm{z-w}}
+\bigr)>0$. Let $q=w+s_\star(z-w)\in S$.
+
+\emph{Step 2: $q$ is not an interior point of $S$.} Suppose
+$B(q,\delta)\subset S$ with $\delta>0$. Let
+$\eta=\min\bigl(1-s_\star,\frac\delta{2\norm{z-w}}\bigr)>0$. The point
+$w+(s_\star+\eta)(z-w)=q+\eta(z-w)$ is at distance
+$\eta\norm{z-w}\le\frac\delta2<\delta$ from $q$, so it is in $S$; and
+$s_\star+\eta\le1$. Hence $s_\star+\eta\in T$, which contradicts
+$s_\star=\max T$.
+
+\emph{Step 3: the supporting hyperplane at $q$.} By hypothesis there is
+$a\ne0$ with $\inner a{x'}\le\inner aq$ for all $x'\in S$. The point
+$w+\frac\eps{2\norm a}a$ is in $B(w,\eps)\subset S$, so
+\[
+  \inner aw+\frac\eps{2\norm a}\norm a^2\le\inner aq,
+  \qquad\text{that is,}\qquad
+  \inner aq-\inner aw\ge\frac{\eps\norm a}2>0 .
+\]
+
+\emph{Step 4: $z$ is strictly beyond the hyperplane.} From
+$q-w=s_\star(z-w)$ we get $z-w=\frac1{s_\star}(q-w)$ and
+\[
+  z-q=(z-w)-(q-w)=\Bigl(\frac1{s_\star}-1\Bigr)(q-w)
+  =\frac{1-s_\star}{s_\star}(q-w).
+\]
+Since $0<s_\star<1$, the factor $\frac{1-s_\star}{s_\star}$ is
+positive, and by Step~3
+\[
+  \inner az=\inner aq+\frac{1-s_\star}{s_\star}
+  \bigl(\inner aq-\inner aw\bigr)>\inner aq .
+\]
+
+\emph{Step 5: contradiction.} The points $x,y$ are in $S$, so
+$\inner ax\le\inner aq$ and $\inner ay\le\inner aq$, and
+\[
+  \inner az=(1-t)\inner ax+t\inner ay\le(1-t)\inner aq+t\inner aq
+  =\inner aq,
+\]
+which contradicts Step~4. Hence $(1-t)x+ty\in S$ for all $x,y\in S$ and
+$t\in[0,1]$: the set $S$ is convex.
+
+% ---------------------------------------------------------------------
+\solution{separation:exr:lorentz}
+\emph{$K$ is a closed convex cone.} The function
+$(x,t)\mapsto t-\norm x$ is continuous, and $K$ is the set where it is
+$\ge0$; a limit of points of $K$ is therefore in $K$, so $K$ is closed.
+If $(x,t)\in K$ and $s\ge0$, then $\norm{sx}=s\norm x\le st$, so
+$s(x,t)=(sx,st)\in K$: $K$ is a cone. If $(x,t),(y,r)\in K$ and
+$\theta\in[0,1]$, the triangle inequality gives
+\[
+  \norm{(1-\theta)x+\theta y}\le(1-\theta)\norm x+\theta\norm y
+  \le(1-\theta)t+\theta r,
+\]
+so $(1-\theta)(x,t)+\theta(y,r)\in K$: $K$ is convex.
+
+\emph{$-K\subset\polar K$.} Let $(y,s)\in-K$, that is,
+$(-y,-s)\in K$: $\norm y\le-s$. For $(x,t)\in K$, the inner product of
+$\R^n\times\R=\R^{n+1}$ is $\inner{(y,s)}{(x,t)}=\inner yx+st$, and
+\[
+  \inner yx+st\le\norm y\,\norm x+st\le(-s)\,t+st=0,
+\]
+using the Cauchy--Schwarz inequality, then $\norm y\le-s$ and
+$\norm x\le t$ (both factors $-s$ and $t$ are $\ge0$). So
+$(y,s)\in\polar K$.
+
+\emph{$\polar K\subset-K$.} Let $(y,s)\in\polar K$. If $y=0$: the point
+$(0,1)$ is in $K$, so $\inner{(0,s)}{(0,1)}=s\le0$, that is,
+$\norm y=0\le-s$. If $y\ne0$: the point $(y/\norm y,1)$ is in $K$,
+since $\norm{y/\norm y}=1\le1$, so
+\[
+  \Bigl\langle y,\frac y{\norm y}\Bigr\rangle+s\cdot1=\norm y+s\le0,
+\]
+that is, $\norm y\le-s$. In both cases $(-y,-s)\in K$, so
+$(y,s)\in-K$.
+
+Hence $\polar K=-K$, and $\dcone K=-\polar K=K$: the second-order cone
+is its own dual cone.
+
+% ---------------------------------------------------------------------
+\solution{separation:exr:sum-not-closed}
+Both sets are non-empty closed convex cones: $K_1$ by
+Exercise~\ref*{book-separation:exr:lorentz} (with $n=2$, the
+coordinates $(x_1,x_2)$ in the role of $x$ and $x_3$ in the role of
+$t$), and $K_2=\cone\{(-1,0,-1)\}$ by
+Theorem~\ref*{book-sets:thm:fg-cone-closed}.
+
+\emph{(i), the point is not in the sum.} Suppose
+$(0,1,0)=x+s(-1,0,-1)$ with $x\in K_1$ and $s\ge0$. Then
+$x=(s,1,s)$, and $x\in K_1$ requires $\sqrt{s^2+1}\le s$, that is,
+$s^2+1\le s^2$, which is false. So $(0,1,0)\notin K_1+K_2$.
+
+\emph{(i), the point is a limit of points of the sum.} For $t>0$ the
+point $(t,1,\sqrt{t^2+1})$ is in $K_1$ (with equality in the defining
+inequality) and $t(-1,0,-1)$ is in $K_2$, so
+\[
+  w_t=(t,1,\sqrt{t^2+1})+t(-1,0,-1)=\bigl(0,\,1,\,\sqrt{t^2+1}-t\bigr)
+  \in K_1+K_2 .
+\]
+Multiplying and dividing by $\sqrt{t^2+1}+t$,
+\[
+  \sqrt{t^2+1}-t=\frac{(t^2+1)-t^2}{\sqrt{t^2+1}+t}
+  =\frac1{\sqrt{t^2+1}+t}\le\frac1t\longrightarrow0\qquad(t\to\infty).
+\]
+So $w_k\to(0,1,0)$ as the integer $k\to\infty$: the set $K_1+K_2$ is
+not closed.
+
+\emph{(ii).} Let $K_1'=\polar{K_1}$ and $K_2'=\polar{K_2}$; they are
+non-empty closed convex cones by
+Proposition~\ref*{book-separation:prop:polar}(i). By the bipolar
+theorem (Theorem~\ref*{book-separation:thm:bipolar}) for the non-empty
+closed convex cones $K_1$ and $K_2$,
+\[
+  \polar{(K_1')}=K_1^{\circ\circ}=K_1,\qquad
+  \polar{(K_2')}=K_2^{\circ\circ}=K_2 .
+\]
+So $\polar{(K_1')}+\polar{(K_2')}=K_1+K_2$, which is not closed by (i).
+The set $\polar{(K_1'\cap K_2')}$ is closed, as every polar
+(Proposition~\ref*{book-separation:prop:polar}(i)). A closed set is not
+equal to a set that is not closed; hence
+$\polar{(K_1'\cap K_2')}\ne\polar{(K_1')}+\polar{(K_2')}$. By
+Corollary~\ref*{book-separation:cor:polar-intersection}, the left-hand
+side is the closure of the right-hand side, and it contains the point
+$(0,1,0)$, which the right-hand side misses.
+
+% ---------------------------------------------------------------------
+\solution{separation:exr:gordan}
+\emph{(i) and (ii) cannot both hold.} Let $x$ be as in (i) and $y$ as
+in (ii). Then
+\[
+  0=\inner{A\tp y}x=\inner y{Ax}=\sum_{i=1}^py_i(Ax)_i .
+\]
+Each term is $\le0$, because $y_i\ge0$ and $(Ax)_i<0$; and since
+$y\ne0$, some $y_i$ is positive, and the corresponding term is $<0$.
+The sum is therefore negative, a contradiction.
+
+\emph{If (i) fails, (ii) holds.} Let $\mathbf 1=(1,\dots,1)\in\R^p$.
+If some $x$ satisfied $Ax\le-\mathbf 1$, then $(Ax)_i\le-1<0$ for every
+$i$ and (i) would hold. So, if (i) fails, the system $Ax\le-\mathbf 1$
+has no solution. By Corollary~\ref*{book-separation:cor:gale} with
+$b=-\mathbf 1$, there is $y\in\R^p$ with $y\ge0$, $A\tp y=0$ and
+\[
+  \inner{-\mathbf 1}y=-\sum_{i=1}^py_i<0 .
+\]
+The last inequality says $\sum_iy_i>0$, so $y\ne0$. This is (ii).
+
+\emph{Remark.} Conversely, if $(Ax)_i<0$ for all $i$, let
+$\delta=\min_i\bigl(-(Ax)_i\bigr)>0$; then
+$A(x/\delta)\le-\mathbf 1$. So (i) is equivalent to the solvability of
+$Ax\le-\mathbf 1$, which is why
+Corollary~\ref*{book-separation:cor:gale} applies to a system of
+\emph{strict} inequalities.
+
+% ---------------------------------------------------------------------
+\solution{separation:exr:l1-ball}
+Write $\norm x_1=\sum_{i=1}^n\abs{x_i}$.
+
+\emph{(i).} Let $x\in\R^n$ and $\sigma\in\{-1,1\}^n$. Since
+$\sigma_ix_i\le\abs{x_i}$ for each $i$,
+\begin{equation}
+\label{sol:separation:l1}
+  \inner\sigma x=\sum_{i=1}^n\sigma_ix_i\le\sum_{i=1}^n\abs{x_i}
+  =\norm x_1 ,
+\end{equation}
+with equality if and only if $\sigma_ix_i=\abs{x_i}$ for every $i$
+(a sum of the non-negative numbers $\abs{x_i}-\sigma_ix_i$ is zero only
+if each of them is zero). The vector $\sigma$ with $\sigma_i=1$ if
+$x_i\ge0$ and $\sigma_i=-1$ if $x_i<0$ gives equality. Hence
+$\norm x_1=\max_\sigma\inner\sigma x$, and $\norm x_1\le1$ if and only
+if $\inner\sigma x\le1$ for all $\sigma\in\{-1,1\}^n$. This describes
+$P$ as a polyhedron whose $2^n$ rows are the vectors $\sigma$, all with
+right-hand side $1$.
+
+\emph{(ii), the active rows.} Let $x\in P$. The row $\sigma$ is active
+at $x$ when $\inner\sigma x=1$. By \eqref{sol:separation:l1} and
+$\norm x_1\le1$, this happens if and only if $\norm x_1=1$ and
+$\sigma_ix_i=\abs{x_i}$ for every $i$, that is,
+\begin{equation}
+\label{sol:separation:active}
+  \norm x_1=1\qquad\text{and}\qquad
+  \sigma_i=\sign(x_i)\ \text{ for every $i$ with }x_i\ne0 .
+\end{equation}
+
+\emph{(ii), the points $\pm e_i$ are extreme.} Let $x=se_i$ with
+$s\in\{-1,1\}$. Then $\norm x_1=1$, and by
+\eqref{sol:separation:active} the active rows are all the $\sigma$
+with $\sigma_i=s$. Let $U$ be their span. For $j\ne i$, take two active
+rows $\sigma,\sigma'$ that differ only in the coordinate $j$, with
+$\sigma_j=1$ and $\sigma'_j=-1$; then $\sigma-\sigma'=2e_j$, so
+$e_j\in U$. The row $\sigma^0$ with $\sigma^0_i=s$ and all other
+coordinates equal to $1$ is active, and
+$se_i=\sigma^0-\sum_{j\ne i}e_j\in U$, so $e_i\in U$. Hence $U$ contains
+the canonical basis: $U=\R^n$. Therefore, by
+Theorem~\ref*{book-separation:thm:polyhedron-extreme}, $se_i$ is an
+extreme point of $P$.
+
+\emph{(ii), there are no other extreme points.} Let $x\in P$ be an
+extreme point; by
+Theorem~\ref*{book-separation:thm:polyhedron-extreme} the active rows
+at $x$ span $\R^n$. If $\norm x_1<1$, no row is active by
+\eqref{sol:separation:active}, and the span of the empty family is
+$\{0\}\ne\R^n$ (as $n\ge1$); so $\norm x_1=1$. Suppose that $x$ has two
+non-zero coordinates $x_i,x_j$ with $i\ne j$, and let $s_i=\sign(x_i)$,
+$s_j=\sign(x_j)$. The vector $d=s_je_i-s_ie_j$ is not zero, and by
+\eqref{sol:separation:active} every active row $\sigma$ has
+$\sigma_i=s_i$ and $\sigma_j=s_j$, so
+\[
+  \inner\sigma d=s_j\sigma_i-s_i\sigma_j=s_js_i-s_is_j=0 .
+\]
+The active rows then all lie in the subspace
+$\{v:\inner vd=0\}$, which is not $\R^n$ because it does not contain
+$d$ ($\inner dd=2\ne0$). This contradicts the spanning property. So
+$x$ has exactly one non-zero coordinate $x_i$ (at least one, since
+$\norm x_1=1$), and $\abs{x_i}=\norm x_1=1$: $x=\pm e_i$.
+
+For $n=2$ the set $P$ is the square with vertices $(\pm1,0)$,
+$(0,\pm1)$.
+
+% ---------------------------------------------------------------------
+\solution{separation:exr:no-line}
+Let $a_1,\dots,a_p$ be the rows of $A$, and for $x\in P$ let
+$U(x)=\spn\{a_i:i\in I(x)\}$, where $I(x)$ is the active set. We prove
+(a) $\Rightarrow$ (b) $\Rightarrow$ (c) $\Rightarrow$ (a).
+
+\emph{(a) $\Rightarrow$ (b).} Let $x$ be an extreme point of $P$. By
+Theorem~\ref*{book-separation:thm:polyhedron-extreme}, the rows of $A$
+that are active at $x$ span $\R^n$; so the rows of $A$ span $\R^n$.
+
+\emph{(b) $\Rightarrow$ (c), by contraposition.} Suppose $P$ contains a
+line $\{x+td:t\in\R\}$ with $d\ne0$. For each $i$ and every $t\in\R$,
+\[
+  \inner{a_i}x+t\inner{a_i}d\le b_i .
+\]
+If $\inner{a_i}d\ne0$, the left-hand side is larger than $b_i$ for
+$t=\bigl(b_i-\inner{a_i}x+1\bigr)/\inner{a_i}d$, where it equals
+$b_i+1$. So $\inner{a_i}d=0$ for every $i$. Every linear combination
+$v$ of the rows then satisfies $\inner vd=0$, while
+$\inner dd=\norm d^2\ne0$; so $d$ is not a linear combination of the
+rows, and the rows of $A$ do not span $\R^n$.
+
+\emph{(c) $\Rightarrow$ (a).} Suppose $P$ contains no line. The
+dimension of $U(x)$ takes finitely many values (between $0$ and $n$);
+choose $x\in P$ for which $\dim U(x)$ is the largest. We show
+$U(x)=\R^n$; then $x$ is extreme by
+Theorem~\ref*{book-separation:thm:polyhedron-extreme}.
+
+Suppose $U(x)\ne\R^n$. As in the proof of that theorem, there is
+$d\ne0$ with $\inner{a_i}d=0$ for all $i\in I(x)$. The line
+$\{x+td:t\in\R\}$ is not contained in $P$, so $x+t_0d\notin P$ for some
+$t_0\ne0$. Replacing $d$ by $-d$ if $t_0<0$ (which keeps
+$\inner{a_i}d=0$ on $I(x)$), we may assume $t_0>0$.
+
+\emph{Step 1: the last point of $P$.} Let
+$T=\{t\ge0:x+td\in P\}$. It contains $0$; it is closed, because $P$ is
+closed and $t\mapsto x+td$ is continuous; it is convex, as the
+intersection of $[0,\infty)$ with the preimage of the convex set $P$ by
+an affine map, so it is an interval; and it does not contain $t_0$. An
+interval that contains $0$ and not $t_0>0$ is contained in $[0,t_0)$,
+so $T$ is bounded and $t_\star=\max T$ exists, with
+$0\le t_\star<t_0$. Let $x_\star=x+t_\star d\in P$.
+
+\emph{Step 2: the constraints active at $x$ stay active.} For
+$i\in I(x)$,
+$\inner{a_i}{x_\star}=\inner{a_i}x+t_\star\inner{a_i}d=b_i+0$. So
+$I(x)\subset I(x_\star)$ and $U(x)\subset U(x_\star)$.
+
+\emph{Step 3: a new active constraint.} For each integer $m\ge1$ the
+number $t_\star+\frac1m$ is not in $T$, so the point
+$x+(t_\star+\frac1m)d$ violates some constraint: there is an index
+$i_m$ with
+\begin{equation}
+\label{sol:separation:violated}
+  \inner{a_{i_m}}x+\Bigl(t_\star+\frac1m\Bigr)\inner{a_{i_m}}d>b_{i_m}.
+\end{equation}
+There are finitely many indices, so some index $k$ equals $i_m$ for
+infinitely many $m$. Letting $m\to\infty$ along these $m$ in
+\eqref{sol:separation:violated} gives
+$\inner{a_k}{x_\star}\ge b_k$, and $\inner{a_k}{x_\star}\le b_k$
+because $x_\star\in P$; so $k\in I(x_\star)$. Subtracting
+$\inner{a_k}{x_\star}=\inner{a_k}x+t_\star\inner{a_k}d=b_k$ from
+\eqref{sol:separation:violated} (for one such $m$) gives
+$\frac1m\inner{a_k}d>0$, so $\inner{a_k}d>0$.
+
+\emph{Step 4: the dimension has increased.} Every vector of $U(x)$ is
+orthogonal to $d$, and $a_k$ is not; so $a_k\notin U(x)$. Since
+$a_k\in U(x_\star)$ and $U(x)\subset U(x_\star)$, the subspace $U(x)$
+is strictly contained in $U(x_\star)$, and
+$\dim U(x_\star)>\dim U(x)$ (\emph{Linear and Multilinear Algebra},
+Proposition~2.19). This contradicts the choice of $x$. Hence
+$U(x)=\R^n$.
+
+\emph{Examples.} The half-plane $\{x\in\R^2:x_2\le0\}$ has the single
+row $(0,1)$, which does not span $\R^2$, and contains the line $x_2=0$;
+it has no extreme point. The polyhedron of
+Example~\ref*{book-separation:ex:unbounded} is unbounded; its rows
+$(-1,0)$, $(0,-1)$, $(-1,1)$ span $\R^2$, it contains no line, and it
+has two extreme points.
+
+% ---------------------------------------------------------------------
+\solution{separation:exr:standard-form}
+\emph{Step 1: $P$ with inequalities.} Let $\mu_1,\dots,\mu_q\in\R^n$ be
+the rows of $M$. The equality $Mx=h$ is the pair $Mx\le h$,
+$-Mx\le-h$, and $x\ge0$ is $-x\le0$. So $P$ is the polyhedron defined
+by the $2q+n$ inequalities
+\[
+  \inner{\mu_i}x\le h_i,\qquad\inner{-\mu_i}x\le-h_i\quad(1\le i\le q),
+  \qquad\inner{-e_j}x\le0\quad(1\le j\le n).
+\]
+
+\emph{Step 2: the active rows at $x\in P$.} Since $Mx=h$, the $2q$ rows
+$\mu_i$ and $-\mu_i$ are all active. The row $-e_j$ is active if and
+only if $x_j=0$, that is, $j\notin J(x)$.
+
+\emph{Step 3: the criterion.} Let $U$ be the span of the active rows.
+By Theorem~9.17 of \emph{Linear and Multilinear Algebra},
+$\dim U^\perp=n-\dim U$, so $U=\R^n$ if and only if $U^\perp=\{0\}$,
+that is, if and only if no vector $d\ne0$ is orthogonal to all the
+active rows. By Step~2, $d$ is orthogonal to all the active rows if and
+only if
+\[
+  \inner{\mu_i}d=0\ \ (1\le i\le q)\qquad\text{and}\qquad
+  d_j=0\ \ (j\notin J(x)),
+\]
+that is, $Md=0$ and $d_j=0$ for $j\notin J(x)$. For such a $d$,
+\[
+  Md=\sum_{j=1}^nd_jm_j=\sum_{j\in J(x)}d_jm_j .
+\]
+So a vector $d\ne0$ orthogonal to all the active rows exists if and
+only if there are numbers $d_j$, $j\in J(x)$, not all zero, with
+$\sum_{j\in J(x)}d_jm_j=0$: if and only if the columns $m_j$,
+$j\in J(x)$, are linearly dependent. (If $J(x)=\emptyset$, the only
+candidate is $d=0$, and the empty family is independent.)
+
+\emph{Step 4: conclusion.} By
+Theorem~\ref*{book-separation:thm:polyhedron-extreme}, $x$ is extreme
+if and only if $U=\R^n$, and by Step~3 this holds if and only if the
+columns $m_j$, $j\in J(x)$, are linearly independent. These columns are
+vectors of $\R^q$, and an independent family of $\R^q$ has at most $q$
+elements (\emph{Linear and Multilinear Algebra},
+Proposition~2.17); so $J(x)$ has at most $q$ elements: an extreme
+point has at most $q$ non-zero coordinates.
+
+\emph{Example.} For $M=\begin{pmatrix}1&1&1\end{pmatrix}$ and $h=1$,
+$P$ is the triangle $\{x\in\R^3:x\ge0,\ x_1+x_2+x_3=1\}$. A single
+column (the number $1$) is independent and two columns are dependent,
+so the extreme points are the points of $P$ with one non-zero
+coordinate: $(1,0,0)$, $(0,1,0)$, $(0,0,1)$.
