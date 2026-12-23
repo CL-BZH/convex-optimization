@@ -107,7 +107,7 @@ involves all $y$, not only the points $y$ near $x$.
   \addplot[only marks, mark=*, mark size=1.6pt] coordinates
     {(-1,2.25) (1,0.25)};
   \node[font=\scriptsize, anchor=east] at (axis cs:2.75,4.75) {$f$};
-  \node[font=\scriptsize, bookdef, anchor=east] at (axis cs:-1.6,2.9)
+  \node[font=\scriptsize, bookdef, anchor=east] at (axis cs:-1.75,2.7)
     {$g=-\frac32$};
   \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:3.2,3.15)
     {$g=\frac32$};
@@ -500,8 +500,10 @@ Such numbers $r$ and $G$ exist at every point $x\in\intr\dom f$: this is
 the local Lipschitz continuity of convex functions
 (\cref{functions:thm:continuity}; when $\intr\dom f$ is not empty, the
 affine hull of $\dom f$ is $\R^n$ and the relative interior of $\dom f$
-is its interior). We use this fact several times and call such a pair
-$(r,G)$ a \emph{local Lipschitz pair} of $f$ at $x$.
+is its interior, by \cref{sets:cor:interior}, so the set
+$B(x,r)\cap\aff\dom f$ of that theorem is the ball $B(x,r)$). We use
+this fact several times and call such a pair $(r,G)$ a \emph{local
+Lipschitz pair} of $f$ at $x$.
 
 \begin{proof}
 The idea is that $x+sd$ lies between $x$ and $x+td$ when $0<s<t$, so
@@ -720,13 +722,15 @@ $g\in\subd f(x)$.)
 \emph{Step 2: (ii).} Let $x\in\intr\dom f$. Since $\intr\dom f\subset
 \ri\dom f$, the set $\subd f(x)$ is non-empty by Step~1, and it is
 closed and convex by \cref{subgradients:prop:closed-convex}. Let $(r,G)$
-be a local Lipschitz pair of $f$ at $x$ and let $g\in\subd f(x)$ with
-$g\ne0$. The point $y=x+\frac r2\frac g{\norm g}$ is in $B(x,r)$, and
+be a local Lipschitz pair of $f$ at $x$ and let $g\in\subd f(x)$. If
+$g=0$, then $\norm g=0\le G$. If $g\ne0$, the point
+$y=x+\frac r2\frac g{\norm g}$ is in $B(x,r)$, because
+$\norm{y-x}=\frac r2<r$, and
 \[
   \frac r2\norm g=\inner g{y-x}\le f(y)-f(x)\le G\norm{y-x}=G\,\frac r2 ,
 \]
 where the first inequality is~\eqref{subgradients:eq:subgradient} and
-the second is the Lipschitz bound. Dividing by $\frac r2$ gives
+the second is the Lipschitz bound. Dividing by $\frac r2>0$ gives
 $\norm g\le G$. So $\subd f(x)$ is closed and bounded; therefore, by the
 Bolzano--Weierstrass theorem (\acml{Theorem~4.17}), $\subd f(x)$ is
 compact.
@@ -745,7 +749,8 @@ direction, and $V\ne\R^n$. The orthogonal complement of
 $V$ then has dimension $n-\dim V\ge1$; let $v\ne0$ be one of its
 vectors. For $y\in\dom f$ the vector $y-x$ is in $V$, so
 $\inner v{y-x}=0$. \emph{Case B: $\aff\dom f=\R^n$.} Then the relative
-interior of $\dom f$ is its interior, so $x\notin\ri\dom f$, while
+interior of $\dom f$ is its interior (\cref{sets:cor:interior}), so
+$x\notin\ri\dom f$, while
 $x\in\dom f\subset\cl\dom f$. By \cref{separation:thm:supporting} there
 is a hyperplane supporting $\dom f$ at $x$, that is a vector $v\ne0$
 with $\inner vy\le\inner vx$ for all $y\in\dom f$.
@@ -997,16 +1002,19 @@ $d=g-\nabla f(x)$ this reads $\norm{g-\nabla f(x)}^2\le0$; therefore
 $g=\nabla f(x)$, and $\subd f(x)=\{\nabla f(x)\}$.
 
 \emph{Step 2: the remainder in (ii).} Let $\subd f(x)=\{g\}$ and let
-$(r,G)$ be a local Lipschitz pair of $f$ at $x$. For $h\in B(0,r)$ put
+$r>0$ be such that $B(x,r)\subset\dom f$. For $h\in\R^n$ put
 \[
-  \phi(h)=f(x+h)-f(x)-\inner gh .
+  \phi(h)=f(x+h)-f(x)-\inner gh\in\Rx ;
 \]
+$\phi(h)$ is finite for $h\in B(0,r)$, because then $x+h\in\dom f$.
 We must show that $\phi(h)/\norm h\to0$ as $h\to0$
 (\acml{Definition~6.3}). Three properties of $\phi$ are used.
-(a) $\phi(h)\ge0$, by~\eqref{subgradients:eq:subgradient} at $y=x+h$.
-(b) $\phi$ is convex on the ball $B(0,r)$: for $h,k\in B(0,r)$ and
-$t\in[0,1]$, convexity of $f$ gives
-$f(x+(1-t)h+tk)\le(1-t)f(x+h)+tf(x+k)$, and subtracting
+(a) $\phi(h)\ge0$ for all $h$, by~\eqref{subgradients:eq:subgradient}
+at $y=x+h$.
+(b) $\phi:\R^n\to\Rx$ is convex: for $h,k\in\R^n$ and
+$t\in[0,1]$, the point $x+(1-t)h+tk$ is $(1-t)(x+h)+t(x+k)$, so
+convexity of $f$ gives
+$f(x+(1-t)h+tk)\le(1-t)f(x+h)+tf(x+k)$, and subtracting the real number
 $f(x)+\inner g{(1-t)h+tk}=(1-t)\bigl(f(x)+\inner gh\bigr)
 +t\bigl(f(x)+\inner gk\bigr)$ from both sides gives
 $\phi((1-t)h+tk)\le(1-t)\phi(h)+t\phi(k)$.
@@ -1037,8 +1045,9 @@ so that $h_i=\abs{h_i}s_i$. Then
   \bigl(\tau s_ie_i\bigr),\qquad\frac{\abs{h_i}}\tau\ge0,\qquad
   \sum_{i=1}^n\frac{\abs{h_i}}\tau=1 :
 \]
-$h$ is a convex combination of the points $\tau s_ie_i$, which are in
-$B(0,r)$ because $\tau\le\tau_0<r$. By (b) and Jensen's inequality for
+$h$ is a convex combination of the points $\tau s_ie_i$, each of which
+is one of the points $\tau e_i$, $-\tau e_i$
+of~\eqref{subgradients:eq:axes}. By (b) and Jensen's inequality for
 finitely many points (\cref{functions:prop:jensen}), and then
 by~\eqref{subgradients:eq:axes},
 \[
@@ -1324,7 +1333,7 @@ this second fact.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=1.75]
+\begin{tikzpicture}[scale=1.3]
   \draw[->, black!60] (-2.5,0) -- (2.75,0) node[below, font=\small]
     {$y_1$};
   \draw[->, black!60] (0,-1.2) -- (0,1.3) node[left, font=\small]
@@ -1341,22 +1350,20 @@ this second fact.
     {$\xs$};
   \node[bookpitfall, font=\scriptsize, anchor=north west]
     at (0.62,-0.86) {$x-0.4\,g$};
-  \node[font=\scriptsize, anchor=south west] at (0.12,0.47) {$f=1$};
+  \node[font=\scriptsize] at (-0.5,-0.53) {$f=1$};
   \node[black!60, font=\scriptsize, anchor=south west] at (1.4,0.44)
     {$f=2.2$};
   \node[bookaccent, font=\scriptsize, anchor=south east]
     at (-0.85,0.95) {$\norm{y-\xs}=1$};
   \draw[bookaccent, thin] (-0.87,0.97) -- (-0.74,0.7);
 \end{tikzpicture}
-\caption{The pitfall ``A negative subgradient need not be a descent
-direction''. Level sets $\{f=1\}$ (black, thick) and $\{f=2.2\}$
-(grey) of $f(y)=\abs{y_1}+2\abs{y_2}$, the point $x=(1,0)$ and the
-minimizer $\xs=(0,0)$ (green dot). The red arrow goes from $x$ to
-$x-0.4\,g=(0.6,-0.8)$ for the subgradient $g=(1,2)$: the arrow leaves
-the level set $\{f=1\}$ outwards and ends on the level set
-$\{f=2.2\}$, so $f$ increases from $1$ to $2.2$; but the arrow stays
-inside the dashed blue circle of centre $\xs$ through $x$, and ends on
-this circle.}
+\caption{Level sets $\{f=1\}$ (black, thick) and $\{f=2.2\}$ (grey) of
+$f(y)=\abs{y_1}+2\abs{y_2}$, the point $x=(1,0)$ and the minimizer
+$\xs=(0,0)$ (green dot). The red arrow goes from $x$ to
+$x-0.4\,g=(0.6,-0.8)$ for the subgradient $g=(1,2)$: the arrow ends on
+the level set $\{f=2.2\}$, so $f$ increases from $1$ to $2.2$; but the
+arrow stays inside the dashed blue circle of centre $\xs$ through $x$,
+and ends on this circle.}
 \label{subgradients:fig:descent}
 \end{figure}
 
@@ -1524,8 +1531,8 @@ at $x$? Yes, as soon as $f$ does not jump down at $x$.
 \label{subgradients:prop:closed-graph}
 Let $f:\R^n\to\Rx$ be a proper convex function. Let $x_k\to x$ in
 $\R^n$ and $g_k\to g$ in $\R^n$, with $g_k\in\subd f(x_k)$ for every
-$k$. Assume that $f$ is closed, or that $x\in\intr\dom f$. Then
-$x\in\dom f$ and $g\in\subd f(x)$.
+$k$. Assume that $f$ is closed, or that $x\in\ri\dom f$ (for instance
+$x\in\intr\dom f$). Then $x\in\dom f$ and $g\in\subd f(x)$.
 \end{proposition}
 
 \begin{proof}
@@ -1534,12 +1541,18 @@ at $x_k$; the hypothesis gives $\liminf_kf(x_k)\ge f(x)$, which is the
 only thing needed about the values $f(x_k)$.
 
 \emph{Step 1: $\liminf_{k\to\infty}f(x_k)\ge f(x)$.} If $f$ is closed,
-$f$ is lower semicontinuous (\cref{functions:prop:closed}), which is
-this inequality. If $x\in\intr\dom f$, then $f$ is continuous at $x$
-(\cref{functions:thm:continuity}) and $f(x_k)\to f(x)$.
+$f$ is lower semicontinuous (\cref{functions:prop:closed}), in
+particular at $x$; therefore, by \cref{functions:lem:liminf},
+$\liminf_kf(x_k)\ge f(x)$. If
+$x\in\ri\dom f$, \cref{functions:thm:continuity} gives $r>0$ and
+$G_0\ge0$ such that $V=B(x,r)\cap\aff\dom f\subset\dom f$ and
+$\abs{f(y)-f(z)}\le G_0\norm{y-z}$ for $y,z\in V$. Every $x_k$ is in
+$\dom f$, because $\subd f(x_k)\ne\varnothing$, hence in $\aff\dom f$,
+and $x_k\in B(x,r)$ for $k$ large; so
+$\abs{f(x_k)-f(x)}\le G_0\norm{x_k-x}\to0$, and $f(x_k)\to f(x)$.
 
-\emph{Step 2: the limit.} Let $y\in\dom f$. For every $k$, since
-$g_k\in\subd f(x_k)$,
+\emph{Step 2: the limit.} Let $y\in\dom f$ (there is one: $f$ is
+proper). For every $k$, since $g_k\in\subd f(x_k)$,
 \[
   f(x_k)\le f(y)-\inner{g_k}{y-x_k} .
 \]
@@ -1628,12 +1641,13 @@ all $x\in K$ and all $g\in\subd f(x)$.
 \begin{proof}
 By contradiction. If no such $G$ exists, there are $x_k\in K$ and
 $g_k\in\subd f(x_k)$ with $\norm{g_k}>k$ for every $k\ge1$. Since $K$
-is compact, a subsequence $(x_{k_j})$ converges to a point $x\in K$. Let
-$(r,G)$ be a local Lipschitz pair of $f$ at $x$. The ball $B(x,r)$ is a
-non-empty open convex subset of $\dom f$ on which $f$ is $G$-Lipschitz;
-therefore, by \cref{subgradients:prop:lipschitz}, $\norm g\le G$ for
-every subgradient $g$ at a point of $B(x,r)$. For $j$ large,
-$x_{k_j}\in B(x,r)$, so $\norm{g_{k_j}}\le G$, while
+is compact, a subsequence $(x_{k_j})$ converges to a point $x\in K$
+(\acml{Theorem~4.17}), and $x\in\intr\dom f$. Let
+$(r,G_0)$ be a local Lipschitz pair of $f$ at $x$. The ball $B(x,r)$ is
+a non-empty open convex subset of $\dom f$ on which $f$ is
+$G_0$-Lipschitz; therefore, by \cref{subgradients:prop:lipschitz},
+$\norm g\le G_0$ for every subgradient $g$ at a point of $B(x,r)$. For
+$j$ large, $x_{k_j}\in B(x,r)$, so $\norm{g_{k_j}}\le G_0$, while
 $\norm{g_{k_j}}>k_j\to+\infty$: a contradiction.
 \end{proof}
 
@@ -1766,11 +1780,14 @@ with values in $\Rx$, and the sets
   C_1=\{(y,s)\in\R^n\times\R:s\ge f_1(y)\},\qquad
   C_2=\{(y,s)\in\R^n\times\R:s\le-h_1(y)\} .
 \]
-The function $f_1$ is $f$ plus an affine function, so $f_1$ is convex
-with $\dom f_1=\dom f$, and $C_1=\epi f_1$ is convex
+(For $y\notin\dom h$, $-h_1(y)=-\infty$ and no point $(y,s)$ is in
+$C_2$.) The function $f_1$ is $f$ plus an affine function, so $f_1$ is
+convex with $\dom f_1=\dom f$, and $C_1=\epi f_1$ is convex
 (\cref{functions:prop:epigraph}). The set $C_2$ is the image of the
-convex set $\epi h_1$ under the linear map $(y,s)\mapsto(y,-s)$, so
-$C_2$ is convex (\cref{sets:prop:operations}). Both are non-empty:
+convex set $\epi h_1$ (the function $h_1$ is $h$ minus a constant,
+hence convex with $\dom h_1=\dom h$) under the linear map
+$(y,s)\mapsto(y,-s)$, so $C_2$ is convex
+(\cref{sets:prop:operations}). Both are non-empty:
 $(x,0)\in C_1\cap C_2$ because $f_1(x)=0=h_1(x)$. Finally, since
 $g\in\subd(f+h)(x)$,
 \begin{equation}
@@ -1787,10 +1804,11 @@ $(y,s+1)$ is in $C_1$. For $\eps>0$, the point
 \]
 is an affine combination of two points of $C_1$, so it is in
 $\aff C_1$, at distance $\eps$ from $(y,s)$. By the definition of the
-relative interior (\cref{sets:def:relative-interior}), the points of
-$\aff C_1$ close enough to $(y,s)$ are in $C_1$: for $\eps$ small
-enough, $(y,s-\eps)\in C_1$, that is $s-\eps\ge f_1(y)$, hence
-$s>f_1(y)$. On the other hand $(y,s)\in C_2$ gives $s\le-h_1(y)$.
+relative interior (\cref{sets:def:relative-interior}), there is $r>0$
+such that the points of $\aff C_1$ at distance less than $r$ from
+$(y,s)$ are in $C_1$: for $0<\eps<r$, $(y,s-\eps)\in C_1$, that is
+$s-\eps\ge f_1(y)$, hence $s>f_1(y)$. On the other hand $(y,s)\in C_2$
+gives $s\le-h_1(y)$.
 Together, $f_1(y)<s\le-h_1(y)$, so $f_1(y)+h_1(y)<0$, which
 contradicts~\eqref{subgradients:eq:sum-positive}. Hence
 $\ri C_1\cap\ri C_2=\varnothing$.
@@ -1872,13 +1890,15 @@ For $k=1$ both statements are trivial. Let $k\ge2$ and assume both
 statements for $k-1$ functions (the first $k-1$ relative interiors
 have a common point, since all $k$ have one). Put
 $F=f_1+\dots+f_{k-1}$, a convex function
-(\cref{functions:prop:operations}). By the induction hypothesis,
+(\cref{functions:prop:operations}), which is proper because
+$\dom F=\dom f_1\cap\dots\cap\dom f_{k-1}$ contains that common point.
+By the induction hypothesis,
 $\ri\dom F=\ri\dom f_1\cap\dots\cap\ri\dom f_{k-1}$, so
 \[
   \ri\dom F\cap\ri\dom f_k=\ri\dom f_1\cap\dots\cap\ri\dom f_k
-  \ne\varnothing ;
+  \ne\varnothing .
 \]
-in particular $F$ is proper. Since $\dom(F+f_k)=\dom F\cap\dom f_k$ and
+Since $\dom(F+f_k)=\dom F\cap\dom f_k$ and
 the relative interiors of the convex sets $\dom F$ and $\dom f_k$ have
 a common point, \cref{sets:prop:ri-operations} (intersection) gives
 $\ri\dom(F+f_k)=\ri\dom F\cap\ri\dom f_k$, which
@@ -1953,55 +1973,6 @@ $2y_1^2+2y_2^2<0$. Only inclusion (i) of \cref{subgradients:thm:sum}
 remains.
 \end{example*}
 
-\begin{example}[Soft thresholding]
-\label{subgradients:ex:soft}
-Let $a\in\R$ and $c>0$, and minimise over $x\in\R$
-\[
-  F(x)=\tfrac12(x-a)^2+c\abs x .
-\]
-This is the lasso in one variable: a least-squares term that pulls $x$
-towards $a$ and a penalty that pulls $x$ towards $0$. Both terms are
-finite and convex, the first is differentiable with derivative $x-a$,
-so by \cref{subgradients:prop:differentiable}(i),
-\cref{subgradients:prop:scaling}, \cref{subgradients:ex:abs} and
-\cref{subgradients:thm:sum}(ii),
-\[
-  \subd F(x)=\{x-a\}+c\,\subd\abs{\,\cdot\,}(x)=
-  \begin{cases}
-    \{x-a-c\}&\text{if }x<0,\\
-    [-a-c,-a+c]&\text{if }x=0,\\
-    \{x-a+c\}&\text{if }x>0 .
-  \end{cases}
-\]
-By \cref{subgradients:prop:optimality}, $x$ minimises $F$ if and only
-if $0\in\subd F(x)$:
-\begin{itemize}
-  \item $x>0$ and $x-a+c=0$: this is $x=a-c$, possible exactly when
-        $a>c$;
-  \item $x<0$ and $x-a-c=0$: this is $x=a+c$, possible exactly when
-        $a<-c$;
-  \item $x=0$ and $-a-c\le0\le-a+c$: this is $-c\le a\le c$.
-\end{itemize}
-The three cases cover all $a\in\R$ and exclude each other, so the
-minimizer exists, is unique, and is the \emph{soft-thresholding} of
-$a$ at level $c$:
-\[
-  S_c(a)=
-  \begin{cases}
-    a-c&\text{if }a>c,\\
-    0&\text{if }-c\le a\le c,\\
-    a+c&\text{if }a<-c .
-  \end{cases}
-\]
-For $c=1$: $S_1(2.5)=1.5$, $S_1(0.6)=0$ and $S_1(-3)=-2$
-(\cref{subgradients:fig:soft}). The minimizer is \emph{exactly} $0$ for
-a whole interval of values of $a$: at $x=0$ the subdifferential of
-$c\abs{\,\cdot\,}$ is the interval $[-c,c]$, which can absorb the
-derivative $-a$ of the smooth term as long as $\abs a\le c$. A smooth
-penalty such as $cx^2$ has the single slope $0$ at $x=0$ and gives
-$x=0$ only for $a=0$.
-\end{example}
-
 \begin{figure}[H]
 \noindent
 \begin{tikzpicture}
@@ -2047,6 +2018,57 @@ and the diagonal (dashed grey); the dots are $S_1(2.5)=1.5$ (blue),
 $S_1(0.6)=0$ (orange) and $S_1(-3)=-2$ (black).}
 \label{subgradients:fig:soft}
 \end{figure}
+
+\begin{example}[Soft thresholding]
+\label{subgradients:ex:soft}
+Let $a\in\R$ and $c>0$, and minimise over $x\in\R$
+\[
+  F(x)=\tfrac12(x-a)^2+c\abs x .
+\]
+This is the lasso in one variable: a least-squares term that pulls $x$
+towards $a$ and a penalty that pulls $x$ towards $0$
+(\cref{subgradients:fig:soft}, left, shows $F$ for $c=1$ and two values
+of $a$). Both terms are
+finite and convex, the first is differentiable with derivative $x-a$,
+so by \cref{subgradients:prop:differentiable}(i),
+\cref{subgradients:prop:scaling}, \cref{subgradients:ex:abs} and
+\cref{subgradients:thm:sum}(ii),
+\[
+  \subd F(x)=\{x-a\}+c\,\subd\abs{\,\cdot\,}(x)=
+  \begin{cases}
+    \{x-a-c\}&\text{if }x<0,\\
+    [-a-c,-a+c]&\text{if }x=0,\\
+    \{x-a+c\}&\text{if }x>0 .
+  \end{cases}
+\]
+By \cref{subgradients:prop:optimality}, $x$ minimises $F$ if and only
+if $0\in\subd F(x)$:
+\begin{itemize}
+  \item $x>0$ and $x-a+c=0$: this is $x=a-c$, possible exactly when
+        $a>c$;
+  \item $x<0$ and $x-a-c=0$: this is $x=a+c$, possible exactly when
+        $a<-c$;
+  \item $x=0$ and $-a-c\le0\le-a+c$: this is $-c\le a\le c$.
+\end{itemize}
+The three cases cover all $a\in\R$ and exclude each other, so the
+minimizer exists, is unique, and is the \emph{soft-thresholding} of
+$a$ at level $c$:
+\[
+  S_c(a)=
+  \begin{cases}
+    a-c&\text{if }a>c,\\
+    0&\text{if }-c\le a\le c,\\
+    a+c&\text{if }a<-c .
+  \end{cases}
+\]
+For $c=1$: $S_1(2.5)=1.5$, $S_1(0.6)=0$ and $S_1(-3)=-2$
+(\cref{subgradients:fig:soft}). The minimizer is \emph{exactly} $0$ for
+a whole interval of values of $a$: at $x=0$ the subdifferential of
+$c\abs{\,\cdot\,}$ is the interval $[-c,c]$, which can absorb the
+derivative $-a$ of the smooth term as long as $\abs a\le c$. A smooth
+penalty such as $cx^2$ has the single slope $0$ at $x=0$ and gives
+$x=0$ only for $a=0$.
+\end{example}
 
 \begin{example}[The median]
 \label{subgradients:ex:median}
@@ -2274,7 +2296,8 @@ finite on a ball around $x$ on which all the $f_i$ are finite, so
 $x\in\intr\dom f$.
 
 \emph{Step 1: near $x$, only the active functions matter.} If all
-indices are active, put $\rho=+\infty$. Otherwise let
+indices are active, put $\rho=+\infty$ and read $B(x,\rho)$ as $\R^n$;
+then $f=\max_{j\in I(x)}f_j$ everywhere. Otherwise let
 $\delta=f(x)-\max_{i\notin I(x)}f_i(x)>0$. Every $f_j$ is continuous at
 $x$ (\cref{functions:thm:continuity}), so there is $\rho>0$ such that
 $\abs{f_j(y)-f_j(x)}<\frac\delta2$ for all $j$ and all $y\in B(x,\rho)$.
@@ -2734,7 +2757,7 @@ is differentiable everywhere (\cref{subgradients:fig:eigen}).
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=10.5cm, height=6cm, xmin=-0.5, xmax=1.5, ymin=1.2,
+\begin{axis}[width=10.5cm, height=4.4cm, xmin=-0.5, xmax=1.5, ymin=1.2,
     ymax=2.7, xlabel={$t$}, xtick={-0.5,0,0.5,1,1.5},
     ytick={1.5,2,2.5}, tick label style={font=\scriptsize},
     label style={font=\small}, legend style={font=\scriptsize,
@@ -2755,13 +2778,11 @@ is differentiable everywhere (\cref{subgradients:fig:eigen}).
 \end{tikzpicture}
 \caption{The largest eigenvalue along a line of symmetric matrices
 (\cref{subgradients:ex:eigenvalue-line}), computed numerically. Black:
-$\psi(t)=\lambda_{\max}(\diag(2-t,1+t))=\max\{2-t,1+t\}$, with a kink
-at $t=\frac12$ (black dot) where the eigenvalue $\frac32$ is double.
+$\psi(t)=\max\{2-t,1+t\}$, with a kink at $t=\frac12$ (black dot).
 Blue: three affine minorants touching at the kink, with the slopes
-$-0.6$, $0$ and $0.5$, all in $\subd\psi(\frac12)=[-1,1]$. Dashed
-orange: the same line with the off-diagonal entries $\subgeigeps$
-added to the matrices; the two eigenvalues stay at least $\subgeiggap$
-apart and the kink is rounded.}
+$-0.6$, $0$ and $0.5$. Dashed orange: the same line with the
+off-diagonal entries $\subgeigeps$ added; the two eigenvalues stay at
+least $\subgeiggap$ apart and the kink is rounded.}
 \label{subgradients:fig:eigen}
 \end{figure}
 
@@ -2851,10 +2872,10 @@ When $f$ is finite on $\R^n$ the hypothesis of (ii) holds, because
 $\ri\dom f=\R^n$ and $\ri C\ne\varnothing$. If moreover $f$ is
 differentiable at $x$, then $\subd f(x)=\{\nabla f(x)\}$ and the
 condition is $\inner{\nabla f(x)}{y-x}\ge0$ for all $y\in C$. When $C$
-is described by inequalities and equalities, the normal cone
-$\ncone Cx$ is generated by the gradients of the active constraints,
-and the condition becomes the Karush--Kuhn--Tucker conditions of
-\cref{ch:lagrangian}.
+is described by inequalities and equalities, \cref{ch:lagrangian} shows
+that, under a condition on the constraints, the normal cone $\ncone Cx$
+is generated by the gradients of the active constraints; the condition
+then becomes the Karush--Kuhn--Tucker conditions.
 
 \begin{figure}[H]
 \centering
@@ -2929,8 +2950,10 @@ $\inner{\tilde g}{y-x}=-0.6+2\cdot0.2=-0.2<0$. The theorem asks for
 \emph{one} subgradient with the property, not for all of them. In
 terms of sets: $\subd f(x)=[-1,1]\times\{2\}$ (by the sum rule and
 \cref{subgradients:ex:abs}; the term $2y_2$ has the gradient $(0,2)$
-and $y\mapsto\abs{y_1}$ has the subdifferential $[-1,1]\times\{0\}$ at
-points with $y_1=0$), the vector $(0,-2)$ is in $\ncone Cx$, and
+and $y\mapsto\abs{y_1}$, which is $\abs{\,\cdot\,}$ composed with the
+linear map of matrix $(1\ \ 0)$, has the subdifferential
+$\{(s,0):s\in[-1,1]\}=[-1,1]\times\{0\}$ at points with $y_1=0$, by
+\cref{subgradients:thm:chain}(ii)), the vector $(0,-2)$ is in $\ncone Cx$, and
 $0=(0,2)+(0,-2)$.
 \end{example}
 
@@ -3003,19 +3026,26 @@ The chapter follows the order of Beck, Chapter~3: Section~3.1
 (closedness, convexity, non-emptiness and boundedness: Theorems~3.9,
 3.14 and 3.18), 3.3 (directional derivatives, the max formula,
 Theorem~3.26, and differentiability, Theorem~3.33), 3.4 (calculus: sum
-rule, Theorem~3.40, which Beck quotes from Rockafellar's \emph{Convex
-Analysis}, Theorem~23.8; affine maps, Theorem~3.43; maximum,
-Theorem~3.50), 3.6 (Lipschitz continuity, Theorem~3.61) and 3.7
+rule, Theorem~3.40, which Beck quotes without proof from Rockafellar's
+\emph{Convex Analysis}, Theorem~23.8; affine maps, Theorem~3.43, where
+equality is proved for interior points only; maximum, Theorem~3.50),
+3.6 (Lipschitz continuity, Theorem~3.61) and 3.7
 (Fermat's rule and optimality over a convex set, Theorems~3.63
 and~3.67). Nesterov, Sections~3.1.5 and~3.1.6, treats the same
 material for points of the interior of the domain (the max formula is
 Theorem~3.1.17, the rules for sums, maxima and suprema are
 Lemmas~3.1.12 to~3.1.14). Gallier--Quaintance, Sections~15.2 to~15.5,
 follows Rockafellar (sum and affine composition:
-Propositions~15.16 and~15.17). Boyd--Vandenberghe does not use
+Propositions~15.16 and~15.17, quoted there from Rockafellar's
+Theorems~23.8 and~23.9; the hypothesis of
+\cref{subgradients:thm:chain}(ii) is the one of Proposition~15.17).
+Rockafellar's book was not consulted for this chapter: its theorem
+numbers are given as Beck and Gallier--Quaintance cite them, and the
+proofs here do not rely on it. Boyd--Vandenberghe does not develop
 subgradients. The proof of the sum rule given here separates two
 convex sets of $\R^n\times\R$ with \cref{separation:thm:proper}; the
-proof of Danskin's theorem uses the monotone quotient of
+proof of the chain rule reduces it to the sum rule on a product space;
+the proof of Danskin's theorem uses the monotone quotient of
 \cref{subgradients:prop:directional}.
 \end{sources}
 
@@ -3032,8 +3062,9 @@ proof of Danskin's theorem uses the monotone quotient of
         $d$ at interior points, and
         $f'(x;d)=\max_{g\in\subd f(x)}\inner gd$
         (\cref{subgradients:prop:directional,subgradients:thm:max-formula}).
-        $f$ is differentiable at $x$ if and only if $\subd f(x)$ is a
-        single point (\cref{subgradients:prop:differentiable}).
+        At a point $x\in\intr\dom f$, $f$ is differentiable if and only
+        if $\subd f(x)$ is a single point
+        (\cref{subgradients:prop:differentiable}).
   \item $x$ minimises $f$ if and only if $0\in\subd f(x)$; subgradients
         are monotone, bounded by $G$ exactly when $f$ is $G$-Lipschitz,
         and give a quadratic minorant when $f$ is strongly convex
