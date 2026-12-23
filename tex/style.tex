@@ -1,0 +1,228 @@
+% =====================================================================
+%  style.tex -- theorem environments, boxes, notation and layout shared
+%  by the book and its solutions (see STYLE.md).  The visual language is
+%  the one of the other books of the series.
+% =====================================================================
+
+% ---------- fonts ------------------------------------------------------
+\usepackage[sc]{mathpazo}
+\linespread{1.06}
+
+% ---------- palette ----------------------------------------------------
+\definecolor{bookaccent}{RGB}{31,78,121}     % headings, theorem frames
+\definecolor{bookdef}{RGB}{34,110,72}        % definitions
+\definecolor{bookexample}{RGB}{176,96,16}    % examples
+\definecolor{bookintuition}{RGB}{70,110,170} % "In words" boxes
+\definecolor{bookkey}{RGB}{120,60,140}       % key ideas
+\definecolor{bookpitfall}{RGB}{170,40,40}    % pitfalls
+\definecolor{bookml}{RGB}{20,120,120}        % machine learning threads
+\definecolor{booksources}{RGB}{110,90,40}    % the source books
+\definecolor{booksummary}{RGB}{60,60,60}     % chapter summary
+
+% ---------- theorem-like environments ------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{axiom}[theorem]{Axiom}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}{Exercise}[chapter]
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{exercise}{Exercise}{Exercises}
+\crefname{axiom}{Axiom}{Axioms}
+
+% ---------- headings -----------------------------------------------------
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\color{bookaccent}}
+  {\scshape\large \chaptertitlename\ \thechapter}
+  {6pt}
+  {\Huge\bfseries\color{black}\raggedright}
+  [\vspace{2pt}{\color{bookaccent}\titlerule[1pt]}]
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}
+  {\normalfont\Large\bfseries}{\color{bookaccent}\thesection}{0.8em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries}{\color{bookaccent}\thesubsection}{0.8em}{}
+\titleformat{\paragraph}[runin]
+  {\normalfont\normalsize\bfseries}{\theparagraph}{0.5em}{}
+
+\newcommand{\chaptersubtitle}[1]{%
+  \vspace*{-10pt}{\large\itshape\color{bookaccent!80!black} #1\par}%
+  \vspace{14pt}}
+
+% ---------- boxed theorem-like environments ------------------------------
+\tcbset{
+  bookthm/.style={enhanced, breakable, boxrule=0pt, frame hidden,
+    sharp corners, borderline west={2.5pt}{0pt}{#1}, colback=#1!5!white,
+    left=8pt, right=6pt, top=4pt, bottom=4pt, before skip=10pt,
+    after skip=10pt},
+  bookbox/.style={enhanced, breakable, sharp corners, boxrule=0.6pt,
+    colframe=#1, colback=#1!4!white, coltitle=white, colbacktitle=#1,
+    fonttitle=\bfseries\small, left=8pt, right=8pt, top=5pt, bottom=5pt,
+    before skip=12pt, after skip=10pt,
+    attach boxed title to top left={xshift=8pt, yshift=-2mm},
+    boxed title style={sharp corners, boxrule=0pt}},
+}
+\tcolorboxenvironment{theorem}{bookthm=bookaccent}
+\tcolorboxenvironment{proposition}{bookthm=bookaccent}
+\tcolorboxenvironment{lemma}{bookthm=bookaccent}
+\tcolorboxenvironment{corollary}{bookthm=bookaccent}
+\tcolorboxenvironment{definition}{bookthm=bookdef}
+\tcolorboxenvironment{axiom}{bookthm=bookdef}
+\tcolorboxenvironment{example}{bookthm=bookexample}
+% unnumbered example, with the look of an example: for worked examples and
+% counterexamples added without renumbering the results that follow.  It
+% takes a title and a label, and is cited by title and page.
+\ifcsname example*\endcsname\else
+  \theoremstyle{definition}\newtheorem*{example*}{Example}
+  \tcolorboxenvironment{example*}{bookthm=bookexample}
+\fi
+
+% ---------- pedagogical boxes ---------------------------------------------
+\newtcolorbox{intuition}[1][In words]{bookbox=bookintuition, title={#1}}
+\newtcolorbox{keyidea}[1][Key idea]{bookbox=bookkey, title={#1}}
+\newtcolorbox{pitfall}[1][Pitfall]{bookbox=bookpitfall, title={#1}}
+\newtcolorbox{mlthread}[1][Machine learning]{bookbox=bookml, title={#1}}
+% where the material of a chapter is in the textbooks
+\newtcolorbox{sources}[1][In the textbooks]{bookbox=booksources,
+  title={#1}}
+
+% ---------- chapter frame --------------------------------------------------
+\newcommand{\prerequisites}[1]{%
+  \par\smallskip\noindent{\color{bookaccent}\textbf{Prerequisites.}} #1\par}
+\newtcolorbox{chapterintro}{enhanced, breakable, sharp corners, boxrule=0pt,
+  frame hidden, colback=bookaccent!6!white,
+  borderline north={1pt}{0pt}{bookaccent},
+  borderline south={1pt}{0pt}{bookaccent},
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  before upper={\noindent{\color{bookaccent}%
+    \textbf{In this chapter}}\par\smallskip}}
+\newtcolorbox{chaptersummary}{bookbox=booksummary, title={Summary}}
+\newtcolorbox{chapterplan}{enhanced, breakable, sharp corners,
+  boxrule=0.6pt, colframe=black!35, colback=black!3!white, left=8pt,
+  right=8pt, top=6pt, bottom=6pt,
+  before upper={\noindent\textbf{Planned contents}
+    {\small(this chapter is not written yet)}\par\smallskip}}
+
+\newcommand{\hint}[1]{\par\noindent{\small\itshape Hint: #1}}
+
+% ---------- unnumbered items and page layout -------------------------------
+% \pagelabel{prefix:box:name}: a label for an unnumbered box or a run-in
+% paragraph.  The item is then cited by its title and page,
+% "<title> (p.~\pageref{prefix:box:name})", never by its position.  It
+% starts the paragraph, so that the label stays on the page of the text.
+\newcommand{\pagelabel}[1]{\leavevmode\phantomsection\label{#1}\ignorespaces}
+% \bookroom{length}: start a new page unless that much room is left on the
+% current one (keeps a statement, its figure and the text that uses the
+% figure together).  It is the hard \Needspace of the package needspace;
+% the soft \needspace is not used, because under \raggedbottom it can
+% break a page that still has room.
+\newcommand{\bookroom}[1]{\par\Needspace{#1}}
+
+% ---------- lists right after a run-in theorem head start on a new line ----
+\makeatletter
+\newcommand{\book@listnewline}{\if@inlabel\leavevmode\fi}
+\AtBeginEnvironment{enumerate}{\book@listnewline}
+\AtBeginEnvironment{itemize}{\book@listnewline}
+\AtBeginEnvironment{description}{\book@listnewline}
+\makeatother
+
+% ---------- notation (see STYLE.md) ----------------------------------------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\K}{\mathbb{K}}                   % the field R or C
+\newcommand{\eps}{\varepsilon}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\inner}[2]{\left\langle #1, #2\right\rangle} % inner product
+\newcommand{\id}{\mathrm{id}}                  % identity map
+\newcommand{\Pow}{\mathcal{P}}                 % power set
+\DeclareMathOperator{\sign}{sign}              % sign of a real number
+\renewcommand{\Re}{\operatorname{Re}}          % real part
+\renewcommand{\Im}{\operatorname{Im}}          % imaginary part
+\newcommand{\conj}[1]{\overline{#1}}           % complex conjugate
+\newcommand{\dd}{\,\mathrm{d}}                 % differential d
+
+% ---------- linear algebra -------------------------------------------------
+\DeclareMathOperator{\spn}{span}               % linear span
+\DeclareMathOperator{\tr}{tr}                  % trace
+\DeclareMathOperator{\rank}{rank}              % rank
+\DeclareMathOperator{\diag}{diag}              % diagonal matrix
+\DeclareMathOperator{\Ker}{ker}                % kernel (null space)
+\DeclareMathOperator{\Img}{im}                 % image (range)
+\newcommand{\tp}{^{\mathsf T}}                 % transpose: A\tp, u\tp v
+\newcommand{\pinv}[1]{#1^{+}}                  % Moore--Penrose inverse (not the dual cone)
+\newcommand{\Sym}{\mathcal{S}}                 % symmetric matrices S_n
+\newcommand{\psd}{\succeq}                     % Loewner order A \psd B
+
+% ---------- probability ------------------------------------------------------
+\newcommand{\Prob}{\mathbb{P}}                 % probability
+\newcommand{\E}{\mathbb{E}}                    % expectation, always \E[X]
+\DeclareMathOperator{\Var}{Var}                % variance
+\newcommand{\cond}{\,\vert\,}                  % conditioning bar
+\newcommand{\KL}[2]{D\bigl(#1\,\Vert\,#2\bigr)} % Kullback--Leibler
+
+% ---------- convex analysis --------------------------------------------------
+\newcommand{\Rx}{\R\cup\{+\infty\}}            % values of convex functions
+\DeclareMathOperator{\conv}{conv}              % convex hull
+\DeclareMathOperator{\aff}{aff}                % affine hull
+\DeclareMathOperator{\cone}{cone}              % convex cone generated
+\DeclareMathOperator{\intr}{int}               % interior
+\DeclareMathOperator{\ri}{ri}                  % relative interior
+\DeclareMathOperator{\cl}{cl}                  % closure
+\DeclareMathOperator{\ext}{ext}                % extreme points
+\DeclareMathOperator{\dom}{dom}                % effective domain
+\DeclareMathOperator{\epi}{epi}                % epigraph
+\DeclareMathOperator{\prox}{prox}              % proximal operator
+\DeclareMathOperator{\dist}{dist}              % distance to a set
+\newcommand{\proj}[1]{P_{#1}}                  % projection on a set
+\newcommand{\polar}[1]{#1^{\circ}}             % polar cone
+\newcommand{\dcone}[1]{#1^{+}}                 % dual cone, -polar
+\newcommand{\ncone}[2]{N_{#1}(#2)}             % normal cone to #1 at #2
+\newcommand{\chf}[1]{\iota_{#1}}               % indicator function, 0/+infty
+\newcommand{\supf}[1]{\sigma_{#1}}             % support function
+\newcommand{\cj}[1]{#1^{*}}                    % conjugate function
+\newcommand{\subd}{\partial}                   % subdifferential
+\newcommand{\xs}{x_{\star}}                    % a minimizer
+\newcommand{\fs}{f_{\star}}                    % the minimum value
+\newcommand{\Lag}{\mathcal{L}}                 % Lagrangian
+\newcommand{\simplex}[1]{\Delta_{#1}}          % probability simplex
+\DeclareMathOperator*{\argmin}{arg\,min}       % set of minimizers
+\DeclareMathOperator*{\argmax}{arg\,max}       % set of maximizers
+
+% results of the other books of the series, cited by number
+\newcommand{\acml}[1]{\emph{Advanced Calculus for Machine Learning}, #1}
+\newcommand{\topo}[1]{\emph{Topology}, #1}
+\newcommand{\linalg}[1]{\emph{Linear and Multilinear Algebra}, #1}
+\newcommand{\realan}[1]{\emph{Real Analysis}, #1}
+\newcommand{\measure}[1]{\emph{Measure Theory}, #1}
+\newcommand{\funcan}[1]{\emph{Functional Analysis}, #1}
+\newcommand{\diffgeo}[1]{\emph{Differential Geometry}, #1}
+\newcommand{\proba}[1]{\emph{Probability for Machine Learning}, #1}
+
+% ---------- layout -------------------------------------------------------
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+\numberwithin{equation}{chapter}
+\numberwithin{figure}{chapter}
+\allowdisplaybreaks
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 2pt}
+\setlength{\emergencystretch}{1.5em}  % fewer overfull lines
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[RE]{\small\nouppercase{\leftmark}}
+\fancyhead[LO]{\small\nouppercase{\rightmark}}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
