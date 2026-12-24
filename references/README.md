@@ -8,9 +8,9 @@
 | Y. Nesterov, *Lectures on Convex Optimization*, 2nd ed., Springer, 2018 | acceleration, lower bounds, self-concordance |
 | S. Bubeck, *Convex Optimization: Algorithms and Complexity*, 2015 (arXiv 1405.4980) | lower bounds, mirror descent, Ch. 14 |
 | G. Peyré, M. Cuturi, *Computational Optimal Transport*, 2019 (arXiv 1803.00567) | Ch. 16 |
-| S. G. Krantz, *Convex Analysis*, CRC Press | Part I, calibration |
+| S. G. Krantz, *Convex Analysis*, CRC Press | Part I |
 | R. T. Rockafellar, *Convex Analysis*, Princeton University Press, 1970 | Ch. 1: relative interiors (Section 6, Theorems 6.1 to 6.5) |
-| M. Moklyachuk, *Convex Optimization: Introductory Course*, Wiley | calibration |
+| M. Moklyachuk, *Convex Optimization: Introductory Course*, Wiley | Parts I, II |
 | S. Shalev-Shwartz, S. Ben-David, *Understanding Machine Learning* | Ch. 14-15 |
 | M. Mohri, A. Rostamizadeh, A. Talwalkar, *Foundations of Machine Learning*, 2nd ed. | Ch. 14-15 |
 | S. Boyd, N. Parikh, E. Chu, B. Peleato, J. Eckstein, *Distributed optimization and statistical learning via the alternating direction method of multipliers*, Found. Trends Mach. Learn. 3 (1), 2011, 1-122 (free on the first author's page) | Ch. 13: origin of the convergence proof of ADMM (cited through Gallier-Quaintance, not consulted) |

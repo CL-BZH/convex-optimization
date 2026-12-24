@@ -1,9 +1,6 @@
 # Convex Optimization: plan of the book
 
-Status: plan approved by the author on 24 December 2026. The state of each
-chapter is in the table at the end; update it with every commit that
-changes it.
-Repository: `CL-BZH/convex-optimization`. Book 11 of the series.
+Book 11 of the series.
 
 ## Scope
 
@@ -134,40 +131,11 @@ Statements, proofs, examples and exercises are our own.
   as in Advanced Calculus; lambda and nu for multipliers; k for the
   iteration; x with a star subscript for a minimizer, so that the
   superscript star is kept for the conjugate.
-- **Style from the start:** the rules settled during the reader's pass
-  (steps written out, a counterexample for each important hypothesis,
-  unnumbered boxes for contrasts, every figure on the page of its text,
-  citations by number or by title and page).
+- **Style:** the rules of the series (steps written out, a counterexample
+  for each important hypothesis, unnumbered boxes for contrasts, every
+  figure on the page of its text, citations by number or by title and
+  page).
 - **Numbers and figures** come from scripts in `tools/`, checked by CI.
   Every algorithm is run on a small problem and its error is plotted
   against the proved bound.
 - **Volumes:** book, solutions, Essentials (added to the all-in-one).
-
-## Order of work
-
-1. Repository set-up from the series layout.
-2. Parts I to IV in order; each part reviewed before the next begins.
-3. Solutions with each chapter.
-4. Independent review, then a reader's pass.
-5. Essentials, star calibration, all-in-one, roadmap and board.
-
-## State of the chapters
-
-| Ch. | Book | Solutions | Reviewed | Essentials |
-|---|---|---|---|---|
-| Convex Sets | written | written | done | done |
-| Separation and Polyhedra | written | written | done | done |
-| Convex Functions | written | written | done | done |
-| Subgradients | written | written | done | done |
-| Conjugate Functions | written | written | done | done |
-| Linear Programs | written | written | done | done |
-| Lagrangian Duality | written | written | done | done |
-| Fenchel Duality and Conic Programs | written | written | done | done |
-| Gradient Descent, Lower Bounds, Acceleration | written | written | done | done |
-| Subgradient Methods and Mirror Descent | written | written | done | done |
-| Proximal Methods | written | written | done | done |
-| Newton's Method and Interior Points | written | written | done | done |
-| Splitting Methods | written | written | done | done |
-| Stochastic Gradient Methods | written | written | done | done |
-| Sparse and Margin Models | written | written | done | done |
-| Optimal Transport | written | written | done | done |

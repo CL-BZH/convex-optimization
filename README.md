@@ -40,11 +40,8 @@ kernels). A few remarks and examples point to [*Probability for Machine
 Learning*](https://github.com/CL-BZH/probability). Results of these books
 are cited by number and not proved again; Appendix A states them.
 
-**Status: drafted.** The sixteen chapters and the appendix are written,
-with exercises, solutions and figures. Each chapter has been reviewed
-independently and then read again as a first-time reader, and every box
-of the Essentials has been compared with the book. [`PLAN.md`](PLAN.md)
-records the plan of the book and the state of the work.
+**Status.** The sixteen chapters and the appendix are complete, with
+exercises, solutions and figures. The text may still be revised.
 
 The PDFs are rebuilt by GitHub Actions on every push to `main`:
 
