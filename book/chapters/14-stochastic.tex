@@ -1,6 +1,3122 @@
+% Chapter 14: Stochastic Gradient Methods
 \chapter{Stochastic Gradient Methods}
 \label{ch:stochastic}
+\chaptersubtitle{Cheap random steps that are right on average}
 
-\begin{chapterplan}
-See \texttt{PLAN.md} for the planned contents.
-\end{chapterplan}
+\begin{chapterintro}
+A model is fitted to $N$ data points by minimizing an average of $N$
+functions, one per data point. A gradient of this average costs $N$
+gradients, and $N$ may be a million. A \emph{stochastic gradient
+method} replaces the gradient by a random vector that is cheap, for
+instance the gradient of the function of one data point drawn at
+random, and that is \emph{unbiased}: its average over the random
+draw, the past being known, is the true gradient, or a subgradient.
+One step is then $N$ times cheaper, and wrong; the errors of
+successive steps partly cancel, because they have mean zero.
+
+The chapter makes this exact. Everything that the method computes is
+a random variable, so the guarantees are about expectations. The
+computation that gave the rate $1/\sqrt k$ of the subgradient method
+in \cref{ch:mirror} goes through in expectation, as announced there,
+and gives the same rate, with the same constants, for a step that
+costs one data point. What is lost is the benefit of smoothness: with
+a constant step the method does not converge, it stays at a distance
+from the minimizer that is proportional to the step and to the
+\emph{variance} of the random gradients (the mean of the squared
+distance between the random gradient and the gradient). Averaging
+several draws (a \emph{mini-batch}) divides the variance; subtracting
+a correction that is recomputed from time to time (\emph{variance
+reduction}) removes the variance at the minimizer, and gives back a
+linear rate.
+
+You will learn:
+\begin{itemize}
+  \item how to state exactly what is random in a stochastic method:
+        the probability space, the information available before each
+        step, and conditional expectations given this information;
+  \item the stochastic gradient method and its basic inequality, in
+        conditional expectation;
+  \item the rates $RG/\sqrt k$ for convex functions and of the order
+        of $1/k$ for strongly convex functions
+        (\cref{functions:def:strong}), for averaged iterates;
+  \item for functions with a Lipschitz gradient (\emph{smooth}
+        functions, \cref{functions:def:smooth}): what a constant step
+        gives, a rate and a floor that the error does not cross;
+  \item what a mini-batch changes, when the indices are drawn with
+        and without replacement;
+  \item why one pass over independent samples minimizes the expected
+        loss on a new sample, and not only the average loss on the
+        data;
+  \item the method SVRG, which converges linearly with a constant
+        step, and what it costs compared with gradient descent.
+\end{itemize}
+\prerequisites{The projected subgradient method and its basic
+inequality (\cref{ch:mirror}); smooth and strongly convex functions
+(\cref{ch:functions,ch:descent}); subgradients
+(\cref{ch:subgradients}). From \measure{Chapters~13 to~16}:
+probability spaces, expectation, independence, conditional
+expectation given a $\sigma$-algebra and its rules. The statements
+that are used are recalled in \cref{stochastic:sec:probability}.}
+\end{chapterintro}
+
+\input{figures/stochastic-data}%
+
+Throughout the chapter, $\inner xy$ is the inner product of $\R^n$ and
+$\norm x$ the Euclidean norm. As in \cref{ch:mirror}, $x_0,x_1,\dots$
+are the successive points of a method (vectors of $\R^n$), the index
+$i$ counts the steps already made and $k$ is the total number of
+steps. The data points are numbered by the index $j$, from $1$ to
+$N$.
+
+% =====================================================================
+\section{What is random: probability spaces and conditional
+expectations}
+\label{stochastic:sec:probability}
+% =====================================================================
+
+A method that draws random numbers produces random points. To say
+that such a method ``works on average'', we must say on which space
+the random objects live and with respect to what the average is
+taken. This section fixes the vocabulary once for the three chapters
+of Part~IV; the results are those of the books \emph{Measure Theory}
+and \emph{Probability for Machine Learning} of the series, cited by
+number.
+
+\paragraph{Probability space, random vectors, expectation.} A
+\emph{probability space} $(\Omega,\mathcal F,\Prob)$ is a set $\Omega$
+(the \emph{outcomes}), a $\sigma$-algebra $\mathcal F$ of subsets of
+$\Omega$ (the \emph{events}) and a measure $\Prob$ on $\mathcal F$ with
+$\Prob(\Omega)=1$ (\measure{Section~13.1}). A property holds
+\emph{almost surely} if the set of outcomes where it fails is
+contained in an event of probability $0$. A \emph{random variable} is
+a measurable function $\Omega\to\R$; a \emph{random vector} of $\R^n$
+is a function $x:\Omega\to\R^n$ whose $n$ coordinates are random
+variables, which is the same as a measurable map from
+$(\Omega,\mathcal F)$ to $\R^n$ with its Borel $\sigma$-algebra
+(\measure{Lemma~13.3}). The Borel $\sigma$-algebra of $\R^n$ is the
+smallest $\sigma$-algebra of subsets of $\R^n$ that contains the open
+sets; its elements are the \emph{Borel sets}.
+A map $\varphi:\R^n\to\R^p$ is a \emph{Borel map} if the inverse image
+of every Borel set is a Borel set; continuous maps are Borel maps. If
+$x$ is a random vector and $\varphi$ is a Borel map, then
+$\varphi(x)$ is a random vector. For a $\sigma$-algebra
+$\mathcal G\subset\mathcal F$, a random vector $x$ is
+\emph{$\mathcal G$-measurable} if every event $\{x\in C\}$, $C$ a
+Borel set, belongs to $\mathcal G$: the events of $\mathcal G$ decide
+the value of $x$. The \emph{$\sigma$-algebra generated by} $x$ is the
+smallest one for which $x$ is measurable; it consists of the events
+$\{x\in C\}$ (\measure{Definition~13.1 and Lemma~13.3}).
+
+The \emph{expectation} of a random variable $Y$ is
+$\E[Y]=\int_\Omega Y\dd\Prob$; it is defined when $Y\ge0$ (then
+$\E[Y]\in[0,+\infty]$) and when $Y$ is \emph{integrable}, that is,
+$\E[\abs Y]<+\infty$ (\measure{Definition~14.1}). A random vector $x$
+is \emph{integrable} if $\E[\norm x]<+\infty$, and its expectation
+$\E[x]\in\R^n$ is then taken coordinate by coordinate; $x$ is
+\emph{square-integrable} if $\E[\norm x^2]<+\infty$. We shall use
+three elementary facts, for square-integrable random vectors $x,y$ of
+$\R^n$ and real numbers $\beta$:
+\begin{equation}
+\label{stochastic:eq:square-integrable}
+  \norm{x+\beta y}^2\le2\norm x^2+2\beta^2\norm y^2,\qquad
+  \abs{\inner xy}\le\tfrac12\norm x^2+\tfrac12\norm y^2,\qquad
+  \norm x\le\tfrac12+\tfrac12\norm x^2 .
+\end{equation}
+The first holds because
+$2\norm x^2+2\norm{\beta y}^2-\norm{x+\beta y}^2
+=\norm{x-\beta y}^2\ge0$; the second by the Cauchy--Schwarz inequality and
+$\norm x\norm y\le\frac12\norm x^2+\frac12\norm y^2$, which is
+$(\norm x-\norm y)^2\ge0$; the third is $(\norm x-1)^2\ge0$. They
+show
+that $x+\beta y$ is square-integrable, that the random variable
+$\inner xy$ is integrable, and that a square-integrable random vector
+is integrable.
+
+\paragraph{Motivation: averaging over what is not yet known.} Suppose
+that a method draws two indices, one after the other. After the first
+draw, the first index is known and the second is not. The natural
+``average, the past being known'' is the average over the second
+draw, for each value of the first: a quantity that still depends on
+the first draw, hence a random variable. The $\sigma$-algebra
+generated by the first index is the collection of the events that
+are decided by the first draw, and the definition below describes
+this partial average without reference to a particular way of
+drawing.
+
+\begin{definition}[Conditional expectation]
+\label{stochastic:def:conditional}
+Let $Y$ be an integrable random variable on
+$(\Omega,\mathcal F,\Prob)$ and let $\mathcal G\subset\mathcal F$ be a
+$\sigma$-algebra. A \emph{conditional expectation of $Y$ given
+$\mathcal G$} is a random variable $\tilde Y$ that is
+$\mathcal G$-measurable, integrable, and such that
+$\E[\tilde Y\mathbf 1_\Lambda]=\E[Y\mathbf 1_\Lambda]$ for every
+event $\Lambda\in\mathcal G$, where $\mathbf 1_\Lambda$ is the random
+variable equal to $1$ on $\Lambda$ and to $0$ outside $\Lambda$
+(\measure{Definition~15.1}).
+For an integrable random vector, a conditional expectation is taken
+coordinate by coordinate.
+\end{definition}
+
+By \measure{Theorem~15.2}, a conditional expectation of $Y$ given
+$\mathcal G$ exists, and two of them are equal almost surely. We write
+$\E[Y\cond\mathcal G]$ for any of them; every relation between
+conditional expectations is understood almost surely. When $\mathcal
+G$ is generated by a partition of $\Omega$ into finitely many events
+$\Omega_1,\dots,\Omega_r$ of positive probability,
+\begin{equation}
+\label{stochastic:eq:partition}
+  \E[Y\cond\mathcal G]=\sum_{l=1}^r
+  \frac{\E[Y\mathbf 1_{\Omega_l}]}{\Prob(\Omega_l)}\,\mathbf 1_{\Omega_l} :
+\end{equation}
+on each $\Omega_l$, the conditional expectation is the average of
+$Y$ over $\Omega_l$ (\measure{equation~(15.1)}).
+
+The next example computes a conditional expectation by hand; its
+nine outcomes are drawn in \cref{stochastic:fig:tree}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.55cm, y=1cm, font=\small]
+  % levels: x0 at top, x1, x2
+  \node[draw=black!60, rounded corners=2pt, inner sep=3pt] (r)
+    at (4,3.2) {$x_0=0$};
+  \foreach \l/\x/\v in {1/1/0, 2/4/1.5, 3/7/3}
+    \node[draw=bookaccent, rounded corners=2pt, inner sep=3pt] (a\l)
+      at (\x,1.7) {$x_1=\v$};
+  \draw[bookaccent, thick] (r) -- (a1)
+    node[midway, above left, font=\scriptsize] {$I_0=1$};
+  \draw[bookaccent, thick] (r) -- (a2)
+    node[midway, right, font=\scriptsize] {$I_0=2$};
+  \draw[bookaccent, thick] (r) -- (a3)
+    node[midway, above right, font=\scriptsize] {$I_0=3$};
+  \foreach \l/\x/\va/\vb/\vc in {1/1/0/1.5/3, 2/4/0.75/2.25/3.75,
+      3/7/1.5/3/4.5} {
+    \node[font=\scriptsize] (b\l1) at (\x-0.95,0) {$\va$};
+    \node[font=\scriptsize] (b\l2) at (\x,0) {$\vb$};
+    \node[font=\scriptsize] (b\l3) at (\x+0.95,0) {$\vc$};
+    \foreach \m in {1,2,3}
+      \draw[bookexample, thick] (a\l) -- (b\l\m);
+  }
+  \node[font=\scriptsize, bookexample, anchor=east] at (-0.25,0.85)
+    {$I_1=1,2,3$};
+  \node[font=\scriptsize, anchor=east] at (-0.25,0) {$x_2$};
+  \node[font=\scriptsize, anchor=east] at (-0.25,-0.65)
+    {$\E[Y\cond\mathcal G]$};
+  \foreach \x/\v in {1/3.75, 4/2.0625, 7/1.5}
+    \node[font=\scriptsize, bookdef!80!black] at (\x,-0.65) {$\v$};
+  \foreach \x in {1,4,7}
+    \draw[bookdef!80!black, thin, decorate,
+      decoration={brace, mirror, amplitude=3pt}]
+      (\x-1.15,-0.28) -- (\x+1.15,-0.28);
+\end{tikzpicture}
+\caption{The nine outcomes of \cref{stochastic:ex:two-draws}. The first
+draw (blue edges) decides $x_1$; the second draw (orange edges)
+decides $x_2$, written at the bottom of each path. Each path has the
+probability $\frac19$. Under each group of three paths with the same
+first draw (green brace), the value of $\E[Y\cond\mathcal G]$ for
+$Y=(x_2-3)^2$: the average of $Y$ over the group.}
+\label{stochastic:fig:tree}
+\end{figure}
+
+\begin{example}[Two draws among three points]
+\label{stochastic:ex:two-draws}
+Let $a_1=0$, $a_2=3$, $a_3=6$; these three numbers are the data of
+the small examples of the whole chapter. Draw two indices
+independently and uniformly in $\{1,2,3\}$: the probability space is
+$\Omega=\{1,2,3\}^2$ with all its subsets as events and
+$\Prob(\{\omega\})=\frac19$ for each of the nine outcomes
+$\omega=(\omega_0,\omega_1)$; the two indices are the random
+variables $I_0(\omega)=\omega_0$ and $I_1(\omega)=\omega_1$. Put
+\[
+  x_1=\tfrac12a_{I_0},\qquad x_2=\tfrac12x_1+\tfrac12a_{I_1},
+  \qquad Y=(x_2-3)^2 .
+\]
+(In \cref{stochastic:ex:toy-sgd} these will be two steps of a
+stochastic gradient method.) Let $\mathcal G$ be the $\sigma$-algebra
+generated by
+$I_0$: its events are the unions of the three sets
+$\Omega_l=\{I_0=l\}$, each of probability $\frac13$. By
+\eqref{stochastic:eq:partition}, $\E[Y\cond\mathcal G]$ is, on
+$\Omega_l$, the average of $Y$ over the three outcomes of $\Omega_l$:
+\begin{align*}
+  \text{on }\{I_0=1\}\ (x_1=0):\quad
+    &\tfrac13\bigl((0-3)^2+(1.5-3)^2+(3-3)^2\bigr)
+    =\tfrac13(9+2.25+0)=3.75,\\
+  \text{on }\{I_0=2\}\ (x_1=1.5):\quad
+    &\tfrac13\bigl((0.75-3)^2+(2.25-3)^2+(3.75-3)^2\bigr)
+    =\tfrac13\cdot6.1875=2.0625,\\
+  \text{on }\{I_0=3\}\ (x_1=3):\quad
+    &\tfrac13\bigl((1.5-3)^2+(3-3)^2+(4.5-3)^2\bigr)
+    =\tfrac13\cdot4.5=1.5 .
+\end{align*}
+So $\E[Y\cond\mathcal G]$ is a random variable with the three values
+$3.75$, $2.0625$, $1.5$: a function of the first draw. Its
+expectation is $\frac13(3.75+2.0625+1.5)=2.4375$, which is also
+$\E[Y]$, the average of the nine values of $Y$:
+$\frac19(11.25+6.1875+4.5)=\frac{21.9375}9=2.4375$.
+\end{example}
+
+The next statement collects the rules that the chapter uses. Two
+$\sigma$-algebras $\mathcal G,\mathcal H\subset\mathcal F$ are
+\emph{independent} if
+$\Prob(\Lambda\cap\Gamma)=\Prob(\Lambda)\Prob(\Gamma)$ for all
+$\Lambda\in\mathcal G$ and $\Gamma\in\mathcal H$; a random variable or a random
+vector $\xi$ is \emph{independent of $\mathcal G$} if the
+$\sigma$-algebra generated by $\xi$ is independent of $\mathcal G$.
+Random variables or random vectors $\xi_0,\xi_1,\dots$ are
+\emph{independent} if
+$\Prob(\xi_{0}\in C_0,\dots,\xi_r\in C_r)
+=\Prob(\xi_0\in C_0)\cdots\Prob(\xi_r\in C_r)$ for every $r$ and all
+Borel sets $C_0,\dots,C_r$ (\measure{Definition~13.4}).
+
+\bookroom{12\baselineskip}
+\begin{proposition}[Rules for conditional expectations]
+\label{stochastic:prop:rules}
+Let $Y,\tilde Y$ be integrable random variables on
+$(\Omega,\mathcal F,\Prob)$, let $\beta\in\R$, and let
+$\mathcal G\subset\mathcal F$ be a $\sigma$-algebra. Almost surely:
+\begin{enumerate}
+  \item \emph{linearity:} $\E[Y+\beta\tilde Y\cond\mathcal G]
+        =\E[Y\cond\mathcal G]+\beta\,\E[\tilde Y\cond\mathcal G]$;
+  \item \emph{monotonicity:} if $Y\le\tilde Y$ almost surely, then
+        $\E[Y\cond\mathcal G]\le\E[\tilde Y\cond\mathcal G]$;
+  \item \emph{expectation:}
+        $\E\bigl[\E[Y\cond\mathcal G]\bigr]=\E[Y]$;
+  \item \emph{known variables:} if $Y$ is $\mathcal G$-measurable,
+        then $\E[Y\cond\mathcal G]=Y$;
+  \item \emph{taking out what is known:} if $Z$ is a
+        $\mathcal G$-measurable random variable and $ZY$ is
+        integrable, then $\E[ZY\cond\mathcal G]=Z\,\E[Y\cond\mathcal
+        G]$;
+  \item \emph{tower rule:} if $\mathcal H\subset\mathcal G$ is a
+        $\sigma$-algebra, then
+        $\E\bigl[\E[Y\cond\mathcal G]\cond\mathcal H\bigr]
+        =\E[Y\cond\mathcal H]$;
+  \item \emph{independence:} if $Y$ is independent of $\mathcal G$,
+        then $\E[Y\cond\mathcal G]=\E[Y]$;
+  \item \emph{squares:} if $Y^2$ is integrable, then
+        $\bigl(\E[Y\cond\mathcal G]\bigr)^2\le\E[Y^2\cond\mathcal G]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) to (vii) are the rules (i) to (vii) of \measure{Theorem~15.5}, in
+the same order; in (ii), that theorem states the rule for
+$Y\le\tilde Y$ everywhere, and changing $Y$ on an event of
+probability $0$ changes neither side by more than an almost sure
+equality. (viii) is the conditional Jensen inequality
+(\measure{Theorem~15.7}) for the convex function $t\mapsto t^2$, which
+applies because $Y$ and $Y^2$ are integrable; $Y$ is integrable when
+$Y^2$ is, by the third inequality
+of~\eqref{stochastic:eq:square-integrable}.
+\end{proof}
+
+In \cref{stochastic:ex:two-draws}, rule (iii) is the equality of the
+two averages $2.4375$. Rule (vii) reads there: $a_{I_1}$ is
+independent of the $\sigma$-algebra $\mathcal G$ generated by $I_0$,
+so $\E[a_{I_1}\cond\mathcal G]=\E[a_{I_1}]=\frac13(0+3+6)=3$, whatever
+the first draw; and by (i), (iv) and (v),
+$\E[x_2\cond\mathcal G]=\frac12x_1+\frac12\cdot3$, which is $1.5$,
+$2.25$ or $3$: the averages of the three numbers at the bottom of
+each group of \cref{stochastic:fig:tree}.
+
+For vectors, two consequences of these rules are used at every step
+of the chapter.
+
+\bookroom{11\baselineskip}
+\begin{lemma}[Conditional expectations of inner products and of
+squared norms]
+\label{stochastic:lem:vector}
+Let $g$ be a square-integrable random vector of $\R^n$, let
+$\mathcal G\subset\mathcal F$ be a $\sigma$-algebra, and let
+$\hat g=\E[g\cond\mathcal G]$.
+\begin{enumerate}
+  \item $\hat g$ is square-integrable, and
+        $\norm{\hat g}^2\le\E[\norm g^2\cond\mathcal G]$ almost surely.
+  \item If $z$ is a $\mathcal G$-measurable square-integrable random
+        vector of $\R^n$, then
+        $\E[\inner zg\cond\mathcal G]=\inner z{\hat g}$ almost surely.
+  \item \emph{Mean and variance:} almost surely,
+        \[
+          \E\bigl[\norm g^2\cond\mathcal G\bigr]=\norm{\hat g}^2
+          +\E\bigl[\norm{g-\hat g}^2\cond\mathcal G\bigr] .
+        \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $g=(g_1,\dots,g_n)$ and $\hat g=(\hat g_1,\dots,\hat g_n)$ with
+$\hat g_l=\E[g_l\cond\mathcal G]$.
+
+\emph{Step 1: (i).} Each $g_l^2\le\norm g^2$ is integrable. By
+\cref{stochastic:prop:rules}(viii),
+$\hat g_l^2\le\E[g_l^2\cond\mathcal G]$; adding over $l$ and using
+linearity (rule (i)), $\norm{\hat g}^2\le\E[\norm g^2\cond\mathcal
+G]$. Taking expectations, by rule (iii),
+$\E[\norm{\hat g}^2]\le\E[\norm g^2]<+\infty$.
+
+\emph{Step 2: (ii).} For each $l$, the random variable $z_l$ is
+$\mathcal G$-measurable and $z_lg_l$ is integrable, because
+$\abs{z_lg_l}\le\frac12z_l^2+\frac12g_l^2$. By rule (v),
+$\E[z_lg_l\cond\mathcal G]=z_l\hat g_l$. Adding over $l$, by rule
+(i), $\E[\inner zg\cond\mathcal G]=\sum_lz_l\hat g_l=\inner z{\hat g}$.
+
+\emph{Step 3: (iii).} Expanding the square,
+$\norm g^2=\norm{\hat g}^2+2\inner{\hat g}{g-\hat g}
++\norm{g-\hat g}^2$. The three terms are integrable, by (i) and
+by~\eqref{stochastic:eq:square-integrable}. Take conditional
+expectations given $\mathcal G$ and use linearity. The first term is
+$\mathcal G$-measurable, so it is unchanged (rule (iv)). For the
+second, (ii) applies to the $\mathcal G$-measurable square-integrable
+vector $z=\hat g$ and to the square-integrable vector $g-\hat g$,
+whose conditional expectation is $\hat g-\hat g=0$ by rules (i)
+and (iv); so the conditional expectation of the second term is
+$2\inner{\hat g}0=0$. This gives (iii).
+\end{proof}
+
+For example, let $g$ take the values $0$, $3$, $6$ with probability
+$\frac13$ each and let $\mathcal G=\{\varnothing,\Omega\}$, for which
+conditional expectations are expectations. Then $\hat g=3$,
+$\E[g^2]=\frac13(0+9+36)=15$, and (iii) reads $15=9+6$, where
+$6=\frac13(9+0+9)$ is the variance of $g$.
+
+\paragraph{Filtrations.} A method makes its draws one after the
+other, and what is known increases. A \emph{filtration} is a sequence
+of $\sigma$-algebras $\mathcal F_0\subset\mathcal F_1\subset
+\mathcal F_2\subset\dots\subset\mathcal F$
+(\measure{Definition~16.1}); in this chapter $\mathcal F_i$ stands
+for the information available \emph{before} step number $i$, that is,
+after $i$ steps. In \cref{stochastic:ex:two-draws}:
+$\mathcal F_0=\{\varnothing,\Omega\}$ (nothing is known),
+$\mathcal F_1=\mathcal G$ (the first index is known), and
+$\mathcal F_2$ is the set of all subsets of $\Omega$ (both are
+known). The point $x_1$ is $\mathcal F_1$-measurable and $x_2$ is
+$\mathcal F_2$-measurable, but $x_2$ is not $\mathcal F_1$-measurable:
+on the event $\{I_0=1\}$ of $\mathcal F_1$, $x_2$ takes three values.
+
+The last tool computes a conditional expectation when a new draw is
+independent of the past: freeze what is known and average over the
+draw. We need this tool only for a draw with finitely many values.
+
+\begin{lemma}[Averaging over an independent draw]
+\label{stochastic:lem:choice}
+Let $\mathcal G\subset\mathcal F$ be a $\sigma$-algebra, $x$ a
+$\mathcal G$-measurable random vector of $\R^n$, and $\xi$ a random
+variable with values in a finite set $\Xi$, independent of
+$\mathcal G$, with $\pi_c=\Prob(\xi=c)$ for $c\in\Xi$. Let
+$\varphi(\cdot,c):\R^n\to\R^p$ be a Borel map for each $c\in\Xi$, and
+suppose that the random vector $\varphi(x,\xi)$ is integrable. Then,
+almost surely,
+\[
+  \E\bigl[\varphi(x,\xi)\cond\mathcal G\bigr]=\Phi(x),
+  \qquad\text{where}\quad
+  \Phi(y)=\sum_{c\in\Xi}\pi_c\,\varphi(y,c)\quad(y\in\R^n) .
+\]
+\end{lemma}
+
+For a point $y$ that is not random, $\Phi(y)=\E[\varphi(y,\xi)]$: the
+lemma says that the conditional expectation is computed as if $x$
+were a fixed point, and that $x$ is put back at the end.
+
+\begin{proof}
+It is enough to treat one coordinate of $\varphi$, so let $p=1$. For
+each $c\in\Xi$, the random variable $\varphi(x,c)$ is
+$\mathcal G$-measurable, as a Borel function of the
+$\mathcal G$-measurable vector $x$. Since $\xi$ takes exactly one
+value of $\Xi$,
+\[
+  \varphi(x,\xi)=\sum_{c\in\Xi}\varphi(x,c)\,\mathbf 1_{\{\xi=c\}} .
+\]
+Fix $c$. The product $\varphi(x,c)\mathbf 1_{\{\xi=c\}}$ is
+integrable, because its absolute value is
+$\abs{\varphi(x,\xi)}\mathbf 1_{\{\xi=c\}}\le\abs{\varphi(x,\xi)}$.
+By \cref{stochastic:prop:rules}(v) with $Z=\varphi(x,c)$ and
+$Y=\mathbf 1_{\{\xi=c\}}$, and then by rule (vii), which applies
+because $\mathbf 1_{\{\xi=c\}}$ is a function of $\xi$ and $\xi$ is
+independent of $\mathcal G$,
+\[
+  \E\bigl[\varphi(x,c)\mathbf 1_{\{\xi=c\}}\cond\mathcal G\bigr]
+  =\varphi(x,c)\,\E\bigl[\mathbf 1_{\{\xi=c\}}\cond\mathcal G\bigr]
+  =\varphi(x,c)\,\E\bigl[\mathbf 1_{\{\xi=c\}}\bigr]
+  =\pi_c\,\varphi(x,c) .
+\]
+Adding over $c\in\Xi$, by linearity (rule (i)),
+$\E[\varphi(x,\xi)\cond\mathcal G]=\sum_c\pi_c\varphi(x,c)=\Phi(x)$.
+\end{proof}
+
+In \cref{stochastic:ex:two-draws}, take $\mathcal G$ generated by
+$I_0$, $x=x_1$, $\xi=I_1$ with $\pi_c=\frac13$, and
+$\varphi(y,c)=(\frac12y+\frac12a_c-3)^2$, so that
+$\varphi(x_1,I_1)=Y$. Then
+$\Phi(y)=\frac13\sum_c(\frac12y+\frac12a_c-3)^2$, and $\Phi(0)=3.75$,
+$\Phi(1.5)=2.0625$, $\Phi(3)=1.5$ are the three averages computed in
+the example.
+
+% =====================================================================
+\section{Finite sums and stochastic subgradients}
+\label{stochastic:sec:oracle}
+% =====================================================================
+
+\paragraph{Motivation.} To fit a model with a parameter $x\in\R^n$ to
+$N$ data points, one chooses for each data point a function of $x$
+that measures how badly the model with the parameter $x$ treats this
+point, and minimizes the average.
+
+\begin{definition}[Finite sum, empirical risk]
+\label{stochastic:def:finite-sum}
+A \emph{finite sum} is a function
+\[
+  f(x)=\frac1N\sum_{j=1}^Nf_j(x)\qquad(x\in\R^n),
+\]
+where $N\ge1$ and $f_1,\dots,f_N:\R^n\to\R$ are convex functions, the
+\emph{components} of $f$. When $f_j(x)=\ell(x;a_j,b_j)$ for a
+\emph{loss function} $\ell$ and data points $a_j\in\R^n$ with labels
+$b_j\in\R$, the function $f$ is called the \emph{empirical risk}.
+\end{definition}
+
+A finite sum is convex and finite on $\R^n$
+(\cref{functions:prop:operations}(i)), hence continuous
+(\cref{functions:thm:continuity}). The examples of the chapter are
+the following; in each of them $a_1,\dots,a_N\in\R^n$.
+\begin{itemize}
+  \item \emph{Mean estimation:} $f_j(x)=\frac12\norm{x-a_j}^2$, with
+        $\nabla f_j(x)=x-a_j$. Then
+        $\nabla f(x)=x-\bar a$ with $\bar a=\frac1N\sum_ja_j$, and
+        the minimizer of $f$ is the mean $\bar a$. For the three
+        numbers $0,3,6$ of \cref{stochastic:ex:two-draws}: $\bar a=3$.
+  \item \emph{Least squares:}
+        $f_j(x)=\frac12(\inner{a_j}x-b_j)^2$, with
+        $\nabla f_j(x)=(\inner{a_j}x-b_j)\,a_j$. For $a_j=(1,2)$,
+        $b_j=1$ and $x=(1,1)$: $\nabla f_j(x)=(3-1)(1,2)=(2,4)$.
+  \item \emph{Logistic regression,} for labels $b_j\in\{-1,1\}$:
+        $f_j(x)=\log\bigl(1+e^{-b_j\inner{a_j}x}\bigr)$, with
+        $\nabla f_j(x)=-b_j\bigl(1+e^{b_j\inner{a_j}x}\bigr)^{-1}a_j$
+        (the function of \cref{descent:ex:logistic}, where the
+        unknown is called $w$ and the labels $y_i$). At $x=0$:
+        $\nabla f_j(0)=-\frac12b_ja_j$.
+  \item \emph{Median:} $f_j(x)=\norm{x-a_j}_1
+        =\sum_{l=1}^n\abs{x_l-(a_j)_l}$, which is not differentiable
+        where a coordinate of $x$ equals the same coordinate of $a_j$.
+        The vector with the coordinates $\sign(x_l-(a_j)_l)$, where
+        $\sign(0)=0$, is a subgradient of $f_j$ at $x$: for each
+        coordinate and each $t\in\R$,
+        $\abs{t-(a_j)_l}\ge\abs{x_l-(a_j)_l}
+        +\sign(x_l-(a_j)_l)(t-x_l)$
+        (\cref{subgradients:def:subgradient}; compare
+        \cref{mirror:ex:rates}). For the numbers $0,3,6$ and
+        $x=1$: the three subgradients are $1,-1,-1$.
+\end{itemize}
+In all these examples one gradient or subgradient of a component
+costs of the order of $n$ operations, and one of $f$ costs $N$ times
+more. This is the reason for the method of this chapter: \emph{use
+one component, chosen at random, at each step}.
+
+\paragraph{Standing hypotheses.} The following hypotheses are in force
+in the whole chapter, for finite sums and for other functions.
+
+\begin{definition}[Standing hypotheses]
+\label{stochastic:def:setting}
+The pair $(f,X)$ satisfies the \emph{standing hypotheses of this
+chapter} if $f:\R^n\to\R$ is a convex function (with finite values at
+every point), $X\subset\R^n$ is a non-empty closed convex set, and
+$f$ has a minimizer $\xs$ over $X$; then $\fs=f(\xs)$.
+\end{definition}
+
+Such a pair satisfies the standing hypotheses of \cref{ch:mirror}
+(\cref{mirror:def:setting}): $\dom f=\R^n$ contains $X$, and $f$ has
+a subgradient at every point by
+\cref{subgradients:thm:existence}(ii). Moreover $f$ is continuous
+(\cref{functions:thm:continuity}), so $f(x)$ is a random variable
+whenever $x$ is a random vector. This is why the chapter asks for
+finite values: for a convex function with values in $\Rx$, the
+restriction to the boundary of its domain need not be a Borel
+function. For example, $f(x)=\abs x$ and $X=[1,2]$ satisfy the
+hypotheses, with $\xs=1$ and $\fs=1$; $f(x)=e^x$ and $X=\R$ do not,
+for want of a minimizer.
+
+\paragraph{Unbiased random directions.} At a point $x$, a stochastic
+method receives a random vector $g$ in the place of a subgradient.
+What makes $g$ usable is that it is correct on average \emph{given
+what is already known}, and the point $x$, which was computed from
+earlier draws, is part of what is known.
+
+\begin{definition}[Stochastic subgradient]
+\label{stochastic:def:oracle}
+Let $f:\R^n\to\R$ be convex, let $\mathcal G\subset\mathcal F$ be a
+$\sigma$-algebra and let $x$ be a $\mathcal G$-measurable random
+vector of $\R^n$. A square-integrable random vector $g$ of $\R^n$ is a
+\emph{stochastic subgradient of $f$ at $x$ given $\mathcal G$} if,
+almost surely,
+\[
+  \E[g\cond\mathcal G]\in\subd f(x) .
+\]
+The vector $g$ is also called an \emph{unbiased} estimate of a
+subgradient. When $f$ is differentiable, the condition reads
+$\E[g\cond\mathcal G]=\nabla f(x)$
+(\cref{subgradients:prop:differentiable}(i)), and $g$ is called a
+\emph{stochastic gradient}.
+\end{definition}
+
+The condition makes sense. Let $\hat g$ be a conditional expectation
+of $g$ given $\mathcal G$. Since $f$ is continuous, a vector $\gamma$
+is a subgradient of $f$ at a point $z$ as soon as
+$f(y)\ge f(z)+\inner\gamma{y-z}$ for all $y$ with rational
+coordinates (both sides are continuous in $y$). So the set of
+outcomes where $\hat g\in\subd f(x)$ is the intersection of the
+countably many events $\{f(y)\ge f(x)+\inner{\hat g}{y-x}\}$,
+$y\in\Q^n$: it is an event, and its probability does not depend on
+the conditional expectation chosen, because two of them are equal
+almost surely. In words: $g$ may point anywhere; what is asked is
+that its average over the randomness that is not in $\mathcal G$ be
+a subgradient at $x$. For instance, let $f(y)=\frac12y^2$ on $\R$, let
+$x$ be $\mathcal G$-measurable and square-integrable, and let
+$\eps$ be a random variable independent of $\mathcal G$, equal to
+$1$ or $-1$ with probability $\frac12$ each. Then $g=x+\eps$ is a
+stochastic gradient of $f$ at $x$ given $\mathcal G$: by
+\cref{stochastic:prop:rules}(i), (iv) and (vii),
+$\E[g\cond\mathcal G]=x+\E[\eps]=x=f'(x)$, although $g\ne f'(x)$ at
+every outcome. The vector $g=x+\frac12+\eps$ is not one: its
+conditional expectation is $x+\frac12$.
+
+For a finite sum, the standard stochastic subgradient is a
+subgradient of one component drawn at random. To make this
+subgradient a random vector we choose the subgradients in a measurable way: a
+\emph{subgradient selection} of $f_j$ is a Borel map
+$s_j:\R^n\to\R^n$ with $s_j(y)\in\subd f_j(y)$ for every $y\in\R^n$.
+When $f_j$ is differentiable, $s_j=\nabla f_j$ is the only one; it is
+a Borel map, because each partial derivative is the limit, as the
+integer $q$ tends to infinity, of the continuous functions
+$y\mapsto q\bigl(f_j(y+\frac1qe_l)-f_j(y)\bigr)$, where $e_l$ is the
+$l$-th vector of the standard basis. For the median, the vector of
+signs above is a selection.
+
+\bookroom{14\baselineskip}
+\begin{proposition}[One component drawn uniformly]
+\label{stochastic:prop:sampling}
+Let $f=\frac1N\sum_{j=1}^Nf_j$ be a finite sum with subgradient
+selections $s_1,\dots,s_N$, and write
+\[
+  \bar s(y)=\frac1N\sum_{j=1}^Ns_j(y),\qquad
+  \sigma^2(y)=\frac1N\sum_{j=1}^N\norm{s_j(y)-\bar s(y)}^2
+  \qquad(y\in\R^n) .
+\]
+Let $\mathcal G\subset\mathcal F$ be a $\sigma$-algebra, $x$ a
+$\mathcal G$-measurable random vector of $\R^n$, and $I$ a random
+variable that is independent of $\mathcal G$ and uniform on
+$\{1,\dots,N\}$: $\Prob(I=j)=\frac1N$ for each $j$. Put $g=s_I(x)$
+and suppose that $g$ is square-integrable, which is the case when $x$
+takes finitely many values. Then:
+\begin{enumerate}
+  \item $\bar s(y)\in\subd f(y)$ for every $y\in\R^n$, and
+        $\E[g\cond\mathcal G]=\bar s(x)$ almost surely: $g$ is a
+        stochastic subgradient of $f$ at $x$ given $\mathcal G$;
+  \item $\E\bigl[\norm g^2\cond\mathcal G\bigr]
+        =\dfrac1N\displaystyle\sum_{j=1}^N\norm{s_j(x)}^2$\quad and\quad
+        $\E\bigl[\norm{g-\bar s(x)}^2\cond\mathcal G\bigr]=\sigma^2(x)$
+        almost surely.
+\end{enumerate}
+\end{proposition}
+
+The number $\sigma^2(y)$ is the \emph{variance} of the stochastic
+subgradient at the point $y$. For differentiable components,
+$\bar s=\nabla f$.
+
+\begin{proof}
+\emph{Step 1: $\bar s(y)$ is a subgradient.} Let $y,z\in\R^n$. For
+each $j$, $f_j(z)\ge f_j(y)+\inner{s_j(y)}{z-y}$
+(\cref{subgradients:def:subgradient}). Adding the $N$ inequalities
+and dividing by $N$ gives $f(z)\ge f(y)+\inner{\bar s(y)}{z-y}$.
+
+\emph{Step 2: integrability.} If $x$ takes finitely many values, then
+$g=s_I(x)$ takes at most $N$ times as many values, so $\norm g^2$ is
+bounded and $g$ is square-integrable.
+
+\emph{Step 3: the three conditional expectations.} Apply
+\cref{stochastic:lem:choice} with $\xi=I$, $\Xi=\{1,\dots,N\}$ and
+$\pi_c=\frac1N$, to three maps. With $\varphi(y,c)=s_c(y)$, a Borel
+map of $y$ for each $c$: $\varphi(x,I)=g$ is integrable, and
+$\Phi(y)=\frac1N\sum_cs_c(y)=\bar s(y)$; hence
+$\E[g\cond\mathcal G]=\bar s(x)$, which is in $\subd f(x)$ at every
+outcome by Step~1. With $\varphi(y,c)=\norm{s_c(y)}^2$:
+$\varphi(x,I)=\norm g^2$ is integrable and
+$\Phi(y)=\frac1N\sum_c\norm{s_c(y)}^2$. With
+$\varphi(y,c)=\norm{s_c(y)-\bar s(y)}^2$: $\varphi(x,I)
+=\norm{g-\bar s(x)}^2$, which is integrable
+by~\eqref{stochastic:eq:square-integrable} because $\bar s(x)$ is
+square-integrable (\cref{stochastic:lem:vector}(i)), and
+$\Phi(y)=\sigma^2(y)$.
+\end{proof}
+
+\bookroom{7.8cm}
+The next example shows these quantities for three points of the
+plane (\cref{stochastic:fig:directions}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95, >=Stealth]
+  \draw[bookexample, thick, ->] (2,4) -- (0.04,0.09);
+  \draw[bookexample, thick, ->] (2,4) -- (5.93,0.07);
+  \draw[bookexample, thick, ->] (2,4) -- (0.09,3.045);
+  \draw[bookaccent, very thick, ->] (2,4) -- (2,1.1);
+  \fill (0,0) circle (0.07) (6,0) circle (0.07) (0,3) circle (0.07);
+  \fill[bookpitfall] (2,1) circle (0.08);
+  \fill (2,4) circle (0.07);
+  \node[anchor=east, font=\small] at (-0.12,0) {$a_1=(0,0)$};
+  \node[anchor=west, font=\small] at (6.12,0) {$a_2=(6,0)$};
+  \node[anchor=east, font=\small] at (-0.12,3) {$a_3=(0,3)$};
+  \node[anchor=north, font=\small, bookpitfall] at (2,0.85)
+    {$\bar a=(2,1)$};
+  \node[anchor=south, font=\small] at (2,4.12) {$x=(2,4)$};
+  \node[font=\small, bookaccent, anchor=west] at (2.1,2.3)
+    {$-\nabla f(x)$};
+  \node[font=\small, bookexample, anchor=east] at (0.85,1.9)
+    {$-\nabla f_1(x)$};
+  \node[font=\small, bookexample, anchor=south west] at (4.05,2.05)
+    {$-\nabla f_2(x)$};
+  \node[font=\small, bookexample, anchor=south east] at (0.95,3.6)
+    {$-\nabla f_3(x)$};
+\end{tikzpicture}
+\caption{\Cref{stochastic:ex:directions}. From $x=(2,4)$, the three
+orange arrows are the possible values $a_j-x$ of the negative
+stochastic gradient, each with probability $\frac13$; the blue arrow
+is their average $\bar a-x=-\nabla f(x)$, which points to the mean
+$\bar a$ (red).}
+\label{stochastic:fig:directions}
+\end{figure}
+
+\begin{example}[Mean estimation: the random directions]
+\label{stochastic:ex:directions}
+For $f_j(x)=\frac12\norm{x-a_j}^2$, the stochastic gradient at $x$ is
+$x-a_I$: a step against it moves $x$ towards the data point that was
+drawn. Take the three points $a_1=(0,0)$, $a_2=(6,0)$, $a_3=(0,3)$ of
+the plane, whose mean is $\bar a=(2,1)$, and $x=(2,4)$. The three
+possible values of
+$-g$ are
+\[
+  a_1-x=(-2,-4),\qquad a_2-x=(4,-4),\qquad a_3-x=(-2,-1),
+\]
+and their average is $\frac13(0,-9)=(0,-3)=\bar a-x=-\nabla f(x)$:
+part (i) of the proposition. None of the three is the direction of
+$-\nabla f(x)$. Part (ii): $\frac13(20+32+5)=19$ is the mean
+of the squared norms, $\norm{\nabla f(x)}^2=9$, and the variance is
+$\sigma^2(x)=\frac13\bigl(\norm{(2,1)}^2+\norm{(-4,1)}^2
++\norm{(2,-2)}^2\bigr)=\frac13(5+17+8)=10$, the mean of the
+squared norms of the vectors $\nabla f_j(x)-\nabla f(x)=\bar a-a_j$;
+indeed $9+10=19$, as \cref{stochastic:lem:vector}(iii)
+says. For mean estimation $s_j(y)-\bar s(y)=\bar a-a_j$ does not
+depend on $y$: the variance is the same at every point, and it is the
+variance of the data. For the three numbers $0,3,6$ it is
+$\sigma^2=\frac13(9+0+9)=6$.
+\end{example}
+
+\bookroom{12\baselineskip}
+\begin{pitfall}[A biased gradient minimizes another function]
+\pagelabel{stochastic:pit:biased}
+The uniform law of $I$ matters. For the numbers $a=(0,3,6)$ and
+$f_j(x)=\frac12(x-a_j)^2$, draw $I$ with the probabilities
+$\pi=(\frac12,\frac14,\frac14)$ and keep $g=x-a_I$. By
+\cref{stochastic:lem:choice}, $\E[g\cond\mathcal G]
+=\sum_j\pi_j(x-a_j)=x-(\frac12\cdot0+\frac14\cdot3+\frac14\cdot6)
+=x-2.25$, which is not $\nabla f(x)=x-3$: the estimate is
+\emph{biased}. The vector $g$ is an unbiased estimate of the gradient
+of another function, $\sum_j\pi_jf_j$, whose minimizer is $2.25$; a method fed
+with $g$ goes towards $2.25$ and not towards $3$, however small the
+steps. The same happens when data points are skipped, repeated, or
+drawn in a way that depends on their values. The remedy is to
+reweight: $g=\frac1{N\pi_I}(x-a_I)$ has the conditional expectation
+$\sum_j\pi_j\frac1{N\pi_j}(x-a_j)=\frac1N\sum_j(x-a_j)=\nabla f(x)$
+(\cref{stochastic:exr:importance}).
+\end{pitfall}
+
+% =====================================================================
+\section{The stochastic gradient method}
+\label{stochastic:sec:sgd}
+% =====================================================================
+
+The method is the projected subgradient method of \cref{ch:mirror}
+(\cref{mirror:def:subgradient-method}) with a stochastic subgradient
+in the place of a subgradient. The definition says which information
+each object depends on.
+
+\begin{definition}[Stochastic gradient method]
+\label{stochastic:def:sgd}
+Let $(f,X)$ satisfy the standing hypotheses
+(\cref{stochastic:def:setting}), let $(\Omega,\mathcal F,\Prob)$ be a
+probability space with a filtration
+$\mathcal F_0\subset\mathcal F_1\subset\dots$, let $x_0\in X$ be a
+point that is not random, and let $\eta_0,\eta_1,\dots>0$ be step
+sizes that are not random. The \emph{stochastic gradient method}, or
+\emph{projected stochastic subgradient method}, computes for
+$i=0,1,2,\dots$
+\begin{equation}
+\label{stochastic:eq:sgd}
+  x_{i+1}=\proj X\bigl(x_i-\eta_ig_i\bigr),
+\end{equation}
+where $g_i$ is an $\mathcal F_{i+1}$-measurable random vector that is
+a stochastic subgradient of $f$ at $x_i$ given $\mathcal F_i$
+(\cref{stochastic:def:oracle}). The averages $\bar x_k$ and $\hat x_k$
+of the first $k$ iterates are defined as in
+\cref{mirror:def:subgradient-method}:
+$\bar x_k=\frac1k\sum_{i=0}^{k-1}x_i$ and
+$\hat x_k=\sum_{i=0}^{k-1}\eta_ix_i\big/\sum_{i=0}^{k-1}\eta_i$.
+\end{definition}
+
+The method is called SGD, for \emph{stochastic gradient descent},
+although it is not a descent method (see the pitfall on
+p.~\pageref{stochastic:pit:descent}). The definition asks for a
+stochastic subgradient at $x_i$ given $\mathcal F_i$, which
+presupposes that $x_i$ is $\mathcal F_i$-measurable; the next lemma
+shows that this is so, step after step.
+
+\bookroom{6.5cm}
+\Cref{stochastic:fig:timeline} shows the order of events.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \draw[->, black!60, thick] (-0.4,0) -- (13.6,0);
+  \foreach \x/\l in {1.2/{$x_i$}, 5.6/{$x_{i+1}$}, 10/{$x_{i+2}$}} {
+    \fill (\x,0) circle (0.07);
+    \node[anchor=south] at (\x,0.12) {\l};
+  }
+  \foreach \x/\l in {3.4/{$g_i$}, 7.8/{$g_{i+1}$}, 12.2/{$g_{i+2}$}} {
+    \draw[bookexample, thick, ->] (\x,0.95) -- (\x,0.12);
+    \node[anchor=south, bookexample] at (\x,0.95) {draw, then \l};
+  }
+  \draw[bookaccent, thick, decorate,
+    decoration={brace, mirror, amplitude=4pt}] (-0.3,-0.3) -- (2.3,-0.3)
+    node[midway, below=5pt] {known in $\mathcal F_i$};
+  \draw[bookaccent, thick, decorate,
+    decoration={brace, mirror, amplitude=4pt}] (-0.3,-1.15) -- (6.7,-1.15)
+    node[midway, below=5pt] {known in $\mathcal F_{i+1}$};
+  \draw[bookaccent, thick, decorate,
+    decoration={brace, mirror, amplitude=4pt}] (-0.3,-2.0) -- (11.1,-2.0)
+    node[midway, below=5pt] {known in $\mathcal F_{i+2}$};
+\end{tikzpicture}
+\caption{The order of events in \cref{stochastic:def:sgd}. The point
+$x_i$ is known in $\mathcal F_i$; then a draw is made and gives $g_i$
+(orange), which is known in $\mathcal F_{i+1}$ together with
+$x_{i+1}=\proj X(x_i-\eta_ig_i)$; and so on. Given $\mathcal F_i$,
+the only thing that is random in step number $i$ is the draw that
+gives $g_i$.}
+\label{stochastic:fig:timeline}
+\end{figure}
+
+\begin{lemma}[The iterates are adapted and square-integrable]
+\label{stochastic:lem:adapted}
+In \cref{stochastic:def:sgd}, for every $i\ge0$ the iterate $x_i$ is
+an $\mathcal F_i$-measurable, square-integrable random vector with
+values in $X$. The same holds for the $\mathcal F_k$-measurable
+averages $\bar x_k$ and $\hat x_k$, $k\ge1$.
+\end{lemma}
+
+\begin{proof}
+By induction on $i$. The point $x_0\in X$ is constant, hence
+measurable for every $\sigma$-algebra and square-integrable. Suppose
+the claim for $x_i$. The vector $x_i-\eta_ig_i$ is
+$\mathcal F_{i+1}$-measurable, because $x_i$ is
+$\mathcal F_i$-measurable with $\mathcal F_i\subset\mathcal F_{i+1}$
+and $g_i$ is $\mathcal F_{i+1}$-measurable; and it is
+square-integrable by~\eqref{stochastic:eq:square-integrable}. The
+projection $\proj X$ is $1$-Lipschitz
+(\acml{Proposition~11.11}(iii)), hence continuous, so
+$x_{i+1}=\proj X(x_i-\eta_ig_i)$ is an $\mathcal F_{i+1}$-measurable
+random vector with values in $X$. Since $\proj X(x_0)=x_0$,
+\[
+  \norm{x_{i+1}-x_0}=\norm{\proj X(x_i-\eta_ig_i)-\proj X(x_0)}
+  \le\norm{x_i-\eta_ig_i-x_0},
+\]
+and the right side is square-integrable; hence so is $x_{i+1}$,
+by~\eqref{stochastic:eq:square-integrable}. The averages are linear
+combinations of $x_0,\dots,x_{k-1}$, which are
+$\mathcal F_k$-measurable and square-integrable, with non-negative
+coefficients of sum $1$; they are in $X$ because $X$ is convex
+(\cref{sets:lem:combinations}).
+\end{proof}
+
+\paragraph{The standard instance.} For a finite sum with subgradient
+selections $s_j$, let $I_0,I_1,\dots$ be independent random variables,
+uniform on $\{1,\dots,N\}$, let $\mathcal F_i$ be the $\sigma$-algebra
+generated by $I_0,\dots,I_{i-1}$, that is, by the random vector
+$(I_0,\dots,I_{i-1})$ (with $\mathcal F_0=\{\varnothing,\Omega\}$),
+and let
+\begin{equation}
+\label{stochastic:eq:sgd-sum}
+  g_i=s_{I_i}(x_i),\qquad
+  x_{i+1}=\proj X\bigl(x_i-\eta_is_{I_i}(x_i)\bigr) .
+\end{equation}
+For $k$ steps one can take $\Omega=\{1,\dots,N\}^k$, with all its
+subsets as events and the probability $N^{-k}$ for each outcome, and
+$I_i$ the coordinate number $i$; \cref{stochastic:ex:two-draws} is the
+case $N=3$, $k=2$. This is an instance of \cref{stochastic:def:sgd}.
+By induction, $x_i$ is a function of $(I_0,\dots,I_{i-1})$, hence
+$\mathcal F_i$-measurable with finitely many values, and $g_i$ is
+$\mathcal F_{i+1}$-measurable. The index $I_i$ is independent of
+$\mathcal F_i$, by the grouping property of independent random
+variables (\measure{Proposition~13.8}). So
+\cref{stochastic:prop:sampling} applies with $\mathcal G=\mathcal F_i$,
+$x=x_i$ and $I=I_i$: $g_i$ is a stochastic subgradient of $f$ at
+$x_i$ given $\mathcal F_i$, with
+$\E[g_i\cond\mathcal F_i]=\bar s(x_i)$.
+
+\begin{example}[Three points on the line: two steps]
+\label{stochastic:ex:toy-sgd}
+Let $f(x)=\frac13\sum_{j=1}^3\frac12(x-a_j)^2$ with $a=(0,3,6)$ and
+$X=\R$; then $\xs=3$, and
+$\fs=\frac16(9+0+9)=3$. The instance~\eqref{stochastic:eq:sgd-sum}
+with $x_0=0$ and the constant step $\eta=\frac12$ is
+\[
+  x_{i+1}=x_i-\tfrac12(x_i-a_{I_i})=\tfrac12x_i+\tfrac12a_{I_i} :
+\]
+each step goes half-way towards the number that was drawn. The first
+two steps are the points $x_1$, $x_2$ of
+\cref{stochastic:ex:two-draws} and \cref{stochastic:fig:tree}:
+$x_1\in\{0,1.5,3\}$ with probability $\frac13$ each, and $x_2$ takes
+the nine values at the bottom of the tree. The expected squared
+distance to the minimizer goes from $(x_0-3)^2=9$ to
+$\E[(x_1-3)^2]=\frac13(9+2.25+0)=3.75$ and to
+$\E[(x_2-3)^2]=2.4375$ (computed in \cref{stochastic:ex:two-draws}).
+But on the path $I_0=2$, $I_1=1$ the distance increases at the
+second step: $x_1=1.5$ and $x_2=0.75$.
+\end{example}
+
+\subsection*{The basic inequality in conditional expectation}
+
+In \cref{ch:mirror}, everything came from the basic inequality
+(\cref{mirror:lem:step}):
+$\norm{x_{i+1}-y}^2\le\norm{x_i-y}^2-2\eta_i(f(x_i)-f(y))
++\eta_i^2\norm{g_i}^2$. Its proof used the subgradient $g_i$ only
+through the inequality $\inner{g_i}{x_i-y}\ge f(x_i)-f(y)$. For a
+stochastic subgradient this inequality is false in general, but the
+inequality holds for the conditional expectation of $g_i$, and the term
+$\inner{g_i}{x_i-y}$ is linear in $g_i$. This is the whole idea.
+
+\bookroom{12\baselineskip}
+\begin{lemma}[Basic inequality in conditional expectation]
+\label{stochastic:lem:one-step}
+Let $(x_i)$ be produced by the stochastic gradient method
+(\cref{stochastic:def:sgd}). For every $i\ge0$ and every point
+$y\in X$ that is not random, the random variables $\norm{x_i-y}^2$,
+$f(x_i)$ and $\norm{g_i}^2$ are integrable, and, almost surely,
+\begin{equation}
+\label{stochastic:eq:one-step}
+  \E\bigl[\norm{x_{i+1}-y}^2\cond\mathcal F_i\bigr]
+  \le\norm{x_i-y}^2-2\eta_i\bigl(f(x_i)-f(y)\bigr)
+  +\eta_i^2\,\E\bigl[\norm{g_i}^2\cond\mathcal F_i\bigr] .
+\end{equation}
+Consequently
+\begin{equation}
+\label{stochastic:eq:one-step-mean}
+  \E\bigl[\norm{x_{i+1}-y}^2\bigr]
+  \le\E\bigl[\norm{x_i-y}^2\bigr]
+  -2\eta_i\,\E\bigl[f(x_i)-f(y)\bigr]
+  +\eta_i^2\,\E\bigl[\norm{g_i}^2\bigr] .
+\end{equation}
+\end{lemma}
+
+Inequality~\eqref{stochastic:eq:one-step-mean} is the one announced
+at the end of \cref{ch:mirror}: the basic inequality, with
+expectations everywhere.
+
+\begin{proof}
+Let $\hat g_i=\E[g_i\cond\mathcal F_i]$; by
+\cref{stochastic:def:oracle}, $\hat g_i\in\subd f(x_i)$ almost surely.
+
+\emph{Step 1: integrability.} By \cref{stochastic:lem:adapted}, $x_i$
+and $x_{i+1}$ are square-integrable, and $g_i$ is square-integrable
+by definition; so $\norm{x_i-y}^2$, $\norm{x_{i+1}-y}^2$,
+$\norm{g_i}^2$ and $\inner{g_i}{x_i-y}$ are integrable,
+by~\eqref{stochastic:eq:square-integrable}. For $f(x_i)$, which is a
+random variable because $f$ is continuous, we use two affine bounds.
+Let $\gamma\in\subd f(y)$, a vector that is not random
+(\cref{subgradients:thm:existence}(ii)). The subgradient inequality
+at $y$, and the one at $x_i$ with the subgradient $\hat g_i$, give
+almost surely
+\[
+  f(y)+\inner\gamma{x_i-y}\le f(x_i)\le f(y)+\inner{\hat g_i}{x_i-y} .
+\]
+The left side is integrable; so is the right side,
+by~\eqref{stochastic:eq:square-integrable}, since $\hat g_i$ is
+square-integrable (\cref{stochastic:lem:vector}(i)). Hence $f(x_i)$,
+which lies between two integrable random variables, is integrable.
+
+\emph{Step 2: the inequality for each outcome.} Since $y\in X$,
+$\proj X(y)=y$, and $\proj X$ is $1$-Lipschitz
+(\acml{Proposition~11.11}(iii)); squaring and expanding,
+\begin{align*}
+  \norm{x_{i+1}-y}^2
+  &=\norm{\proj X(x_i-\eta_ig_i)-\proj X(y)}^2
+  \le\norm{x_i-y-\eta_ig_i}^2\\
+  &=\norm{x_i-y}^2-2\eta_i\inner{g_i}{x_i-y}+\eta_i^2\norm{g_i}^2 .
+\end{align*}
+
+\emph{Step 3: conditional expectation given $\mathcal F_i$.} Apply
+monotonicity and linearity
+(\cref{stochastic:prop:rules}(ii) and~(i)) to Step~2; the numbers
+$\eta_i$ are not random. The variable $\norm{x_i-y}^2$ is
+$\mathcal F_i$-measurable, so it is its own conditional expectation
+(rule (iv)). By \cref{stochastic:lem:vector}(ii) with the
+$\mathcal F_i$-measurable vector $z=x_i-y$,
+$\E[\inner{g_i}{x_i-y}\cond\mathcal F_i]=\inner{\hat g_i}{x_i-y}$.
+Hence, almost surely,
+\[
+  \E\bigl[\norm{x_{i+1}-y}^2\cond\mathcal F_i\bigr]
+  \le\norm{x_i-y}^2-2\eta_i\inner{\hat g_i}{x_i-y}
+  +\eta_i^2\,\E\bigl[\norm{g_i}^2\cond\mathcal F_i\bigr] .
+\]
+
+\emph{Step 4: the subgradient inequality.} Almost surely
+$\hat g_i\in\subd f(x_i)$, so
+$f(y)\ge f(x_i)+\inner{\hat g_i}{y-x_i}$, that is,
+$\inner{\hat g_i}{x_i-y}\ge f(x_i)-f(y)$. Multiplying by
+$-2\eta_i<0$ reverses the inequality; inserting the result in Step~3
+gives~\eqref{stochastic:eq:one-step}.
+
+\emph{Step 5: expectations.} All the terms
+of~\eqref{stochastic:eq:one-step} are integrable (Step~1 and
+\cref{stochastic:prop:rules}(iii)). Taking expectations and using
+rule (iii) twice
+gives~\eqref{stochastic:eq:one-step-mean}.
+\end{proof}
+
+\begin{example}[The basic inequality on the three points]
+\label{stochastic:ex:one-step}
+In \cref{stochastic:ex:toy-sgd}, take $i=0$ and $y=\xs=3$. Here
+$\mathcal F_0=\{\varnothing,\Omega\}$, so the conditional
+expectations are expectations. The left side
+of~\eqref{stochastic:eq:one-step} is $\E[(x_1-3)^2]=3.75$. On the
+right: $(x_0-3)^2=9$; $f(x_0)=\frac16(0+9+36)=7.5$, so
+$f(x_0)-\fs=4.5$; and $\E[g_0^2]=\frac13(0+9+36)=15$, the mean of the
+squares of $x_0-a_j=-a_j$. The right side is
+$9-2\cdot\frac12\cdot4.5+\frac14\cdot15=9-4.5+3.75=8.25$, and
+$3.75\le8.25$. The inequality is not an equality, because the
+function is not affine: the subgradient inequality of Step~4,
+$\inner{\nabla f(x_0)}{x_0-\xs}=(-3)(-3)=9\ge4.5$, is strict.
+\end{example}
+
+\bookroom{13\baselineskip}
+\begin{pitfall}[A step size computed from the current draw]
+\pagelabel{stochastic:pit:random-step}
+In \cref{stochastic:def:sgd} the step sizes are not random, and Step~3
+of the proof above uses this hypothesis: the number $\eta_i$ comes
+out of the conditional expectation of $\eta_i\inner{g_i}{x_i-y}$. A
+step that is computed from $g_i$ does not come out, and the method is
+then biased. Take the numbers $a=(0,0,6)$,
+$f_j(x)=\frac12(x-a_j)^2$, whose mean is $\xs=2$, and steps of the
+constant length $0.1$: $\eta_i=0.1/\abs{g_i}$ when $g_i\ne0$, so
+that $x_{i+1}=x_i-0.1\,\sign(g_i)$. At $x_i=2$, the stochastic
+gradient $x_i-a_{I_i}$ is $2$ with probability $\frac23$ and $-4$
+with probability $\frac13$, so $x_{i+1}$ is $1.9$ with probability
+$\frac23$ and $2.1$ with probability $\frac13$:
+$\E[x_{i+1}]=2-\frac{0.1}3$, whereas a step with a fixed $\eta$ gives
+$\E[x_{i+1}]=2-\eta\bigl(\frac23\cdot2-\frac13\cdot4\bigr)=2$. The
+same drift towards $0$ happens from every point of $(0,6)$, whatever
+the length of the steps. The direction $\sign(x_i-a_{I_i})$ is an
+unbiased estimate of a subgradient of another function,
+$\frac13\sum_j\abs{x-a_j}$, whose minimizer is the median $0$ of the
+data and not their mean $2$. Any rule that changes the length of
+$g_i$ according to $g_i$ itself has this effect.
+\end{pitfall}
+
+\bookroom{14\baselineskip}
+\begin{pitfall}[The stochastic gradient method is not a descent
+method]
+\pagelabel{stochastic:pit:descent}
+A step of gradient descent with the step $\frac1L$ decreases an
+$L$-smooth function (\cref{descent:lem:step}). A stochastic step
+need not, even on average, even for a smooth function and a small
+step. In \cref{stochastic:ex:toy-sgd} start at the minimizer,
+$x_i=\xs=3$, where $f=3$. With $\eta=\frac12$ the next point is
+$\frac12\cdot3+\frac12a_{I_i}$, that is, $1.5$, $3$ or $4.5$, with
+the values $f(1.5)=f(4.5)=3+\frac12\cdot1.5^2=4.125$ and $f(3)=3$:
+the value increases with probability $\frac23$, and
+$\E[f(x_{i+1})]=\frac13(4.125+3+4.125)=3.75>3$. With a step $\eta$,
+the same computation gives
+$\E[f(x_{i+1})]=3+\frac12\eta^2\cdot6$: the method leaves the
+minimizer, by an amount proportional to $\eta^2$ and to the variance
+$6$. Two consequences: the last iterate is not the natural output,
+which is why the theorems below are about averages; and the values
+$f(x_i)$ cannot be used to choose the step by a line search, as in
+\cref{descent:prop:backtracking}. Besides, computing $f(x_i)$ costs
+$N$ evaluations of components, as much as $N$ steps.
+\end{pitfall}
+
+% =====================================================================
+\section{Rates for convex and for strongly convex functions}
+\label{stochastic:sec:rates}
+% =====================================================================
+
+\subsection*{Convex functions: the rate $RG/\sqrt k$}
+
+Summing the basic inequality over the steps worked in
+\cref{ch:mirror} because the squared distances cancelled in pairs.
+The expected squared distances
+of~\eqref{stochastic:eq:one-step-mean} cancel in the same way. The
+constant $G$, which bounded the norms of the subgradients, now bounds
+the second moments $\E[\norm{g_i}^2]$ of the stochastic subgradients.
+
+\bookroom{17\baselineskip}
+\begin{theorem}[Stochastic gradient method, convex functions]
+\label{stochastic:thm:convex}
+Let $(f,X)$ satisfy the standing hypotheses
+(\cref{stochastic:def:setting}), with a minimizer $\xs$ of $f$ over
+$X$, and let $(x_i)$ be produced by the stochastic gradient method
+(\cref{stochastic:def:sgd}). Let $k\ge1$, and let $R>0$ and $G>0$ be
+such that
+\[
+  \norm{x_0-\xs}\le R\qquad\text{and}\qquad
+  \E\bigl[\norm{g_i}^2\bigr]\le G^2\ \text{ for }i=0,\dots,k-1 .
+\]
+Then $f(\hat x_k)$ is integrable and
+\begin{equation}
+\label{stochastic:eq:two-terms}
+  \E\bigl[f(\hat x_k)\bigr]-\fs
+  \le\frac{R^2+G^2\sum_{i=0}^{k-1}\eta_i^2}{2\sum_{i=0}^{k-1}\eta_i} .
+\end{equation}
+In particular:
+\begin{enumerate}
+  \item \emph{constant step for a known number of steps:} if
+        $\eta_i=\dfrac R{G\sqrt k}$ for $i=0,\dots,k-1$, then
+        $\E\bigl[f(\bar x_k)\bigr]-\fs\le\dfrac{RG}{\sqrt k}$;
+  \item \emph{decreasing step:} if $\eta_i=\dfrac R{G\sqrt{i+1}}$ for
+        all $i$, then
+        $\E\bigl[f(\hat x_k)\bigr]-\fs\le
+        \dfrac{RG\,(2+\log k)}{4\bigl(\sqrt{k+1}-1\bigr)}$.
+\end{enumerate}
+\end{theorem}
+
+These are the bounds of \cref{mirror:thm:subgradient}, with the same
+steps; the right side of~\eqref{stochastic:eq:two-terms} is the
+quantity~\eqref{mirror:eq:two-terms}.
+
+\begin{proof}
+The plan: sum the basic inequality in expectation, then pass from the
+average of the values to the value at the average by Jensen's
+inequality, outcome by outcome.
+
+\emph{Step 1: the sum.} Write $V_i=\E[\norm{x_i-\xs}^2]$ and
+$\delta_i=\E[f(x_i)]-\fs$; these are real numbers by
+\cref{stochastic:lem:one-step}, and $\delta_i\ge0$ because $x_i\in X$.
+By~\eqref{stochastic:eq:one-step-mean} with $y=\xs$, and
+$\E[\norm{g_i}^2]\le G^2$,
+\[
+  2\eta_i\delta_i\le V_i-V_{i+1}+\eta_i^2G^2\qquad(0\le i\le k-1) .
+\]
+Add these $k$ inequalities: the term $-V_{i+1}$ of the inequality
+number $i$ cancels the term $+V_{i+1}$ of the inequality number
+$i+1$, and there remains $V_0-V_k$. Since $V_k\ge0$ and
+$V_0=\norm{x_0-\xs}^2\le R^2$,
+\begin{equation}
+\label{stochastic:eq:sum}
+  2\sum_{i=0}^{k-1}\eta_i\delta_i\le R^2+G^2\sum_{i=0}^{k-1}\eta_i^2 .
+\end{equation}
+
+\emph{Step 2: Jensen's inequality.} Let $S_k=\sum_{i=0}^{k-1}\eta_i$.
+For each outcome, the numbers $\eta_i/S_k$ are non-negative with sum
+$1$, so by \cref{functions:prop:jensen},
+\[
+  \fs\le f(\hat x_k)=f\Bigl(\sum_{i=0}^{k-1}\frac{\eta_i}{S_k}x_i\Bigr)
+  \le\sum_{i=0}^{k-1}\frac{\eta_i}{S_k}f(x_i) ;
+\]
+the first inequality holds because $\hat x_k\in X$
+(\cref{stochastic:lem:adapted}). The random variable $f(\hat x_k)$
+lies between a constant and an integrable random variable, so it is
+integrable, and taking expectations,
+$\E[f(\hat x_k)]-\fs\le\frac1{S_k}\sum_{i=0}^{k-1}\eta_i\delta_i$. With
+\eqref{stochastic:eq:sum} this is~\eqref{stochastic:eq:two-terms}.
+
+\emph{Step 3: the two step rules.} The right side
+of~\eqref{stochastic:eq:two-terms} is the
+expression~\eqref{mirror:eq:two-terms}. Steps~1 and~3 of the proof of
+\cref{mirror:thm:subgradient} evaluate it: for
+$\eta_i=R/(G\sqrt k)$ it equals $RG/\sqrt k$, and then
+$\hat x_k=\bar x_k$ because the steps are equal; for
+$\eta_i=R/(G\sqrt{i+1})$ it is at most
+$RG(2+\log k)/(4(\sqrt{k+1}-1))$.
+\end{proof}
+
+\begin{intuition}
+With a stochastic subgradient that costs one data point, $k$ steps
+guarantee the same error $RG/\sqrt k$ as $k$ steps with exact
+subgradients, each of which costs $N$ data points. Two things
+changed. First, $G^2$ now bounds $\E[\norm{g_i}^2]$, which by
+\cref{stochastic:lem:vector}(iii) is the squared norm of a
+subgradient \emph{plus} the variance: noise makes $G$ larger. Second,
+the statement is about an expectation over all the runs of the
+method. A single run can be worse than the bound; by Markov's
+inequality (\measure{Proposition~14.5}) applied to the non-negative
+random variable $f(\bar x_k)-\fs$, the error of a run exceeds ten
+times the bound with probability at most $\frac1{10}$.
+\end{intuition}
+
+\begin{example}[The constants on the three points]
+\label{stochastic:ex:toy-convex}
+In \cref{stochastic:ex:toy-sgd}, restrict to $X=[0,6]$; the minimizer
+is still $\xs=3$, and $R=\norm{x_0-\xs}=3$. For $x\in X$,
+\cref{stochastic:prop:sampling}(ii) gives
+$\E[g^2]=\frac13\sum_j(x-a_j)^2=(x-3)^2+6\le9+6=15$, so
+$G=\sqrt{15}\approx3.873$, although the gradient $f'(x)=x-3$ is at
+most $3$ in absolute value on $X$: the variance $6$ is the
+difference. For $k=2$ the step of (i) is
+$\eta=R/(G\sqrt2)=3/\sqrt{30}\approx\stoToyEta$, and
+$\bar x_2=\frac12(x_0+x_1)=\frac12\eta\,a_{I_0}$ takes the values
+$0$, $1.5\eta$, $3\eta$ (no projection is needed, since
+$6\eta<6$). With $f(x)-\fs=\frac12(x-3)^2$, the expected error is
+\[
+  \E[f(\bar x_2)]-\fs=\tfrac13\cdot\tfrac12\bigl(3^2+(3-1.5\eta)^2
+  +(3-3\eta)^2\bigr)\approx\stoToyAvgErr,
+\]
+below the bound $RG/\sqrt2=3\sqrt{15}/\sqrt2\approx\stoToyBound$.
+\end{example}
+
+The average $\bar x_k$ or $\hat x_k$ is the output of the method.
+The best iterate, which \cref{mirror:thm:subgradient} also bounds, is
+of little use here: finding the best iterate requires the values
+$f(x_i)$, each of which costs $N$ evaluations of components.
+
+\begin{example}[The median of $\stoMedN$ points, $\stoSeeds$ runs]
+\label{stochastic:ex:median}
+Let $f(x)=\frac1N\sum_{j=1}^N\norm{x-a_j}_1$ with $N=\stoMedN$
+points of $\R^{\stoMedDim}$ drawn by the script
+\texttt{tools/stochastic\_data.py}, and let $X$ be the closed ball of
+centre $0$ and radius $\stoMedRho$. The function is a sum of
+functions of one coordinate, $\frac1N\sum_j\abs{x_l-(a_j)_l}$, and
+each of them is minimized at the median of the $N$ numbers
+$(a_j)_l$: at this point there are $\frac{N-1}2$ numbers on each
+side, so the subdifferential of the function of $x_l$ is
+$\frac1N[-1,1]$ (\cref{subgradients:cor:sum}), which contains $0$.
+The script checks that the vector $\xs$ of the medians is in $X$;
+$\fs\approx\stoMedFstar$. The stochastic subgradient is the vector of
+signs $\sign(x_l-(a_{I_i})_l)$, of norm at most
+$G=\sqrt{\stoMedDim}\approx\stoMedG$, and from $x_0=0$,
+$R=\norm{\xs}\approx\stoMedR$. The
+method~\eqref{stochastic:eq:sgd-sum} is run $\stoSeeds$ times, with
+the seeds $1,\dots,\stoSeeds$ of the random number generator.
+\end{example}
+
+\bookroom{9.2cm}
+The $\stoSeeds$ runs are summarized in \cref{stochastic:fig:median}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=11cm, height=5.7cm, xmin=1, xmax=20000,
+    ymin=1e-5, ymax=30, xlabel={number of steps $k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend pos=south west, legend cell align=left,
+    legend style={font=\scriptsize, draw=none, fill=none}]
+  \addplot[name path=lo, draw=none, forget plot] table[x=k, y=lo]
+    {figures/stochastic-median.dat};
+  \addplot[name path=hi, draw=none, forget plot] table[x=k, y=hi]
+    {figures/stochastic-median.dat};
+  \addplot[bookaccent!25, forget plot] fill between[of=lo and hi];
+  \addplot[bookaccent, very thick] table[x=k, y=mean]
+    {figures/stochastic-median.dat};
+  \addlegendentry{decreasing step: mean of $f(\hat x_k)-\fs$}
+  \addplot[bookaccent, thick, dashed] table[x=k, y=bound]
+    {figures/stochastic-median.dat};
+  \addlegendentry{bound of (ii)}
+  \addplot[bookexample, only marks, mark=*, mark size=1.8pt,
+    error bars/.cd, y dir=both, y explicit]
+    table[x=k, y=mean, y error plus expr=\thisrow{hi}-\thisrow{mean},
+      y error minus expr=\thisrow{mean}-\thisrow{lo}]
+    {figures/stochastic-median-const.dat};
+  \addlegendentry{constant step: mean of $f(\bar x_k)-\fs$}
+  \addplot[bookexample, only marks, mark=o, mark size=2pt]
+    table[x=k, y=bound] {figures/stochastic-median-const.dat};
+  \addlegendentry{bound $RG/\sqrt k$ of (i)}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{\Cref{stochastic:ex:median}, both axes logarithmic;
+$\stoSeeds$ runs (seeds $1$ to $\stoSeeds$). Blue: decreasing step;
+the mean of $f(\hat x_k)-\fs$ over the runs, the band from the $10\%$
+to the $90\%$ quantile of the $\stoSeeds$ values, and the bound of
+\cref{stochastic:thm:convex}(ii) (dashed). Orange: constant step
+$R/(G\sqrt k)$ for $k=100$, $1000$, $10000$; the means of
+$f(\bar x_k)-\fs$ with the same quantiles (dots with bars) and the
+bounds $RG/\sqrt k$ (circles).}
+\label{stochastic:fig:median}
+\end{figure}
+
+The figure shows, for the decreasing step of
+\cref{stochastic:thm:convex}(ii), the mean of the $\stoSeeds$ errors
+$f(\hat x_k)-\fs$, which estimates $\E[f(\hat x_k)]-\fs$, and the
+band that contains the middle $80\%$ of the runs. After
+$k=\stoMedK$ steps the mean is $\stoMedErr$ (band from $\stoMedLo$
+to $\stoMedHi$) and the bound is $\stoMedBound$. With the constant
+step of (i), for $k=100$, $1000$ and $10000$, the means of
+$f(\bar x_k)-\fs$ are $\stoMedConstA$, $\stoMedConstB$ and
+$\stoMedConstC$, for the bounds $\stoMedConstBoundA$,
+$\stoMedConstBoundB$ and $\stoMedConstBoundC$. One exact subgradient
+of $f$ costs $\stoMedN$ of these steps.
+
+
+\subsection*{Strongly convex functions: the rate $1/k$}
+
+For an $m$-strongly convex function, the subgradient inequality has
+the additional term $\frac m2\norm{y-x}^2$
+(\cref{subgradients:prop:strong}(i)), which made the squared distance
+contract in \cref{mirror:thm:subgradient-strong}. The conditional
+expectation $\hat g_i$ of a stochastic subgradient is a subgradient,
+so the same term is available.
+
+\bookroom{15\baselineskip}
+\begin{theorem}[Stochastic gradient method, strongly convex
+functions]
+\label{stochastic:thm:strong}
+Let $(f,X)$ satisfy the standing hypotheses
+(\cref{stochastic:def:setting}), and assume that $f$ is $m$-strongly
+convex, with $m>0$; let $\xs$ be the minimizer of $f$ over $X$, which
+is unique (\cref{mirror:thm:subgradient-strong}). Let $(x_i)$ be
+produced by the stochastic gradient method (\cref{stochastic:def:sgd})
+with the steps
+\[
+  \eta_i=\frac2{m(i+1)}\qquad(i=0,1,2,\dots),
+\]
+let $k\ge1$, and let $G>0$ be such that $\E[\norm{g_i}^2]\le G^2$ for
+$i=1,\dots,k$. Then, with the weighted average
+$\tilde x_k=\sum_{i=1}^k\frac{2i}{k(k+1)}\,x_i$,
+\begin{enumerate}
+  \item $\E\bigl[f(\tilde x_k)\bigr]-\fs\le\dfrac{2G^2}{m(k+1)}$;
+  \item $\E\bigl[\norm{x_{k+1}-\xs}^2\bigr]\le
+        \dfrac{4G^2}{m^2(k+1)}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The plan is the one of \cref{mirror:thm:subgradient-strong}: a basic
+inequality with the factor $1-m\eta_i$, then a multiplication by $i$
+that makes the terms cancel in pairs. Let
+$V_i=\E[\norm{x_i-\xs}^2]$ and $\delta_i=\E[f(x_i)]-\fs\ge0$, and
+$\hat g_i=\E[g_i\cond\mathcal F_i]$.
+
+\emph{Step 1: one step.} Steps~1 to~3 of the proof of
+\cref{stochastic:lem:one-step}, with $y=\xs$, give almost surely
+\[
+  \E\bigl[\norm{x_{i+1}-\xs}^2\cond\mathcal F_i\bigr]
+  \le\norm{x_i-\xs}^2-2\eta_i\inner{\hat g_i}{x_i-\xs}
+  +\eta_i^2\,\E\bigl[\norm{g_i}^2\cond\mathcal F_i\bigr] .
+\]
+Almost surely $\hat g_i\in\subd f(x_i)$; by
+\cref{subgradients:prop:strong}(i) at the points $x_i$ and $y=\xs$,
+$\fs\ge f(x_i)+\inner{\hat g_i}{\xs-x_i}+\frac m2\norm{x_i-\xs}^2$,
+that is, $\inner{\hat g_i}{x_i-\xs}\ge f(x_i)-\fs
++\frac m2\norm{x_i-\xs}^2$. Multiplying by $-2\eta_i<0$ and
+inserting,
+\[
+  \E\bigl[\norm{x_{i+1}-\xs}^2\cond\mathcal F_i\bigr]
+  \le(1-m\eta_i)\norm{x_i-\xs}^2-2\eta_i\bigl(f(x_i)-\fs\bigr)
+  +\eta_i^2\,\E\bigl[\norm{g_i}^2\cond\mathcal F_i\bigr] .
+\]
+All terms are integrable (\cref{stochastic:lem:one-step}); taking
+expectations (\cref{stochastic:prop:rules}(iii)) and using
+$\E[\norm{g_i}^2]\le G^2$,
+\[
+  V_{i+1}\le(1-m\eta_i)V_i-2\eta_i\delta_i+\eta_i^2G^2
+  \qquad(1\le i\le k) .
+\]
+
+\emph{Step 2: the error of one iterate.} Move $\delta_i$ to the left and
+divide by $2\eta_i>0$:
+$\delta_i\le\bigl(\frac1{2\eta_i}-\frac m2\bigr)V_i-\frac1{2\eta_i}V_{i+1}
++\frac{\eta_i}2G^2$. With $\eta_i=\frac2{m(i+1)}$:
+$\frac1{2\eta_i}=\frac{m(i+1)}4$,
+$\frac1{2\eta_i}-\frac m2=\frac{m(i+1)}4-\frac{2m}4=\frac{m(i-1)}4$
+and $\frac{\eta_i}2=\frac1{m(i+1)}$. So
+\[
+  \delta_i\le\frac m4\bigl((i-1)V_i-(i+1)V_{i+1}\bigr)+\frac{G^2}{m(i+1)}
+  \qquad(1\le i\le k) .
+\]
+
+\emph{Step 3: weights.} Multiply by $i\ge1$ and use
+$\frac i{i+1}\le1$:
+$i\delta_i\le\frac m4\bigl((i-1)iV_i-i(i+1)V_{i+1}\bigr)+\frac{G^2}m$.
+With $b_i=(i-1)iV_i$ the bracket is $b_i-b_{i+1}$. Adding for
+$i=1,\dots,k$, the brackets cancel in pairs and leave
+$b_1-b_{k+1}=0-k(k+1)V_{k+1}$:
+\begin{equation}
+\label{stochastic:eq:strong-sum}
+  \sum_{i=1}^ki\delta_i+\frac m4\,k(k+1)V_{k+1}\le\frac{kG^2}m .
+\end{equation}
+
+\emph{Step 4: (i).} Drop the term with $V_{k+1}\ge0$ and divide by
+$\sum_{i=1}^ki=\frac{k(k+1)}2$:
+$\sum_{i=1}^k\frac{2i}{k(k+1)}\delta_i\le\frac{2G^2}{m(k+1)}$. The weights
+$\frac{2i}{k(k+1)}$ are non-negative with sum $1$; by Jensen's
+inequality (\cref{functions:prop:jensen}), for each outcome,
+$f(\tilde x_k)\le\sum_{i=1}^k\frac{2i}{k(k+1)}f(x_i)$, and
+$f(\tilde x_k)\ge\fs$ because $\tilde x_k\in X$
+(\cref{sets:lem:combinations}). So $f(\tilde x_k)$ is integrable,
+and taking expectations gives
+$\E[f(\tilde x_k)]-\fs\le\sum_{i=1}^k\frac{2i}{k(k+1)}\delta_i$, which
+proves (i).
+
+\emph{Step 5: (ii).} In~\eqref{stochastic:eq:strong-sum} the sum is
+non-negative, since each $\delta_i\ge0$. Dropping the sum,
+$\frac m4k(k+1)V_{k+1}\le\frac{kG^2}m$, that is,
+$V_{k+1}\le\frac{4G^2}{m^2(k+1)}$.
+\end{proof}
+
+For instance, on the three points with $X=[0,6]$
+(\cref{stochastic:ex:toy-convex}: $m=1$, $G^2=15$) and $x_0=0$:
+$\eta_0=2$ gives $x_1=\proj X(2a_{I_0})$, which is $0$ or $6$, and
+$\eta_1=1$ gives $x_2=\proj X(a_{I_1})=a_{I_1}$. For $k=1$,
+$\tilde x_1=x_1$, so $\E[f(\tilde x_1)]-\fs=\frac12(6-3)^2=4.5$,
+below the bound $\frac{2\cdot15}{1\cdot2}=15$ of (i); and
+$\E[(x_2-3)^2]=\frac13(9+0+9)=6$, below the bound
+$\frac{4\cdot15}{1\cdot2}=30$ of (ii).
+
+As in \cref{mirror:rem:strong-bounded}, the hypothesis is on the
+stochastic subgradients that the run uses. A bound $G$ valid at all
+the points of $X$ forces $X$ to be bounded, because a strongly convex
+function has subgradients of unbounded norm on an unbounded set; in
+the examples $X$ is a ball.
+
+\begin{example}[A strongly convex run, $\stoSeeds$ seeds]
+\label{stochastic:ex:strong-run}
+Add $\frac m2\norm x^2$ with $m=\stoStrongM$ to the function of
+\cref{stochastic:ex:median}: the components are
+$f_j(x)=\norm{x-a_j}_1+\frac m2\norm x^2$, on the same ball $X$ of
+radius $\rho=\stoMedRho$. The function $f$ is $m$-strongly convex
+(\cref{functions:prop:strong}). Each coordinate of its minimizer
+minimizes $\frac m2t^2+\frac1N\sum_j\abs{t-(a_j)_l}$, a function
+whose derivative is affine between two consecutive data values; the
+script finds the minimizer piece by piece and checks that it is in
+$X$. The stochastic subgradient
+$\sign(x-a_{I_i})+mx$ (signs taken coordinate by coordinate) has norm
+at most $G=\sqrt{\stoMedDim}+m\rho\approx\stoStrongG$ on $X$.
+\end{example}
+
+\bookroom{11cm}
+\Cref{stochastic:fig:strong} shows $\stoSeeds$ runs with the steps of
+\cref{stochastic:thm:strong}, from $x_0=0$: after $k=\stoMedK$ steps,
+the mean of $f(\tilde x_k)-\fs$ is $\stoStrongErr$ for the bound
+$\stoStrongBound$, and the mean of $\norm{x_{k+1}-\xs}^2$ is
+$\stoStrongDist$ for the bound $\stoStrongDistBound$. Both slopes are
+those of $1/k$.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=11cm, height=6.4cm, xmin=1, xmax=10000,
+    ymin=1e-6, ymax=600, xlabel={number of steps $k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend pos=south west, legend cell align=left,
+    legend style={font=\scriptsize, draw=none, fill=none}]
+  \addplot[name path=flo, draw=none, forget plot] table[x=k, y=flo]
+    {figures/stochastic-strong.dat};
+  \addplot[name path=fhi, draw=none, forget plot] table[x=k, y=fhi]
+    {figures/stochastic-strong.dat};
+  \addplot[bookaccent!25, forget plot] fill between[of=flo and fhi];
+  \addplot[name path=dlo, draw=none, forget plot] table[x=k, y=dlo]
+    {figures/stochastic-strong.dat};
+  \addplot[name path=dhi, draw=none, forget plot] table[x=k, y=dhi]
+    {figures/stochastic-strong.dat};
+  \addplot[bookexample!30, forget plot] fill between[of=dlo and dhi];
+  \addplot[bookexample, thick, dashed] table[x=k, y=dbound]
+    {figures/stochastic-strong.dat};
+  \addlegendentry{bound (ii): $4G^2/(m^2(k+1))$}
+  \addplot[bookexample, very thick] table[x=k, y=dmean]
+    {figures/stochastic-strong.dat};
+  \addlegendentry{mean of $\norm{x_{k+1}-\xs}^2$}
+  \addplot[bookaccent, thick, dashed] table[x=k, y=fbound]
+    {figures/stochastic-strong.dat};
+  \addlegendentry{bound (i): $2G^2/(m(k+1))$}
+  \addplot[bookaccent, very thick] table[x=k, y=fmean]
+    {figures/stochastic-strong.dat};
+  \addlegendentry{mean of $f(\tilde x_k)-\fs$}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{\Cref{stochastic:ex:strong-run}, both axes logarithmic;
+$\stoSeeds$ runs (seeds $1$ to $\stoSeeds$). Blue: the error of the
+weighted average $\tilde x_k$; orange: the squared distance of
+$x_{k+1}$ to the minimizer. Solid lines: means over the runs; bands:
+from the $10\%$ to the $90\%$ quantile of the $\stoSeeds$ values;
+dashed lines: the bounds (i) and (ii) of \cref{stochastic:thm:strong},
+in the same colours.}
+\label{stochastic:fig:strong}
+\end{figure}
+
+\begin{example}[Steps $\frac1{i+1}$ on mean estimation: the running
+mean]
+\label{stochastic:ex:running-mean}
+For mean estimation, $f_j(x)=\frac12\norm{x-a_j}^2$ and $X=\R^n$, the
+function $f$ is $1$-strongly convex. Take the
+instance~\eqref{stochastic:eq:sgd-sum} with the steps
+$\eta_i=\frac1{i+1}$ (not those of \cref{stochastic:thm:strong}):
+\[
+  x_{i+1}=x_i-\frac1{i+1}(x_i-a_{I_i})
+  =\frac i{i+1}\,x_i+\frac1{i+1}\,a_{I_i} .
+\]
+Then $x_1=a_{I_0}$, whatever $x_0$ is, and by induction
+$x_k=\frac1k(a_{I_0}+\dots+a_{I_{k-1}})$: if this holds for $k$, then
+$x_{k+1}=\frac k{k+1}\cdot\frac1k(a_{I_0}+\dots+a_{I_{k-1}})
++\frac1{k+1}a_{I_k}$. The method computes the mean of the $k$ points
+drawn so far. The vectors $a_{I_i}-\bar a$ are independent, with
+expectation $0$ and $\E[\norm{a_{I_i}-\bar a}^2]=\sigma^2$, the
+variance of the data (\cref{stochastic:ex:directions}). Expanding
+the square, the expectation of each cross term
+$\inner{a_{I_i}-\bar a}{a_{I_l}-\bar a}$, $i\ne l$, is the sum over
+the coordinates of products of expectations of independent
+variables (\measure{Theorem~14.13}(i)), hence $0$, and
+\[
+  \E\bigl[\norm{x_k-\bar a}^2\bigr]
+  =\frac1{k^2}\sum_{i=0}^{k-1}\E\bigl[\norm{a_{I_i}-\bar a}^2\bigr]
+  =\frac{\sigma^2}k .
+\]
+For the three numbers $0,3,6$: $\E[(x_k-3)^2]=\frac6k$, exactly. The
+rate $\frac1k$ of \cref{stochastic:thm:strong}(ii) is therefore the
+true rate of this run, not an artefact of the proof.
+\end{example}
+
+% =====================================================================
+\section{Smooth functions: a constant step and its noise floor}
+\label{stochastic:sec:smooth}
+% =====================================================================
+
+\paragraph{Motivation.} For an $L$-smooth convex function, gradient
+descent with the constant step $\frac1L$ has the error
+$\frac{LR^2}{2k}$ (\cref{descent:thm:convex}), better than
+$1/\sqrt k$, and the step need not decrease, because the gradient
+itself tends to $0$. A stochastic gradient $g_i$ does not tend to
+$0$: at a minimizer the conditional expectation $\nabla f$ of $g_i$
+vanishes, but $g_i$ still has a variance. The theorem below separates the
+two effects. By \cref{stochastic:lem:vector}(iii), for a stochastic
+gradient,
+\begin{equation}
+\label{stochastic:eq:bias-variance}
+  \E\bigl[\norm{g_i}^2\cond\mathcal F_i\bigr]
+  =\norm{\nabla f(x_i)}^2
+  +\E\bigl[\norm{g_i-\nabla f(x_i)}^2\cond\mathcal F_i\bigr] ,
+\end{equation}
+and we assume a bound $\sigma^2$ on the last term, the
+\emph{conditional variance}.
+
+\bookroom{16\baselineskip}
+\begin{theorem}[Constant step, smooth functions]
+\label{stochastic:thm:smooth}
+Let $f:\R^n\to\R$ be convex and $L$-smooth, with $L>0$, and suppose
+that $f$ has a minimizer $\xs$; let $X=\R^n$. Let $(x_i)$ be produced
+by the stochastic gradient method (\cref{stochastic:def:sgd}) with a
+constant step $\eta\in(0,\frac1L]$, and suppose that for a number
+$\sigma\ge0$ and all $i\ge0$, almost surely,
+\[
+  \E\bigl[\norm{g_i-\nabla f(x_i)}^2\cond\mathcal F_i\bigr]
+  \le\sigma^2 .
+\]
+Let $R=\norm{x_0-\xs}$. Then, for every $k\ge1$:
+\begin{enumerate}
+  \item $\E\bigl[f(\bar x_k)\bigr]-\fs\le\dfrac{R^2}{2\eta k}
+        +\dfrac{\eta\sigma^2}2$;
+  \item if moreover $f$ is $m$-strongly convex with $m>0$, then
+        $0\le1-\eta m<1$ and
+        \[
+          \E\bigl[\norm{x_k-\xs}^2\bigr]\le(1-\eta m)^kR^2
+          +\frac{\eta\sigma^2}m .
+        \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The plan: in the basic inequality, the term
+$\eta^2\norm{\nabla f(x_i)}^2$ of~\eqref{stochastic:eq:bias-variance}
+is absorbed by the inner product thanks to smoothness, and only
+$\eta^2\sigma^2$ remains.
+
+\emph{Step 1: one step.} Here $\proj X$ is the identity and
+$\hat g_i=\E[g_i\cond\mathcal F_i]=\nabla f(x_i)$. Steps~1 to~3 of the
+proof of \cref{stochastic:lem:one-step} with $y=\xs$,
+then~\eqref{stochastic:eq:bias-variance} and the hypothesis, give
+almost surely
+\[
+  \E\bigl[\norm{x_{i+1}-\xs}^2\cond\mathcal F_i\bigr]
+  \le\norm{x_i-\xs}^2-2\eta\inner{\nabla f(x_i)}{x_i-\xs}
+  +\eta^2\norm{\nabla f(x_i)}^2+\eta^2\sigma^2 .
+\]
+
+\emph{Step 2: smoothness.} By \cref{functions:thm:smooth}(iii),
+applied at the points $x_i$ and $\xs$, and since $\nabla f(\xs)=0$
+(\cref{functions:thm:local-global}(iv)),
+\[
+  \fs\ge f(x_i)+\inner{\nabla f(x_i)}{\xs-x_i}
+  +\frac1{2L}\norm{\nabla f(x_i)}^2 ,
+\]
+that is, $\inner{\nabla f(x_i)}{x_i-\xs}\ge f(x_i)-\fs
++\frac1{2L}\norm{\nabla f(x_i)}^2$.
+Multiply by $-2\eta<0$ and add $\eta^2\norm{\nabla f(x_i)}^2$:
+\begin{align*}
+  -2\eta\inner{\nabla f(x_i)}{x_i-\xs}+\eta^2\norm{\nabla f(x_i)}^2
+  &\le-2\eta\bigl(f(x_i)-\fs\bigr)
+  -\eta\Bigl(\frac1L-\eta\Bigr)\norm{\nabla f(x_i)}^2\\
+  &\le-2\eta\bigl(f(x_i)-\fs\bigr),
+\end{align*}
+because $\eta\le\frac1L$. With Step~1,
+\begin{equation}
+\label{stochastic:eq:smooth-step}
+  \E\bigl[\norm{x_{i+1}-\xs}^2\cond\mathcal F_i\bigr]
+  \le\norm{x_i-\xs}^2-2\eta\bigl(f(x_i)-\fs\bigr)+\eta^2\sigma^2 .
+\end{equation}
+
+\emph{Step 3: (i).} Let $V_i=\E[\norm{x_i-\xs}^2]$ and
+$\delta_i=\E[f(x_i)]-\fs\ge0$. Taking expectations
+in~\eqref{stochastic:eq:smooth-step}
+(\cref{stochastic:prop:rules}(iii)):
+$2\eta \delta_i\le V_i-V_{i+1}+\eta^2\sigma^2$. Adding for
+$i=0,\dots,k-1$, the terms $V_i$ cancel in pairs, and with
+$V_k\ge0$, $V_0=R^2$:
+$2\eta\sum_{i=0}^{k-1}\delta_i\le R^2+k\eta^2\sigma^2$. By Jensen's
+inequality for each outcome (\cref{functions:prop:jensen}),
+$\fs\le f(\bar x_k)\le\frac1k\sum_{i=0}^{k-1}f(x_i)$; so
+$f(\bar x_k)$ is integrable and
+\[
+  \E[f(\bar x_k)]-\fs\le\frac1k\sum_{i=0}^{k-1}\delta_i
+  \le\frac{R^2+k\eta^2\sigma^2}{2\eta k}
+  =\frac{R^2}{2\eta k}+\frac{\eta\sigma^2}2 .
+\]
+
+\emph{Step 4: (ii).} By \cref{descent:lem:gradient-bounds}(ii),
+$\frac m2\norm{x-\xs}^2\le f(x)-\fs\le\frac L2\norm{x-\xs}^2$ for all
+$x$; taking $x\ne\xs$ gives $m\le L$, so $0<\eta m\le\frac mL\le1$.
+Using $f(x_i)-\fs\ge\frac m2\norm{x_i-\xs}^2$
+in~\eqref{stochastic:eq:smooth-step} and taking expectations,
+\[
+  V_{i+1}\le(1-\eta m)V_i+\eta^2\sigma^2 .
+\]
+By induction on $k$, $V_k\le(1-\eta m)^kV_0
++\eta^2\sigma^2\sum_{l=0}^{k-1}(1-\eta m)^l$: this is an equality for
+$k=0$, and if it holds for $k$, then multiplying it by
+$1-\eta m\ge0$ and adding $\eta^2\sigma^2$ gives it for $k+1$. The
+geometric sum is at most
+$\sum_{l=0}^\infty(1-\eta m)^l=\frac1{\eta m}$, which gives
+$V_k\le(1-\eta m)^kR^2+\frac{\eta\sigma^2}m$.
+\end{proof}
+
+\begin{intuition}
+Each bound has two terms. The first one decreases with $k$, like the
+bound of gradient descent: for $\sigma=0$ and $\eta=\frac1L$, (i) is
+the bound $\frac{LR^2}{2k}$ of \cref{descent:thm:convex}, and (ii) is
+$(1-\frac mL)^kR^2$, a linear rate (the sharper factor
+$(1-\frac mL)^{2k}$ of \cref{descent:thm:strong}(i) uses that the
+gradient is exact). The second term does not depend on $k$: it is a
+\emph{noise floor}, proportional to the step and to the variance.
+More steps do not lower it; a smaller step does, and slows the first
+term down.
+\end{intuition}
+
+\begin{example}[Mean estimation with a constant step: the exact
+error]
+\label{stochastic:ex:mean-floor}
+For $f_j(x)=\frac12\norm{x-a_j}^2$ on $\R^n$: $f(x)-\fs
+=\frac12\norm{x-\bar a}^2$, so $L=m=1$, and the conditional variance
+of $g_i=x_i-a_{I_i}$ is the variance $\sigma^2$ of the data at every
+point (\cref{stochastic:ex:directions}). With a constant step
+$\eta>0$,
+\[
+  x_{i+1}-\bar a=(1-\eta)(x_i-\bar a)+\eta\,(a_{I_i}-\bar a) .
+\]
+Given $\mathcal F_i$, this vector has the conditional expectation
+$(1-\eta)(x_i-\bar a)$, because $\E[a_{I_i}\cond\mathcal F_i]=\bar a$
+(\cref{stochastic:lem:choice}), and its difference with this
+conditional expectation is $\eta(a_{I_i}-\bar a)$. By
+\cref{stochastic:lem:vector}(iii) and then
+\cref{stochastic:prop:rules}(iii), with
+$V_i=\E[\norm{x_i-\bar a}^2]$,
+\[
+  V_{i+1}=(1-\eta)^2V_i+\eta^2\sigma^2 .
+\]
+The number $V_\infty=\frac{\eta\sigma^2}{2-\eta}$ satisfies
+$V_\infty=(1-\eta)^2V_\infty+\eta^2\sigma^2$, since
+$1-(1-\eta)^2=\eta(2-\eta)$. Subtracting,
+$V_{i+1}-V_\infty=(1-\eta)^2(V_i-V_\infty)$, hence
+\[
+  \E\bigl[\norm{x_k-\bar a}^2\bigr]
+  =\frac{\eta\sigma^2}{2-\eta}
+  +(1-\eta)^{2k}\Bigl(\norm{x_0-\bar a}^2-\frac{\eta\sigma^2}{2-\eta}
+  \Bigr) .
+\]
+For $\eta\le1$ the bound of \cref{stochastic:thm:smooth}(ii) is
+$(1-\eta)^k\norm{x_0-\bar a}^2+\eta\sigma^2$. For the three numbers
+$0,3,6$ with $\eta=\frac12$ and $x_0=0$: $V_0=9$, then
+$V_1=\frac14\cdot9+\frac14\cdot6=3.75$ and
+$V_2=\frac14\cdot3.75+1.5=2.4375$, the two numbers of
+\cref{stochastic:ex:toy-sgd}; the limit is
+$V_\infty=\frac{0.5\cdot6}{1.5}=2$, and the floor of the theorem is
+$\eta\sigma^2/m=3$. The recursion also shows why the step is limited:
+for $\eta>2$, $(1-\eta)^2>1$ and $V_i\to+\infty$ as soon as
+$x_0\ne\bar a$, whatever the variance (compare the pitfall on
+p.~\pageref{descent:pit:large-step}).
+\end{example}
+
+\paragraph{The step for a given number of steps.} In
+\cref{stochastic:thm:smooth}(i), take
+$\eta=\min\bigl\{\frac1L,\frac R{\sigma\sqrt k}\bigr\}$, with
+$\sigma>0$. Since $\frac1\eta=\max\{L,\frac{\sigma\sqrt k}R\}
+\le L+\frac{\sigma\sqrt k}R$ and $\eta\le\frac R{\sigma\sqrt k}$,
+\[
+  \E[f(\bar x_k)]-\fs\le\frac{R^2}{2k}\Bigl(L
+  +\frac{\sigma\sqrt k}R\Bigr)+\frac{R\sigma}{2\sqrt k}
+  =\frac{LR^2}{2k}+\frac{R\sigma}{\sqrt k} .
+\]
+The term in $1/\sqrt k$ is still there, but its constant is the
+standard deviation $\sigma$ of the noise alone, not a bound $G$ on
+the whole stochastic gradient: the bound interpolates between
+gradient descent ($\sigma=0$) and \cref{stochastic:thm:convex}. For
+$L=1$, $R=1$, $\sigma=0.1$ and $k=100$: $\eta=\min\{1,1\}=1$ and the
+bound is $0.005+0.01=0.015$.
+
+\bookroom{11cm}
+\Cref{stochastic:fig:mean} shows $N=\stoMeanN$ points of the plane
+drawn by the script, with $\sigma^2\approx\stoMeanSigma$, and runs
+from the same $x_0$ with the constant step $\eta=\stoMeanEta$ and
+with the steps $\frac1{i+1}$ of \cref{stochastic:ex:running-mean}.
+After $k=\stoMeanK$ steps, the mean of $\norm{x_k-\bar a}^2$ over
+$\stoSeeds$ runs is $\stoMeanSimC$ for the constant step, where the
+formula gives $V_\infty\approx\stoMeanFloor$ and the bound of the
+theorem $\eta\sigma^2\approx\stoMeanFloorBound$; for the steps
+$\frac1{i+1}$ it is $\stoMeanSimD$, where the formula
+$\sigma^2/k$ gives $\stoMeanExactD$.
+
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.3cm, height=5.3cm, xmin=-3.2, xmax=4.4,
+    ymin=-1.8, ymax=3.6, axis equal image,
+    tick label style={font=\scriptsize}]
+  \addplot[only marks, mark=*, mark size=0.9pt, black!45]
+    table[x=x, y=y] {figures/stochastic-mean-cloud.dat};
+  \addplot[bookaccent, thin, mark=*, mark size=0.7pt]
+    table[x=x, y=y] {figures/stochastic-mean-path-c.dat};
+  \addplot[bookexample, thin, mark=*, mark size=0.7pt]
+    table[x=x, y=y] {figures/stochastic-mean-path-d.dat};
+  \draw[bookpitfall, thin] (axis cs:2.8,-0.95)
+    -- (axis cs:\stoMeanBarX,\stoMeanBarY);
+  \addplot[only marks, mark=*, mark size=2.2pt, bookpitfall,
+    mark options={draw=white, line width=0.5pt}]
+    coordinates {(\stoMeanBarX,\stoMeanBarY)};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:-2.5,3.0)
+    {$x_0$};
+  \node[font=\scriptsize, bookpitfall, anchor=north west]
+    at (axis cs:2.75,-0.9) {$\bar a$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{loglogaxis}[width=7.6cm, height=5.3cm, xmin=1, xmax=1000,
+    ymin=1e-4, ymax=1e5, xlabel={$k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend pos=north east, legend cell align=left,
+    legend style={font=\scriptsize, draw=none, fill=none}]
+  \addplot[name path=clo, draw=none, forget plot] table[x=k, y=clo]
+    {figures/stochastic-mean-err.dat};
+  \addplot[name path=chi, draw=none, forget plot] table[x=k, y=chi]
+    {figures/stochastic-mean-err.dat};
+  \addplot[bookaccent!25, forget plot] fill between[of=clo and chi];
+  \addplot[name path=dlo, draw=none, forget plot] table[x=k, y=dlo]
+    {figures/stochastic-mean-err.dat};
+  \addplot[name path=dhi, draw=none, forget plot] table[x=k, y=dhi]
+    {figures/stochastic-mean-err.dat};
+  \addplot[bookexample!30, forget plot] fill between[of=dlo and dhi];
+  \addplot[bookaccent, thick, dashed] table[x=k, y=cbound]
+    {figures/stochastic-mean-err.dat};
+  \addlegendentry{bound (ii), $\eta=\stoMeanEta$}
+  \addplot[bookaccent, very thick] table[x=k, y=cmean]
+    {figures/stochastic-mean-err.dat};
+  \addlegendentry{mean, $\eta=\stoMeanEta$}
+  \addplot[bookexample, very thick] table[x=k, y=dmean]
+    {figures/stochastic-mean-err.dat};
+  \addlegendentry{mean, $\eta_i=\frac1{i+1}$}
+  \addplot[black, thin] table[x=k, y=cexact]
+    {figures/stochastic-mean-err.dat};
+  \addlegendentry{exact expectations}
+  \addplot[black, thin, forget plot] table[x=k, y=dexact]
+    {figures/stochastic-mean-err.dat};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Left: the $\stoMeanN$ data points (grey), their mean
+$\bar a$ (red), and the first $\stoMeanPathK$ steps of the run with
+seed $1$ from $x_0$, with $\eta=\stoMeanEta$ (blue) and with the
+steps $\frac1{i+1}$ (orange), whose first step jumps to a data point.
+Right, on logarithmic scales: $\norm{x_k-\bar a}^2$ over $\stoSeeds$
+runs (seeds $1$ to $\stoSeeds$), in the same colours; thick lines:
+means; bands: from the $10\%$ to the $90\%$ quantile; thin black
+lines: the exact expectations of
+\cref{stochastic:ex:mean-floor,stochastic:ex:running-mean}; dashed:
+the bound of \cref{stochastic:thm:smooth}(ii).}
+\label{stochastic:fig:mean}
+\end{figure}
+
+\bookroom{12\baselineskip}
+\begin{pitfall}[A constant step does not converge]
+\pagelabel{stochastic:pit:constant}
+In \cref{stochastic:ex:mean-floor} the expected squared distance to
+the minimizer tends to $\frac{\eta\sigma^2}{2-\eta}>0$: with a
+constant step the iterates do not converge to $\xs$, they keep
+moving in a cloud around $\xs$ (the blue path of
+\cref{stochastic:fig:mean}), whose size is proportional to the step.
+The floor of \cref{stochastic:thm:smooth} is therefore not a weakness
+of the proof: here the floor is exact up to the factor
+$2-\eta\in[1,2)$. For
+the subgradient method the same phenomenon came from the kinks of the
+function (the pitfall on p.~\pageref{mirror:pit:constant}), and
+smoothness removed the floor; for stochastic gradients smoothness
+does not
+help, because the noise does not vanish at the minimizer. To
+converge, the step must tend to $0$
+(\cref{stochastic:ex:running-mean,stochastic:exr:decreasing}), or the
+noise must (\cref{stochastic:sec:svrg}).
+\end{pitfall}
+
+\subsection*{Finite sums of smooth components}
+
+The hypothesis of \cref{stochastic:thm:smooth} asks for one bound
+$\sigma^2$ on the conditional variance at all the points that the
+method visits. For mean estimation the variance is constant. For
+logistic regression, $\norm{\nabla f_j(x)}\le\norm{a_j}$, so by
+\cref{stochastic:prop:sampling}(ii) and
+\cref{stochastic:lem:vector}(iii) the variance is at most
+$\frac1N\sum_j\norm{a_j}^2$. But for least squares the variance
+$\sigma^2(x)$ of \cref{stochastic:prop:sampling} is not bounded on
+$\R^n$: with $N=2$, $f_1(x)=\frac12x^2$ and $f_2(x)=x^2$ on $\R$, the
+two gradients at $x$ are $x$ and $2x$, their mean is $\frac32x$, and
+$\sigma^2(x)=\frac12\bigl(\frac{x^2}4+\frac{x^2}4\bigr)=\frac{x^2}4$.
+What can be bounded is the variance at the minimizer; smoothness of
+the components then controls the variance elsewhere.
+
+\bookroom{9\baselineskip}
+\begin{lemma}[Gradients of smooth components near a minimizer]
+\label{stochastic:lem:gradient-variance}
+Let $f=\frac1N\sum_{j=1}^Nf_j$ be a finite sum whose components
+$f_j:\R^n\to\R$ are convex and $L$-smooth, with $L>0$, and let $\xs$
+be a minimizer of $f$ over $\R^n$. Then, for every $x\in\R^n$,
+\[
+  \frac1N\sum_{j=1}^N\norm{\nabla f_j(x)-\nabla f_j(\xs)}^2
+  \le2L\bigl(f(x)-\fs\bigr) .
+\]
+\end{lemma}
+
+\begin{proof}
+For each $j$, \cref{functions:thm:smooth}(iii), applied to $f_j$ at
+the points $\xs$ and $x$, gives
+\[
+  f_j(x)\ge f_j(\xs)+\inner{\nabla f_j(\xs)}{x-\xs}
+  +\frac1{2L}\norm{\nabla f_j(x)-\nabla f_j(\xs)}^2 .
+\]
+Add the $N$ inequalities and divide by $N$. The averages of the
+first three terms are $f(x)$, $\fs$ and
+$\inner{\nabla f(\xs)}{x-\xs}$, and $\nabla f(\xs)=0$
+(\cref{functions:thm:local-global}(iv)). So
+$f(x)-\fs\ge\frac1{2LN}\sum_j\norm{\nabla f_j(x)-\nabla f_j(\xs)}^2$.
+\end{proof}
+
+For the two components above, $L=2$, $\xs=0$ and
+$f(x)=\frac34x^2$: the left side is $\frac12(x^2+4x^2)=\frac52x^2$
+and the right side is $2\cdot2\cdot\frac34x^2=3x^2$.
+
+\bookroom{12\baselineskip}
+\begin{proposition}[Constant step for a finite sum of smooth
+components]
+\label{stochastic:prop:smooth-sum}
+Let $f=\frac1N\sum_{j=1}^Nf_j$ be a finite sum whose components are
+convex and $L$-smooth, with $L>0$, and suppose that $f$ is
+$m$-strongly convex, $m>0$, with minimizer $\xs$ over $\R^n$. Let
+\[
+  \sigma_\star^2=\frac1N\sum_{j=1}^N\norm{\nabla f_j(\xs)}^2
+\]
+be the variance of the stochastic gradient at the minimizer. Let
+$(x_i)$ be produced by the instance~\eqref{stochastic:eq:sgd-sum}
+with $X=\R^n$, $s_j=\nabla f_j$ and a constant step
+$\eta\in(0,\frac1{2L}]$. Then, for every $k\ge0$,
+\[
+  \E\bigl[\norm{x_k-\xs}^2\bigr]\le(1-\eta m)^k\norm{x_0-\xs}^2
+  +\frac{2\eta\sigma_\star^2}m .
+\]
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: the second moment.} For vectors $u,v$,
+$\norm{u+v}^2\le2\norm u^2+2\norm v^2$
+(\eqref{stochastic:eq:square-integrable} with $\beta=1$). With
+$u=\nabla f_j(x)-\nabla f_j(\xs)$ and $v=\nabla f_j(\xs)$, averaging
+over $j$ and using \cref{stochastic:lem:gradient-variance}, for every
+$x\in\R^n$,
+\[
+  \frac1N\sum_{j=1}^N\norm{\nabla f_j(x)}^2
+  \le\frac2N\sum_{j=1}^N\norm{\nabla f_j(x)-\nabla f_j(\xs)}^2
+  +2\sigma_\star^2\le4L\bigl(f(x)-\fs\bigr)+2\sigma_\star^2 .
+\]
+By \cref{stochastic:prop:sampling}(ii), the left side at $x=x_i$ is
+$\E[\norm{g_i}^2\cond\mathcal F_i]$.
+
+\emph{Step 2: one step.} Steps~1 to~3 of the proof of
+\cref{stochastic:lem:one-step} with $y=\xs$ and
+$\hat g_i=\nabla f(x_i)$, and Step~1, give almost surely
+\[
+  \E\bigl[\norm{x_{i+1}-\xs}^2\cond\mathcal F_i\bigr]
+  \le\norm{x_i-\xs}^2-2\eta\inner{\nabla f(x_i)}{x_i-\xs}
+  +4L\eta^2\bigl(f(x_i)-\fs\bigr)+2\eta^2\sigma_\star^2 .
+\]
+By \cref{functions:prop:strong-differentiable}(i) at the points $x_i$
+and $\xs$, $\inner{\nabla f(x_i)}{x_i-\xs}\ge f(x_i)-\fs
++\frac m2\norm{x_i-\xs}^2$. Hence
+\[
+  \E\bigl[\norm{x_{i+1}-\xs}^2\cond\mathcal F_i\bigr]
+  \le(1-\eta m)\norm{x_i-\xs}^2
+  -2\eta(1-2L\eta)\bigl(f(x_i)-\fs\bigr)+2\eta^2\sigma_\star^2 ,
+\]
+and the middle term is at most $0$, because $\eta\le\frac1{2L}$ and
+$f(x_i)\ge\fs$.
+
+\emph{Step 3: induction.} Taking expectations, with
+$V_i=\E[\norm{x_i-\xs}^2]$:
+$V_{i+1}\le(1-\eta m)V_i+2\eta^2\sigma_\star^2$. Here
+$0\le1-\eta m<1$: the function $f$ is $L$-smooth, as an average of
+$L$-smooth functions (triangle inequality), so $m\le L$ as in Step~4
+of the proof of \cref{stochastic:thm:smooth}. The induction of that
+step, with $2\sigma_\star^2$ in the place of $\sigma^2$, gives
+$V_k\le(1-\eta m)^kV_0+\frac{2\eta\sigma_\star^2}m$.
+\end{proof}
+
+If $\sigma_\star=0$, that is, if every component has a vanishing
+gradient at $\xs$ (the model fits every data point:
+\emph{interpolation}), there is no floor, and the stochastic gradient
+method converges linearly with a constant step
+(\cref{stochastic:exr:kaczmarz}). For the two components above,
+$\nabla f_1(0)=\nabla f_2(0)=0$.
+
+\begin{example}[Least squares, three constant steps]
+\label{stochastic:ex:least-squares}
+Let $f_j(x)=\frac12(\inner{a_j}x-b_j)^2$ with $N=\stoLsN$ points
+$a_j\in\R^{\stoLsDim}$ and labels $b_j$ drawn by the script (the
+labels are a linear function of $a_j$ plus noise). The gradient
+$\nabla f_j(x)=(\inner{a_j}x-b_j)a_j$ is Lipschitz with the constant
+$\norm{a_j}^2$, so every component is $L$-smooth with
+$L=\max_j\norm{a_j}^2\approx\stoLsL$; $f$ is $m$-strongly convex with
+$m\approx\stoLsM$, the smallest eigenvalue of $\frac1N\sum_ja_ja_j\tp$
+(\cref{functions:prop:strong-differentiable}(ii)). The minimizer
+$\xs$ is computed by a least-squares solver, and
+$\sigma_\star^2\approx\stoLsSigma$. From $x_0=0$, where
+$\norm{x_0-\xs}^2\approx\stoLsAzero$, \cref{stochastic:fig:ls} shows
+$\stoSeeds$ runs for each of the steps $\frac1{2L}$, $\frac1{8L}$
+and $\frac1{32L}$. A step four times smaller reaches a floor about
+four times lower (the means at $k=\stoLsK$ are $\stoLsFloorA$,
+$\stoLsFloorB$ and $\stoLsFloorC$; the floors
+$2\eta\sigma_\star^2/m$ of the proposition are $\stoLsFloorBoundA$,
+$\stoLsFloorBoundB$ and $\stoLsFloorBoundC$), and takes about four
+times more steps to reach this floor.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=11.5cm, height=6.4cm, xmin=1, xmax=20000,
+    ymin=1e-5, ymax=30, xlabel={number of steps $k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend pos=south west, legend cell align=left,
+    legend style={font=\scriptsize, draw=none, fill=none}]
+  \addplot[name path=alo, draw=none, forget plot] table[x=k, y=alo]
+    {figures/stochastic-ls.dat};
+  \addplot[name path=ahi, draw=none, forget plot] table[x=k, y=ahi]
+    {figures/stochastic-ls.dat};
+  \addplot[bookaccent!25, forget plot] fill between[of=alo and ahi];
+  \addplot[name path=blo, draw=none, forget plot] table[x=k, y=blo]
+    {figures/stochastic-ls.dat};
+  \addplot[name path=bhi, draw=none, forget plot] table[x=k, y=bhi]
+    {figures/stochastic-ls.dat};
+  \addplot[bookexample!25, forget plot] fill between[of=blo and bhi];
+  \addplot[name path=clo, draw=none, forget plot] table[x=k, y=clo]
+    {figures/stochastic-ls.dat};
+  \addplot[name path=chi, draw=none, forget plot] table[x=k, y=chi]
+    {figures/stochastic-ls.dat};
+  \addplot[bookdef!25, forget plot] fill between[of=clo and chi];
+  \addplot[bookaccent, very thick] table[x=k, y=amean]
+    {figures/stochastic-ls.dat};
+  \addlegendentry{$\eta=\frac1{2L}$}
+  \addplot[bookaccent, thick, dashed, forget plot] table[x=k, y=abound]
+    {figures/stochastic-ls.dat};
+  \addplot[bookexample, very thick] table[x=k, y=bmean]
+    {figures/stochastic-ls.dat};
+  \addlegendentry{$\eta=\frac1{8L}$}
+  \addplot[bookexample, thick, dashed, forget plot] table[x=k, y=bbound]
+    {figures/stochastic-ls.dat};
+  \addplot[bookdef, very thick] table[x=k, y=cmean]
+    {figures/stochastic-ls.dat};
+  \addlegendentry{$\eta=\frac1{32L}$}
+  \addplot[bookdef, thick, dashed, forget plot] table[x=k, y=cbound]
+    {figures/stochastic-ls.dat};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{\Cref{stochastic:ex:least-squares}, both axes logarithmic:
+$\norm{x_k-\xs}^2$ over $\stoSeeds$ runs (seeds $1$ to $\stoSeeds$)
+for the steps $\frac1{2L}$ (blue), $\frac1{8L}$ (orange) and
+$\frac1{32L}$ (green). Solid lines: means; bands: from the $10\%$ to
+the $90\%$ quantile; dashed lines, in the same colours: the bounds
+of \cref{stochastic:prop:smooth-sum}. Each run decreases at a linear
+rate, then stays at a floor proportional to the step.}
+\label{stochastic:fig:ls}
+\end{figure}
+
+% =====================================================================
+\section{Mini-batches}
+\label{stochastic:sec:minibatch}
+% =====================================================================
+
+\paragraph{Motivation.} The floor is proportional to the variance. A
+standard way to reduce the variance of an estimate is to average
+several independent copies. A \emph{mini-batch} of size $B$ is a set
+of $B$ indices drawn at the same step; the direction is the average
+of the $B$ subgradients. The indices can be drawn independently
+(\emph{with replacement}: an index may come twice) or as a random
+subset of $B$ distinct indices (\emph{without replacement}).
+
+\bookroom{14\baselineskip}
+\begin{proposition}[Variance of a mini-batch]
+\label{stochastic:prop:minibatch}
+Let $f=\frac1N\sum_{j=1}^Nf_j$ be a finite sum with subgradient
+selections $s_j$, and let $\bar s$ and $\sigma^2$ be as in
+\cref{stochastic:prop:sampling}. Let $y\in\R^n$ and $1\le B\le N$.
+\begin{enumerate}
+  \item \emph{With replacement.} Let $J_1,\dots,J_B$ be independent
+        and uniform on $\{1,\dots,N\}$, and
+        $\hat g=\frac1B\sum_{b=1}^Bs_{J_b}(y)$. Then
+        \[
+          \E[\hat g]=\bar s(y)\qquad\text{and}\qquad
+          \E\bigl[\norm{\hat g-\bar s(y)}^2\bigr]=\frac{\sigma^2(y)}B .
+        \]
+  \item \emph{Without replacement.} Let $N\ge2$, let $\mathcal S$ be a
+        random subset of $\{1,\dots,N\}$ with $B$ elements, all such
+        subsets having the same probability, and
+        $\hat g=\frac1B\sum_{j\in\mathcal S}s_j(y)$. Then
+        \[
+          \E[\hat g]=\bar s(y)\qquad\text{and}\qquad
+          \E\bigl[\norm{\hat g-\bar s(y)}^2\bigr]
+          =\frac{\sigma^2(y)}B\cdot\frac{N-B}{N-1} .
+        \]
+  \item Let $\mathcal G\subset\mathcal F$ be a $\sigma$-algebra, let
+        $x$ be a $\mathcal G$-measurable random vector with finitely
+        many values, and let the draw $(J_1,\dots,J_B)$ of (i), or
+        $\mathcal S$ of (ii), be independent of $\mathcal G$. Then
+        the vector $g$ obtained by putting $x$ in the place of $y$ in
+        $\hat g$ is a stochastic subgradient of $f$ at $x$ given
+        $\mathcal G$, and $\E[\norm{g-\bar s(x)}^2\cond\mathcal G]$ is
+        the variance of (i), or of (ii), at $y=x$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $d_j=s_j(y)-\bar s(y)$, so that $\sum_{j=1}^Nd_j=0$ and
+$\frac1N\sum_j\norm{d_j}^2=\sigma^2(y)$. Every random vector below
+takes finitely many values, so all the expectations exist.
+
+\emph{Step 1: (i).} Here $\hat g-\bar s(y)=\frac1B\sum_bd_{J_b}$.
+For each $b$, $\E[d_{J_b}]=\frac1N\sum_jd_j=0$, so
+$\E[\hat g]=\bar s(y)$, and
+$\E[\norm{d_{J_b}}^2]=\frac1N\sum_j\norm{d_j}^2=\sigma^2(y)$. For
+$b\ne c$, the pair $(J_b,J_c)$ takes each value $(j,l)$ with the
+probability $\frac1{N^2}$, by independence; so
+\[
+  \E\bigl[\inner{d_{J_b}}{d_{J_c}}\bigr]
+  =\frac1{N^2}\sum_{j=1}^N\sum_{l=1}^N\inner{d_j}{d_l}
+  =\frac1{N^2}\Bigl\|\sum_{j=1}^Nd_j\Bigr\|^2=0 .
+\]
+Expanding the square of the sum,
+\[
+  \E\Bigl[\Bigl\|\sum_{b=1}^Bd_{J_b}\Bigr\|^2\Bigr]
+  =\sum_{b=1}^B\E\bigl[\norm{d_{J_b}}^2\bigr]
+  +\sum_{b\ne c}\E\bigl[\inner{d_{J_b}}{d_{J_c}}\bigr]
+  =B\sigma^2(y),
+\]
+and dividing by $B^2$ gives the variance $\sigma^2(y)/B$.
+
+\emph{Step 2: two probabilities for (ii).} Let $Z_j=1$ if
+$j\in\mathcal S$ and $Z_j=0$ otherwise. There are $\binom NB$ subsets
+with $B$ elements; $\binom{N-1}{B-1}$ of them contain a given index
+$j$, and, for $B\ge2$, $\binom{N-2}{B-2}$ of them contain two given
+indices $j\ne l$. Hence
+\[
+  \E[Z_j]=\frac{\binom{N-1}{B-1}}{\binom NB}=\frac BN,\qquad
+  \E[Z_jZ_l]=\frac{\binom{N-2}{B-2}}{\binom NB}
+  =\frac{B(B-1)}{N(N-1)}\quad(j\ne l) ;
+\]
+for $B=1$ the second formula is also right, both sides being $0$.
+
+\emph{Step 3: (ii).} Now $\hat g-\bar s(y)
+=\frac1B\sum_{j\in\mathcal S}d_j=\frac1B\sum_{j=1}^NZ_jd_j$. First,
+$\E[\hat g-\bar s(y)]=\frac1B\cdot\frac BN\sum_jd_j=0$. Next, since
+$Z_j^2=Z_j$,
+\[
+  \E\Bigl[\Bigl\|\sum_{j=1}^NZ_jd_j\Bigr\|^2\Bigr]
+  =\frac BN\sum_{j=1}^N\norm{d_j}^2
+  +\frac{B(B-1)}{N(N-1)}\sum_{j\ne l}\inner{d_j}{d_l} .
+\]
+Since $\sum_jd_j=0$,
+$0=\norm{\sum_jd_j}^2=\sum_j\norm{d_j}^2+\sum_{j\ne l}
+\inner{d_j}{d_l}$, so the last sum equals $-\sum_j\norm{d_j}^2
+=-N\sigma^2(y)$. The expectation is therefore
+\[
+  B\sigma^2(y)-\frac{B(B-1)}{N-1}\,\sigma^2(y)
+  =B\sigma^2(y)\,\frac{(N-1)-(B-1)}{N-1}
+  =B\sigma^2(y)\,\frac{N-B}{N-1} ,
+\]
+and dividing by $B^2$ gives (ii).
+
+\emph{Step 4: (iii).} Let $\xi$ be the draw, a random variable with
+values in the finite set $\Xi$ of the $B$-tuples of indices, or of
+the subsets with $B$ elements, and for $c\in\Xi$ let
+$\varphi(y,c)$ be the value of $\hat g$ at the point $y$ when the
+draw is $c$: a Borel map of $y$, as an average of the maps $s_j$. By
+\cref{stochastic:lem:choice}, $\E[g\cond\mathcal G]=\Phi(x)$ with
+$\Phi(y)=\E[\varphi(y,\xi)]=\bar s(y)$ by (i) or (ii), and
+$\bar s(x)\in\subd f(x)$ (\cref{stochastic:prop:sampling}(i)); $g$
+takes finitely many values, so it is square-integrable. The same
+lemma applied to the map
+$(y,c)\mapsto\norm{\varphi(y,c)-\bar s(y)}^2$ gives the conditional
+variance.
+\end{proof}
+
+\begin{example}[Batches of two among three points]
+\label{stochastic:ex:batch}
+For the numbers $a=(0,3,6)$ and $f_j(x)=\frac12(x-a_j)^2$:
+$d_j=\bar a-a_j$ is $3,0,-3$ and $\sigma^2=6$ at every point. With
+replacement and $B=2$, the nine equally likely pairs give
+$\hat g-\bar s=\frac12(d_{J_1}+d_{J_2})\in\{3,1.5,0,-1.5,-3\}$ with
+the probabilities $\frac19,\frac29,\frac39,\frac29,\frac19$, and the
+variance is $\frac19(9+2\cdot2.25+0+2\cdot2.25+9)=\frac{27}9=3
+=\frac62$. Without replacement, the three subsets $\{1,2\}$,
+$\{1,3\}$, $\{2,3\}$ give $1.5$, $0$, $-1.5$, and the variance is
+$\frac13(2.25+0+2.25)=1.5=\frac62\cdot\frac{3-2}{3-1}$. For $B=N=3$
+the only subset is the whole set and the variance is
+$\frac63\cdot\frac{0}{2}=0$: the batch gradient is the gradient.
+\end{example}
+
+\bookroom{9.5cm}
+\Cref{stochastic:fig:batch} shows the two formulas for the
+$\stoMeanN$ points of \cref{stochastic:fig:mean}, and a run with two
+batch sizes that is discussed below.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.3cm, height=5.8cm, xmin=0, xmax=41, ymin=0,
+    ymax=2.1, xlabel={batch size $B$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend pos=north east, legend cell align=left,
+    legend style={font=\scriptsize, draw=none, fill=none}]
+  \addplot[bookaccent, thick, mark=*, mark size=1.6pt]
+    table[x=B, y=with] {figures/stochastic-batch-var.dat};
+  \addlegendentry{with replacement}
+  \addplot[bookexample, thick, mark=square*, mark size=1.5pt]
+    table[x=B, y=without] {figures/stochastic-batch-var.dat};
+  \addlegendentry{without replacement}
+  \addplot[black, only marks, mark=x, mark size=2.6pt]
+    table[x=B, y=simwith] {figures/stochastic-batch-var.dat};
+  \addlegendentry{simulation}
+  \addplot[black, only marks, mark=x, mark size=2.6pt, forget plot]
+    table[x=B, y=simwithout] {figures/stochastic-batch-var.dat};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{loglogaxis}[width=7.6cm, height=5.8cm, xmin=10, xmax=20000,
+    ymin=1e-5, ymax=20, xlabel={gradients of components computed},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend pos=south west, legend cell align=left,
+    legend style={font=\scriptsize, draw=none, fill=none}]
+  \addplot[name path=olo, draw=none, forget plot] table[x=evals, y=olo]
+    {figures/stochastic-batch-run.dat};
+  \addplot[name path=ohi, draw=none, forget plot] table[x=evals, y=ohi]
+    {figures/stochastic-batch-run.dat};
+  \addplot[bookaccent!25, forget plot] fill between[of=olo and ohi];
+  \addplot[name path=tlo, draw=none, forget plot] table[x=evals, y=tlo]
+    {figures/stochastic-batch-run.dat};
+  \addplot[name path=thi, draw=none, forget plot] table[x=evals, y=thi]
+    {figures/stochastic-batch-run.dat};
+  \addplot[bookdef!25, forget plot] fill between[of=tlo and thi];
+  \addplot[bookaccent, very thick] table[x=evals, y=omean]
+    {figures/stochastic-batch-run.dat};
+  \addlegendentry{$B=1$}
+  \addplot[bookdef, very thick] table[x=evals, y=tmean]
+    {figures/stochastic-batch-run.dat};
+  \addlegendentry{$B=10$}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Left: the variance of a mini-batch gradient for the
+$\stoMeanN$ points of \cref{stochastic:fig:mean}, against the batch
+size. Lines: the formulas of \cref{stochastic:prop:minibatch}, with
+replacement (blue, dots) and without (orange, squares), which reaches
+$0$ at $B=N=\stoMeanN$; black crosses: averages over $\stoBatchDraws$
+simulated batches (seed $1$). Right, on logarithmic scales: the least
+squares problem of \cref{stochastic:ex:least-squares} with the step
+$\frac1{2L}$ and batches of size $1$ (blue) and $10$ (green), drawn
+with replacement; $\norm{x-\xs}^2$ against the number of gradients of
+components computed, means and $10\%$ to $90\%$ bands over
+$\stoSeeds$ runs.}
+\label{stochastic:fig:batch}
+\end{figure}
+
+\paragraph{What a mini-batch buys.} A step with a batch of size $B$
+costs $B$ gradients of components. In
+\cref{stochastic:thm:smooth}(ii), a batch drawn with replacement
+replaces $\sigma^2$ by $\sigma^2/B$
+(\cref{stochastic:prop:minibatch}(iii)): the floor
+$\frac{\eta\sigma^2}{mB}$ is divided by $B$, and the factor
+$1-\eta m$ per step is unchanged. To bring the floor below a target
+$\eps>0$ with batches of size $1$, the step must be
+$\eta=\frac{\eps m}{\sigma^2}$ (if this is at most $\frac1L$), and,
+since $(1-\eta m)^k\le e^{-\eta mk}$, the first term is below
+$\eps$ after $k=\frac1{\eta m}\log\frac{R^2}\eps
+=\frac{\sigma^2}{\eps m^2}\log\frac{R^2}\eps$ steps. With batches of
+size $B$ the step can be $B$ times larger,
+$\eta=\frac{\eps mB}{\sigma^2}$, as long as it stays below $\frac1L$,
+that is, for $B\le\frac{\sigma^2}{\eps mL}$: the number of steps is
+divided by $B$ and the number of gradients computed is the same. So
+these bounds promise no saving in computation from a mini-batch;
+what a mini-batch offers is that its $B$ gradients, taken at the same
+point, can be computed in parallel. Beyond the size
+$\frac{\sigma^2}{\eps mL}$ the step is blocked at $\frac1L$ and
+larger batches waste gradients. In the right panel of
+\cref{stochastic:fig:batch} the step is the same for both batch
+sizes: the batch of size $10$ ends on a floor $\stoBatchRatio$ times
+lower (means $\stoBatchFloorOne$ and $\stoBatchFloorTen$ after
+$\stoBatchEvals$ gradients), and needs about ten times more gradients
+to leave the starting point.
+
+% =====================================================================
+\section{One pass over independent samples: the expected risk}
+\label{stochastic:sec:generalization}
+% =====================================================================
+
+\paragraph{Motivation.} The data points of a learning problem are a
+sample from an unknown law, and the fitted parameter will be used on
+\emph{new} points from the same law. What one wants to be small is
+not the empirical risk, the average loss over the $N$ points at
+hand, but the \emph{expected risk}: the expectation of the loss on a
+new point. The empirical risk is only an estimate of the expected
+risk, and a parameter that minimizes the estimate exactly need not be the best
+for new points. The stochastic gradient method has a remarkable
+property here: if every step uses a sample that has not been used
+before, the stochastic subgradient is an unbiased estimate of a
+subgradient of the expected risk itself, and the theorems of this
+chapter bound the expected risk directly.
+
+\paragraph{Setting.} Let $\mathcal Z\subset\R^d$ be a Borel set (the
+set of possible data points; a data point with a label is one point
+$z$ of $\mathcal Z$), and let $\ell:\R^n\times\mathcal Z\to\R$ be a
+Borel function such that $x\mapsto\ell(x,z)$ is convex for every
+$z\in\mathcal Z$: $\ell(x,z)$ is the loss of the parameter $x$ on the
+data point $z$. Let $Z$ be a random vector with values in
+$\mathcal Z$ such that $\ell(x,Z)$ is integrable for every
+$x\in\R^n$; the \emph{law} of $Z$ is the probability measure
+$C\mapsto\Prob(Z\in C)$ on the Borel sets. The \emph{expected risk} is
+\[
+  F(x)=\E\bigl[\ell(x,Z)\bigr]\qquad(x\in\R^n) .
+\]
+The function $F$ is convex, with finite values: for $x,y\in\R^n$ and
+$t\in[0,1]$, take expectations in
+$\ell((1-t)x+ty,Z)\le(1-t)\ell(x,Z)+t\ell(y,Z)$. Let
+$s:\R^n\times\mathcal Z\to\R^n$ be a Borel map with
+$s(x,z)\in\subd\ell(\cdot,z)(x)$ for all $x$ and $z$. For example,
+for $\ell(x,z)=\norm{x-z}_1$ with $\mathcal Z=\R^n$, the vector
+$s(x,z)$ of the signs of the coordinates of $x-z$.
+
+\bookroom{14\baselineskip}
+\begin{proposition}[One pass bounds the expected risk]
+\label{stochastic:prop:generalization}
+In the setting above, let $X\subset\R^n$ be a non-empty closed convex
+set such that $F$ has a minimizer $\xs$ over $X$, and let $G>0$ be
+such that $\E[\norm{s(x,Z)}^2]\le G^2$ for every $x\in X$. Let
+$Z_0,Z_1,\dots$ be independent random vectors with the law of $Z$,
+let $\mathcal F_i$ be the $\sigma$-algebra generated by
+$Z_0,\dots,Z_{i-1}$, let $x_0\in X$ and
+\[
+  x_{i+1}=\proj X\bigl(x_i-\eta_i\,s(x_i,Z_i)\bigr)\qquad(i\ge0),
+\]
+with step sizes $\eta_i>0$ that are not random. Then:
+\begin{enumerate}
+  \item this is the stochastic gradient method
+        (\cref{stochastic:def:sgd}) for the pair $(F,X)$:
+        $g_i=s(x_i,Z_i)$ is a stochastic subgradient of $F$ at $x_i$
+        given $\mathcal F_i$, and $\E[\norm{g_i}^2]\le G^2$;
+  \item consequently \cref{stochastic:thm:convex} holds with $F$ in
+        the place of $f$: for $\norm{x_0-\xs}\le R$ and
+        $\eta_i=\frac R{G\sqrt k}$, $i<k$,
+        \[
+          \E\bigl[F(\bar x_k)\bigr]-\min_{x\in X}F(x)
+          \le\frac{RG}{\sqrt k} ,
+        \]
+        and the bound of \cref{stochastic:thm:convex}(ii) holds for
+        $\E[F(\hat x_k)]$ with the steps $\frac R{G\sqrt{i+1}}$.
+\end{enumerate}
+\end{proposition}
+
+Here $k$ is at the same time the number of steps and the number of
+samples used: the bound $RG/\sqrt k$ is a bound on the expected risk
+after seeing $k$ data points once.
+
+\begin{proof}
+\emph{Step 1: the expectation of $s$ is a subgradient of $F$.} Let
+$x\in X$. The vector $s(x,Z)$ is square-integrable by hypothesis;
+let $h(x)=\E[s(x,Z)]$. For every $y\in\R^n$,
+$\ell(y,Z)\ge\ell(x,Z)+\inner{s(x,Z)}{y-x}$, and the three terms are
+integrable. Taking expectations, $F(y)\ge F(x)+\inner{h(x)}{y-x}$:
+$h(x)\in\subd F(x)$.
+
+\emph{Step 2: measurability.} By induction, $x_i=\psi_i(Z_0,\dots,
+Z_{i-1})$ for a Borel map $\psi_i:\mathcal Z^i\to X$ ($\psi_0$ is the
+constant $x_0$): if this holds for $i$, then
+$x_{i+1}=\proj X\bigl(\psi_i(\cdot)-\eta_is(\psi_i(\cdot),Z_i)\bigr)$
+is a composition of Borel maps, $\proj X$ being continuous. So $x_i$
+is $\mathcal F_i$-measurable, and $g_i=s(x_i,Z_i)$ is
+$\mathcal F_{i+1}$-measurable.
+
+\emph{Step 3: the second moment.} Fix $i\ge1$, and let
+$Y=(Z_0,\dots,Z_{i-1})$ and $W=Z_i$. These two random vectors are
+independent (\measure{Proposition~13.8}), so the law of $(Y,W)$ is
+the product $\Prob_Y\otimes\Prob_W$ of their laws
+(\proba{Proposition~1.4}(ii)). By Tonelli's theorem
+(\measure{Theorem~8.5}),
+\[
+  \E\bigl[\norm{g_i}^2\bigr]
+  =\int\Bigl(\int\norm{s(\psi_i(y),w)}^2\dd\Prob_W(w)\Bigr)
+  \dd\Prob_Y(y)\le G^2 ,
+\]
+because the inner integral is $\E[\norm{s(x,Z)}^2]$ at the point
+$x=\psi_i(y)\in X$. For $i=0$, $\E[\norm{g_0}^2]
+=\E[\norm{s(x_0,Z)}^2]\le G^2$.
+
+\emph{Step 4: the conditional expectation.} Fix $i\ge1$ and a
+coordinate $l$, and apply the lemma ``Integrating out''
+(\proba{Lemma~5.3}) to the independent vectors $Y$ and $W$ and to the
+Borel function $(y,w)\mapsto s_l(\psi_i(y),w)$, the coordinate $l$ of
+$s(\psi_i(y),w)$, which is integrable at $(Y,W)$ by Step~3. For every
+$y$, $\E[\abs{s_l(\psi_i(y),W)}]<+\infty$ because $\psi_i(y)\in X$;
+so the lemma gives, almost surely,
+\[
+  \E\bigl[s_l(x_i,Z_i)\cond\mathcal F_i\bigr]=h_l(\psi_i(Y))
+  =h_l(x_i),
+\]
+where $h_l$ is the coordinate $l$ of the map $h$ of Step~1 (the
+$\sigma$-algebra generated by $Y$ is $\mathcal F_i$). Hence
+$\E[g_i\cond\mathcal F_i]=h(x_i)\in\subd F(x_i)$. For $i=0$,
+$\mathcal F_0=\{\varnothing,\Omega\}$ and
+$\E[g_0]=h(x_0)\in\subd F(x_0)$ by Step~1. This proves (i).
+
+\emph{Step 5: (ii).} The pair $(F,X)$ satisfies the standing
+hypotheses (\cref{stochastic:def:setting}), and by (i) the hypotheses
+of \cref{stochastic:thm:convex} hold with $F$ in the place of $f$.
+\end{proof}
+
+\begin{intuition}
+The argument needs $Z_i$ to be independent of $x_i$: a fresh sample.
+If the same data point is used at two steps, the second use is no
+longer an unbiased estimate for $F$, because the point $x_i$ already
+depends on this data point. For example, with
+$\ell(x,z)=\frac12(x-z)^2$ on $\R$,
+$x_0=0$ and $\eta_0=1$, the first step gives $x_1=Z_0$. Using $Z_0$
+again gives the direction $x_1-Z_0=0$, always, whereas the gradient
+of the expected risk at $x_1$ is $x_1-\E[Z]=Z_0-\E[Z]$
+(\cref{stochastic:exr:reuse}). A method that draws its indices among
+$N$ stored data points is, by \cref{stochastic:prop:sampling}, a
+stochastic gradient method for the \emph{empirical} risk of these
+$N$ points: several passes over the data go on minimizing the
+empirical risk, and say nothing more about the expected risk than
+the empirical risk does.
+\end{intuition}
+
+\begin{example}[The median of a law, from a stream of samples]
+\label{stochastic:ex:risk}
+Let $Z=\bar z+U$ in $\R^{\stoRiskDim}$, where $\bar z$ is a fixed vector and
+the coordinates of $U$ are independent and uniform on $[-1,1]$, and
+let $\ell(x,z)=\norm{x-z}_1$. For a real number $t$ with
+$\abs{t-\bar z_l}\le1$, writing $u=t-\bar z_l$,
+\[
+  \E\abs{t-Z_l}=\frac12\int_{-1}^1\abs{u-v}\dd v
+  =\frac12\Bigl(\frac{(u+1)^2}2+\frac{(1-u)^2}2\Bigr)
+  =\frac{1+u^2}2 ,
+\]
+so $F(x)=\sum_{l}\frac{1+(x_l-\bar z_l)^2}2$ when all
+$\abs{x_l-\bar z_l}\le1$. On this cube $F$ is smallest at
+$x=\bar z$, the vector of the medians of the coordinates of $Z$,
+with the value $\frac{\stoRiskDim}2$; since $\bar z$ is then a local
+minimizer of the convex function $F$, it is a minimizer of $F$ over
+$\R^n$ (\cref{functions:thm:local-global}(i)). Let $X$ be the closed
+ball of centre $0$ and
+radius $2$, which contains $\bar z$; from $x_0=0$,
+$R=\norm{\bar z}\approx\stoRiskR$, and
+$G=\sqrt{\stoRiskDim}\approx\stoRiskG$ bounds the vector of signs.
+\Cref{stochastic:fig:risk} shows two experiments, each repeated with
+$\stoSeeds$ seeds, with the steps $\frac R{G\sqrt{i+1}}$. In the
+first one, every step uses a new sample: after $k=\stoRiskK$ samples
+the mean of the \emph{excess risk} $F(\hat x_k)-F(\bar z)$ is
+$\stoRiskStream$, for the bound
+$\stoRiskBound$ of \cref{stochastic:prop:generalization}. In the
+second one, only the first $\stoRiskReuse$ samples of the stream are
+kept, and each step draws one of them uniformly: this is a stochastic
+gradient method for the empirical risk of $\stoRiskReuse$ points. Its
+expected risk stops decreasing: after $\stoRiskK$ steps the mean of
+$F(\hat x_k)-F(\bar z)$ is $\stoRiskReused$. For comparison, the exact
+minimizer of this empirical risk, the vector of the medians of the
+$\stoRiskReuse$ points, has the mean excess risk $\stoRiskMedian$,
+and one pass over the $\stoRiskReuse$ points gives $\stoRiskStreamTwenty$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=11cm, height=6.2cm, xmin=1, xmax=10000,
+    ymin=1e-5, ymax=8, xlabel={number of steps $k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend pos=south west, legend cell align=left,
+    legend style={font=\scriptsize, draw=none, fill=none}]
+  \addplot[name path=lo, draw=none, forget plot] table[x=k, y=lo]
+    {figures/stochastic-risk.dat};
+  \addplot[name path=hi, draw=none, forget plot] table[x=k, y=hi]
+    {figures/stochastic-risk.dat};
+  \addplot[bookaccent!25, forget plot] fill between[of=lo and hi];
+  \addplot[name path=rlo, draw=none, forget plot] table[x=k, y=rlo]
+    {figures/stochastic-risk.dat};
+  \addplot[name path=rhi, draw=none, forget plot] table[x=k, y=rhi]
+    {figures/stochastic-risk.dat};
+  \addplot[bookexample!30, forget plot] fill between[of=rlo and rhi];
+  \addplot[bookaccent, thick, dashed] table[x=k, y=bound]
+    {figures/stochastic-risk.dat};
+  \addlegendentry{bound}
+  \addplot[bookexample, very thick] table[x=k, y=rmean]
+    {figures/stochastic-risk.dat};
+  \addlegendentry{$\stoRiskReuse$ samples, reused}
+  \addplot[bookaccent, very thick] table[x=k, y=mean]
+    {figures/stochastic-risk.dat};
+  \addlegendentry{a new sample at each step}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{\Cref{stochastic:ex:risk}, both axes logarithmic: the excess
+expected risk $F(\hat x_k)-F(\bar z)$ over $\stoSeeds$ runs (seeds $1$ to
+$\stoSeeds$ for the samples). Blue: one pass, a new sample at each
+step, with the bound of \cref{stochastic:prop:generalization}
+(dashed). Orange: the same method drawing at each step one of the
+first $\stoRiskReuse$ samples. Solid lines: means; bands: from the
+$10\%$ to the $90\%$ quantile. The two experiments coincide at $k=1$,
+where both have used one sample once.}
+\label{stochastic:fig:risk}
+\end{figure}
+
+% =====================================================================
+\section{Variance reduction: SVRG}
+\label{stochastic:sec:svrg}
+% =====================================================================
+
+\paragraph{Motivation.} For a finite sum of smooth components, the
+constant step leaves a floor proportional to the variance at the
+minimizer (\cref{stochastic:prop:smooth-sum}), and removing the floor
+with decreasing steps gives up the linear rate. The variance at the
+minimizer comes from the vectors $\nabla f_j(\xs)$, which do not
+vanish although their mean does. If we knew them, we could subtract
+them: $\nabla f_j(x)-\nabla f_j(\xs)$ is an unbiased estimate of
+$\nabla f(x)-\nabla f(\xs)=\nabla f(x)$ whose size is controlled by
+$f(x)-\fs$ (\cref{stochastic:lem:gradient-variance}): this estimate
+tends to $0$ at the minimizer. We do not know $\xs$; the idea of the method
+\emph{SVRG} (stochastic variance reduced gradient, Johnson and Zhang,
+2013) is to use in its place a reference point $w$ that is updated
+from time to time, and for which the full gradient $\nabla f(w)$ is
+computed once:
+\[
+  g=\nabla f_j(x)-\nabla f_j(w)+\nabla f(w) .
+\]
+Averaged over a uniform index $j$, the last two terms cancel and
+there remains $\nabla f(x)$.
+
+\begin{definition}[SVRG]
+\label{stochastic:def:svrg}
+Let $f=\frac1N\sum_{j=1}^Nf_j$ be a finite sum with differentiable
+components, let $\eta>0$ be a step, $T\ge1$ an integer (the length of
+an \emph{epoch}) and $w_0\in\R^n$. Let $I_{r,i}$, for $r\ge0$ and
+$0\le i\le T-1$, be independent random variables, uniform on
+$\{1,\dots,N\}$. \emph{SVRG} computes, for each epoch $r=0,1,2,\dots$:
+\[
+  \begin{array}{ll}
+  \text{the full gradient} & v_r=\nabla f(w_r);\\[2pt]
+  \text{the start of the epoch} & x_{r,0}=w_r;\\[2pt]
+  \text{for }i=0,\dots,T-1: &
+    g_{r,i}=\nabla f_{I_{r,i}}(x_{r,i})-\nabla f_{I_{r,i}}(w_r)+v_r,
+    \qquad x_{r,i+1}=x_{r,i}-\eta\,g_{r,i};\\[2pt]
+  \text{the next reference point} &
+    w_{r+1}=\dfrac1T\displaystyle\sum_{i=0}^{T-1}x_{r,i} .
+  \end{array}
+\]
+\end{definition}
+
+One epoch computes $N$ gradients of components for $v_r$, and two
+for each of the $T$ steps: $N+2T$ in all. The information before the
+step $i$ of the epoch $r$ is the $\sigma$-algebra $\mathcal F_{r,i}$
+generated by the indices drawn earlier: the $I_{q,l}$ with $q<r$, or
+with $q=r$ and $l<i$. By induction $w_r$, $v_r$ and $x_{r,i}$ are
+functions of these indices, so they are $\mathcal F_{r,i}$-measurable
+and take finitely many values, and $I_{r,i}$ is independent of
+$\mathcal F_{r,i}$ (\measure{Proposition~13.8}).
+
+\begin{example}[The corrected directions for two components]
+\label{stochastic:ex:svrg-two}
+Let $N=2$, $f_1(x)=\frac12x^2$ and $f_2(x)=(x-3)^2$ on $\R$, with
+$f_1'(x)=x$ and $f_2'(x)=2(x-3)$. Then
+$f'(x)=\frac12(x+2x-6)=\frac32x-3$ and $\xs=2$, where $f_1'(2)=2$ and
+$f_2'(2)=-2$. Take the reference point $w=3$, with $v=f'(3)=1.5$,
+and $x=2.5$, where $f'(2.5)=0.75$. The two possible stochastic
+gradients at $x$ are $f_1'(2.5)=2.5$ and $f_2'(2.5)=-1$; their mean
+is $0.75$ and their variance is
+$\frac12(1.75^2+1.75^2)=3.0625$. The two possible directions of SVRG
+are
+\[
+  f_1'(2.5)-f_1'(3)+1.5=2.5-3+1.5=1,\qquad
+  f_2'(2.5)-f_2'(3)+1.5=-1-0+1.5=0.5 :
+\]
+their mean is again $0.75=f'(2.5)$, and their variance is
+$\frac12(0.25^2+0.25^2)=0.0625$. In general the two directions are
+$\frac32x-3\mp\frac12(x-w)$: their variance $\frac14(x-w)^2$ is small
+when $x$ is close to the reference point, wherever both are.
+\end{example}
+
+The next lemma bounds the second moment of the direction of SVRG by
+the errors at the current point and at the reference point.
+
+\begin{lemma}[Second moment of the direction of SVRG]
+\label{stochastic:lem:svrg-variance}
+Let $f=\frac1N\sum_{j=1}^Nf_j$ be a finite sum whose components are
+convex and $L$-smooth, with $L>0$, and let $\xs$ be a minimizer of
+$f$ over $\R^n$. For $x,w\in\R^n$,
+\[
+  \frac1N\sum_{j=1}^N\norm{\nabla f_j(x)-\nabla f_j(w)+\nabla f(w)}^2
+  \le4L\bigl(f(x)-\fs\bigr)+4L\bigl(f(w)-\fs\bigr) .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $u_j=\nabla f_j(x)-\nabla f_j(\xs)$ and
+$\tilde u_j=\nabla f_j(w)-\nabla f_j(\xs)$. The mean of the
+$\tilde u_j$ is $\nabla f(w)-\nabla f(\xs)=\nabla f(w)$, because
+$\nabla f(\xs)=0$ (\cref{functions:thm:local-global}(iv)). So the
+vector in the statement is $u_j-(\tilde u_j-\nabla f(w))$, and by
+$\norm{u-v}^2\le2\norm u^2+2\norm v^2$
+(\eqref{stochastic:eq:square-integrable} with $\beta=-1$),
+\[
+  \frac1N\sum_{j=1}^N\norm{\nabla f_j(x)-\nabla f_j(w)+\nabla f(w)}^2
+  \le\frac2N\sum_{j=1}^N\norm{u_j}^2
+  +\frac2N\sum_{j=1}^N\norm{\tilde u_j-\nabla f(w)}^2 .
+\]
+By \cref{stochastic:lem:gradient-variance}, the first sum on the
+right is at most $2\cdot2L(f(x)-\fs)$. For the second one, expanding
+each square and using
+$\frac1N\sum_j\tilde u_j=\nabla f(w)$,
+\[
+  \frac1N\sum_{j=1}^N\norm{\tilde u_j-\nabla f(w)}^2
+  =\frac1N\sum_{j=1}^N\norm{\tilde u_j}^2-2\norm{\nabla f(w)}^2
+  +\norm{\nabla f(w)}^2\le\frac1N\sum_{j=1}^N\norm{\tilde u_j}^2 ,
+\]
+which is at most $2L(f(w)-\fs)$ by
+\cref{stochastic:lem:gradient-variance} at the point $w$.
+\end{proof}
+
+In \cref{stochastic:ex:svrg-two}: $L=2$, $f(x)=\frac34x^2-3x+4.5$,
+$\fs=f(2)=1.5$, and for $x=2.5$, $w=3$ the left side is
+$\frac12(1^2+0.5^2)=0.625$, while the right side is
+$8(f(2.5)-1.5)+8(f(3)-1.5)=8\cdot0.1875+8\cdot0.75=7.5$.
+
+\bookroom{15\baselineskip}
+\begin{theorem}[SVRG converges linearly]
+\label{stochastic:thm:svrg}
+Let $f=\frac1N\sum_{j=1}^Nf_j$ be a finite sum whose components
+$f_j:\R^n\to\R$ are convex and $L$-smooth, with $L>0$, and suppose
+that $f$ is $m$-strongly convex, with $m>0$; let $\xs$ be its
+minimizer, which exists and is unique
+(\cref{functions:thm:strong-min}), and $\kappa=\frac Lm$. Let $(w_r)$
+be the reference points
+of SVRG (\cref{stochastic:def:svrg}) with a step $\eta\in(0,\frac1{2L})$
+and epochs of length $T$, and let
+\[
+  \theta=\frac1{1-2L\eta}\Bigl(\frac1{m\eta T}+2L\eta\Bigr) .
+\]
+Then, for every $r\ge0$,
+\[
+  \E\bigl[f(w_r)\bigr]-\fs\le\theta^r\bigl(f(w_0)-\fs\bigr) .
+\]
+In particular, for $\eta=\dfrac1{10L}$ and $T\ge20\kappa$:
+$\theta\le\dfrac78$.
+\end{theorem}
+
+The statement is useful when $\theta<1$, which needs $\eta<\frac1{4L}$
+and $T$ large enough; for a short epoch $\theta\ge1$ and the bound
+says nothing.
+
+\begin{proof}
+The plan: within one epoch, the basic inequality with the second
+moment of \cref{stochastic:lem:svrg-variance}; sum over the epoch;
+strong convexity turns the squared distance at the start of the epoch
+into the error of the reference point.
+
+Fix an epoch $r$ and write $w=w_r$, $x_i=x_{r,i}$, $g_i=g_{r,i}$,
+$\mathcal F_i=\mathcal F_{r,i}$, and $D_i=\norm{x_i-\xs}^2$. All the
+random vectors take finitely many values, so every expectation
+exists.
+
+\emph{Step 1: the direction is unbiased, with a bounded second
+moment.} Apply \cref{stochastic:lem:choice} with
+$\mathcal G=\mathcal F_i$, the $\mathcal F_i$-measurable random vector
+$(x_i,w)$ of $\R^{2n}$, the index $\xi=I_{r,i}$ and the map
+$\varphi((y,\tilde w),c)=\nabla f_c(y)-\nabla f_c(\tilde w)
++\nabla f(\tilde w)$, for which
+$\Phi(y,\tilde w)=\nabla f(y)-\nabla f(\tilde w)+\nabla f(\tilde w)
+=\nabla f(y)$:
+\[
+  \E[g_i\cond\mathcal F_i]=\nabla f(x_i) .
+\]
+The same lemma with the map $\norm\varphi^2$, and
+\cref{stochastic:lem:svrg-variance}, give
+\[
+  \E\bigl[\norm{g_i}^2\cond\mathcal F_i\bigr]
+  \le4L\bigl(f(x_i)-\fs\bigr)+4L\bigl(f(w)-\fs\bigr) .
+\]
+
+\emph{Step 2: one step.} Expanding
+$D_{i+1}=\norm{x_i-\xs-\eta g_i}^2$ and taking the conditional
+expectation given $\mathcal F_i$, with
+\cref{stochastic:lem:vector}(ii) for the cross term,
+\[
+  \E[D_{i+1}\cond\mathcal F_i]
+  =D_i-2\eta\inner{\nabla f(x_i)}{x_i-\xs}
+  +\eta^2\,\E\bigl[\norm{g_i}^2\cond\mathcal F_i\bigr] .
+\]
+By convexity, $\inner{\nabla f(x_i)}{x_i-\xs}\ge f(x_i)-\fs$
+(\cref{functions:prop:differentiable}(ii)). With Step~1,
+\[
+  \E[D_{i+1}\cond\mathcal F_i]\le D_i
+  -2\eta(1-2L\eta)\bigl(f(x_i)-\fs\bigr)
+  +4L\eta^2\bigl(f(w)-\fs\bigr) .
+\]
+
+\emph{Step 3: the sum over the epoch.} Take the conditional
+expectation given $\mathcal F_0=\mathcal F_{r,0}$, the information
+at the start of the epoch; by the tower rule
+(\cref{stochastic:prop:rules}(vi)), since
+$\mathcal F_0\subset\mathcal F_i$, and since $w$ is
+$\mathcal F_0$-measurable,
+\[
+  2\eta(1-2L\eta)\,\E\bigl[f(x_i)-\fs\cond\mathcal F_0\bigr]
+  \le\E[D_i\cond\mathcal F_0]-\E[D_{i+1}\cond\mathcal F_0]
+  +4L\eta^2\bigl(f(w)-\fs\bigr) .
+\]
+Add for $i=0,\dots,T-1$. The conditional expectations of the $D_i$
+cancel in pairs; $\E[D_T\cond\mathcal F_0]\ge0$, and
+$\E[D_0\cond\mathcal F_0]=D_0=\norm{w-\xs}^2$ because $x_0=w$. So
+\[
+  2\eta(1-2L\eta)\sum_{i=0}^{T-1}
+  \E\bigl[f(x_i)-\fs\cond\mathcal F_0\bigr]
+  \le\norm{w-\xs}^2+4L\eta^2T\bigl(f(w)-\fs\bigr) .
+\]
+
+\emph{Step 4: strong convexity and Jensen's inequality.} By
+\cref{subgradients:prop:strong}(iii),
+$\norm{w-\xs}^2\le\frac2m(f(w)-\fs)$. By
+\cref{functions:prop:jensen}, for each outcome,
+$f(w_{r+1})=f\bigl(\frac1T\sum_ix_i\bigr)\le\frac1T\sum_if(x_i)$.
+Taking conditional expectations given $\mathcal F_{r,0}$ in this
+inequality (\cref{stochastic:prop:rules}(i) and~(ii)) and dividing
+the inequality of Step~3 by $2\eta(1-2L\eta)T>0$,
+\[
+  \E\bigl[f(w_{r+1})-\fs\cond\mathcal F_{r,0}\bigr]
+  \le\frac{\frac2m+4L\eta^2T}{2\eta(1-2L\eta)T}\bigl(f(w_r)-\fs\bigr)
+  =\theta\bigl(f(w_r)-\fs\bigr) .
+\]
+
+\emph{Step 5: all the epochs.} Taking expectations
+(\cref{stochastic:prop:rules}(iii)),
+$\E[f(w_{r+1})]-\fs\le\theta(\E[f(w_r)]-\fs)$ for every $r\ge0$; by
+induction on $r$, $\E[f(w_r)]-\fs\le\theta^r(f(w_0)-\fs)$.
+
+\emph{Step 6: the constants.} For $\eta=\frac1{10L}$:
+$2L\eta=\frac15$, $1-2L\eta=\frac45$, and
+$\frac1{m\eta T}=\frac{10L}{mT}=\frac{10\kappa}T\le\frac12$ when
+$T\ge20\kappa$. Hence
+$\theta\le\frac54\bigl(\frac12+\frac15\bigr)=\frac54\cdot\frac7{10}
+=\frac78$.
+\end{proof}
+
+\paragraph{What it costs.} To bring the expected error
+$\E[f(w_r)]-\fs$ down to $\eps$ times the initial error, with
+$0<\eps<1$, the theorem asks for
+$\bigl(\frac78\bigr)^r\le\eps$, that is, for
+$r\ge\log\frac1\eps\big/\log\frac87\approx\stoCostEpochs
+\log\frac1\eps$ epochs, each of which costs $N+2T$ gradients of
+components with $T$ the smallest integer above $20\kappa$: about
+\[
+  \stoCostEpochs\,(N+40\kappa)\log\frac1\eps
+  \quad\text{gradients of components.}
+\]
+Gradient descent with the step $\frac1{L_f}$, where $L_f$ is a
+smoothness constant of $f$ and $\kappa_f=\frac{L_f}m$, satisfies
+$f(x_k)-\fs\le(1-\frac1{\kappa_f})^k(f(x_0)-\fs)$
+(\cref{descent:thm:strong}(iii)), and reaches the same goal as soon
+as $k\ge\kappa_f\log\frac1\eps$ (the computation that
+gives~\eqref{descent:eq:steps-gd}); each step costs $N$ gradients of
+components:
+\[
+  N\kappa_f\log\frac1\eps
+  \quad\text{gradients of components.}
+\]
+The first count has the \emph{sum} of $N$ and $\kappa$ where the
+second has the \emph{product} of $N$ and $\kappa_f$. For
+$N=10^5$ and $\kappa=\kappa_f=10^3$, the first count is
+$\stoCostSvrg\cdot10^6\log\frac1\eps$ and the second one
+$10^8\log\frac1\eps$, about $\stoCostRatio$ times more. Two cautions.
+Both counts come from upper bounds. And the two condition numbers are
+not the same: $\kappa$ uses a constant $L$ valid for \emph{every}
+component, while $\kappa_f$ uses a constant of the average $f$, and
+$L_f\le L$ can be much smaller than $L$ when the gradients of the
+components vary in different directions. The comparison favours SVRG
+when $N+40\kappa$ is small compared with $N\kappa_f$.
+
+\begin{example}[Logistic regression with a penalty: three methods]
+\label{stochastic:ex:svrg-run}
+Let $f_j(x)=\log\bigl(1+e^{-b_j\inner{a_j}x}\bigr)
++\frac\lambda2\norm x^2$, with $N=\stoLogN$ points
+$a_j\in\R^{\stoLogDim}$ of norm $1$ and labels $b_j\in\{-1,1\}$ drawn
+by the script, and $\lambda=\stoLogLam$. The function
+$z\mapsto\log(1+e^{-z})$ is $\frac14$-smooth (the box ``Convex
+losses, ridge and the two constants'' of \cref{ch:functions}), so
+each component is $L$-smooth with
+$L=\frac14\norm{a_j}^2+\lambda=\stoLogL$, and $f$ is $m$-strongly
+convex with $m=\lambda$ (\cref{functions:prop:strong}):
+$\kappa=\stoLogKappa$. The minimizer is computed by Newton's method,
+to a gradient of norm below $10^{-14}$. SVRG is run with
+$\eta=\frac1{10L}$ and $T=\stoLogT$, the smallest integer above
+$20\kappa$, from $w_0=0$, where $f(w_0)-\fs\approx\stoLogGapZero$;
+one epoch costs $N+2T=\stoLogEpochCost$ gradients of components,
+about three passes over the data.
+\end{example}
+
+\bookroom{12.5cm}
+\Cref{stochastic:fig:svrg} compares
+SVRG, for the same number of gradients, with the stochastic gradient
+method~\eqref{stochastic:eq:sgd-sum} with the same constant step,
+and with gradient descent with the step $\frac1{L_f}$, where
+$L_f=\frac1{4N}\lambda_{\max}(A\tp A)+\lambda\approx\stoLogLf$ for
+the matrix $A$ with rows $a_j\tp$ (\cref{descent:ex:logistic}); here
+$\kappa_f\approx\stoLogKappaF$. After $\stoLogEpochs$ epochs
+($\stoLogPasses$ passes), the mean error of SVRG over $\stoSeeds$
+runs is $\stoLogSvrgEnd$, where the theorem guarantees
+$\theta^{\stoLogEpochs}(f(w_0)-\fs)\approx\stoLogBoundEnd$ with
+$\theta=\stoLogRho$: the error is multiplied by about
+$\stoLogSvrgFactor$ per epoch, much less than $\theta$. The
+stochastic gradient method stays on its floor, at
+$\stoLogSgdEnd$, and $\stoLogGdSteps$ steps of gradient descent reach
+$\stoLogGdEnd$.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=11.5cm, height=6.4cm, xmin=0, xmax=15.5,
+    ymin=1e-12, ymax=2, xlabel={gradients of components computed,
+    divided by $N$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend pos=south west, legend cell align=left,
+    legend style={font=\scriptsize, draw=none, fill=none}]
+  \addplot[name path=vlo, draw=none, forget plot] table[x=passes, y=vlo]
+    {figures/stochastic-svrg.dat};
+  \addplot[name path=vhi, draw=none, forget plot] table[x=passes, y=vhi]
+    {figures/stochastic-svrg.dat};
+  \addplot[bookaccent!25, forget plot] fill between[of=vlo and vhi];
+  \addplot[name path=slo, draw=none, forget plot] table[x=passes, y=slo]
+    {figures/stochastic-svrg.dat};
+  \addplot[name path=shi, draw=none, forget plot] table[x=passes, y=shi]
+    {figures/stochastic-svrg.dat};
+  \addplot[bookexample!30, forget plot] fill between[of=slo and shi];
+  \addplot[bookaccent, thick, dashed] table[x=passes, y=vbound]
+    {figures/stochastic-svrg.dat};
+  \addlegendentry{bound $\theta^r(f(w_0)-\fs)$ for SVRG}
+  \addplot[bookexample, very thick, mark=*, mark size=1.5pt]
+    table[x=passes, y=smean] {figures/stochastic-svrg.dat};
+  \addlegendentry{stochastic gradient method, same step}
+  \addplot[bookdef, very thick] table[x=passes, y=gap]
+    {figures/stochastic-svrg-gd.dat};
+  \addlegendentry{gradient descent}
+  \addplot[bookaccent, very thick, mark=*, mark size=1.5pt]
+    table[x=passes, y=vmean] {figures/stochastic-svrg.dat};
+  \addlegendentry{SVRG}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{\Cref{stochastic:ex:svrg-run}: the error $f-\fs$ against the
+number of gradients of components, in units of $N$ (one unit is one
+pass over the data); the vertical axis is logarithmic. Blue: SVRG at
+its reference points $w_r$, one dot per epoch, mean over $\stoSeeds$
+runs (seeds $1$ to $\stoSeeds$) with the band from the $10\%$ to the
+$90\%$ quantile, and the bound of \cref{stochastic:thm:svrg} (dashed).
+Orange: the stochastic gradient method with the same step, mean and
+band over $\stoSeeds$ runs, recorded at the same abscissas. Green:
+gradient descent with the step $\frac1{L_f}$, one step per unit.}
+\label{stochastic:fig:svrg}
+\end{figure}
+
+\begin{mlthread}[Stochastic gradients in machine learning]
+\textbf{Why this is the method of large models.} A step of the
+stochastic gradient method costs one gradient of one component: of
+the order of $n$ operations for the losses of
+\cref{stochastic:def:finite-sum}, whatever the number $N$ of data
+points. Newton's method needs a linear system with an $n\times n$
+matrix at each step, and gradient descent needs a pass over the data
+(\cref{ch:interior,ch:descent}); with millions of parameters and of
+data points, neither can make many steps. The price is the rate:
+$1/\sqrt k$ or $1/k$ instead of a linear rate, which is acceptable
+because the quantity of interest, the expected risk, is itself only
+known up to the statistical error of the sample
+(\cref{stochastic:ex:risk}, where the exact minimizer of the
+empirical risk of $\stoRiskReuse$ points is no better, for new points,
+than a rough one).
+
+\textbf{Passes and shuffling.} In practice the indices are rarely
+drawn independently. A pass over the data in a random order, a new
+order at each pass, is the common choice: within a pass the indices
+are then drawn without replacement, the index of a step is not
+independent of the past, and the theorems of this chapter, which
+rest on \cref{stochastic:prop:sampling}, do not cover this scheme.
+They do cover mini-batches drawn afresh at each step, with or without
+replacement inside the batch (\cref{stochastic:prop:minibatch}).
+
+\textbf{Step-size schedules.} The runs of \cref{stochastic:fig:ls}
+explain the usual practice of keeping a constant step, the
+\emph{learning rate}, until the error stops decreasing, then dividing
+the step: each constant step converges fast to its own floor, and a smaller
+step has a lower floor. Decreasing the step like $\frac1i$ is the
+limit of this practice (\cref{stochastic:exr:decreasing}).
+
+\textbf{One pass or many.} With one pass over independent data the
+method minimizes the expected risk
+(\cref{stochastic:prop:generalization}). With several passes it
+minimizes the empirical risk, and whether the minimizer of the
+empirical risk is good for new data is a question of statistics, not
+of optimization, which this book does not treat. The penalties and
+constraints of the models of \cref{ch:models} are the usual way of
+keeping the two minimizers close.
+
+\textbf{What the chapter does not cover.} Momentum and the
+coordinate-wise rescaling of the optimizers used for neural networks
+are applied to stochastic gradients, on losses that are not convex.
+\Cref{ch:descent} noted that its theorems on momentum need exact
+gradients; the theorems of this chapter are for the plain method
+\eqref{stochastic:eq:sgd}, on convex functions. Without convexity,
+what remains is a bound on the expected squared norm of the gradient
+(\cref{stochastic:exr:nonconvex}), the analogue of
+\cref{descent:prop:nonconvex}.
+\end{mlthread}
+
+\begin{sources}
+\emph{Bubeck}, Chapter~6. Section~6.1: stochastic mirror descent with
+a bound on $\E\norm{\tilde g(x)}^2$ (Theorem~6.1, of which
+\cref{stochastic:thm:convex}(i) is the Euclidean case) and the
+strongly convex case with the steps $\frac2{\alpha(s+1)}$
+(Theorem~6.2, our \cref{stochastic:thm:strong}(i)). Section~6.2:
+smooth functions with a bound on the variance (Theorem~6.3, a bound
+$R\sigma\sqrt{2/t}+\beta R^2/t$ obtained with another step rule and
+another proof than \cref{stochastic:thm:smooth}) and mini-batches
+drawn independently. Section~6.3: sums of smooth functions,
+Lemma~6.4 (our \cref{stochastic:lem:gradient-variance}) and
+Theorem~6.5 (SVRG with $\eta=\frac1{10\beta}$ and epochs of length
+$20\kappa$; the proof gives the factor $\theta$ of
+\cref{stochastic:thm:svrg}, which is $\frac78$ for these values, and
+the theorem states $0.9$). \emph{Beck}, Section~8.3: the stochastic
+projected subgradient method, with the hypotheses
+$\E(g_k\cond x_k)\in\subd f(x_k)$ and $\E(\norm{g_k}^2\cond x_k)\le
+\tilde L_f^2$ (Assumption~8.34), convergence and a rate of the
+order of $1/\sqrt k$ for the best value on a compact set
+(Theorem~8.35) and the strongly
+convex case (Theorem~8.37, for the best value and for the weighted
+average). \emph{Shalev-Shwartz--Ben-David}, Chapter~14: stochastic
+gradient descent for convex and strongly convex functions, and its
+use to minimize the expected risk with one pass over the data
+(\cref{stochastic:prop:generalization}). SVRG is due to R.~Johnson
+and T.~Zhang, \emph{Accelerating stochastic gradient descent using
+predictive variance reduction}, Advances in Neural Information
+Processing Systems 26, 2013, where the next reference point is the
+last iterate of the epoch or one drawn at random; the average is the
+variant of Bubeck. \emph{Boyd--Vandenberghe} and \emph{Nesterov} do
+not treat stochastic gradient methods. The textbooks condition on
+the current point $x_k$; this chapter conditions on the
+$\sigma$-algebra $\mathcal F_i$ of everything drawn before, which is
+what the proofs use, and takes conditional expectations from
+\measure{Chapter~15}. The statements with a noise floor
+(\cref{stochastic:thm:smooth}(ii), \cref{stochastic:prop:smooth-sum})
+and the variance of a batch drawn without replacement
+(\cref{stochastic:prop:minibatch}(ii)) are standard.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item \emph{What is random.} On a probability space with a
+        filtration $(\mathcal F_i)$, the iterate $x_i$ is
+        $\mathcal F_i$-measurable; a stochastic subgradient $g_i$ of
+        $f$ at $x_i$ given $\mathcal F_i$ is a square-integrable
+        vector with $\E[g_i\cond\mathcal F_i]\in\subd f(x_i)$. For a
+        finite sum $f=\frac1N\sum_jf_j$, a subgradient of a component
+        drawn uniformly and independently of the past is one
+        (\cref{stochastic:def:oracle,stochastic:prop:sampling}).
+  \item \emph{Method and basic inequality.}
+        $x_{i+1}=\proj X(x_i-\eta_ig_i)$ with steps that are not
+        random; for $y\in X$,
+        $\E[\norm{x_{i+1}-y}^2\cond\mathcal F_i]\le\norm{x_i-y}^2
+        -2\eta_i(f(x_i)-f(y))+\eta_i^2\E[\norm{g_i}^2\cond\mathcal
+        F_i]$. A step can increase $f$, even on average
+        (\cref{stochastic:def:sgd,stochastic:lem:one-step}).
+  \item \emph{Convex functions.} If $\norm{x_0-\xs}\le R$ and
+        $\E[\norm{g_i}^2]\le G^2$: with $\eta_i=R/(G\sqrt k)$,
+        $\E[f(\bar x_k)]-\fs\le RG/\sqrt k$, the rate of the
+        subgradient method (\cref{stochastic:thm:convex}).
+  \item \emph{Strongly convex functions.} With
+        $\eta_i=2/(m(i+1))$: $\E[f(\tilde x_k)]-\fs\le2G^2/(m(k+1))$
+        and $\E[\norm{x_{k+1}-\xs}^2]\le4G^2/(m^2(k+1))$
+        (\cref{stochastic:thm:strong}).
+  \item \emph{Smooth functions, constant step $\eta\le\frac1L$,
+        conditional variance at most $\sigma^2$.}
+        $\E[f(\bar x_k)]-\fs\le\frac{R^2}{2\eta k}
+        +\frac{\eta\sigma^2}2$; with strong convexity,
+        $\E[\norm{x_k-\xs}^2]\le(1-\eta m)^kR^2+\frac{\eta\sigma^2}m$:
+        a linear rate down to a floor proportional to the step. For a
+        finite sum of $L$-smooth components and $\eta\le\frac1{2L}$,
+        the floor is $2\eta\sigma_\star^2/m$, with the variance
+        at the minimizer
+        (\cref{stochastic:thm:smooth,stochastic:prop:smooth-sum}).
+  \item \emph{Mini-batches.} A batch of $B$ indices divides the
+        variance by $B$ when drawn with replacement, and multiplies
+        the variance by $\frac{N-B}{B(N-1)}$ when drawn without
+        (\cref{stochastic:prop:minibatch}).
+  \item \emph{Expected risk.} One pass over independent samples is a
+        stochastic gradient method for the expected risk
+        $F(x)=\E[\ell(x,Z)]$, whose error after $k$ samples is at
+        most $RG/\sqrt k$ in expectation
+        (\cref{stochastic:prop:generalization}).
+  \item \emph{SVRG.} The direction
+        $\nabla f_j(x)-\nabla f_j(w)+\nabla f(w)$ is unbiased and its
+        second moment is at most $4L(f(x)-\fs)+4L(f(w)-\fs)$; with
+        $\eta=\frac1{10L}$ and epochs of $20\kappa$ steps,
+        $\E[f(w_r)]-\fs\le(\frac78)^r(f(w_0)-\fs)$, for $N+2T$
+        gradients of components per epoch
+        (\cref{stochastic:def:svrg,stochastic:lem:svrg-variance,%
+stochastic:thm:svrg}).
+\end{itemize}
+\end{chaptersummary}
+
+% =====================================================================
+\section*{Exercises}
+% =====================================================================
+
+\begin{exercise}[Two points, two steps]
+\label{stochastic:exr:hand}
+Let $N=2$, $a_1=0$, $a_2=4$, $f_j(x)=\frac12(x-a_j)^2$ on $X=\R$, and
+run the instance~\eqref{stochastic:eq:sgd-sum} from $x_0=4$ with the
+constant step $\eta=\frac12$.
+\begin{enumerate}
+  \item Find $\xs$, $\fs$ and the variance $\sigma^2(x)$ of
+        \cref{stochastic:prop:sampling}.
+  \item List the four outcomes $(I_0,I_1)$ with the values of $x_1$
+        and $x_2$.
+  \item Compute the random variable
+        $\E[(x_2-\xs)^2\cond\mathcal F_1]$ and the numbers
+        $\E[(x_1-\xs)^2]$, $\E[(x_2-\xs)^2]$; check them against the
+        recursion of \cref{stochastic:ex:mean-floor}.
+  \item Check the basic inequality~\eqref{stochastic:eq:one-step} for
+        $i=0$ and $y=\xs$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Drawing the indices with unequal probabilities]
+\label{stochastic:exr:importance}
+Let $f=\frac1N\sum_jf_j$ be a finite sum with subgradient selections
+$s_j$, let $\pi_1,\dots,\pi_N>0$ with $\sum_j\pi_j=1$, and let $I$ be
+a random index with $\Prob(I=j)=\pi_j$. Fix a point $y\in\R^n$.
+\begin{enumerate}
+  \item Show that $g=\frac1{N\pi_I}s_I(y)$ satisfies
+        $\E[g]=\bar s(y)\in\subd f(y)$, and that
+        $\E[\norm g^2]=\frac1{N^2}\sum_j\frac{\norm{s_j(y)}^2}{\pi_j}$.
+  \item Suppose that $s_j(y)\ne0$ for every $j$. Show that
+        $\E[\norm g^2]\ge\bigl(\frac1N\sum_j\norm{s_j(y)}\bigr)^2$ for
+        every choice of the $\pi_j$, with equality for
+        $\pi_j=\norm{s_j(y)}/\sum_l\norm{s_l(y)}$.
+  \item For $f_j(x)=\frac12(x-a_j)^2$ with $a=(1,3,6)$ and $y=0$,
+        compute $\E[g^2]$ for the uniform probabilities and for those
+        of (ii).
+\end{enumerate}
+\hint{For (ii), apply the Cauchy--Schwarz inequality to the vectors
+with the coordinates $\norm{s_j(y)}/\sqrt{\pi_j}$ and $\sqrt{\pi_j}$.}
+\end{exercise}
+
+\begin{exercise}[From an expectation to a probability]
+\label{stochastic:exr:markov}
+Under the hypotheses of \cref{stochastic:thm:convex}(i):
+\begin{enumerate}
+  \item Show that $\Prob\bigl(f(\bar x_k)-\fs\ge4RG/\sqrt k\bigr)
+        \le\frac14$.
+  \item The method is run $q$ times, the runs being independent, and
+        gives the points $\bar x_k^{(1)},\dots,\bar x_k^{(q)}$. Show
+        that, with probability at least $1-4^{-q}$, at least one of
+        them satisfies $f(\bar x_k^{(l)})-\fs<4RG/\sqrt k$.
+  \item For $R=G=1$: how many steps make the bound of
+        \cref{stochastic:thm:convex}(i) equal to $10^{-2}$? With
+        this number of steps and $q=5$, what does (ii) say?
+\end{enumerate}
+\hint{Markov's inequality, \measure{Proposition~14.5}. Independent
+runs: the events ``run $l$ is bad'' are independent.}
+\end{exercise}
+
+\begin{exercise}[A guarantee without convexity]
+\label{stochastic:exr:nonconvex}
+Let $f_1,\dots,f_N:\R^n\to\R$ be differentiable functions, not
+necessarily convex, such that $f=\frac1N\sum_jf_j$ is $L$-smooth
+with $L>0$ and bounded below: $f(x)\ge f_{\mathrm{low}}$ for all $x$.
+Let $I_0,I_1,\dots$ be independent and uniform on $\{1,\dots,N\}$,
+$\mathcal F_i$ the $\sigma$-algebra generated by $I_0,\dots,I_{i-1}$,
+$x_0\in\R^n$ and $x_{i+1}=x_i-\eta\nabla f_{I_i}(x_i)$ with a
+constant step $\eta\in(0,\frac1L]$. Suppose that
+$\frac1N\sum_j\norm{\nabla f_j(x)-\nabla f(x)}^2\le\sigma^2$ for all
+$x$.
+\begin{enumerate}
+  \item Show that
+        $\E[f(x_{i+1})\cond\mathcal F_i]\le f(x_i)
+        -\eta\bigl(1-\frac{L\eta}2\bigr)\norm{\nabla f(x_i)}^2
+        +\frac{L\eta^2}2\sigma^2$.
+  \item Deduce that
+        $\displaystyle\min_{0\le i\le k-1}\E\bigl[\norm{\nabla
+        f(x_i)}^2\bigr]\le\frac{2(f(x_0)-f_{\mathrm{low}})}{\eta k}
+        +L\eta\sigma^2$ for every $k\ge1$.
+  \item For the three numbers of \cref{stochastic:ex:toy-sgd} and
+        $x_i=\xs$, show that (i) is an equality.
+\end{enumerate}
+\hint{Descent lemma (\cref{functions:lem:descent}), then
+\cref{stochastic:lem:choice}; all the random vectors take finitely
+many values.}
+\end{exercise}
+
+\begin{exercise}[Decreasing steps for a smooth strongly convex
+function]
+\label{stochastic:exr:decreasing}
+Under the hypotheses of \cref{stochastic:thm:smooth}(ii) on $f$ and
+on the stochastic gradients, with $\kappa=\frac Lm$ and
+$R=\norm{x_0-\xs}$, use the steps
+$\eta_i=\dfrac2{m(i+2\kappa)}$ in the place of a constant step.
+\begin{enumerate}
+  \item Show that $\eta_i\le\frac1L$ and that
+        $V_i=\E[\norm{x_i-\xs}^2]$ satisfies
+        $V_{i+1}\le(1-\eta_im)V_i+\eta_i^2\sigma^2$.
+  \item Let $\nu=\max\bigl\{2\kappa R^2,\frac{4\sigma^2}{m^2}\bigr\}$.
+        Show by induction that
+        $V_i\le\dfrac\nu{i+2\kappa}$ for every $i\ge0$.
+  \item For $m=1$, $L=10$, $R=1$ and $\sigma=1$: compare the bound of
+        (ii) at $i=1000$ with the floor of
+        \cref{stochastic:thm:smooth}(ii) for $\eta=\frac1L$.
+\end{enumerate}
+\hint{For (ii), with $t=i+2\kappa$: $(t-1)(t+1)\le t^2$.}
+\end{exercise}
+
+\begin{exercise}[Interpolation: the randomized Kaczmarz method]
+\label{stochastic:exr:kaczmarz}
+Let $a_1,\dots,a_N\in\R^n$ be vectors of norm $1$ that span $\R^n$,
+let $\xs\in\R^n$ and $b_j=\inner{a_j}{\xs}$, and
+$f_j(x)=\frac12(\inner{a_j}x-b_j)^2$. Let
+$H=\frac1N\sum_ja_ja_j\tp$ and let $m>0$ be its smallest eigenvalue.
+\begin{enumerate}
+  \item Show that $\xs$ is the only minimizer of
+        $f=\frac1N\sum_jf_j$, that $\sigma_\star=0$ in
+        \cref{stochastic:prop:smooth-sum}, and that the
+        step $x-\nabla f_j(x)$, of size $\eta=1$, is the projection of
+        $x$ on the hyperplane $\{z:\inner{a_j}z=b_j\}$.
+  \item For the instance~\eqref{stochastic:eq:sgd-sum} with
+        $\eta=1$, show that
+        $\E[\norm{x_{i+1}-\xs}^2\cond\mathcal F_i]
+        =\norm{x_i-\xs}^2-(x_i-\xs)\tp H(x_i-\xs)$, and deduce
+        $\E[\norm{x_k-\xs}^2]\le(1-m)^k\norm{x_0-\xs}^2$.
+  \item What does \cref{stochastic:prop:smooth-sum} give, with its
+        largest step?
+  \item For $n=N=2$, $a_1=(1,0)$, $a_2=(0,1)$: compute
+        $\E[\norm{x_k-\xs}^2]$ exactly.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Batches of two among four points]
+\label{stochastic:exr:batch}
+Let $a=(0,2,4,10)$ and $f_j(x)=\frac12(x-a_j)^2$ on $\R$.
+\begin{enumerate}
+  \item Compute $\sigma^2$, and the variance of a batch of size $2$
+        drawn with replacement, by
+        \cref{stochastic:prop:minibatch}(i).
+  \item List the six subsets with two elements, compute for each the
+        value of $\hat g-\bar s$, and check
+        \cref{stochastic:prop:minibatch}(ii).
+  \item For general $N\ge2$ and $1\le B\le N$, show that the variance
+        without replacement is at most the variance with
+        replacement, with equality only if $B=1$ or $\sigma^2(y)=0$.
+        What is their ratio for $B=\frac N2$ and $N$ large?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Using a sample twice]
+\label{stochastic:exr:reuse}
+Let $\ell(x,z)=\frac12(x-z)^2$ on $\R\times\R$, and let
+$Z,Z_0,Z_1,\dots$ be independent with the same law, of expectation
+$\mu$ and variance $\tau^2>0$.
+\begin{enumerate}
+  \item Show that $F(x)=\frac12(x-\mu)^2+\frac12\tau^2$.
+  \item Let $x_0=0$ and $x_1=x_0-(x_0-Z_0)=Z_0$ (a step of size
+        $1$), and let $\mathcal F_1$ be the $\sigma$-algebra
+        generated by $Z_0$. Show that $x_1-Z_1$ is a stochastic
+        gradient of $F$ at $x_1$ given $\mathcal F_1$, and that
+        $x_1-Z_0$ is not.
+  \item With the steps $\eta_i=\frac1{i+1}$ and a new sample at each
+        step, compute $\E[F(x_k)]-F(\mu)$.
+  \item Only $Z_0,\dots,Z_{N-1}$ are kept, and the method minimizes
+        their empirical risk exactly. Compute the expectation of the
+        excess risk $F-F(\mu)$ at the point found.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Choosing the step and the epoch of SVRG]
+\label{stochastic:exr:svrg}
+In \cref{stochastic:thm:svrg}:
+\begin{enumerate}
+  \item Show that $\theta<1$ if and only if $\eta<\frac1{4L}$ and
+        $T>\dfrac1{m\eta(1-4L\eta)}$.
+  \item Compute $\theta$ for $\eta=\frac1{8L}$ and $T=32\kappa$
+        (assume that $32\kappa$ is an integer). For $N=40\kappa$,
+        compare the number of gradients of components that the
+        theorem asks, to multiply the error by $\eps$, for this
+        choice and for $\eta=\frac1{10L}$, $T=20\kappa$.
+  \item Show that for mean estimation,
+        $f_j(x)=\frac12\norm{x-a_j}^2$, the direction of SVRG is
+        $\nabla f(x)$ whatever the index drawn and the reference
+        point.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[A support vector machine in a number of steps that
+does not depend on $N$]
+\label{stochastic:exr:svm}
+Let $a_1,\dots,a_N\in\R^n$ with $\norm{a_j}\le1$,
+$b_j\in\{-1,1\}$, $\lambda>0$ and
+\[
+  f_j(x)=\max\bigl\{0,\ 1-b_j\inner{a_j}x\bigr\}
+  +\frac\lambda2\norm x^2,\qquad f=\frac1N\sum_{j=1}^Nf_j .
+\]
+(The first term is the \emph{hinge loss}; this is the soft-margin
+support vector machine of \cref{ch:models}.)
+\begin{enumerate}
+  \item Show that $f$ is $\lambda$-strongly convex and that its
+        minimizer $\xs$ over $\R^n$ satisfies
+        $\norm{\xs}\le\sqrt{2/\lambda}$.
+  \item Let $X$ be the closed ball of centre $0$ and radius
+        $\sqrt{2/\lambda}$. Give a subgradient selection $s_j$ of
+        $f_j$ and show that $\norm{s_j(x)}\le1+\sqrt{2\lambda}$ for
+        $x\in X$.
+  \item Deduce that the instance~\eqref{stochastic:eq:sgd-sum} with
+        the steps $\frac2{\lambda(i+1)}$ satisfies
+        $\E[f(\tilde x_k)]-\fs\le
+        \dfrac{2(1+\sqrt{2\lambda})^2}{\lambda(k+1)}$. For
+        $\lambda=0.01$, how many steps guarantee an expected error at
+        most $0.1$? How does this number depend on $N$?
+\end{enumerate}
+\hint{For (i), compare $f(\xs)$ with $f(0)$.}
+\end{exercise}
