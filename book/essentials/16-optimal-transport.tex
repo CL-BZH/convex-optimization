@@ -1,0 +1,414 @@
+% Essentials of Chapter 16: Optimal Transport
+\input{figures/transport-data}%
+\esschapter{ch:transport}{Optimal Transport}{Moving the masses $a$ onto the
+masses $b$ at the least cost is a linear program, whose optimal plans are
+certified by prices. With the $p$-th power of the distance as cost, the $p$-th
+root of the least cost is a distance between distributions. Adding $\eps$
+times a Kullback--Leibler divergence makes the solution unique, of the form
+$\diag(u)K\diag(v)$; Sinkhorn's algorithm finds $u$ and $v$ by correcting row
+sums and column sums in turn, at a linear rate.}
+
+Letters of this chapter: $m$ sources, $n$ destinations ($m$ is no strong
+convexity constant); $a$ and $b$ are vectors of masses, not data and labels,
+in the simplices $\simplex m$, $\simplex n$ (coordinates $\ge0$ of sum $1$);
+$C$ is a matrix of costs; $\alpha$, $\beta$ are prices; $\mu$, $\nu$ are
+measures; $\inner CP=\sum_{i,j}C_{ij}P_{ij}$; $\mathbf1$ is the vector of ones.
+
+\esssection{Plans and prices}
+
+\begin{essdef}[3]{Transport plan, transport problem}{transport:def:problem}
+Let $a\in\simplex m$ (masses of $m$ sources), $b\in\simplex n$ (masses needed
+by $n$ destinations) and $C\in\R^{m\times n}$ (cost per unit of mass of each
+route). A transport plan, or coupling, is a matrix $P\in\R^{m\times n}$ with
+$P_{ij}\ge0$, row sums $a$ and column sums $b$; $P_{ij}$ is the mass carried
+from $i$ to $j$. The set of the plans is $\Pi(a,b)$; it contains the
+independent plan $ab\tp$. The transport problem is to find a plan of cost
+$\mathrm{OT}(a,b)=\min\{\inner CP:P\in\Pi(a,b)\}$. In probability, $P$ is a
+joint law with the marginal laws $a$ and $b$, and $\inner CP$ an expected
+cost.
+\innumbers{the bakeries of the book: $a=(0.5,0.3,0.2)$, $b=(0.2,0.4,0.4)$,
+$C=\begin{psmallmatrix}2&4&5\\3&1&4\\5&3&2\end{psmallmatrix}$. The
+independent plan costs $\trBakIndep$; the optimal plan,
+$\begin{psmallmatrix}0.2&0.1&0.2\\0&0.3&0\\0&0&0.2\end{psmallmatrix}$, costs
+$2.5$ (\bk{transport:ex:bakery-lp}).}
+\end{essdef}
+
+\begin{essthm}[2]{A linear program with a sparse solution}{transport:prop:lp}
+Let $a\in\simplex m$, $b\in\simplex n$ be the masses of $m$ sources and $n$
+destinations and $C\in\R^{m\times n}$ the costs. The transport problem is a
+linear program in standard form with $mn$ unknowns and $m+n$ equations, whose
+matrix has rank $m+n-1$ (rows and columns give the same total mass). The set
+$\Pi(a,b)$ is convex and compact, so an optimal plan exists; some optimal plan
+is an extreme point of $\Pi(a,b)$ and uses at most $m+n-1$ routes, but not
+every one: if all the costs are equal, every plan is optimal.
+\innumbers{$a=(0.6,0.4)$, $b=(0.5,0.5)$: the plans are the segment
+$P(t)=\begin{psmallmatrix}t&0.6-t\\0.5-t&t-0.1\end{psmallmatrix}$,
+$0.1\le t\le0.5$, and both ends have $3=2+2-1$ positive entries
+(\bk{transport:ex:segment}).}
+\end{essthm}
+
+\bookroom{13\baselineskip}
+\begin{essthm}[3]{Duality: prices, and the routes used}{transport:thm:duality}
+Let $a\in\simplex m$, $b\in\simplex n$ be masses and $C\in\R^{m\times n}$
+costs. Prices $(\alpha,\beta)\in\R^m\times\R^n$ are feasible if
+$\alpha_i+\beta_j\le C_{ij}$ for all $i,j$. For every plan $P\in\Pi(a,b)$ and
+all feasible prices,
+\[
+  \inner CP-\inner a\alpha-\inner b\beta
+  =\sum_{i,j}P_{ij}\bigl(C_{ij}-\alpha_i-\beta_j\bigr)\ge0,
+\]
+and optimal prices exist, without gap:
+$\mathrm{OT}(a,b)=\max\{\inner a\alpha+\inner b\beta:\alpha_i+\beta_j\le
+C_{ij}\text{ for all }i,j\}$. \emph{Complementary slackness}
+(\bk{transport:cor:slackness}): a plan $P$ and feasible prices are both
+optimal if and only if $\alpha_i+\beta_j=C_{ij}$ for all $i,j$ with
+$P_{ij}>0$.
+The prices $(\alpha+t\mathbf1,\beta-t\mathbf1)$, $t\in\R$, have the same value.
+For fixed $\beta$ the best response is $\alpha_i=\min_j(C_{ij}-\beta_j)$
+(\bk{transport:rem:best-response}).
+\inwords{$\alpha_i$ to pick up and $\beta_j$ to deliver a unit; optimal prices
+add up to $C_{ij}$ on every route used.}
+\end{essthm}
+
+\begin{essmethod}[2]{certify that a plan is optimal}
+Input: masses $a\in\simplex m$, $b\in\simplex n$, costs
+$C\in\R^{m\times n}$, a plan $P\in\Pi(a,b)$.
+\begin{steps}
+  \item Put $\alpha_1=0$ and solve $\alpha_i+\beta_j=C_{ij}$ on the routes
+        with $P_{ij}>0$, one after the other. If $P$ uses fewer than $m+n-1$
+        routes, some prices may remain free.
+  \item Check $\alpha_i+\beta_j\le C_{ij}$ on the other routes.
+  \item If the check passes, $P$ and the prices are optimal, and
+        $\mathrm{OT}(a,b)=\inner a\alpha+\inner b\beta$. Every optimal plan is
+        then $0$ on the routes with a strict inequality, which often proves
+        uniqueness.
+  \item If the prices are determined and the check fails, $P$ is not optimal.
+\end{steps}
+\innumbers{for the bakeries above, whose optimal plan uses the routes $(1,j)$,
+$j=1,2,3$, $(2,2)$ and $(3,3)$: $\alpha=(0,-3,-3)$ and $\beta=(2,4,5)$ are
+feasible, and
+$\inner a\alpha+\inner b\beta=-0.9-0.6+0.4+1.6+2=2.5$
+(\bk{transport:ex:bakery-dual}).}
+\end{essmethod}
+
+\esssection{Wasserstein distances}
+
+\begin{essdef}[3]{Wasserstein distance}{transport:def:wasserstein}
+Let $p\ge1$, and let $\mu=\sum_{i=1}^ma_i\delta_{x_i}$,
+$\nu=\sum_{j=1}^nb_j\delta_{y_j}$ be discrete probability measures on $\R^r$:
+masses $a\in\simplex m$ at the distinct points $x_i$, $b\in\simplex n$ at the
+distinct points $y_j$. The Wasserstein distance of order $p$ is
+\[
+  W_p(\mu,\nu)=\Bigl(\min_{P\in\Pi(a,b)}\sum_{i,j}\norm{x_i-y_j}^pP_{ij}
+  \Bigr)^{1/p},
+\]
+the $p$-th root of the least transport cost for $C_{ij}=\norm{x_i-y_j}^p$. It
+is a distance on the discrete probability measures: $W_p(\mu,\nu)=0$ only for
+$\mu=\nu$, symmetry, triangle inequality (\bk{transport:thm:metric}). For
+$x\ne y$, $W_p(\delta_x,\delta_y)=\norm{x-y}$ is small when $x$ and $y$ are
+close, while their total variation distance is $1$. Moreover $W_1\le W_p$, and
+$W_p(\mu,\nu)=\norm h$ if $\nu$ is $\mu$ translated by $h$
+(\exr{transport:exr:means}).
+\innumbers{$\mu=\frac12\delta_0+\frac12\delta_2$,
+$\nu=\frac12\delta_1+\frac12\delta_5$: $W_1=2$, $W_2=\sqrt5$
+(\bk{transport:ex:two-points}).}
+\end{essdef}
+
+\begin{essproof}[1]{The triangle inequality by gluing}{transport:thm:metric}
+Write three discrete probability measures $\mu,\nu,\omega$ on the same points
+$z_1,\dots,z_N$, with the weights $a,b,w\in\simplex N$; let $P\in\Pi(a,b)$ and
+$Q\in\Pi(b,w)$ be optimal for the cost $\norm{z_i-z_j}^p$, $p\ge1$. Send each
+piece of mass through its intermediate stop:
+$T_{ijk}=P_{ij}Q_{jk}/b_j$ for $b_j>0$. Summing over $k$ gives $P_{ij}$, over
+$i$ gives $Q_{jk}$, so $S_{ik}=\sum_jT_{ijk}$ is a plan of $\Pi(a,w)$. The
+cost of $S$, the triangle inequality
+$\norm{z_i-z_k}\le\norm{z_i-z_j}+\norm{z_j-z_k}$ and Minkowski's inequality
+for the weights $T_{ijk}$ give $W_p(\mu,\omega)\le W_p(\mu,\nu)
++W_p(\nu,\omega)$.
+\end{essproof}
+
+\begin{essthm}[2]{On the line: sort}{transport:prop:line}
+Let $x_1<\dots<x_m$ and $y_1<\dots<y_n$ be real numbers with the masses
+$a\in\simplex m$, $b\in\simplex n$, and let the cost be $C_{ij}=h(x_i-y_j)$
+with $h\colon\R\to\R$ convex, for instance $\abs{x_i-y_j}^p$, $p\ge1$. With the
+cumulative sums $\hat a_i=a_1+\dots+a_i$, $\hat b_j=b_1+\dots+b_j$,
+$\hat a_0=\hat b_0=0$, the monotone plan
+\[
+  P_{ij}=\max\bigl(0,\ \min(\hat a_i,\hat b_j)-\max(\hat a_{i-1},
+  \hat b_{j-1})\bigr)
+\]
+is optimal: the leftmost mass goes to the leftmost place. For $n$ points on
+each side with equal masses $\frac1n$,
+$W_p=\bigl(\frac1n\sum_i\abs{x_i-y_i}^p\bigr)^{1/p}$ for the sorted points:
+the cost of a sort, of the order of $n\log n$ operations. For two measures
+with the weights $a,b\in\simplex N$ on the same points $z_1<\dots<z_N$,
+$W_1=\sum_{k=1}^{N-1}\abs{\hat a_k-\hat b_k}(z_{k+1}-z_k)$
+(\exr{transport:exr:cumulative}). Convexity of $h$ is needed: for the cost
+$\sqrt{\abs{x-y}}$ a plan with a crossing can be cheaper
+(p.~\pageref*{book-transport:ex:concave} of the book).
+\end{essthm}
+
+\begin{essthm}[2]{Kantorovich--Rubinstein formula}{transport:thm:kantorovich-rubinstein}
+Let $\mu=\sum_ia_i\delta_{x_i}$ and $\nu=\sum_jb_j\delta_{y_j}$ be discrete
+probability measures on $\R^r$ (masses $a_i$ at the points $x_i$, $b_j$ at the
+points $y_j$), and $\int g\dd\mu=\sum_ia_ig(x_i)$. Then
+\[
+  W_1(\mu,\nu)=\max\Bigl\{\int g\dd\mu-\int g\dd\nu:\ g\colon\R^r\to\R,\
+  \abs{g(z)-g(\tilde z)}\le\norm{z-\tilde z}\text{ for all }z,\tilde z
+  \Bigr\} .
+\]
+If $(\alpha,\beta)$ are optimal prices for the costs $\norm{x_i-y_j}$, then
+$g(z)=\min_j(\norm{z-y_j}-\beta_j)$ attains the maximum. The formula is
+special to $p=1$. It is the basis of Wasserstein GANs, where a network plays
+the role of $g$.
+\inwords{a function with slopes at most $1$ changes along a trip by at most
+the length of the trip; the optimal $g$ goes down with slope $1$ along every
+route used.}
+\innumbers{$\mu=\frac12\delta_0+\frac14\delta_1+\frac14\delta_5$,
+$\nu=\frac12\delta_2+\frac12\delta_4$: $W_1=2$, attained at
+$g(z)=\min(\abs{z-2},\abs{z-4}-2)$ (\bk{transport:ex:kr}).}
+\end{essthm}
+
+\esssection{Entropic regularization}
+
+\begin{essthm}[3]{Entropic transport: the solution is $\diag(u)K\diag(v)$}{transport:thm:entropic}
+Let $a\in\simplex m$, $b\in\simplex n$ be \emph{positive} masses,
+$C\in\R^{m\times n}$ costs and $\eps>0$. The entropic problem is to minimize
+over the plans $P\in\Pi(a,b)$
+\[
+  F_\eps(P)=\inner CP+\eps\,\KL P{ab\tp},\qquad
+  \KL P{ab\tp}=\sum_{i,j}P_{ij}\log\frac{P_{ij}}{a_ib_j}
+  \quad(0\log0=0).
+\]
+With the Gibbs kernel $K_{ij}=e^{-C_{ij}/\eps}$:
+\begin{tight}
+  \item there is exactly one solution $P_\eps$; all its entries are positive,
+        and $P_\eps=\diag(u)K\diag(v)$ for some vectors $u\in\R^m$,
+        $v\in\R^n$ with positive coordinates;
+  \item conversely, if a matrix $\diag(u)K\diag(v)$, $u,v$ positive, has the
+        row sums $a$ and the column sums $b$, it is $P_\eps$; the pair
+        $(u,v)$ is unique up to $(tu,v/t)$, $t>0$;
+  \item the dual is without constraint: the optimal value is the maximum over
+        $(\alpha,\beta)\in\R^m\times\R^n$ of
+        $J_\eps(\alpha,\beta)=\inner a\alpha+\inner b\beta-\eps\sum_{i,j}
+        a_ib_je^{(\alpha_i+\beta_j-C_{ij})/\eps}+\eps$, and the maximizers are
+        $\alpha_i=\eps\log\frac{u_i}{a_i}$, $\beta_j=\eps\log\frac{v_j}{b_j}$.
+\end{tight}
+Minimizing $\inner CP+\eps\sum_{i,j}P_{ij}\log P_{ij}$ over $\Pi(a,b)$ gives
+the same $P_\eps$ (\bk{transport:rem:readings}).
+\innumbers{$a=b=(\frac12,\frac12)$,
+$C=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$: $P_\eps=\frac1{2(1+q)}
+\begin{psmallmatrix}1&q\\q&1\end{psmallmatrix}$ with $q=e^{-1/\eps}$
+(\bk{transport:ex:entropic-hand}).}
+\end{essthm}
+
+\begin{essproof}[2]{The gap is a divergence}{transport:thm:entropic}
+The setting is that of \bk{transport:thm:entropic}. For prices
+$(\alpha,\beta)$ let
+$P^{\alpha,\beta}_{ij}=a_ib_je^{(\alpha_i+\beta_j-C_{ij})/\eps}$, a matrix of
+the form $\diag(u)K\diag(v)$. Replace $C_{ij}$ by
+$\alpha_i+\beta_j-\eps\log\frac{P^{\alpha,\beta}_{ij}}{a_ib_j}$ in $F_\eps(P)$
+and use the marginals of $P\in\Pi(a,b)$:
+\[
+  F_\eps(P)-J_\eps(\alpha,\beta)=\eps\,\KL P{P^{\alpha,\beta}}\ge0,
+\]
+where $\KL PQ=\sum_{i,j}(P_{ij}\log\frac{P_{ij}}{Q_{ij}}-P_{ij}+Q_{ij})$
+vanishes only for $P=Q$. The derivative of $J_\eps$ with respect to $\alpha_i$
+is $a_i$ minus the row sum $i$ of $P^{\alpha,\beta}$, and likewise for
+$\beta_j$. The function $J_\eps$ has a maximizer; there
+$\bar P=P^{\alpha,\beta}$ is a plan, and the identity reads
+$F_\eps(P)=F_\eps(\bar P)+\eps\KL P{\bar P}$: $\bar P$ is the only solution.
+\end{essproof}
+
+\begin{essthm}[2]{What $\eps$ does}{transport:prop:limit}
+Let $a\in\simplex m$, $b\in\simplex n$ be positive masses,
+$C\in\R^{m\times n}$ costs, and $P_\eps$ the minimizer over $\Pi(a,b)$ of
+$F_\eps(P)=\inner CP+\eps\KL P{ab\tp}$, with the value
+$\mathrm{OT}_\eps(a,b)$.
+\begin{tight}
+  \item \emph{Values.} For every $\eps>0$,
+        $\mathrm{OT}(a,b)\le\inner C{P_\eps}\le\mathrm{OT}_\eps(a,b)\le
+        \mathrm{OT}(a,b)+\eps\log\min(m,n)$, because
+        $0\le\KL P{ab\tp}\le\log\min(m,n)$ for every plan $P$
+        (\bk{transport:lem:kl}).
+  \item \emph{Monotonicity.} When $\eps$ decreases, $\inner C{P_\eps}$ does not
+        increase and $\KL{P_\eps}{ab\tp}$ does not decrease.
+  \item \emph{Limits.} As $\eps\to0$, $P_\eps$ tends to the optimal plan of
+        the transport problem that has the smallest divergence
+        $\KL P{ab\tp}$, which need not be sparse; as $\eps\to+\infty$,
+        $P_\eps\to ab\tp$.
+\end{tight}
+\innumbers{for the bakeries ($m=n=3$, $\mathrm{OT}=2.5$),
+$\inner C{P_\eps}=\trBakCostA$ for $\eps=2$ and $\trBakCostB$ for $\eps=0.5$,
+where the bound is $2.5+0.5\log3\approx3.05$.}
+\end{essthm}
+
+\esssection{Sinkhorn's algorithm}
+
+\begin{essmethod}[2]{Sinkhorn's algorithm (\bk{transport:def:sinkhorn})}
+Input: positive masses $a\in\simplex m$, $b\in\simplex n$, costs
+$C\in\R^{m\times n}$, $\eps>0$, a tolerance. Quotients of vectors are taken
+coordinate by coordinate.
+\begin{steps}
+  \item Compute $K_{ij}=e^{-C_{ij}/\eps}$; start from $v=\mathbf1\in\R^n$.
+  \item Correct the rows, $u=a/(Kv)$, then the columns,
+        $v=b/(K\tp u)$. Cost: two products of a matrix by a vector, of the
+        order of $mn$ operations.
+  \item The current matrix $P=\diag(u)K\diag(v)$ has the column sums $b$; let
+        $\rho$ be the vector of its row sums. Repeat step 2 until
+        $\sum_i\abs{\rho_i-a_i}$ is below the tolerance.
+  \item \emph{Small $\eps$:} the entries of $K$ underflow and $u,v$ overflow.
+        Iterate on the prices instead,
+        \[
+          \alpha_i=-\eps\log\sum_jb_je^{(\beta_j-C_{ij})/\eps},\qquad
+          \beta_j=-\eps\log\sum_ia_ie^{(\alpha_i-C_{ij})/\eps},
+        \]
+        from $\beta_j=-\eps\log b_j$, with the largest term taken out of each
+        sum: the same iterates, through $u_i=a_ie^{\alpha_i/\eps}$,
+        $v_j=b_je^{\beta_j/\eps}$.
+  \item If a true plan is needed, round $P$ (\bk{transport:prop:rounding}).
+\end{steps}
+Output and guarantee: $P$ tends to the entropic solution $P_\eps$, linearly
+(\bk{transport:thm:sinkhorn}). The two half-steps maximize the dual function
+$J_\eps$ alternately in $\alpha$ and in $\beta$
+(\exr{transport:exr:alternate}).
+\end{essmethod}
+
+\bookroom{14\baselineskip}
+\begin{essthm}[1]{Hilbert's metric and Birkhoff's contraction}{transport:lem:hilbert}
+For $x,y\in\R^n$ with positive coordinates, Hilbert's metric is
+$d_H(x,y)=\log\frac{\max_sx_s/y_s}{\min_sx_s/y_s}$
+(\bk{transport:def:hilbert}). It is symmetric, satisfies the triangle
+inequality, and is $0$ exactly when $x$ is a multiple of $y$. It does not
+change when $x$ or $y$ is multiplied by a positive number, when both are
+multiplied coordinate by coordinate by a positive vector, or when both are
+replaced by the quotients $w/x$, $w/y$ of a positive vector $w$. For
+$K\in\R^{m\times n}$ with positive entries,
+\[
+  d_H(Kx,Ky)\le\tau(K)\,d_H(x,y),\quad
+  \tau(K)=\frac{\sqrt{\gamma(K)}-1}{\sqrt{\gamma(K)}+1}<1,\quad
+  \gamma(K)=\max_{i,j,s,t}\frac{K_{is}K_{jt}}{K_{js}K_{it}},
+\]
+and $\tau(K\tp)=\tau(K)$. Positivity is needed: the identity matrix contracts
+nothing.
+\innumbers{$K=\begin{psmallmatrix}2&1\\1&3\end{psmallmatrix}$: $\gamma=6$,
+$\tau\approx\trBirkExLam$; for $x=(1,4)$, $y=(2,1)$, the distance goes from
+$\log8\approx\trBirkExD$ to $\log\frac{13}6\approx\trBirkExDK$
+(\bk{transport:ex:birkhoff}).}
+\end{essthm}
+
+\begin{essthm}[2]{Linear convergence of Sinkhorn's algorithm}{transport:thm:sinkhorn}
+Let $a\in\simplex m$, $b\in\simplex n$ be positive masses,
+$C\in\R^{m\times n}$, $\eps>0$, $K_{ij}=e^{-C_{ij}/\eps}$, and let
+$P_\eps=\diag(u_\star)K\diag(v_\star)$ be the entropic solution. Let
+$v^{(0)}=\mathbf1$, $u^{(k+1)}=a/(Kv^{(k)})$, $v^{(k+1)}=b/(K\tp u^{(k+1)})$,
+$P^{(k)}=\diag(u^{(k)})K\diag(v^{(k)})$, and let $\tau=\tau(K)<1$ be
+Birkhoff's constant and $d_H$ Hilbert's metric (\bk{transport:lem:hilbert}).
+With $\delta_0=d_H(\mathbf1,v_\star)$, for every $k\ge1$ and all $i,j$,
+\[
+  d_H(u^{(k)},u_\star)\le\tau^{2k-1}\delta_0,\quad
+  d_H(v^{(k)},v_\star)\le\tau^{2k}\delta_0,\quad
+  \Bigl|\log\frac{P^{(k)}_{ij}}{(P_\eps)_{ij}}\Bigr|
+  \le(1+\tau)\tau^{2k-1}\delta_0 .
+\]
+\emph{Stopping test:} with $\rho^{(k)}$ the row sums of $P^{(k)}$,
+$d_H(u^{(k)},u_\star)\le d_H(\rho^{(k)},a)/(1-\tau^2)$, a computable bound.
+\innumbers{for the bakeries and $\eps=1$, the guaranteed factor per iteration
+is $\tau^2\approx\trSinkLamSqB$ and the observed one about $\trSinkObsB$
+(\bk{transport:ex:sinkhorn-bakery}).}
+\end{essthm}
+
+\begin{essproof}[2]{Multiply: contraction; divide: isometry}{transport:thm:sinkhorn}
+The setting is that of \bk{transport:thm:sinkhorn}. The solution is a fixed
+point: $u_\star=a/(Kv_\star)$ and $v_\star=b/(K\tp u_\star)$. A quotient
+$a/\cdot$ does not change Hilbert's metric, and the product by $K$ contracts
+it by $\tau$, so
+\[
+  d_H(u^{(k+1)},u_\star)=d_H(Kv^{(k)},Kv_\star)\le\tau\,d_H(v^{(k)},v_\star);
+\]
+the other half-step gives another factor $\tau$, because
+$\tau(K\tp)=\tau(K)$. For the stopping test, $u^{(k)}=\rho^{(k)}/(Kv^{(k)})$
+and $u^{(k+1)}=a/(Kv^{(k)})$, so
+$d_H(u^{(k)},u^{(k+1)})=d_H(\rho^{(k)},a)$; add
+$d_H(u^{(k+1)},u_\star)\le\tau^2d_H(u^{(k)},u_\star)$ by the triangle
+inequality.
+\end{essproof}
+
+\bookroom{13\baselineskip}
+\begin{essthm}[1]{Rounding an iterate to a plan}{transport:prop:rounding}
+Let $a\in\simplex m$, $b\in\simplex n$ be masses and $P\in\R^{m\times n}$ a
+non-negative matrix with the column sums $b$ and positive row sums $\rho$, for
+instance an iterate of Sinkhorn's algorithm. Multiply each row $i$ by
+$\min(\frac{a_i}{\rho_i},1)$; call $\check P$ the result,
+$e=a-\check P\mathbf1$ and $f=b-\check P\tp\mathbf1$ the missing masses, and
+$s=\sum_ie_i$. Then $P^{\mathrm{rd}}=\check P+\frac1sef\tp$
+($P^{\mathrm{rd}}=\check P$ if $s=0$) is a plan of $\Pi(a,b)$, and for every
+cost matrix $C$,
+\[
+  \sum_{i,j}\abs{P^{\mathrm{rd}}_{ij}-P_{ij}}\le\sum_i\abs{\rho_i-a_i},\qquad
+  \abs{\inner C{P^{\mathrm{rd}}}-\inner CP}\le
+  \max_{i,j}\abs{C_{ij}}\,\sum_i\abs{\rho_i-a_i} .
+\]
+Only a plan gives an upper bound of $\mathrm{OT}(a,b)$: for the bakeries
+($\mathrm{OT}=2.5$, $\eps=1$) the first iterate costs $\trRoundCostBefore$ and
+the rounded plan $\trRoundCostAfter$ (\bk{transport:ex:rounding}).
+\end{essthm}
+
+\bookroom{18\baselineskip}
+\esssection{Pitfalls and exercises}
+
+\begin{esspitfall}
+\begin{tight}
+  \item A plan is not a map: with one source and two destinations of mass
+        $\frac12$, the source must be split
+        (p.~\pageref*{book-transport:pit:map} of the book). With $n$ sources
+        and $n$ destinations of equal masses, some optimal plan is a matching
+        (\exr{transport:exr:matching}).
+  \item Different total masses: no plan exists
+        (p.~\pageref*{book-transport:ex:unbalanced} of the book).
+  \item The root in $W_p$ and the condition $p\ge1$ are needed: $W_2^2$ is not
+        a distance, since
+        $W_2^2(\delta_0,\delta_2)=4>1+1$
+        (p.~\pageref*{book-transport:ex:root} of the book).
+  \item Prices can differ by more than a constant when the optimal plan uses
+        fewer than $m+n-1$ routes
+        (p.~\pageref*{book-transport:ex:prices-not-unique} of the book).
+  \item The entropic problem needs positive masses: remove the points of mass
+        $0$ first (p.~\pageref*{book-transport:pit:positive} of the book).
+  \item A very small $\eps$ is not a fast way to solve the linear program:
+        $\gamma(K)=e^{M/\eps}$ with
+        $M=\max_{i,j,s,t}(C_{js}+C_{it}-C_{is}-C_{jt})$, so when $M>0$ the
+        guaranteed factor $\tau^2$ tends to $1$ very fast as $\eps\to0$
+        (p.~\pageref*{book-transport:pit:small-eps} of the book).
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{transport:exr:two-three}: two sources and three destinations; the
+        monotone plan certified by prices, value $1.5$ (\stars{3}).
+  \item \exr{transport:exr:response}: alternating best responses improves
+        prices, then stops, not always at an optimum (\stars{2}).
+  \item \exr{transport:exr:matching}: the extreme plans between $n$ equal
+        masses and $n$ equal masses are the permutation matrices divided by
+        $n$ (\stars{2}).
+  \item \exr{transport:exr:cumulative}: $W_1$ on the line by cumulative sums
+        (\stars{2}).
+  \item \exr{transport:exr:means}: $\norm{\bar x-\bar y}\le W_1\le W_p$, with
+        $\bar x,\bar y$ the means of the two measures (\stars{2}).
+  \item \exr{transport:exr:tv}: for the cost $1$ if $i\ne j$, $0$ if $i=j$,
+        the least cost is the total variation distance
+        $\frac12\sum_i\abs{a_i-b_i}$ (\stars{2}).
+  \item \exr{transport:exr:softmin}:
+        $\min_jc_j\le-\eps\log\sum_jb_je^{-c_j/\eps}\le\min_jc_j
+        +\eps\log\frac1{\min_jb_j}$, a smooth minimum (\stars{2}).
+  \item \exr{transport:exr:alternate}: Sinkhorn's algorithm as an alternate
+        maximization; $\inner a{\alpha^{(k)}}+\inner b{\beta^{(k)}}$ are lower
+        bounds of $\mathrm{OT}_\eps(a,b)$ that do not decrease (\stars{2}).
+  \item \exr{transport:exr:rank-one}: for $C_{ij}=\phi_i+\theta_j$, $\tau=0$
+        and one iteration is enough (\stars{1}).
+  \item \exr{transport:exr:sharp}: $\tau(K)$ is the best constant for
+        $\begin{psmallmatrix}1&c\\c&1\end{psmallmatrix}$, $0<c<1$
+        (\stars{1}).
+\end{tight}
+\end{essexercises}
