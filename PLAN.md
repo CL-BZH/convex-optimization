@@ -167,7 +167,7 @@ Statements, proofs, examples and exercises are our own.
 | Subgradient Methods and Mirror Descent | written | written | done | - |
 | Proximal Methods | written | written | done | - |
 | Newton's Method and Interior Points | written | written | done | - |
-| Splitting Methods | written | written | in progress | - |
+| Splitting Methods | written | written | done | - |
 | Stochastic Gradient Methods | planned | - | - | - |
 | Sparse and Margin Models | planned | - | - | - |
 | Optimal Transport | planned | - | - | - |
