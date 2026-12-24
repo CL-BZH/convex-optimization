@@ -2,9 +2,9 @@
 \input{figures/interior-data}%
 \esschapter{ch:interior}{Newton's Method and Interior Points}{Newton's method
 moves to the minimizer of the second-order model. Far from the minimizer the
-function decreases by a fixed amount at each step; close to the minimizer the
-error is squared at each step. For self-concordant functions both statements
-hold with absolute constants. A constraint $x\in C$ is replaced by a
+function decreases by at least a fixed amount at each step; close to the
+minimizer the error is squared at each step. For self-concordant functions both
+statements hold with absolute constants. A constraint $x\in C$ is replaced by a
 self-concordant barrier $F$ with a parameter $\theta$: the minimizers $x(t)$ of
 $t\inner cx+F(x)$ are at most $\frac\theta t$ above the optimal value, and one
 Newton step per small increase of $t$ follows them.}
@@ -39,16 +39,17 @@ step of size $\frac1{100}$ leads to $(9.9,0)$ (\bk{interior:ex:step}).}
 \begin{essthm}[2]{Affine invariance}{interior:prop:affine-invariance}
 Let $f\colon D\to\R$ be of class $C^2$ with $\nabla^2f$ positive definite on
 $D$, $T$ an invertible $n\times n$ matrix, $a\in\R^n$, and $g(y)=f(Ty+a)$ where
-$Ty+a\in D$. At $x=Ty+a$: $T\,d_g(y)=d_f(x)$ and $\delta_g(y)=\delta_f(x)$. If
-the
-step size is chosen from the decrement and the values of the function along the
-step, the two runs are images of each other. A gradient step on $g$ is
-$-\eta\,TT\tp\nabla f(x)$ on $f$.
-\innumbers{for $f(x)=e^{x_1+2x_2}+e^{x_1-2x_2}+e^{-x_1}$ and
-$g(y)=f(y_1,\frac14y_2)$, the error after $12$ gradient steps is
-$\intinvgdtwelvef$ for $f$, $\intinvgdtwelveg$ for $g$; after $5$ Newton steps,
-$\intinvnewtonfive$ for both
-(\bk{interior:ex:invariance}).}
+$Ty+a\in D$. At $x=Ty+a$: $T\,d_g(y)=d_f(x)$ and $\delta_g(y)=\delta_f(x)$. So
+Newton's method on $g$ from $y_0$ and on $f$ from $x_0=Ty_0+a$ gives the same
+points, $x_k=Ty_k+a$, when both runs choose the step size by the same rule from
+the decrement and the values of the function along the step. Gradient descent
+has no such property: the step $-\eta\nabla g(y)$ moves $x$ by
+$-\eta\,TT\tp\nabla f(x)$, not by $-\eta\nabla f(x)$.
+\innumbers{for $f(x)=e^{x_1+2x_2}+e^{x_1-2x_2}+e^{-x_1}$ from $(1,0.75)$ and
+$g(y)=f(y_1,\frac14y_2)$ from $(1,3)$, with backtracking, the value after $12$
+gradient steps is above the minimum by $\intinvgdtwelvef$ for $f$ and by
+$\intinvgdtwelveg$ for $g$; after $5$ Newton steps, by $\intinvnewtonfive$ for
+both (\bk{interior:ex:invariance}).}
 \end{essthm}
 
 \bookroom{12\baselineskip}
@@ -57,7 +58,8 @@ $\intinvnewtonfive$ for both
 definite everywhere, $x_0\in\R^n$, $\alpha\in(0,\frac12)$, $\beta\in(0,1)$
 (\bk{interior:def:backtracking}).
 \begin{steps}
-  \item Solve $\nabla^2f(x_k)\,d_k=-\nabla f(x_k)$ and compute
+  \item If $\nabla f(x_k)=0$, stop. Otherwise solve
+        $\nabla^2f(x_k)\,d_k=-\nabla f(x_k)$ and compute
         $\delta_k^2=-\inner{\nabla f(x_k)}{d_k}$.
   \item Let $\eta_k$ be the first of the numbers $1,\beta,\beta^2,\dots$ with
         $f(x_k+\eta_kd_k)\le f(x_k)-\alpha\,\eta_k\delta_k^2$.
@@ -96,11 +98,12 @@ $\sigma=\alpha\beta\rho^2\frac m{L^2}$.
 \end{tight}
 The number of correct digits doubles at each step of the second phase;
 $(\frac12)^{2^5}<2.4\cdot10^{-10}$.
-\innumbers{on a logistic regression with $8$ points in $\R^2$, the norms of the
-gradient are $\intloggrada$, $\intloggradb$, $\intloggradc$, $\intloggradd$,
-$\intloggrade$, $\intloggradf$. Gradient descent with the step $\frac1L$ needs
-$\intloggdsteps$ steps for the same gradient. The bound on the first phase,
-$\intlogdampedbound$ steps, is very pessimistic
+\innumbers{on a logistic regression with $8$ points in $\R^2$, from $(6,5)$,
+one damped step and then full steps: the norms of the gradient are
+$\intloggrada$, $\intloggradb$, $\intloggradc$, $\intloggradd$, $\intloggrade$,
+$\intloggradf$. Gradient descent with the step $\frac1L$ needs $\intloggdsteps$
+steps to bring the gradient to the last of these sizes. The bound on the first
+phase, $\intlogdampedbound$ steps, is very pessimistic
 (p.~\pageref*{book-interior:ex:logistic-run} of the book).}
 \end{essthm}
 
@@ -190,7 +193,8 @@ step leaves the domain (\bk{interior:ex:xlogx}).}
 \emph{Input:} $f\colon D\to\R$ self-concordant, non-degenerate and bounded
 below, $x_0\in D$ (\bk{interior:def:newton-sc}).
 \begin{steps}
-  \item Compute the Newton step $d_k$ and the decrement $\delta_k$ at $x_k$.
+  \item Compute the Newton step $d_k$ and the decrement $\delta_k$ at $x_k$; if
+        $\delta_k=0$, stop.
   \item If $\delta_k\ge\frac14$, set $x_{k+1}=x_k+\frac1{1+\delta_k}d_k$
         (damped step). If $\delta_k<\frac14$, set $x_{k+1}=x_k+d_k$ (full
         step).
@@ -237,7 +241,7 @@ $1$ for $[0,+\infty)$, and $-3\log x$ the parameter $3$ and no smaller one
 set $C$ & barrier $F$ & parameter $\theta$\\
 \midrule
 orthant $\R^n_+$ & $-\sum_{i=1}^n\log x_i$ & $n$\\
-second-order cone $\{(z,\tau)\in\R^k\times\R:\norm z\le\tau\}$ &
+second-order cone $\{(z,\tau)\in\R^k\times\R:\norm z\le\tau\}$, $k\ge1$ &
   $-\log(\tau^2-\norm z^2)$ & $2$\\
 positive semidefinite matrices, in $\Sym_n$ & $-\log\det X$ & $n$\\
 polyhedron $\{x:Gx\le h\}$, $p$ inequalities, $G\hat x<h$ for some $\hat x$ &
@@ -265,8 +269,9 @@ $F_t(x)=t\inner cx+F(x)$ has exactly one minimizer $x(t)$ on $\intr C$,
 characterized by $tc+\nabla F(x(t))=0$. The point $x(0)$ is the analytic
 centre of $C$, and $\{x(t):t>0\}$ is the central path.
 \begin{tight}
-  \item For $t>0$: $0\le\inner c{x(t)}-p_\star\le\dfrac\theta t$. Every limit of
-        points $x(t_k)$ with $t_k\to+\infty$ is a solution.
+  \item For $t>0$: $0\le\inner c{x(t)}-p_\star\le\dfrac\theta t$. So
+        $\inner c{x(t)}\to p_\star$ as $t\to+\infty$, and every limit of points
+        $x(t_k)$ with $t_k\to+\infty$ is a solution.
   \item The map $t\mapsto x(t)$ is of class $C^1$, with
         $x'(t)=-\nabla^2F(x(t))^{-1}c$; the cost $\inner c{x(t)}$ does not
         increase, and decreases strictly if $c\ne0$.
@@ -280,8 +285,10 @@ $x(40)=\intsegxc$, while $p_\star=0$ (\bk{interior:ex:segment}).}
 $\theta/t$}{interior:prop:central-path}
 Setting of the box above, with $\xs\in C$ a solution. \emph{The slope of a
 barrier.} Let $x,y\in\intr C$ and $\varphi(s)=F(x+s(y-x))$ on $[0,1]$, with
-$\varphi'(0)>0$. The barrier inequality says
-$\varphi''\ge\frac{\varphi'^2}\theta$, so the derivative of $-\frac1{\varphi'}$
+$\varphi'(0)>0$ (if $\varphi'(0)\le0$ there is nothing to prove). The barrier
+inequality for $v=y-x$ says $\varphi''\ge\frac{\varphi'^2}\theta$; in
+particular $\varphi'$ does not decrease and stays positive, and the
+derivative of $-\frac1{\varphi'}$
 is at least $\frac1\theta$, and
 $\frac1{\varphi'(0)}\ge\frac1\theta+\frac1{\varphi'(1)}>\frac1\theta$. Hence
 $\inner{\nabla F(x)}{y-x}=\varphi'(0)<\theta$; for $y\in C$ take a limit.
@@ -305,14 +312,17 @@ is central for $t>0$ if and only if some $\lambda\in\R^p$ satisfies
   (i=1,\dots,p) .
 \]
 Then $\lambda_i=\frac1{t\,s_i(x)}>0$, $\lambda$ is dual feasible, and the
-duality gap $\inner cx+\inner h\lambda$ is exactly $\frac pt$. The optimality
-conditions are the same with $\lambda_is_i(x)=0$ in the place of $\frac1t$.
+duality gap $\inner cx+\inner h\lambda$ is exactly $\frac pt$. The
+optimality conditions of the program are $Gx\le h$, $\lambda\ge0$,
+$G\tp\lambda+c=0$ and $\lambda_is_i(x)=0$: on the path, $\frac1t$ takes the
+place of $0$.
 \emph{Near the path:} if $Gx<h$ and the decrement $\delta$ of $F_t$ at $x$ is
 smaller than $1$, with Newton step $d$, then
 $\lambda_i=\frac1{t\,s_i(x)}\bigl(1+\frac{\inner{g_i}d}{s_i(x)}\bigr)$ is dual
 feasible with a gap at most $\frac{p+\sqrt p\,\delta}t$.
-\innumbers{maximize $5x_1+4x_2$ over the polygon above, that is, $c=(-5,-4)$;
-solution $(3,2)$, $p_\star=-23$, dual solution $(2,1,0,0,0)$. For $t=10$:
+\innumbers{maximize $5x_1+4x_2$ over the polygon $2x_1+x_2\le8$,
+$x_1+2x_2\le7$, $x_2\le3$, $x\ge0$, that is, $c=(-5,-4)$ and $p=5$; solution
+$(3,2)$, $p_\star=-23$, dual solution $(2,1,0,0,0)$. For $t=10$:
 $x(t)=\intpathptc$, distance to the optimal value $0.2024\le\frac5{10}$,
 $\lambda(t)=(2.037,0.960,0.095,0.033,0.051)$
 (\bk{interior:ex:production-path}).}
@@ -324,22 +334,25 @@ $\lambda(t)=(2.037,0.960,0.095,0.033,0.051)$
 \begin{essmethod}[2]{short-step barrier method}
 \emph{Input:} $C\subset\R^n$ compact and convex with non-empty interior, a
 barrier $F$ for $C$ with the parameter $\theta$, a cost $c\ne0$, a precision
-$\eps>0$, and a starting pair $x_0\in\intr C$, $t_0>0$ whose decrement
-$\delta_{t_0}(x_0)=\norm{t_0c+\nabla F(x_0)}_{x_0,*}$ is at most $\frac19$
-(\bk{interior:def:short-step}).
+$\eps>0$ and a point of $\intr C$ (\bk{interior:def:short-step}). The decrement
+of $F_t(x)=t\inner cx+F(x)$ is $\delta_t(x)=\norm{tc+\nabla F(x)}_{x,*}$, and
+$p_\star=\min_C\inner c\cdot$.
 \begin{steps}
-  \item \emph{Starting pair} (\bk{interior:prop:start}): run Newton's method
-        for self-concordant functions on $F$ until
-        $\norm{\nabla F(x_0)}_{x_0,*}\le\frac1{18}$, then set
-        $t_0=\frac1{18\norm c_{x_0,*}}$.
-  \item Increase $t$: $t_{k+1}=\bigl(1+\frac1{8\sqrt\theta}\bigr)t_k$.
-  \item One full Newton step for $F_{t_{k+1}}$:
-        $x_{k+1}=x_k-\nabla^2F(x_k)^{-1}(t_{k+1}c+\nabla F(x_k))$.
+  \item \emph{Starting pair} (\bk{interior:prop:start}): from the given point,
+        run Newton's method for self-concordant functions on $F$ until a point
+        $x_0$ has $\norm{\nabla F(x_0)}_{x_0,*}\le\frac1{18}$, and set
+        $t_0=\frac1{18\norm c_{x_0,*}}$. Then $\delta_{t_0}(x_0)\le\frac19$; any
+        other pair with this property will do.
   \item \emph{Stopping test:} stop when
         $\frac{41}{36}\cdot\frac\theta{t_k}\le\eps$.
+  \item Increase $t$: $t_{k+1}=\bigl(1+\frac1{8\sqrt\theta}\bigr)t_k$.
+  \item One full Newton step for $F_{t_{k+1}}$:
+        $x_{k+1}=x_k-\nabla^2F(x_k)^{-1}(t_{k+1}c+\nabla F(x_k))$; return to
+        step 2.
 \end{steps}
 \emph{Output:} $x_k\in\intr C$ with $\inner c{x_k}-p_\star\le\eps$; for a
-linear program, also the dual point of the preceding box. \emph{Cost per
+linear program, also a dual feasible point, which bounds the error without
+$p_\star$ (\bk{interior:prop:lp-path}). \emph{Cost per
 step:} one linear system with the matrix $\nabla^2F(x_k)$; for a polyhedron
 with $p$ inequalities, about $pn^2+n^3$ multiplications, up to constant
 factors. \emph{Guarantee} (\bk{interior:thm:barrier-method}), for every
@@ -347,10 +360,10 @@ $k\ge0$: $\delta_{t_k}(x_k)\le\frac19$,
 $0\le\inner c{x_k}-p_\star\le\frac{41}{36}\cdot\frac\theta{t_k}$, and the
 precision $\eps$ is reached for every
 $k\ge(8\sqrt\theta+1)\log\frac{41\,\theta}{36\,t_0\eps}$.
-\innumbers{for the linear program above, $\theta=5$ and the factor is
-$\intshortfactor$; from the analytic centre, $\eps=10^{-6}$ is reached at
-$k=\intshortsteps$, and the bound is $\intshortbound$
-(\bk{interior:ex:production-run}).}
+\innumbers{for the linear program of \bk{interior:ex:production-path},
+$\theta=5$ and the factor is $\intshortfactor$; from the analytic centre,
+$\eps=10^{-6}$ is reached at $k=\intshortsteps$, and the bound is
+$\intshortbound$ (\bk{interior:ex:production-run}).}
 \end{essmethod}
 
 \begin{essproof}[2]{One Newton step repairs one increase of
@@ -371,8 +384,10 @@ nothing is guaranteed.
 
 \bookroom{14\baselineskip}
 \begin{essmethod}[2]{barrier method with long steps (the practical version)}
-\emph{Input:} as for the short-step method, a factor $\kappa>1$ such as $10$,
-and $t_0>0$ (\bk{interior:rem:long}).
+\emph{Input:} $C$ compact and convex with non-empty interior, a barrier $F$ for
+$C$ with the parameter $\theta$, a cost $c$, a point of $\intr C$, a precision
+$\eps>0$, a factor $\kappa>1$ such as $10$, and $t=t_0>0$; as before,
+$F_t(x)=t\inner cx+F(x)$ (\bk{interior:rem:long}).
 \begin{steps}
   \item \emph{Centring:} from the current point, run Newton's method (damped,
         then full steps) on $F_t$ until the decrement is small, for instance
@@ -380,13 +395,17 @@ and $t_0>0$ (\bk{interior:rem:long}).
   \item \emph{Stopping test:} stop when $\frac\theta t\le\eps$. Otherwise
         replace $t$ by $\kappa t$ and return to step 1.
 \end{steps}
-\emph{Output:} a point close to $x(t)$. \emph{Cost:} one linear system per
-Newton step, about $\frac{\log(\theta/(t_0\eps))}{\log\kappa}$ centrings.
-\emph{Guarantee} for a linear program with $p$ inequalities, started exactly at
-$x(t)$: at most $\frac{p(\kappa-1-\log\kappa)}{\omega(1/4)}$ damped steps per
-centring (\exr{interior:exr:long-step}). The total bound grows like $p$, not
-$\sqrt p$, but the practice is better than the theory.
-\innumbers{for the same linear program, $\kappa=10$ and precision $10^{-6}$:
+\emph{Output:} a point close to $x(t)$; the cost of $x(t)$ is at most
+$p_\star+\frac\theta t$, where $p_\star=\min_C\inner c\cdot$. \emph{Cost:} one
+linear system per Newton step, about $\frac{\log(\theta/(t_0\eps))}{\log\kappa}$
+increases of $t$.
+\emph{Guarantee} for a linear program with $p$ inequalities and a bounded
+feasible set: started exactly at $x(t)$, the centring for $\kappa t$ takes at
+most $\frac{p(\kappa-1-\log\kappa)}{\omega(1/4)}$ damped steps
+(\exr{interior:exr:long-step}). The total bound grows like $p$, not $\sqrt p$,
+but in practice far fewer steps are needed.
+\innumbers{for the linear program of \bk{interior:ex:production-path},
+$\kappa=10$ and the precision $10^{-6}$:
 $\intlongtotal$ Newton steps in all, instead of $\intshortsteps$ short steps;
 at most $\intlongworst$ steps per centring, where the bound allows
 $\intlongdamped$.}
@@ -408,8 +427,9 @@ Newton steps, where $x_0$ is the last point of the first part. The second part
 grows like $\sqrt p$ times a logarithm; the first one depends on how close
 $\hat x$ is to the boundary. On deformed cubes in $\R^N$ of the kind used by
 Klee and Minty, from the point $(\frac12,\dots,\frac12)$, the total is at most
-$79N+3+(8\sqrt{2N}+1)\log\frac{41N}\eps$, whereas the simplex method can take
-$2^N-1$ steps on the cubes of Klee and Minty. The simplex method returns an
+$79N+3+(8\sqrt{2N}+1)\log\frac{41N}\eps$, whereas the simplex method, with the
+rule of the most negative reduced cost, takes $2^N-1$ steps on the cubes of Klee
+and Minty. The simplex method returns an
 exact corner, the barrier method a point whose cost is within $\eps$ of
 $p_\star$, together with a certificate.
 \end{essthm}
@@ -449,8 +469,9 @@ $p_\star$, together with a certificate.
 \begin{tight}
   \item Newton's method is affine invariant; the constants $m,L,H$ of its
         classical analysis are not. For $\frac12x_1^2+50x_2^2$ the factor
-        $\frac{L^2}m$ is $10^4$, and $1$ in the coordinates $(x_1,10x_2)$
-        (p.~\pageref*{book-interior:pit:constants} of the book).
+        $\frac{L^2}m$ in the bound on the damped steps is $10^4$, and $1$ in the
+        coordinates $(x_1,10x_2)$ (p.~\pageref*{book-interior:pit:constants} of
+        the book).
   \item Tending to $+\infty$ at the boundary is not enough: $\frac1x$ on
         $(0,+\infty)$ is not self-concordant
         (p.~\pageref*{book-interior:pit:inverse} of the book).
@@ -458,44 +479,51 @@ $p_\star$, together with a certificate.
         constraints, such as $\{x\in\R^2:x\ge0,\ x_1+x_2=1\}$, has an empty
         interior: remove unknowns first
         (p.~\pageref*{book-interior:pit:interior} of the book).
-  \item One Newton step per increase is enough only for small increases: with
-        the factor $3$ in the example above, the fifth step leaves the polygon
+  \item One Newton step per increase is enough only for small increases: on
+        the linear program of \bk{interior:ex:production-path}, with the factor
+        $3$, the fifth step leaves the feasible polygon
         (p.~\pageref*{book-interior:ex:big-factor} of the book).
   \item Few steps do not mean a cheap method: for a logistic loss on
         $N\ge n$ points one Newton step costs about as much as $n$ gradients,
-        and
-        with $n=10^6$ unknowns the Hessian matrix has $10^{12}$ entries
+        and with $n=10^6$ unknowns the Hessian matrix has $10^{12}$ entries
         (p.~\pageref*{book-interior:par:cost} of the book).
 \end{tight}
 \end{esspitfall}
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{interior:exr:step}: the Newton step by hand; on a quadratic
-        function with a positive definite matrix, $x+d(x)=\xs$ and
+  \item \exr{interior:exr:step}: the Newton step by hand; for
+        $x_1^2+x_1x_2+x_2^2-3x_1$ at $(0,0)$, $d=(2,-1)$ and $\delta^2=6$. On a
+        quadratic function with a positive definite matrix, $x+d(x)=\xs$ and
         $f(x)-\fs=\frac12\delta(x)^2$ (\stars{3}).
   \item \exr{interior:exr:steepest}: $\frac{d(x)}{\delta(x)}$ minimizes
-        $\inner{\nabla f(x)}v$ over $v\tp\nabla^2f(x)v\le1$: steepest descent
-        in the local norm (\stars{2}).
+        $\inner{\nabla f(x)}v$ over $v\tp\nabla^2f(x)v\le1$, and the
+        minimum is $-\delta(x)$: steepest descent in the local norm
+        (\stars{2}).
   \item \exr{interior:exr:which}: test self-concordance; $x\log x$ and $x^4$
         fail, $x\log x-\log x$, $-\log x-\log(1-x)$ and $-\log(1-x^2)$ pass
         (\stars{2}).
-  \item \exr{interior:exr:scaling}: with the constant $2\kappa$ in the place
-        of $2$, $\kappa^2f$ is self-concordant, with the same Newton steps
-        (\stars{1}).
+  \item \exr{interior:exr:scaling}: if $f$ satisfies the inequality on
+        the third derivative with $2\kappa$ in the place of $2$, then
+        $\kappa^2f$ is self-concordant, with the same Newton steps and the
+        decrement $\kappa\,\delta_f$ (\stars{1}).
   \item \exr{interior:exr:dikin-log}: for a logarithmic barrier, the
         comparison of Hessians read on the slacks,
-        $1-r\le\frac{s_i(y)}{s_i(x)}\le1+r$ (\stars{2}).
+        $1-r\le\frac{s_i(y)}{s_i(x)}\le1+r$ for $r=\norm{y-x}_x<1$
+        (\stars{2}).
   \item \exr{interior:exr:segment}: $-\log x-\log(1-x)$ is a barrier for
         $[0,1]$ with the parameter $1$, although the sum rule gives $2$
         (\stars{2}).
   \item \exr{interior:exr:monotone}: along the central path the cost decreases
         and the barrier increases, proved by adding two inequalities
         (\stars{2}).
-  \item \exr{interior:exr:standard}: a linear program in standard form with
-        $n$ unknowns: $x_i\varsigma_i=\frac1t$ with $\varsigma=A\tp\nu+c$, and
-        the gap is $\frac nt$ (\stars{3}).
-  \item \exr{interior:exr:long-step}: one long step costs at most
-        $p(\kappa-1-\log\kappa)$ in the value of $F_{\kappa t}$ (\stars{1}).
+  \item \exr{interior:exr:standard}: the central path for ``minimize
+        $\inner cx$ subject to $Ax=b$, $x\ge0$'' in $n$ unknowns: $x>0$ and
+        $x_i\varsigma_i=\frac1t$ with $\varsigma=A\tp\nu+c$; the gap is $\frac
+        nt$ (\stars{3}).
+  \item \exr{interior:exr:long-step}: for a linear program with $p$
+        inequalities, $F_{\kappa t}(x(t))-\min F_{\kappa t}\le
+        p(\kappa-1-\log\kappa)$; for $p=5$ and $\kappa=10$, at most $1252$
+        Newton steps per centring (\stars{1}).
 \end{tight}
 \end{essexercises}
