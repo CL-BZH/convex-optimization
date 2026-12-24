@@ -244,15 +244,12 @@ of its domain.
 \pagelabel{subgradients:ex:sqrt}
 Let $f(x)=-\sqrt x$ for $x\ge0$ and $f(x)=+\infty$ for $x<0$.
 
-\emph{$f$ is convex.} Let $a,b\ge0$ and $t\in[0,1]$. Since
-$2\sqrt{ab}\le a+b$ (which is $(\sqrt a-\sqrt b)^2\ge0$),
-\begin{align*}
-  \bigl((1-t)\sqrt a+t\sqrt b\bigr)^2
-  &=(1-t)^2a+t^2b+2t(1-t)\sqrt{ab}\\
-  &\le(1-t)^2a+t^2b+t(1-t)(a+b)=(1-t)a+tb.
-\end{align*}
-Taking square roots, $(1-t)\sqrt a+t\sqrt b\le\sqrt{(1-t)a+tb}$, which
-is $f((1-t)a+tb)\le(1-t)f(a)+tf(b)$.
+This is the function of the example ``No minorant touching at a
+boundary point'' (p.~\pageref{functions:ex:minorant-boundary}), where
+$f$ was shown to be convex and to have no affine minorant that is exact
+at $0$. In the vocabulary of this chapter: $0\in\dom f$ and
+$\subd f(0)=\varnothing$. Here is the computation again, with the
+slopes of \cref{subgradients:fig:sqrt}.
 
 \emph{$\subd f(0)=\varnothing$.} A subgradient $g$ at $0$ would satisfy
 $-\sqrt y\ge gy$ for all $y\ge0$. If $g\ge0$, this fails at $y=1$:
@@ -385,26 +382,25 @@ point $(\frac12,\frac12)$ (nothing to draw).}
 
 \begin{example}[Normal cones of a square]
 \label{subgradients:ex:square}
-Let $C=[0,1]^2\subset\R^2$ (\cref{subgradients:fig:square}).
-
-\emph{At the corner $x=(1,1)$.} The condition is
-$g_1(y_1-1)+g_2(y_2-1)\le0$ for all $y\in C$. With $y=(0,1)$ it gives
-$-g_1\le0$, and with $y=(1,0)$ it gives $-g_2\le0$. Conversely, if
-$g_1\ge0$ and $g_2\ge0$, both products $g_1(y_1-1)$ and $g_2(y_2-1)$ are
-$\le0$ because $y_1\le1$ and $y_2\le1$. Hence
-$\subd\chf C(1,1)=\{g:g_1\ge0,\ g_2\ge0\}$.
-
-\emph{At the edge point $x=(1,\frac12)$.} The points
-$y=(1,0)$ and $y=(1,1)$ give $-\frac12g_2\le0$ and $\frac12g_2\le0$, so
-$g_2=0$; the point $y=(0,\frac12)$ gives $-g_1\le0$. Conversely
-$g=(g_1,0)$ with $g_1\ge0$ gives $g_1(y_1-1)\le0$. Hence
-$\subd\chf C(1,\frac12)=\{(g_1,0):g_1\ge0\}$.
-
-\emph{At the interior point $x=(\frac12,\frac12)$.} For a vector
-$g\ne0$, the point $y=x+\frac{g}{2\norm g}$ is in $C$ (each coordinate
-of $y$ differs from $\frac12$ by at most $\frac12$) and
-$\inner g{y-x}=\frac12\norm g>0$. Hence
-$\subd\chf C(\frac12,\frac12)=\{0\}$.
+Let $C=[0,1]^2\subset\R^2$ (\cref{subgradients:fig:square}). The normal
+cones of this square were computed in \cref{separation:ex:normal-square},
+one coordinate at a time; by \cref{subgradients:prop:indicator} they are
+the subdifferentials of $\chf C$:
+\begin{itemize}
+  \item at the corner $(1,1)$:
+        $\subd\chf C(1,1)=\{g:g_1\ge0,\ g_2\ge0\}$, a quadrant;
+  \item at the edge point $(1,\frac12)$:
+        $\subd\chf C(1,\frac12)=\{(g_1,0):g_1\ge0\}$, a half-line;
+  \item at the interior point $(\frac12,\frac12)$:
+        $\subd\chf C(\frac12,\frac12)=\{0\}$.
+\end{itemize}
+\emph{A check at the corner $x=(1,1)$.} The vector $g=(2,1)$ is in the
+quadrant, and for every $y\in C$,
+$\inner g{y-x}=2(y_1-1)+(y_2-1)\le0$, because $y_1\le1$ and $y_2\le1$:
+the affine function $y\mapsto\inner g{y-x}$ is below $\chf C$
+everywhere, and equal to $\chf C(x)=0$ at $x$. The vector
+$g=(1,-1)$ is not in the quadrant, and it is not a subgradient: at the
+point $y=(1,0)$ of $C$, $\inner g{y-x}=1\cdot0+(-1)(0-1)=1>0=\chf C(y)$.
 \end{example}
 
 % =====================================================================
@@ -909,10 +905,10 @@ value $-1+2=1=d_1+\abs{d_2}=f'((1,0);d)$.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=1.5]
+\begin{tikzpicture}[scale=1.25]
   \draw[->, black!60] (-2.6,0) -- (2.6,0) node[below, font=\small]
     {$g_1$};
-  \draw[->, black!60] (0,-1.5) -- (0,2.0) node[left, font=\small]
+  \draw[->, black!60] (0,-1.35) -- (0,2.0) node[left, font=\small]
     {$g_2$};
   \fill[bookaccent!12] (-1,-1) rectangle (1,1);
   \draw[bookaccent, thick] (-1,-1) rectangle (1,1);
@@ -1117,8 +1113,9 @@ $\norm y\ge\inner gy$ for all $y$. If $\norm g\le1$ this holds by the
 Cauchy--Schwarz inequality: $\inner gy\le\norm g\norm y\le\norm y$. If
 the condition holds, then $y=g$ gives $\norm g\ge\norm g^2$, so
 $\norm g\le1$. Hence $\subd f(0)=\{g:\norm g\le1\}$, the closed unit
-ball: $f$ is not differentiable at $0$, by
-\cref{subgradients:prop:differentiable}(i).
+ball. This set has more than one element; therefore $f$ is not
+differentiable at $0$: if $f$ were, \cref{subgradients:prop:differentiable}(i)
+would give $\subd f(0)=\{\nabla f(0)\}$, a single vector.
 \end{example}
 
 \subsection{Norms and their dual norms}
@@ -1259,11 +1256,14 @@ holds for every $g_i$. Hence
   \subd\norm\cdot_1(x)=\bigl\{g:\ g_i=\sign(x_i)\text{ if }x_i\ne0,\
   \ g_i\in[-1,1]\text{ if }x_i=0\bigr\} .
 \]
-For $x=(2,0,-3)$ this is $\{1\}\times[-1,1]\times\{-1\}$. In the plane
-(\cref{subgradients:fig:l1}), $\subd f(1,0)=\{1\}\times[-1,1]$ and
+For $x=(2,0,-3)$ this is $\{1\}\times[-1,1]\times\{-1\}$.
+\end{example}
+
+\bookroom{17\baselineskip}
+In the plane (\cref{subgradients:fig:l1}) the formula of
+\cref{subgradients:ex:l1} gives $\subd f(1,0)=\{1\}\times[-1,1]$ and
 $\subd f(0,0)=[-1,1]^2$, as found in \cref{subgradients:ex:max-formula},
 and $\subd f(\frac12,\frac12)=\{(1,1)\}$.
-\end{example}
 
 \begin{figure}[H]
 \noindent
@@ -1520,10 +1520,18 @@ At $y=3$: $f(3)=\frac94+2=4.25$, the affine minorant is
 $\frac14+\frac32\cdot2=3.25$ and the quadratic one is $3.25+\frac14
 \cdot4=4.25$: here the quadratic minorant is exact, and in fact
 $\frac14+\frac32(y-1)+\frac14(y-1)^2=\frac14y^2+y-1=f(y)$ for all
-$y\ge1$ (\cref{subgradients:fig:strong}). With the subgradient $g=0$,
+$y\ge1$. With the subgradient $g=0$,
 part (iii) gives $f(y)-\frac14\ge\frac14(y-1)^2$; at $y=3$ this is
 $4\ge1$.
 \end{example}
+
+\bookroom{20\baselineskip}
+\Cref{subgradients:fig:strong} shows the three minorants of
+\cref{subgradients:ex:strong}. The affine minorant of slope $\frac32$
+touches the graph of $f$ at the kink and leaves it on both sides; the
+quadratic minorant with the same slope stays on the graph on the right
+of the kink; the quadratic minorant with the slope $0$ touches the
+graph at the minimizer $1$ only.
 
 \begin{figure}[H]
 \centering
@@ -2432,7 +2440,64 @@ convex hull of the $2n$ vectors $\pm e_i$
 \cref{subgradients:prop:norm} for every $x$).
 \end{example}
 
-\bookroom{24\baselineskip}
+\bookroom{18\baselineskip}
+In the plane (\cref{subgradients:fig:linf}) the formula of
+\cref{subgradients:ex:linf} reads as follows. At $x=(1,0.4)$ only the
+function $x_1$ is active, and $\subd f(x)=\{e_1\}$; at the corner
+$x=(1,1)$ the functions $x_1$ and $x_2$ are active, and
+$\subd f(x)=\conv\{e_1,e_2\}$, the segment from $(1,0)$ to $(0,1)$; at
+$x=0$, $\subd f(0)=\conv\{e_1,-e_1,e_2,-e_2\}$.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[scale=1.45]
+  \draw[->, black!60] (-1.6,0) -- (1.75,0) node[below, font=\small]
+    {$x_1$};
+  \draw[->, black!60] (0,-1.5) -- (0,1.7) node[left, font=\small]
+    {$x_2$};
+  \fill[black!8] (-1,-1) rectangle (1,1);
+  \draw[black, thick] (-1,-1) rectangle (1,1);
+  \fill[bookaccent] (0,0) circle (1.6pt);
+  \fill[bookexample] (1,0.4) circle (1.6pt);
+  \fill[bookdef] (1,1) circle (1.6pt);
+  \node[bookaccent, font=\scriptsize, anchor=north east] at (0,0)
+    {$(0,0)$};
+  \node[bookexample, font=\scriptsize, anchor=west] at (1.05,0.4)
+    {$(1,0.4)$};
+  \node[bookdef, font=\scriptsize, anchor=south west] at (1,1)
+    {$(1,1)$};
+  \node[font=\scriptsize] at (-0.62,1.25) {$\norm x_\infty\le1$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=1.45]
+  \draw[->, black!60] (-1.6,0) -- (1.75,0) node[below, font=\small]
+    {$g_1$};
+  \draw[->, black!60] (0,-1.5) -- (0,1.7) node[left, font=\small]
+    {$g_2$};
+  \fill[bookaccent!15] (1,0) -- (0,1) -- (-1,0) -- (0,-1) -- cycle;
+  \draw[bookaccent, thick] (1,0) -- (0,1) -- (-1,0) -- (0,-1) -- cycle;
+  \draw[bookdef, line width=2pt] (1,0) -- (0,1);
+  \fill[bookexample] (1,0) circle (2pt);
+  \node[bookaccent, font=\scriptsize] at (0,-0.32) {$\subd f(0,0)$};
+  \node[bookexample, font=\scriptsize, anchor=west] at (0.8,-0.62)
+    {$\subd f(1,0.4)$};
+  \draw[bookexample, thin] (1.05,-0.5) -- (1.01,-0.07);
+  \node[bookdef, font=\scriptsize, anchor=south west] at (0.55,0.5)
+    {$\subd f(1,1)$};
+  \node[font=\scriptsize] at (-0.85,1.1) {$\norm g_1\le1$};
+\end{tikzpicture}
+\caption{The $\ell^\infty$ norm $f$ in the plane
+(\cref{subgradients:ex:linf}). Left: the unit ball of
+$\norm\cdot_\infty$ (grey) and three points: the origin (blue), the
+point $(1,0.4)$ of a side (orange) and the corner $(1,1)$ (green).
+Right: the unit ball of the dual norm $\norm\cdot_1$ and the
+subdifferentials of $f$ at the three points, in the same colours: the
+whole ball at the origin (blue), the vertex $e_1=(1,0)$ at $(1,0.4)$
+(orange dot), and the side from $(1,0)$ to $(0,1)$ at $(1,1)$ (thick
+green segment). Compare with \cref{subgradients:fig:l1}: the two norms
+exchange their roles.}
+\label{subgradients:fig:linf}
+\end{figure}
+
 \begin{example}[ReLU and hinge]
 \label{subgradients:ex:hinge}
 (a) \emph{ReLU.} The function $r(s)=\max\{0,s\}$ on $\R$ is the maximum
@@ -2450,9 +2515,13 @@ $s=1$:
   \subd\ell(s)=\{-1\}\ (s<1),\qquad\subd\ell(1)=\conv\{0,-1\}=[-1,0],
   \qquad\subd\ell(s)=\{0\}\ (s>1) .
 \]
-The two functions and their subdifferentials are drawn in
-\cref{subgradients:fig:hinge}.
 \end{example}
+
+\bookroom{18\baselineskip}
+\Cref{subgradients:fig:hinge} shows the two functions of
+\cref{subgradients:ex:hinge} and their subdifferentials: each
+subdifferential is a single slope away from the kink, and at the kink
+the segment between the slopes on its two sides.
 
 \begin{figure}[H]
 \noindent
@@ -2866,10 +2935,62 @@ By \cref{subgradients:cor:danskin}, $f$ is differentiable everywhere
 and $f'(x)$ is the maximizer: $f'(x)=x$ for $\abs x\le1$, $f'(x)=1$
 for $x>1$, $f'(x)=-1$ for $x<-1$. For instance $f(0.5)=0.125$ with
 $f'(0.5)=0.5$, and $f(3)=3-0.5=2.5$ with $f'(3)=1$. This $f$ is the
-\emph{Huber function}: quadratic near $0$, linear far from $0$. A
-maximum of differentiable functions is differentiable where the
-maximizer is unique.
+\emph{Huber function} $H$ of \cref{functions:ex:huber}: quadratic near
+$0$, linear far from $0$. A maximum of differentiable functions is
+differentiable where the maximizer is unique.
 \end{example}
+
+\bookroom{19\baselineskip}
+In \cref{functions:ex:huber} the derivative of the Huber function was
+computed piece by piece. In \cref{subgradients:ex:huber} the function
+appears as the upper envelope of the lines
+$x\mapsto\theta x-\frac12\theta^2$, $\abs\theta\le1$
+(\cref{subgradients:fig:huber}), and its derivative at $x$ is the slope
+of the one line that touches the graph at $x$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm, height=5.6cm, xmin=-3.3, xmax=4.6, ymin=-0.75,
+    ymax=3.1, axis lines=middle, xlabel={$x$}, xtick={-3,-2,-1,1,2,3},
+    ytick={1,2}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=2, clip=true]
+  \addplot[bookaccent, thin, domain=-3.3:3.3] {-x-0.5};
+  \addplot[bookaccent, thin, domain=-3.3:3.3] {-0.5*x-0.125};
+  \addplot[bookaccent, thin, domain=-3.3:3.3] {0};
+  \addplot[bookexample, thick, domain=-3.3:3.3] {0.5*x-0.125};
+  \addplot[bookaccent, thin, domain=-3.3:3.3] {x-0.5};
+  \addplot[black, very thick, domain=-3.3:-1] {-x-0.5};
+  \addplot[black, very thick, domain=-1:1, samples=41] {0.5*x^2};
+  \addplot[black, very thick, domain=1:3.3] {x-0.5};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookexample]
+    coordinates {(0.5,0.125)};
+  \addplot[only marks, mark=*, mark size=1.6pt, black]
+    coordinates {(3,2.5)};
+  \node[font=\scriptsize, anchor=south east] at (axis cs:2.55,2.2)
+    {$f$};
+  \node[font=\scriptsize, bookexample, anchor=west] at (axis cs:3.3,1.5)
+    {$\theta=\frac12$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:3.3,2.75)
+    {$\theta=1$};
+  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:-2.2,2.75)
+    {$\theta=-1$};
+  \node[font=\scriptsize, bookaccent, anchor=north east]
+    at (axis cs:-1.6,0.62) {$\theta=-\frac12$};
+  \node[font=\scriptsize, anchor=north west] at (axis cs:3.0,2.45)
+    {$(3,\frac52)$};
+\end{axis}
+\end{tikzpicture}
+\caption{The Huber function $f$ of \cref{subgradients:ex:huber} (black)
+as the upper envelope of the lines $x\mapsto\theta x-\frac12\theta^2$,
+drawn for $\theta=-1,-\frac12,0,\frac12,1$ (the line for $\theta=0$ is
+the horizontal axis). The orange line, $\theta=\frac12$, touches the
+graph at the orange point $(\frac12,\frac18)$ only, and its slope is
+$f'(\frac12)=\frac12$. The line for $\theta=1$ coincides with the graph
+for $x\ge1$, where it carries the black point $(3,\frac52)$, and the
+line for $\theta=-1$ coincides with the graph for $x\le-1$.}
+\label{subgradients:fig:huber}
+\end{figure}
 
 % =====================================================================
 \section{Minimizing over a convex set}
@@ -3029,10 +3150,11 @@ $\inner{x-z}{y-x}\ge0$ for all $y\in C$, that is
   \inner{z-x}{y-x}\le0\ \text{ for all }y\in C,\qquad\text{in other
   words}\qquad z-\proj C(z)\in\ncone C{\proj C(z)} .
 \]
-This is the characterization of the projection of
-\acml{Proposition~11.11}, read as an optimality condition: the
-displacement from the projection back to $z$ is normal to $C$. For the
-square $C=[0,1]^2$ and $z=(2,3)$: the point $x=(1,1)$ satisfies
+This is \cref{separation:prop:normal-cone}(v), obtained there from the
+characterization of the projection (\acml{Proposition~11.11}) and read
+here as an optimality condition: the displacement from the projection
+back to $z$ is normal to $C$. For the square $C=[0,1]^2$ and $z=(2,3)$:
+the point $x=(1,1)$ satisfies
 $z-x=(1,2)\in\ncone C{(1,1)}=\{g:g_1\ge0,g_2\ge0\}$
 (\cref{subgradients:ex:square}), so $\proj C(2,3)=(1,1)$.
 \end{example}
@@ -3268,7 +3390,9 @@ Let $C=[-1,1]^n$ and $x\in C$.
 \begin{exercise}[The support function of a compact convex set]
 \label{subgradients:exr:support}
 Let $K\subset\R^n$ be a non-empty compact convex set and
-$\supf K(x)=\max_{u\in K}\inner ux$ for $x\in\R^n$.
+$\supf K(x)=\max_{u\in K}\inner ux$ for $x\in\R^n$. (This function is
+the \emph{support function} of $K$; \cref{ch:conjugates} studies support
+functions of all non-empty sets.)
 \begin{enumerate}
   \item Show that $\supf K$ is finite, convex and sublinear, and that
         \[
