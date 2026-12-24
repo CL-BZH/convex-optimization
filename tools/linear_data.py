@@ -351,6 +351,9 @@ def best_profit(h1, h2=7.0, h3=3.0):
 
 hs = np.linspace(0, 18, 181)
 prof = np.array([best_profit(t)[0] for t in hs])
+# the graph is the lower envelope of the four lines of the dual corners
+assert np.allclose(prof, np.min([4 * hs, 2.5 * hs + 4.5, 2 * hs + 7,
+                                 0 * hs + 35], axis=0))
 np.savetxt(OUT / "linear-sensitivity.dat", np.c_[hs, np.abs(prof)],
            fmt="%.1f %.3f", header="h1 profit", comments="")
 # the four linear pieces: slopes 4, 5/2, 2, 0, kinks at 3, 5, 14

@@ -537,29 +537,6 @@ standard form \eqref{linear:eq:standard} is itself a general form
 (\cref{linear:def:program}(iv)), so no rule is needed in that
 direction.
 
-\begin{example}[The production problem in standard form]
-\label{linear:ex:production-standard}
-The production problem has the shape (I) of
-\cref{linear:prop:forms}(ii), with the three resource rows as $G$.
-Three slack variables give the standard form (S) with $n=5$ unknowns
-$(x_1,x_2,s_1,s_2,s_3)$ and $q=3$ equations:
-\begin{equation}
-\label{linear:eq:production-standard}
-\begin{aligned}
-  \text{minimize}\quad & -5x_1-4x_2\\
-  \text{subject to}\quad & 2x_1+x_2+s_1=8,\\
-  & x_1+2x_2+s_2=7,\\
-  & x_2+s_3=3,\\
-  & x_1,x_2,s_1,s_2,s_3\ge0 .
-\end{aligned}
-\end{equation}
-The slack $s_1$ is the number of machine hours left unused, $s_2$ the
-unused labour and $s_3$ the unused material. The plan $(3,2)$
-corresponds to the point $(3,2,0,0,1)$: $s_1=8-2\cdot3-2=0$,
-$s_2=7-3-2\cdot2=0$, $s_3=3-2=1$. Machine hours and labour are used
-up, and one unit of material is left.
-\end{example}
-
 \bookroom{8cm}
 \Cref{linear:fig:slack} shows what a slack variable does in the
 smallest case: the segment $\{x\in\R:x\le2,\ x\ge0\}$ of the line
@@ -593,6 +570,29 @@ grey line is the rest of the line $x+s=2$. The green dashed arrow sends
 the point $x$ to the point $(x,2-x)$.}
 \label{linear:fig:slack}
 \end{figure}
+
+\begin{example}[The production problem in standard form]
+\label{linear:ex:production-standard}
+The production problem has the shape (I) of
+\cref{linear:prop:forms}(ii), with the three resource rows as $G$.
+Three slack variables give the standard form (S) with $n=5$ unknowns
+$(x_1,x_2,s_1,s_2,s_3)$ and $q=3$ equations:
+\begin{equation}
+\label{linear:eq:production-standard}
+\begin{aligned}
+  \text{minimize}\quad & -5x_1-4x_2\\
+  \text{subject to}\quad & 2x_1+x_2+s_1=8,\\
+  & x_1+2x_2+s_2=7,\\
+  & x_2+s_3=3,\\
+  & x_1,x_2,s_1,s_2,s_3\ge0 .
+\end{aligned}
+\end{equation}
+The slack $s_1$ is the number of machine hours left unused, $s_2$ the
+unused labour and $s_3$ the unused material. The plan $(3,2)$
+corresponds to the point $(3,2,0,0,1)$: $s_1=8-2\cdot3-2=0$,
+$s_2=7-3-2\cdot2=0$, $s_3=3-2=1$. Machine hours and labour are used
+up, and one unit of material is left.
+\end{example}
 
 \begin{pitfall}[Splitting a free variable loses uniqueness]
 \pagelabel{linear:pit:split}
@@ -1398,6 +1398,29 @@ $(A\tp\nu+c,\nu)$ with $\nu$ feasible for
 objective $-\inner b\nu$. The vector $A\tp\nu+c$ is the vector of
 multipliers of the sign constraints $x\ge0$.
 
+The same elimination works for one unknown at a time. If a program in
+general form has the sign constraint $-x_j\le0$ among its inequalities,
+let $\mu_j\ge0$ be the multiplier of this constraint, and let $\lambda$
+and $G$ collect the other inequalities. The $j$-th equality of the dual
+is $(G\tp\lambda+A\tp\nu+c)_j-\mu_j=0$, and $\mu_j$ appears nowhere else
+(the right-hand side of $-x_j\le0$ is $0$, so $\mu_j$ is not in the
+objective). The equality and $\mu_j\ge0$ together say
+$(G\tp\lambda+A\tp\nu+c)_j\ge0$. So a dual can be written directly:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+primal (minimization) & dual (maximization)\\
+\midrule
+inequality $\inner{g_i}x\le h_i$ & multiplier $\lambda_i\ge0$\\
+equality $(Ax)_k=b_k$ & multiplier $\nu_k$ of any sign\\
+unknown $x_j$ of any sign &
+  equality $(G\tp\lambda+A\tp\nu+c)_j=0$\\
+unknown $x_j\ge0$ &
+  inequality $(G\tp\lambda+A\tp\nu+c)_j\ge0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \begin{remark}[Signs in other books]
 \label{linear:rem:signs}
 With $y=-\nu$, the dual \eqref{linear:eq:dual-standard} of the standard
@@ -2188,7 +2211,9 @@ $\lambda_3=0$'' gives $(0,2,0)$, which violates the first ($2<5$);
 violates the first ($0<5$); ``first, $\lambda_1=0$, $\lambda_2=0$''
 has no solution ($0=5$); and
 ``$\lambda_1=\lambda_2=\lambda_3=0$'' gives $(0,0,0)$, which violates
-the first. Problem \eqref{linear:eq:production-dual} has the shape ``minimize a
+the first.
+
+Problem \eqref{linear:eq:production-dual} has the shape ``minimize a
 linear function subject to inequalities and $\lambda\ge0$'', it is
 feasible, and its cost is $\ge0$ on the feasible set, so its optimal
 value is finite; therefore, by \cref{linear:cor:vertex-inequality}, one
@@ -2256,9 +2281,9 @@ the corner $(0,5)$ costs $35$.}
 \Cref{linear:thm:vertices} reduces a solvable program in standard form
 to a finite search among basic feasible solutions, but there can be
 $\binom nq$ of them. The simplex method, due to G.~B.~Dantzig, usually
-visits only a few (\cref{linear:rem:steps}): it walks from a corner to a neighbouring corner of smaller
-cost, and stops when a certificate of optimality appears. A
-neighbouring corner is obtained by exchanging one index of the basis.
+visits only a few (\cref{linear:rem:steps}): it walks from a corner to a
+neighbouring corner of smaller cost, and stops when a certificate of
+optimality appears. A neighbouring corner is obtained by exchanging one index of the basis.
 This section describes one step exactly, proves what each test of the
 step means, and shows why the walk ends. In spite of its name, the
 method works for every program in standard form: the feasible set need
@@ -2881,7 +2906,9 @@ $(\bar\lambda,\bar\nu)$ be an optimal solution of the dual
 The vector $\bar\lambda$ (or $-\bar\nu$) is called the vector of
 \emph{shadow prices} of the constraints: relaxing the inequality $i$
 by $u_i>0$ lowers the optimal cost by at most $\bar\lambda_iu_i$, and
-in the situation of (ii) the change is exactly linear.
+in the situation of (ii) the change is exactly linear. The function $v$
+is studied for all convex problems in \cref{lagrangian:sec:value}, where
+the same prices are read as slopes of $v$.
 
 \begin{proof}
 \emph{(i).} The perturbed program is a general form with the same $c$,
@@ -3023,6 +3050,9 @@ hours, machine time is no longer scarce and its price is $0$.
   xtick={0,3,5,8,14,18}, ytick={0,12,17,23,35},
   axis lines=left, grid=major, grid style={black!12},
   tick label style={font=\small}, label style={font=\small}]
+  \addplot[black!50, thin, domain=0:11, samples=2] {4*x};
+  \addplot[black!50, thin, domain=0:15.8, samples=2] {2.5*x+4.5};
+  \addplot[black!50, thin, domain=0:18, samples=2] {35};
   \addplot[bookpitfall, thick, densely dashed, domain=0:18, samples=2]
     {23+2*(x-8)};
   \addplot[bookaccent, very thick] table[x=h1, y=profit]
@@ -3037,8 +3067,14 @@ hours, machine time is no longer scarce and its price is $0$.
   \node[font=\small, anchor=north west] at (axis cs:10.2,26.5)
     {slope $2$};
   \node[font=\small, anchor=north] at (axis cs:16.2,34.4) {slope $0$};
-  \node[bookpitfall, font=\small, anchor=south east] at (axis cs:13.6,36.5)
-    {$23+2(h_1-8)$};
+  \node[bookpitfall, font=\scriptsize, anchor=south west] at
+    (axis cs:0.05,17.3) {$23+2(h_1-8)$};
+  \node[black!65, font=\scriptsize, anchor=south east] at
+    (axis cs:8.9,37) {$4h_1$};
+  \node[black!65, font=\scriptsize, anchor=south east] at
+    (axis cs:13.4,37.9) {$\frac52h_1+\frac92$};
+  \node[black!65, font=\scriptsize, anchor=south west] at
+    (axis cs:0.05,35) {$35$};
 \end{axis}
 \end{tikzpicture}
 \caption{The best profit of the production problem as a function of the
@@ -3046,9 +3082,38 @@ number $h_1$ of machine hours (blue), the other data being unchanged.
 The blue dots are the points $(3,12)$, $(5,17)$ and $(14,35)$ where the
 slope changes. The dashed red line $23+2(h_1-8)$ passes through the red
 point $(8,23)$ of the original problem; it coincides with the blue
-graph for $5\le h_1\le14$ and lies above it elsewhere.}
+graph for $5\le h_1\le14$ and lies above it elsewhere. The thin grey
+lines $4h_1$, $\frac52h_1+\frac92$ and $35$ prolong the other three
+segments.}
 \label{linear:fig:sensitivity}
 \end{figure}
+
+\paragraph{Where the four slopes come from.}
+\pagelabel{linear:par:four-slopes}
+The dual explains the whole graph. Changing $h_1$ changes the objective
+of the buyer's problem \eqref{linear:eq:production-dual}, which becomes
+$h_1\lambda_1+7\lambda_2+3\lambda_3$, but not its feasible set, whose
+four corners were found in \cref{linear:ex:dual-corners}. For $h_1\ge0$
+this cost is $\ge0$ on the feasible set; therefore, by
+\cref{linear:cor:vertex-inequality}, the smallest payment is reached at
+one of the four corners. By strong duality (\cref{linear:thm:strong}(i):
+the plan $(0,0)$ is feasible for every $h_1\ge0$) it is the best profit.
+With the corners in the order $(4,0,0)$, $(\frac52,0,\frac32)$,
+$(2,1,0)$, $(0,5,0)$,
+\[
+  \text{best profit}
+  =\min\bigl\{4h_1,\ \tfrac52h_1+\tfrac92,\ 2h_1+7,\ 35\bigr\}
+  \qquad(h_1\ge0).
+\]
+Each corner gives an affine function of $h_1$, whose slope is the price
+$\lambda_1$ of a machine hour at this corner: $4$, $\frac52$, $2$, $0$.
+The graph is the lower envelope of these four lines (grey and red in
+\cref{linear:fig:sensitivity}), and it changes
+slope where two of them cross: $4h_1=\frac52h_1+\frac92$ at $h_1=3$,
+$\frac52h_1+\frac92=2h_1+7$ at $h_1=5$, and $2h_1+7=35$ at $h_1=14$. For
+$h_1=8$, the original problem, the four numbers are $32$, $24.5$, $23$
+and $35$, the costs listed in the table of
+\cref{linear:ex:dual-corners}, and the smallest is $23$.
 
 \begin{pitfall}[At a kink there are two prices]
 \pagelabel{linear:pit:kink}
@@ -3067,7 +3132,10 @@ $\lambda_5=\lambda_1+2(5-2\lambda_1)-4=6-3\lambda_1$; the conditions
 $\lambda_2\ge0$, $\lambda_5\ge0$, $\lambda_1\ge0$ leave
 $0\le\lambda_1\le2$. Every $\lambda_1$ between the two slopes $0$ and
 $2$ gives a dual optimal solution, and each of them gives a valid
-bound in \cref{linear:prop:sensitivity}(i). The hypothesis ``non-degenerate''
+bound in \cref{linear:prop:sensitivity}(i). These solutions
+$(\lambda_1,5-2\lambda_1,0)$ form the segment that joins the two corners
+$(0,5,0)$ and $(2,1,0)$ of the buyer's problem, whose costs
+$35$ and $2h_1+7$ are equal for $h_1=14$. The hypothesis ``non-degenerate''
 of (ii) excludes this situation: in standard form the point
 $(7,0)$ is $(7,0,0,0,3)$, with two positive coordinates for three
 basic variables.
@@ -3100,7 +3168,14 @@ player answers with the $y$ that maximizes $\inner x{My}$, and the row
 player should choose $x$ to minimize $\max_y\inner x{My}$. If the
 column player announces first, the roles are exchanged and the
 payment is $\max_y\min_x\inner x{My}$. Announcing first can only be a
-disadvantage. The minimax theorem says that, with mixed strategies, it
+disadvantage: for all $\tilde x\in\simplex m$ and $\tilde y\in\simplex n$,
+\[
+  \min_{x\in\simplex m}\inner x{M\tilde y}\le\inner{\tilde x}{M\tilde y}
+  \le\max_{y\in\simplex n}\inner{\tilde x}{My},
+\]
+and taking the maximum of the left side over $\tilde y$ and the minimum of
+the right side over $\tilde x$ gives
+$\max_y\min_x\inner x{My}\le\min_x\max_y\inner x{My}$. The minimax theorem says that, with mixed strategies, it
 is none.
 
 \begin{theorem}[Minimax theorem for matrix games]
