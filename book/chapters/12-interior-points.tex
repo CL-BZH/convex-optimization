@@ -26,7 +26,8 @@ barrier gives a point $x(t)$ inside $C$; as $t$ grows these points
 trace the \emph{central path}, which ends at a solution. Following the
 path with one Newton step for each increase of $t$ solves a linear
 program with $p$ inequalities to the precision $\eps$ in a number of
-steps proportional to $\sqrt p\,\log\frac1\eps$.
+Newton steps of the order of $\sqrt p\,\log\frac p\eps$, once a
+starting point close to the path is known.
 
 You will learn:
 \begin{itemize}
@@ -3652,9 +3653,9 @@ barrier method returns a point whose cost is within $\eps$ of the
 optimal value, not an exact solution, and the bound contains
 $\log\frac1\eps$. The bound also contains $t_0$ and the quantity
 $F(\hat x)-F(x(0))$ of \cref{interior:prop:start}, which depend on
-the data and on the first point. And one Newton step, the solution of
-a linear system with $n$ unknowns, costs more than one change of
-basis.
+the data and on the first point. And the cost of one Newton step,
+the solution of a linear system with $n$ unknowns, is not the cost of
+one change of basis.
 
 As an illustration, take the deformed cubes of $\R^N$
 \[
@@ -3750,11 +3751,12 @@ semidefinite programs of moderate size, such as the support vector
 machines of \cref{ch:models} written as quadratic programs, or the
 semidefinite relaxations of \cref{ch:conic}, are solved to high
 precision by interior-point methods built on the three barriers of
-\cref{interior:prop:barriers}. The count
-$\sqrt\theta\,\log\frac1\eps$ of
-\cref{interior:thm:barrier-method} explains their behaviour: the
-number of steps hardly depends on the data, and all the work is in
-the linear system of each step.
+\cref{interior:prop:barriers}.
+\Cref{interior:thm:barrier-method} is the theoretical basis of these
+methods: a number of Newton steps of the order of
+$\sqrt\theta\,\log\frac\theta\eps$. Practical codes take longer steps
+(\cref{interior:rem:long}); in both cases the work is in the linear
+system of each step.
 
 \textbf{The logarithm as a barrier elsewhere.} The entropy used in
 mirror descent on the simplex (\cref{ch:mirror}) and in entropic
@@ -3772,8 +3774,8 @@ analysis in two phases (\S9.5.3), which
 \S9.6: self-concordant functions (\S9.6.1 definition and examples,
 \S9.6.2 calculus, \S9.6.3 bounds obtained from the one-variable
 inequality, \S9.6.4 Newton's method with backtracking for
-self-concordant functions; the result quoted there without proof is
-\cref{interior:thm:newton}(ii) in a weaker form). \S11.2: logarithmic
+self-concordant functions; the inequality of
+\cref{interior:thm:newton}(ii) is Exercise~9.18 there). \S11.2: logarithmic
 barrier and central path, with the dual points of
 \cref{interior:prop:lp-path}(i)--(ii) (\S11.2.2); \S11.3: the barrier
 method with long steps; \S11.5: its complexity through
