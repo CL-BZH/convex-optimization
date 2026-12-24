@@ -1,6 +1,357 @@
+% Appendix A: Results Quoted from the Series
 \chapter{Results Quoted from the Series}
 \label{ch:background}
+\chaptersubtitle{What this book takes from the other books, with exact numbers}
 
-\begin{chapterplan}
-See \texttt{PLAN.md} for the planned contents.
-\end{chapterplan}
+\begin{chapterintro}
+This appendix lists, without proofs, the results of the other books of
+the series that are used in this one. Each is stated in the form in which
+this book uses it, for $\R^n$ even when the original statement is more
+general. After each statement come the book and the number where it is
+proved, and the chapters of this book that quote it.
+\prerequisites{none.}
+\end{chapterintro}
+
+% =====================================================================
+\section{Open, closed and compact sets; continuity}
+\label{background:sec:topology}
+% =====================================================================
+
+All sets are subsets of $\R^n$ with the Euclidean norm, and $B(x,r)$ is an
+open ball.
+\begin{itemize}
+  \item \textbf{Closure and interior by balls.} $x\in\cl S$ if and only if
+        every ball $B(x,r)$, $r>0$, meets $S$; $x\in\intr S$ if and only if
+        some ball $B(x,r)$, $r>0$, is contained in $S$.
+        (\topo{Proposition~4.2}; \cref{ch:sets}.)
+  \item \textbf{Unions and intersections.} A union of open sets and a finite
+        intersection of open sets are open; an intersection of closed sets
+        and a finite union of closed sets are closed. (\topo{Theorem~4.8};
+        \cref{ch:sets,ch:lagrangian}.)
+  \item \textbf{Closed sets by sequences.} $x\in\cl S$ if and only if some
+        sequence of points of $S$ converges to $x$. A set is closed if and
+        only if it contains the limit of each of its convergent sequences.
+        (\topo{Theorem~5.13}; \acml{Proposition~4.8};
+        \cref{ch:sets,ch:functions}.)
+  \item \textbf{Continuity.} For a map $F\colon\R^n\to\R^m$ the following
+        are equivalent: $F$ is continuous; the preimage of every open set is
+        open; the preimage of every closed set is closed; $F(x_k)\to F(x)$
+        whenever $x_k\to x$. (\topo{Theorem~7.6}; \acml{Proposition~4.11};
+        \cref{ch:sets,ch:functions,ch:lagrangian}.)
+  \item \textbf{Linear maps are continuous.} For a linear map
+        $T\colon\R^n\to\R^m$ there is $C\ge0$ with $\norm{Tx}\le C\norm x$
+        for every $x$; so $T$ is continuous. (\topo{Theorems~7.13
+        and~11.16}; \acml{Corollary~4.23}; \cref{ch:sets,ch:functions}.)
+  \item \textbf{Compact sets.} A subset of $\R^n$ is compact if and only if
+        it is closed and bounded, and if and only if each of its sequences
+        has a subsequence that converges to a point of the set. In
+        particular every bounded sequence of $\R^n$ has a convergent
+        subsequence. (\topo{Theorems~11.3 and~11.7}; \acml{Theorem~4.17} and
+        Corollary~4.23;
+        \cref{ch:sets,ch:separation,ch:functions,ch:subgradients,ch:lagrangian,ch:descent,ch:mirror,ch:proximal,ch:interior,ch:splitting}.)
+  \item \textbf{Continuous functions on a compact set.} The image of a
+        compact set by a continuous map is compact. A continuous function
+        with real values on a non-empty compact set attains a largest and a
+        smallest value. (\topo{Theorem~11.8 and Corollary~11.9};
+        \acml{Theorem~4.15};
+        \cref{ch:sets,ch:separation,ch:functions,ch:subgradients,ch:lagrangian,ch:interior,ch:splitting}.)
+  \item \textbf{Equivalence of norms.} For two norms $\norm\cdot$ and
+        $\norm\cdot_\bullet$ on $\R^n$ there are $c,C>0$ with $c\norm
+        x\le\norm x_\bullet\le C\norm x$ for every $x$. So convergence,
+        closed sets, bounded sets and continuity do not depend on the norm.
+        Every linear subspace of $\R^n$ is closed. (\topo{Theorem~11.16};
+        \acml{Theorem~4.21};
+        \cref{ch:sets,ch:functions,ch:subgradients,ch:conjugates,ch:conic,ch:interior}.)
+  \item \textbf{Contraction mapping principle.} Let $X\subset\R^n$ be
+        non-empty and closed, and $F\colon X\to X$ with $\norm{F(x)-F(y)}\le
+        c\norm{x-y}$ for all $x,y\in X$, where $c<1$. Then $F$ has exactly
+        one fixed point $\bar x$, and the iterates $x_{k+1}=F(x_k)$ satisfy
+        $\norm{x_k-\bar x}\le c^k\norm{x_0-\bar x}$. (\acml{Theorem~4.36};
+        \cref{ch:proximal}.)
+\end{itemize}
+
+% =====================================================================
+\section{Affine geometry}
+\label{background:sec:affine}
+% =====================================================================
+
+\begin{itemize}
+  \item \textbf{Affine subspaces.} An affine subspace of $\R^n$ is a set
+        $b+W$ with $W$ a linear subspace, its \emph{direction}; $b$ can be
+        any point of the affine subspace. A non-empty set is an affine
+        subspace if and only if it contains every affine combination of its
+        points (a combination whose coefficients have the sum $1$).
+        (\acml{Definition~1.13, Propositions~1.14 and~1.15};
+        \cref{ch:sets}.)
+  \item \textbf{Affine maps.} A map $F\colon\R^n\to\R^m$ is affine if
+        $F(x+v)=F(x)+Tv$ for a linear map $T$, that is, $F(x)=Tx+\beta$.
+        This holds if and only if $F$ sends each affine combination of
+        points to the same combination of their images.
+        (\acml{Definition~1.18 and Proposition~1.20}; \cref{ch:sets}.)
+  \item \textbf{Homogeneous coordinates.} If the point $x\in\R^n$ is written
+        $(x,1)\in\R^{n+1}$, the last coordinate of $\sum_i\lambda_i(x_i,1)$
+        is $\sum_i\lambda_i$: the sum is again a point exactly when the
+        weights have the sum $1$. (\acml{Proposition~1.28}; \cref{ch:sets}.)
+\end{itemize}
+
+% =====================================================================
+\section{Linear algebra}
+\label{background:sec:linear-algebra}
+% =====================================================================
+
+\begin{itemize}
+  \item \textbf{Bases and dimension.} Let $V$ be a vector space of dimension
+        $n$. All its bases have $n$ elements. A finite spanning family
+        contains a basis, and an independent family can be completed into a
+        basis. An independent family has at most $n$ elements and a spanning
+        family at least $n$; with exactly $n$ elements, each is a basis. A
+        subspace $U$ of $V$ has $\dim U\le n$, with equality only for $U=V$.
+        (\linalg{Propositions~2.12, 2.17, 2.19 and Theorem~2.13};
+        \cref{ch:sets,ch:separation,ch:linear,ch:interior}.)
+  \item \textbf{Invertible matrices.} For a square matrix $A$, invertible,
+        injective and surjective are the same property, and $AB=I$ implies
+        $BA=I$. (\linalg{Theorem~3.25 and Proposition~3.27};
+        \cref{ch:linear}.)
+  \item \textbf{Rank.} The dimension of the span of the rows of a matrix is
+        equal to the dimension of the span of its columns:
+        $\operatorname{rank}A=\operatorname{rank}A\tp$.
+        (\linalg{Theorem~3.34}; \cref{ch:linear,ch:interior}.)
+  \item \textbf{Determinant.} $\det(AB)=\det A\,\det B$, and $A$ is
+        invertible if and only if $\det A\ne0$. (\linalg{Theorem~5.11};
+        \cref{ch:interior}.)
+  \item \textbf{Triangular form and trace.} Every complex square matrix is
+        similar to an upper triangular matrix. For matrices of suitable
+        sizes $\tr(AB)=\tr(BA)$; so similar matrices have the same trace.
+        (\linalg{Theorem~7.3 and Proposition~8.16}; \cref{ch:splitting}.)
+  \item \textbf{Cauchy--Schwarz inequality.} $\abs{\inner xy}\le\norm x\norm
+        y$, with equality if and only if one of the two vectors is a
+        multiple of the other. (\linalg{Theorem~9.6}; \acml{Theorem~3.3};
+        \cref{ch:sets,ch:functions,ch:subgradients,ch:conic,ch:interior}.)
+  \item \textbf{Orthonormal bases and orthogonal complements.} If
+        $e_1,\dots,e_n$ is an orthonormal basis, then $x=\sum_i\inner
+        x{e_i}e_i$ and $\norm x^2=\sum_i\inner x{e_i}^2$. For a linear
+        subspace $U$ of $\R^n$: $\R^n=U\oplus U^\perp$, $\dim U^\perp=n-\dim
+        U$ and $(U^\perp)^\perp=U$. (\linalg{Proposition~9.10 and
+        Theorem~9.17}; \cref{ch:sets,ch:separation,ch:interior}.)
+  \item \textbf{Spectral theorem.} A real matrix $S$ is symmetric if and
+        only if $\R^n$ has an orthonormal basis $q_1,\dots,q_n$ of
+        eigenvectors of $S$. Then $S=\sum_i\lambda_iq_iq_i\tp$, where
+        $\lambda_i$ is the eigenvalue of $q_i$; in matrix form,
+        $S=Q\diag(\lambda_1,\dots,\lambda_n)Q\tp$ with $Q\tp Q=I$.
+        (\linalg{Theorem~10.8 and Corollary~10.9}; \acml{Theorem~5.9 and
+        Corollary~5.11};
+        \cref{ch:sets,ch:subgradients,ch:descent,ch:proximal,ch:interior}.)
+  \item \textbf{Positive semidefinite matrices.} For a symmetric matrix $S$
+        the following are equivalent: $v\tp Sv\ge0$ for every $v$; all the
+        eigenvalues of $S$ are $\ge0$; $S=R^2$ for a positive semidefinite
+        $R$, and this $R=S^{1/2}$ is unique; $S=B\tp B$ for some matrix $B$.
+        (\linalg{Definition~10.10 and Theorem~10.11};
+        \cref{ch:sets,ch:conic,ch:interior}.)
+  \item \textbf{Extreme eigenvalues.} For a symmetric $S$ with smallest and
+        largest eigenvalues $\lambda_{\min}$ and $\lambda_{\max}$,
+        $\lambda_{\min}\norm v^2\le v\tp Sv\le\lambda_{\max}\norm v^2$ for
+        every $v$, and both bounds are attained. (\acml{Theorem~5.12};
+        \cref{ch:functions}.)
+  \item \textbf{Singular values.} The singular values
+        $\sigma_1\ge\dots\ge\sigma_n\ge0$ of an $m\times n$ matrix $A$ are
+        the square roots of the eigenvalues of $A\tp A$. There are
+        orthogonal matrices $U$, $V$ with $A=U\Sigma V\tp$, where $\Sigma$
+        is zero except for the entries $\Sigma_{kk}=\sigma_k$; and in every
+        such factorization with $\Sigma_{kk}\ge0$ the numbers $\Sigma_{kk}$
+        are the singular values, up to the order and to zeros. Moreover
+        $\max_{\norm v=1}\norm{Av}=\sigma_1$, the operator norm of $A$, and
+        $\sum_{i,j}A_{ij}^2=\sum_k\sigma_k^2$. (\linalg{Definitions~11.1
+        and~11.5, Theorems~11.2 and~11.6, Proposition~11.3};
+        \cref{ch:proximal,ch:splitting}.)
+\end{itemize}
+
+% =====================================================================
+\section{Functions of one real variable}
+\label{background:sec:one-variable}
+% =====================================================================
+
+\begin{itemize}
+  \item \textbf{Monotone sequences.} A non-decreasing sequence that is
+        bounded above converges to its supremum; one that is not bounded
+        above tends to $+\infty$. (\realan{Theorem~3.15};
+        \cref{ch:splitting}.)
+  \item \textbf{Lower limit.} For a bounded real sequence,
+        $\liminf_{k\to\infty}a_k=\sup_k\inf_{j\ge k}a_j$.
+        (\realan{Definition~3.27}; \cref{ch:functions}.)
+  \item \textbf{Term test.} If $\sum_ka_k$ converges, then $a_k\to0$.
+        (\realan{Theorem~4.4}; \cref{ch:splitting}.)
+  \item \textbf{Intermediate value theorem.} A continuous function on
+        $[a,b]$ takes every value between $f(a)$ and $f(b)$.
+        (\realan{Theorem~6.21}; \cref{ch:lagrangian,ch:descent}.)
+  \item \textbf{Mean value theorem.} If $f$ is continuous on $[a,b]$ and
+        differentiable on $(a,b)$, then $f(b)-f(a)=f'(c)(b-a)$ for some
+        $c\in(a,b)$. Hence $f'\ge0$ on an interval implies that $f$ is
+        non-decreasing there, and $\abs{f'}\le M$ implies
+        $\abs{f(x)-f(y)}\le M\abs{x-y}$. (\realan{Theorem~7.11 and
+        Corollary~7.12}; \cref{ch:functions,ch:interior}.)
+  \item \textbf{Convexity and derivatives.} A differentiable function on an
+        open interval is convex if and only if its derivative is
+        non-decreasing; a twice differentiable one is convex if and only if
+        $f''\ge0$. (\realan{Theorem~7.24}; \cref{ch:functions,ch:descent}.)
+  \item \textbf{Fundamental theorem of calculus.} If $f$ is differentiable
+        on $[a,b]$ with a continuous derivative, then
+        $f(b)-f(a)=\int_a^bf'(t)\dd t$. (\realan{Theorem~8.16};
+        \cref{ch:functions}.)
+\end{itemize}
+
+% =====================================================================
+\section{\texorpdfstring{Differential calculus in $\R^n$}{Differential calculus in Rn}}
+\label{background:sec:calculus}
+% =====================================================================
+
+Here $U\subset\R^n$ is an open set.
+\begin{itemize}
+  \item \textbf{Differential, gradient, directional derivative.} A function
+        $f\colon U\to\R$ is differentiable at $x$ if there is a vector
+        $\nabla f(x)$, its gradient, with $\frac1{\norm
+        h}\abs{f(x+h)-f(x)-\inner{\nabla f(x)}h}\to0$ as $h\to0$. Then
+        $\frac1t(f(x+tv)-f(x))\to\inner{\nabla f(x)}v$ as $t\to0$, for every
+        $v$. (\acml{Definitions~6.3 and~8.1, Corollary~6.14};
+        \cref{ch:functions,ch:subgradients}.)
+  \item \textbf{Chain rule.} A composition of differentiable maps is
+        differentiable, and its differential is the composition of the
+        differentials. In particular, along a differentiable curve $c$,
+        $(f\circ c)'(t)=\inner{\nabla f(c(t))}{c'(t)}$. For
+        $g(x)=f(Ax+\beta)$ with $f$ twice differentiable: $\nabla
+        g(x)=A\tp\nabla f(Ax+\beta)$ and
+        $\nabla^2g(x)=A\tp\nabla^2f(Ax+\beta)A$. (\acml{Theorems~6.11
+        and~7.1, Proposition~8.11};
+        \cref{ch:functions,ch:interior,ch:splitting}.)
+  \item \textbf{Hessian matrix, class $C^k$.} If $f$ is of class $C^2$, the
+        Hessian matrix $\nabla^2f(x)$ of the second partial derivatives is
+        symmetric. Sums, products and compositions of functions of class
+        $C^k$ are of class $C^k$. (\acml{Propositions~8.5 and~8.7,
+        Theorem~8.9}; \cref{ch:functions,ch:interior}.)
+  \item \textbf{Taylor's formula.} If $f$ is of class $C^2$ on $U$ and
+        $[x,x+h]\subset U$, there is $\theta\in(0,1)$ with
+        $f(x+h)=f(x)+\inner{\nabla f(x)}h+\frac12h\tp\nabla^2f(x+\theta
+        h)h$. (\acml{Theorem~8.14}; \cref{ch:functions,ch:interior}.)
+  \item \textbf{Second-order conditions.} Let $f$ be of class $C^2$ on $U$.
+        At a local minimum $x$, $\nabla f(x)=0$ and $\nabla^2f(x)\psd0$. If
+        $\nabla f(x)=0$ and $\nabla^2f(x)$ is positive definite, then $x$ is
+        a strict local minimum. (\acml{Theorem~8.15}; \cref{ch:functions}.)
+  \item \textbf{Implicit function theorem.} Let $G$ be of class $C^1$ on an
+        open subset of $\R^p\times\R^n$ with values in $\R^n$, $G(a,b)=0$,
+        and suppose that the matrix $D_2G(a,b)$ of the partial derivatives
+        in the second variable is invertible. Near $(a,b)$, the equation
+        $G(x,y)=0$ is equivalent to $y=\varphi(x)$ for a function $\varphi$
+        of class $C^1$, and
+        $D\varphi(x)=-D_2G(x,\varphi(x))^{-1}D_1G(x,\varphi(x))$.
+        (\acml{Theorem~10.6}; \cref{ch:interior}.)
+\end{itemize}
+
+% =====================================================================
+\section{\texorpdfstring{Convexity and optimization in \emph{Advanced Calculus}}{Convexity and optimization in Advanced Calculus}}
+\label{background:sec:optimization}
+% =====================================================================
+
+These results are for differentiable functions, most of them of class
+$C^2$. The chapters named here recall them and prove more general forms, or
+compare their own result with them.
+\begin{itemize}
+  \item \textbf{Convex sets and functions.} The definitions of
+        \cref{sets:def:convex,sets:def:combination}, and of a convex
+        function with real values on a convex set. (\acml{Definitions~1.12
+        and~1.17}; \cref{ch:sets,ch:functions}.)
+  \item \textbf{Convex differentiable functions.} Let $f$ be differentiable
+        on a convex open set $U$. Then $f$ is convex if and only if $f(y)\ge
+        f(x)+\inner{\nabla f(x)}{y-x}$ for all $x,y\in U$; if $f$ is of
+        class $C^2$, if and only if $\nabla^2f(x)\psd0$ for every $x\in U$.
+        Example: $\log(e^{x_1}+e^{x_2})$ is convex. (\acml{Theorem~8.19 and
+        Example~8.20}; \cref{ch:functions}.)
+  \item \textbf{Projection on a closed convex set.} Let $C\subset\R^n$ be
+        non-empty, closed and convex. Every $z\in\R^n$ has a unique closest
+        point $\proj C(z)$ in $C$. A point $p$ is $\proj C(z)$ if and only
+        if $p\in C$ and $\inner{z-p}{x-p}\le0$ for every $x\in C$. Moreover
+        $\norm{\proj C(z)-\proj C(w)}\le\norm{z-w}$. For the box $[0,1]^2$
+        the projection clips each coordinate. (\acml{Proposition~11.11 and
+        Example~11.12};
+        \cref{ch:separation,ch:subgradients,ch:conjugates,ch:mirror,ch:proximal}.)
+  \item \textbf{Smooth and strongly convex functions of class $C^2$.} There,
+        $f$ is $L$-smooth if $\abs{h\tp\nabla^2f(x)h}\le L\norm h^2$ and
+        $m$-strongly convex if $h\tp\nabla^2f(x)h\ge m\norm h^2$, for all
+        $x$ and $h$. On a convex open set, $f$ is $L$-smooth if and only if
+        its gradient is $L$-Lipschitz; and $f(y)$ is at most
+        $f(x)+\inner{\nabla f(x)}{y-x}+\frac L2\norm{y-x}^2$, or at least
+        the same expression with $m$ in the place of $L$.
+        (\acml{Definition~8.22, Propositions~8.23 and~9.6};
+        \cref{ch:functions}.)
+  \item \textbf{Gradient descent.} For $f$ of class $C^2$ and $L$-smooth,
+        one step $x_+=x-\eta\nabla f(x)$ gives $f(x_+)\le
+        f(x)-\eta(1-\frac{L\eta}2)\norm{\nabla f(x)}^2$. For $\eta=\frac1L$
+        and $f$ bounded below by $f_\star$, $\min_{k<K}\norm{\nabla
+        f(x_k)}^2\le\frac{2L}K(f(x_0)-f_\star)$. If $f$ is moreover
+        $m$-strongly convex: $f(x_k)-f_\star\le(1-\frac
+        mL)^k(f(x_0)-f_\star)$ for $\eta=\frac1L$; and, for
+        $0<\eta<\frac2L$, $\norm{x_k-\xs}\le\kappa(\eta)^k\norm{x_0-\xs}$
+        with $\kappa(\eta)=\max(\abs{1-\eta m},\abs{1-\eta L})$.
+        (\acml{Theorem~5.16 (quadratic functions), Corollary~8.25,
+        Theorems~8.26 and~9.11};
+        \cref{ch:functions,ch:descent,ch:proximal,ch:interior}.)
+  \item \textbf{Projected gradient descent.} Under the same hypotheses, with
+        a non-empty closed convex set $C$ and $0<\eta<\frac2L$, the iterates
+        $x_{k+1}=\proj C(x_k-\eta\nabla f(x_k))$ converge to the minimizer
+        of $f$ on $C$, at the rate $\kappa(\eta)^k$ for the distance.
+        (\acml{Theorem~11.15}; \cref{ch:descent,ch:proximal}.)
+  \item \textbf{Newton's method.} The Newton step at $x$ is
+        $-\nabla^2f(x)^{-1}\nabla f(x)$. When $\nabla^2f(x)$ is positive
+        definite, the step minimizes the second-order model of $f$ at $x$.
+        The method commutes with affine changes of variable. Near a critical
+        point where the Hessian matrix is invertible and around which the
+        Hessian is Lipschitz, $\norm{x_{k+1}-\xs}\le C\norm{x_k-\xs}^2$.
+        (\acml{Definition~8.27, Proposition~8.28, Corollary~9.16};
+        \cref{ch:descent,ch:interior}.)
+  \item \textbf{Karush--Kuhn--Tucker conditions.} At a local minimum that is
+        a regular point of the constraints, there are multipliers satisfying
+        stationarity, sign and complementary slackness. When the cost and
+        the inequality constraints are convex and the equalities affine,
+        these conditions at a feasible point imply that the point is a
+        global minimum. (\acml{Theorems~11.9 and~11.10};
+        \cref{ch:lagrangian}.)
+  \item \textbf{Mirror descent.} The Bregman divergence of a smooth function
+        $\psi$ with a positive definite Hessian is
+        $D_\psi(a,b)=\psi(a)-\psi(b)-\inner{\nabla\psi(b)}{a-b}$; a step of
+        mirror descent satisfies
+        $\nabla\psi(x_{k+1})=\nabla\psi(x_k)-\eta\nabla f(x_k)$. For
+        $\psi=\frac12\norm\cdot^2$ this is gradient descent; for
+        $\psi(p)=\sum_ip_i\log p_i$ the step is multiplicative. Mirror
+        descent is a gradient step for the Riemannian metric $\nabla^2\psi$.
+        (\acml{Definition~15.23, Proposition~15.24, Example~15.25,
+        Theorem~15.26}; \cref{ch:mirror,ch:interior}.)
+\end{itemize}
+
+% =====================================================================
+\section{Probability, measure and functional analysis}
+\label{background:sec:probability}
+% =====================================================================
+
+\begin{itemize}
+  \item \textbf{Jensen's inequality.} If $\varphi$ is convex on an open
+        interval $I$ and $X$ is an integrable random variable with values in
+        $I$, then $\varphi(\E[X])\le\E[\varphi(X)]$.
+        (\measure{Theorem~14.8}; \cref{ch:functions}.)
+  \item \textbf{Relative entropy.} For two probability mass functions $p,q$:
+        $\sum_ip_i\log\frac{p_i}{q_i}\ge0$, with equality if and only if
+        $p=q$; and
+        $\frac12\sum_i\abs{p_i-q_i}\le\sqrt{\frac12\sum_ip_i\log\frac{p_i}{q_i}}$
+        (Pinsker's inequality). (\proba{Theorems~8.4 and~8.15};
+        \cref{ch:conjugates,ch:mirror}.)
+  \item \textbf{Log-partition function.} For an exponential family with the
+        statistic $T$, the log-partition function is convex on the set of
+        the parameters, and in the interior of this set its gradient is
+        $\E_\theta[T(X)]$ and its Hessian matrix is the covariance matrix of
+        $T(X)$. (\proba{Proposition~9.4}; \cref{ch:conjugates}.)
+  \item \textbf{Extreme points in infinite dimension.} A non-empty compact
+        convex subset of a normed space is the closure of the convex hull of
+        its extreme points (the Krein--Milman theorem, itself quoted in that
+        book). (\funcan{Theorem~5.18}; \cref{ch:separation}.)
+  \item \textbf{Hilbert space.} A vector space with an inner product that is
+        complete for its norm; for example the space $\ell^2$ of the
+        square-summable sequences. (\funcan{Definition~6.3};
+        \cref{ch:descent}.)
+\end{itemize}
