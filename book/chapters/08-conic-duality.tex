@@ -429,7 +429,9 @@ $x\le0$'', the example ``The relative interior of the domain matters''
 (p.~\pageref{lagrangian:ex:ri-matters}), whose Lagrangian dual
 function $-\frac1{4\lambda}$ is $\psi$ with $y=-\lambda$. What was
 missing there was a Slater point; here it is the qualification
-condition (\cref{conic:prop:lagrange-fenchel} gives the dictionary).
+condition. \Cref{conic:prop:lagrange-fenchel} below shows that this is
+no accident: the two dual problems, and the two conditions, correspond
+to each other.
 
 Without the condition, the two optimal values can also differ: the
 example ``A semidefinite program with a duality gap''
@@ -1425,9 +1427,8 @@ infimum over $x\ge0$, equal to $-\nu$, exactly when $1+\nu\ge0$ and
 $2+\nu\ge0$, that is, $\nu\ge-1$; the largest value of $-\nu$ is $1$,
 at $\nu=-1$, which is $y=1$.
 
-The two definitions of \cref{conic:def:dual}
-are two views of one construction, and the construction is an
-involution:
+The two definitions of \cref{conic:def:dual} are two views of one
+construction, and the construction is an involution:
 
 \bookroom{19\baselineskip}
 \begin{proposition}[The two forms, and the dual of the dual]
@@ -2032,9 +2033,12 @@ $Q\xs+c+G\tp\lambda+A\tp\nu=0$, that is,
   \lambda_i\bigl(\inner{g_i}\xs-e_i\bigr)=0\quad(i=1,\dots,p),
 \end{equation}
 the second relation because $\lambda_i=0$ when $i\notin I$ and
-$\inner{g_i}\xs-e_i=0$ when $i\in I$. (These are the KKT conditions; \cref{lagrangian:thm:kkt}(iii) gives
-them as well, by the refined Slater condition. The argument above is
-Step~1 of the proof of \cref{linear:thm:strong}.)
+$\inner{g_i}\xs-e_i=0$ when $i\in I$. (These are KKT conditions, and
+\cref{lagrangian:thm:kkt}(iii) gives them as well: all the constraints
+are affine and $\dom f_0=\R^n$, so the feasible point $\xs$ is a Slater
+point relative to $J=\{1,\dots,p\}$. The argument above is the one of
+Step~1 of the proof of \cref{linear:thm:strong}, with $Q\xs+c$ in the
+place of $c$.)
 
 \emph{Step 5: (iii), equality of the values.} By (i) and
 \eqref{conic:eq:qp-kkt}, the infimum of $\Lag(\cdot,\lambda,\nu)$ is
@@ -2842,11 +2846,11 @@ $\Sym_3^+$ by a linear map, contains the points $(\eps,1,0)$ and not
 their limit $(0,1,0)$. This image is not closed, exactly as in the
 pitfall ``Farkas' lemma needs finitely many generators''
 (p.~\pageref{separation:pit:farkas-psd}).
-The function $v$ is the value function of \cref{lagrangian:def:value}
-for the first equality, and it has the jump at the origin of
-\cref{lagrangian:fig:gap} (p.~\pageref{lagrangian:fig:gap}): an
-affine function below $v$ is at most $0$ on $(0,+\infty)$, hence at
-most $0=d_\star$ at $0$.
+The number $v(\eps)$ is the value function of \cref{lagrangian:def:value}
+at the perturbation $w=(\eps,0)$ of the two equalities. The function $v$
+jumps at the origin as in \cref{lagrangian:fig:gap}: an affine function
+below $v$ is at most $0$ on $(0,+\infty)$, hence at most $0=d_\star$ at
+the origin, although $v(0)=1$.
 
 \begin{example*}[A semidefinite program whose value is not attained]
 \pagelabel{conic:ex:unattained}
@@ -2981,13 +2985,11 @@ $X$ is the matrix of the inner products of three unit vectors of the
 plane at angles of $120^\circ$, since $\cos120^\circ=-\frac12$: the
 relaxation replaces the numbers $x_i=\pm1$ by unit vectors, and for the
 triangle the best vectors are spread as far apart as possible.
-The maximum cut is the fraction $2/2.25\approx\conicCutRatio$ of the
-bound.
 \end{example}
 
 \begin{figure}[H]
 \noindent
-\begin{tikzpicture}[scale=1.0, >=Stealth]
+\begin{tikzpicture}[scale=0.85, >=Stealth]
   \coordinate (a) at (90:1.5);
   \coordinate (b) at (210:1.5);
   \coordinate (c) at (330:1.5);
@@ -3001,7 +3003,7 @@ bound.
   \node[below left] at (210:1.55) {$x_2=-1$};
   \node[below right] at (330:1.55) {$x_3=-1$};
 \end{tikzpicture}\hfill
-\begin{tikzpicture}[scale=1.0, >=Stealth]
+\begin{tikzpicture}[scale=0.85, >=Stealth]
   \draw[black!35] (0,0) circle (1.5);
   \draw[->, bookdef, very thick] (0,0) -- (90:1.5);
   \draw[->, bookdef, very thick] (0,0) -- (210:1.5);
@@ -3018,7 +3020,7 @@ group; the two red edges are cut and the grey edge is not, so the
 weight is $2$. Right: three unit vectors $z_1,z_2,z_3$ (green) at
 angles of $120^\circ$; the matrix of their inner products
 $\inner{z_i}{z_j}$ is the solution $X$ of the relaxation in
-\cref{conic:ex:triangle}, and the bound obtained is $\frac94$.}
+\cref{conic:ex:triangle}.}
 \label{conic:fig:maxcut}
 \end{figure}
 

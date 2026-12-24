@@ -110,15 +110,20 @@ A linear program in general form (\cref{linear:def:program}) is the
 convex problem with $f_0(x)=\inner cx$ and
 $f_i(x)=\inner{g_i}x-h_i$: the right-hand sides $h_i$ of
 \cref{ch:linear} are now inside the functions $f_i$, and every
-inequality is written $f_i(x)\le0$. Three words change. The set
-$P=\{x:Gx\le h,\ Ax=b\}$, called the feasible set in \cref{ch:linear},
-is the constraint set $C$; a \emph{feasible} point must now also lie in
-$\dom f_0$, which makes no difference for a linear program, where
-$\dom f_0=\R^n$. An ``optimal solution'' of \cref{ch:linear} is called
-a \emph{solution} from here on, and a ``dual optimal solution'' a
-\emph{dual solution}. The multipliers keep their names and their
-signs: $\lambda\ge0$ for the inequalities, $\nu$ of any sign for the
-equalities.
+inequality is written $f_i(x)\le0$. Three expressions change.
+\begin{itemize}
+  \item The set $P=\{x:Gx\le h,\ Ax=b\}$, called the feasible set in
+        \cref{ch:linear}, is now the \emph{constraint set} $C$.
+  \item A \emph{feasible} point must also lie in $\dom f_0$. This makes
+        no difference for a linear program, where $\dom f_0=\R^n$.
+  \item An ``optimal solution'' of \cref{ch:linear} is called a
+        \emph{solution} from here on, and a ``dual optimal solution'' a
+        \emph{dual solution}.
+\end{itemize}
+The multipliers, introduced below for the problem
+\eqref{lagrangian:eq:problem}, keep the letters and the signs of
+\cref{ch:linear}: $\lambda\ge0$ for the inequalities, $\nu$ of any
+sign for the equalities.
 
 \begin{lemma}[The constraint set]
 \label{lagrangian:lem:constraint-set}
@@ -415,27 +420,26 @@ of the problems without duality gap}. The two requirements are
 different: \cref{lagrangian:sec:value} gives a convex problem with a
 gap, and one without gap and without Lagrange multiplier.
 
-\begin{pitfall}[Multipliers, and Lagrange multipliers]
+\begin{pitfall}[Two uses of ``multiplier'', two uses of ``gap'']
 \pagelabel{lagrangian:pit:multiplier}
-Two uses of one word must be kept apart. In
-\cref{lagrangian:def:dual}, the \emph{multipliers} are the variables
-$\lambda_i$ and $\nu_j$ of the Lagrangian: any numbers, as in
-\cref{ch:linear}, where every pair $(\lambda,\nu)$ with $\lambda\ge0$
-was a choice of multipliers. \emph{A Lagrange multiplier of the
-problem} is a particular value of these variables, one for which the
+In \cref{lagrangian:def:dual}, the \emph{multipliers} are the
+variables $\lambda_i$ and $\nu_j$ of the Lagrangian; as in
+\cref{linear:sec:dual}, each choice of their values gives a lower
+bound. \emph{A Lagrange multiplier of the problem} is a particular value of these variables, one for which the
 lower bound $\varphi(\lambda,\nu)$ is exact. In the example ``One
-variable, one constraint'' above, $\lambda=1$ is a value of the
-multiplier, with $\varphi(1)=\frac34<1=p_\star$, and the only Lagrange
-multiplier of the problem is $\lambda=2$.
+variable, one constraint'' above, $\lambda=1$ is a multiplier, with
+$\varphi(1)=\frac34<1=p_\star$; the only Lagrange multiplier is
+$\lambda=2$.
 
 The word \emph{gap} also has two uses. The duality gap
 $p_\star-d_\star$ of \cref{lagrangian:def:gap} is a number attached to
-the problem. \Cref{ch:linear} called duality gap of a feasible point
-$x$ and a dual feasible pair $(\lambda,\nu)$ the difference of their
-two values \eqref{linear:eq:gap}, which is here
-$f_0(x)-\varphi(\lambda,\nu)$; this second number, the \emph{gap of the
-pair}, is at least the first one, since
-$\varphi(\lambda,\nu)\le d_\star\le p_\star\le f_0(x)$.
+the \emph{problem}. In \cref{ch:linear}, the duality gap was attached to
+a feasible point $x$ and a dual feasible pair $(\lambda,\nu)$: the
+difference \eqref{linear:eq:gap} of their two values, here
+$f_0(x)-\varphi(\lambda,\nu)$. This second number is at least the first,
+since $\varphi(\lambda,\nu)\le d_\star\le p_\star\le f_0(x)$. In the
+example, the problem has the gap $0$; $x=\frac32$ and $\lambda=1$ have
+the gap $\frac94-\frac34=\frac32$.
 \end{pitfall}
 
 \begin{intuition}
@@ -444,10 +448,8 @@ the number $\varphi(\lambda,\nu)$ is a proven lower bound of the
 optimal value, and it is computed by a minimization without
 constraints. If a feasible point $x$ and a pair $(\lambda,\nu)$ satisfy
 $f_0(x)=\varphi(\lambda,\nu)$, then both are optimal, since
-$\varphi(\lambda,\nu)\le d_\star\le p_\star\le f_0(x)$. More generally
-the gap of the pair, $f_0(x)-\varphi(\lambda,\nu)$, bounds the error of
-$x$:
-$f_0(x)-p_\star\le f_0(x)-\varphi(\lambda,\nu)$. The algorithms of
+$\varphi(\lambda,\nu)\le d_\star\le p_\star\le f_0(x)$. More generally the gap of $x$ and $(\lambda,\nu)$ bounds the error of
+$x$: $f_0(x)-p_\star\le f_0(x)-\varphi(\lambda,\nu)$. The algorithms of
 \cref{ch:interior,ch:splitting} stop on this criterion.
 \end{intuition}
 
@@ -642,9 +644,10 @@ is dual feasible in the sense of \cref{lagrangian:def:dual}
 in the sense of \cref{ch:linear} ($G\tp\lambda+c=0$). This is exactly
 the dual program \eqref{linear:eq:dual-inequality} that
 \cref{linear:def:dual}(ii) attaches to a linear program in inequality
-form: the Lagrangian produces it, and the weak duality theorem of
-\cref{ch:linear} (\cref{linear:thm:weak}) is \cref{lagrangian:thm:weak}
-for this problem.
+form: the Lagrangian produces it. The inequality $d_\star\le p_\star$ of
+\cref{linear:thm:weak} is \cref{lagrangian:thm:weak} for this problem;
+\cref{linear:thm:weak} gives in addition the exact value of the
+difference, a sum of products of multipliers and slacks.
 
 \emph{With equalities.} For the general form \eqref{linear:eq:general},
 with the constraints $Gx\le h$ and $Ax=b$, the Lagrangian has one more
@@ -702,9 +705,11 @@ $s$ with the right-hand sides $(u,w)$. The admissible points for
 $(0,0)$ are the feasible points, so $v(0,0)=p_\star$. The value
 $v(u,w)=+\infty$ means that no point is admissible for $(u,w)$, and
 $v(u,w)=-\infty$ that the cost is unbounded below on the admissible
-points. A positive $u_i$ \emph{relaxes} the constraint $i$ (more points
-are admissible) and a negative $u_i$ \emph{tightens} it. For a linear
-program this is the function $v$ of \cref{linear:prop:sensitivity}.
+points. A positive $u_i$ \emph{relaxes} the constraint $i$: every
+feasible point stays admissible, and new points may become admissible. A
+negative $u_i$ \emph{tightens} the constraint. For a linear program,
+$f_i(x)\le u_i$ reads $\inner{g_i}x\le h_i+u_i$, and the value function
+is the function $v$ of \cref{linear:prop:sensitivity}.
 
 \begin{example*}[One variable, one constraint: the value function]
 For ``minimize $x^2$ subject to $1-x\le0$'' ($p=1$, $q=0$), a point $x$
@@ -1691,10 +1696,12 @@ convex sets. \Cref{linear:thm:strong} says more, and what it adds is
 special to linear programs and is not given by
 \cref{lagrangian:thm:slater}: a linear program with a finite value has
 a primal solution (\cref{linear:thm:existence}), and when the primal
-is infeasible and the dual feasible, $d_\star=+\infty$. Part (i)
-alone would not give even the common statement: the linear program ``minimize $x$ subject to
-$x\le0$ and $-x\le0$'' on $\R$ has the single feasible point $0$ and no
-Slater point. Its dual function is
+is infeasible and the dual feasible, $d_\star=+\infty$.
+
+Part (i) of \cref{lagrangian:thm:slater}, without the refined
+condition of part (ii), would not give even the common statement: the
+linear program ``minimize $x$ subject to $x\le0$ and $-x\le0$'' on $\R$
+has the single feasible point $0$ and no Slater point. Its dual function is
 $\varphi(\lambda)=\inf_x(1+\lambda_1-\lambda_2)x$, equal to $0$ if
 $\lambda_2=1+\lambda_1$ and to $-\infty$ otherwise; so
 $d_\star=0=p_\star$, attained for instance at $\lambda=(0,1)$.
@@ -1829,10 +1836,13 @@ $0\in\subd\abs\cdot(x)-\lambda$, that is, $\lambda\in\subd\abs\cdot(x)$.
 The constraint is $x\ge1$, so $p_\star=1$, attained at $x=1$ only.
 Since $\varphi(1)=1=p_\star$, the price $\lambda=1$ is a Lagrange
 multiplier. For this price the solution $x=1$ is one of the minimizers
-of the Lagrangian, but not the only one: the points of $[0,1)$
-minimize the Lagrangian and are not feasible. A minimizer of the
-Lagrangian for the optimal price need not be a solution; the KKT
-conditions below add what is missing.
+of the Lagrangian, but not the only one. The points of $[0,1)$ minimize
+the Lagrangian and are not feasible; the points $x>1$ minimize the
+Lagrangian and are feasible, and their cost $x>1$ is not optimal. So a
+minimizer of the Lagrangian for the optimal price need not be a
+solution. The KKT conditions below add the two missing conditions:
+feasibility, which excludes $x<1$, and $\lambda f_1(x)=0$, that is,
+$1-x=0$, which excludes $x>1$.
 \end{example*}
 
 \begin{theorem}[Karush--Kuhn--Tucker conditions]
