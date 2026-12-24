@@ -1,6 +1,3886 @@
+% Chapter 16: Optimal Transport
 \chapter{Optimal Transport}
 \label{ch:transport}
+\chaptersubtitle{Moving one distribution onto another at the least cost}
 
-\begin{chapterplan}
-See \texttt{PLAN.md} for the planned contents.
-\end{chapterplan}
+\begin{chapterintro}
+Two histograms can differ in two ways: the bars can have different
+heights, or the same bars can sit at different places. The divergences
+met so far (\cref{ch:mirror}) see only the first: they compare the two
+weights given to each point, and do not know whether two points are
+close or far apart. Optimal transport compares distributions through
+the ground they live on. One distribution is seen as a pile of mass to
+be carried, the other as the places where the mass is needed; a
+\emph{transport plan} says how much mass goes from each source to each
+destination, and its cost adds, over all routes, the mass carried
+times the cost of the route. The least cost is a distance between the
+two distributions when the cost of a route is a distance between its
+ends.
+
+The chapter brings together the two halves of the book. The problem is
+a linear program, and everything \cref{ch:linear} proves applies to
+it: an optimal plan exists and can be chosen with few routes, the dual
+variables are prices, and a plan is optimal exactly when mass travels
+only on the routes that the prices make worthwhile. For large problems
+the linear program is replaced by a smoothed one, in which a multiple
+of the divergence of the entropy (\cref{mirror:def:bregman}) is added
+to the cost; its solution is computed by an iteration that only
+rescales the rows and the columns of a matrix, and whose convergence
+is proved with a contraction argument.
+
+You will learn:
+\begin{itemize}
+  \item the \emph{transport problem} between two finite distributions
+        as a linear program in standard form: existence of an optimal
+        plan, and of one that uses at most $m+n-1$ routes for $m$
+        sources and $n$ destinations;
+  \item its \emph{dual}: one price for each source and each
+        destination, and \emph{complementary slackness}: mass travels
+        only on the routes whose cost equals the sum of the two
+        prices;
+  \item the \emph{Wasserstein distances} $W_p$ (the $p$-th root of the
+        least cost when a route costs the $p$-th power of its length),
+        the proof that they are distances, their computation on the
+        line by sorting, and the formula that writes $W_1$ as a
+        largest difference of averages of a function whose slopes are
+        at most $1$;
+  \item the \emph{entropic regularization}: the cost plus $\eps$ times
+        the Kullback--Leibler divergence between the plan and the plan
+        that ignores the costs; its unique solution, which is a matrix
+        with positive entries of the form
+        $\diag(u)\,K\,\diag(v)$, its dual, and what happens as
+        $\eps\to0$;
+  \item \emph{Sinkhorn's algorithm}, which finds the two vectors $u$
+        and $v$ by correcting the row sums and the column sums in
+        turn, and the proof of its linear convergence (the error is
+        multiplied at each step by a constant smaller than $1$) with
+        \emph{Hilbert's metric}, a distance between positive vectors
+        that does not change when a vector is multiplied by a positive
+        number.
+\end{itemize}
+\prerequisites{Linear programs: standard form, basic feasible
+solutions, duality and complementary slackness (\cref{ch:linear}); the
+entropy and its Bregman divergence, which is the Kullback--Leibler
+divergence (\cref{mirror:ex:bregman}); the inequality $\log s\le s-1$
+and Pinsker's inequality (\cref{conjugates:ex:entropy,%
+conjugates:ex:pinsker}); compactness in $\R^n$.}
+\end{chapterintro}
+
+\input{figures/transport-data}%
+
+\emph{Notation of the chapter.} There are $m\ge1$ sources and $n\ge1$
+destinations; the index $i$ runs over the sources and $j$ over the
+destinations. The set of real matrices with $m$ rows and $n$ columns
+is $\R^{m\times n}$, and for $C,P\in\R^{m\times n}$,
+\[
+  \inner CP=\sum_{i=1}^m\sum_{j=1}^nC_{ij}P_{ij}
+\]
+is their inner product, entry by entry. The vector of $\R^n$ whose
+coordinates are all equal to $1$ is $\mathbf 1_n$, or $\mathbf 1$ when
+its size is clear; so $P\mathbf 1_n\in\R^m$ is the vector of the row
+sums of $P$ and $P\tp\mathbf 1_m\in\R^n$ the vector of its column
+sums. A \emph{probability vector} is a point of the simplex
+$\simplex m=\{a\in\R^m:a_i\ge0\text{ for all }i,\ \sum_ia_i=1\}$.
+Inequalities between vectors or matrices hold entry by entry, and
+$\R^n_{>0}$ is the set of the vectors of $\R^n$ whose coordinates are
+all positive. For a matrix $C$,
+$\norm C_\infty=\max_{i,j}\abs{C_{ij}}$ is its largest entry in
+absolute value. In this chapter the letters $\mu$ and $\nu$ denote
+measures, and $\alpha$, $\beta$ denote vectors of prices; the letter
+$\nu$ is not a multiplier here.
+
+\section{The transport problem}
+\label{transport:sec:problem}
+
+\subsection{Three bakeries and three caf\'es}
+
+A town has three bakeries and three caf\'es. Each morning the
+bakeries produce the bread that the caf\'es need: bakery~$1$ bakes
+half of the total, bakery~$2$ three tenths and bakery~$3$ two tenths,
+while the caf\'es need two tenths, four tenths and four tenths of the
+total. With the total as the unit of mass, the productions and the
+needs are the probability vectors
+\[
+  a=(0.5,\ 0.3,\ 0.2),\qquad b=(0.2,\ 0.4,\ 0.4).
+\]
+Carrying one unit of mass from bakery $i$ to caf\'e $j$ costs
+$C_{ij}$, where
+\begin{equation}
+\label{transport:eq:bakery-cost}
+  C=\begin{pmatrix}2&4&5\\3&1&4\\5&3&2\end{pmatrix}
+\end{equation}
+(bakery~$1$ is near caf\'e~$1$, bakery~$2$ next to caf\'e~$2$, and
+bakery~$3$ near caf\'e~$3$). A way of supplying the caf\'es is a table
+$P$ with three rows and three columns: $P_{ij}\ge0$ is the mass
+carried from bakery $i$ to caf\'e $j$. Bakery $i$ ships all its
+production, so the row $i$ of $P$ sums to $a_i$; caf\'e $j$ receives
+what it needs, so the column $j$ sums to $b_j$. The cost of the table
+is $\sum_{i,j}C_{ij}P_{ij}=\inner CP$. Which table is the cheapest?
+
+Two tables are easy to write. In the first, every caf\'e is supplied
+by the three bakeries in proportion to their productions:
+$P_{ij}=a_ib_j$. In the second, the bakeries are served in order:
+bakery~$1$ supplies caf\'e~$1$ fully, then caf\'e~$2$ with what is
+left, and so on. They are
+\[
+  ab\tp=\begin{pmatrix}0.10&0.20&0.20\\0.06&0.12&0.12\\
+  0.04&0.08&0.08\end{pmatrix},\qquad
+  \begin{pmatrix}0.2&0.3&0\\0&0.1&0.2\\0&0&0.2\end{pmatrix},
+\]
+with costs
+$\inner C{ab\tp}=0.2+0.8+1.0+0.18+0.12+0.48+0.2+0.24+0.16=\trBakIndep$
+and $0.4+1.2+0.1+0.8+0.4=\trBakNW$. Neither is the cheapest:
+\cref{transport:ex:bakery-lp} finds a table of cost $2.5$ and
+\cref{transport:ex:bakery-dual} proves, with prices, that no table
+does better.
+
+\subsection{Plans and their cost}
+
+The general problem replaces the bakeries by $m$ sources carrying the
+masses $a_1,\dots,a_m$ and the caf\'es by $n$ destinations needing the
+masses $b_1,\dots,b_n$. Only the masses and the costs of the routes
+enter the problem; where the sources and the destinations are located
+matters only through the costs. When they are points of a space, the
+masses and the points together are described by a measure, and this
+is how the problem is used to compare two distributions.
+
+\begin{definition}[Transport problem]
+\label{transport:def:problem}
+Let $m,n\ge1$, $a\in\simplex m$, $b\in\simplex n$, and let
+$C\in\R^{m\times n}$ be a matrix, called the \emph{cost matrix}.
+\begin{enumerate}
+  \item A \emph{transport plan} from $a$ to $b$, or \emph{coupling} of
+        $a$ and $b$, is a matrix $P\in\R^{m\times n}$ with
+        \begin{equation}
+        \label{transport:eq:marginals}
+          P_{ij}\ge0\ \text{ for all }i,j,\qquad
+          \sum_{j=1}^nP_{ij}=a_i\ \ (i=1,\dots,m),\qquad
+          \sum_{i=1}^mP_{ij}=b_j\ \ (j=1,\dots,n),
+        \end{equation}
+        that is, $P\ge0$, $P\mathbf 1_n=a$ and $P\tp\mathbf 1_m=b$.
+        The vectors $a$ and $b$ are the \emph{marginals} of $P$. The
+        set of the transport plans is written $\Pi(a,b)$.
+  \item The \emph{cost} of a plan $P$ is
+        $\inner CP=\sum_{i,j}C_{ij}P_{ij}$. The \emph{transport
+        problem} is
+        \begin{equation}
+        \label{transport:eq:problem}
+          \text{minimize}\quad\inner CP\qquad\text{subject to}\quad
+          P\in\Pi(a,b) ,
+        \end{equation}
+        its optimal value is written
+        $\mathrm{OT}(a,b)=\inf\{\inner CP:P\in\Pi(a,b)\}$ (the cost
+        matrix $C$ is understood), and an \emph{optimal plan} is a
+        plan whose cost is $\mathrm{OT}(a,b)$.
+  \item Let $x_1,\dots,x_m$ be distinct points of $\R^r$ ($r\ge1$)
+        and $y_1,\dots,y_n$ distinct points of $\R^r$. The
+        \emph{discrete measures} with these points and the weights $a$
+        and $b$ are
+        \[
+          \mu=\sum_{i=1}^ma_i\delta_{x_i},\qquad
+          \nu=\sum_{j=1}^nb_j\delta_{y_j},
+        \]
+        where $\delta_x$ is the Dirac measure at $x$: for a set
+        $S\subset\R^r$, $\mu(S)=\sum_{i:\,x_i\in S}a_i$ is the mass
+        that $\mu$ puts in $S$ (\measure{Example~4.7}). A
+        \emph{coupling of $\mu$ and $\nu$} is a transport plan from
+        $a$ to $b$, and the transport problem between $\mu$ and $\nu$
+        for a function $c:\R^r\times\R^r\to\R$ is the problem
+        \eqref{transport:eq:problem} with the cost matrix
+        $C_{ij}=c(x_i,y_j)$.
+\end{enumerate}
+\end{definition}
+
+In the language of probability, a coupling of $\mu$ and $\nu$ is the
+table of the joint law of a pair of random variables $(X,Y)$ in which
+$X$ has law $\mu$ and $Y$ has law $\nu$: $P_{ij}$ is the probability
+that $X=x_i$ and $Y=y_j$, and the cost $\inner CP$ is the expectation
+$\E[c(X,Y)]$. The plan $ab\tp$ is the joint law of independent $X$
+and $Y$, and we call it the \emph{independent plan}.
+
+\begin{example}[Plans of the bakeries]
+\label{transport:ex:bakery-plans}
+For the bakeries, $m=n=3$ and the two tables written above are
+transport plans: their entries are non-negative, and for the second
+one the row sums are $0.2+0.3=0.5$, $0.1+0.2=0.3$, $0.2$ and the
+column sums are $0.2$, $0.3+0.1=0.4$, $0.2+0.2=0.4$. The matrix with
+$P_{11}=0.5$, $P_{22}=0.3$, $P_{33}=0.2$ and zeros elsewhere, in
+which each bakery supplies only the nearest caf\'e, has the right row
+sums but its column sums are $(0.5,0.3,0.2)\ne b$: it is not a
+transport plan from $a$ to $b$. \Cref{transport:fig:bakeries} shows
+the independent plan and the plan that will turn out to be optimal.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[scale=0.92]
+  \foreach \y/\i/\w in {3.2/1/0.5, 1.6/2/0.3, 0/3/0.2}{
+    \node[circle, draw=bookaccent, thick, inner sep=1.5pt,
+      minimum size=5.5mm] (s\i) at (0,\y) {\small$\i$};
+    \node[anchor=east, font=\small] at (-0.4,\y) {$a_\i=\w$};
+  }
+  \foreach \y/\j/\w in {3.2/1/0.2, 1.6/2/0.4, 0/3/0.4}{
+    \node[rectangle, draw=bookexample, thick, inner sep=1.5pt,
+      minimum size=5mm] (d\j) at (3.6,\y) {\small$\j$};
+    \node[anchor=west, font=\small] at (4.0,\y) {$b_\j=\w$};
+  }
+  \foreach \i/\j/\w in {1/1/1.0, 1/2/2.0, 1/3/2.0, 2/1/0.6, 2/2/1.2,
+      2/3/1.2, 3/1/0.4, 3/2/0.8, 3/3/0.8}{
+    \draw[black!55, line width=\w pt] (s\i) -- (d\j);
+  }
+  \node[font=\small] at (1.8,-0.9) {cost $\trBakIndep$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=0.92]
+  \foreach \y/\i/\w in {3.2/1/0.5, 1.6/2/0.3, 0/3/0.2}{
+    \node[circle, draw=bookaccent, thick, inner sep=1.5pt,
+      minimum size=5.5mm] (s\i) at (0,\y) {\small$\i$};
+    \node[anchor=east, font=\small] at (-0.4,\y) {$a_\i=\w$};
+  }
+  \foreach \y/\j/\w in {3.2/1/0.2, 1.6/2/0.4, 0/3/0.4}{
+    \node[rectangle, draw=bookexample, thick, inner sep=1.5pt,
+      minimum size=5mm] (d\j) at (3.6,\y) {\small$\j$};
+    \node[anchor=west, font=\small] at (4.0,\y) {$b_\j=\w$};
+  }
+  \draw[bookpitfall, line width=2.0pt] (s1) -- (d1)
+    node[pos=0.5, above, font=\scriptsize, black] {$0.2$};
+  \draw[bookpitfall, line width=1.0pt] (s1) -- (d2)
+    node[pos=0.3, above right=-2pt, font=\scriptsize, black] {$0.1$};
+  \draw[bookpitfall, line width=2.0pt] (s1) -- (d3)
+    node[pos=0.8, below left=-1pt, font=\scriptsize, black] {$0.2$};
+  \draw[bookpitfall, line width=3.0pt] (s2) -- (d2)
+    node[pos=0.18, below, font=\scriptsize, black] {$0.3$};
+  \draw[bookpitfall, line width=2.0pt] (s3) -- (d3)
+    node[pos=0.5, below, font=\scriptsize, black] {$0.2$};
+  \node[font=\small] at (1.8,-0.9) {cost $2.5$};
+\end{tikzpicture}
+\caption{Two transport plans of the bakeries (blue circles, with their
+productions) to the caf\'es (orange squares, with their needs). The
+width of a line is proportional to the mass carried on the route.
+Left: the independent plan $ab\tp$ uses the nine routes (grey). Right:
+the plan of \cref{transport:ex:bakery-lp} uses five routes (red), with
+the masses written on them.}
+\label{transport:fig:bakeries}
+\end{figure}
+
+\begin{pitfall}[A plan is not a map]
+\pagelabel{transport:pit:map}
+A transport plan may split the mass of a source between several
+destinations, and sometimes must. With one source and two
+destinations, $a=(1)$ and $b=(0.5,0.5)$, the only matrix with
+$P_{11}+P_{12}=1$, $P_{11}=0.5$, $P_{12}=0.5$ is $P=(0.5\ \ 0.5)$: the
+source sends half of its mass to each destination, and no rule
+``source $i$ goes to destination $\sigma(i)$'' describes this plan.
+The problem in which each source must go to a single destination
+(Monge's problem) may have no admissible solution; the problem with
+plans (Kantorovich's problem), which is the one of this chapter,
+always has one, as the next proposition shows.
+\end{pitfall}
+
+\subsection{A linear program in standard form}
+
+The unknown of \eqref{transport:eq:problem} is a matrix, the cost is
+linear in its entries, and the constraints
+\eqref{transport:eq:marginals} are $m+n$ linear equations and the
+sign conditions $P_{ij}\ge0$. This is the standard form of
+\cref{linear:def:program}(iv), once the entries of $P$ are listed in a
+vector. We list them row after row:
+\begin{equation}
+\label{transport:eq:vec}
+  \operatorname{vec}(P)=(P_{11},\dots,P_{1n},\ P_{21},\dots,P_{2n},\
+  \dots,\ P_{m1},\dots,P_{mn})\in\R^{mn},
+\end{equation}
+and we index the coordinates of $\R^{mn}$ by the pairs $(i,j)$. The
+$m+n$ equations become $A_{m,n}\operatorname{vec}(P)=(a,b)$, where
+$(a,b)\in\R^{m+n}$ is the vector $a$ followed by the vector $b$, and
+$A_{m,n}$ is the matrix with $m+n$ rows and $mn$ columns whose column
+$(i,j)$ has the entry $1$ in the row $i$ (the equation of source $i$)
+and in the row $m+j$ (the equation of destination $j$), and $0$
+elsewhere. For two sources and three destinations, with the columns
+in the order $(1,1),(1,2),(1,3),(2,1),(2,2),(2,3)$,
+\[
+  A_{2,3}=\begin{pmatrix}
+  1&1&1&0&0&0\\0&0&0&1&1&1\\ \hline
+  1&0&0&1&0&0\\0&1&0&0&1&0\\0&0&1&0&0&1\end{pmatrix}.
+\]
+The first two rows give the row sums $P_{11}+P_{12}+P_{13}$ and
+$P_{21}+P_{22}+P_{23}$, the last three the column sums $P_{11}+P_{21}$,
+$P_{12}+P_{22}$, $P_{13}+P_{23}$. The sum of the first two rows of
+$A_{2,3}$ equals the sum of the last three: the five equations are not
+independent, because both groups compute the total mass. The next
+proposition says that this is the only relation, and draws the
+consequences of \cref{ch:linear}.
+
+\begin{proposition}[The transport problem as a linear program]
+\label{transport:prop:lp}
+Let $m,n\ge1$, $a\in\simplex m$, $b\in\simplex n$ and
+$C\in\R^{m\times n}$.
+\begin{enumerate}
+  \item \emph{Standard form.} Through the map $\operatorname{vec}$ of
+        \eqref{transport:eq:vec}, the transport problem
+        \eqref{transport:eq:problem} is the linear program in standard
+        form \eqref{linear:eq:standard} with $mn$ unknowns, the cost
+        vector $\operatorname{vec}(C)$, the matrix $A_{m,n}$ and the
+        right-hand side $(a,b)$.
+  \item \emph{Existence.} The set $\Pi(a,b)$ is convex, compact, and
+        contains $ab\tp$. The value $\mathrm{OT}(a,b)$ is finite and
+        an optimal plan exists.
+  \item \emph{Rank.} The matrix $A_{m,n}$ has rank $m+n-1$. The matrix
+        $\bar A_{m,n}$ obtained by deleting its last row (the equation
+        of the destination $n$) has $m+n-1$ rows and rank $m+n-1$, and
+        a matrix $P\ge0$ belongs to $\Pi(a,b)$ if and only if it
+        satisfies the $m+n-1$ remaining equations.
+  \item \emph{Sparse optimal plans.} There is an optimal plan that is
+        an extreme point of $\Pi(a,b)$ and has at most $m+n-1$
+        positive entries.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The idea: (i) is a matter of writing; (ii) follows from the existence
+theorem of linear programs once the cost is bounded below; (iii) is a
+computation on the rows of $A_{m,n}$; and (iv) is the theorem on basic
+feasible solutions, applied to the system without its redundant
+equation.
+
+\emph{Step 1: (i).} For $P\in\R^{m\times n}$, the coordinate of
+$A_{m,n}\operatorname{vec}(P)$ in a row $i\le m$ is the sum of the
+$P_{ij}$ over the columns $(i,j)$ that have a $1$ in this row, that
+is, $\sum_jP_{ij}$; in a row $m+j$ it is $\sum_iP_{ij}$. So
+$A_{m,n}\operatorname{vec}(P)=(a,b)$ is the pair of conditions
+$P\mathbf 1_n=a$, $P\tp\mathbf 1_m=b$, and $\operatorname{vec}(P)\ge0$
+is $P\ge0$. The cost is
+$\inner CP=\inner{\operatorname{vec}(C)}{\operatorname{vec}(P)}$,
+because both sides are $\sum_{i,j}C_{ij}P_{ij}$. Hence
+\eqref{transport:eq:problem} is the program
+\eqref{linear:eq:standard} with these data.
+
+\emph{Step 2: (ii).} The matrix $ab\tp$ has the entries
+$a_ib_j\ge0$, the row sums $\sum_ja_ib_j=a_i\sum_jb_j=a_i$ and the
+column sums $\sum_ia_ib_j=b_j\sum_ia_i=b_j$; so
+$ab\tp\in\Pi(a,b)$. By (i), $\Pi(a,b)$ is the feasible set of a
+linear program, a polyhedron, hence closed and convex (the remarks
+that follow \cref{linear:def:program}). For $P\in\Pi(a,b)$, each
+entry satisfies $0\le P_{ij}\le\sum_jP_{ij}=a_i\le1$, so $\Pi(a,b)$ is
+bounded; therefore, by the Heine--Borel theorem
+(\topo{Theorem~11.7}), $\Pi(a,b)$ is compact. For $P\in\Pi(a,b)$,
+\[
+  \inner CP\ge-\sum_{i,j}\abs{C_{ij}}P_{ij}
+  \ge-\norm C_\infty\sum_{i,j}P_{ij}
+  =-\norm C_\infty\sum_ia_i=-\norm C_\infty .
+\]
+So the optimal value satisfies
+$-\norm C_\infty\le\mathrm{OT}(a,b)\le\inner C{ab\tp}$: the value is finite;
+therefore, by \cref{linear:thm:existence}, the program has an optimal
+solution, which is an optimal plan.
+
+\emph{Step 3: the rank is at most $m+n-1$.} Let
+$\rho_1,\dots,\rho_m$ be the first $m$ rows of $A_{m,n}$ and
+$\sigma_1,\dots,\sigma_n$ the last $n$ rows, as vectors of $\R^{mn}$.
+The coordinate $(i,j)$ of $\rho_k$ is $1$ if $k=i$ and $0$ otherwise;
+the coordinate $(i,j)$ of $\sigma_l$ is $1$ if $l=j$ and $0$
+otherwise. Hence the coordinate $(i,j)$ of
+$\rho_1+\dots+\rho_m$ is $1$, and so is the coordinate $(i,j)$ of
+$\sigma_1+\dots+\sigma_n$:
+\begin{equation}
+\label{transport:eq:relation}
+  \rho_1+\dots+\rho_m=\sigma_1+\dots+\sigma_n .
+\end{equation}
+So $\sigma_n$ is a linear combination of the $m+n-1$ other rows, and
+the span of the rows of $A_{m,n}$ is the span of
+$\rho_1,\dots,\rho_m,\sigma_1,\dots,\sigma_{n-1}$, the rows of
+$\bar A_{m,n}$. The rank of a matrix is the dimension of the span of
+its rows (\linalg{Theorem~3.34}); so
+$\rank A_{m,n}=\rank\bar A_{m,n}\le m+n-1$.
+
+\emph{Step 4: the rows of $\bar A_{m,n}$ are linearly independent.}
+Let $s_1,\dots,s_m$ and $t_1,\dots,t_{n-1}$ be real numbers with
+$\sum_{k=1}^ms_k\rho_k+\sum_{l=1}^{n-1}t_l\sigma_l=0$. The coordinate
+$(i,n)$ of this vector is $s_i$, because $\rho_i$ is the only one of
+these rows with a non-zero coordinate $(i,n)$ (the row $\sigma_n$ is
+absent). So $s_i=0$ for every $i$. The coordinate $(1,j)$, for
+$j\le n-1$, is then $s_1+t_j=t_j$; so $t_j=0$ for every $j\le n-1$.
+The $m+n-1$ rows are linearly independent, and
+$\rank\bar A_{m,n}=m+n-1$. With Step~3, $\rank A_{m,n}=m+n-1$.
+
+\emph{Step 5: the last equation is redundant.} Let $P\ge0$ satisfy
+the $m$ equations of the sources and the equations of the
+destinations $1,\dots,n-1$. Then the total mass, computed by rows and
+by columns, gives
+\[
+  \sum_{i=1}^mP_{in}=\sum_{i,j}P_{ij}-\sum_{j=1}^{n-1}\sum_{i}P_{ij}
+  =\sum_ia_i-\sum_{j=1}^{n-1}b_j=1-(1-b_n)=b_n ,
+\]
+which is the equation of the destination $n$. So $P\in\Pi(a,b)$. The
+converse is clear, and (iii) is proved.
+
+\emph{Step 6: (iv).} By Steps~1 and~5, the transport problem is the
+program in standard form with the matrix $\bar A_{m,n}$, which has
+$q=m+n-1\ge1$ rows and rank $q$ (Step~4), and its optimal value is
+finite (Step~2). Therefore, by \cref{linear:thm:vertices}(iii), some
+basic feasible solution $\operatorname{vec}(\bar P)$ is an optimal
+solution. By \cref{linear:def:basic}(ii), a basic solution has all its
+coordinates equal to $0$ outside a basis, which is a set of $q$
+indices; so $\bar P$ has at most $q=m+n-1$ non-zero entries, and they
+are positive since $\bar P\ge0$. By \cref{linear:thm:vertices}(i),
+$\operatorname{vec}(\bar P)$ is an extreme point of the feasible set,
+and since $\operatorname{vec}$ is a linear bijection of
+$\R^{m\times n}$ onto $\R^{mn}$, $\bar P$ is an extreme point of
+$\Pi(a,b)$.
+\end{proof}
+
+\begin{example}[The cheapest plan of the bakeries]
+\label{transport:ex:bakery-lp}
+For the bakeries $m+n-1=5$: among the $\binom95=126$ sets of five
+routes, those for which the five columns of $\bar A_{3,3}$ are
+linearly independent are the bases, and the script
+\texttt{tools/transport\_data.py} computes the basic solution of each
+of them. The plans obtained (the basic feasible solutions) are
+$\trBakVertices$ in number, with costs between $2.5$ and $\trBakWorst$;
+by \cref{linear:thm:vertices}(iii) the smallest of these costs is
+$\mathrm{OT}(a,b)$. It is attained by one of them only,
+\begin{equation}
+\label{transport:eq:bakery-plan}
+  P_\star=\begin{pmatrix}0.2&0.1&0.2\\0&0.3&0\\0&0&0.2\end{pmatrix},
+  \qquad
+  \inner C{P_\star}=2(0.2)+4(0.1)+5(0.2)+1(0.3)+2(0.2)=2.5 ,
+\end{equation}
+and the next smallest cost is $\trBakSecond$. So
+$\mathrm{OT}(a,b)=2.5$, and $P_\star$, the plan on the right of
+\cref{transport:fig:bakeries}, has exactly $m+n-1=5$ positive
+entries. Bakeries~$2$ and~$3$ supply only their neighbours, and the
+large bakery~$1$ supplies its neighbour and fills what is missing
+elsewhere, even on the expensive route to caf\'e~$3$.
+\end{example}
+
+\bookroom{4cm}
+\begin{example*}[Not every optimal plan is sparse]
+\pagelabel{transport:ex:not-sparse}
+Statement (iv) says that \emph{some} optimal plan has at most $m+n-1$
+positive entries. Let all the costs be equal, $C_{ij}=1$. Every plan
+has the cost $\sum_{i,j}P_{ij}=1$, so every plan is optimal, and for
+the bakeries the independent plan $ab\tp$ is an optimal plan with
+$9>5$ positive entries.
+\end{example*}
+
+\begin{example*}[Different total masses: no plan]
+\pagelabel{transport:ex:unbalanced}
+The hypothesis that $a$ and $b$ have the same sum is necessary. If
+$P\ge0$ has the row sums $a$ and the column sums $b$, the sum of all
+its entries is both $\sum_ia_i$ and $\sum_jb_j$. For $a=(0.5,0.5)$ and
+$b=(0.5,0.4)$ these numbers are $1$ and $0.9$: no matrix has these
+marginals, and the linear program is infeasible.
+\end{example*}
+
+For two sources and two destinations the set of the plans can be
+drawn, because $m+n-1=3$ independent equations on $4$ unknowns leave
+one free parameter.
+
+\begin{example}[Two sources and two destinations: a segment of plans]
+\label{transport:ex:segment}
+Let $a=(0.6,0.4)$, $b=(0.5,0.5)$, and let $t=P_{11}$. The equations
+$P_{11}+P_{12}=0.6$, $P_{11}+P_{21}=0.5$, $P_{21}+P_{22}=0.4$ give
+\begin{equation}
+\label{transport:eq:segment}
+  P(t)=\begin{pmatrix}t&0.6-t\\0.5-t&t-0.1\end{pmatrix},
+\end{equation}
+and the four entries are non-negative exactly when $0.1\le t\le0.5$.
+So $\Pi(a,b)=\{P(t):0.1\le t\le0.5\}$ is a segment. Its two ends
+\[
+  P(0.1)=\begin{pmatrix}0.1&0.5\\0.4&0\end{pmatrix},\qquad
+  P(0.5)=\begin{pmatrix}0.5&0.1\\0&0.4\end{pmatrix}
+\]
+are its extreme points, and each has $3=m+n-1$ positive entries, as
+\cref{transport:prop:lp}(iv) announces; the independent plan is
+$ab\tp=P(\trSegIndep)$. For the cost matrix
+$C=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ (staying in place is free,
+changing place costs $1$),
+\[
+  \inner C{P(t)}=(0.6-t)+(0.5-t)=1.1-2t ,
+\]
+which is smallest at $t=0.5$: the optimal plan is $P(0.5)$ and
+$\mathrm{OT}(a,b)=0.1$. Only the mass $0.1$ that the first source has
+in excess moves (\cref{transport:fig:segment}).
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9.2cm, height=4.6cm, xmin=0.02, xmax=0.58,
+    ymin=-0.08, ymax=1.05, xlabel={$t=P_{11}$},
+    ylabel={$\inner C{P(t)}$}, xtick={0.1,0.3,0.5},
+    ytick={0.1,0.5,0.9}, tick label style={font=\scriptsize},
+    label style={font=\small}, clip=false]
+  \addplot[bookaccent, very thick, domain=0.1:0.5, samples=2]
+    {1.1-2*x};
+  \addplot[black!40, thin, dashed] coordinates {(0.1,-0.08) (0.1,0.9)};
+  \addplot[black!40, thin, dashed] coordinates {(0.5,-0.08) (0.5,0.1)};
+  \addplot[only marks, mark=*, mark size=2.2pt, bookaccent]
+    coordinates {(0.1,0.9)};
+  \addplot[only marks, mark=*, mark size=2.2pt, bookpitfall]
+    coordinates {(0.5,0.1)};
+  \addplot[only marks, mark=o, mark size=2.2pt, thick, black]
+    coordinates {(0.3,0.5)};
+  \node[font=\scriptsize, anchor=west] at (axis cs:0.115,0.93)
+    {$P(0.1)$};
+  \node[font=\scriptsize, anchor=south west, bookpitfall]
+    at (axis cs:0.505,0.12) {$P(0.5)$};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:0.305,0.52)
+    {$ab\tp$};
+\end{axis}
+\end{tikzpicture}
+\caption{The plans of \cref{transport:ex:segment} form the segment
+$0.1\le t\le0.5$; the blue line is their cost $1.1-2t$. The cost is
+largest at the extreme point $P(0.1)$ (blue dot) and smallest at the
+extreme point $P(0.5)$ (red dot); the circle is the independent
+plan.}
+\label{transport:fig:segment}
+\end{figure}
+
+\section{Duality: prices}
+\label{transport:sec:duality}
+
+\subsection{The dual problem}
+
+A carrier offers to do the whole transport. The carrier charges
+$\alpha_i$ for each unit of mass picked up at the source $i$ and
+$\beta_j$ for each unit delivered at the destination $j$ (a price may
+be negative: the carrier then pays). Carrying a unit from $i$ to $j$
+through the carrier costs $\alpha_i+\beta_j$, and the offer is
+acceptable only if this is never more than the cost $C_{ij}$ of doing
+it oneself. Under this condition the carrier wants the largest
+income, which is $\sum_ia_i\alpha_i+\sum_jb_j\beta_j$ since all the
+mass $a_i$ leaves $i$ and all the mass $b_j$ arrives at $j$. This is
+the dual of the transport problem.
+
+\begin{theorem}[Duality for the transport problem]
+\label{transport:thm:duality}
+Let $m,n\ge1$, $a\in\simplex m$, $b\in\simplex n$ and
+$C\in\R^{m\times n}$. A pair of \emph{prices}
+$(\alpha,\beta)\in\R^m\times\R^n$ is \emph{feasible} if
+$\alpha_i+\beta_j\le C_{ij}$ for all $i,j$, and the \emph{dual
+transport problem} is
+\begin{equation}
+\label{transport:eq:dual}
+  \text{maximize}\quad\inner a\alpha+\inner b\beta\qquad
+  \text{subject to}\quad\alpha_i+\beta_j\le C_{ij}\ \
+  (i=1,\dots,m,\ j=1,\dots,n) .
+\end{equation}
+\begin{enumerate}
+  \item \emph{Weak duality.} For every plan $P\in\Pi(a,b)$ and every
+        feasible pair $(\alpha,\beta)$,
+        \begin{equation}
+        \label{transport:eq:gap}
+          \inner CP-\inner a\alpha-\inner b\beta
+          =\sum_{i=1}^m\sum_{j=1}^nP_{ij}\bigl(C_{ij}-\alpha_i-\beta_j
+          \bigr)\ \ge0 .
+        \end{equation}
+  \item \emph{Strong duality.} The dual problem has an optimal
+        solution, and its optimal value is the optimal value of the
+        transport problem:
+        \[
+          \mathrm{OT}(a,b)=\max\bigl\{\inner a\alpha+\inner b\beta:
+          \alpha_i+\beta_j\le C_{ij}\text{ for all }i,j\bigr\} .
+        \]
+  \item \emph{A free constant.} If $(\alpha,\beta)$ is feasible and
+        $t\in\R$, then $(\alpha+t\mathbf 1_m,\beta-t\mathbf 1_n)$ is
+        feasible and has the same value
+        $\inner a\alpha+\inner b\beta$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The plan: (i) is a direct computation with the marginals; (ii) is the
+strong duality theorem of linear programs, once
+\eqref{transport:eq:dual} is recognized as the dual of
+\cref{linear:def:dual}(iii); (iii) is a substitution.
+
+\emph{Step 1: (i).} Since the row $i$ of $P$ sums to $a_i$ and the
+column $j$ sums to $b_j$,
+\[
+  \inner a\alpha+\inner b\beta
+  =\sum_i\alpha_i\sum_jP_{ij}+\sum_j\beta_j\sum_iP_{ij}
+  =\sum_{i,j}P_{ij}(\alpha_i+\beta_j) .
+\]
+Subtracting this from $\inner CP=\sum_{i,j}P_{ij}C_{ij}$ gives the
+equality in \eqref{transport:eq:gap}. Each term of the sum is the
+product of $P_{ij}\ge0$ and of $C_{ij}-\alpha_i-\beta_j\ge0$; so the
+sum is $\ge0$.
+
+\emph{Step 2: the dual of \cref{ch:linear}.} By
+\cref{transport:prop:lp}(i) the transport problem is the program in
+standard form with the matrix $A_{m,n}$, the right-hand side $(a,b)$
+and the cost $\operatorname{vec}(C)$. Its dual
+\eqref{linear:eq:dual-standard} has an unknown $w\in\R^{m+n}$ (written
+$\nu$ in \cref{ch:linear}) and reads
+\[
+  \text{maximize}\quad-\inner{(a,b)}w\qquad\text{subject to}\quad
+  A_{m,n}\tp w+\operatorname{vec}(C)\ge0 .
+\]
+The coordinate $(i,j)$ of $A_{m,n}\tp w$ is the inner product of $w$
+with the column $(i,j)$ of $A_{m,n}$, which has a $1$ in the rows $i$
+and $m+j$ and $0$ elsewhere: it is $w_i+w_{m+j}$. Put
+$\alpha_i=-w_i$ and $\beta_j=-w_{m+j}$. The constraint becomes
+$-\alpha_i-\beta_j+C_{ij}\ge0$ for all $i,j$, and the objective
+becomes $\inner a\alpha+\inner b\beta$. So the dual of
+\cref{linear:def:dual}(iii) is the problem \eqref{transport:eq:dual},
+up to the change of sign $w=-(\alpha,\beta)$ of the unknown, which
+does not change the optimal value nor the existence of a solution.
+
+\emph{Step 3: (ii).} The primal is feasible: $ab\tp\in\Pi(a,b)$
+(\cref{transport:prop:lp}(ii)). The dual is feasible: with
+$c_0=\min_{i,j}C_{ij}$, the pair $\alpha=c_0\mathbf 1_m$, $\beta=0$
+satisfies $\alpha_i+\beta_j=c_0\le C_{ij}$. The program has
+$m+n\ge1$ constraints; therefore, by \cref{linear:thm:strong}(i), the
+primal and the dual both have an optimal solution and their optimal
+values are equal. By Step~2 this is (ii).
+
+\emph{Step 4: (iii).} The sums
+$(\alpha_i+t)+(\beta_j-t)=\alpha_i+\beta_j$ are unchanged, so the
+constraints still hold, and
+$\inner a{\alpha+t\mathbf 1}+\inner b{\beta-t\mathbf 1}
+=\inner a\alpha+\inner b\beta+t\sum_ia_i-t\sum_jb_j
+=\inner a\alpha+\inner b\beta$, because both sums of weights are $1$.
+\end{proof}
+
+The number $\inner CP-\inner a\alpha-\inner b\beta$ of
+\eqref{transport:eq:gap} is the duality gap of the pair $P$,
+$(\alpha,\beta)$ (\cref{linear:thm:weak}). It is zero exactly when
+every product in the sum is zero, which is the next statement.
+
+\begin{corollary}[Complementary slackness: the routes used]
+\label{transport:cor:slackness}
+Let $P\in\Pi(a,b)$ and let $(\alpha,\beta)$ be a feasible pair of
+prices. The following are equivalent:
+\begin{enumerate}
+  \item $P$ is an optimal plan and $(\alpha,\beta)$ is an optimal
+        solution of the dual problem \eqref{transport:eq:dual};
+  \item $\inner CP=\inner a\alpha+\inner b\beta$;
+  \item for all $i,j$: if $P_{ij}>0$, then
+        $\alpha_i+\beta_j=C_{ij}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\emph{(ii) $\Leftrightarrow$ (iii).} By \eqref{transport:eq:gap},
+$\inner CP-\inner a\alpha-\inner b\beta$ is a sum of the non-negative
+numbers $P_{ij}(C_{ij}-\alpha_i-\beta_j)$. This sum is $0$ if and only
+if each term is $0$, that is, if and only if
+$C_{ij}-\alpha_i-\beta_j=0$ whenever $P_{ij}\ne0$.
+
+\emph{(ii) $\Rightarrow$ (i).} Let $\tilde P\in\Pi(a,b)$. By
+\cref{transport:thm:duality}(i),
+$\inner C{\tilde P}\ge\inner a\alpha+\inner b\beta=\inner CP$; so $P$
+is optimal. Let $(\tilde\alpha,\tilde\beta)$ be feasible. By the same
+statement,
+$\inner a{\tilde\alpha}+\inner b{\tilde\beta}\le\inner CP
+=\inner a\alpha+\inner b\beta$; so $(\alpha,\beta)$ is optimal.
+
+\emph{(i) $\Rightarrow$ (ii).} By \cref{transport:thm:duality}(ii),
+the two optimal values are equal:
+$\inner CP=\mathrm{OT}(a,b)=\inner a\alpha+\inner b\beta$.
+\end{proof}
+
+This is \cref{linear:thm:slackness} for the transport problem: the
+multiplier of the sign constraint $P_{ij}\ge0$ is the \emph{slack}
+$C_{ij}-\alpha_i-\beta_j$ of the route $(i,j)$, and the product of
+the two vanishes.
+
+\begin{intuition}
+At optimal prices the carrier's offer is exactly as good as doing the
+work oneself: on every route that carries mass, the two prices add up
+to the cost of the route. A route whose cost is strictly larger than
+the sum of the prices at its two ends is not used by any optimal
+plan. To certify that a plan is optimal it is enough to exhibit
+prices that are feasible and that satisfy (iii) with the plan.
+\end{intuition}
+
+\bookroom{9cm}
+\begin{example}[The bakeries: prices that certify the plan]
+\label{transport:ex:bakery-dual}
+We look for prices that satisfy (iii) with the plan $P_\star$ of
+\eqref{transport:eq:bakery-plan}, whose positive entries are on the
+routes $(1,1)$, $(1,2)$, $(1,3)$, $(2,2)$, $(3,3)$. By
+\cref{transport:thm:duality}(iii) we may take $\alpha_1=0$. The five
+equations $\alpha_i+\beta_j=C_{ij}$ on these routes then give, one
+after the other,
+\begin{align*}
+  &\beta_1=C_{11}-\alpha_1=2,\qquad\beta_2=C_{12}-\alpha_1=4,\qquad
+   \beta_3=C_{13}-\alpha_1=5,\\
+  &\alpha_2=C_{22}-\beta_2=1-4=-3,\qquad
+   \alpha_3=C_{33}-\beta_3=2-5=-3 .
+\end{align*}
+These prices are feasible: on the four other routes,
+\[
+  \alpha_2+\beta_1=-1\le3,\qquad\alpha_2+\beta_3=2\le4,\qquad
+  \alpha_3+\beta_1=-1\le5,\qquad\alpha_3+\beta_2=1\le3 .
+\]
+Therefore, by \cref{transport:cor:slackness}, $P_\star$ is an optimal
+plan and $(\alpha,\beta)=\bigl((0,-3,-3),(2,4,5)\bigr)$ is an optimal
+pair of prices. The two values agree:
+$\inner a\alpha+\inner b\beta=0.3(-3)+0.2(-3)+0.2(2)+0.4(4)+0.4(5)
+=-1.5+4=2.5=\inner C{P_\star}$. This proves
+$\mathrm{OT}(a,b)=2.5$ by hand, without the enumeration of
+\cref{transport:ex:bakery-lp}.
+
+\emph{The optimal plan is unique.} Let $\tilde P$ be any optimal
+plan. By \cref{transport:cor:slackness}, (i)~$\Rightarrow$~(iii),
+applied to $\tilde P$ and the prices above, $\tilde P_{ij}=0$ on the
+four routes where the inequality is strict. Then the row $2$ gives
+$\tilde P_{22}=a_2=0.3$, the row $3$ gives $\tilde P_{33}=a_3=0.2$,
+the column $1$ gives $\tilde P_{11}=b_1=0.2$, the column $2$ gives
+$\tilde P_{12}=b_2-\tilde P_{22}=0.1$ and the column $3$ gives
+$\tilde P_{13}=b_3-\tilde P_{33}=0.2$: $\tilde P=P_\star$.
+\Cref{transport:fig:prices} shows the prices and the slacks.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \foreach \y/\i/\w in {3.4/1/0, 1.7/2/-3, 0/3/-3}{
+    \node[circle, draw=bookaccent, thick, inner sep=1.5pt,
+      minimum size=5.5mm] (s\i) at (0,\y) {\small$\i$};
+    \node[anchor=east, font=\small, bookaccent] at (-0.45,\y)
+      {$\alpha_\i=\w$};
+  }
+  \foreach \y/\j/\w in {3.4/1/2, 1.7/2/4, 0/3/5}{
+    \node[rectangle, draw=bookexample, thick, inner sep=1.5pt,
+      minimum size=5mm] (d\j) at (6.2,\y) {\small$\j$};
+    \node[anchor=west, font=\small, bookexample] at (6.65,\y)
+      {$\beta_\j=\w$};
+  }
+  \draw[black!45, densely dashed] (s2) -- (d1)
+    node[pos=0.8, fill=white, inner sep=1pt, font=\scriptsize, text=black]
+    {$4$};
+  \draw[black!45, densely dashed] (s2) -- (d3)
+    node[pos=0.75, fill=white, inner sep=1pt, font=\scriptsize, text=black]
+    {$2$};
+  \draw[black!45, densely dashed] (s3) -- (d1)
+    node[pos=0.6, fill=white, inner sep=1pt, font=\scriptsize, text=black]
+    {$6$};
+  \draw[black!45, densely dashed] (s3) -- (d2)
+    node[pos=0.3, fill=white, inner sep=1pt, font=\scriptsize, text=black]
+    {$2$};
+  \draw[bookpitfall, very thick] (s1) -- (d1);
+  \draw[bookpitfall, very thick] (s1) -- (d2);
+  \draw[bookpitfall, very thick] (s1) -- (d3);
+  \draw[bookpitfall, very thick] (s2) -- (d2);
+  \draw[bookpitfall, very thick] (s3) -- (d3);
+\end{tikzpicture}
+\caption{The optimal prices of \cref{transport:ex:bakery-dual}, at the
+bakeries (blue) and at the caf\'es (orange). On the five red routes
+the slack $C_{ij}-\alpha_i-\beta_j$ is $0$; these are the routes of
+the optimal plan. On the four dashed grey routes the slack, written
+in the middle of the dashes, is positive, and no optimal plan uses
+them.}
+\label{transport:fig:prices}
+\end{figure}
+
+The prices are \emph{shadow prices} in the sense of
+\cref{linear:prop:sensitivity}: they say how the least cost reacts to
+a change of the masses. If the production moves from $a$ to
+$\tilde a$ and the needs from $b$ to $\tilde b$ (two probability
+vectors again), part (i) of that proposition, with the dual solution
+$w=-(\alpha,\beta)$ of Step~2 above, gives
+\begin{equation}
+\label{transport:eq:sensitivity}
+  \mathrm{OT}(\tilde a,\tilde b)\ \ge\ \mathrm{OT}(a,b)
+  +\inner\alpha{\tilde a-a}+\inner\beta{\tilde b-b}
+\end{equation}
+for optimal prices $(\alpha,\beta)$ of the problem with the masses
+$a$, $b$. For the bakeries, if bakery~$2$ takes over $0.05$ of the
+production of bakery~$1$, the bound is
+$2.5+0.05(\alpha_2-\alpha_1)=2.5-0.15=2.35$, and the enumeration of
+the basic feasible solutions for $\tilde a=(0.45,0.35,0.2)$ gives
+$\mathrm{OT}(\tilde a,b)=\trBakSens$: here the bound is an equality.
+Production is worth $3$ units of cost more at bakery~$2$ than at
+bakery~$1$.
+
+\begin{example*}[Prices need not be unique up to a constant]
+\pagelabel{transport:ex:prices-not-unique}
+In \cref{transport:ex:bakery-dual} the five equations determine the
+prices once $\alpha_1$ is chosen. This fails when the optimal plan
+uses fewer than $m+n-1$ routes. Let $a=b=(0.5,0.5)$ and
+$C=\begin{pmatrix}0&1\\1&0\end{pmatrix}$. The plan
+$P=\begin{pmatrix}0.5&0\\0&0.5\end{pmatrix}$ has cost $0$, and no plan
+has a negative cost, so $P$ is optimal; it uses $2<3$ routes. For
+every $s\in[-1,1]$ the prices $\alpha=(0,s)$, $\beta=(0,-s)$ are
+feasible ($\alpha_1+\beta_2=-s\le1$, $\alpha_2+\beta_1=s\le1$, and
+the two other sums are $0$) and have the value
+$0.5s-0.5s=0=\inner CP$; so they are all optimal, by
+\cref{transport:cor:slackness}, and they do not differ by the
+constant of \cref{transport:thm:duality}(iii).
+\end{example*}
+
+\subsection{The best response to given prices}
+
+When the prices $\beta$ at the destinations are fixed, the constraint
+on $\alpha_i$ is $\alpha_i\le C_{ij}-\beta_j$ for every $j$, and the
+objective increases with $\alpha_i$ (if $a_i>0$). So the best choice
+is the largest value allowed. This remark is used twice below: in the
+formula for $W_1$ and to read Sinkhorn's algorithm.
+
+\begin{remark}[Best response]
+\label{transport:rem:best-response}
+Let $\beta\in\R^n$ and define
+$\alpha_i=\min_{1\le j\le n}(C_{ij}-\beta_j)$ for $i=1,\dots,m$. Then
+$(\alpha,\beta)$ is feasible, since
+$\alpha_i\le C_{ij}-\beta_j$ for every $j$. If
+$(\tilde\alpha,\beta)$ is any feasible pair with the same $\beta$,
+then $\tilde\alpha_i\le C_{ij}-\beta_j$ for all $j$, so
+$\tilde\alpha_i\le\alpha_i$, and
+$\inner a{\tilde\alpha}\le\inner a\alpha$ because $a\ge0$. For the
+bakeries and $\beta=(2,4,5)$:
+$\alpha_1=\min(0,0,0)=0$, $\alpha_2=\min(1,-3,-1)=-3$ and
+$\alpha_3=\min(3,-1,-3)=-3$, the prices of
+\cref{transport:ex:bakery-dual}.
+\end{remark}
+
+\section{Wasserstein distances}
+\label{transport:sec:wasserstein}
+
+\subsection{Definition}
+
+Let $x\ne y$ be two points of $\R^r$. The measures $\delta_x$ and
+$\delta_y$ put all their mass at different points, and a comparison of
+weights point by point finds them as different as two probability
+measures can be, whether $y$ is next to $x$ or far away: their total
+variation distance is the largest possible, and the Kullback--Leibler
+divergence between them is not even defined, since
+$\KL pq$ of \cref{conjugates:ex:pinsker} requires $q_i>0$ wherever
+$p_i>0$. The transport problem between $\delta_x$ and $\delta_y$ has
+one plan only, the $1\times1$ matrix $(1)$, and if the cost of a route
+is its length the least cost is $\norm{x-y}$: small when the points
+are close. Taking a power of the length as the cost of a route gives
+a family of distances between discrete measures.
+
+Throughout the section $\norm\cdot$ is the Euclidean norm of $\R^r$,
+and a \emph{discrete probability measure} on $\R^r$ is a measure
+$\mu=\sum_{i=1}^ma_i\delta_{x_i}$ as in
+\cref{transport:def:problem}(iii): $x_1,\dots,x_m$ are distinct points
+and $a\in\simplex m$. Some weights may be $0$.
+
+\begin{definition}[Wasserstein distance]
+\label{transport:def:wasserstein}
+Let $p\ge1$ be a real number, and let
+$\mu=\sum_{i=1}^ma_i\delta_{x_i}$ and
+$\nu=\sum_{j=1}^nb_j\delta_{y_j}$ be two discrete probability measures
+on $\R^r$. The \emph{Wasserstein distance of order $p$} between $\mu$
+and $\nu$ is
+\[
+  W_p(\mu,\nu)=\Bigl(\min_{P\in\Pi(a,b)}\ \sum_{i=1}^m\sum_{j=1}^n
+  \norm{x_i-y_j}^p\,P_{ij}\Bigr)^{1/p} ,
+\]
+the $p$-th root of the optimal value of the transport problem
+\eqref{transport:eq:problem} with the cost matrix
+$C_{ij}=\norm{x_i-y_j}^p$.
+\end{definition}
+
+The minimum exists by \cref{transport:prop:lp}(ii), and it is
+non-negative because the costs and the entries of a plan are; so the
+root is defined.
+
+\begin{remark}[Points of weight zero do not count]
+\label{transport:rem:support}
+The same measure can be written with more points than needed:
+$\delta_0=1\cdot\delta_0+0\cdot\delta_5$. The value $W_p(\mu,\nu)$
+does not depend on the way $\mu$ and $\nu$ are written. Suppose that
+$a_m=0$, so that $\mu=\sum_{i<m}a_i\delta_{x_i}$ as well, with the
+weights $(a_1,\dots,a_{m-1})\in\simplex{m-1}$. If $P\in\Pi(a,b)$, the
+row $m$ of $P$ consists of non-negative numbers whose sum is $a_m=0$,
+so it is zero; deleting it gives a plan from $(a_1,\dots,a_{m-1})$ to
+$b$ with the same cost, for any cost matrix. Conversely, adding a
+zero row to a plan from $(a_1,\dots,a_{m-1})$ to $b$ gives a plan of
+$\Pi(a,b)$ with the same cost. So the two transport problems have the same optimal value. The
+same holds for a zero weight of $\nu$ (a zero column). Since two
+ways of writing a measure differ only by points of weight zero and by
+the order of the points, $W_p(\mu,\nu)$ depends only on the measures
+$\mu$ and $\nu$. In particular two measures can always be written with
+the same list of points $z_1,\dots,z_N$ (all the points of both), and
+weights $a,b\in\simplex N$.
+\end{remark}
+
+\begin{example}[Two measures with two points each]
+\label{transport:ex:two-points}
+On the line ($r=1$), let $\mu=\frac12\delta_0+\frac12\delta_2$ and
+$\nu=\frac12\delta_1+\frac12\delta_5$. As in
+\cref{transport:ex:segment}, the plans form a segment:
+$P(t)=\begin{pmatrix}t&0.5-t\\0.5-t&t\end{pmatrix}$ with
+$0\le t\le0.5$. The cost is an affine function of $t$, so its minimum
+over the segment is attained at an end. The end $t=0.5$ sends $0$ to
+$1$ and $2$ to $5$; the end $t=0$ sends $0$ to $5$ and $2$ to $1$
+(\cref{transport:fig:two-points}). For $p=1$ their costs are
+$\frac12(1+3)=2$ and $\frac12(5+1)=3$; for $p=2$ they are
+$\frac12(1+9)=5$ and $\frac12(25+1)=13$. Hence
+\[
+  W_1(\mu,\nu)=2,\qquad W_2(\mu,\nu)=\sqrt5\approx\trDefWTwo .
+\]
+For two Dirac measures, $\Pi\bigl((1),(1)\bigr)=\{(1)\}$ and
+$W_p(\delta_x,\delta_y)=(\norm{x-y}^p)^{1/p}=\norm{x-y}$ for every
+$p$.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[xscale=1.15]
+  \draw[black!50] (-0.4,1.3) -- (5.6,1.3);
+  \draw[black!50] (-0.4,0) -- (5.6,0);
+  \foreach \x in {0,2}{
+    \fill[bookaccent] (\x,1.3) circle (2.4pt);
+    \node[above, font=\scriptsize] at (\x,1.38) {$\x$};}
+  \foreach \x in {1,5}{
+    \fill[bookexample] (\x,0) circle (2.4pt);
+    \node[below, font=\scriptsize] at (\x,-0.08) {$\x$};}
+  \draw[-{Stealth[length=5pt]}, bookpitfall, thick] (0,1.22) -- (0.95,0.1);
+  \draw[-{Stealth[length=5pt]}, bookpitfall, thick] (2,1.22) -- (4.93,0.1);
+  \node[font=\scriptsize, anchor=west] at (3.6,0.95) {$t=0.5$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[xscale=1.15]
+  \draw[black!50] (-0.4,1.3) -- (5.6,1.3);
+  \draw[black!50] (-0.4,0) -- (5.6,0);
+  \foreach \x in {0,2}{
+    \fill[bookaccent] (\x,1.3) circle (2.4pt);
+    \node[above, font=\scriptsize] at (\x,1.38) {$\x$};}
+  \foreach \x in {1,5}{
+    \fill[bookexample] (\x,0) circle (2.4pt);
+    \node[below, font=\scriptsize] at (\x,-0.08) {$\x$};}
+  \draw[-{Stealth[length=5pt]}, black!60, thick] (0,1.22) -- (4.9,0.08);
+  \draw[-{Stealth[length=5pt]}, black!60, thick] (2,1.22) -- (1.07,0.1);
+  \node[font=\scriptsize, anchor=west] at (3.6,0.95) {$t=0$};
+\end{tikzpicture}
+\caption{The two extreme plans of \cref{transport:ex:two-points}. The
+points of $\mu$ are blue (upper line), those of $\nu$ orange (lower
+line); each arrow carries the mass $\frac12$. Left: the plan $t=0.5$
+(red arrows), which keeps the order of the points and is optimal for
+$p=1$ and $p=2$. Right: the plan $t=0$ (grey arrows), whose arrows
+cross.}
+\label{transport:fig:two-points}
+\end{figure}
+
+\subsection{\texorpdfstring{$W_p$}{Wp} is a distance}
+
+A distance on a set must vanish only between equal points, be
+symmetric and satisfy the triangle inequality
+(\topo{Definition~1.1}). For $W_p$ the first two properties are read
+on the plans. The triangle inequality needs a construction: from a
+plan that carries $\mu$ onto $\nu$ and a plan that carries $\nu$ onto
+a third measure $\omega$, build a plan that carries $\mu$ onto
+$\omega$ by sending each piece of mass through its intermediate stop.
+This is called \emph{gluing} the two plans.
+
+\bookroom{4.2cm}
+\begin{theorem}[The Wasserstein distance is a distance]
+\label{transport:thm:metric}
+Let $p\ge1$. For all discrete probability measures $\mu$, $\nu$,
+$\omega$ on $\R^r$:
+\begin{enumerate}
+  \item $W_p(\mu,\nu)\ge0$, and $W_p(\mu,\nu)=0$ if and only if
+        $\mu=\nu$;
+  \item $W_p(\mu,\nu)=W_p(\nu,\mu)$;
+  \item $W_p(\mu,\omega)\le W_p(\mu,\nu)+W_p(\nu,\omega)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By \cref{transport:rem:support} we write the three measures with the
+same distinct points $z_1,\dots,z_N$:
+\[
+  \mu=\sum_{i=1}^Na_i\delta_{z_i},\qquad
+  \nu=\sum_{j=1}^Nb_j\delta_{z_j},\qquad
+  \omega=\sum_{k=1}^Nw_k\delta_{z_k},\qquad a,b,w\in\simplex N,
+\]
+and we put $D_{ij}=\norm{z_i-z_j}$. Then $D_{ii}=0$, $D_{ij}>0$ for
+$i\ne j$ (the points are distinct), $D_{ij}=D_{ji}$ and
+$D_{ik}\le D_{ij}+D_{jk}$ (the triangle inequality of the norm). Two
+measures are equal exactly when their weight vectors are equal, since
+$\mu(\{z_i\})=a_i$.
+
+\emph{Step 1: (i).} We saw that $W_p\ge0$. If $\mu=\nu$, then $a=b$
+and the diagonal matrix $P=\diag(a)$ has non-negative entries, row
+sums $a$ and column sums $a=b$: it is a plan of $\Pi(a,b)$, of cost
+$\sum_ia_iD_{ii}^p=0$. So $W_p(\mu,\nu)=0$. Conversely, let
+$W_p(\mu,\nu)=0$ and let $P$ be an optimal plan: $\sum_{i,j}D_{ij}^p
+P_{ij}=0$. All the terms are non-negative, so each is $0$; for
+$i\ne j$, $D_{ij}^p>0$ forces $P_{ij}=0$. So $P$ is diagonal, and its
+row sums and column sums give $a_i=P_{ii}=b_i$ for every $i$:
+$\mu=\nu$.
+
+\emph{Step 2: (ii).} If $P\in\Pi(a,b)$, the transpose $P\tp$ has the
+row sums $b$ and the column sums $a$, so $P\tp\in\Pi(b,a)$, and
+$\sum_{i,j}D_{ji}^p(P\tp)_{ji}=\sum_{i,j}D_{ij}^pP_{ij}$ because
+$D$ is symmetric. So $P\mapsto P\tp$ is a bijection of $\Pi(a,b)$
+onto $\Pi(b,a)$ that keeps the cost, and the two minima are equal.
+
+\emph{Step 3: gluing.} Let $P\in\Pi(a,b)$ be optimal for
+$(\mu,\nu)$ and $Q\in\Pi(b,w)$ optimal for $(\nu,\omega)$, and let
+$J=\{j:b_j>0\}$. For $i,k\in\{1,\dots,N\}$ and $j\in J$ put
+\[
+  T_{ijk}=\frac{P_{ij}Q_{jk}}{b_j}\ \ge0,\qquad
+  S_{ik}=\sum_{j\in J}T_{ijk} .
+\]
+The number $T_{ijk}$ is the mass that goes from $z_i$ to $z_k$
+through $z_j$: of the mass $P_{ij}$ that arrives at $z_j$ from $z_i$,
+the fraction $Q_{jk}/b_j$ continues to $z_k$. Summing over one index:
+\begin{align}
+  \sum_{k=1}^NT_{ijk}&=\frac{P_{ij}}{b_j}\sum_{k}Q_{jk}
+   =\frac{P_{ij}}{b_j}\,b_j=P_{ij}, \label{transport:eq:glue-k}\\
+  \sum_{i=1}^NT_{ijk}&=\frac{Q_{jk}}{b_j}\sum_{i}P_{ij}
+   =\frac{Q_{jk}}{b_j}\,b_j=Q_{jk}, \label{transport:eq:glue-i}
+\end{align}
+because the row $j$ of $Q$ and the column $j$ of $P$ both sum to
+$b_j$. For $j\notin J$, the column $j$ of $P$ and the row $j$ of $Q$
+are zero, as in \cref{transport:rem:support}. Hence
+\[
+  \sum_kS_{ik}=\sum_{j\in J}P_{ij}=\sum_{j=1}^NP_{ij}=a_i,\qquad
+  \sum_iS_{ik}=\sum_{j\in J}Q_{jk}=\sum_{j=1}^NQ_{jk}=w_k ,
+\]
+and $S\ge0$: the matrix $S$ is a plan of $\Pi(a,w)$.
+
+\emph{Step 4: the cost of the glued plan.} By the definition of
+$W_p(\mu,\omega)$ as a minimum, and by $D_{ik}\le D_{ij}+D_{jk}$,
+\[
+  W_p(\mu,\omega)\le\Bigl(\sum_{i,k}D_{ik}^pS_{ik}\Bigr)^{1/p}
+  =\Bigl(\sum_{i,k}\sum_{j\in J}D_{ik}^pT_{ijk}\Bigr)^{1/p}
+  \le\Bigl(\sum_{i,k}\sum_{j\in J}\bigl(D_{ij}+D_{jk}\bigr)^p
+  T_{ijk}\Bigr)^{1/p} .
+\]
+The last expression is the $\ell^p$ norm of the family of numbers
+$T_{ijk}^{1/p}D_{ij}+T_{ijk}^{1/p}D_{jk}$, indexed by the triples
+$(i,j,k)$ with $j\in J$. By Minkowski's inequality
+(\funcan{Theorem~1.6}, for the two finite families
+$T_{ijk}^{1/p}D_{ij}$ and $T_{ijk}^{1/p}D_{jk}$), this norm is at most
+\[
+  \Bigl(\sum_{i,k}\sum_{j\in J}D_{ij}^pT_{ijk}\Bigr)^{1/p}
+  +\Bigl(\sum_{i,k}\sum_{j\in J}D_{jk}^pT_{ijk}\Bigr)^{1/p}
+  =\Bigl(\sum_{i}\sum_{j\in J}D_{ij}^pP_{ij}\Bigr)^{1/p}
+  +\Bigl(\sum_{k}\sum_{j\in J}D_{jk}^pQ_{jk}\Bigr)^{1/p} ,
+\]
+where the first sum was computed with \eqref{transport:eq:glue-k}
+and the second with \eqref{transport:eq:glue-i}. Since $P_{ij}=0$
+and $Q_{jk}=0$ for $j\notin J$, the two sums run over all $j$, and
+they are the costs of the optimal plans $P$ and $Q$. The right-hand
+side is $W_p(\mu,\nu)+W_p(\nu,\omega)$.
+\end{proof}
+
+\begin{example}[Gluing two plans]
+\label{transport:ex:gluing}
+On the line let $\mu=\delta_0$, $\nu=\frac12\delta_1+\frac12\delta_2$
+and $\omega=\frac12\delta_3+\frac12\delta_4$. There is one plan from
+$\mu$ to $\nu$: the mass at $0$ is split between $1$ and $2$. From
+$\nu$ to $\omega$ take the plan $Q$ that sends $1$ to $3$ and $2$ to
+$4$. Gluing them sends half of the mass of $0$ to $3$ (through $1$)
+and half to $4$ (through $2$): with the points $0,1,2,3,4$ numbered
+from $1$ to $5$, $T_{124}=\frac{(1/2)(1/2)}{1/2}=\frac12$,
+$T_{135}=\frac12$, and $S_{14}=S_{15}=\frac12$
+(\cref{transport:fig:gluing}). For $p=1$:
+$W_1(\mu,\nu)=\frac12(1+2)=1.5$; the cost of $Q$ is
+$\frac12(2+2)=2$, and so is the cost $\frac12(3+1)$ of the other
+extreme plan from $\nu$ to $\omega$, so $W_1(\nu,\omega)=2$; and the
+glued plan costs $\frac12(3+4)=3.5=1.5+2$. Here $\mu$ has a single
+point, so $S$ is the only plan from $\mu$ to $\omega$ and
+$W_1(\mu,\omega)=3.5$: the triangle inequality is an equality, as
+expected for points met in this order on a line.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[xscale=1.9]
+  \draw[black!50] (-0.3,2.4) -- (4.3,2.4);
+  \draw[black!50] (-0.3,1.2) -- (4.3,1.2);
+  \draw[black!50] (-0.3,0) -- (4.3,0);
+  \node[font=\small, anchor=east] at (-0.4,2.4) {$\mu$};
+  \node[font=\small, anchor=east] at (-0.4,1.2) {$\nu$};
+  \node[font=\small, anchor=east] at (-0.4,0) {$\omega$};
+  \fill[bookaccent] (0,2.4) circle (2.6pt);
+  \node[above, font=\scriptsize] at (0,2.48) {$0$};
+  \foreach \x in {1,2}{
+    \fill[bookexample] (\x,1.2) circle (2.6pt);
+    \node[above right=-1pt, font=\scriptsize] at (\x,1.22) {$\x$};}
+  \foreach \x in {3,4}{
+    \fill[bookdef] (\x,0) circle (2.6pt);
+    \node[below, font=\scriptsize] at (\x,-0.08) {$\x$};}
+  \draw[-{Stealth[length=5pt]}, black, thick] (0.02,2.32) -- (0.96,1.28);
+  \draw[-{Stealth[length=5pt]}, black, thick] (0.05,2.34) -- (1.94,1.27);
+  \draw[-{Stealth[length=5pt]}, black, thick] (1.05,1.13) -- (2.95,0.08);
+  \draw[-{Stealth[length=5pt]}, black, thick] (2.05,1.13) -- (3.95,0.08);
+  \draw[-{Stealth[length=5pt]}, bookpitfall, thick, densely dashed]
+    (0.0,2.3) to[bend right=38] (2.92,0.03);
+  \draw[-{Stealth[length=5pt]}, bookpitfall, thick, densely dashed]
+    (0.09,2.38) to[bend left=32] (4.0,0.1);
+\end{tikzpicture}
+\caption{Gluing (\cref{transport:ex:gluing}). The black arrows are the
+plan from $\mu$ (blue point) to $\nu$ (orange points) and the plan
+from $\nu$ to $\omega$ (green points); each carries the mass
+$\frac12$. The dashed red arrows are the glued plan from $\mu$ to
+$\omega$: each follows two black arrows in a row.}
+\label{transport:fig:gluing}
+\end{figure}
+
+\begin{example*}[The power and the root are both needed]
+\pagelabel{transport:ex:root}
+\emph{Without the root.} For $p=2$ the least cost itself,
+$W_2^2$, is not a distance: $W_2^2(\delta_0,\delta_2)=4$, while
+$W_2^2(\delta_0,\delta_1)+W_2^2(\delta_1,\delta_2)=1+1=2$.
+
+\emph{With $p<1$.} The formula of \cref{transport:def:wasserstein}
+makes sense for $p=\frac12$, but the triangle inequality fails. Let
+$\mu=\delta_0$, $\nu=\frac12\delta_0+\frac12\delta_1$ and
+$\omega=\delta_1$. Each of the three pairs has a single plan. From
+$\mu$ to $\nu$, half of the mass stays and half moves by $1$: the
+cost is $\frac12\cdot0+\frac12\cdot1^{1/2}=\frac12$ and its power
+$1/p=2$ is $\frac14$. The same value is found from $\nu$ to
+$\omega$. From $\mu$ to $\omega$ all the mass moves by $1$: the cost
+is $1$ and its square is $1$. So the ``distance'' from $\mu$ to
+$\omega$ would be $1>\frac14+\frac14$. Minkowski's inequality, used
+in Step~4, holds only for $p\ge1$.
+\end{example*}
+
+\subsection{On the line: sorting}
+
+On the line the transport problem is solved without any optimization
+when the cost is a convex function of the displacement, such as
+$\abs{x-y}^p$ with $p\ge1$: the mass is sent in order, the leftmost
+mass of $\mu$ to the leftmost mass of $\nu$. The plan that does this
+fills the table of $P$ from its upper left corner.
+
+\begin{proposition}[Transport on the line]
+\label{transport:prop:line}
+Let $x_1<x_2<\dots<x_m$ and $y_1<y_2<\dots<y_n$ be real numbers,
+$a\in\simplex m$, $b\in\simplex n$, and let $h:\R\to\R$ be a convex
+function. Consider the transport problem with the cost matrix
+$C_{ij}=h(x_i-y_j)$. Let $\hat a_i=a_1+\dots+a_i$ and
+$\hat b_j=b_1+\dots+b_j$ be the cumulative sums, with
+$\hat a_0=\hat b_0=0$, and define the
+\emph{monotone plan} $P^{\mathrm{mon}}$ by
+\begin{equation}
+\label{transport:eq:monotone}
+  P^{\mathrm{mon}}_{ij}=\bigl(\min(\hat a_i,\hat b_j)
+  -\max(\hat a_{i-1},\hat b_{j-1})\bigr)_+ ,\qquad\text{where }s_+=\max(s,0) .
+\end{equation}
+\begin{enumerate}
+  \item $P^{\mathrm{mon}}$ is a transport plan from $a$ to $b$, and
+        it is optimal:
+        $\mathrm{OT}(a,b)=\sum_{i,j}h(x_i-y_j)P^{\mathrm{mon}}_{ij}$.
+  \item If $m=n$ and all the weights are $\frac1n$, then
+        $P^{\mathrm{mon}}=\frac1nI$ and
+        $\mathrm{OT}(a,b)=\frac1n\sum_{i=1}^nh(x_i-y_i)$. In
+        particular, for $p\ge1$ and
+        $\mu=\frac1n\sum_i\delta_{x_i}$,
+        $\nu=\frac1n\sum_i\delta_{y_i}$,
+        \[
+          W_p(\mu,\nu)=\Bigl(\frac1n\sum_{i=1}^n\abs{x_i-y_i}^p
+          \Bigr)^{1/p} .
+        \]
+\end{enumerate}
+\end{proposition}
+
+The number $P^{\mathrm{mon}}_{ij}$ is the length of the intersection
+of the intervals $[\hat a_{i-1},\hat a_i]$ and
+$[\hat b_{j-1},\hat b_j]$: if the masses of
+$\mu$ are laid side by side on $[0,1]$ in the order of the points,
+and those of $\nu$ likewise, the piece of mass at position
+$s\in[0,1]$ goes from the source whose interval contains $s$ to the
+destination whose interval contains $s$
+(\cref{transport:fig:monotone}, left).
+
+\begin{proof}
+The plan of the proof: two routes \emph{cross} if one starts to the
+left of the other and ends to its right. Uncrossing two routes does
+not increase the cost when $h$ is convex (Step~1), so some optimal
+plan has no crossing (Step~2); and the only plan without crossing is
+the monotone plan (Steps~3 and~4).
+
+\emph{Step 1: an inequality for convex functions.} Let $i<k$ and
+$l<j$. We claim
+\begin{equation}
+\label{transport:eq:monge}
+  C_{il}+C_{kj}\le C_{ij}+C_{kl} .
+\end{equation}
+Put $d_-=x_i-y_j$ and $d_+=x_k-y_l$; these are the smallest and the
+largest of the four displacements, since $x_i<x_k$ and $y_l<y_j$, and
+$d_-<d_+$. The two other displacements are
+$x_i-y_l=d_-+(y_j-y_l)$ and $x_k-y_j=d_+-(y_j-y_l)$, with
+$0<y_j-y_l<d_+-d_-$ because $d_+-d_-=(x_k-x_i)+(y_j-y_l)$. Let
+$\theta=\frac{y_j-y_l}{d_+-d_-}\in(0,1)$. Then
+$x_i-y_l=(1-\theta)d_-+\theta d_+$ and
+$x_k-y_j=\theta d_-+(1-\theta)d_+$, and the convexity of $h$ gives
+\[
+  h(x_i-y_l)+h(x_k-y_j)\le(1-\theta)h(d_-)+\theta h(d_+)
+  +\theta h(d_-)+(1-\theta)h(d_+)=h(d_-)+h(d_+) ,
+\]
+which is \eqref{transport:eq:monge}.
+
+\emph{Step 2: an optimal plan without crossing.} Say that a plan $P$
+has a \emph{crossing} if $P_{ij}>0$ and $P_{kl}>0$ for some $i<k$ and
+$l<j$. The set $\Pi_\star$ of the optimal plans is the set of the
+points of the compact set $\Pi(a,b)$ at which the continuous function
+$P\mapsto\inner CP$ takes the value $\mathrm{OT}(a,b)$; it is closed
+and bounded, hence compact (\topo{Theorem~11.7}), and non-empty
+(\cref{transport:prop:lp}(ii)). The function
+$\Theta(P)=\sum_{i,j}ij\,P_{ij}$ is continuous; therefore, by
+\topo{Corollary~11.9}, $\Theta$ attains its maximum over $\Pi_\star$
+at some $\bar P$. Suppose that $\bar P$ has a crossing, with $i<k$,
+$l<j$, and let $\vartheta=\min(\bar P_{ij},\bar P_{kl})>0$. Let
+$\tilde P$ be the matrix obtained from $\bar P$ by subtracting
+$\vartheta$ from the entries $(i,j)$ and $(k,l)$ and adding
+$\vartheta$ to the entries $(i,l)$ and $(k,j)$. Its entries are
+non-negative; the sums of the rows $i$ and $k$ and of the columns $j$
+and $l$ are unchanged, because each of them receives $+\vartheta$ and
+$-\vartheta$; so $\tilde P\in\Pi(a,b)$. Its cost is
+\[
+  \inner C{\tilde P}=\inner C{\bar P}
+  +\vartheta\bigl(C_{il}+C_{kj}-C_{ij}-C_{kl}\bigr)
+  \le\inner C{\bar P}
+\]
+by \eqref{transport:eq:monge}; so $\tilde P$ is optimal too. But
+\[
+  \Theta(\tilde P)-\Theta(\bar P)=\vartheta(il+kj-ij-kl)
+  =\vartheta(k-i)(j-l)>0 ,
+\]
+which contradicts the choice of $\bar P$. So $\bar P$ is an optimal
+plan without crossing.
+
+\emph{Step 3: a plan without crossing has prescribed corner sums.}
+Let $P\in\Pi(a,b)$ have no crossing, and for $0\le i\le m$,
+$0\le j\le n$ let $G_{ij}=\sum_{k\le i}\sum_{l\le j}P_{kl}$ be the
+mass of the upper left corner of size $i\times j$ ($G_{ij}=0$ if
+$i=0$ or $j=0$). We claim $G_{ij}=\min(\hat a_i,\hat b_j)$. First,
+$G_{ij}\le\sum_{k\le i}\sum_{l=1}^nP_{kl}=\hat a_i$ and in the same
+way $G_{ij}\le\hat b_j$. Suppose that $G_{ij}<\hat a_i$ and
+$G_{ij}<\hat b_j$. Since the rows $1,\dots,i$ carry the mass
+$\hat a_i>G_{ij}$, some entry $P_{kl}$ with $k\le i$ and $l>j$ is
+positive. Since the columns $1,\dots,j$ carry the mass
+$\hat b_j>G_{ij}$, some entry $P_{\tilde k\tilde l}$ with
+$\tilde k>i$ and $\tilde l\le j$ is positive. Then $k<\tilde k$ and
+$\tilde l<l$: the plan has a crossing, a contradiction. So
+$G_{ij}=\hat a_i$ or $G_{ij}=\hat b_j$, and with the two upper
+bounds, $G_{ij}=\min(\hat a_i,\hat b_j)$.
+
+\emph{Step 4: the plan without crossing is the monotone plan.} For
+$1\le i\le m$ and $1\le j\le n$, the entry $P_{ij}$ is recovered from
+the corner sums:
+\[
+  P_{ij}=G_{ij}-G_{i-1,j}-G_{i,j-1}+G_{i-1,j-1} ,
+\]
+because the right-hand side counts the entry $(k,l)$ with the
+coefficient $1$ if $k=i$ and $l=j$, and with the coefficient $1-1=0$
+or $1-1-1+1=0$ otherwise. By Step~3 the right-hand side is the same
+for every plan without crossing; so there is at most one such plan,
+and by Step~2 there is one, $\bar P$, which is optimal. It remains to
+compute it. Write $s_0=\hat a_{i-1}\le s_1=\hat a_i$ and
+$t_0=\hat b_{j-1}\le t_1=\hat b_j$; by Step~3,
+\[
+  \bar P_{ij}=\min(s_1,t_1)-\min(s_0,t_1)-\min(s_1,t_0)
+  +\min(s_0,t_0) .
+\]
+There are three cases.
+
+\emph{Case $s_1\le t_0$.} Then $s_0\le s_1\le t_0\le t_1$, the four
+minima are $s_1$, $s_0$, $s_1$, $s_0$, and
+$\bar P_{ij}=s_1-s_0-s_1+s_0=0$. Also
+$\min(s_1,t_1)-\max(s_0,t_0)=s_1-t_0\le0$.
+
+\emph{Case $t_1\le s_0$.} Then $t_0\le t_1\le s_0\le s_1$, the four
+minima are $t_1$, $t_1$, $t_0$, $t_0$, and
+$\bar P_{ij}=t_1-t_1-t_0+t_0=0$. Also
+$\min(s_1,t_1)-\max(s_0,t_0)=t_1-s_0\le0$.
+
+\emph{Case $t_0<s_1$ and $s_0<t_1$.} Then $\min(s_0,t_1)=s_0$ and
+$\min(s_1,t_0)=t_0$, so
+\[
+  \bar P_{ij}=\min(s_1,t_1)-s_0-t_0+\min(s_0,t_0)
+  =\min(s_1,t_1)-\max(s_0,t_0) ,
+\]
+using $s_0+t_0=\min(s_0,t_0)+\max(s_0,t_0)$; this number is $\ge0$
+because each of $s_1$, $t_1$ is at least each of $s_0$, $t_0$.
+
+In the three cases $\bar P_{ij}=\bigl(\min(\hat a_i,\hat b_j)
+-\max(\hat a_{i-1},\hat b_{j-1})\bigr)_+$: $\bar P=P^{\mathrm{mon}}$,
+which proves (i).
+
+\emph{Step 5: (ii).} If $m=n$ and all the weights are $\frac1n$,
+then $\hat a_i=\frac in$, $\hat b_j=\frac jn$, and
+$\min(\hat a_i,\hat b_j)-\max(\hat a_{i-1},\hat b_{j-1})
+=\frac{\min(i,j)-\max(i,j)+1}n$, which is $\frac1n$ if $i=j$ and is
+$\le0$ otherwise. So $P^{\mathrm{mon}}=\frac1nI$, and its cost is
+$\frac1n\sum_ih(x_i-y_i)$. The formula for $W_p$ is the case
+$h(t)=\abs t^p$, which is a convex function for $p\ge1$: for $p=1$
+it is the absolute value, a norm on $\R$; for $p>1$ the function
+$\varrho(s)=\max(s,0)^p$ is differentiable on $\R$ with the
+increasing derivative $p\max(s,0)^{p-1}$, so it is convex
+(\realan{Theorem~7.24}(i)) and non-decreasing, and
+$\abs t^p=\varrho(\abs t)$ is convex by
+\cref{functions:prop:operations}(iv).
+\end{proof}
+
+\begin{example}[A monotone plan]
+\label{transport:ex:monotone}
+Let $\mu$ have the points $0,1,3$ with the weights
+$a=(0.5,0.3,0.2)$ and $\nu$ the points $1,2,4$ with the weights
+$b=(0.2,0.4,0.4)$, and take $h(t)=t^2$. The cumulative sums are
+$\hat a=(0.5,0.8,1)$ and $\hat b=(0.2,0.6,1)$. Formula
+\eqref{transport:eq:monotone} gives, for instance,
+$P^{\mathrm{mon}}_{12}=\min(0.5,0.6)-\max(0,0.2)=0.3$ and
+$P^{\mathrm{mon}}_{13}=(\min(0.5,1)-\max(0,0.6))_+=(-0.1)_+=0$, and
+in all
+\[
+  P^{\mathrm{mon}}=\begin{pmatrix}0.2&0.3&0\\0&0.1&0.2\\0&0&0.2
+  \end{pmatrix},
+\]
+whose cost is
+\[
+  \sum_{i,j}(x_i-y_j)^2P^{\mathrm{mon}}_{ij}
+  =0.2(0-1)^2+0.3(0-2)^2+0.1(1-2)^2+0.2(1-4)^2+0.2(3-4)^2
+  =\trLineVal .
+\]
+So $W_2(\mu,\nu)=\sqrt{\trLineVal}\approx\trLineRoot$. The enumeration
+of the $\trLineVertices$ basic feasible solutions confirms the value
+$\trLineVal$; the next smallest cost among them is $\trLineSecond$.
+\Cref{transport:fig:monotone} shows the plan.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[xscale=6.4]
+  % the two bars of masses on [0,1]
+  \foreach \l/\r/\c/\x/\t in {0/0.5/45/0.35/{a_1},
+      0.5/0.8/30/0.7/{a_2}, 0.8/1/18/0.9/{a_3}}{
+    \fill[bookaccent!\c] (\l,2.0) rectangle (\r,2.45);
+    \draw[bookaccent] (\l,2.0) rectangle (\r,2.45);
+    \node[font=\scriptsize] at (\x,2.225) {$\t$};}
+  \foreach \l/\r/\c/\x/\t in {0/0.2/18/0.1/{b_1},
+      0.2/0.6/35/0.4/{b_2}, 0.6/1/50/0.9/{b_3}}{
+    \fill[bookexample!\c] (\l,0.55) rectangle (\r,1.0);
+    \draw[bookexample] (\l,0.55) rectangle (\r,1.0);
+    \node[font=\scriptsize] at (\x,0.775) {$\t$};}
+  \foreach \x in {0.2,0.5,0.6,0.8}
+    \draw[black!55, densely dashed] (\x,0.2) -- (\x,2.7);
+  \foreach \l/\r/\t in {0/0.2/{0.2}, 0.2/0.5/{0.3}, 0.5/0.6/{0.1},
+      0.6/0.8/{0.2}, 0.8/1/{0.2}}{
+    \draw[{Stealth[length=3pt]}-{Stealth[length=3pt]}, bookpitfall]
+      (\l+0.008,1.5) -- (\r-0.008,1.5);
+    \node[font=\scriptsize, bookpitfall, above=-1pt]
+      at ({(\l+\r)/2},1.5) {$\t$};}
+  \draw[black!60, ->] (0,0.2) -- (1.07,0.2) node[right, font=\scriptsize]
+    {$s$};
+  \foreach \x/\t in {0/0, 1/1}
+    \node[below, font=\scriptsize] at (\x,0.2) {$\t$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=1.25]
+  \foreach \i/\j in {0/2, 1/2, 1/1, 2/1, 2/0}
+    \fill[bookpitfall!28] (\i,\j) rectangle (\i+1,\j+1);
+  \draw[black!60] (0,0) grid (3,3);
+  \foreach \i/\j/\t in {0/2/{0.2}, 1/2/{0.3}, 1/1/{0.1}, 2/1/{0.2},
+      2/0/{0.2}}
+    \node[font=\scriptsize] at (\i+0.5,\j+0.5) {$\t$};
+  \foreach \j/\t in {0/{y_1}, 1/{y_2}, 2/{y_3}}
+    \node[font=\scriptsize, above] at (\j+0.5,3) {$\t$};
+  \foreach \i/\t in {2/{x_1}, 1/{x_2}, 0/{x_3}}
+    \node[font=\scriptsize, left] at (0,\i+0.5) {$\t$};
+\end{tikzpicture}
+\caption{The monotone plan of \cref{transport:ex:monotone}. Left: the
+masses of $\mu$ (blue bar) and of $\nu$ (orange bar) laid side by side
+on $[0,1]$; the dashed lines are the cumulative sums, and each piece
+between two consecutive dashed lines (red arrows, with its length)
+goes from the blue interval above it to the orange interval below
+it. Right: the same five masses in the table of the plan (row $i$ for
+$x_i$, column $j$ for $y_j$); the red cells go down and to the right
+and never back, like a staircase.}
+\label{transport:fig:monotone}
+\end{figure}
+
+\begin{example*}[The bakeries are not on a line]
+\pagelabel{transport:ex:not-line}
+The weights of \cref{transport:ex:monotone} are those of the
+bakeries, so the monotone plan above is the second plan of
+\cref{transport:sec:problem}, whose cost for the matrix
+\eqref{transport:eq:bakery-cost} is $\trBakNW>2.5$: it is not optimal
+for the bakeries. There is no contradiction: that matrix is not of
+the form $h(x_i-y_j)$ with $h$ convex and the points numbered in
+increasing order, since it
+violates \eqref{transport:eq:monge} for $i=1$, $k=2$, $l=2$, $j=3$:
+$C_{12}+C_{23}=8>C_{13}+C_{22}=6$.
+\end{example*}
+
+\begin{example*}[A concave cost prefers crossings]
+\pagelabel{transport:ex:concave}
+Let $\mu=\frac12\delta_0+\frac12\delta_1$,
+$\nu=\frac12\delta_1+\frac12\delta_2$ and $h(t)=\sqrt{\abs t}$, which
+is not convex. The monotone plan sends $0$ to $1$ and $1$ to $2$, at
+the cost $\frac12(1+1)=1$. The plan with a crossing leaves the common
+mass at $1$ in place and sends $0$ to $2$, at the cost
+$\frac12(\sqrt2+0)\approx\trConcCross$. With a cost that grows more slowly
+than the distance, one long trip is cheaper than two short ones, and
+\cref{transport:prop:line} fails.
+\end{example*}
+
+So on the line the distance between two samples of the same size is
+obtained by sorting them, which takes of the order of $n\log n$
+operations, where the linear program has $n^2$ unknowns. For general
+weights the monotone plan has at most $m+n-1$ positive entries, in
+agreement with \cref{transport:prop:lp}(iv): the numbers $\hat a_i$
+and $\hat b_j$ cut $[0,1]$ into at most $m+n-1$ intervals (there are
+at most $m+n-1$ distinct cutting points after $0$, because
+$\hat a_m=\hat b_n=1$), each
+positive entry is the length of one of them, and two different
+entries give two different intervals.
+
+\subsection{\texorpdfstring{$W_1$}{W1} and Lipschitz functions}
+
+The dual problem takes a remarkable form when the cost of a route is
+its length. A function $g:\R^r\to\R$ is \emph{$1$-Lipschitz} if
+$\abs{g(z)-g(\tilde z)}\le\norm{z-\tilde z}$ for all
+$z,\tilde z\in\R^r$: its slopes are at most $1$. For a discrete
+measure $\mu=\sum_ia_i\delta_{x_i}$ and a function $g$ we write
+\[
+  \int g\dd\mu=\sum_{i=1}^ma_i\,g(x_i)
+\]
+for the average of $g$ for the weights of $\mu$ (this is the integral
+of $g$ with respect to the measure $\mu$ of
+\measure{Example~4.7}; here the sum is taken as its definition). If
+mass is carried from $x$ to $y$, a $1$-Lipschitz function changes by
+at most the length of the trip; so the averages of $g$ under $\mu$ and
+under $\nu$ cannot differ by more than the average length of the
+trips. The theorem says that this bound is attained.
+
+\begin{theorem}[Kantorovich--Rubinstein]
+\label{transport:thm:kantorovich-rubinstein}
+Let $\mu=\sum_{i=1}^ma_i\delta_{x_i}$ and
+$\nu=\sum_{j=1}^nb_j\delta_{y_j}$ be discrete probability measures on
+$\R^r$. Then
+\begin{align*}
+  W_1(\mu,\nu)&=\max\Bigl\{\int g\dd\mu-\int g\dd\nu:\
+  g:\R^r\to\R\text{ is $1$-Lipschitz}\Bigr\}\\
+  &=\max\Bigl\{\Bigl|\int g\dd\mu-\int g\dd\nu\Bigr|:\
+  g:\R^r\to\R\text{ is $1$-Lipschitz}\Bigr\} .
+\end{align*}
+Moreover, if $(\alpha,\beta)$ is an optimal pair of prices for the
+cost matrix $C_{ij}=\norm{x_i-y_j}$
+(\cref{transport:thm:duality}), then the function
+\begin{equation}
+\label{transport:eq:potential}
+  g(z)=\min_{1\le j\le n}\bigl(\norm{z-y_j}-\beta_j\bigr)
+\end{equation}
+is $1$-Lipschitz and attains both maxima.
+\end{theorem}
+
+The right-hand side is the definition of $W_1(\mu,\nu)$ in
+\proba{Definition~16.14} (there with a supremum, and for all
+probability measures on $\R^n$ for which $\int\norm x\dd\mu$ is
+finite, a condition that every discrete measure with finitely many
+points satisfies). So, for discrete measures, the distance $W_1$ of
+this chapter is the distance of that definition, and the remark made
+there that $W_1$ is at most $\E\norm{X-Y}$ for every coupling $(X,Y)$
+is the inequality of Step~1 below.
+
+\begin{proof}
+Step~1 proves that every $1$-Lipschitz function gives a lower bound
+of the cost of every plan. Step~2 shows that the function
+\eqref{transport:eq:potential} is $1$-Lipschitz, and Step~3 that it
+turns optimal prices into a function with the right averages.
+
+\emph{Step 1: $\int g\dd\mu-\int g\dd\nu\le W_1(\mu,\nu)$ for every
+$1$-Lipschitz $g$.} Let $P\in\Pi(a,b)$ be an optimal plan for the cost
+$C_{ij}=\norm{x_i-y_j}$. With the marginals of $P$,
+\[
+  \int g\dd\mu-\int g\dd\nu
+  =\sum_ig(x_i)\sum_jP_{ij}-\sum_jg(y_j)\sum_iP_{ij}
+  =\sum_{i,j}P_{ij}\bigl(g(x_i)-g(y_j)\bigr)
+  \le\sum_{i,j}P_{ij}\norm{x_i-y_j} ,
+\]
+because $g(x_i)-g(y_j)\le\norm{x_i-y_j}$ and $P_{ij}\ge0$. The
+right-hand side is $W_1(\mu,\nu)$.
+
+\emph{Step 2: the function \eqref{transport:eq:potential} is
+$1$-Lipschitz.} Let $z,\tilde z\in\R^r$, and let $j$ be an index at
+which the minimum that defines $g(\tilde z)$ is attained. By the
+triangle inequality of the norm,
+\[
+  g(z)\le\norm{z-y_j}-\beta_j\le\norm{z-\tilde z}
+  +\norm{\tilde z-y_j}-\beta_j=\norm{z-\tilde z}+g(\tilde z) .
+\]
+So $g(z)-g(\tilde z)\le\norm{z-\tilde z}$, and exchanging $z$ and
+$\tilde z$ gives $g(\tilde z)-g(z)\le\norm{z-\tilde z}$.
+
+\emph{Step 3: $g$ attains the value $W_1(\mu,\nu)$.} At a point
+$x_i$, $g(x_i)=\min_j(C_{ij}-\beta_j)$ is the best response of
+\cref{transport:rem:best-response}: since $(\alpha,\beta)$ is
+feasible, $\alpha_i\le C_{ij}-\beta_j$ for all $j$, so
+$g(x_i)\ge\alpha_i$. At a point $y_j$, the term of index $j$ in the
+minimum is $\norm{y_j-y_j}-\beta_j=-\beta_j$, so
+$g(y_j)\le-\beta_j$, that is, $-g(y_j)\ge\beta_j$. Since $a\ge0$ and
+$b\ge0$,
+\[
+  \int g\dd\mu-\int g\dd\nu=\sum_ia_ig(x_i)-\sum_jb_jg(y_j)
+  \ge\sum_ia_i\alpha_i+\sum_jb_j\beta_j=W_1(\mu,\nu) ,
+\]
+the last equality being \cref{transport:thm:duality}(ii) for the
+optimal prices $(\alpha,\beta)$. With Step~1,
+$\int g\dd\mu-\int g\dd\nu=W_1(\mu,\nu)$: the first maximum is
+attained at $g$ and equals $W_1(\mu,\nu)$.
+
+\emph{Step 4: the absolute value.} If $g$ is $1$-Lipschitz, so is
+$-g$. By Step~1 applied to $g$ and to $-g$,
+$\abs{\int g\dd\mu-\int g\dd\nu}\le W_1(\mu,\nu)$ for every
+$1$-Lipschitz $g$, and by Step~3 the value $W_1(\mu,\nu)\ge0$ is
+attained. So the second maximum is $W_1(\mu,\nu)$ as well.
+\end{proof}
+
+\bookroom{9cm}
+\Cref{transport:fig:kr} shows such a function $g$ for two measures
+on the line, with the routes of an optimal plan; the example that
+follows computes it.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=5.2cm, xmin=-1, xmax=7, ymin=-2.6,
+    ymax=3.3, xlabel={$z$}, xtick={0,1,2,4,5}, ytick={-2,0,2},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    axis lines=middle, axis line style={black!50}, clip=false]
+  \addplot[black, very thick] table[x=z, y=g]
+    {figures/transport-kr.dat};
+  \addplot[only marks, mark=*, mark size=2.4pt, bookaccent]
+    coordinates {(0,2) (1,1) (5,-1)};
+  \addplot[only marks, mark=square*, mark size=2.2pt, bookexample]
+    coordinates {(2,0) (4,-2)};
+  \draw[-{Stealth[length=5pt]}, bookpitfall, thick]
+    (axis cs:0.1,1.55) -- (axis cs:1.6,0.05);
+  \draw[-{Stealth[length=5pt]}, bookpitfall, thick]
+    (axis cs:1.4,1.4) -- (axis cs:4.05,-1.25);
+  \draw[-{Stealth[length=5pt]}, bookpitfall, thick]
+    (axis cs:5.25,-1.1) -- (axis cs:4.5,-1.85);
+  \node[font=\scriptsize, anchor=south east] at (axis cs:6.6,0.75)
+    {$g$};
+  \node[font=\scriptsize, bookpitfall, anchor=north east]
+    at (axis cs:0.8,0.75) {$\frac12$};
+  \node[font=\scriptsize, bookpitfall, anchor=south west]
+    at (axis cs:2.75,0.1) {$\frac14$};
+  \node[font=\scriptsize, bookpitfall, anchor=north west]
+    at (axis cs:5.0,-1.5) {$\frac14$};
+\end{axis}
+\end{tikzpicture}
+\caption{The $1$-Lipschitz function $g$ of \cref{transport:ex:kr}
+(black). The blue dots are the points of $\mu$ and the orange squares
+the points of $\nu$, placed on the graph. The red arrows, drawn next
+to the graph with the mass they carry, are the three routes of the
+optimal plan (from $0$ to $2$, from $1$ to $4$ and from $5$ to $4$):
+each goes down a piece of the graph of slope $\pm1$.}
+\label{transport:fig:kr}
+\end{figure}
+
+\begin{example}[A potential on the line]
+\label{transport:ex:kr}
+On the line, let $\mu=\frac12\delta_0+\frac14\delta_1+\frac14\delta_5$
+and $\nu=\frac12\delta_2+\frac12\delta_4$. By
+\cref{transport:prop:line} with $h(t)=\abs t$, the monotone plan is
+optimal; the cumulative sums are $\hat a=(0.5,0.75,1)$ and
+$\hat b=(0.5,1)$, so
+this plan sends the mass $\frac12$ from $0$ to $2$, the mass
+$\frac14$ from $1$ to $4$ and the mass $\frac14$ from $5$ to $4$:
+\[
+  W_1(\mu,\nu)=\tfrac12(2)+\tfrac14(3)+\tfrac14(1)=2 .
+\]
+The prices $\beta=(0,2)$ with the best response
+$\alpha_i=\min(\abs{x_i-2},\abs{x_i-4}-2)$, that is,
+$\alpha=(2,1,-1)$, are feasible
+(\cref{transport:rem:best-response}) and have the value
+$\frac12(2)+\frac14(1)+\frac14(-1)+\frac12(0)+\frac12(2)=2$; so they
+are optimal (\cref{transport:cor:slackness}). The function
+\eqref{transport:eq:potential} is
+\[
+  g(z)=\min\bigl(\abs{z-2},\ \abs{z-4}-2\bigr)
+  =\begin{cases}2-z&\text{if }z\le4,\\ z-6&\text{if }z\ge4,\end{cases}
+\]
+drawn in \cref{transport:fig:kr}. Its slopes are $-1$ and $+1$, and
+\[
+  \int g\dd\mu-\int g\dd\nu
+  =\tfrac12(2)+\tfrac14(1)+\tfrac14(-1)-\tfrac12(0)-\tfrac12(-2)
+  =1+1=2=W_1(\mu,\nu) .
+\]
+Every route of the optimal plan goes \emph{down} the graph of $g$
+with the slope $1$: $g(0)-g(2)=2$, $g(1)-g(4)=3$ and $g(5)-g(4)=1$
+are the lengths of the three trips. Another $1$-Lipschitz function
+gives a smaller number: for $g(z)=-z$,
+$\int g\dd\mu-\int g\dd\nu=-\frac14-\frac54+1+2=1.5$.
+\end{example}
+
+
+\begin{pitfall}[Only for $p=1$]
+\pagelabel{transport:pit:kr}
+The formula with Lipschitz functions is special to the cost
+$\norm{x-y}$. In \cref{transport:ex:two-points},
+$W_2(\mu,\nu)=\sqrt5>2=W_1(\mu,\nu)$, and no $1$-Lipschitz function
+separates the averages by more than $W_1=2$ (Step~1). For $p>1$ the
+dual problem \eqref{transport:eq:dual} keeps two families of prices,
+tied by $\alpha_i+\beta_j\le\norm{x_i-y_j}^p$.
+\end{pitfall}
+
+\section{Entropic regularization}
+\label{transport:sec:entropic}
+
+\subsection{Why smooth the problem, and with what}
+
+The linear program \eqref{transport:eq:problem} has $mn$ unknowns: a
+million for two histograms with a thousand bins each. Its solutions
+sit at extreme points of $\Pi(a,b)$, they may jump from one extreme
+point to another when the data change slightly, and there may be
+several of them. A classical remedy is to add to the cost a strictly
+convex function, multiplied by a small number $\eps>0$: the solution
+becomes unique, moves continuously, and, for a well-chosen function,
+can be computed by a very simple iteration.
+
+The function chosen here measures how far a plan is from the
+independent plan $ab\tp$, the plan that ignores the costs. The
+measure of distance is the Bregman divergence of the entropy, which
+\cref{mirror:ex:bregman}(c) computed: for vectors with non-negative
+coordinates it is $\sum_jx_j\log\frac{x_j}{y_j}-\sum_jx_j+\sum_jy_j$,
+and for probability vectors it is the Kullback--Leibler divergence.
+We use it for matrices, read as vectors of $\R^{mn}$.
+
+\begin{definition}[Kullback--Leibler divergence of matrices; entropic
+transport problem]
+\label{transport:def:entropic}
+\leavevmode
+\begin{enumerate}
+  \item Let $P,Q\in\R^{m\times n}$ with $P_{ij}\ge0$ and $Q_{ij}>0$
+        for all $i,j$. The \emph{Kullback--Leibler divergence} of $P$
+        from $Q$ is
+        \begin{equation}
+        \label{transport:eq:kl}
+          \KL PQ=\sum_{i=1}^m\sum_{j=1}^n\Bigl(P_{ij}\log
+          \frac{P_{ij}}{Q_{ij}}-P_{ij}+Q_{ij}\Bigr),
+        \end{equation}
+        with the convention $0\log\frac0{Q_{ij}}=0$. It is the Bregman
+        divergence $D_\Phi(P,Q)$ of the entropy
+        \eqref{mirror:eq:entropy} on $\R^{mn}$
+        (\cref{mirror:ex:bregman}(c)). When the entries of $P$ and
+        those of $Q$ both sum to $1$, it reduces to
+        $\sum_{i,j}P_{ij}\log\frac{P_{ij}}{Q_{ij}}$.
+  \item Let $a\in\simplex m$ and $b\in\simplex n$ have \emph{positive}
+        coordinates, let $C\in\R^{m\times n}$ and $\eps>0$. The
+        \emph{entropic transport problem} is
+        \begin{equation}
+        \label{transport:eq:entropic}
+          \text{minimize}\quad F_\eps(P)=\inner CP
+          +\eps\,\KL P{ab\tp}\qquad\text{subject to}\quad
+          P\in\Pi(a,b) .
+        \end{equation}
+        Its optimal value is written $\mathrm{OT}_\eps(a,b)$.
+\end{enumerate}
+\end{definition}
+
+The first lemma collects what is needed about this divergence. Recall
+that the \emph{entropy} of a probability vector $a\in\simplex m$ is
+$H(a)=-\sum_ia_i\log a_i$ (with $0\log0=0$), the opposite of the
+negative entropy of \cref{conjugates:lem:entropy-closed}; for a plan
+$P$, $H(P)=-\sum_{i,j}P_{ij}\log P_{ij}$.
+
+\bookroom{8.5cm}
+\begin{lemma}[Properties of the divergence]
+\label{transport:lem:kl}
+Let $Q\in\R^{m\times n}$ have positive entries, and let
+$\R^{m\times n}_+$ be the set of the matrices with non-negative
+entries.
+\begin{enumerate}
+  \item For $P\in\R^{m\times n}_+$, $\KL PQ\ge0$, with equality if
+        and only if $P=Q$.
+  \item The function $P\mapsto\KL PQ$ is continuous on
+        $\R^{m\times n}_+$, and for $P\ne\tilde P$ in
+        $\R^{m\times n}_+$,
+        \[
+          \KL{\tfrac12(P+\tilde P)}Q<\tfrac12\KL PQ
+          +\tfrac12\KL{\tilde P}Q .
+        \]
+  \item Let $a\in\simplex m$ and $b\in\simplex n$ have positive
+        coordinates and let $P\in\Pi(a,b)$. Then
+        \[
+          \KL P{ab\tp}=H(a)+H(b)-H(P)
+        \]
+        and
+        \[
+          0\le\KL P{ab\tp}\le\min\bigl(H(a),H(b)\bigr)
+          \le\log\min(m,n) .
+        \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Everything comes from one inequality in one variable: for $s>0$,
+$\log s\le s-1$, with equality only at $s=1$ (the inequality used in
+\cref{conjugates:ex:entropy}).
+
+\emph{Step 1: one term.} Let $q>0$ and, for $p\ge0$,
+$\kappa(p,q)=p\log\frac pq-p+q$, with $\kappa(0,q)=q$. For $p>0$,
+applying the inequality to $s=\frac qp$ gives
+$\log\frac qp\le\frac qp-1$; multiplying by $p>0$,
+$p\log\frac qp\le q-p$, that is,
+$\kappa(p,q)=-p\log\frac qp-p+q\ge0$, with equality only if
+$\frac qp=1$. And $\kappa(0,q)=q>0$. So $\kappa(p,q)\ge0$, with
+equality if and only if $p=q$.
+
+\emph{Step 2: (i).} $\KL PQ=\sum_{i,j}\kappa(P_{ij},Q_{ij})$ is a sum
+of non-negative terms; it vanishes if and only if every term does,
+that is, by Step~1, if and only if $P_{ij}=Q_{ij}$ for all $i,j$.
+
+\emph{Step 3: (ii).} The function $\varphi(t)=t\log t$, $\varphi(0)=0$,
+is continuous on $[0,+\infty)$ (Step~1 of the proof of
+\cref{conjugates:lem:entropy-closed}), and
+$\kappa(p,q)=\varphi(p)-p\log q-p+q$; so $p\mapsto\kappa(p,q)$ is
+continuous on $[0,+\infty)$, and $P\mapsto\KL PQ$ is a finite sum of
+continuous functions. For the inequality, let $p,\tilde p\ge0$ and
+$\bar p=\frac12(p+\tilde p)$. We claim
+\begin{equation}
+\label{transport:eq:midpoint}
+  \tfrac12\kappa(p,q)+\tfrac12\kappa(\tilde p,q)-\kappa(\bar p,q)
+  =\tfrac12\kappa(p,\bar p)+\tfrac12\kappa(\tilde p,\bar p)
+  \qquad\text{if }\bar p>0 .
+\end{equation}
+Indeed, in $\frac12\kappa(p,q)+\frac12\kappa(\tilde p,q)
+-\kappa(\bar p,q)$ the terms $-p\log q$, $-\tilde p\log q$ and
+$+\bar p\log q$ have the sum $(-\frac12p-\frac12\tilde p+\bar p)\log
+q=0$, and so do the terms without logarithm,
+$-\frac12p-\frac12\tilde p+\bar p+\frac12q+\frac12q-q=0$. What remains
+is $\frac12\varphi(p)+\frac12\varphi(\tilde p)-\varphi(\bar p)$. On
+the other side, $\frac12\kappa(p,\bar p)+\frac12\kappa(\tilde p,\bar
+p)=\frac12\varphi(p)+\frac12\varphi(\tilde p)
+-\frac12(p+\tilde p)\log\bar p-\frac12(p+\tilde p)+\bar p
+=\frac12\varphi(p)+\frac12\varphi(\tilde p)-\bar p\log\bar p$, the
+same number. By Step~1 the right-hand side of
+\eqref{transport:eq:midpoint} is $\ge0$, and it is $0$ only if
+$p=\bar p=\tilde p$. If $\bar p=0$, then $p=\tilde p=0$ and the
+left-hand side of \eqref{transport:eq:midpoint} is
+$\frac12q+\frac12q-q=0$. So for each pair $(i,j)$ the number
+$\frac12\kappa(P_{ij},Q_{ij})+\frac12\kappa(\tilde P_{ij},Q_{ij})
+-\kappa(\frac12(P_{ij}+\tilde P_{ij}),Q_{ij})$ is $\ge0$, and it is
+$>0$ when $P_{ij}\ne\tilde P_{ij}$. Summing over $(i,j)$, with at
+least one pair where $P$ and $\tilde P$ differ, gives the strict
+inequality.
+
+\emph{Step 4: the formula of (iii).} The entries of $P$ sum to $1$ and
+so do those of $ab\tp$; so the terms $-P_{ij}+a_ib_j$ of
+\eqref{transport:eq:kl} cancel in the sum. With the marginals of $P$,
+\begin{align*}
+  \KL P{ab\tp}&=\sum_{i,j}P_{ij}\log P_{ij}
+   -\sum_{i,j}P_{ij}\log a_i-\sum_{i,j}P_{ij}\log b_j\\
+  &=-H(P)-\sum_ia_i\log a_i-\sum_jb_j\log b_j=-H(P)+H(a)+H(b) .
+\end{align*}
+
+\emph{Step 5: the bounds of (iii).} The lower bound is (i). For the
+upper bound, each entry satisfies $0\le P_{ij}\le a_i$, so
+$\log\frac{P_{ij}}{a_i}\le0$ when $P_{ij}>0$, and
+\[
+  H(P)-H(a)=-\sum_{i,j}P_{ij}\log P_{ij}+\sum_{i,j}P_{ij}\log a_i
+  =-\sum_{P_{ij}>0}P_{ij}\log\frac{P_{ij}}{a_i}\ \ge0 .
+\]
+So $\KL P{ab\tp}=H(b)-\bigl(H(P)-H(a)\bigr)\le H(b)$. Exchanging
+the roles of the rows and the columns, $H(P)\ge H(b)$ and
+$\KL P{ab\tp}\le H(a)$. Finally $H(a)\le\log m$ and $H(b)\le\log n$: this is the lower
+bound of \cref{conjugates:lem:entropy-closed} for the negative
+entropy $-H$ on the simplex.
+\end{proof}
+
+\begin{example}[The divergence of three plans]
+\label{transport:ex:kl}
+For $a=b=(\frac12,\frac12)$, the independent plan has all its entries
+equal to $\frac14$, and $H(a)=H(b)=\log2$. The plan
+$P=\frac12I=\begin{pmatrix}0.5&0\\0&0.5\end{pmatrix}$ has
+\[
+  \KL P{ab\tp}=2\cdot\tfrac12\log\frac{1/2}{1/4}=\log2\approx0.6931 ,
+\]
+the largest value that \cref{transport:lem:kl}(iii) allows: the
+destination is a function of the source. The independent plan has
+$\KL{ab\tp}{ab\tp}=0$. For the bakeries, the optimal plan $P_\star$ of
+\eqref{transport:eq:bakery-plan} has
+$\KL{P_\star}{ab\tp}=H(a)+H(b)-H(P_\star)
+=\trBakHa+\trBakHb-\trBakHP=\trBakKLstar$, below the bound
+$\log3\approx\trLogThree$.
+\end{example}
+
+\begin{intuition}
+In the language of probability, $\KL P{ab\tp}$ is the \emph{mutual
+information} between the source and the destination of a piece of
+mass drawn according to $P$: it is $0$ when knowing the source says
+nothing about the destination, and largest when the destination is
+determined by the source. The entropic problem trades cost against
+information: with a large $\eps$ the plan stays close to the
+independent plan, which spreads the mass of each source over all the
+destinations; with a small $\eps$ it approaches an optimal plan of the
+linear program.
+\end{intuition}
+
+\begin{pitfall}[Positive weights]
+\pagelabel{transport:pit:positive}
+The definition requires $a_i>0$ and $b_j>0$: otherwise $ab\tp$ has
+zero entries and \eqref{transport:eq:kl} is not defined. A source or
+a destination of weight zero carries no mass
+(\cref{transport:rem:support}); it is removed from the problem before
+the regularization.
+\end{pitfall}
+
+\subsection{The solution and the dual problem}
+
+For the problem \eqref{transport:eq:entropic} the method of
+\cref{ch:lagrangian} attaches a price $\alpha_i$ to the equation of
+the source $i$ and a price $\beta_j$ to the equation of the
+destination $j$, and minimizes the Lagrangian
+\[
+  \inner CP+\eps\KL P{ab\tp}+\sum_i\alpha_i\Bigl(a_i-\sum_jP_{ij}\Bigr)
+  +\sum_j\beta_j\Bigl(b_j-\sum_iP_{ij}\Bigr)
+\]
+over the matrices $P\ge0$. The derivative with respect to $P_{ij}>0$
+is $C_{ij}+\eps\log\frac{P_{ij}}{a_ib_j}-\alpha_i-\beta_j$ (the
+derivative of $p\log\frac pq-p$ is $\log\frac pq$), and it vanishes
+for
+\begin{equation}
+\label{transport:eq:gibbs}
+  P^{\alpha,\beta}_{ij}=a_ib_j\,
+  e^{(\alpha_i+\beta_j-C_{ij})/\eps} .
+\end{equation}
+Substituting this matrix in the Lagrangian gives a function of the
+prices, the function $J_\eps$ of the theorem below. This computation
+is only a guide: the theorem is proved directly, from an identity
+that compares $F_\eps$ and $J_\eps$, without the general theorems of
+duality.
+
+The matrix \eqref{transport:eq:gibbs} is a product: with the
+\emph{Gibbs kernel}
+\begin{equation}
+\label{transport:eq:kernel}
+  K\in\R^{m\times n},\qquad K_{ij}=e^{-C_{ij}/\eps}>0,
+\end{equation}
+and the positive vectors $u_i=a_ie^{\alpha_i/\eps}$,
+$v_j=b_je^{\beta_j/\eps}$, it reads
+$P^{\alpha,\beta}_{ij}=u_iK_{ij}v_j$, that is,
+$P^{\alpha,\beta}=\diag(u)\,K\,\diag(v)$: the kernel with its row $i$
+multiplied by $u_i$ and its column $j$ multiplied by $v_j$.
+Conversely, for $u\in\R^m_{>0}$ and $v\in\R^n_{>0}$ the matrix
+$\diag(u)K\diag(v)$ is $P^{\alpha,\beta}$ for the prices
+\begin{equation}
+\label{transport:eq:prices-scalings}
+  \alpha_i=\eps\log\frac{u_i}{a_i},\qquad
+  \beta_j=\eps\log\frac{v_j}{b_j} .
+\end{equation}
+
+\bookroom{6cm}
+\begin{theorem}[Entropic transport]
+\label{transport:thm:entropic}
+Let $a\in\simplex m$ and $b\in\simplex n$ have positive coordinates,
+$C\in\R^{m\times n}$ and $\eps>0$. Let $K$ be the kernel
+\eqref{transport:eq:kernel}, let $P^{\alpha,\beta}$ be the matrix
+\eqref{transport:eq:gibbs}, and for $(\alpha,\beta)\in\R^m\times\R^n$
+let
+\begin{equation}
+\label{transport:eq:dual-entropic}
+  J_\eps(\alpha,\beta)=\inner a\alpha+\inner b\beta
+  -\eps\sum_{i=1}^m\sum_{j=1}^na_ib_j\,
+  e^{(\alpha_i+\beta_j-C_{ij})/\eps}+\eps .
+\end{equation}
+\begin{enumerate}
+  \item \emph{The gap is a divergence.} For every $P\in\Pi(a,b)$ and
+        every $(\alpha,\beta)\in\R^m\times\R^n$,
+        \begin{equation}
+        \label{transport:eq:entropic-gap}
+          F_\eps(P)-J_\eps(\alpha,\beta)
+          =\eps\,\KL P{P^{\alpha,\beta}}\ \ge0 .
+        \end{equation}
+  \item \emph{Solution.} The problem \eqref{transport:eq:entropic}
+        has exactly one solution $P_\eps$. All the entries of $P_\eps$
+        are positive, and there are $u\in\R^m_{>0}$ and
+        $v\in\R^n_{>0}$ with
+        \[
+          P_\eps=\diag(u)\,K\,\diag(v),\qquad\text{that is,}\qquad
+          (P_\eps)_{ij}=u_i\,e^{-C_{ij}/\eps}\,v_j .
+        \]
+  \item \emph{Characterization.} If $u\in\R^m_{>0}$ and
+        $v\in\R^n_{>0}$ are such that $\diag(u)K\diag(v)$ belongs to
+        $\Pi(a,b)$, then $\diag(u)K\diag(v)=P_\eps$. If
+        $(\tilde u,\tilde v)$ is another such pair, there is $t>0$
+        with $\tilde u=tu$ and $\tilde v=v/t$.
+  \item \emph{Dual problem.} The function $J_\eps$ has a maximizer,
+        and
+        $\mathrm{OT}_\eps(a,b)=\max_{\alpha,\beta}J_\eps(\alpha,\beta)$.
+        A pair $(\alpha,\beta)$ is a maximizer if and only if
+        $P^{\alpha,\beta}\in\Pi(a,b)$, and then
+        $P^{\alpha,\beta}=P_\eps$ and
+        $\mathrm{OT}_\eps(a,b)=\inner a\alpha+\inner b\beta$. Two
+        maximizers differ by a constant:
+        $(\tilde\alpha,\tilde\beta)=(\alpha+t\mathbf 1_m,
+        \beta-t\mathbf 1_n)$ for some $t\in\R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Step~1 proves the identity (i) by a direct computation. Step~2 shows
+that $J_\eps$ has a maximizer: after the free constant is fixed,
+$J_\eps$ tends to $-\infty$ when the prices go to infinity. Step~3
+reads the marginals of $P^{\alpha,\beta}$ in the gradient of
+$J_\eps$: at a maximizer the gradient vanishes, so $P^{\alpha,\beta}$
+is a plan. Steps~4 to~6 combine the three facts.
+
+\emph{Step 1: the identity \eqref{transport:eq:entropic-gap}.} Let
+$P\in\Pi(a,b)$ and $(\alpha,\beta)\in\R^m\times\R^n$, and write
+$\hat P=P^{\alpha,\beta}$, a matrix with positive entries. Taking the
+logarithm of \eqref{transport:eq:gibbs},
+$\log\frac{\hat P_{ij}}{a_ib_j}=\frac{\alpha_i+\beta_j-C_{ij}}\eps$,
+that is,
+\[
+  C_{ij}=\alpha_i+\beta_j-\eps\log\frac{\hat P_{ij}}{a_ib_j} .
+\]
+Multiply by $P_{ij}$ and sum; with the marginals of $P$, as in Step~1
+of the proof of \cref{transport:thm:duality},
+\[
+  \inner CP=\inner a\alpha+\inner b\beta
+  -\eps\sum_{i,j}P_{ij}\log\frac{\hat P_{ij}}{a_ib_j} .
+\]
+Since the entries of $P$ and of $ab\tp$ sum to $1$,
+$\KL P{ab\tp}=\sum_{P_{ij}>0}P_{ij}\log\frac{P_{ij}}{a_ib_j}$. Adding
+$\eps$ times this number, and using
+$\log\frac{P_{ij}}{a_ib_j}-\log\frac{\hat P_{ij}}{a_ib_j}
+=\log\frac{P_{ij}}{\hat P_{ij}}$,
+\[
+  F_\eps(P)=\inner a\alpha+\inner b\beta
+  +\eps\sum_{P_{ij}>0}P_{ij}\log\frac{P_{ij}}{\hat P_{ij}} .
+\]
+By \eqref{transport:eq:dual-entropic} and
+\eqref{transport:eq:gibbs},
+$J_\eps(\alpha,\beta)=\inner a\alpha+\inner b\beta
+-\eps\sum_{i,j}\hat P_{ij}+\eps$. Subtracting, and writing the last
+$\eps$ as $\eps\sum_{i,j}P_{ij}$,
+\[
+  F_\eps(P)-J_\eps(\alpha,\beta)
+  =\eps\sum_{i,j}\Bigl(P_{ij}\log\frac{P_{ij}}{\hat P_{ij}}
+  -P_{ij}+\hat P_{ij}\Bigr)=\eps\,\KL P{\hat P} ,
+\]
+which is $\ge0$ by \cref{transport:lem:kl}(i).
+
+\emph{Step 2: $J_\eps$ has a maximizer.} For $t\in\R$,
+\begin{equation}
+\label{transport:eq:shift}
+  J_\eps(\alpha+t\mathbf 1_m,\beta-t\mathbf 1_n)=J_\eps(\alpha,\beta),
+\end{equation}
+because the sums $\alpha_i+\beta_j$ do not change and
+$\inner a{t\mathbf 1}-\inner b{t\mathbf 1}=t-t=0$. Let
+\[
+  V=\{(\alpha,\beta)\in\R^m\times\R^n:\inner a\alpha=\inner b\beta\},
+  \qquad
+  V_0=\{(\alpha,\beta)\in V:J_\eps(\alpha,\beta)\ge J_\eps(0,0)\} .
+\]
+The set $V_0$ contains $(0,0)$. We show that $V_0$ is bounded. Let
+$(\alpha,\beta)\in V_0$, and put
+\begin{gather*}
+  s=\inner a\alpha=\inner b\beta,\qquad
+  \bar\alpha=\max_i\alpha_i,\qquad\bar\beta=\max_j\beta_j,\\
+  c_{\max}=\max_{i,j}C_{ij},\qquad
+  \pi_0=\min_ia_i\cdot\min_jb_j>0 .
+\end{gather*}
+Since $s$ is an average of the $\alpha_i$ with the weights $a_i$, and
+also an average of the $\beta_j$, we have $s\le\bar\alpha$ and
+$s\le\bar\beta$.
+
+\emph{(a) A lower bound of $s$.} The double sum in
+\eqref{transport:eq:dual-entropic} is positive, so
+$J_\eps(\alpha,\beta)\le\inner a\alpha+\inner b\beta+\eps=2s+\eps$.
+With $J_\eps(\alpha,\beta)\ge J_\eps(0,0)$ this gives
+$s\ge s_0$, where $s_0=\frac12\bigl(J_\eps(0,0)-\eps\bigr)$.
+
+\emph{(b) An upper bound of $\bar\alpha+\bar\beta$.} Let $i_0$ and
+$j_0$ be indices with $\alpha_{i_0}=\bar\alpha$ and
+$\beta_{j_0}=\bar\beta$. Keeping only the term $(i_0,j_0)$ of the
+double sum, and using $a_{i_0}b_{j_0}\ge\pi_0$ and
+$C_{i_0j_0}\le c_{\max}$,
+\[
+  J_\eps(\alpha,\beta)\le2s+\eps
+  -\eps\,\pi_0\,e^{(\bar\alpha+\bar\beta-c_{\max})/\eps}
+  \le M+\eps-\eps\,\pi_0\,e^{(M-c_{\max})/\eps},\qquad
+  M=\bar\alpha+\bar\beta,
+\]
+because $2s\le\bar\alpha+\bar\beta$. Let $\chi(M)$ denote the
+right-hand side. For $M\ge c_{\max}$ put
+$\sigma=\frac{M-c_{\max}}\eps\ge0$; since
+$e^\sigma\ge\frac{\sigma^2}2$ for $\sigma\ge0$ (a term of the series
+of the exponential, whose terms are all non-negative),
+\[
+  \chi(M)=c_{\max}+\eps\sigma+\eps-\eps\,\pi_0\,e^\sigma
+  \le c_{\max}+\eps+\eps\sigma-\tfrac12\eps\,\pi_0\,\sigma^2 ,
+\]
+a polynomial of degree $2$ in $\sigma$ with a negative leading
+coefficient, which tends to $-\infty$ as $\sigma\to+\infty$. So there is
+a number $M_+\ge c_{\max}$, depending only on $a$, $b$, $C$ and
+$\eps$, such that $\chi(M)<J_\eps(0,0)$ for every $M>M_+$. Since
+$J_\eps(0,0)\le J_\eps(\alpha,\beta)\le\chi(M)$, we get
+$\bar\alpha+\bar\beta=M\le M_+$.
+
+\emph{(c) Upper bounds of the prices.} By (a),
+$\bar\beta\ge s\ge s_0$; so
+$\bar\alpha\le M_+-\bar\beta\le M_+-s_0$. In the same way
+$\bar\beta\le M_+-s_0$. Put $U=\max(M_+-s_0,0)$: every $\alpha_i$ and
+every $\beta_j$ is $\le U$.
+
+\emph{(d) Lower bounds of the prices.} For each $i$,
+\[
+  a_i\alpha_i=s-\sum_{k\ne i}a_k\alpha_k\ \ge\ s_0-U\sum_{k\ne i}a_k
+  \ \ge\ s_0-U ,
+\]
+because $\alpha_k\le U$, $a_k\ge0$, $U\ge0$ and $\sum_{k\ne i}a_k\le1$.
+Hence $\alpha_i\ge-\frac{\abs{s_0-U}}{\min_ka_k}$, and in the same way
+$\beta_j\ge-\frac{\abs{s_0-U}}{\min_lb_l}$.
+
+By (c) and (d), $V_0$ is bounded. The function $J_\eps$ is
+continuous and $V$ is closed (it is defined by a linear equation), so
+$V_0$ is closed; therefore, by \topo{Theorem~11.7}, $V_0$ is compact,
+and by \topo{Corollary~11.9} the function $J_\eps$ attains its
+maximum over $V_0$ at a point $(\alpha_\star,\beta_\star)\in V_0$. This point
+maximizes $J_\eps$ over $\R^m\times\R^n$. Indeed, let
+$(\alpha,\beta)$ be any pair, and let
+$t=\frac12\bigl(\inner b\beta-\inner a\alpha\bigr)$. The pair
+$(\tilde\alpha,\tilde\beta)=(\alpha+t\mathbf 1,\beta-t\mathbf 1)$
+satisfies
+$\inner a{\tilde\alpha}=\inner a\alpha+t=\inner b\beta-t
+=\inner b{\tilde\beta}$, so it belongs to $V$, and
+$J_\eps(\tilde\alpha,\tilde\beta)=J_\eps(\alpha,\beta)$ by
+\eqref{transport:eq:shift}. If it belongs to $V_0$, then
+$J_\eps(\alpha,\beta)\le J_\eps(\alpha_\star,\beta_\star)$ by the
+choice of $(\alpha_\star,\beta_\star)$; if not,
+$J_\eps(\alpha,\beta)<J_\eps(0,0)\le J_\eps(\alpha_\star,\beta_\star)$.
+
+\emph{Step 3: the gradient of $J_\eps$.} The function $J_\eps$ is
+differentiable, and by \eqref{transport:eq:dual-entropic} and
+\eqref{transport:eq:gibbs},
+\begin{equation}
+\label{transport:eq:dual-gradient}
+  \frac{\partial J_\eps}{\partial\alpha_i}(\alpha,\beta)
+  =a_i-\sum_{j=1}^nP^{\alpha,\beta}_{ij},\qquad
+  \frac{\partial J_\eps}{\partial\beta_j}(\alpha,\beta)
+  =b_j-\sum_{i=1}^mP^{\alpha,\beta}_{ij} ,
+\end{equation}
+since the derivative of
+$-\eps\,a_ib_je^{(\alpha_i+\beta_j-C_{ij})/\eps}$ with respect to
+$\alpha_i$ or to $\beta_j$ is $-P^{\alpha,\beta}_{ij}$. Let
+$(\alpha,\beta)$ be a maximizer of $J_\eps$. For each $i$, the
+function of one variable
+$t\mapsto J_\eps(\alpha+te_i,\beta)$, where $e_i$ is the $i$-th
+vector of the canonical basis of $\R^m$, has a maximum at $t=0$; so
+its derivative at $0$, which is
+$\frac{\partial J_\eps}{\partial\alpha_i}(\alpha,\beta)$, vanishes
+(\realan{Theorem~7.9}). The same holds for the $\beta_j$. By
+\eqref{transport:eq:dual-gradient}, the rows of $P^{\alpha,\beta}$
+sum to $a$ and its columns to $b$; its entries are positive. So
+\emph{if $(\alpha,\beta)$ maximizes $J_\eps$, then
+$P^{\alpha,\beta}\in\Pi(a,b)$.}
+
+\emph{Step 4: (ii).} Let $(\alpha_\star,\beta_\star)$ be the
+maximizer of Step~2 and $\bar P=P^{\alpha_\star,\beta_\star}$, a plan
+by Step~3. The identity \eqref{transport:eq:entropic-gap} with
+$P=\bar P$ gives
+$F_\eps(\bar P)-J_\eps(\alpha_\star,\beta_\star)
+=\eps\KL{\bar P}{\bar P}=0$. For an arbitrary $P\in\Pi(a,b)$ the same
+identity then reads
+\begin{equation}
+\label{transport:eq:pythagoras}
+  F_\eps(P)=F_\eps(\bar P)+\eps\,\KL P{\bar P} .
+\end{equation}
+By \cref{transport:lem:kl}(i), $F_\eps(P)\ge F_\eps(\bar P)$, with
+equality only for $P=\bar P$. So $\bar P$ is the unique solution
+$P_\eps$. Its entries \eqref{transport:eq:gibbs} are positive, and
+$P_\eps=\diag(u)K\diag(v)$ with
+$u_i=a_ie^{(\alpha_\star)_i/\eps}>0$ and
+$v_j=b_je^{(\beta_\star)_j/\eps}>0$.
+
+\emph{Step 5: (iv).} By Step~4,
+$\mathrm{OT}_\eps(a,b)=F_\eps(P_\eps)
+=J_\eps(\alpha_\star,\beta_\star)=\max J_\eps$. Step~3 is one
+direction of the equivalence. For the other one, let
+$(\alpha,\beta)$ be such that $\hat P=P^{\alpha,\beta}\in\Pi(a,b)$.
+By \eqref{transport:eq:entropic-gap} with $P=\hat P$,
+$J_\eps(\alpha,\beta)=F_\eps(\hat P)\ge\mathrm{OT}_\eps(a,b)
+=\max J_\eps$. So $(\alpha,\beta)$ is a maximizer, the inequality is
+an equality, and $\hat P$ is a solution of
+\eqref{transport:eq:entropic}: $\hat P=P_\eps$ by Step~4. Since the
+entries of $\hat P$ sum to $1$, \eqref{transport:eq:dual-entropic}
+gives $J_\eps(\alpha,\beta)=\inner a\alpha+\inner b\beta-\eps+\eps
+=\inner a\alpha+\inner b\beta$. Finally, if $(\alpha,\beta)$ and
+$(\tilde\alpha,\tilde\beta)$ are two maximizers, then
+$P^{\alpha,\beta}=P^{\tilde\alpha,\tilde\beta}=P_\eps$; comparing the
+entries \eqref{transport:eq:gibbs},
+$\alpha_i+\beta_j=\tilde\alpha_i+\tilde\beta_j$ for all $i,j$, that
+is, $\tilde\alpha_i-\alpha_i=\beta_j-\tilde\beta_j$. The left-hand
+side does not depend on $j$ and the right-hand side does not depend
+on $i$; so both are equal to one number $t$, and
+$\tilde\alpha=\alpha+t\mathbf 1$, $\tilde\beta=\beta-t\mathbf 1$.
+
+\emph{Step 6: (iii).} Let $u\in\R^m_{>0}$, $v\in\R^n_{>0}$ with
+$\diag(u)K\diag(v)\in\Pi(a,b)$. With the prices
+\eqref{transport:eq:prices-scalings},
+$P^{\alpha,\beta}=\diag(u)K\diag(v)\in\Pi(a,b)$; therefore, by (iv),
+this matrix is $P_\eps$. If $(\tilde u,\tilde v)$ is another such
+pair, its prices $(\tilde\alpha,\tilde\beta)$ form a maximizer too,
+so $\tilde\alpha=\alpha+s\mathbf 1$ and
+$\tilde\beta=\beta-s\mathbf 1$ for some $s\in\R$ by (iv); then
+$\tilde u_i=a_ie^{\tilde\alpha_i/\eps}=e^{s/\eps}u_i$ and
+$\tilde v_j=e^{-s/\eps}v_j$, which is the claim with
+$t=e^{s/\eps}>0$.
+\end{proof}
+
+\begin{example}[The entropic problem solved by hand]
+\label{transport:ex:entropic-hand}
+Let $a=b=(\frac12,\frac12)$ and
+$C=\begin{pmatrix}0&1\\1&0\end{pmatrix}$, so that
+$K=\begin{pmatrix}1&e^{-1/\eps}\\e^{-1/\eps}&1\end{pmatrix}$. By the
+symmetry of the data we try $u=v=(u_0,u_0)$ with $u_0>0$:
+\[
+  \diag(u)K\diag(v)=u_0^2
+  \begin{pmatrix}1&e^{-1/\eps}\\e^{-1/\eps}&1\end{pmatrix},
+\]
+whose rows and columns all sum to $u_0^2(1+e^{-1/\eps})$. This is
+$\frac12$ for $u_0^2=\frac1{2(1+e^{-1/\eps})}$; the matrix is then a
+plan of $\Pi(a,b)$. Therefore, by
+\cref{transport:thm:entropic}(iii),
+\[
+  P_\eps=\frac1{2(1+e^{-1/\eps})}
+  \begin{pmatrix}1&e^{-1/\eps}\\e^{-1/\eps}&1\end{pmatrix},
+  \qquad\inner C{P_\eps}=\frac{e^{-1/\eps}}{1+e^{-1/\eps}} .
+\]
+For $\eps=1$ the diagonal entries are $\trSymDiagOne$, the others
+$\trSymOffOne$, and the cost is $\trSymCostOne$. For $\eps=0.2$ they
+are $\trSymDiagFifth$ and $\trSymOffFifth$, with the cost
+$\trSymCostFifth$. As $\eps\to0$, $P_\eps$ tends to $\frac12I$, the
+optimal plan of the linear program (its cost is $0$); as
+$\eps\to+\infty$, $e^{-1/\eps}\to1$ and $P_\eps$ tends to the
+independent plan, all of whose entries are $\frac14$.
+\end{example}
+
+\begin{example}[The entropic problem on a segment of plans]
+\label{transport:ex:entropic-segment}
+For the data of \cref{transport:ex:segment}, the plans are the
+matrices $P(t)$, $0.1\le t\le0.5$, and $F_\eps(P(t))$ is a function
+of the single variable $t$. \Cref{transport:fig:entropic-segment}
+shows this function for three values of $\eps$. It is the sum of the
+cost $1.1-2t$, which pushes $t$ towards the extreme point $t=0.5$,
+and of $\eps$ times the divergence, which is smallest at the
+independent plan $t=\trSegIndep$. The minimizers are
+$t\approx\trSegTC$ for $\eps=4$, $t\approx\trSegTB$ for $\eps=1$ and
+$t\approx\trSegTA$ for $\eps=0.25$; they were computed by a
+bisection on the derivative of $t\mapsto F_\eps(P(t))$, and they
+agree to ten decimals with the entry $(1,1)$ of the matrix
+$\diag(u)K\diag(v)$ found by the algorithm of
+\cref{transport:sec:sinkhorn}. For every $\eps$ the minimizer is
+strictly inside the segment: the entries of $P_\eps$ are positive.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm, height=6cm, xmin=0.08, xmax=0.59,
+    ymin=-0.3, ymax=2.75, xlabel={$t=P_{11}$}, xtick={0.1,0.3,0.5},
+    ytick={0,1,2}, tick label style={font=\scriptsize},
+    label style={font=\small}]
+  \addplot[black, thick, densely dashed] table[x=t, y=cost]
+    {figures/transport-seg-curves.dat};
+  \addplot[bookaccent, very thick] table[x=t, y=ea]
+    {figures/transport-seg-curves.dat};
+  \addplot[bookdef, very thick] table[x=t, y=eb]
+    {figures/transport-seg-curves.dat};
+  \addplot[bookexample, very thick] table[x=t, y=ec]
+    {figures/transport-seg-curves.dat};
+  \addplot[only marks, mark=*, mark size=2.3pt, bookpitfall]
+    table[x=t, y=val] {figures/transport-seg-min.dat};
+  \node[font=\scriptsize, anchor=west] at (axis cs:0.505,-0.05)
+    {cost};
+  \node[font=\scriptsize, bookaccent, anchor=west]
+    at (axis cs:0.505,0.24) {$\eps=0.25$};
+  \node[font=\scriptsize, bookdef, anchor=west]
+    at (axis cs:0.505,0.54) {$\eps=1$};
+  \node[font=\scriptsize, bookexample, anchor=west]
+    at (axis cs:0.505,1.79) {$\eps=4$};
+\end{axis}
+\end{tikzpicture}
+\caption{The function $t\mapsto F_\eps(P(t))$ on the segment of plans
+of \cref{transport:ex:entropic-segment}, for $\eps=0.25$ (blue),
+$\eps=1$ (green) and $\eps=4$ (orange); the dashed black line is the
+cost $1.1-2t$ alone. The red dots are the minimizers. As $\eps$
+decreases the minimizer moves from near the independent plan
+($t=\trSegIndep$) towards the optimal extreme point ($t=0.5$).}
+\label{transport:fig:entropic-segment}
+\end{figure}
+
+\begin{remark}[Three readings of the theorem]
+\label{transport:rem:readings}
+\emph{(a) The entropy alone.} By \cref{transport:lem:kl}(iii),
+$F_\eps(P)=\inner CP-\eps H(P)+\eps\bigl(H(a)+H(b)\bigr)$ on
+$\Pi(a,b)$. So $P_\eps$ is also the minimizer of
+$\inner CP-\eps H(P)$ over $\Pi(a,b)$, the form in which the problem
+is often written; the two optimal values differ by the constant
+$\eps(H(a)+H(b))$.
+
+\emph{(b) The dual as a smoothed constraint.} In
+\eqref{transport:eq:dual-entropic}, the term
+$-\eps\,a_ib_je^{(\alpha_i+\beta_j-C_{ij})/\eps}$ is negligible when
+$\alpha_i+\beta_j$ is below $C_{ij}$ by several times $\eps$, and very
+negative when $\alpha_i+\beta_j$ exceeds $C_{ij}$ by several times
+$\eps$. The constraint $\alpha_i+\beta_j\le C_{ij}$ of
+\eqref{transport:eq:dual} has become a penalty, and the dual problem
+has no constraint.
+
+\emph{(c) A projection.} The identity
+\eqref{transport:eq:entropic-gap} with $\alpha=\beta=0$ says that
+$F_\eps(P)=J_\eps(0,0)+\eps\KL P{P^{0,0}}$ on $\Pi(a,b)$, where
+$P^{0,0}_{ij}=a_ib_je^{-C_{ij}/\eps}$: the entropic plan is the point
+of $\Pi(a,b)$ that is the closest to the matrix $P^{0,0}$ for the
+Kullback--Leibler divergence.
+\end{remark}
+
+\begin{example}[The bakeries with three values of $\eps$]
+\label{transport:ex:bakery-entropic}
+For the bakeries, \cref{transport:fig:bakery-heat} shows $P_\eps$ for
+$\eps=2$, $0.5$ and $0.1$, computed by the algorithm of
+\cref{transport:sec:sinkhorn} and checked against Newton's method
+applied to the maximization of $J_\eps$ (the two plans agree to ten
+decimals). For $\eps=2$ the nine routes carry a visible mass and the
+cost is $\inner C{P_\eps}=\trBakCostA$, between the optimal cost $2.5$
+and the cost $\trBakIndep$ of the independent plan. For $\eps=0.5$ the
+four routes that the optimal plan $P_\star$ does not use carry
+$\trBakPBtwoone+\trBakPBtwothree+\trBakPBthreeone+\trBakPBthreetwo$
+in all, to three decimals, and the cost is $\trBakCostB$. For
+$\eps=0.1$ the plan agrees with $P_\star$ to three decimals; the
+largest difference between an entry of $P_\eps$ and the same entry
+of $P_\star$ is about $\trGapPlanTenth$. The divergences $\KL{P_\eps}{ab\tp}$ are
+$\trBakKLA$, $\trBakKLB$ and $\trBakKLC$: they increase towards
+$\KL{P_\star}{ab\tp}=\trBakKLstar$ (\cref{transport:ex:kl}).
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[scale=1.22]
+  \input{figures/transport-heat-bak-a}
+  \draw[black!60] (0,0) grid (3,3);
+  \node[font=\small] at (1.5,-0.35) {$\eps=2$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=1.22]
+  \input{figures/transport-heat-bak-b}
+  \draw[black!60] (0,0) grid (3,3);
+  \node[font=\small] at (1.5,-0.35) {$\eps=0.5$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=1.22]
+  \input{figures/transport-heat-bak-c}
+  \draw[black!60] (0,0) grid (3,3);
+  \node[font=\small] at (1.5,-0.35) {$\eps=0.1$};
+\end{tikzpicture}
+\caption{The entropic plans $P_\eps$ of the bakeries
+(\cref{transport:ex:bakery-entropic}), with the bakeries in rows
+(bakery~$1$ at the top) and the caf\'es in columns. Each cell shows
+the mass of a route, rounded to three decimals, and is shaded in blue
+in proportion to this mass. From left to right the mass concentrates
+on the five routes of the optimal plan \eqref{transport:eq:bakery-plan}.}
+\label{transport:fig:bakery-heat}
+\end{figure}
+
+\bookroom{13.5cm}
+\subsection{The limit \texorpdfstring{$\eps\to0$}{eps to 0}}
+
+The examples suggest that the entropic problem approximates the
+linear program when $\eps$ is small. The next proposition says how
+well for the values, and what the plans converge to. When the linear
+program has several optimal plans, the entropic plans choose one of
+them: the closest to the independent plan.
+
+\begin{proposition}[The limits $\eps\to0$ and $\eps\to+\infty$]
+\label{transport:prop:limit}
+Let $a\in\simplex m$ and $b\in\simplex n$ have positive coordinates
+and $C\in\R^{m\times n}$. For $\eps>0$ let $P_\eps$ be the solution
+of the entropic problem \eqref{transport:eq:entropic}, and let
+$\Pi_\star$ be the set of the optimal plans of the transport problem
+\eqref{transport:eq:problem}.
+\begin{enumerate}
+  \item \emph{Values.} For every $\eps>0$ and every
+        $P_\star\in\Pi_\star$,
+        \begin{align*}
+          \mathrm{OT}(a,b)\le\inner C{P_\eps}
+          \le\mathrm{OT}_\eps(a,b)
+          &\le\mathrm{OT}(a,b)+\eps\,\KL{P_\star}{ab\tp}\\
+          &\le\mathrm{OT}(a,b)+\eps\log\min(m,n) .
+        \end{align*}
+  \item \emph{Monotonicity.} If $0<\eps<\tilde\eps$, then
+        $\KL{P_{\tilde\eps}}{ab\tp}\le\KL{P_\eps}{ab\tp}$ and
+        $\inner C{P_\eps}\le\inner C{P_{\tilde\eps}}$.
+  \item \emph{Plans as $\eps\to0$.} The function $P\mapsto\KL P{ab\tp}$
+        has exactly one minimizer $P_0$ over $\Pi_\star$, and
+        $P_\eps\to P_0$ as $\eps\to0$. In particular, if the transport
+        problem has a single optimal plan, $P_\eps$ converges to it.
+  \item \emph{Plans as $\eps\to+\infty$.} For every $\eps>0$,
+        \[
+          \tfrac12\Bigl(\sum_{i,j}\abs{(P_\eps)_{ij}-a_ib_j}\Bigr)^2
+          \le\KL{P_\eps}{ab\tp}
+          \le\frac{\inner C{ab\tp}-\mathrm{OT}(a,b)}\eps ,
+        \]
+        so that $P_\eps\to ab\tp$ as $\eps\to+\infty$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+All the statements compare the values of $F_\eps$ at two plans, one
+of which minimizes $F_\eps$; (iii) adds a compactness argument.
+
+\emph{Step 1: (i).} The first inequality holds because $P_\eps$ is a
+plan. The second one because
+$\mathrm{OT}_\eps(a,b)=F_\eps(P_\eps)=\inner C{P_\eps}
++\eps\KL{P_\eps}{ab\tp}$ and the divergence is $\ge0$
+(\cref{transport:lem:kl}(i)). The third one because $P_\eps$
+minimizes $F_\eps$ over $\Pi(a,b)$:
+$\mathrm{OT}_\eps(a,b)\le F_\eps(P_\star)=\mathrm{OT}(a,b)
++\eps\KL{P_\star}{ab\tp}$. The fourth one is
+\cref{transport:lem:kl}(iii).
+
+\emph{Step 2: (ii).} Write $h_\eps=\KL{P_\eps}{ab\tp}$ and
+$c_\eps=\inner C{P_\eps}$, so that $F_\eps(P_\eps)=c_\eps+\eps h_\eps$
+and $F_\eps(P_{\tilde\eps})=c_{\tilde\eps}+\eps h_{\tilde\eps}$. Since
+$P_\eps$ minimizes $F_\eps$ and $P_{\tilde\eps}$ minimizes
+$F_{\tilde\eps}$,
+\[
+  c_\eps+\eps h_\eps\le c_{\tilde\eps}+\eps h_{\tilde\eps},
+  \qquad
+  c_{\tilde\eps}+\tilde\eps h_{\tilde\eps}
+  \le c_\eps+\tilde\eps h_\eps .
+\]
+Adding the two inequalities and cancelling
+$c_\eps+c_{\tilde\eps}$,
+$\eps h_\eps+\tilde\eps h_{\tilde\eps}
+\le\eps h_{\tilde\eps}+\tilde\eps h_\eps$, that is,
+$(\tilde\eps-\eps)(h_{\tilde\eps}-h_\eps)\le0$. Since
+$\tilde\eps-\eps>0$, $h_{\tilde\eps}\le h_\eps$. The first
+inequality then gives
+$c_\eps-c_{\tilde\eps}\le\eps(h_{\tilde\eps}-h_\eps)\le0$.
+
+\emph{Step 3: the minimizer $P_0$.} The set $\Pi_\star$ is non-empty
+(\cref{transport:prop:lp}(ii)). It is the set of the points of the
+compact set $\Pi(a,b)$ at which the continuous function
+$P\mapsto\inner CP$ takes the value $\mathrm{OT}(a,b)$, so it is
+closed and bounded, hence compact (\topo{Theorem~11.7}). And it is
+convex: if
+$P,\tilde P\in\Pi_\star$, their midpoint is a plan, by the convexity
+of $\Pi(a,b)$, and its cost is the mean of the two costs, which is
+$\mathrm{OT}(a,b)$. The function $P\mapsto\KL P{ab\tp}$ is continuous
+(\cref{transport:lem:kl}(ii)); therefore, by \topo{Corollary~11.9},
+it has a minimizer $P_0$ over $\Pi_\star$. If $\tilde P_0\ne P_0$
+were another minimizer, with the same value $h_0$, the midpoint
+$\frac12(P_0+\tilde P_0)\in\Pi_\star$ would have a divergence
+$<\frac12h_0+\frac12h_0=h_0$ by
+\cref{transport:lem:kl}(ii), a contradiction. So $P_0$ is unique.
+
+\emph{Step 4: the limit points are $P_0$.} Let $(\eps_k)_{k\ge1}$ be
+a sequence of positive numbers with $\eps_k\to0$ such that
+$P_{\eps_k}$ converges to a matrix $\bar P$. Since $\Pi(a,b)$ is
+closed, $\bar P\in\Pi(a,b)$. By (i),
+$\mathrm{OT}(a,b)\le\inner C{P_{\eps_k}}\le\mathrm{OT}(a,b)
++\eps_k\log\min(m,n)$; letting $k\to\infty$,
+$\inner C{\bar P}=\mathrm{OT}(a,b)$, so $\bar P\in\Pi_\star$. Next,
+from $F_{\eps_k}(P_{\eps_k})\le F_{\eps_k}(P_0)$ and
+$\inner C{P_{\eps_k}}\ge\mathrm{OT}(a,b)=\inner C{P_0}$,
+\[
+  \eps_k\KL{P_{\eps_k}}{ab\tp}\le\inner C{P_0}-\inner C{P_{\eps_k}}
+  +\eps_k\KL{P_0}{ab\tp}\le\eps_k\KL{P_0}{ab\tp} .
+\]
+Dividing by $\eps_k>0$ and letting $k\to\infty$, with the continuity
+of the divergence, $\KL{\bar P}{ab\tp}\le\KL{P_0}{ab\tp}$. So
+$\bar P$ is a minimizer of the divergence over $\Pi_\star$, and by
+Step~3, $\bar P=P_0$.
+
+\emph{Step 5: (iii).} Suppose that $P_\eps$ does not tend to $P_0$ as
+$\eps\to0$. Then there are a number $d_0>0$ and a sequence
+$\eps_k\to0$
+with $\max_{i,j}\abs{(P_{\eps_k})_{ij}-(P_0)_{ij}}\ge d_0$ for all
+$k$. The sequence $(P_{\eps_k})$ lies in the bounded set $\Pi(a,b)$;
+therefore, by the Bolzano--Weierstrass theorem
+(\acml{Theorem~4.17}), a subsequence converges, and by Step~4 its
+limit is $P_0$. This contradicts the lower bound $d_0$. If
+$\Pi_\star$ has a single element, $P_0$ is this element.
+
+\emph{Step 6: (iv).} Since $P_\eps$ minimizes $F_\eps$ and
+$\KL{ab\tp}{ab\tp}=0$,
+$\inner C{P_\eps}+\eps\KL{P_\eps}{ab\tp}\le F_\eps(ab\tp)
+=\inner C{ab\tp}$. With $\inner C{P_\eps}\ge\mathrm{OT}(a,b)$ this
+gives the second inequality. The first one is Pinsker's inequality
+(\cref{conjugates:ex:pinsker}) for the two probability vectors
+$\operatorname{vec}(P_\eps)$ and $\operatorname{vec}(ab\tp)$ of
+$\R^{mn}$, the second of which has positive coordinates. The upper
+bound tends to $0$ as $\eps\to+\infty$; hence every entry of
+$P_\eps-ab\tp$ tends to $0$.
+\end{proof}
+
+\begin{example}[The rate on the bakeries]
+\label{transport:ex:rate}
+For the bakeries, $\min(m,n)=3$ and $\Pi_\star=\{P_\star\}$
+(\cref{transport:ex:bakery-dual}). For $\eps=0.5$ the excess cost is
+$\inner C{P_\eps}-\mathrm{OT}(a,b)=\trGapCostHalf$, the bound
+$\eps\KL{P_\star}{ab\tp}$ is $\trGapSharpHalf$ and the bound
+$\eps\log3$ is $\trGapBoundHalf$. \Cref{transport:fig:gap} shows the
+excess cost and the excess value
+$\mathrm{OT}_\eps(a,b)-\mathrm{OT}(a,b)$ as functions of $\eps$. The
+excess value follows the bound $\eps\KL{P_\star}{ab\tp}$ closely for
+small $\eps$: it is then almost entirely the term
+$\eps\KL{P_\eps}{ab\tp}$. The excess cost is much smaller than the
+bound: for $\eps=0.1$ it is about $\trGapCostTenthSci$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=10.5cm, height=5.8cm, xmin=0.03, xmax=30,
+    ymin=1e-9, ymax=60, xlabel={$\eps$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=true]
+  \addplot[black, thick, densely dashed] table[x=eps, y=bound]
+    {figures/transport-gap.dat};
+  \addplot[bookdef, very thick] table[x=eps, y=gapval]
+    {figures/transport-gap.dat};
+  \addplot[bookpitfall, very thick] table[x=eps, y=gapcost]
+    {figures/transport-gap.dat};
+  \node[font=\scriptsize, anchor=south east] at (axis cs:0.5,1.1)
+    {$\eps\log3$};
+  \node[font=\scriptsize, bookdef, anchor=north west]
+    at (axis cs:1.2,0.45) {$\mathrm{OT}_\eps-\mathrm{OT}$};
+  \node[font=\scriptsize, bookpitfall, anchor=west]
+    at (axis cs:0.33,3e-4) {$\inner C{P_\eps}-\mathrm{OT}$};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{The bakeries: excess cost $\inner C{P_\eps}-\mathrm{OT}(a,b)$
+(red) and excess value $\mathrm{OT}_\eps(a,b)-\mathrm{OT}(a,b)$
+(green) as functions of $\eps$, on logarithmic scales, with the bound
+$\eps\log3$ of \cref{transport:prop:limit}(i) (dashed black). Both
+curves are below the bound; the red one falls much faster.}
+\label{transport:fig:gap}
+\end{figure}
+
+\begin{remark}[The true speed]
+\label{transport:rem:exponential}
+The bound of order $\eps$ in (i) is what the proof gives for the cost,
+and it is the right order for the value $\mathrm{OT}_\eps$, which
+contains the term $\eps\KL{P_\eps}{ab\tp}$. For the cost and for the
+plan the convergence is in fact much faster: R.~Cominetti and
+J.~San~Mart\'in (\emph{Asymptotic analysis of the exponential penalty
+trajectory in linear programming}, Mathematical Programming 67, 1994)
+proved that the solution of a linear program regularized in this way
+converges to its limit exponentially fast in $\frac1\eps$. We do not
+prove this; \cref{transport:fig:gap} shows the behaviour on one
+example, and \cref{transport:ex:entropic-hand} is a case where it can
+be read on the formula: there
+$\inner C{P_\eps}-\mathrm{OT}(a,b)=\frac{e^{-1/\eps}}{1+e^{-1/\eps}}
+\le e^{-1/\eps}$.
+\end{remark}
+
+\begin{example*}[Several optimal plans: the limit is not an extreme
+point]
+\pagelabel{transport:ex:several}
+Let the cost be $C_{ij}=\phi_i+\theta_j$ for two vectors
+$\phi\in\R^m$, $\theta\in\R^n$ (leaving the source $i$ costs
+$\phi_i$, entering the destination $j$ costs $\theta_j$, and the
+route is free). Every plan has the cost
+$\sum_{i,j}(\phi_i+\theta_j)P_{ij}=\inner\phi a+\inner\theta b$, so
+$\Pi_\star=\Pi(a,b)$. On $\Pi(a,b)$ the function $F_\eps$ is a
+constant plus $\eps\KL P{ab\tp}$, whose only minimizer is $ab\tp$
+(\cref{transport:lem:kl}(i)). So $P_\eps=ab\tp$ for every $\eps>0$,
+and $P_0=ab\tp$: the limit is the optimal plan with the largest
+entropy, a plan with $mn$ positive entries, and not one of the
+sparse plans of \cref{transport:prop:lp}(iv). The script checks this
+for the weights of the bakeries with $\phi=(1,2,4)$ and
+$\theta=(0,3,1)$.
+\end{example*}
+
+\section{Sinkhorn's algorithm}
+\label{transport:sec:sinkhorn}
+
+\subsection{The iteration}
+
+By \cref{transport:thm:entropic}(iii), solving the entropic problem
+amounts to finding two positive vectors $u\in\R^m_{>0}$ and
+$v\in\R^n_{>0}$ such that the matrix $\diag(u)K\diag(v)$ has the row
+sums $a$ and the column sums $b$. The row sums of this matrix are
+$u_i\sum_jK_{ij}v_j=u_i(Kv)_i$, and its column sums are
+$v_j\sum_iK_{ij}u_i=v_j(K\tp u)_j$. So the two conditions are
+\begin{equation}
+\label{transport:eq:fixed-point}
+  u_i\,(Kv)_i=a_i\quad(i=1,\dots,m),\qquad
+  v_j\,(K\tp u)_j=b_j\quad(j=1,\dots,n) .
+\end{equation}
+Each family of equations is trivial to solve when the other vector is
+known: the first one gives $u_i=a_i/(Kv)_i$, the second one
+$v_j=b_j/(K\tp u)_j$. Sinkhorn's algorithm solves them in turn. For
+$x,y\in\R^n$ with $y\in\R^n_{>0}$ we write $x\oslash y$ for the vector
+of the quotients $x_j/y_j$, and $x\odot y$ for the vector of the
+products $x_jy_j$.
+
+\begin{definition}[Sinkhorn's algorithm]
+\label{transport:def:sinkhorn}
+Let $a\in\simplex m$ and $b\in\simplex n$ have positive coordinates,
+$C\in\R^{m\times n}$, $\eps>0$, and let $K$ be the kernel
+\eqref{transport:eq:kernel}. \emph{Sinkhorn's algorithm} starts from
+$v^{(0)}=\mathbf 1_n$ and computes, for $k=0,1,2,\dots$,
+\begin{equation}
+\label{transport:eq:sinkhorn}
+  u^{(k+1)}=a\oslash\bigl(Kv^{(k)}\bigr),\qquad
+  v^{(k+1)}=b\oslash\bigl(K\tp u^{(k+1)}\bigr) .
+\end{equation}
+Its $k$-th plan, for $k\ge1$, is the matrix
+$P^{(k)}=\diag(u^{(k)})\,K\,\diag(v^{(k)})$, that is,
+$P^{(k)}_{ij}=u^{(k)}_iK_{ij}v^{(k)}_j$.
+\end{definition}
+
+The iteration is well defined: the entries of $K$ are positive, so
+$Kv$ has positive coordinates when $v$ has, and the quotients make
+sense; by induction all the $u^{(k)}$ and $v^{(k)}$ have positive
+coordinates. Each iteration costs two products of a matrix by a
+vector, that is, of the order of $mn$ operations. After the second
+half of the iteration $k$, the column sums of $P^{(k)}$ are exact:
+\begin{equation}
+\label{transport:eq:columns-exact}
+  \sum_iP^{(k)}_{ij}=v^{(k)}_j\bigl(K\tp u^{(k)}\bigr)_j=b_j ,
+\end{equation}
+so the entries of $P^{(k)}$ sum to $1$. Its row sums
+$u^{(k)}_i(Kv^{(k)})_i$ are in general not equal to $a_i$, because
+$u^{(k)}$ was computed with $v^{(k-1)}$; the first half of the next
+iteration corrects the rows, which spoils the columns, and so on. If
+the row sums of $P^{(k)}$ are $a$, then $P^{(k)}\in\Pi(a,b)$ and
+$P^{(k)}=P_\eps$ by \cref{transport:thm:entropic}(iii).
+
+\begin{example}[Two iterations by hand]
+\label{transport:ex:sinkhorn-hand}
+Take the data of \cref{transport:ex:segment}: $a=(0.6,0.4)$,
+$b=(0.5,0.5)$, $C=\begin{pmatrix}0&1\\1&0\end{pmatrix}$, with
+$\eps=1$, so that $K=\begin{pmatrix}1&e^{-1}\\e^{-1}&1\end{pmatrix}$
+with $e^{-1}\approx\trSymK$. From $v^{(0)}=(1,1)$:
+\begin{align*}
+  Kv^{(0)}&\approx(\trHandKv,\ \trHandKv),&
+  u^{(1)}&=a\oslash Kv^{(0)}\approx(\trHandUAone,\ \trHandUAtwo),\\
+  K\tp u^{(1)}&\approx(\trHandKTuA,\ \trHandKTuB),&
+  v^{(1)}&=b\oslash K\tp u^{(1)}\approx(\trHandVAone,\ \trHandVAtwo) .
+\end{align*}
+(For instance
+$(K\tp u^{(1)})_1=u^{(1)}_1+e^{-1}u^{(1)}_2\approx
+\trHandUAone+\trSymK\times\trHandUAtwo\approx\trHandKTuA$.) The row
+sums of $P^{(1)}$ are $u^{(1)}\odot Kv^{(1)}\approx
+(\trHandRAone,\trHandRAtwo)$, to be compared with $a=(0.6,0.4)$; the
+column sums are $(0.5,0.5)$. The second iteration gives
+$u^{(2)}\approx(\trHandUBone,\trHandUBtwo)$,
+$v^{(2)}\approx(\trHandVBone,\trHandVBtwo)$, and the row sums
+$(\trHandRBone,\trHandRBtwo)$. The entry $(1,1)$ of the plan is
+$P^{(1)}_{11}\approx\trHandPA$, then $P^{(2)}_{11}\approx\trHandPB$;
+the solution of \cref{transport:ex:entropic-segment} has
+$(P_\eps)_{11}\approx\trHandSol$.
+\end{example}
+
+\begin{remark}[The iteration on the prices]
+\label{transport:rem:log-domain}
+By \eqref{transport:eq:prices-scalings} the vectors $u$ and $v$
+correspond to the prices $\alpha_i=\eps\log\frac{u_i}{a_i}$ and
+$\beta_j=\eps\log\frac{v_j}{b_j}$. Since
+$(Kv)_i=\sum_je^{-C_{ij}/\eps}b_je^{\beta_j/\eps}$, the first half of
+\eqref{transport:eq:sinkhorn}, $u_i=a_i/(Kv)_i$, reads
+\begin{equation}
+\label{transport:eq:softmin}
+  \alpha_i=-\eps\log\sum_{j=1}^nb_j\,e^{-(C_{ij}-\beta_j)/\eps} ,
+\end{equation}
+and in the same way the second half is
+$\beta_j=-\eps\log\sum_ia_ie^{-(C_{ij}-\alpha_i)/\eps}$. The
+right-hand side of \eqref{transport:eq:softmin} is a smooth version
+of the best response $\min_j(C_{ij}-\beta_j)$ of
+\cref{transport:rem:best-response}: the largest of the exponentials
+is the one of the smallest $C_{ij}-\beta_j$, and it dominates the sum
+when $\eps$ is small. Precisely,
+\begin{equation}
+\label{transport:eq:softmin-bounds}
+  \min_j(C_{ij}-\beta_j)\ \le\ \alpha_i\ \le\
+  \min_j(C_{ij}-\beta_j)+\eps\log\frac1{\min_jb_j} ,
+\end{equation}
+as \cref{transport:exr:softmin} asks to check. Moreover, by
+\eqref{transport:eq:dual-gradient}, the first half-step makes the
+partial derivatives of $J_\eps$ with respect to the $\alpha_i$
+vanish, and the second one those with respect to the $\beta_j$:
+Sinkhorn's algorithm maximizes the dual function $J_\eps$
+alternately in $\alpha$ and in $\beta$
+(\cref{transport:exr:alternate}).
+\end{remark}
+
+\subsection{Hilbert's metric}
+
+The vectors $(u,v)$ are determined only up to the change
+$(tu,v/t)$ (\cref{transport:thm:entropic}(iii)). To measure how far
+$u^{(k)}$ is from a solution we need a distance between positive
+vectors that does not see a multiplication by a positive number. For
+$x,y\in\R^n_{>0}$, the vector $x$ is a multiple of $y$ exactly when
+the quotients $x_s/y_s$ are all equal; the spread of these quotients,
+measured by the logarithm of the ratio of the largest to the
+smallest, is such a distance.
+
+\begin{definition}[Hilbert's metric]
+\label{transport:def:hilbert}
+For $x,y\in\R^n_{>0}$, \emph{Hilbert's projective metric} is
+\[
+  d_H(x,y)=\log\frac{\max_s\,x_s/y_s}{\min_s\,x_s/y_s}
+  =\max_{1\le s\le n}\log\frac{x_s}{y_s}
+  -\min_{1\le s\le n}\log\frac{x_s}{y_s} .
+\]
+\end{definition}
+
+For $n=2$, $d_H(x,y)=\abs{\log\frac{x_1}{y_1}-\log\frac{x_2}{y_2}}
+=\abs{\log\frac{x_1}{x_2}-\log\frac{y_1}{y_2}}$: the distance
+between two vectors of the open quarter plane depends only on the
+slopes of the half-lines that carry them. For instance
+$d_H\bigl((1,4),(2,1)\bigr)=\log\frac{4/1}{1/2}=\log8\approx\trBirkExD$,
+and $d_H\bigl((1,4),(3,12)\bigr)=0$.
+
+The main fact about this metric is due to G.~Birkhoff: a matrix with
+positive entries brings any two positive vectors closer together, by
+a factor that depends only on the matrix. The factor is computed from
+the $2\times2$ blocks of the matrix: for $K\in\R^{m\times n}$ with
+positive entries we put
+\begin{equation}
+\label{transport:eq:gamma}
+  \gamma(K)=\max_{1\le i,j\le m}\ \max_{1\le s,t\le n}\
+  \frac{K_{is}K_{jt}}{K_{js}K_{it}},\qquad
+  \tau(K)=\frac{\sqrt{\gamma(K)}-1}{\sqrt{\gamma(K)}+1} .
+\end{equation}
+Taking $i=j$ shows $\gamma(K)\ge1$, so $0\le\tau(K)<1$. The number
+$\gamma(K)$ is $1$ exactly when all the $2\times2$ determinants
+$K_{is}K_{jt}-K_{js}K_{it}$ vanish, that is, when the rows of $K$ are
+proportional to each other.
+
+\bookroom{7.5cm}
+\begin{lemma}[Hilbert's metric and Birkhoff's contraction]
+\label{transport:lem:hilbert}
+Let $x,y,\tilde x\in\R^n_{>0}$.
+\begin{enumerate}
+  \item \emph{A distance between half-lines.} $d_H(x,y)\ge0$;
+        $d_H(x,y)=0$ if and only if $x=ry$ for some $r>0$;
+        $d_H(x,y)=d_H(y,x)$; and
+        $d_H(x,\tilde x)\le d_H(x,y)+d_H(y,\tilde x)$.
+  \item \emph{Invariance.} For all $r_1,r_2>0$ and all
+        $w\in\R^n_{>0}$,
+        \begin{gather*}
+          d_H(r_1x,r_2y)=d_H(x,y),\\
+          d_H(w\odot x,w\odot y)=d_H(x,y),\qquad
+          d_H(w\oslash x,w\oslash y)=d_H(x,y) .
+        \end{gather*}
+  \item \emph{Contraction.} Let $K\in\R^{m\times n}$ have positive
+        entries. Then $Kx,Ky\in\R^m_{>0}$ and
+        \[
+          d_H(Kx,Ky)\le\tau(K)\,d_H(x,y) ,
+        \]
+        with $\tau(K)<1$ given by \eqref{transport:eq:gamma}.
+        Moreover $\gamma(K\tp)=\gamma(K)$ and $\tau(K\tp)=\tau(K)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For a vector $\chi\in\R^n$ let
+$\operatorname{osc}(\chi)=\max_s\chi_s-\min_s\chi_s\ge0$ be its
+\emph{oscillation}, and let $\log x$ be the vector of the
+$\log x_s$. Then
+\begin{equation}
+\label{transport:eq:osc}
+  d_H(x,y)=\operatorname{osc}(\log x-\log y) .
+\end{equation}
+Parts (i) and (ii) are properties of the oscillation. Part (iii) is
+the heart of the matter. Its idea: write $x$ and $y$ as combinations,
+with positive coefficients, of two fixed non-negative vectors; the
+quotient $(Kx)_i/(Ky)_i$ is then a function of one number $\theta_i$
+attached to the row $i$, and the definition of $\gamma(K)$ limits how
+different $\theta_i$ and $\theta_j$ can be.
+
+\emph{Step 1: (i).} The oscillation vanishes exactly on the vectors
+whose coordinates are all equal; $\operatorname{osc}(-\chi)
+=\operatorname{osc}(\chi)$, because changing the sign exchanges the
+maximum and the minimum; and
+$\operatorname{osc}(\chi+\tilde\chi)\le\operatorname{osc}(\chi)
++\operatorname{osc}(\tilde\chi)$, because
+$\max_s(\chi_s+\tilde\chi_s)\le\max_s\chi_s+\max_s\tilde\chi_s$
+and $\min_s(\chi_s+\tilde\chi_s)\ge\min_s\chi_s
++\min_s\tilde\chi_s$. With \eqref{transport:eq:osc}: $d_H\ge0$;
+$d_H(x,y)=0$ if and only if $\log x_s-\log y_s$ is a constant
+$\log r$, that is, $x=ry$; $d_H(y,x)=\operatorname{osc}
+(-(\log x-\log y))=d_H(x,y)$; and since
+$\log x-\log\tilde x=(\log x-\log y)+(\log y-\log\tilde x)$, the
+triangle
+inequality follows from the one of the oscillation.
+
+\emph{Step 2: (ii).} Adding the same number to all the coordinates
+does not change the oscillation. The three vectors
+\[
+  \log(r_1x)-\log(r_2y),\qquad\log(w\odot x)-\log(w\odot y),\qquad
+  \log(w\oslash x)-\log(w\oslash y)
+\]
+are $\log x-\log y$ plus the constant $\log r_1-\log r_2$, then
+$\log x-\log y$ (the terms $\log w_s$ cancel), then
+$-(\log x-\log y)$. Their oscillations are equal to
+$\operatorname{osc}(\log x-\log y)$.
+
+\emph{Step 3: (iii), two fixed vectors.} Since the entries of $K$ and
+the coordinates of $x$ are positive, $(Kx)_i=\sum_sK_{is}x_s>0$; so
+$Kx,Ky\in\R^m_{>0}$. Let
+\[
+  r_{\min}=\min_s\frac{x_s}{y_s},\qquad
+  r_{\max}=\max_s\frac{x_s}{y_s},\qquad
+  \delta=d_H(x,y)=\log\frac{r_{\max}}{r_{\min}} .
+\]
+If $\delta=0$, then $x=r_{\min}y$, so $Kx=r_{\min}Ky$ and
+$d_H(Kx,Ky)=0$ by (i): the inequality holds. Assume $\delta>0$, that
+is, $r_{\min}<r_{\max}$, and put
+\[
+  \xi=x-r_{\min}y,\qquad\zeta=r_{\max}y-x .
+\]
+For each $s$, $r_{\min}\le\frac{x_s}{y_s}\le r_{\max}$, so
+$\xi_s\ge0$ and $\zeta_s\ge0$. Neither vector is zero: $\xi=0$ would
+mean $x=r_{\min}y$, hence $r_{\max}=r_{\min}$, and likewise for
+$\zeta$. Adding and combining,
+\[
+  \xi+\zeta=(r_{\max}-r_{\min})\,y,\qquad
+  r_{\max}\xi+r_{\min}\zeta=(r_{\max}-r_{\min})\,x ,
+\]
+the second because
+$r_{\max}x-r_{\max}r_{\min}y+r_{\min}r_{\max}y-r_{\min}x
+=(r_{\max}-r_{\min})x$. Since $\xi\ge0$ is not zero and $K$ has
+positive entries, $(K\xi)_i>0$ for every $i$, and likewise
+$(K\zeta)_i>0$. Put
+\[
+  \theta_i=\frac{(K\xi)_i}{(K\zeta)_i}>0\qquad(i=1,\dots,m) .
+\]
+Applying $K$ to the two combinations and dividing,
+\begin{equation}
+\label{transport:eq:psi}
+  \frac{(Kx)_i}{(Ky)_i}
+  =\frac{r_{\max}(K\xi)_i+r_{\min}(K\zeta)_i}{(K\xi)_i+(K\zeta)_i}
+  =\Psi(\theta_i),\qquad
+  \Psi(\theta)=\frac{r_{\max}\theta+r_{\min}}{\theta+1}
+  =r_{\max}-\frac{r_{\max}-r_{\min}}{\theta+1} .
+\end{equation}
+The last form shows that $\Psi$ is increasing on $(0,+\infty)$, with
+positive values.
+
+\emph{Step 4: the numbers $\theta_i$ are comparable.} For two rows
+$i,j$,
+\[
+  (K\xi)_i\,(K\zeta)_j=\sum_{s,t}K_{is}K_{jt}\,\xi_s\zeta_t
+  \le\gamma(K)\sum_{s,t}K_{js}K_{it}\,\xi_s\zeta_t
+  =\gamma(K)\,(K\xi)_j\,(K\zeta)_i ,
+\]
+because $K_{is}K_{jt}\le\gamma(K)K_{js}K_{it}$ by
+\eqref{transport:eq:gamma} and $\xi_s\zeta_t\ge0$. Dividing by
+$(K\zeta)_i(K\zeta)_j>0$:
+\begin{equation}
+\label{transport:eq:theta}
+  \theta_i\le\gamma(K)\,\theta_j\qquad\text{for all }i,j .
+\end{equation}
+
+\emph{Step 5: a bound for two rows.} Fix $i,j$ and write
+$\gamma=\gamma(K)$, $\theta=\theta_j$ and
+$R=\frac{r_{\max}}{r_{\min}}=e^\delta>1$. By \eqref{transport:eq:psi},
+\eqref{transport:eq:theta} and the monotonicity of $\Psi$,
+\[
+  \frac{(Kx)_i/(Ky)_i}{(Kx)_j/(Ky)_j}
+  =\frac{\Psi(\theta_i)}{\Psi(\theta_j)}
+  \le\frac{\Psi(\gamma\theta)}{\Psi(\theta)}
+  =\frac{(r_{\max}\gamma\theta+r_{\min})(\theta+1)}
+  {(\gamma\theta+1)(r_{\max}\theta+r_{\min})}
+  =\frac{(R\gamma\theta+1)(\theta+1)}{(\gamma\theta+1)(R\theta+1)} ,
+\]
+after division of the numerator and of the denominator by
+$r_{\min}$. Expanding,
+\[
+  (R\gamma\theta+1)(\theta+1)=R\gamma\theta^2+(R\gamma+1)\theta+1,
+  \qquad
+  (\gamma\theta+1)(R\theta+1)=R\gamma\theta^2+(R+\gamma)\theta+1 ,
+\]
+and the difference of the two is
+$(R\gamma+1-R-\gamma)\theta=(R-1)(\gamma-1)\theta\ge0$. Hence
+\[
+  \frac{\Psi(\gamma\theta)}{\Psi(\theta)}
+  =1+\frac{(R-1)(\gamma-1)\,\theta}{R\gamma\theta^2+(R+\gamma)\theta+1} .
+\]
+Since $(\sqrt{R\gamma}\,\theta-1)^2\ge0$, we have
+$R\gamma\theta^2+1\ge2\sqrt{R\gamma}\,\theta$, so the denominator is
+at least $(2\sqrt{R\gamma}+R+\gamma)\theta
+=(\sqrt R+\sqrt\gamma)^2\theta$. Therefore
+\[
+  \frac{\Psi(\gamma\theta)}{\Psi(\theta)}
+  \le1+\frac{(R-1)(\gamma-1)}{(\sqrt R+\sqrt\gamma)^2}
+  =\frac{R+2\sqrt{R\gamma}+\gamma+R\gamma-R-\gamma+1}
+  {(\sqrt R+\sqrt\gamma)^2}
+  =\Bigl(\frac{\sqrt{R\gamma}+1}{\sqrt R+\sqrt\gamma}\Bigr)^2 .
+\]
+This bound does not depend on $i,j$. Taking the logarithm, then the
+maximum over $i$ and $j$ (the left-hand side becomes $d_H(Kx,Ky)$ by
+\cref{transport:def:hilbert}), and recalling $\sqrt R=e^{\delta/2}$:
+\begin{equation}
+\label{transport:eq:ell}
+  d_H(Kx,Ky)\le\ell(\delta),\qquad
+  \ell(\delta)=2\log\frac{\sqrt\gamma\,e^{\delta/2}+1}
+  {\sqrt\gamma+e^{\delta/2}} .
+\end{equation}
+
+\emph{Step 6: $\ell(\delta)\le\tau(K)\,\delta$.} Write $q=\sqrt\gamma
+\ge1$ and $z=e^{\delta/2}\ge1$, so that
+$\ell(\delta)=2\log(qz+1)-2\log(q+z)$ and
+$\frac{\dd z}{\dd\delta}=\frac z2$. Then $\ell(0)=2\log1=0$ and
+\[
+  \ell'(\delta)=2\Bigl(\frac q{qz+1}-\frac1{q+z}\Bigr)\frac z2
+  =z\,\frac{q(q+z)-(qz+1)}{(qz+1)(q+z)}
+  =\frac{(q^2-1)\,z}{(qz+1)(q+z)} .
+\]
+Now $(qz+1)(q+z)-(q+1)^2z=q^2z+qz^2+q+z-q^2z-2qz-z=q(z-1)^2\ge0$,
+so $\frac z{(qz+1)(q+z)}\le\frac1{(q+1)^2}$, and since $q^2-1\ge0$,
+\[
+  \ell'(\delta)\le\frac{q^2-1}{(q+1)^2}=\frac{q-1}{q+1}=\tau(K)
+  \qquad\text{for all }\delta\ge0 .
+\]
+The function $\delta\mapsto\tau(K)\delta-\ell(\delta)$ vanishes at
+$0$ and has a non-negative derivative on $[0,+\infty)$; therefore, by
+\realan{Corollary~7.12}(ii), it is increasing, hence non-negative
+there. With \eqref{transport:eq:ell},
+$d_H(Kx,Ky)\le\ell(\delta)\le\tau(K)\delta=\tau(K)d_H(x,y)$.
+
+\emph{Step 7: the transpose.} The entries of $K\tp$ are
+$(K\tp)_{si}=K_{is}$, so the quotient of \eqref{transport:eq:gamma}
+for $K\tp$, with the rows $s,t$ and the columns $i,j$ of $K\tp$, is
+$\frac{(K\tp)_{si}(K\tp)_{tj}}{(K\tp)_{ti}(K\tp)_{sj}}
+=\frac{K_{is}K_{jt}}{K_{it}K_{js}}$, the quotient of $K$ for the
+rows $i,j$ and the columns $s,t$. The two maxima are taken over the
+same set of numbers: $\gamma(K\tp)=\gamma(K)$, and
+$\tau(K\tp)=\tau(K)$.
+\end{proof}
+
+\begin{example}[The contraction on a $2\times2$ matrix]
+\label{transport:ex:birkhoff}
+Let $K=\begin{pmatrix}2&1\\1&3\end{pmatrix}$. The quotients of
+\eqref{transport:eq:gamma} with $i\ne j$ and $s\ne t$ are
+$\frac{K_{11}K_{22}}{K_{21}K_{12}}=6$ and its inverse $\frac16$, and
+the others are $1$; so $\gamma(K)=6$ and
+$\tau(K)=\frac{\sqrt6-1}{\sqrt6+1}\approx\trBirkExLam$. For
+$x=(1,4)$ and $y=(2,1)$, $d_H(x,y)=\log8\approx\trBirkExD$, while
+$Kx=(6,13)$ and $Ky=(5,5)$ give
+$d_H(Kx,Ky)=\log\frac{13/5}{6/5}=\log\frac{13}6\approx\trBirkExDK$.
+The lemma promises at most
+$\tau(K)\,d_H(x,y)\approx\trBirkExBound$. In
+\cref{transport:fig:hilbert} (left), the images $Kx$ and $Ky$ lie in
+the cone spanned by the two columns $(2,1)$ and $(1,3)$ of $K$, which
+is narrower than the quarter plane: this is why $K$ brings directions
+closer.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[scale=0.42]
+  \fill[bookaccent!14] (0,0) -- (13,6.5) -- (13,13) -- (4.333,13)
+    -- cycle;
+  \draw[->, black!55] (-0.5,0) -- (13.6,0);
+  \draw[->, black!55] (0,-0.5) -- (0,13.6);
+  \draw[bookaccent, thick] (0,0) -- (13,6.5);
+  \draw[bookaccent, thick] (0,0) -- (4.333,13);
+  \draw[black!45, thin] (0,0) -- (3.25,13);
+  \draw[black!45, thin] (0,0) -- (13,6.5);
+  \draw[bookpitfall, thin, densely dashed] (0,0) -- (6,13);
+  \draw[bookpitfall, thin, densely dashed] (0,0) -- (13,13);
+  \fill[black] (1,4) circle (5pt) node[left=2pt, font=\scriptsize]
+    {$x$};
+  \fill[black] (2,1) circle (5pt) node[below=2pt, font=\scriptsize]
+    {$y$};
+  \fill[bookpitfall] (6,13) circle (5pt);
+  \node[font=\scriptsize, bookpitfall, anchor=north west]
+    at (6.15,12.7) {$Kx$};
+  \fill[bookpitfall] (5,5) circle (5pt) node[below right=0pt,
+    font=\scriptsize] {$Ky$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (9.4,4.0)
+    {$(2,1)$};
+  \node[font=\scriptsize, bookaccent, anchor=south] at (4.333,13.1)
+    {$(1,3)$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.6cm, height=6.6cm, xmin=0, xmax=1.03, ymin=0,
+    ymax=1.03, xlabel={$\tau(K)$},
+    ylabel={largest ratio found}, xtick={0,0.5,1}, ytick={0,0.5,1},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[black!60, thin] coordinates {(0,0) (1.03,1.03)};
+  \addplot[only marks, mark=o, mark size=1.6pt, bookaccent]
+    table[x=lam, y=random] {figures/transport-birkhoff.dat};
+  \addplot[only marks, mark=x, mark size=2.2pt, bookpitfall, thick]
+    table[x=lam, y=worst] {figures/transport-birkhoff.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Left: \cref{transport:ex:birkhoff}. The matrix $K$ sends the
+quarter plane into the blue cone spanned by its columns $(2,1)$ and
+$(1,3)$; the black points $x$, $y$ go to the red points $Kx$, $Ky$,
+whose half-lines (dashed red) are closer to each other than those of
+$x$ and $y$ (thin grey; the half-line of $y$ is the lower edge of the
+cone). Right: the test of \cref{transport:ex:birkhoff-test}. For each
+of the $\trBirkMatrices$ random matrices $K$, the largest ratio
+$d_H(Kx,Ky)/d_H(x,y)$ found among random pairs (blue circles) and the
+ratio for a pair built from the proof (red crosses), against
+$\tau(K)$. No point is above the diagonal, and the crosses lie on
+it.}
+\label{transport:fig:hilbert}
+\end{figure}
+
+\begin{example}[A numerical test of the constant]
+\label{transport:ex:birkhoff-test}
+The script draws $\trBirkMatrices$ matrices with positive entries, of
+sizes $2\times2$, $3\times3$, $3\times5$, $6\times4$ and
+$10\times10$, whose entries are $e^Z$ with $Z$ Gaussian of standard
+deviation between $0.2$ and $4$, so that $\tau(K)$ ranges from about
+$0.1$ to almost $1$. For each matrix it computes the ratio
+$d_H(Kx,Ky)/d_H(x,y)$ for $300$ pairs: random pairs, pairs with $y$
+very close to $x$, and pairs that differ in one coordinate only. Of
+the $\trBirkTests$ ratios computed in all, none exceeds $\tau(K)$.
+
+The proof also tells where to look for the worst pairs. The
+inequalities of Steps~4 to~6 are close to equalities when $\xi$ and
+$\zeta$ are each concentrated on one coordinate, namely on the
+columns $s$ and $t$ of a quotient that attains $\gamma(K)$, when
+$\theta_j=1/\sqrt{R\gamma}$, and when $\delta$ is small. For the pair
+built in this way with $\delta=10^{-3}$, the ratio is at least
+$\trBirkWorstMin\,\tau(K)$ for every one of the matrices
+(\cref{transport:fig:hilbert}, right). So the constant $\tau(K)$
+cannot be replaced by a smaller one in these examples.
+(Birkhoff's theorem states that $\tau(K)$ is exactly the supremum of
+the ratio for every $K$ with positive entries: G.~Birkhoff,
+\emph{Extensions of Jentzsch's theorem}, Transactions of the American
+Mathematical Society 85, 1957. We proved and use only the upper
+bound; \cref{transport:exr:sharp} proves the equality for a family of
+$2\times2$ matrices.)
+\end{example}
+
+\begin{example*}[A zero entry: no contraction]
+\pagelabel{transport:ex:zero-entry}
+The hypothesis that all the entries of $K$ are positive is needed.
+The identity matrix $I$ has non-negative entries, and
+$d_H(Ix,Iy)=d_H(x,y)$: no factor smaller than $1$ works. (For $I$
+the quotient $\frac{K_{11}K_{22}}{K_{21}K_{12}}$ has a zero
+denominator: $\gamma$ is not defined.) A matrix with a zero entry can
+even send a positive vector to a vector for which $d_H$ is not
+defined: $\begin{pmatrix}1&0\\0&0\end{pmatrix}$ sends $(1,1)$ to
+$(1,0)$.
+\end{example*}
+
+For the Gibbs kernel $K_{ij}=e^{-C_{ij}/\eps}$ the quotients of
+\eqref{transport:eq:gamma} are exponentials, and
+\begin{equation}
+\label{transport:eq:gamma-gibbs}
+  \gamma(K)=\exp\Bigl(\frac1\eps\max_{i,j,s,t}
+  \bigl(C_{js}+C_{it}-C_{is}-C_{jt}\bigr)\Bigr)
+  \le e^{2(c_{\max}-c_{\min})/\eps} ,
+\end{equation}
+where $c_{\max}$ and $c_{\min}$ are the largest and the smallest
+entry of $C$. For the bakeries the maximum in the exponent is
+$\trBakCross$ (for instance $C_{13}+C_{31}-C_{11}-C_{33}=5+5-2-2$),
+so $\gamma(K)=e^{\trBakCross/\eps}$: for $\eps=1$,
+$\gamma(K)\approx\trSinkEtaB$ and $\tau(K)\approx\trSinkLamB$.
+
+\subsection{Linear convergence}
+
+Let $(u_\star,v_\star)$ be a pair of positive vectors with
+$P_\eps=\diag(u_\star)K\diag(v_\star)$
+(\cref{transport:thm:entropic}(ii)). It satisfies
+\eqref{transport:eq:fixed-point}:
+\begin{equation}
+\label{transport:eq:fixed}
+  u_\star=a\oslash(Kv_\star),\qquad
+  v_\star=b\oslash(K\tp u_\star) .
+\end{equation}
+Any other such pair is $(tu_\star,v_\star/t)$, and by
+\cref{transport:lem:hilbert}(ii) the distances
+$d_H(u^{(k)},u_\star)$ and $d_H(v^{(k)},v_\star)$ do not depend on
+the pair chosen.
+
+\bookroom{11.8cm}
+\begin{theorem}[Linear convergence of Sinkhorn's algorithm]
+\label{transport:thm:sinkhorn}
+Let $a\in\simplex m$ and $b\in\simplex n$ have positive coordinates,
+$C\in\R^{m\times n}$, $\eps>0$, and let $K$ be the kernel
+\eqref{transport:eq:kernel}, $\tau=\tau(K)<1$ the number of
+\eqref{transport:eq:gamma}, $(u^{(k)},v^{(k)})$ and $P^{(k)}$ the
+iterates of \cref{transport:def:sinkhorn}, $P_\eps$ the solution of
+the entropic problem and $(u_\star,v_\star)$ as in
+\eqref{transport:eq:fixed}. Put
+$\delta_0=d_H(\mathbf 1_n,v_\star)$.
+\begin{enumerate}
+  \item \emph{Contraction.} For every $k\ge0$,
+        \[
+          d_H\bigl(u^{(k+1)},u_\star\bigr)\le\tau\,
+          d_H\bigl(v^{(k)},v_\star\bigr),\qquad
+          d_H\bigl(v^{(k+1)},v_\star\bigr)\le\tau\,
+          d_H\bigl(u^{(k+1)},u_\star\bigr) .
+        \]
+        Consequently, for every $k\ge1$,
+        \[
+          d_H\bigl(u^{(k)},u_\star\bigr)\le\tau^{2k-1}\delta_0,
+          \qquad
+          d_H\bigl(v^{(k)},v_\star\bigr)\le\tau^{2k}\delta_0 .
+        \]
+  \item \emph{Plans.} For every $k\ge1$ and all $i,j$,
+        \[
+          \bigl|\log P^{(k)}_{ij}-\log(P_\eps)_{ij}\bigr|
+          \le d_H\bigl(u^{(k)},u_\star\bigr)
+          +d_H\bigl(v^{(k)},v_\star\bigr)
+          \le(1+\tau)\,\tau^{2k-1}\delta_0 .
+        \]
+        In particular $P^{(k)}\to P_\eps$ as $k\to\infty$.
+  \item \emph{Marginals.} For $k\ge1$, the column sums of $P^{(k)}$
+        are $b$. Let $\rho^{(k)}=P^{(k)}\mathbf 1_n$ be the vector of
+        its row sums. Then
+        \[
+          d_H\bigl(u^{(k)},u_\star\bigr)
+          \le\frac{d_H\bigl(\rho^{(k)},a\bigr)}{1-\tau^2},\qquad
+          d_H\bigl(\rho^{(k)},a\bigr)\le(1+\tau^2)\,
+          d_H\bigl(u^{(k)},u_\star\bigr),
+        \]
+        and
+        $\ \sum_{i=1}^m\bigl|\rho^{(k)}_i-a_i\bigr|
+        \le e^{d_H(\rho^{(k)},a)}-1$.
+\end{enumerate}
+\end{theorem}
+
+The first inequality of (iii) is a stopping criterion: the vector
+$\rho^{(k)}$ is known during the computation, while $u_\star$ is not,
+and the inequality bounds the unknown distance to the solution by a
+computable number. The second one says that this number decreases
+like $\tau^{2k}$ too.
+
+\begin{proof}
+Each half of an iteration is a multiplication by $K$ or by $K\tp$,
+which contracts Hilbert's metric by the factor $\tau$
+(\cref{transport:lem:hilbert}(iii)), followed by a division, which
+keeps it (\cref{transport:lem:hilbert}(ii)). The solution is a fixed
+point of the two operations.
+
+\emph{Step 1: (i).} By \eqref{transport:eq:sinkhorn} and
+\eqref{transport:eq:fixed},
+\[
+  d_H\bigl(u^{(k+1)},u_\star\bigr)
+  =d_H\bigl(a\oslash Kv^{(k)},\,a\oslash Kv_\star\bigr)
+  =d_H\bigl(Kv^{(k)},Kv_\star\bigr)
+  \le\tau\,d_H\bigl(v^{(k)},v_\star\bigr) ,
+\]
+where the second equality is the third invariance of
+\cref{transport:lem:hilbert}(ii) (with $w=a$) and the inequality is
+\cref{transport:lem:hilbert}(iii). In the same way, with $K\tp$ and
+$\tau(K\tp)=\tau$,
+\[
+  d_H\bigl(v^{(k+1)},v_\star\bigr)
+  =d_H\bigl(K\tp u^{(k+1)},K\tp u_\star\bigr)
+  \le\tau\,d_H\bigl(u^{(k+1)},u_\star\bigr) .
+\]
+Chaining the two inequalities,
+$d_H(v^{(k+1)},v_\star)\le\tau^2\,d_H(v^{(k)},v_\star)$. By induction
+on $k$, starting from
+$d_H(v^{(0)},v_\star)=\delta_0$, we get
+$d_H(v^{(k)},v_\star)\le\tau^{2k}\delta_0$ for $k\ge0$, and then
+$d_H(u^{(k)},u_\star)\le\tau\,d_H(v^{(k-1)},v_\star)
+\le\tau^{2k-1}\delta_0$ for $k\ge1$.
+
+\emph{Step 2: (ii).} Fix $k\ge1$ and let
+$\phi_i=\log u^{(k)}_i-\log(u_\star)_i$,
+$\psi_j=\log v^{(k)}_j-\log(v_\star)_j$. Since
+$P^{(k)}_{ij}=u^{(k)}_iK_{ij}v^{(k)}_j$ and
+$(P_\eps)_{ij}=(u_\star)_iK_{ij}(v_\star)_j$,
+\[
+  \log P^{(k)}_{ij}-\log(P_\eps)_{ij}=\phi_i+\psi_j ,
+\]
+and by \eqref{transport:eq:osc}, $\operatorname{osc}(\phi)
+=d_H(u^{(k)},u_\star)$ and $\operatorname{osc}(\psi)
+=d_H(v^{(k)},v_\star)$. The entries of $P^{(k)}$ sum to $1$
+by \eqref{transport:eq:columns-exact}, and so do those of $P_\eps$.
+So the quotients $P^{(k)}_{ij}/(P_\eps)_{ij}=e^{\phi_i+\psi_j}$
+cannot be all $>1$, nor all $<1$: otherwise
+$\sum_{i,j}P^{(k)}_{ij}$ would be larger, or smaller, than
+$\sum_{i,j}(P_\eps)_{ij}$. Hence the smallest of the numbers
+$\phi_i+\psi_j$, which is $\min_i\phi_i+\min_j\psi_j$, is $\le0$, and
+the largest, $\max_i\phi_i+\max_j\psi_j$, is $\ge0$. For all $i,j$,
+\begin{align*}
+  \phi_i+\psi_j&\le\max_i\phi_i+\max_j\psi_j
+  =\operatorname{osc}(\phi)+\operatorname{osc}(\psi)
+  +\bigl(\min_i\phi_i+\min_j\psi_j\bigr)
+  \le\operatorname{osc}(\phi)+\operatorname{osc}(\psi),\\
+  \phi_i+\psi_j&\ge\min_i\phi_i+\min_j\psi_j
+  =\bigl(\max_i\phi_i+\max_j\psi_j\bigr)
+  -\operatorname{osc}(\phi)-\operatorname{osc}(\psi)
+  \ge-\operatorname{osc}(\phi)-\operatorname{osc}(\psi) .
+\end{align*}
+This is the first inequality of (ii), and the second one follows
+from (i): $\tau^{2k-1}\delta_0+\tau^{2k}\delta_0
+=(1+\tau)\tau^{2k-1}\delta_0$. Since $\tau<1$, this bound tends to
+$0$, so $\log P^{(k)}_{ij}\to\log(P_\eps)_{ij}$ and, the exponential
+being continuous, $P^{(k)}_{ij}\to(P_\eps)_{ij}$.
+
+\emph{Step 3: (iii), the two inequalities for $d_H$.} The column
+sums are \eqref{transport:eq:columns-exact}. The row sums are
+$\rho^{(k)}=u^{(k)}\odot Kv^{(k)}$, so
+$u^{(k)}=\rho^{(k)}\oslash Kv^{(k)}$, while
+$u^{(k+1)}=a\oslash Kv^{(k)}$. By the second invariance of
+\cref{transport:lem:hilbert}(ii), with the vector $w$ of the inverses
+of the coordinates of $Kv^{(k)}$,
+\begin{equation}
+\label{transport:eq:marginal-step}
+  d_H\bigl(u^{(k)},u^{(k+1)}\bigr)=d_H\bigl(\rho^{(k)},a\bigr) .
+\end{equation}
+By (i), $d_H(u^{(k+1)},u_\star)\le\tau^2d_H(u^{(k)},u_\star)$. With
+the triangle inequality of \cref{transport:lem:hilbert}(i),
+\[
+  d_H\bigl(u^{(k)},u_\star\bigr)
+  \le d_H\bigl(u^{(k)},u^{(k+1)}\bigr)+d_H\bigl(u^{(k+1)},u_\star\bigr)
+  \le d_H\bigl(\rho^{(k)},a\bigr)+\tau^2d_H\bigl(u^{(k)},u_\star\bigr),
+\]
+that is, $(1-\tau^2)\,d_H(u^{(k)},u_\star)\le d_H(\rho^{(k)},a)$, the
+first inequality. For the second one, the triangle inequality the
+other way round gives
+\[
+  d_H\bigl(\rho^{(k)},a\bigr)=d_H\bigl(u^{(k)},u^{(k+1)}\bigr)
+  \le d_H\bigl(u^{(k)},u_\star\bigr)+d_H\bigl(u_\star,u^{(k+1)}\bigr)
+  \le(1+\tau^2)\,d_H\bigl(u^{(k)},u_\star\bigr) .
+\]
+
+\emph{Step 4: (iii), the sum of the errors.} Let
+$\delta=d_H(\rho^{(k)},a)$ and $r_i=\rho^{(k)}_i/a_i$. The
+coordinates of $\rho^{(k)}$ sum to $1$, like those of $a$; as in
+Step~2, the quotients $r_i$ are neither all $>1$ nor all $<1$:
+$\min_ir_i\le1\le\max_ir_i$. Since $\max_ir_i=e^\delta\min_ir_i$,
+\[
+  \max_ir_i\le e^\delta,\qquad\min_ir_i\ge e^{-\delta} .
+\]
+So for each $i$, $e^{-\delta}-1\le r_i-1\le e^\delta-1$, and since
+$1-e^{-\delta}\le e^\delta-1$ (this is $e^\delta+e^{-\delta}\ge2$),
+$\abs{r_i-1}\le e^\delta-1$. Multiplying by $a_i$ and summing,
+$\sum_i\abs{\rho^{(k)}_i-a_i}\le(e^\delta-1)\sum_ia_i=e^\delta-1$.
+\end{proof}
+
+\bookroom{10.5cm}
+\Cref{transport:fig:sinkhorn} compares the rate that the theorem
+promises with the rate observed on the bakeries, for three values of
+$\eps$; the example that follows gives the numbers.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=12cm, height=6.4cm, xmin=0, xmax=30,
+    ymin=1e-12, ymax=30, xlabel={iteration $k$},
+    ylabel={$d_H(u^{(k)},u_\star)$},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[bookaccent, very thick] table[x=k, y=du]
+    {figures/transport-sink-a.dat};
+  \addplot[bookaccent, thick, densely dashed] table[x=k, y=bound]
+    {figures/transport-sink-a.dat};
+  \addplot[bookdef, very thick] table[x=k, y=du]
+    {figures/transport-sink-b.dat};
+  \addplot[bookdef, thick, densely dashed] table[x=k, y=bound]
+    {figures/transport-sink-b.dat};
+  \addplot[bookexample, very thick] table[x=k, y=du]
+    {figures/transport-sink-c.dat};
+  \addplot[bookexample, thick, densely dashed] table[x=k, y=bound]
+    {figures/transport-sink-c.dat};
+  \node[font=\scriptsize, bookaccent, anchor=west]
+    at (axis cs:6.2,1e-9) {$\eps=2$};
+  \node[font=\scriptsize, bookdef, anchor=west]
+    at (axis cs:13.3,1e-9) {$\eps=1$};
+  \node[font=\scriptsize, bookexample, anchor=west]
+    at (axis cs:24.5,1e-7) {$\eps=0.5$};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Sinkhorn's algorithm on the bakeries. Solid lines: the
+distance $d_H(u^{(k)},u_\star)$ for $\eps=2$ (blue), $\eps=1$ (green)
+and $\eps=0.5$ (orange). Dashed lines of the same colours: the bounds
+$\tau^{2k-1}\delta_0$ of \cref{transport:thm:sinkhorn}(i). Every
+solid line is below its dashed line; the convergence is linear (a
+straight line on this scale), and faster than the bound.}
+\label{transport:fig:sinkhorn}
+\end{figure}
+
+\begin{example}[The bakeries: the rate promised and the rate
+observed]
+\label{transport:ex:sinkhorn-bakery}
+For the bakeries and $\eps=1$: $\tau\approx\trSinkLamB$,
+$\tau^2\approx\trSinkLamSqB$ and $\delta_0\approx\trSinkDzeroB$. The
+first three iterations give
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$k$ & $d_H(u^{(k)},u_\star)$ & bound $\tau^{2k-1}\delta_0$
+& $\sum_i\abs{\rho^{(k)}_i-a_i}$\\
+\midrule
+$1$ & $\trSinkDuone$ & $\trSinkBdone$ & $\trSinkLoneone$\\
+$2$ & $\trSinkDutwo$ & $\trSinkBdtwo$ & $\trSinkLonetwo$\\
+$3$ & $\trSinkDuthree$ & $\trSinkBdthree$ & $\trSinkLonethree$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The distances are below the bounds, and they decrease much faster:
+over the iterations shown in \cref{transport:fig:sinkhorn} the
+distance is multiplied at each iteration by about $\trSinkObsB$ on
+average, where the theorem guarantees $\tau^2\approx\trSinkLamSqB$.
+The figure shows the same comparison for $\eps=2$ (observed factor
+$\trSinkObsA$, guaranteed $\trSinkLamSqA$) and for $\eps=0.5$
+(observed $\trSinkObsC$, guaranteed $\trSinkLamSqC$). All the
+inequalities of \cref{transport:thm:sinkhorn} were checked along
+these runs and on forty random problems. The reference
+$(u_\star,v_\star)$ is not taken from the run itself: it is computed
+by the iteration on the prices of \cref{transport:rem:log-domain}
+carried to machine precision, and the plan it gives is the one
+confirmed by Newton's method in
+\cref{transport:ex:bakery-entropic}.
+\end{example}
+
+
+\begin{pitfall}[A small $\eps$ makes the guarantee useless]
+\pagelabel{transport:pit:small-eps}
+By \eqref{transport:eq:gamma-gibbs}, $\gamma(K)$ grows like an
+exponential of $\frac1\eps$, and
+$1-\tau^2=\frac{4\sqrt\gamma}{(\sqrt\gamma+1)^2}$ is then of the
+order of $4/\sqrt{\gamma}$. For the bakeries,
+$1-\tau^2\approx\trGapOne$ for $\eps=1$ but
+$1-\tau^2\approx\trGapSixteenth$ for $\eps=\frac1{16}$: the
+theorem then guarantees a gain of one part in $10^{20}$ per
+iteration. The algorithm does much better on this example (it brings
+the error $\sum_i\abs{\rho^{(k)}_i-a_i}$ below $10^{-8}$ in
+$\trItersOne$ iterations for $\eps=1$ and in $\trItersSixteenth$ for
+$\eps=\frac1{16}$), but not on every example: in
+\cref{transport:ex:histograms} the number of iterations is multiplied
+by $\trHistItersRatio$ when $\eps$ is divided by $10$. The bound of
+\cref{transport:thm:sinkhorn} is a worst case over all the cost
+matrices with the same $\gamma(K)$; the number of iterations that a
+given problem needs for a small $\eps$ is not predicted by it. One
+should not conclude that Sinkhorn's algorithm solves the linear
+program \eqref{transport:eq:problem} quickly by taking $\eps$ very
+small.
+\end{pitfall}
+
+\subsection{From an iterate to a plan}
+
+The matrix $P^{(k)}$ is not a transport plan: its rows do not sum to
+$a$. When a plan is needed (for instance to obtain an upper bound of
+the optimal cost, which only a plan gives), $P^{(k)}$ is corrected.
+The correction below first removes the excess of the rows that are
+too heavy, then adds the missing mass.
+
+\begin{proposition}[Rounding an iterate to a plan]
+\label{transport:prop:rounding}
+Let $a\in\simplex m$, $b\in\simplex n$, and let
+$P\in\R^{m\times n}$ have non-negative entries, the column sums $b$,
+and positive row sums $\rho=P\mathbf 1_n$. Let
+\[
+  t_i=\min\Bigl(\frac{a_i}{\rho_i},1\Bigr),\qquad
+  \check P=\diag(t)\,P,\qquad
+  e=a-\check P\mathbf 1_n,\qquad f=b-\check P\tp\mathbf 1_m ,
+\]
+and let $s=\sum_ie_i$. If $s=0$ put
+$P^{\mathrm{rd}}=\check P$; otherwise put
+$P^{\mathrm{rd}}=\check P+\frac1s\,ef\tp$. Then
+$P^{\mathrm{rd}}\in\Pi(a,b)$,
+\[
+  \sum_{i,j}\bigl|P^{\mathrm{rd}}_{ij}-P_{ij}\bigr|
+  \le\sum_{i}\abs{\rho_i-a_i},\qquad\text{and}\qquad
+  \bigl|\inner C{P^{\mathrm{rd}}}-\inner CP\bigr|
+  \le\norm C_\infty\sum_i\abs{\rho_i-a_i}
+\]
+for every cost matrix $C$.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: the matrix $\check P$.} Its row $i$ is the row $i$ of
+$P$ multiplied by $t_i\in[0,1]$. So $0\le\check P\le P$, the
+row sums of $\check P$ are $t_i\rho_i=\min(a_i,\rho_i)\le a_i$,
+and its column sums are at most those of $P$, which are $b$. Hence
+$e_i=a_i-\min(a_i,\rho_i)=(a_i-\rho_i)_+\ge0$ and $f\ge0$. Both
+$\sum_ie_i$ and $\sum_jf_j$ are equal to $1$ minus the sum of the
+entries of $\check P$; so $\sum_jf_j=s$ as well.
+
+\emph{Step 2: $P^{\mathrm{rd}}$ is a plan.} If $s=0$, then
+$e=0$ and $f=0$ (non-negative vectors of sum $0$): $\check P$ has the
+row sums $a$ and the column sums $b$. If $s>0$, the matrix
+$\frac1s ef\tp$ has non-negative entries, the row sums
+$\frac1s e_i\sum_jf_j=e_i$ and the column sums
+$\frac1s f_j\sum_ie_i=f_j$; adding it to $\check P$ gives the
+row sums $a-e+e=a$ and the column sums $b-f+f=b$. In both cases
+$P^{\mathrm{rd}}\ge0$, so $P^{\mathrm{rd}}\in\Pi(a,b)$.
+
+\emph{Step 3: the distance to $P$.} The entries of $P-\check P$ are
+non-negative and their sum is $\sum_i\rho_i-\sum_i\min(a_i,\rho_i)
+=\sum_i(\rho_i-a_i)_+$. The entries of $\frac1s ef\tp$ are
+non-negative and their sum is $s=\sum_i(a_i-\rho_i)_+$. By the
+triangle inequality for each entry,
+\[
+  \sum_{i,j}\bigl|P^{\mathrm{rd}}_{ij}-P_{ij}\bigr|
+  \le\sum_i(\rho_i-a_i)_++\sum_i(a_i-\rho_i)_+
+  =\sum_i\abs{\rho_i-a_i} .
+\]
+Finally $\abs{\inner C{P^{\mathrm{rd}}-P}}\le\sum_{i,j}\abs{C_{ij}}\,
+\abs{P^{\mathrm{rd}}_{ij}-P_{ij}}\le\norm C_\infty
+\sum_{i,j}\abs{P^{\mathrm{rd}}_{ij}-P_{ij}}$.
+\end{proof}
+
+\begin{example}[Rounding the first iterate of the bakeries]
+\label{transport:ex:rounding}
+For the bakeries and $\eps=1$, the first iterate $P^{(1)}$ has the
+row sums $\rho^{(1)}\approx(\trRoundRone,\trRoundRtwo,\trRoundRthree)$
+instead of $a=(0.5,0.3,0.2)$: the error is
+$\sum_i\abs{\rho^{(1)}_i-a_i}\approx\trRoundErr$. Its cost
+$\inner C{P^{(1)}}\approx\trRoundCostBefore$ is \emph{below} the
+optimal cost $2.5$, which is possible only because $P^{(1)}$ is not a
+plan. The rounded matrix is a plan, at a distance
+$\sum_{i,j}\abs{P^{\mathrm{rd}}_{ij}-P^{(1)}_{ij}}\approx\trRoundMove$
+from $P^{(1)}$, and its cost $\trRoundCostAfter$ is above $2.5$, as
+the cost of every plan. The change of cost,
+$\trRoundCostAfter-\trRoundCostBefore$, is within the bound
+$\norm C_\infty\times\trRoundErr=5\times\trRoundErr\approx
+\trRoundCostBound$.
+\end{example}
+
+\subsection{Small \texorpdfstring{$\eps$}{eps}: underflow, and the
+iteration on the prices}
+
+A computer stores real numbers with a limited range: in the usual
+double precision, $e^{-t}$ is rounded to $0$ as soon as $t$ exceeds
+about $\trExpUnder$, and $e^t$ overflows (is replaced by an infinite
+value) beyond $t\approx709$. The entries of the kernel are
+$e^{-C_{ij}/\eps}$. When $\eps$ is small compared with the costs they
+are rounded to $0$, the hypothesis of
+\cref{transport:lem:hilbert}(iii) is lost, and the vectors $u$, $v$,
+which are of the size of $e^{\alpha_i/\eps}$ and $e^{\beta_j/\eps}$,
+leave the range of the machine.
+
+\begin{pitfall}[Underflow and overflow]
+\pagelabel{transport:pit:underflow}
+In \cref{transport:ex:histograms} below the largest cost is
+$\trHistCmax$. For $\eps=0.0002$ the largest exponent
+$C_{ij}/\eps$ is about $\trHistCmaxOverEps$, far beyond
+$\trExpUnder$: of the $1600$ entries of the computed kernel,
+$\trHistZerosC$ are exactly $0$. The iteration
+\eqref{transport:eq:sinkhorn} applied to this matrix still runs for
+a while, because every row and every column keeps some non-zero
+entries; but the coordinates of $u^{(k)}$ grow at each iteration,
+and at the iteration $\trHistFailIter$ one of them overflows. From
+then on the computed vectors contain infinite values and the
+iteration produces nothing usable.
+\end{pitfall}
+
+The cure is to compute with the prices, which are of the size of the
+costs, and never with their exponentials. The iteration is the one of
+\cref{transport:rem:log-domain}:
+\begin{equation}
+\label{transport:eq:log-sinkhorn}
+  \alpha^{(k+1)}_i=-\eps\,\lse\Bigl(\bigl(\log b_j
+  +\tfrac{\beta^{(k)}_j-C_{ij}}\eps\bigr)_{j}\Bigr),\qquad
+  \beta^{(k+1)}_j=-\eps\,\lse\Bigl(\bigl(\log a_i
+  +\tfrac{\alpha^{(k+1)}_i-C_{ij}}\eps\bigr)_{i}\Bigr),
+\end{equation}
+where $\lse(\chi)=\log\sum_se^{\chi_s}$ is the log-sum-exp function
+of \cref{conjugates:ex:entropy}, started from
+$\beta^{(0)}_j=-\eps\log b_j$ (which is $v^{(0)}=\mathbf 1$). In exact
+arithmetic these are the same iterates as
+\eqref{transport:eq:sinkhorn}, with
+$u^{(k)}_i=a_ie^{\alpha^{(k)}_i/\eps}$ and
+$v^{(k)}_j=b_je^{\beta^{(k)}_j/\eps}$, so
+\cref{transport:thm:sinkhorn} applies to them; and
+$d_H(u^{(k)},u_\star)=\frac1\eps\operatorname{osc}
+(\alpha^{(k)}-\alpha_\star)$ by \eqref{transport:eq:osc}. The
+function $\lse$ is computed without overflow by taking the largest
+term out of the sum: with $\bar\chi=\max_s\chi_s$,
+\begin{equation}
+\label{transport:eq:lse-stable}
+  \lse(\chi)=\bar\chi+\log\sum_{s}e^{\chi_s-\bar\chi} ,
+\end{equation}
+where every exponent is $\le0$ and one of them is $0$: the sum is
+between $1$ and the number of its terms, whatever the size of the
+$\chi_s$. The plan is recovered at the end from
+$P^{(k)}_{ij}=a_ib_je^{(\alpha^{(k)}_i+\beta^{(k)}_j-C_{ij})/\eps}$.
+The price of this form is that
+each iteration computes $2mn$ exponentials and no longer uses a
+product of a matrix by a vector.
+
+\bookroom{14cm}
+\section{Two examples}
+\label{transport:sec:examples}
+
+The two examples of this section use the whole chapter on problems
+that are too large to be solved by hand. The first one is on the
+line, where the exact solution is known;
+\cref{transport:fig:histograms} shows its data and four plans.
+
+\begin{figure}[H]
+\noindent
+\begin{minipage}[b]{0.56\textwidth}\raggedright
+\begin{tikzpicture}
+\begin{axis}[width=8.6cm, height=4.7cm, xmin=0, xmax=1, ymin=0,
+    ymax=0.105, xtick={0,0.5,1}, ytick={0,0.05,0.1},
+    tick label style={font=\scriptsize},
+    yticklabel style={/pgf/number format/fixed,
+      /pgf/number format/precision=2},
+    scaled y ticks=false]
+  \addplot[ybar, bar width=2.4pt, fill=bookaccent!70, draw=none]
+    table[x=x, y=a] {figures/transport-hist-marg.dat};
+  \addplot[ybar, bar width=2.4pt, fill=bookexample!75, draw=none]
+    table[x=x, y=b] {figures/transport-hist-marg.dat};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.27\textwidth}\centering
+\begin{tikzpicture}[scale=0.98]
+  \input{figures/transport-heat-hist-lp}
+  \draw[black!60] (0,0) rectangle (4,4);
+\end{tikzpicture}\\[2pt]
+{\scriptsize monotone plan (optimal)}
+\end{minipage}
+
+\medskip
+\noindent
+\begin{minipage}[b]{0.27\textwidth}\centering
+\begin{tikzpicture}[scale=0.98]
+  \input{figures/transport-heat-hist-a}
+  \draw[black!60] (0,0) rectangle (4,4);
+\end{tikzpicture}\\[2pt]
+{\scriptsize $\eps=0.05$}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.27\textwidth}\centering
+\begin{tikzpicture}[scale=0.98]
+  \input{figures/transport-heat-hist-b}
+  \draw[black!60] (0,0) rectangle (4,4);
+\end{tikzpicture}\\[2pt]
+{\scriptsize $\eps=0.005$}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.27\textwidth}\centering
+\begin{tikzpicture}[scale=0.98]
+  \input{figures/transport-heat-hist-c}
+  \draw[black!60] (0,0) rectangle (4,4);
+\end{tikzpicture}\\[2pt]
+{\scriptsize $\eps=0.0002$}
+\end{minipage}
+\caption{Transport between two histograms
+(\cref{transport:ex:histograms}). Top left: the weights of $\mu$
+(blue bars) and of $\nu$ (orange bars) on the $\trHistN$ bins. The
+four squares are tables of plans, with the bins of $\mu$ in rows
+(first bin at the top) and those of $\nu$ in columns; a cell is the
+darker blue the larger its mass, each table being scaled by its own
+largest entry. Top right: the monotone plan, which is optimal.
+Bottom: the entropic plans for $\eps=0.05$, $0.005$ and $0.0002$.}
+\label{transport:fig:histograms}
+\end{figure}
+
+\begin{example}[Transport between two histograms]
+\label{transport:ex:histograms}
+Divide $[0,1]$ into $N=\trHistN$ bins of equal width, with centres
+$z_i=\frac{i-1/2}N$. Let $\mu=\sum_ia_i\delta_{z_i}$ be a histogram
+with two bumps and $\nu=\sum_jb_j\delta_{z_j}$ a histogram with one
+wider bump further to the right (\cref{transport:fig:histograms},
+top left; all the weights are positive), and take the cost
+$C_{ij}=(z_i-z_j)^2$, so that $\mathrm{OT}(a,b)=W_2(\mu,\nu)^2$.
+
+\emph{The exact solution.} By \cref{transport:prop:line} with
+$h(t)=t^2$, the monotone plan \eqref{transport:eq:monotone} is
+optimal. It gives $W_2(\mu,\nu)^2\approx\trHistW$, that is,
+$W_2(\mu,\nu)\approx\trHistWroot$. The script confirms the optimality
+in a second way: it computes prices $(\alpha,\beta)$ from the
+equalities $\alpha_i+\beta_j=C_{ij}$ along the staircase of the
+positive entries, and checks that they are feasible on the $1600$
+routes and that $\inner a\alpha+\inner b\beta$ equals the cost of the
+plan (\cref{transport:cor:slackness}). For comparison,
+$W_1(\mu,\nu)\approx\trHistWone$, which here is exactly the distance
+between the means of the two histograms, because every piece of mass
+moves to the right (\cref{transport:exr:means}).
+
+\emph{The entropic solutions.} \Cref{transport:fig:histograms} shows
+$P_\eps$ for $\eps=0.05$, $0.005$ and $0.0002$, computed by the
+iteration \eqref{transport:eq:log-sinkhorn} on the prices, stopped
+when $\sum_i\abs{\rho^{(k)}_i-a_i}<10^{-10}$:
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$\eps$ & $\inner C{P_\eps}$ & bound
+$W_2^2+\eps\log N$ & iterations\\
+\midrule
+$0.05$ & $\trHistCostA$ & $\trHistUpperA$ & $\trHistItersA$\\
+$0.005$ & $\trHistCostB$ & $\trHistUpperB$ & $\trHistItersB$\\
+$0.0002$ & $\trHistCostC$ & $\trHistUpperC$ & $\trHistItersC$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The costs decrease to $W_2^2\approx\trHistW$ and satisfy the bound of
+\cref{transport:prop:limit}(i). The plan for $\eps=0.05$ is a wide
+blur around the monotone plan; for $\eps=0.0002$ it is hardly
+distinguishable from it. The iteration \eqref{transport:eq:sinkhorn}
+on $u$ and $v$ gives the same plans for the first two values of
+$\eps$ and fails for the third (the pitfall ``Underflow and
+overflow'', p.~\pageref{transport:pit:underflow}).
+\end{example}
+
+
+\bookroom{9cm}
+The second example is in the plane, where no sorting is available:
+two clouds of points must be matched (\cref{transport:fig:clouds}).
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[scale=1.22]
+  \draw[black!30] (0,0) rectangle (6,3.8);
+  \input{figures/transport-cloud-match}
+  \input{figures/transport-cloud-points}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=1.22]
+  \draw[black!30] (0,0) rectangle (6,3.8);
+  \input{figures/transport-cloud-ent}
+  \input{figures/transport-cloud-points}
+\end{tikzpicture}
+\caption{Two clouds of eight points (\cref{transport:ex:clouds}): the
+points $x_i$ are the blue dots, the points $y_j$ the orange squares.
+Left: the optimal matching (red segments). Right: the entropic plan
+for $\eps=\trCloudEps$; a segment joins $x_i$ to $y_j$ when the route
+carries at least $5\%$ of the mass of $x_i$, and it is the darker
+blue the more mass it carries.}
+\label{transport:fig:clouds}
+\end{figure}
+
+\begin{example}[Matching two clouds of points]
+\label{transport:ex:clouds}
+Let $x_1,\dots,x_8$ and $y_1,\dots,y_8$ be two sets of
+$\trCloudN$ points of the plane (\cref{transport:fig:clouds}), each
+point with the weight $\frac18$, and take the cost
+$C_{ij}=\norm{x_i-y_j}^2$. Sending each $x_i$ to the nearest $y_j$ is
+not a plan: the nearest neighbours of the eight points $x_i$ are only
+$\trCloudNNdistinct$ different points $y_j$, so some $y_j$ would
+receive too much and others nothing.
+
+\emph{The exact solution.} For a permutation $\sigma$ of
+$\{1,\dots,8\}$, the matrix with the entries $\frac18$ at the places
+$(i,\sigma(i))$ and $0$ elsewhere is a plan, of cost
+$\frac18\sum_i\norm{x_i-y_{\sigma(i)}}^2$. The script computes this
+cost for the $8!=\trCloudPerms$ permutations; the smallest is
+$\trCloudCost$, for the matching $\sigma_\star$ drawn on the left of
+the figure, and the next one is $\trCloudSecond$. That the best
+\emph{matching} is also the best \emph{plan} is not obvious, since a
+plan may split masses (\cref{transport:exr:matching} proves it for
+all problems with equal weights). The script proves it here with
+\cref{transport:cor:slackness}: it finds prices with
+$\alpha_i+\beta_{\sigma_\star(i)}=C_{i\sigma_\star(i)}$ for every
+$i$ and $\alpha_i+\beta_j\le C_{ij}$ for all $i,j$. So
+$\mathrm{OT}(a,b)=\trCloudCost$ and
+$W_2(\mu,\nu)=\sqrt{\trCloudCost}\approx\trCloudWtwo$. Only
+$\trCloudNNagree$ of the eight points are matched to their nearest
+neighbour.
+
+\emph{The entropic solution.} For $\eps=\trCloudEps$, Sinkhorn's
+algorithm (on the prices) needs $\trCloudIters$ iterations to bring
+the error on the rows below $10^{-10}$. The plan $P_\eps$ splits the
+mass of each point between several destinations (right of the
+figure), and its cost is $\trCloudEntCost$. In every row the largest
+entry is the one of the optimal matching, and it carries at least
+$\trCloudMaxShare$ of the mass of the point. For $\eps=0.1$ the
+largest entry of each row carries at least $\trCloudSmallShare$ of
+the mass, the cost is $\trCloudSmallCost$, and $\trCloudSmallIters$
+iterations are needed.
+\end{example}
+
+
+\begin{mlthread}[Optimal transport in machine learning]
+\emph{A loss between distributions.} A model that produces samples
+(a generative model) is trained by making the distribution of its
+samples close to the distribution of the data. The two are often
+carried by different points, so that divergences that compare weights
+point by point are infinite or constant, and give no direction in
+which to move the samples; a Wasserstein distance decreases when the
+samples move towards the data. The \emph{Wasserstein GAN} uses the
+formula of \cref{transport:thm:kantorovich-rubinstein}: a second
+network plays the role of the $1$-Lipschitz function $g$ and is
+trained to make $\int g\dd\mu-\int g\dd\nu$ large, and the generator
+is trained to make this number small.
+
+\emph{Entropic transport as a differentiable layer.} The value
+$\mathrm{OT}_\eps(a,b)$ is the maximum of the smooth function
+$J_\eps$, and Sinkhorn's algorithm uses only products, quotients and
+sums, operations that automatic differentiation handles
+(\acml{Chapter~7}). So an approximate transport cost can be put at
+the end of a network and differentiated with respect to the weights
+or to the positions of the points. The linear convergence of
+\cref{transport:thm:sinkhorn} bounds the number of iterations to
+unroll for a fixed $\eps$, and the pitfall ``A small $\eps$ makes the
+guarantee useless'' (p.~\pageref{transport:pit:small-eps}) explains
+why $\eps$ is not taken too small in practice.
+
+\emph{Matching and alignment.} The plan itself is the object of
+interest when two sets must be put in correspondence: words of two
+documents, points of two shapes, samples of a source and of a target
+domain. \Cref{transport:ex:clouds} is the smallest instance: the
+entropic plan is a soft matching, each row of which says where a
+point is likely to go, and it hardens into a matching as $\eps$
+decreases (\cref{transport:prop:limit}(iii),
+\cref{transport:exr:matching}).
+
+\emph{The same mathematics as before.} Sinkhorn's half-step
+\eqref{transport:eq:softmin} is a log-sum-exp, the conjugate of the
+entropy (\cref{conjugates:ex:entropy}); the multiplicative update
+$u\mapsto a\oslash Kv$ is of the same family as the exponentiated
+gradient step of \cref{mirror:prop:entropy-step}; and the
+alternation between the two families of prices is a coordinate
+ascent on a dual problem, like the dual ascent of
+\cref{ch:splitting}.
+\end{mlthread}
+
+\begin{sources}
+\emph{Peyr\'e--Cuturi} is the reference for the whole chapter, and
+its notation is close to ours (our $\alpha,\beta$ are its
+$\mathbf f,\mathbf g$; our $\gamma(K)$ and $\tau(K)$ are its
+$\eta(K)$ and $\lambda(K)$).
+
+\emph{The problem and its dual.} \S2.1 (histograms and discrete
+measures), \S2.3 (Kantorovich's problem, with the bakeries and
+caf\'es as the running story), \S2.5 (dual problem, Proposition~2.4,
+and the interpretation by prices of Remark~2.21), \S3.1 to \S3.4
+(the linear program, the best response under the name of
+$C$-transform, complementary slackness in Propositions~3.2 and~3.3,
+and the extreme points of the set of plans in Proposition~3.4, which
+proves the bound $m+n-1$ by a graph argument; we deduced it from
+\cref{linear:thm:vertices}).
+
+\emph{Wasserstein distances.} \S2.4 (Proposition~2.2: the distance
+property by gluing, for measures on the same points), \S2.6
+(Remarks~2.28 and~2.30: the line), \S6.1 (Proposition~6.1: the
+formula for $W_1$ on a metric space).
+
+\emph{Entropic regularization.} \S4.1 (Proposition~4.1: the limits
+in $\eps$, without the rate of \cref{transport:prop:limit}(i);
+Proposition~4.3: the form $\diag(u)K\diag(v)$), \S4.4
+(Proposition~4.4: the dual; Remark~4.21: block coordinate ascent;
+Remark~4.22: the soft minimum; Remark~4.23: computations in the log
+domain). That text regularizes with $-\eps H(P)$;
+\cref{transport:rem:readings}(a) relates the two forms.
+
+\emph{Sinkhorn's algorithm.} \S4.2: the iteration, Remark~4.12
+(Hilbert's metric), Theorem~4.1 (Birkhoff's contraction, stated
+there without proof), Theorem~4.2 (linear convergence, after Franklin
+and Lorenz) and Remark~4.15 (why the global rate is pessimistic);
+Remark~4.6 describes the rounding of Altschuler, Weed and Rigollet,
+of which \cref{transport:prop:rounding} is the half needed when the
+columns are already exact.
+
+\emph{Boyd--Vandenberghe}, \emph{Beck}, \emph{Nesterov} and
+\emph{Bubeck} do not treat optimal transport.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item A \emph{transport plan} from $a\in\simplex m$ to
+        $b\in\simplex n$ is a matrix $P\ge0$ with row sums $a$ and
+        column sums $b$. The transport problem minimizes
+        $\inner CP$ over the plans; it is a linear program in
+        standard form whose matrix has rank $m+n-1$, it has an
+        optimal plan, and one with at most $m+n-1$ positive entries
+        (\cref{transport:prop:lp}).
+  \item \emph{Duality.} $\mathrm{OT}(a,b)=\max\{\inner a\alpha
+        +\inner b\beta:\alpha_i+\beta_j\le C_{ij}\}$, and a plan and
+        feasible prices are both optimal exactly when
+        $\alpha_i+\beta_j=C_{ij}$ on every route that carries mass
+        (\cref{transport:thm:duality,transport:cor:slackness}).
+  \item \emph{Wasserstein distances.} With the cost
+        $\norm{x_i-y_j}^p$, $p\ge1$, the $p$-th root $W_p$ of the
+        least cost is a distance between discrete probability
+        measures (\cref{transport:thm:metric}). On the line the
+        monotone plan is optimal for every convex cost of the
+        displacement (\cref{transport:prop:line}), and
+        $W_1(\mu,\nu)=\max\{\int g\dd\mu-\int g\dd\nu:
+        g\text{ $1$-Lipschitz}\}$
+        (\cref{transport:thm:kantorovich-rubinstein}).
+  \item \emph{Entropic transport.} Minimizing
+        $\inner CP+\eps\KL P{ab\tp}$ over the plans has a unique
+        solution $P_\eps=\diag(u)K\diag(v)$, with
+        $K_{ij}=e^{-C_{ij}/\eps}$; the gap between the primal and the
+        dual functions is $\eps$ times a Kullback--Leibler divergence
+        (\cref{transport:thm:entropic}). The cost of $P_\eps$ exceeds
+        $\mathrm{OT}(a,b)$ by at most $\eps\log\min(m,n)$, and
+        $P_\eps$ tends, as $\eps\to0$, to the optimal plan closest
+        to $ab\tp$ (\cref{transport:prop:limit}).
+  \item \emph{Sinkhorn's algorithm} alternates
+        $u=a\oslash Kv$ and $v=b\oslash K\tp u$. A positive matrix
+        contracts Hilbert's metric by the factor
+        $\tau(K)=\frac{\sqrt{\gamma(K)}-1}{\sqrt{\gamma(K)}+1}<1$
+        (\cref{transport:lem:hilbert}), so the iterates converge
+        linearly, with the factor $\tau(K)^2$ per iteration, and the
+        error on the row sums bounds the distance to the solution
+        (\cref{transport:thm:sinkhorn}). For small $\eps$ the
+        guaranteed factor is close to $1$ and the iteration must be
+        written on the prices to avoid underflow.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[A problem with two sources and three destinations]
+\label{transport:exr:two-three}
+Let $a=(0.4,0.6)$, $b=(0.3,0.3,0.4)$ and
+$C=\begin{pmatrix}1&2&4\\3&1&2\end{pmatrix}$.
+\begin{enumerate}
+  \item Compute the cost of the independent plan and the cost of the
+        monotone plan of \eqref{transport:eq:monotone}.
+  \item Find prices $(\alpha,\beta)$ with $\alpha_1=0$ that satisfy
+        $\alpha_i+\beta_j=C_{ij}$ on the routes used by the monotone
+        plan. Are they feasible? Conclude.
+  \item Is the optimal plan unique?
+\end{enumerate}
+\hint{The monotone plan uses $m+n-1=4$ routes; solve the four
+equations one after the other, as in
+\cref{transport:ex:bakery-dual}.}
+\end{exercise}
+
+\begin{exercise}[The best response on both sides]
+\label{transport:exr:response}
+Let $(\alpha,\beta)$ be feasible for \eqref{transport:eq:dual}, let
+$\hat\alpha_i=\min_j(C_{ij}-\beta_j)$ and then
+$\hat\beta_j=\min_i(C_{ij}-\hat\alpha_i)$.
+\begin{enumerate}
+  \item Show that $(\hat\alpha,\hat\beta)$ is feasible, that
+        $\hat\alpha\ge\alpha$, $\hat\beta\ge\beta$, and that
+        $\inner a{\hat\alpha}+\inner b{\hat\beta}
+        \ge\inner a\alpha+\inner b\beta$.
+  \item Show that a further response changes nothing:
+        $\min_j(C_{ij}-\hat\beta_j)=\hat\alpha_i$ for every $i$.
+  \item For the bakeries, start from $\alpha=0$, $\beta=(1,1,1)$ and
+        compute $(\hat\alpha,\hat\beta)$ and its value. Is it
+        optimal?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Extreme plans of equal weights are matchings]
+\label{transport:exr:matching}
+Let $m=n$ and $a=b=\frac1n\mathbf 1_n$. A \emph{matching plan} is a
+matrix $P^\sigma$ with $P^\sigma_{i\sigma(i)}=\frac1n$ for all $i$
+and all other entries $0$, where $\sigma$ is a permutation of
+$\{1,\dots,n\}$.
+\begin{enumerate}
+  \item Let $P$ be an extreme point of $\Pi(a,b)$. Using
+        \cref{transport:prop:lp} and \cref{linear:thm:vertices}(i),
+        show that some row of $P$ has exactly one positive entry,
+        that this entry is $\frac1n$, and that it is the only
+        positive entry of its column.
+  \item Deduce by induction on $n$ that every extreme point of
+        $\Pi(a,b)$ is a matching plan.
+  \item Conclude that for every cost matrix
+        $\mathrm{OT}(a,b)=\min_\sigma\frac1n\sum_iC_{i\sigma(i)}$:
+        with equal weights, some optimal plan sends each source to a
+        single destination.
+\end{enumerate}
+\hint{For (ii), delete the row and the column of (i) and multiply by
+$\frac n{n-1}$; show that the result is an extreme point of the set
+of plans of size $n-1$: a way of writing the small matrix as a point
+strictly inside a segment of plans extends to $P$.}
+\end{exercise}
+
+\begin{exercise}[$W_1$ on the line and cumulative sums]
+\label{transport:exr:cumulative}
+Let $z_1<\dots<z_N$ be real numbers, $a,b\in\simplex N$,
+$\mu=\sum_ia_i\delta_{z_i}$, $\nu=\sum_ib_i\delta_{z_i}$, and let
+$\hat a_k=a_1+\dots+a_k$, $\hat b_k=b_1+\dots+b_k$. Show that
+\[
+  W_1(\mu,\nu)=\sum_{k=1}^{N-1}\bigl|\hat a_k-\hat b_k\bigr|\,
+  (z_{k+1}-z_k) .
+\]
+Check the formula on \cref{transport:ex:kr}.
+\hint{The monotone plan is optimal. Write $\abs{z_i-z_j}$ as the sum
+of the gaps $z_{k+1}-z_k$ that lie between $z_i$ and $z_j$, and
+compute the mass that the monotone plan carries across each gap with
+Step~3 of the proof of \cref{transport:prop:line}.}
+\end{exercise}
+
+\begin{exercise}[Means, translations and the order of the distances]
+\label{transport:exr:means}
+Let $\mu=\sum_ia_i\delta_{x_i}$ and $\nu=\sum_jb_j\delta_{y_j}$ be
+discrete probability measures on $\R^r$, with means
+$\bar x=\sum_ia_ix_i$ and $\bar y=\sum_jb_jy_j$, and let $p\ge1$.
+\begin{enumerate}
+  \item Show that $W_1(\mu,\nu)\le W_p(\mu,\nu)$.
+  \item Show that $\norm{\bar x-\bar y}\le W_1(\mu,\nu)$.
+  \item Let $h\in\R^r$ and $\nu=\sum_ia_i\delta_{x_i+h}$, the measure
+        $\mu$ moved by $h$. Show that $W_p(\mu,\nu)=\norm h$.
+  \item On the line ($r=1$), suppose that some optimal plan for the
+        cost $\abs{x_i-y_j}$ moves mass only to the right:
+        $P_{ij}>0$ implies $y_j\ge x_i$. Show that
+        $W_1(\mu,\nu)=\bar y-\bar x$.
+\end{enumerate}
+\hint{For (i), Jensen's inequality (\cref{functions:prop:jensen}) for
+$t\mapsto t^p$ and the weights $P_{ij}$. For (ii),
+$\bar x-\bar y=\sum_{i,j}P_{ij}(x_i-y_j)$.}
+\end{exercise}
+
+\begin{exercise}[The cost that only asks whether mass moves]
+\label{transport:exr:tv}
+Let $a,b\in\simplex N$ and $C_{ij}=1$ if $i\ne j$, $C_{ii}=0$. Show
+that
+\[
+  \mathrm{OT}(a,b)=1-\sum_{i=1}^N\min(a_i,b_i)
+  =\frac12\sum_{i=1}^N\abs{a_i-b_i} .
+\]
+Compute this number for the weights $a$, $b$ of the bakeries.
+\hint{For the upper bound, leave the mass $\min(a_i,b_i)$ in place
+and distribute the rest as in \cref{transport:prop:rounding}.}
+\end{exercise}
+
+\begin{exercise}[The soft minimum]
+\label{transport:exr:softmin}
+Let $b\in\simplex n$ have positive coordinates, $c\in\R^n$,
+$\eps>0$, and
+$S_\eps(c)=-\eps\log\sum_{j=1}^nb_je^{-c_j/\eps}$.
+\begin{enumerate}
+  \item Show that
+        $\min_jc_j\le S_\eps(c)\le\min_jc_j
+        +\eps\log\frac1{\min_jb_j}$, which is
+        \eqref{transport:eq:softmin-bounds}.
+  \item Show that $S_\eps(c+t\mathbf 1)=S_\eps(c)+t$ for $t\in\R$,
+        and that $S_\eps(c)\le S_\eps(\tilde c)$ if $c\le\tilde c$.
+  \item Compute $S_\eps(c)$ for $b=(\frac12,\frac12)$, $c=(0,1)$ and
+        $\eps=1$, then $\eps=0.1$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Sinkhorn's algorithm as an alternate maximization]
+\label{transport:exr:alternate}
+In the setting of \cref{transport:thm:entropic}, fix
+$\beta\in\R^n$.
+\begin{enumerate}
+  \item Show that $\alpha\mapsto J_\eps(\alpha,\beta)$ is a sum of
+        $m$ functions, the $i$-th of which depends on $\alpha_i$
+        only, and that each of them has a unique maximizer, given by
+        \eqref{transport:eq:softmin}.
+  \item Deduce that along the iteration
+        \eqref{transport:eq:log-sinkhorn} the numbers
+        $J_\eps(\alpha^{(k)},\beta^{(k)})$ do not decrease, and that
+        for $k\ge1$,
+        $J_\eps(\alpha^{(k)},\beta^{(k)})
+        =\inner a{\alpha^{(k)}}+\inner b{\beta^{(k)}}$.
+  \item Show that
+        $\inner a{\alpha^{(k)}}+\inner b{\beta^{(k)}}
+        \le\mathrm{OT}_\eps(a,b)$ for $k\ge1$: the algorithm
+        produces lower bounds of the entropic value.
+\end{enumerate}
+\hint{For (i), the derivative of the $i$-th function is
+$a_i\bigl(1-e^{\alpha_i/\eps}\sum_jb_je^{(\beta_j-C_{ij})/\eps}\bigr)$,
+which is decreasing in $\alpha_i$.}
+\end{exercise}
+
+\begin{exercise}[A kernel of rank one]
+\label{transport:exr:rank-one}
+Suppose that $C_{ij}=\phi_i+\theta_j$ for two vectors
+$\phi\in\R^m$, $\theta\in\R^n$.
+\begin{enumerate}
+  \item Compute $\gamma(K)$ and $\tau(K)$ for
+        $K_{ij}=e^{-C_{ij}/\eps}$.
+  \item Compute $u^{(1)}$, $v^{(1)}$ and $P^{(1)}$, and check that
+        $P^{(1)}=ab\tp$: the algorithm stops after one iteration, in
+        agreement with \cref{transport:thm:sinkhorn} and with the
+        example ``Several optimal plans''
+        (p.~\pageref{transport:ex:several}).
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[The contraction constant cannot be improved]
+\label{transport:exr:sharp}
+Let $0<c<1$ and
+$K=\begin{pmatrix}1&c\\c&1\end{pmatrix}$.
+\begin{enumerate}
+  \item Show that $\gamma(K)=c^{-2}$ and
+        $\tau(K)=\frac{1-c}{1+c}$.
+  \item For $t>0$ let $x_t=(e^t,1)$ and $y=(1,1)$. Compute
+        $d_H(x_t,y)$ and $d_H(Kx_t,Ky)$.
+  \item Show that $\frac{d_H(Kx_t,Ky)}{d_H(x_t,y)}\to\tau(K)$ as
+        $t\to0$. Conclude that no constant smaller than $\tau(K)$
+        satisfies \cref{transport:lem:hilbert}(iii) for this matrix.
+\end{enumerate}
+\end{exercise}
