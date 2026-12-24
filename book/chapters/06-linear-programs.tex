@@ -2255,12 +2255,14 @@ the corner $(0,5)$ costs $35$.}
 
 \Cref{linear:thm:vertices} reduces a solvable program in standard form
 to a finite search among basic feasible solutions, but there can be
-$\binom nq$ of them. The simplex method, due to G.~B.~Dantzig, visits
-only a few: it walks from a corner to a neighbouring corner of smaller
+$\binom nq$ of them. The simplex method, due to G.~B.~Dantzig, usually
+visits only a few (\cref{linear:rem:steps}): it walks from a corner to a neighbouring corner of smaller
 cost, and stops when a certificate of optimality appears. A
 neighbouring corner is obtained by exchanging one index of the basis.
 This section describes one step exactly, proves what each test of the
-step means, and shows why the walk ends.
+step means, and shows why the walk ends. In spite of its name, the
+method works for every program in standard form: the feasible set need
+not be a simplex (\cref{sets:def:simplex}).
 
 Throughout the section the program is in standard form
 \eqref{linear:eq:standard}, $A$ is a $q\times n$ matrix of rank $q$
@@ -2790,6 +2792,17 @@ feasible point of the original program. Gallier--Quaintance,
 \S10.2 (Proposition~10.1), give the details, including how to obtain a
 feasible basis of the original program from the last basis of phase
 one.
+\end{remark}
+
+\begin{remark}[How many steps]
+\label{linear:rem:steps}
+In practice the number of changes of basis is far below the bound of
+\cref{linear:thm:simplex}: it is typically proportional to $q$. But V.~Klee
+and G.~J.~Minty (1972) found programs with $N$ unknowns and $N$ inequality
+constraints that take $2^N-1$ steps when the index $k$ of the most
+negative reduced cost enters. Both facts are quoted from
+Gallier--Quaintance, \S10.5, not proved here. The methods of
+\cref{ch:interior} have a proved bound that does not grow in this way.
 \end{remark}
 
 % =====================================================================

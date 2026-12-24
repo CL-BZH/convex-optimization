@@ -235,7 +235,10 @@ D$, that is, $(1-t)x+ty\in F^{-1}(D)$.
         is the intersection of the $k$ half-spaces
         $\{\lambda:\lambda_i\ge0\}$ and of one hyperplane, hence convex.
         The points of $\simplex k$ are the probability vectors on $k$
-        outcomes.
+        outcomes. For $k=2$ the set $\simplex2$ is the segment from
+        $(1,0)$ to $(0,1)$, and for $k=3$ the set $\simplex3$ is a
+        triangle with corners $(1,0,0)$, $(0,1,0)$, $(0,0,1)$. The
+        general notion of a simplex is \cref{sets:def:simplex}.
   \item \emph{Ellipsoids.} For an invertible $n\times n$ matrix $M$ and
         $b\in\R^n$, the set $\{Mu+b:\norm u\le1\}$ is the image of the
         closed unit ball by the affine map $u\mapsto Mu+b$, hence convex
@@ -297,6 +300,7 @@ $w=(1.4,1.4)$ (red) is outside $C_1+C_2$.}
 \label{sets:fig:operations}
 \end{figure}
 
+\bookroom{7\baselineskip}
 \begin{pitfall}[Unions and complements]
 \pagelabel{sets:pit:union}
 The union of two convex sets is in general not convex: $\{0\}$ and
@@ -1501,6 +1505,91 @@ affine combination of $x_0,\dots,x_d$ that gives the point $\Phi(c)$.
 For $S=\simplex3$ one can take $x_0=e_1$, $x_1=e_2$, $x_2=e_3$; then
 $\Phi(c_1,c_2)=(1-c_1-c_2,\,c_1,\,c_2)$.
 
+The convex hull of affinely independent points is the simplest convex
+set of its dimension: a segment, a triangle, a tetrahedron, and so on
+(\cref{sets:fig:simplices}).
+
+\begin{definition}[Simplex]
+\label{sets:def:simplex}
+Let $d\ge0$ be an integer. A \emph{$d$-dimensional simplex}, or
+\emph{$d$-simplex}, is the convex hull of $d+1$ affinely independent
+points $x_0,\dots,x_d$ of $\R^n$. These points are its
+\emph{vertices}.
+\end{definition}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  % d=0
+  \fill[bookaccent] (0,0.7) circle (2pt);
+  \node[above, font=\small] at (0,0.75) {$x_0$};
+  \node[font=\small] at (0,-0.75) {$d=0$: a point};
+  % d=1
+  \begin{scope}[shift={(2.5,0)}]
+    \draw[bookaccent, very thick] (0,0.3) -- (1.7,1.1);
+    \fill[bookaccent] (0,0.3) circle (2pt) (1.7,1.1) circle (2pt);
+    \node[below, font=\small] at (0,0.25) {$x_0$};
+    \node[above, font=\small] at (1.7,1.15) {$x_1$};
+    \node[font=\small] at (0.85,-0.75) {$d=1$: a segment};
+  \end{scope}
+  % d=2
+  \begin{scope}[shift={(6.1,0)}]
+    \filldraw[bookaccent, very thick, fill=bookaccent!14]
+      (0,0) -- (1.9,0.2) -- (0.8,1.6) -- cycle;
+    \fill[bookaccent] (0,0) circle (2pt) (1.9,0.2) circle (2pt)
+      (0.8,1.6) circle (2pt);
+    \node[left, font=\small] at (-0.05,0) {$x_0$};
+    \node[right, font=\small] at (1.95,0.2) {$x_1$};
+    \node[above, font=\small] at (0.8,1.65) {$x_2$};
+    \node[font=\small] at (0.95,-0.75) {$d=2$: a triangle};
+  \end{scope}
+  % d=3
+  \begin{scope}[shift={(10.2,0)}]
+    \filldraw[bookaccent, very thick, fill=bookaccent!14]
+      (0,0.2) -- (1.2,-0.25) -- (2.1,0.55) -- (1.0,1.7) -- cycle;
+    \draw[bookaccent, very thick] (1.2,-0.25) -- (1.0,1.7);
+    \draw[bookaccent, thick, dashed] (0,0.2) -- (2.1,0.55);
+    \fill[bookaccent] (0,0.2) circle (2pt) (1.2,-0.25) circle (2pt)
+      (2.1,0.55) circle (2pt) (1.0,1.7) circle (2pt);
+    \node[left, font=\small] at (-0.05,0.2) {$x_0$};
+    \node[right, font=\small] at (1.25,-0.3) {$x_1$};
+    \node[right, font=\small] at (2.15,0.55) {$x_2$};
+    \node[above, font=\small] at (1.0,1.75) {$x_3$};
+    \node[font=\small] at (1.05,-0.75) {$d=3$: a tetrahedron};
+  \end{scope}
+\end{tikzpicture}
+\caption{The simplices of dimension $0$, $1$, $2$ and $3$ with their
+vertices. The dashed edge of the tetrahedron is hidden behind the
+solid.}
+\label{sets:fig:simplices}
+\end{figure}
+
+The definition gives two facts.
+\begin{itemize}
+  \item \emph{Dimension.} A $d$-simplex has dimension $d$: its
+        affine hull is $\aff\{x_0,\dots,x_d\}$
+        (\cref{sets:prop:affine-hull}(iii)), whose direction is the
+        span of the $d$ linearly independent vectors
+        $x_1-x_0,\dots,x_d-x_0$ (\cref{sets:prop:affine-hull}(i)).
+  \item \emph{Unique weights.} Every point $x$ of the simplex is
+        $x=\sum_{i=0}^d\lambda_ix_i$ with $\lambda_i\ge0$ and
+        $\sum_{i=0}^d\lambda_i=1$ (\cref{sets:prop:hull-combinations}),
+        and these weights are unique: $\lambda_0=1-\sum_{i=1}^d
+        \lambda_i$, so $x=\Phi(\lambda_1,\dots,\lambda_d)$, and $\Phi$
+        is injective (\cref{sets:lem:affine-basis}(ii)). In the square
+        with corners $(0,0)$, $(1,0)$, $(1,1)$, $(0,1)$, which is not a
+        simplex, the weights are not unique: the centre
+        $(\frac12,\frac12)$ is the midpoint of both diagonals.
+\end{itemize}
+
+The probability simplex $\simplex k$ of \cref{sets:ex:operations}(ii)
+is the $(k-1)$-simplex with vertices $e_1,\dots,e_k$, by
+\cref{sets:ex:hulls}. These points are affinely independent: if
+$\sum_{i=2}^kc_i(e_i-e_1)=0$, then the $i$-th coordinate of the left
+side is $c_i$ for each $i\ge2$, so every $c_i$ is $0$. The weights of
+$\lambda\in\simplex k$ are its own coordinates,
+$\lambda=\sum_i\lambda_ie_i$.
+
 \bookroom{11\baselineskip}
 % =====================================================================
 \section{The relative interior}
@@ -1532,6 +1621,37 @@ follow from the definition.
   \item An affine subspace $E$ is relatively open: $\aff E=E$, so
         $B(x,r)\cap\aff E\subset E$ for every $x\in E$ and $r>0$.
 \end{itemize}
+
+\Cref{sets:fig:ri-example} shows what the definition gives for a segment
+of the plane; \cref{sets:ex:ri-segment} proves what the picture
+suggests.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.25]
+  \draw[bookdef, thick, dashed] (-1.4,-0.7) -- (5.2,2.6);
+  \draw[bookaccent, very thick] (0,0) -- (4,2);
+  % ball around z = (1,0.5), radius 1.118
+  \draw[black!55] (1,0.5) circle (1.118);
+  % ball around b = (4,2), radius 0.7
+  \draw[black!55] (4,2) circle (0.7);
+  \draw[bookpitfall, very thick] (4,2) -- (4.626,2.313);
+  \fill (0,0) circle (1.3pt) node[above left=-1pt] {$a$};
+  \fill (4,2) circle (1.3pt) node[above left=-1pt] {$b$};
+  \fill (1,0.5) circle (1.3pt) node[below right=-1pt] {$z$};
+  \node[black!70] at (-0.55,1.5) {$B(z,r)$};
+  \node[black!70] at (5.25,1.45) {$B(b,r)$};
+  \node[bookaccent, below right=-1pt] at (2.5,1.25) {$C=[a,b]$};
+  \node[bookdef, below right=-1pt] at (4.9,2.4) {$\aff C$};
+\end{tikzpicture}
+\caption{The segment $C=[a,b]$ (blue) with $a=(0,0)$, $b=(4,2)$, and
+the line $\aff C$ (green, dashed). The disc $B(z,r)$ around
+$z=(1,0.5)$ meets the line inside the segment: $z$ is a relative
+interior point. Every disc around the end point $b$ meets the line
+outside the segment (red part): $b$ is on the relative boundary. No
+disc is contained in $C$: the interior of $C$ is empty.}
+\label{sets:fig:ri-example}
+\end{figure}
 
 \begin{example}[The relative interior of a segment]
 \label{sets:ex:ri-segment}
@@ -1568,33 +1688,6 @@ the segment contains points that are not on the line $\aff C$ (for
 instance $x+\frac r2u$ with $u$ a unit vector orthogonal to $b-a$),
 hence not in $C$.
 \end{example}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[scale=1.25]
-  \draw[bookdef, thick, dashed] (-1.4,-0.7) -- (5.2,2.6);
-  \draw[bookaccent, very thick] (0,0) -- (4,2);
-  % ball around z = (1,0.5), radius 1.118
-  \draw[black!55] (1,0.5) circle (1.118);
-  % ball around b = (4,2), radius 0.7
-  \draw[black!55] (4,2) circle (0.7);
-  \draw[bookpitfall, very thick] (4,2) -- (4.626,2.313);
-  \fill (0,0) circle (1.3pt) node[above left=-1pt] {$a$};
-  \fill (4,2) circle (1.3pt) node[above left=-1pt] {$b$};
-  \fill (1,0.5) circle (1.3pt) node[below right=-1pt] {$z$};
-  \node[black!70] at (-0.55,1.5) {$B(z,r)$};
-  \node[black!70] at (5.25,1.45) {$B(b,r)$};
-  \node[bookaccent, below right=-1pt] at (2.5,1.25) {$C=[a,b]$};
-  \node[bookdef, below right=-1pt] at (4.9,2.4) {$\aff C$};
-\end{tikzpicture}
-\caption{The segment $C=[a,b]$ (blue) with $a=(0,0)$, $b=(4,2)$, and
-the line $\aff C$ (green, dashed). The disc $B(z,r)$ around
-$z=(1,0.5)$ meets the line inside the segment: $z$ is a relative
-interior point. Every disc around the end point $b$ meets the line
-outside the segment (red part): $b$ is on the relative boundary. No
-disc is contained in $C$: the interior of $C$ is empty.}
-\label{sets:fig:ri-example}
-\end{figure}
 
 \bookroom{13\baselineskip}
 \begin{example}[The relative interior of the simplex]
@@ -1785,15 +1878,6 @@ relative ball around $x$ towards $y$ in the ratio $1-t$ gives a
 relative ball around $z=(1-t)x+ty$, and if $y$ is in $C$, convexity
 puts this ball in $C$.
 
-\bookroom{20\baselineskip}
-\begin{proposition}[Segment principle]
-\label{sets:prop:ri-segment}
-Let $C\subset\R^n$ be convex, $x\in\ri C$ and $y\in\cl C$. Then
-\[
-  (1-t)x+ty\in\ri C\qquad\text{for every }t\in[0,1).
-\]
-\end{proposition}
-
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[scale=1.2]
@@ -1831,6 +1915,15 @@ $C$, so $w\in C$. (The label $w$ is drawn above the small disc, joined
 to the point by a thin line.)}
 \label{sets:fig:ri-segment}
 \end{figure}
+
+\bookroom{9\baselineskip}
+\begin{proposition}[Segment principle]
+\label{sets:prop:ri-segment}
+Let $C\subset\R^n$ be convex, $x\in\ri C$ and $y\in\cl C$. Then
+\[
+  (1-t)x+ty\in\ri C\qquad\text{for every }t\in[0,1).
+\]
+\end{proposition}
 
 \begin{proof}
 The idea is the one of \cref{sets:fig:ri-segment}: the relative ball
