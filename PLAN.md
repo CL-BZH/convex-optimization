@@ -168,6 +168,6 @@ Statements, proofs, examples and exercises are our own.
 | Proximal Methods | written | written | done | - |
 | Newton's Method and Interior Points | written | written | done | - |
 | Splitting Methods | written | written | done | - |
-| Stochastic Gradient Methods | written | written | in progress | - |
+| Stochastic Gradient Methods | written | written | done | - |
 | Sparse and Margin Models | written | written | in progress | - |
-| Optimal Transport | written | written | in progress | - |
+| Optimal Transport | written | written | done | - |
