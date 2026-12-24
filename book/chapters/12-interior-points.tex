@@ -16,10 +16,18 @@ each step. The classical proof needs three constants of the function
 which change with the coordinates, although the method does not. The
 \emph{self-concordant} functions of Nesterov and Nemirovski remove this
 defect: the third derivative is bounded by the second one, and every
-estimate is written in a norm that the function itself supplies.
+estimate is written in a norm that the function itself supplies. The
+price of the method is paid at each step: a gradient step of
+\cref{ch:descent} needs one gradient, a Newton step needs in addition
+the $n\times n$ matrix of the second derivatives and the solution of a
+linear system with this matrix.
 
 The second half uses these functions to solve problems with
-constraints. A constraint $x\in C$ is replaced by a \emph{barrier}, a
+constraints. The methods of \cref{ch:mirror,ch:proximal} handle a
+constraint $x\in C$ by a projection on $C$, or by a minimization over
+$C$ at each step; for a polyhedron given by many inequalities, this
+projection is itself a quadratic program. Here no projection is needed:
+a constraint $x\in C$ is replaced by a \emph{barrier}, a
 self-concordant function that is finite inside $C$ and tends to
 $+\infty$ at the boundary. Minimizing the cost plus $\frac1t$ times the
 barrier gives a point $x(t)$ inside $C$; as $t$ grows these points
@@ -61,8 +69,9 @@ cone of positive semidefinite matrices (\cref{ch:sets,ch:conic}).
 From the series: the Newton step (\acml{Definition~8.27 and
 Proposition~8.28}), the spectral theorem and the square root of a
 positive definite matrix (\linalg{Theorems~10.8 and~10.11}), the
-implicit function theorem (\acml{Theorem~10.6}). The chapter does not
-use \cref{ch:descent,ch:mirror,ch:proximal}.}
+implicit function theorem (\acml{Theorem~10.6}). Of \cref{ch:descent}, one lemma is
+used (\cref{descent:lem:gradient-bounds}); \cref{ch:mirror,ch:proximal}
+are not used.}
 \end{chapterintro}
 
 \input{figures/interior-data}%
@@ -73,7 +82,12 @@ $f$ of class $C^2$ on an open set, $\nabla f(x)\in\R^n$ is the
 gradient and $\nabla^2f(x)$ the Hessian matrix at $x$, a symmetric
 $n\times n$ matrix (\acml{Proposition~8.5 and Theorem~8.9}). The
 letters $u,v,w$ denote directions (vectors of $\R^n$), the letter $s$ a
-real parameter along a line, and $\eta$ a step size. For a symmetric
+real parameter along a line, and $\eta$ a step size. Three letters
+change their meaning from the preceding chapters: here $t$ is the
+parameter of the central path (not the sequence $t_k$ of the
+accelerated methods), $\theta$ is the parameter of a barrier (not
+$\sqrt{m/L}$), and $\kappa$ is an auxiliary factor (not the condition
+number). For a symmetric
 matrix $Q$, ``$Q$ is positive definite'' means $v\tp Qv>0$ for every
 $v\ne0$, and ``positive semidefinite'' means $v\tp Qv\ge0$ for every
 $v$.
@@ -106,7 +120,9 @@ $[0,\bar s)$ or $[0,\bar s]$, with $a(0)=b(0)=0$.
 \end{equation}
 The reason: the functions $b-a$ and $b+a$ have the derivatives
 $b'-a'\ge0$ and $b'+a'\ge0$, so both are increasing
-(\realan{Corollary~7.12}(ii)); both vanish at $0$, so $b(s)-a(s)\ge0$
+(\realan{Corollary~7.12}(ii); in this chapter \emph{increasing} is
+meant in the wide sense, $s\le\tilde s$ implies
+$a(s)\le a(\tilde s)$); both vanish at $0$, so $b(s)-a(s)\ge0$
 and $b(s)+a(s)\ge0$ for $s\ge0$, that is, $-b(s)\le a(s)\le b(s)$. With
 the hypothesis $a'(s)\le b'(s)$ alone, the first half of the argument
 gives $a(s)\le b(s)$.
@@ -636,7 +652,16 @@ is a \emph{damped step}.
 
 Condition \eqref{interior:eq:armijo} asks for the share $\alpha$ of the
 decrease $\eta\,\delta_k^2$ that the tangent line of
-$s\mapsto f(x_k+sd_k)$ at $s=0$ predicts for the step $\eta$. That the
+$s\mapsto f(x_k+sd_k)$ at $s=0$ predicts for the step $\eta$. This is the
+backtracking of \cref{descent:def:backtracking}, with $\alpha$ in the
+place of $c$, the direction $d_k$ in the place of $-\nabla f(x_k)$, and
+the first trial step $1$, which is the natural one here because the
+model $q_{x_k}$ has its minimizer at $x_k+d_k$. The restriction
+$\alpha<\frac12$ is needed for the full step to be accepted near the
+minimizer: for a quadratic function $f=q_{x_k}$,
+\eqref{interior:eq:decrement} gives
+$f(x_k+d_k)=f(x_k)-\frac12\delta_k^2$, and \eqref{interior:eq:armijo}
+with $\eta_k=1$ holds if and only if $\alpha\le\frac12$. That the
 list contains a number satisfying \eqref{interior:eq:armijo} is part of
 the next theorem. The method uses only $f(x_k+\eta d_k)$, $f(x_k)$ and
 $\delta_k$; therefore, by \cref{interior:prop:affine-invariance}, its
@@ -710,7 +735,8 @@ Consequently:
 \end{theorem}
 
 Hypothesis \eqref{interior:eq:hyp-mL} says that $f$ is $m$-strongly
-convex and $L$-smooth (Step~1 of the proof);
+convex and $L$-smooth, as in \cref{descent:thm:strong} (Step~1 of the
+proof);
 hypothesis \eqref{interior:eq:hyp-H} says that the Hessian is
 Lipschitz with the constant $H$: the bilinear form of the matrix
 $\nabla^2f(y)-\nabla^2f(x)$ is at most $H\norm{y-x}$ on unit vectors.
@@ -731,53 +757,27 @@ Throughout, $x=x_k$ is a point with $g=\nabla f(x)\ne0$,
 $Q=\nabla^2f(x)$, $d=d(x)$, $\delta=\delta(x)>0$ and
 $\varphi(s)=f(x+sd)$ for $s\in\R$.
 
-\emph{Step 1: quadratic bounds, and the minimizer.} Let
-$y,z\in\R^n$. By Taylor's formula (\acml{Theorem~8.14}) there is a point
-$\xi$ of the segment $[y,z]$ with
-$f(z)=f(y)+\inner{\nabla f(y)}{z-y}
-+\frac12(z-y)\tp\nabla^2f(\xi)(z-y)$. By \eqref{interior:eq:hyp-mL},
+\emph{Step 1: quadratic bounds, and the minimizer.} The left inequality
+of \eqref{interior:eq:hyp-mL} says that $f$ is $m$-strongly convex
+(\cref{functions:prop:strong-differentiable}(ii)); in particular $f$ is
+convex, and the right inequality of \eqref{interior:eq:hyp-mL} says that
+$f$ is $L$-smooth (\cref{functions:cor:smooth-hessian}). By
+\cref{functions:prop:strong-differentiable}(i) and
+\cref{functions:thm:smooth}(ii), for all $y,z\in\R^n$,
 \begin{equation}
 \label{interior:eq:quadratic-bounds}
   f(y)+\inner{\nabla f(y)}{z-y}+\frac m2\norm{z-y}^2\le f(z)\le
   f(y)+\inner{\nabla f(y)}{z-y}+\frac L2\norm{z-y}^2 .
 \end{equation}
-With $y=0$ and the Cauchy--Schwarz inequality, the left inequality gives
-$f(z)\ge f(0)-\norm{\nabla f(0)}\norm z+\frac m2\norm z^2$, which tends
-to $+\infty$ as $\norm z\to\infty$: $f$ is coercive. $f$ is continuous
-and finite, hence proper and closed
-(\cref{functions:prop:closed}). Therefore, by
-\cref{functions:thm:existence}, $f$ has a minimizer $\xs$. For every
-$v\in\R^n$ the function $s\mapsto f(\xs+sv)$ is smallest at $s=0$, so
-its derivative $\inner{\nabla f(\xs)}v$ at $0$ vanishes
-(\eqref{interior:eq:line}); with $v=\nabla f(\xs)$ this gives
-$\nabla f(\xs)=0$. If $z$ is any point, the left inequality of
-\eqref{interior:eq:quadratic-bounds} at $y=\xs$ gives
-\begin{equation}
-\label{interior:eq:growth}
-  f(z)-f(\xs)\ge\frac m2\norm{z-\xs}^2 ;
-\end{equation}
-so $f(z)>f(\xs)$ for $z\ne\xs$, and the minimizer is unique.
+The function $f$ is finite and continuous, hence proper and closed
+(\cref{functions:lem:closed-continuous}); therefore, by
+\cref{functions:thm:strong-min}, $f$ has exactly one minimizer $\xs$.
 
-\emph{Step 2: two consequences of strong convexity.} Let $z\in\R^n$.
-The left inequality of \eqref{interior:eq:quadratic-bounds} with $y=z$
-and the point $\xs$ in the place of $z$ reads
-$f(\xs)\ge f(z)+\inner{\nabla f(z)}{\xs-z}+\frac m2\norm{\xs-z}^2$. By
-the Cauchy--Schwarz inequality and then the minimization of
-$r\mapsto-\norm{\nabla f(z)}r+\frac m2r^2$ over $r\ge0$ (minimum
-$-\norm{\nabla f(z)}^2/(2m)$, at $r=\norm{\nabla f(z)}/m$),
+\emph{Step 2: two consequences of strong convexity.} By
+\cref{descent:lem:gradient-bounds}(iii) and~(i), for every $z\in\R^n$,
 \begin{equation}
 \label{interior:eq:pl}
-  \fs\ge f(z)-\norm{\nabla f(z)}\norm{\xs-z}+\frac m2\norm{\xs-z}^2
-  \ge f(z)-\frac{\norm{\nabla f(z)}^2}{2m}.
-\end{equation}
-Adding the inequality
-$f(\xs)\ge f(z)+\inner{\nabla f(z)}{\xs-z}+\frac m2\norm{\xs-z}^2$ and
-\eqref{interior:eq:growth}, the values of $f$ cancel and
-$0\ge\inner{\nabla f(z)}{\xs-z}+m\norm{\xs-z}^2$; hence
-$m\norm{z-\xs}^2\le\inner{\nabla f(z)}{z-\xs}\le
-\norm{\nabla f(z)}\norm{z-\xs}$, and
-\begin{equation}
-\label{interior:eq:distance}
+  f(z)-\fs\le\frac{\norm{\nabla f(z)}^2}{2m}\qquad\text{and}\qquad
   \norm{z-\xs}\le\frac{\norm{\nabla f(z)}}m .
 \end{equation}
 
@@ -899,10 +899,8 @@ $\gamma_0<\frac H{2m^2}\rho\le\frac12$. By (iii),
 $\gamma_{l+1}\le\gamma_l^2$. If $\gamma_l\le(\frac12)^{2^l}$, then
 $\gamma_{l+1}\le(\frac12)^{2^l\cdot2}=(\frac12)^{2^{l+1}}$; by
 induction $\gamma_l\le(\frac12)^{2^l}$ for every $l$, which is the
-first bound of (v). The second follows by
-\eqref{interior:eq:distance}:
-$\norm{x_{k_0+l}-\xs}\le\frac1m\cdot\frac{2m^2}H(\frac12)^{2^l}$. The
-third by \eqref{interior:eq:pl}:
+first bound of (v). The two others follow by \eqref{interior:eq:pl}:
+$\norm{x_{k_0+l}-\xs}\le\frac1m\cdot\frac{2m^2}H(\frac12)^{2^l}$ and
 $f(x_{k_0+l})-\fs\le\frac1{2m}\bigl(\frac{2m^2}H\bigr)^2
 (\frac12)^{2^l\cdot2}=\frac{2m^3}{H^2}(\frac12)^{2^{l+1}}$.
 \end{proof}
@@ -1021,6 +1019,26 @@ $\intlogratc$ for $k=2$, $\intlogratd$ for $k=3$ and $\intlograte$
 for $k=4$: the gradient is already being squared at $k=3$, when its
 norm is still more than five times $\rho$.
 \end{example*}
+
+\paragraph{What one step costs.}\pagelabel{interior:par:cost}
+A count of steps is only half of a comparison. Take a logistic loss with
+$N$ points in $\R^n$, $N\ge n$, and count multiplications, up to
+constant factors. One gradient
+$mx+\sum_i\ell'(\inner{b_i}x)\,b_i$ costs $Nn$. One Newton step costs in
+addition $Nn^2$ to form the Hessian $mI+\sum_iw_ib_ib_i\tp$, with
+$w_i=\ell''(\inner{b_i}x)$, and $n^3$ to
+solve the linear system by elimination; since $N\ge n$, a Newton step
+costs about as much as $n$ gradients. In the run above ($n=2$),
+$\intlognsteps$ Newton steps replace the $\intloggdsteps$ steps that
+gradient descent with the step size $\frac1L$ needs to bring the gradient
+to the same size: Newton's method wins easily. The balance changes with
+$n$: with $n=10^6$ unknowns, the matrix alone has $10^{12}$ entries, and
+only methods that never form this matrix, such as those of
+\cref{ch:descent}, can be run.
+Between the two, Newton's method is preferred when a high precision is
+wanted: going from the error $10^{-4}$ to $10^{-8}$ takes about one more step in
+the quadratic phase, while a method with a linear rate needs as many steps
+for this as it needed to reach $10^{-4}$ from the error $1$.
 
 \begin{example*}[A Newton step of the logistic loss is a weighted
 least-squares problem]
@@ -2230,9 +2248,8 @@ continuous function $f$ has a minimizer $\xs$ on $S$
 (\acml{Theorem~4.15}). For $y\in D\setminus S$,
 $f(y)>f(x)\ge f(\xs)$: $\xs$ minimizes $f$ on $D$. Since
 $\nabla^2f$ is positive definite on $D$, $f$ is strictly convex
-(\cref{functions:prop:differentiable}), and a strictly convex function
-has at most one minimizer: if $\xs\ne\tilde x$ were two minimizers,
-the midpoint would have a smaller value.
+(\cref{functions:prop:differentiable}), and therefore, by
+\cref{functions:thm:local-global}(iii), $f$ has at most one minimizer.
 
 \emph{Step 5: (iii), the two bounds.} Let $r_\star=\norm{\xs-x}_x$. By
 \eqref{interior:eq:lower} with $y=\xs$,
@@ -2313,6 +2330,14 @@ $\delta_k=\delta(x_k)$; if $\delta_k=0$, stop;
 \end{minipage}
 \end{center}
 \end{definition}
+
+The threshold $\frac14$ is a convenient choice, not a forced one. The full
+step is safe for $\delta<1$, but \cref{interior:thm:newton}(ii) promises
+a smaller decrement only when
+$\bigl(\frac\delta{1-\delta}\bigr)^2<\delta$, that is,
+$\delta<(1-\delta)^2$, or $\delta^2-3\delta+1>0$: for
+$\delta<\frac{3-\sqrt5}2\approx0.382$. Any threshold below this number
+would do, with other constants in the next statement.
 
 \begin{corollary}[Number of steps]
 \label{interior:cor:newton-steps}
@@ -2503,7 +2528,8 @@ $D=\intr C$ is a non-empty open convex set, as
 \cref{interior:lem:closed}, $F(x_k)\to+\infty$ when $x_k\in\intr C$
 tends to a point of the boundary of $C$: this is the word ``barrier''.
 A barrier with the parameter $\theta$ is also a barrier with any larger
-parameter. When $\nabla^2F(x)$ is positive definite, condition
+parameter, so the requirement $\theta\ge1$ costs nothing; the proofs
+below use it to simplify constants. When $\nabla^2F(x)$ is positive definite, condition
 \eqref{interior:eq:barrier} at $x$ is a bound on the Newton decrement
 of $F$:
 \begin{equation}
@@ -3115,8 +3141,9 @@ because $F_t>F_t(\hat x)$ outside $S$.
 
 \emph{Step 2: (i), uniqueness and the equation.} The Hessian
 $\nabla^2F_t=\nabla^2F$ is positive definite on $\intr C$; therefore,
-by \cref{functions:prop:differentiable}, $F_t$ is strictly convex, and
-has at most one minimizer. If $x$ minimizes the differentiable
+by \cref{functions:prop:differentiable}, $F_t$ is strictly convex; so
+$F_t$ has at most one minimizer
+(\cref{functions:thm:local-global}(iii)). If $x$ minimizes the differentiable
 function $F_t$ on the open set $\intr C$, then $\nabla F_t(x)=0$.
 Conversely, if $\nabla F_t(x)=0$, the gradient inequality
 (\cref{functions:prop:differentiable}(ii)) gives
@@ -3325,11 +3352,24 @@ $\frac pt$ & $\lambda(t)$\\
 \end{tabular}
 \end{center}
 The distance to the optimal value is below $\frac pt$ in each row
-(\cref{interior:prop:lp-path}(ii)). The dual points $\lambda(t)$ tend
-to $\bar\lambda=(2,1,0,0,0)$: the multipliers of the three
-constraints that are not active at $(3,2)$ tend to $0$, as
+(\cref{interior:prop:lp-path}(ii)). The dual points $\lambda(t)$
+approach $\bar\lambda=(2,1,0,0,0)$: the multipliers of the three
+constraints that are not active at $(3,2)$ approach $0$, as
 complementary slackness requires in the limit
-(\cref{linear:thm:slackness}). For the three larger values of $t$ the
+(\cref{linear:thm:slackness}). This can be proved. By
+\eqref{linear:eq:gap} for the pair $\xs=(3,2)$, $\lambda(t)$ and by
+\cref{interior:prop:lp-path}(ii),
+\[
+  \sum_{i=1}^5\lambda_i(t)\,s_i(\xs)
+  =p_\star-\bigl(-\inner h{\lambda(t)}\bigr)\le\frac5t ,
+  \qquad s(\xs)=(0,0,1,3,2) ;
+\]
+so $\lambda_3(t)+3\lambda_4(t)+2\lambda_5(t)\le\frac5t$, and these three
+numbers $\ge0$ tend to $0$. The equation $G\tp\lambda(t)+c=0$ reads
+$2\lambda_1+\lambda_2-\lambda_4=5$ and
+$\lambda_1+2\lambda_2+\lambda_3-\lambda_5=4$; in the limit
+$2\lambda_1+\lambda_2=5$ and $\lambda_1+2\lambda_2=4$, whose only
+solution is $(2,1)$. For the three larger values of $t$ the
 distance is close to $\frac2t$, not $\frac5t$. The reason: by
 \eqref{linear:eq:gap} for the pair $x(t)$, $\bar\lambda$, whose dual
 value is $-23=p_\star$,
@@ -3349,34 +3389,6 @@ $2\cdot2.199+0.930-0.327-5=0.001$ and the second is
 $2.199+2\cdot0.930+0.639-0.697-4=0.001$: zero up to the rounding of
 the table.
 
-\end{example}
-
-\begin{example}[A disc: a second-order cone constraint]
-\label{interior:ex:disc}
-Minimize $\inner cx$ over the unit disc $C=\{x\in\R^2:\norm x\le1\}$,
-with $c\ne0$. The solution is $\xs=-c/\norm c$, and
-$p_\star=-\norm c$. With the barrier $F(x)=-\log(1-\norm x^2)$ of
-\cref{interior:ex:barrier-sets}(ii), equation
-\eqref{interior:eq:central} reads
-$tc+\frac{2x}{1-\norm x^2}=0$. So $x(t)$ is a multiple of $-c$:
-$x(t)=-r\,c/\norm c$ with $r\in[0,1)$ and
-$\frac{2r}{1-r^2}=t\norm c$, that is,
-$t\norm c\,r^2+2r-t\norm c=0$. The root in $[0,1)$ is
-\begin{gather*}
-  r(t)=\frac{\sqrt{1+t^2\norm c^2}-1}{t\norm c}\quad(t>0),\\
-  \inner c{x(t)}-p_\star=\norm c\,(1-r(t))
-  =\frac{1+t\norm c-\sqrt{1+t^2\norm c^2}}t\le\frac1t ,
-\end{gather*}
-since $\sqrt{1+t^2\norm c^2}\ge t\norm c$. The central path is the
-segment from the centre $0$ of the disc (the analytic centre, $t=0$)
-towards the solution. For $c=(3,4)$, $\norm c=5$: at $t=0.2$, $1$, $5$
-the radius is $r=\intdiscra$, $\intdiscrb$, $\intdiscrc$ and the
-distance to the optimal value is $\intdiscgapa$, $\intdiscgapb$,
-$\intdiscgapc$, below $\frac1t=5$, $1$, $0.2$. The bound $\frac1t$ is
-the bound $\frac\theta t$ of \cref{interior:prop:central-path}(ii)
-with the parameter $\theta=1$ found in
-\cref{interior:ex:barrier-sets}(ii); with the parameter $2$ given by
-the rules, the proposition gives $\frac2t$.
 \end{example}
 
 \bookroom{14.5cm}
@@ -3459,6 +3471,34 @@ of six is drawn), which stay close to the path.}
 \label{interior:fig:path}
 \end{figure}
 
+\begin{example}[A disc: a second-order cone constraint]
+\label{interior:ex:disc}
+Minimize $\inner cx$ over the unit disc $C=\{x\in\R^2:\norm x\le1\}$,
+with $c\ne0$. The solution is $\xs=-c/\norm c$, and
+$p_\star=-\norm c$. With the barrier $F(x)=-\log(1-\norm x^2)$ of
+\cref{interior:ex:barrier-sets}(ii), equation
+\eqref{interior:eq:central} reads
+$tc+\frac{2x}{1-\norm x^2}=0$. So $x(t)$ is a multiple of $-c$:
+$x(t)=-r\,c/\norm c$ with $r\in[0,1)$ and
+$\frac{2r}{1-r^2}=t\norm c$, that is,
+$t\norm c\,r^2+2r-t\norm c=0$. The root in $[0,1)$ is
+\begin{gather*}
+  r(t)=\frac{\sqrt{1+t^2\norm c^2}-1}{t\norm c}\quad(t>0),\\
+  \inner c{x(t)}-p_\star=\norm c\,(1-r(t))
+  =\frac{1+t\norm c-\sqrt{1+t^2\norm c^2}}t\le\frac1t ,
+\end{gather*}
+since $\sqrt{1+t^2\norm c^2}\ge t\norm c$. The central path is the
+segment from the centre $0$ of the disc (the analytic centre, $t=0$)
+towards the solution. For $c=(3,4)$, $\norm c=5$: at $t=0.2$, $1$, $5$
+the radius is $r=\intdiscra$, $\intdiscrb$, $\intdiscrc$ and the
+distance to the optimal value is $\intdiscgapa$, $\intdiscgapb$,
+$\intdiscgapc$, below $\frac1t=5$, $1$, $0.2$. The bound $\frac1t$ is
+the bound $\frac\theta t$ of \cref{interior:prop:central-path}(ii)
+with the parameter $\theta=1$ found in
+\cref{interior:ex:barrier-sets}(ii); with the parameter $2$ given by
+the rules, the proposition gives $\frac2t$.
+\end{example}
+
 
 % =====================================================================
 \section{The barrier method}
@@ -3476,12 +3516,14 @@ $t_+$, close enough to be in the region where \emph{one full Newton
 step} squares the decrement; this step repairs what the increase of
 $t$ damaged. The question is how large the increase may be. The
 answer, a factor $1+\frac1{8\sqrt\theta}$, gives the count of steps
-of the method.
+of the method. \Cref{interior:fig:one-step}, placed after the
+definition, shows one step.
 
 As in \cref{interior:sec:path}, $C$ is a compact convex set with a
 non-empty interior, $F$ a barrier with the parameter $\theta$ for $C$,
 and $\delta_t(x)=\norm{tc+\nabla F(x)}_{x,*}$.
 
+\bookroom{10\baselineskip}
 \begin{definition}[Short-step barrier method]
 \label{interior:def:short-step}
 Let $t_0>0$ and $x_0\in\intr C$ with $\delta_{t_0}(x_0)\le\frac19$.
@@ -3498,6 +3540,60 @@ The \emph{short-step barrier method} is:
 The point $x_{k+1}$ is the result of one full Newton step for the
 function $F_{t_{k+1}}$, taken at $x_k$.
 \end{definition}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6.6cm, xmin=2.94, xmax=3.21,
+    ymin=1.30, ymax=1.615, xlabel={$x_1$}, ylabel={$x_2$},
+    xtick={2.95,3,3.05,3.1,3.15}, ytick={1.3,1.4,1.5,1.6},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ylabel style={yshift=-4pt}]
+  \addplot[fill=bookaccent!10, draw=bookaccent, thick] table[x=b1, y=b2]
+    {figures/interior-onestep.dat};
+  \addplot[draw=bookaccent, thick, dashed] table[x=c1, y=c2]
+    {figures/interior-onestep.dat};
+  \addplot[draw=bookpitfall, thick] table[x=a1, y=a2]
+    {figures/interior-onestep.dat};
+  \addplot[bookdef, very thick, restrict x to domain=2.9:3.2]
+    table[x=x1, y=x2] {figures/interior-path.dat};
+  \draw[very thick, -{Stealth[length=2.2mm]}] (axis cs:\intonexyc)
+    -- (axis cs:\intonexyd);
+  \addplot[only marks, mark=*, mark size=1.7pt, black] coordinates
+    {\intoneptc \intoneptd};
+  \addplot[only marks, mark=*, mark size=1.7pt, bookpitfall]
+    coordinates {\intonepta};
+  \addplot[only marks, mark=*, mark size=1.7pt, bookaccent]
+    coordinates {\intoneptb};
+  \draw[black!45, thin] (axis cs:3.0684,1.5195) -- (axis cs:3.165,1.575)
+    node[font=\scriptsize, bookaccent, anchor=west, inner sep=2pt] {$\delta_{t_{k+1}}\le\frac14$};
+  \draw[black!45, thin] (axis cs:3.0612,1.4852) -- (axis cs:3.165,1.537)
+    node[font=\scriptsize, bookaccent, anchor=west, inner sep=2pt] {$\delta_{t_{k+1}}\le\frac19$};
+  \draw[black!45, thin] (axis cs:3.0579,1.4616) -- (axis cs:3.165,1.499)
+    node[font=\scriptsize, black, anchor=west, inner sep=2pt] {$x_{k+1}$};
+  \draw[black!45, thin] (axis cs:3.0553,1.4578) -- (axis cs:3.165,1.461)
+    node[font=\scriptsize, bookaccent, anchor=west, inner sep=2pt] {$x(t_{k+1})$};
+  \draw[black!45, thin] (axis cs:3.0553,1.4346) -- (axis cs:3.165,1.423)
+    node[font=\scriptsize, bookpitfall, anchor=west, inner sep=2pt] {$x(t_k)$};
+  \draw[black!45, thin] (axis cs:3.0983,1.3916) -- (axis cs:3.165,1.385)
+    node[font=\scriptsize, bookpitfall, anchor=west, inner sep=2pt] {$\delta_{t_k}\le\frac19$};
+  \draw[black!45, thin] (axis cs:3.0535,1.4002) -- (axis cs:2.985,1.352)
+    node[font=\scriptsize, black, anchor=east, inner sep=2pt] {$x_k$};
+\end{axis}
+\end{tikzpicture}
+\caption{One step of \cref{interior:def:short-step} on the production
+problem of \cref{interior:ex:production-path}, for $t_k=1$ and
+$t_{k+1}=\intshortfactor$; green: the central path. The increase of $t$
+moves the target from $x(t_k)$ (red dot) to $x(t_{k+1})$ (blue dot). The
+point $x_k$ is on the edge of the region $\delta_{t_k}\le\frac19$ (red
+curve), at the place where the increase of $t$ does most harm: its
+decrement for $t_{k+1}$ is $\intonedecb$. The whole red region is inside
+the region $\delta_{t_{k+1}}\le\frac14$ (filled, blue curve), and one
+Newton step (black arrow) leads from $x_k$ into the region
+$\delta_{t_{k+1}}\le\frac19$ (dashed blue curve), with the decrement
+$\intonedecc$.}
+\label{interior:fig:one-step}
+\end{figure}
 
 For a square, with four linear inequalities and $\theta=4$, each step
 multiplies $t$ by $1+\frac1{16}$; to multiply $t$ by $10$ one needs $38$
@@ -3535,7 +3631,11 @@ every $k\ge0$:
 \end{theorem}
 
 Each step costs one Newton step, that is, the solution of one linear
-system with the matrix $\nabla^2F(x_k)$. The number of steps grows
+system with the matrix $\nabla^2F(x_k)$. For a polyhedron with $p$
+inequalities, forming $\nabla^2F(x_k)=\sum_ig_ig_i\tp/s_i(x_k)^2$ takes
+about $pn^2$ multiplications and solving the system about $n^3$ (up to
+constant factors, as on p.~\pageref{interior:par:cost}). The number of
+steps grows
 like $\sqrt\theta$ times the logarithm of the gain in precision
 $\frac\theta{t_0\eps}$: for a linear program with $p$ inequalities,
 like $\sqrt p\,\log\frac p{t_0\eps}$. The stopping rule is the one
@@ -3543,6 +3643,11 @@ announced in \cref{ch:lagrangian}: the method stops when a proved
 bound on $\inner c{x_k}-p_\star$, here $\frac{41}{36}\theta/t_k$, is
 below $\eps$; for a linear program, \cref{interior:prop:lp-path}(iii)
 gives at each step a dual feasible point and its duality gap.
+Compare with the subgradient method on the same problem, whose error
+bound decreases like $1/\sqrt k$ (\cref{mirror:thm:subgradient}): to gain
+one more digit, that method needs $100$ times more steps, and the barrier
+method about $(8\sqrt\theta+1)\log10$ more steps, whatever the number
+of digits already found.
 
 \begin{proof}
 The idea was given in the motivation; the two computations are (1)
@@ -3878,7 +3983,8 @@ boundary of $P$.
 is within $\eps$ of the optimal value, not an optimal corner, and the
 count contains $\log\frac1\eps$; the simplex method returns an exact
 solution. One Newton step does not cost the same as one change of
-basis. And \eqref{interior:eq:total} is an upper bound for one method,
+basis: the matrix of the Newton system is new at every step, while the
+matrices $A_B$ of two successive bases differ by one column. And \eqref{interior:eq:total} is an upper bound for one method,
 while $2^N-1$ is the exact count of another method on particular
 programs; in practice the simplex method takes few steps
 (\cref{linear:rem:steps}).
@@ -3936,8 +4042,11 @@ $2^N-1$ from $N=10$ on, and above for the smaller $N$.
 
 \begin{remark}[Long steps]
 \label{interior:rem:long}
-The factor $1+\frac1{8\sqrt\theta}$ is the largest for which the proof
-above keeps one Newton step per increase. In practice $t$ is
+The factor $1+\frac1{8\sqrt\theta}$ is small because one Newton step must
+repair the damage of every increase: with a factor
+$1+\frac a{\sqrt\theta}$, Step~1 of the proof above needs
+$(1+\frac a{\sqrt\theta})\frac19+a\le\frac14$, which for $\theta=1$ is
+$a\le\frac18$. In practice $t$ is
 multiplied by a larger factor $\kappa$, such as $10$, and the next
 central point is computed by several Newton steps (damped, then full),
 started at the previous one; this computation is called a
@@ -3989,7 +4098,7 @@ iteratively reweighted least squares. The run of
 shows what it buys, $\intlognsteps$ steps where gradient descent with
 the step $\frac1L$ needs $\intloggdsteps$ to bring the gradient to
 the same size, and what it costs: a linear system with an $n\times n$
-matrix at each step. For models with millions of parameters the system
+matrix at each step (p.~\pageref{interior:par:cost}). For models with millions of parameters the system
 cannot be formed, and first-order methods
 (\cref{ch:descent,ch:stochastic}) are used instead.
 
@@ -4010,7 +4119,8 @@ precision by interior-point methods built on the three barriers of
 methods: a number of Newton steps of the order of
 $\sqrt\theta\,\log\frac\theta\eps$. Practical codes take longer steps
 (\cref{interior:rem:long}); in both cases the work is in the linear
-system of each step.
+system of each step. When this system is too large, the splitting methods
+of \cref{ch:splitting} trade precision for cheaper steps.
 
 \textbf{The logarithm as a barrier elsewhere.} The entropy used in
 mirror descent on the simplex (\cref{ch:mirror}) and in entropic

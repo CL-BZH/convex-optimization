@@ -15,6 +15,8 @@ Writes, in book/figures/:
   interior-path.dat        the central path of the production problem
   interior-short.dat       the short-step barrier method on that problem
   interior-long.dat        the long-step barrier method on that problem
+  interior-onestep.dat     the regions of small decrement before and after
+                           one increase of t, for the figure of one step
 
 Every quantity that the chapter derives by hand is recomputed here, every
 proved inequality is tested on the runs and on seeded random problems, and
@@ -565,6 +567,45 @@ while (41 / 36.0) * THETA / t > EPS:
         mac["intcertdec"] = "%.4f" % dk
 write_dat("interior-short.dat", ["k", "t", "x1", "x2", "gap", "bound"], rows,
           fmt="%.8g")
+# one step of the short-step method, drawn from the worst allowed start: a
+# point x with decrement exactly 1/9 for t = 1, behind the central point
+def level(xc, t, r, m=360):
+    """points x(t) + s u with decrement r for t, over m + 1 directions u"""
+    pts = []
+    for a in np.linspace(0, 2 * np.pi, m + 1):
+        u = np.array([np.cos(a), np.sin(a)])
+        lo, hi = 0.0, 1.0
+        while slack(xc + hi * u).min() <= 0 or dec(xc + hi * u, t) > r:
+            hi *= 0.9
+        hi /= 0.9                 # the level r is crossed between 0 and hi
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            out_ = (slack(xc + mid * u).min() <= 0
+                    or dec(xc + mid * u, t) > r)
+            lo, hi = (lo, mid) if out_ else (mid, hi)
+        pts.append(xc + lo * u)
+    return np.array(pts)
+
+
+t1 = 1.0
+t2 = (1 + 1 / (8 * np.sqrt(THETA))) * t1
+xt1, _ = centre(xcen.copy(), t1)
+xt2, _ = centre(xcen.copy(), t2)
+lev1 = level(xt1, t1, 1 / 9.0)
+lev2 = level(xt2, t2, 1 / 4.0)
+lev3 = level(xt2, t2, 1 / 9.0)
+write_dat("interior-onestep.dat", ["a1", "a2", "b1", "b2", "c1", "c2"],
+          np.hstack([lev1, lev2, lev3]))
+assert all(dec(z, t2) <= 0.25 + 1e-9 for z in lev1)   # first region inside
+xw = max(lev1, key=lambda z: dec(z, t2))   # the start that suffers most
+xn = xw - np.linalg.solve(HFb(xw), t2 * c + gFb(xw))
+assert abs(dec(xw, t1) - 1 / 9.0) < 1e-9 and dec(xn, t2) <= 1 / 9.0
+for tag, z in (("a", xt1), ("b", xt2), ("c", xw), ("d", xn)):
+    mac["intonept" + tag] = "(%.4f,%.4f)" % tuple(z)
+    mac["intonexy" + tag] = "%.4f,%.4f" % tuple(z)
+mac["intonedecb"] = "%.3f" % dec(xw, t2)
+mac["intonedecc"] = "%.4f" % dec(xn, t2)
+
 # a factor that is too large: one full Newton step per multiplication by 3
 xb, tb, kb = xcen.copy(), t0, 0
 while True:
