@@ -728,6 +728,39 @@ mac["stoLogSvrgFactor"] = "%.3f" % (
     (np.mean(svrg[-1]) / np.mean(svrg[0])) ** (1.0 / EPOCHS))
 mac["stoLogBoundEnd"] = "%.2f" % (rhoG ** EPOCHS * gap0)
 
+# the factor theta of the SVRG theorem on the two components of the example
+# "The corrected directions for two components": f_1 = x^2/2, f_2 = (x-3)^2
+# on the line; L = 2 (largest second derivative), m = 3/2 (f'' = 3/2)
+LT, MT = 2.0, 1.5
+ETAT = 1.0 / (10 * LT)
+theta_toy = lambda T: ((1 / (MT * ETAT * T) + 2 * LT * ETAT)
+                       / (1 - 2 * LT * ETAT))
+TT = int(np.ceil(20 * LT / MT))
+assert TT == 27 and theta_toy(TT) <= 7 / 8
+toy2_grad = (lambda x: x, lambda x: 2 * (x - 3.0))
+toy2_f = lambda x: 0.5 * (0.5 * x ** 2 + (x - 3.0) ** 2)
+toy2_fs = toy2_f(2.0)
+assert abs(toy2_fs - 1.5) < 1e-15
+# one epoch of length 5 from w = 3: the exact expectation of f(w_1) - f*
+# over the 2^5 equally likely index sequences
+TSHORT, wT = 5, 3.0
+vT = 0.5 * (toy2_grad[0](wT) + toy2_grad[1](wT))
+assert vT == 1.5
+tot = 0.0
+for seq in itertools.product(range(2), repeat=TSHORT):
+    x, acc = wT, 0.0
+    for j in seq:
+        acc += x
+        x = x - ETAT * (toy2_grad[j](x) - toy2_grad[j](wT) + vT)
+    tot += toy2_f(acc / TSHORT) - toy2_fs
+ratio_short = tot / 2 ** TSHORT / (toy2_f(wT) - toy2_fs)
+assert theta_toy(TSHORT) > 1 and ratio_short < 1
+mac["stoSvrgToyT"] = "%d" % TT
+mac["stoSvrgToyTheta"] = "%.3f" % theta_toy(TT)
+mac["stoSvrgToyShortT"] = "%d" % TSHORT
+mac["stoSvrgToyShortTheta"] = "%.2f" % theta_toy(TSHORT)
+mac["stoSvrgToyShortRatio"] = "%.3f" % ratio_short
+
 # cost comparison quoted in the chapter: N = 10^5, kappa = 10^3
 NC, KC = 1e5, 1e3
 per_eps_svrg = (NC + 2 * 20 * KC) / np.log(8 / 7)

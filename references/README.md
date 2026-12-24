@@ -16,5 +16,6 @@
 | S. Boyd, N. Parikh, E. Chu, B. Peleato, J. Eckstein, *Distributed optimization and statistical learning via the alternating direction method of multipliers*, Found. Trends Mach. Learn. 3 (1), 2011, 1-122 (free on the first author's page) | Ch. 13: origin of the convergence proof of ADMM (cited through Gallier-Quaintance, not consulted) |
 | A. Chambolle, T. Pock, *A first-order primal-dual algorithm for convex problems with applications to imaging*, J. Math. Imaging Vision 40 (1), 2011, 120-145, doi 10.1007/s10851-010-0251-1 | Ch. 13: the primal-dual method (attribution; the proofs are written for the book) |
 | C. Chen, B. He, Y. Ye, X. Yuan, *The direct extension of ADMM for multi-block convex minimization problems is not necessarily convergent*, Math. Program. 155 (2016), 57-79, doi 10.1007/s10107-014-0826-5 | Ch. 13: the example of a divergent ADMM with three blocks |
+| R. Johnson, T. Zhang, *Accelerating stochastic gradient descent using predictive variance reduction*, Advances in Neural Information Processing Systems 26 (NIPS 2013) (free on the proceedings site, papers.nips.cc) | Ch. 14: origin of SVRG (attribution; the proof follows Bubeck, Section 6.3, and is written for the book) |
 
 Local copies, if any, go in `references/pdf/`, which git ignores.
