@@ -852,8 +852,13 @@ $\nu\mapsto F(\nu)+\frac1{2\gamma}\norm{\nu-w}^2$, and that
   \nu=\prox_{\gamma F}(w)\quad\Longleftrightarrow\quad
   \frac{w-\nu}\gamma\in\subd F(\nu) .
 \end{equation}
-The proximal point method (\cref{proximal:thm:proximal-point})
-minimizes $F$ by the iteration $w_{k+1}=\prox_{\gamma F}(w_k)$.
+The proximal point method minimizes $F$ by the iteration
+$w_{k+1}=\prox_{\gamma F}(w_k)$; its convergence is
+\cref{proximal:thm:proximal-point}. Parts (ii) to (iv) of the next
+theorem contain that theorem for $F=-\varphi$; they are proved again
+here, because the same computation also controls the residuals
+$Ax_k-b$ and the values $f(x_k)$, which the general theorem does not
+see.
 
 \bookroom{16\baselineskip}
 \begin{theorem}[The method of multipliers]
@@ -2151,7 +2156,8 @@ $z_0=0$ and $\nu_0=0$. Left, for $\rho=1$, with logarithmic scales:
 the smallest of the numbers
 $\norm{r_{k+1}}^2+\norm{z_{k+1}-z_k}^2$, $1\le k\le K$ (blue, drawn as
 long as it is above $10^{-9}$), and the bound $\frac{V_0}{\rho K}$
-of \cref{splitting:thm:admm}(ii) (dashed red), with $V_0=\splitLassoVzero$. Right: the error
+of \cref{splitting:thm:admm}(ii) (dashed red), with
+$V_0=\splitLassoVzero$. Right: the error
 $\frac12\norm{Mz_k-a}^2+\lambda\norm{z_k}_1-p_\star$ of the point
 $z_k$ for three penalty parameters: $\rho=0.1$ (orange), $\rho=1$
 (blue), $\rho=10$ (teal); each curve is drawn as long as the error is
@@ -2548,8 +2554,9 @@ The two proximal operators exist because $\cj h$ and $f$ are proper,
 closed and convex; so the method is always well defined, and
 $x_k\in\dom f$, $y_k\in\dom\cj h$ for $k\ge1$. The proximal operator
 of $\sigma\cj h$ is obtained from the one of $h$ by the Moreau
-decomposition (\cref{proximal:thm:moreau}):
-$\prox_{\sigma\cj h}(v)=v-\sigma\prox_{h/\sigma}(v/\sigma)$. The third
+decomposition (\cref{proximal:thm:moreau}, applied to the function
+$\cj h$, whose conjugate is $h$, with $\gamma=\sigma$):
+$\prox_{\sigma\cj h}(v)=v-\sigma\prox_{\sigma^{-1}h}(v/\sigma)$. The third
 line is an \emph{extrapolation}: the dual step uses
 $\bar x_k=x_k+(x_k-x_{k-1})$, a guess of the next point $x_{k+1}$,
 instead of $x_k$. The pitfall ``Without the extrapolation''
@@ -3086,14 +3093,14 @@ With the extrapolation and the same steps, $\bar x_0=1$ and
 and the method stays at the saddle point $(0,0)$.
 \end{pitfall}
 
-\bookroom{26\baselineskip}
+\bookroom{25\baselineskip}
 \Cref{splitting:fig:game} shows the two methods of this pitfall, with
 and without the extrapolation, for $\tau=\sigma=\frac12$.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=8.2cm, height=8.2cm, xmin=-1.35, xmax=1.35,
+\begin{axis}[width=8cm, height=8cm, xmin=-1.35, xmax=1.35,
     ymin=-1.35, ymax=1.35, xlabel={$x$}, ylabel={$y$},
     xtick={-1,0,1}, ytick={-1,0,1}, axis equal image,
     tick label style={font=\scriptsize}, label style={font=\small},
@@ -3170,49 +3177,21 @@ the set, here coordinate by coordinate,
 Each iteration costs a few additions per sample: no linear system is
 solved. (ADMM with $z=Dx$ solves at each iteration a system with the
 matrix $I+\rho D\tp D$.)
-
-\emph{The steps.} For $x\in\R^n$, since $(u-v)^2\le2u^2+2v^2$,
-\[
-  \norm{Dx}^2=\sum_{i=1}^{n-1}([x]_{i+1}-[x]_i)^2
-  \le2\sum_{i=1}^{n-1}\bigl([x]_{i+1}^2+[x]_i^2\bigr)
-  =4\norm x^2-2[x]_1^2-2[x]_n^2\le4\norm x^2 .
-\]
-Equality $\norm{Dx}^2=4\norm x^2$ would require $[x]_1=[x]_n=0$ and
-$[x]_{i+1}=-[x]_i$ for every $i$, hence $x=0$. So $\norm{Dx}<2$ for
-every $x$ with $\norm x=1$, and since $\norm D$ is the maximum of
-$\norm{Dx}$ over these $x$: $\norm D<2$. The steps
-$\tau=\sigma=\frac12$ satisfy $\tau\sigma\norm D^2<1$.
-
-\emph{What the theorems give.} The cost is proper, closed and
-$1$-strongly convex, so the problem has exactly one solution $\xs$
-(\cref{functions:thm:strong-min}); the functions $f$ and $h$ are
-finite everywhere, so $\Phi$ has a saddle point
-(\cref{splitting:lem:saddle-function}(iv)). By
-\cref{splitting:thm:primal-dual-iterates}, $x_k\to\xs$. The set
-$\dom\cj h=Y$ is bounded; from $y_0=0$,
-$D^2=\sup_{y\in Y}\norm y^2=(n-1)\lambda^2$, and
-\cref{splitting:cor:primal-dual} gives, for the averages $X_k$ and
-from $x_0=0$,
-\[
-  \tfrac12\norm{X_k-a}^2+\lambda\norm{DX_k}_1-p_\star
-  \le\frac1k\Bigl(\norm{\xs}^2+(n-1)\lambda^2\Bigr).
-\]
-\emph{A run.} \Cref{splitting:fig:tv} shows the method for $n=100$
-samples and $\lambda=2$. The noisy signal has the cost
-$\splitTvNoisyValue$; the solution has the cost
-$p_\star=\splitTvValue$ and $\splitTvJumps$ jumps, where the noisy
-signal has $99$. Here
-$\norm D^2=\splitTvNormSq$ and $\norm{\xs}^2=\splitTvDistSq$, so the
-bound is $\frac{\splitTvBoundConst}k$. The reference solution was
-computed by a third method (accelerated projected gradient on the
-dual problem), and the primal and dual values of this reference agree
-to $10^{-8}$.
 \end{example}
+
+\bookroom{22\baselineskip}
+\paragraph{A run.} \Cref{splitting:fig:tv} shows the method of
+\cref{splitting:ex:tv} for $n=100$ samples, $\lambda=2$ and the steps
+$\tau=\sigma=\frac12$, from $x_0=0$ and $y_0=0$ (the example that
+follows the figure shows that these steps are allowed). The noisy
+signal has the cost $\splitTvNoisyValue$; the solution has the cost
+$p_\star=\splitTvValue$ and $\splitTvJumps$ jumps, where the noisy
+signal has $99$.
 
 \begin{figure}[H]
 \noindent
 \begin{tikzpicture}
-\begin{axis}[width=7.6cm, height=6.2cm, xmin=0, xmax=101, ymin=-0.9,
+\begin{axis}[width=7.6cm, height=5.8cm, xmin=0, xmax=101, ymin=-0.9,
     ymax=4.3, xlabel={sample $i$}, xtick={0,25,50,75,100},
     ytick={0,1,2,3,4}, tick label style={font=\scriptsize},
     label style={font=\small}]
@@ -3225,7 +3204,7 @@ to $10^{-8}$.
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
-\begin{axis}[width=7.6cm, height=6.2cm, xmode=log, ymode=log,
+\begin{axis}[width=7.6cm, height=5.8cm, xmode=log, ymode=log,
     xmin=1, xmax=300, ymin=1e-6, ymax=3000, xlabel={iteration $k$},
     tick label style={font=\scriptsize}, label style={font=\small},
     ytick={1e-6,1e-4,1e-2,1,1e2}, legend pos=south west,
@@ -3254,11 +3233,49 @@ below $p_\star$).}
 \label{splitting:fig:tv}
 \end{figure}
 
-The right panel shows a common situation: the average $X_k$, for which
+The right panel of \cref{splitting:fig:tv} shows a common situation:
+the average $X_k$, for which
 the rate is proved, converges more slowly than the last iterate $x_k$,
 for which \cref{splitting:thm:primal-dual-iterates} proves convergence
 without a rate. Averaging is a tool of the proof; in practice one
-keeps the last iterate.
+keeps the last iterate. The reference solution $\xs$ of this figure
+was computed by a third method (accelerated projected gradient on the
+dual problem); the primal and dual values of this reference agree to
+$10^{-8}$.
+
+\begin{example*}[Total-variation denoising: the steps and the guarantees]
+\pagelabel{splitting:ex:tv-steps}
+\emph{The steps.} In \cref{splitting:ex:tv}, for $x\in\R^n$, since
+$(u-v)^2\le2u^2+2v^2$,
+\[
+  \norm{Dx}^2=\sum_{i=1}^{n-1}([x]_{i+1}-[x]_i)^2
+  \le2\sum_{i=1}^{n-1}\bigl([x]_{i+1}^2+[x]_i^2\bigr)
+  =4\norm x^2-2[x]_1^2-2[x]_n^2\le4\norm x^2 .
+\]
+Equality $\norm{Dx}^2=4\norm x^2$ would require $[x]_1=[x]_n=0$ and
+$[x]_{i+1}=-[x]_i$ for every $i$, hence $x=0$. So $\norm{Dx}<2$ for
+every $x$ with $\norm x=1$, and since $\norm D$ is the maximum of
+$\norm{Dx}$ over these $x$: $\norm D<2$. The steps
+$\tau=\sigma=\frac12$ satisfy $\tau\sigma\norm D^2<1$.
+
+\emph{What the theorems give.} The cost is proper, closed and
+$1$-strongly convex, so the problem has exactly one solution $\xs$
+(\cref{functions:thm:strong-min}); the functions $f$ and $h$ are
+finite everywhere, so $\Phi$ has a saddle point
+(\cref{splitting:lem:saddle-function}(iv)). By
+\cref{splitting:thm:primal-dual-iterates}, $x_k\to\xs$. The set
+$\dom\cj h=Y$ is bounded; from $y_0=0$,
+$D^2=\sup_{y\in Y}\norm y^2=(n-1)\lambda^2$, and
+\cref{splitting:cor:primal-dual} gives, for the averages $X_k$ and
+from $x_0=0$,
+\[
+  \tfrac12\norm{X_k-a}^2+\lambda\norm{DX_k}_1-p_\star
+  \le\frac1k\Bigl(\norm{\xs}^2+(n-1)\lambda^2\Bigr).
+\]
+Here $\norm D^2=\splitTvNormSq$ and $\norm{\xs}^2=\splitTvDistSq$,
+so the bound is $\frac{\splitTvBoundConst}k$: the dashed line of
+\cref{splitting:fig:tv}.
+\end{example*}
 
 % =====================================================================
 \begin{mlthread}[Splitting methods in machine learning]
@@ -3544,7 +3561,7 @@ $z_0\in\R$, and $\nu^{(i)}_0=0$ for every $i$.
   \item Let $h(w)=\lambda\abs w$ on $\R$, with $\lambda>0$, and
         $\sigma>0$. Compute $\prox_{\sigma\cj h}$ directly, and then
         by the formula
-        $\prox_{\sigma\cj h}(v)=v-\sigma\prox_{h/\sigma}(v/\sigma)$,
+        $\prox_{\sigma\cj h}(v)=v-\sigma\prox_{\sigma^{-1}h}(v/\sigma)$,
         using the soft-thresholding of
         \cref{splitting:ex:scalar-lasso}. Check that the two results
         agree.
