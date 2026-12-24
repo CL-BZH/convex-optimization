@@ -424,6 +424,13 @@ So $d_\star=\sup_{y<0}\frac1{4y}=0=p_\star$, but $\psi(y)<0$ for every
 $y$: \emph{the dual problem has no solution}. For $y=-10$, $-100$,
 $-1000$ the lower bounds are $-0.025$, $-0.0025$, $-0.00025$.
 
+This problem was already met: it is ``minimize $-\sqrt x$ subject to
+$x\le0$'', the example ``The relative interior of the domain matters''
+(p.~\pageref{lagrangian:ex:ri-matters}), whose Lagrangian dual
+function $-\frac1{4\lambda}$ is $\psi$ with $y=-\lambda$. What was
+missing there was a Slater point; here it is the qualification
+condition (\cref{conic:prop:lagrange-fenchel} gives the dictionary).
+
 Without the condition, the two optimal values can also differ: the
 example ``A semidefinite program with a duality gap''
 (p.~\pageref{conic:ex:gap}) has $p_\star=1$ and $d_\star=0$.
@@ -1146,7 +1153,6 @@ $K=\R^2_+$: for $g=(-1,-2)$, $\inner gx=-x_1-2x_2\le0$ on $K$ and the
 supremum is $0$; for $g=(1,-5)$, the points $x=(t,0)$ give
 $\inner gx=t\to+\infty$.
 
-
 Part (i) says that passing to the dual cone twice gives the cone back:
 this is why the dual of the dual of a conic program will be the
 program itself. By part (iv), a variable that is \emph{free} (cone
@@ -1173,7 +1179,6 @@ where $\norm\cdot$ is the Euclidean norm of $\R^k$.
 For example, in $\R^3=\R^2\times\R$ and for $u=(3,4)$, of norm $5$: the
 points $(3,4,5)$ and $(3,4,6)$ are in $\mathcal Q_3$, and $(3,4,4)$ is
 not.
-
 
 The cone $\mathcal Q_{k+1}$ is the epigraph of the Euclidean norm; it
 is also called the \emph{Lorentz cone} or, for $k=2$, the
@@ -1372,7 +1377,6 @@ $y\le1$ and $y\le2$: $d_\star=1$, attained at $y=1$, with the slack
 $s=(0,1)$.
 \end{example*}
 
-
 For $K=\R^n_+=\dcone K$, the dual (ii) is the dual of a linear program
 in inequality form (\cref{linear:def:dual}(ii)), and the dual (i) is
 ``maximize $\inner by$ subject to $A\tp y\le c$''. With $\nu=-y$ this
@@ -1381,7 +1385,47 @@ is the dual of a linear program in standard form as written in
 $A\tp\nu+c\ge0$'': there $\nu$ is a multiplier of the equalities
 $Ax=b$, with the sign convention of the Lagrangian. For conic programs
 we keep the variable $y=-\nu$, as in \cref{conic:sec:fenchel}; this is
-the usual convention for semidefinite programs. The two definitions
+the usual convention for semidefinite programs.
+
+\paragraph{The conic dual is a Lagrangian dual.}%
+\pagelabel{conic:par:conic-lagrangian}%
+The dual of \cref{conic:def:dual}(i) was found by looking for lower
+bounds, as the dual of a linear program in \cref{linear:sec:dual}. It
+is also the dual that \cref{ch:lagrangian} attaches to the program.
+Write the standard form program as the convex problem
+\eqref{conic:eq:constrained} with the objective
+$f_0=\inner c\cdot+\chf K$, whose domain is $K$ (the constraint
+$x\in K$ is put in the objective, as in
+\cref{lagrangian:rem:form}(a)), no inequality, and the equalities
+$Ax=b$. For a multiplier $\nu\in\R^q$ of the equalities and $x\in K$,
+the Lagrangian is
+\[
+  \Lag(x,\nu)=\inner cx+\inner\nu{Ax-b}
+  =\inner{c+A\tp\nu}x-\inner b\nu .
+\]
+By \cref{conic:lem:dual-cone}(ii), applied to the vector
+$g=-(c+A\tp\nu)$,
+$\inf_{x\in K}\inner{c+A\tp\nu}x=-\sup_{x\in K}\inner gx$ is $0$ if
+$c+A\tp\nu\in\dcone K$ and $-\infty$ otherwise. Hence
+\[
+  \inf_{x\in K}\Lag(x,\nu)=-\inner b\nu\ \text{ if }c+A\tp\nu\in\dcone K,
+  \qquad\inf_{x\in K}\Lag(x,\nu)=-\infty\ \text{ otherwise.}
+\]
+With $y=-\nu$ this is the objective $\inner by$ and the constraint
+$c-A\tp y\in\dcone K$ of \cref{conic:def:dual}(i). So the three
+constructions of the book give the same dual for a conic program: the
+lower bounds of \cref{ch:linear}, the Lagrangian of
+\cref{ch:lagrangian}, and the Fenchel dual of
+\cref{conic:sec:fenchel} (Step~2 of the proof of
+\cref{conic:thm:strong} below). Only the name and the sign of the dual
+variable change: $\nu$ for a multiplier, $y=-\nu$ in this chapter. On
+the example ``The smallest of two costs'' above:
+$\Lag(x,\nu)=(1+\nu)x_1+(2+\nu)x_2-\nu$ has a finite
+infimum over $x\ge0$, equal to $-\nu$, exactly when $1+\nu\ge0$ and
+$2+\nu\ge0$, that is, $\nu\ge-1$; the largest value of $-\nu$ is $1$,
+at $\nu=-1$, which is $y=1$.
+
+The two definitions of \cref{conic:def:dual}
 are two views of one construction, and the construction is an
 involution:
 
@@ -1633,7 +1677,6 @@ $d_\star=p_\star$; by (ii), $d_\star>-\infty$. So the common value is
 finite, and (i) and (ii) give a dual solution and a primal solution.
 \end{proof}
 
-
 In \cref{conic:ex:soc-program} both problems are strictly feasible:
 $\tilde x=(0,0,1)$ has $\norm{(0,0)}<1$, and $\tilde y=-6$ has the
 slack $(3,4,6)$ with $\norm{(3,4)}=5<6$. As (iii) predicts, both
@@ -1864,7 +1907,6 @@ For example, ``minimize $x_1^2+x_2^2$ subject to $x_1+x_2\ge2$'', the
 problem of \cref{lagrangian:ex:running}, is the quadratic program with
 $Q=2I$, $c=0$, $G=(-1\ \ {-1})$, $e=-2$ and no equality.
 
-
 The objective is convex because its Hessian matrix $Q$ is positive
 semidefinite (\cref{functions:ex:hessians}), and the feasible set is a
 polyhedron (\cref{separation:def:polyhedron}). For $Q=0$ the problem is
@@ -1990,7 +2032,9 @@ $Q\xs+c+G\tp\lambda+A\tp\nu=0$, that is,
   \lambda_i\bigl(\inner{g_i}\xs-e_i\bigr)=0\quad(i=1,\dots,p),
 \end{equation}
 the second relation because $\lambda_i=0$ when $i\notin I$ and
-$\inner{g_i}\xs-e_i=0$ when $i\in I$.
+$\inner{g_i}\xs-e_i=0$ when $i\in I$. (These are the KKT conditions; \cref{lagrangian:thm:kkt}(iii) gives
+them as well, by the refined Slater condition. The argument above is
+Step~1 of the proof of \cref{linear:thm:strong}.)
 
 \emph{Step 5: (iii), equality of the values.} By (i) and
 \eqref{conic:eq:qp-kkt}, the infimum of $\Lag(\cdot,\lambda,\nu)$ is
@@ -2171,7 +2215,6 @@ For example, ``minimize $x_1+x_2$ subject to $\norm x\le1$'' on $\R^2$ has
 this form, with $r=1$, $B_1=I$, $d_1=0$, $a_1=0$ and $\beta_1=1$. By the
 Cauchy--Schwarz inequality $x_1+x_2\ge-\sqrt2$ on the disc, with equality
 at $x=-\frac1{\sqrt2}(1,1)$: $p_\star=-\sqrt2$.
-
 
 A linear inequality $\inner ax+\beta\ge0$ is a constraint of this form,
 with $B=0$ (a $1\times n$ matrix) and $d=0$:
@@ -2439,11 +2482,15 @@ $\begin{psmallmatrix}1-y&0\\0&2-y\end{psmallmatrix}\psd0$, that is,
 $y\le1$: the value is $1$ as well, the smallest eigenvalue of $C$.
 \end{example*}
 
-
 The constraint of (ii) is a \emph{linear matrix inequality}: the
 feasible set $\{y\in\R^q:C-\sum_iy_iA_i\psd0\}$ is a set of the form
-studied in \cref{sets:ex:lmi}, closed and convex. The standard form (i)
-is the conic program of \cref{conic:def:program}(i) with the cone
+studied in \cref{sets:ex:lmi}, closed and convex. Unlike the inequality
+form of \cref{conic:def:program}(ii), the form (ii) is written as a
+\emph{maximization}, in a variable called $y$, because (ii) is the
+dual of (i) (\cref{conic:prop:sdp-dual}(i) below). Up to this sign it
+is a conic program in inequality form: minimize $\inner{-b}y$ subject
+to $e-Gy\in\Sym_n^+$, with $e=C$ and $Gy=\sum_iy_iA_i$. The standard
+form (i) is the conic program of \cref{conic:def:program}(i) with the cone
 $K=\Sym_n^+$ and the linear map
 \[
   \mathcal A\colon\Sym_n\to\R^q,\qquad
@@ -2738,7 +2785,7 @@ reason for caution: an arbitrarily small change of the data changes
 the optimal value.
 \end{example*}
 
-\bookroom{26\baselineskip}
+\bookroom{30\baselineskip}
 \paragraph{Where the gap comes from.}\pagelabel{conic:par:gap-origin}
 In the example above, replace the right-hand side $b_1=0$ by
 a number $\eps$, and let $v(\eps)$ be the optimal value of the standard
@@ -2762,13 +2809,7 @@ negative value $X_{33}$; so $v(\eps)=0$. Altogether
 \]
 An arbitrarily small change of the data makes the optimal value jump
 from $1$ to $0$, at the price of an entry $\frac1{4\eps}$ that tends to
-infinity. The points $\mathcal A(X_\eps)=(\eps,1)$ converge to $(0,1)$,
-and $(0,1)=\mathcal A(X)$ has only solutions $X\psd0$ with $X_{33}=1$:
-the set $\{(\mathcal A(X),\inner CX):X\psd0\}$, the image of the cone
-$\Sym_3^+$ by a linear map, contains the points $(\eps,1,0)$ and not
-their limit $(0,1,0)$. This image is not closed, exactly as in the
-pitfall ``Farkas' lemma needs finitely many generators''
-(p.~\pageref{separation:pit:farkas-psd}).
+infinity.
 
 \begin{figure}[H]
 \centering
@@ -2793,6 +2834,19 @@ $v(\eps)=0$ for $\eps>0$ (thick blue half-line; the white dot at the
 origin is excluded). The jump at $\eps=0$ is the duality gap.}
 \label{conic:fig:gap}
 \end{figure}
+
+The points $\mathcal A(X_\eps)=(\eps,1)$ converge to $(0,1)$,
+and $(0,1)=\mathcal A(X)$ has only solutions $X\psd0$ with $X_{33}=1$:
+the set $\{(\mathcal A(X),\inner CX):X\psd0\}$, the image of the cone
+$\Sym_3^+$ by a linear map, contains the points $(\eps,1,0)$ and not
+their limit $(0,1,0)$. This image is not closed, exactly as in the
+pitfall ``Farkas' lemma needs finitely many generators''
+(p.~\pageref{separation:pit:farkas-psd}).
+The function $v$ is the value function of \cref{lagrangian:def:value}
+for the first equality, and it has the jump at the origin of
+\cref{lagrangian:fig:gap} (p.~\pageref{lagrangian:fig:gap}): an
+affine function below $v$ is at most $0$ on $(0,+\infty)$, hence at
+most $0=d_\star$ at $0$.
 
 \begin{example*}[A semidefinite program whose value is not attained]
 \pagelabel{conic:ex:unattained}
@@ -2933,7 +2987,7 @@ bound.
 
 \begin{figure}[H]
 \noindent
-\begin{tikzpicture}[scale=1.15, >=Stealth]
+\begin{tikzpicture}[scale=1.0, >=Stealth]
   \coordinate (a) at (90:1.5);
   \coordinate (b) at (210:1.5);
   \coordinate (c) at (330:1.5);
@@ -2947,7 +3001,7 @@ bound.
   \node[below left] at (210:1.55) {$x_2=-1$};
   \node[below right] at (330:1.55) {$x_3=-1$};
 \end{tikzpicture}\hfill
-\begin{tikzpicture}[scale=1.15, >=Stealth]
+\begin{tikzpicture}[scale=1.0, >=Stealth]
   \draw[black!35] (0,0) circle (1.5);
   \draw[->, bookdef, very thick] (0,0) -- (90:1.5);
   \draw[->, bookdef, very thick] (0,0) -- (210:1.5);
@@ -3012,7 +3066,6 @@ For example, minimizing $\abs{x-1}$ over $[2,3]$ becomes: minimize $t$
 subject to $2\le x\le3$, $x-1\le t$ and $1-x\le t$, a linear program. The
 solution $x=2$ of the first problem gives the solution $(x,t)=(2,1)$ of
 the second.
-
 
 The set $\{(x,t):x\in C,\ F(x)\le t\}$ is the epigraph of $F$
 (\cref{functions:def:epigraph}); so the question is which epigraphs can
