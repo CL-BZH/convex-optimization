@@ -46,14 +46,14 @@ functions on them (\acml{Theorems~4.15 and~4.17}).}
 
 \input{figures/separation-data}%
 
-Throughout the chapter, $\inner xy=\sum_{i=1}^nx_iy_i$ is the dot
-product of $\R^n$ and $\norm x=\sqrt{\inner xx}$ the Euclidean norm. For
-$x\in\R^n$ and $\eps>0$, $B(x,\eps)=\{y\in\R^n:\norm{y-x}<\eps\}$ is the
-open ball. A set is \emph{compact} when it is closed and bounded; by
+The notation is that of \cref{ch:sets}: $\inner xy$ is the inner
+product of $\R^n$, $\norm x$ the Euclidean norm, and $B(x,\eps)$ the
+open ball of centre $x$ and radius $\eps>0$. A subset of $\R^n$ is
+\emph{compact} exactly when it is closed and bounded; by
 \acml{Theorem~4.17}, every sequence of points of a compact set of $\R^n$
-then has a subsequence that converges to a point of the set. For two
-vectors $u,v\in\R^n$, the inequality $u\le v$ means $u_i\le v_i$ for
-every $i$.
+then has a subsequence that converges to a point of the set. One
+notation is new: for two vectors $u,v\in\R^n$, the inequality $u\le v$
+means $u_i\le v_i$ for every $i$, so that $u\ge0$ means $u\in\R^n_+$.
 
 % =====================================================================
 \section{Separating a point from a closed convex set}
@@ -83,8 +83,9 @@ points of $H(a,\beta)$, then $\inner a{x-y}=\beta-\beta=0$. Moving from a
 point $x$ in the direction $a$ increases the level, because
 $\inner a{x+ta}=\inner ax+t\norm a^2$. In $\R^2$ a hyperplane is a line,
 in $\R^3$ a plane. A hyperplane and its half-spaces are closed sets,
-because $x\mapsto\inner ax$ is continuous, and convex sets, because
-this map is linear (\cref{sets:prop:operations}).
+because $x\mapsto\inner ax$ is continuous, and convex sets
+(\cref{sets:ex:first}(i), where the hyperplanes and the half-spaces
+first appeared).
 
 For example, for $a=(1,2)$ and $\beta=4$ the hyperplane is the line
 $x_1+2x_2=4$ through $(4,0)$ and $(0,2)$. The origin has the level
@@ -293,6 +294,7 @@ neither $C$ nor $z$; the middle value $\beta=10$ gives the line
 $2x_1+2x_2=10$, that is, $x_1+x_2=5$.
 \end{example}
 
+\bookroom{12\baselineskip}
 Both hypotheses on $C$ are needed, and each failure is visible in
 \cref{separation:fig:point-counter}.
 
@@ -665,25 +667,13 @@ In $\R^2$ let
 \]
 (\cref{separation:fig:hyperbola}).
 
-\emph{$C$ is closed.} If $x_1\ge0$, $x_2\ge0$ and $x_1x_2\ge1$, then
-$x_1\ne0$, so $x_1>0$. Conversely, if $x_1>0$ and $x_1x_2\ge1$, then
-$x_2\ge\frac1{x_1}>0$. Hence
-$C=\{x:x_1\ge0,\ x_2\ge0,\ x_1x_2\ge1\}$. A limit of points that satisfy
-these three inequalities satisfies them, because $x\mapsto x_1$,
-$x\mapsto x_2$ and $x\mapsto x_1x_2$ are continuous; so $C$ is closed.
-
-\emph{$C$ is convex.} Let $x,y\in C$ and $t\in[0,1]$, and
-$w=(1-t)x+ty$. First $w_1=(1-t)x_1+ty_1>0$. Then, using $x_2\ge\frac1
-{x_1}$, $y_2\ge\frac1{y_1}$ and $w_1>0$,
-\begin{align*}
-  w_1w_2&\ge\bigl((1-t)x_1+ty_1\bigr)\Bigl(\frac{1-t}{x_1}+\frac
-  t{y_1}\Bigr)
-  =(1-t)^2+t^2+t(1-t)\Bigl(\frac{x_1}{y_1}+\frac{y_1}{x_1}\Bigr)\\
-  &\ge(1-t)^2+t^2+2t(1-t)=\bigl((1-t)+t\bigr)^2=1,
-\end{align*}
-where the second inequality is $r+\frac1r\ge2$ for $r=\frac{x_1}{y_1}
->0$, which holds because $r+\frac1r-2=\frac{(r-1)^2}r\ge0$. So
-$w\in C$.
+\emph{$C$ is closed and convex.} This set is the one of the pitfall
+``The closure does not pass to images''
+(p.~\pageref{sets:pit:closure-image}), where both properties are
+proved: a limit of points of $C$ has $x_1\ge0$ and $x_1x_2\ge1$, hence
+$x_1>0$; and for $x,y\in C$ and $t\in[0,1]$ the point $w=(1-t)x+ty$ has
+$w_1>0$ and $w_1w_2\ge1$, by the inequality $r+\frac1r\ge2$ for $r>0$.
+Note that $x_2\ge\frac1{x_1}>0$ for every $x\in C$.
 
 \emph{$D$ is closed and convex}, as a closed half-space, and
 $C\cap D=\emptyset$ because $x_2>0$ on $C$.
@@ -861,7 +851,9 @@ below.
         $B(x,\eps)\cap\aff C\subset C$ for some $\eps>0$.
 \end{itemize}
 One more fact is needed: a limit of vectors of a linear subspace stays
-in the subspace.
+in the subspace. The proof of \cref{sets:prop:affine-hull}(ii) quoted
+this fact from the topology of normed spaces; in $\R^n$ orthogonality
+gives a proof in three lines.
 
 \begin{lemma}[Linear subspaces are closed]
 \label{separation:lem:affine}
@@ -1019,9 +1011,10 @@ $C$, that is, at every point of $\cl C$ that is not interior.
 $\bar x$ a point with $\norm{\bar x}=1$. The vector $a=\bar x$ works:
 for $x\in C$, the Cauchy--Schwarz inequality gives
 $\inner{\bar x}x\le\norm{\bar x}\norm x\le1=\inner{\bar x}{\bar x}$. At
-$\bar x=(\frac35,\frac45)$ the supporting line is
-$\frac35x_1+\frac45x_2=1$, the tangent to the circle. It is the only
-supporting line at this point (\cref{separation:exr:normal-ball}).
+$\bar x=(\frac35,\frac45)$ this is the line $\frac35x_1+\frac45x_2=1$
+found after \cref{separation:def:supporting}, the tangent to the
+circle. This line is the only supporting line at this point
+(\cref{separation:exr:normal-ball}).
 
 \emph{The square.} Let $C=[0,1]^2$ and $\bar x=(1,1)$, a corner. Every
 $a=(a_1,a_2)\ne0$ with $a_1\ge0$ and $a_2\ge0$ gives a supporting line:
@@ -1148,16 +1141,14 @@ The idea: from $z$ one can move a little in the direction opposite to
 any point $x$ of $C$ and stay in $C$; if $x$ were strictly below the
 level $\beta$, the new point would be strictly above.
 
-Let $x\in C$. If $x=z$, then $\inner ax=\beta$. Suppose $x\ne z$. Since
-$z\in\ri C$, there is $\eps>0$ with $B(z,\eps)\cap\aff C\subset C$. Let
-$s=\frac\eps{2\norm{z-x}}>0$ and
+Let $x\in C$. By \cref{sets:lem:prolongation}, (i)$\Rightarrow$(ii),
+applied to the point $z\in\ri C$ and to $x$, there is $s>0$ such that
+the point
 \[
-  w=z+s(z-x)=(1+s)z-sx .
+  w=z+s(z-x)=(1+s)z-sx
 \]
-The point $w$ is of the form $(1-t)x+tz$ with $t=1+s$, and $x,z$ are in
-the affine subspace $\aff C$, so $w\in\aff C$. Also
-$\norm{w-z}=s\norm{z-x}=\frac\eps2<\eps$. Hence
-$w\in B(z,\eps)\cap\aff C\subset C$, and the hypothesis gives
+is in $C$: the segment from $x$ to $z$ can be prolonged beyond $z$
+inside $C$. The hypothesis, applied to $w\in C$, gives
 $\inner aw\le\beta$. Now
 \[
   \inner aw=(1+s)\inner az-s\inner ax=(1+s)\beta-s\inner ax
@@ -1422,9 +1413,9 @@ Let $C\subset\R^n$ be a convex set and $\bar x\in C$.
 $\ncone C{\bar x}=\bigcap_{x\in C}\{g:\inner g{h_x}\le0\}$. Each set
 $\{g:\inner g{h_x}\le0\}$ is closed, because $g\mapsto\inner g{h_x}$ is
 continuous, and convex, as the preimage of the convex set $(-\infty,0]$
-by a linear map (\cref{sets:prop:operations}). An intersection of
-closed sets is closed and an intersection of convex sets is convex
-(\cref{sets:prop:operations}); so $\ncone C{\bar x}$ is closed and
+by a linear map (\cref{sets:prop:operations}(vi)). An intersection of
+closed sets is closed, and an intersection of convex sets is convex
+(\cref{sets:prop:operations}(i)); so $\ncone C{\bar x}$ is closed and
 convex. It contains $0$ because $\inner 0{h_x}=0\le0$. If
 $g\in\ncone C{\bar x}$ and $t\ge0$, then
 $\inner{tg}{h_x}=t\inner g{h_x}\le0$ for all $x\in C$, so
@@ -1703,7 +1694,11 @@ opening angles add up to $180^\circ$.
 \cref{separation:prop:polar}(iv) and the formula of
 \cref{separation:ex:normal-cones} at $\bar x=0$, where the condition
 $g_i\bar x_i=0$ is empty. So the dual cone of the orthant is the
-orthant itself: $\dcone{(\R^n_+)}=\R^n_+$.
+orthant itself: $\dcone{(\R^n_+)}=\R^n_+$. This is the self-duality
+announced after \cref{sets:prop:psd-cone}; part (iv) of that proposition
+says the same of the cone of positive semidefinite matrices,
+$\dcone{(\Sym_n^+)}=\Sym_n^+$ in the space $\Sym_n$, and
+\cref{separation:exr:lorentz} adds the second-order cone.
 \end{example}
 
 \begin{figure}[H]
@@ -2598,8 +2593,9 @@ this book.
 
 The sets of points allowed by the constraints of a linear program
 (\cref{ch:linear}), the regions on which a ReLU
-network is affine, the unit balls of the $\ell^1$ and $\ell^\infty$
-norms are all defined by finitely many linear inequalities. For these
+network is affine, the unit balls $\{x:\sum_i\abs{x_i}\le1\}$ and
+$\{x:\max_i\abs{x_i}\le1\}$ of the $\ell^1$ and $\ell^\infty$ norms
+are all defined by finitely many linear inequalities. For these
 sets every notion of the chapter becomes a finite computation: extreme
 points are found by solving linear systems, normal cones are generated
 by the rows of a matrix, and the inside and outside descriptions are
@@ -2612,8 +2608,8 @@ A \emph{polyhedron} is a set of the form
   P=\{x\in\R^n:Ax\le b\}=\{x\in\R^n:\inner{a_i}x\le b_i,\ i=1,\dots,p\},
 \]
 where $A$ is a $p\times n$ matrix with rows $a_1,\dots,a_p\in\R^n$ and
-$b\in\R^p$. A \emph{polytope} is the convex hull of a non-empty finite
-set of points. For $x\in P$, the constraint $i$ is \emph{active} at $x$
+$b\in\R^p$. A \emph{polytope} is, as in \cref{sets:ex:hulls}, the
+convex hull of a finite set of points, here taken non-empty. For $x\in P$, the constraint $i$ is \emph{active} at $x$
 if $\inner{a_i}x=b_i$, and the \emph{active set} at $x$ is
 \[
   I(x)=\{i\in\{1,\dots,p\}:\inner{a_i}x=b_i\}.
@@ -2861,6 +2857,11 @@ $A_Id\le0$; therefore, by \cref{separation:cor:farkas-inequality}, there
 are $\lambda_i\ge0$, $i\in I(\bar x)$, with
 $g=\sum_{i\in I(\bar x)}\lambda_ia_i$.
 \end{proof}
+
+\bookroom{16\baselineskip}
+\Cref{separation:fig:polygon-normal} shows the proposition at a vertex
+of the polygon of \cref{separation:ex:polygon};
+\cref{separation:ex:polygon-normal} reads the picture.
 
 \begin{figure}[H]
 \centering
@@ -3125,6 +3126,7 @@ Let $P\subset\R^n$ be a non-empty set. The following are equivalent:
 \end{enumerate}
 \end{theorem}
 
+\bookroom{17\baselineskip}
 \begin{proof}
 Both directions use the same dictionary between $\R^n$ and
 $\R^{n+1}$, which \cref{separation:fig:homogenization} shows for a
@@ -3451,7 +3453,7 @@ $c$ is a non-negative combination of the active rows.
 
 \emph{Corners.} A linear function on a compact convex set is maximized
 at an extreme point (\cref{separation:cor:linear-extreme}). When the
-set is the $\ell^1$ ball, the extreme points are the $2n$ signed basis
+set is the $\ell^1$ ball $\{x:\sum_i\abs{x_i}\le1\}$, the extreme points are the $2n$ signed basis
 vectors (\cref{separation:exr:l1-ball}), which have a single non-zero
 coordinate; this is the geometric reason why $\ell^1$ constraints
 produce sparse solutions (\cref{ch:models}). For a network with one
