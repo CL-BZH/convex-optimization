@@ -320,8 +320,8 @@ $f(y)=\frac12\cdot2+1=2$, so $\inner gy-f(y)=1$.
 
 \begin{example*}[A quadratic function that is not strictly convex]
 \pagelabel{conjugates:ex:degenerate}
-If $Q$ is only positive semidefinite, the conjugate takes the value
-$+\infty$. On $\R^2$ let $f(x)=\frac12x_1^2$, that is,
+If $Q$ is positive semidefinite but not positive definite, the conjugate
+takes the value $+\infty$. On $\R^2$ let $f(x)=\frac12x_1^2$, that is,
 $Q=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$, $b=0$, $c=0$. Then
 $\inner gx-f(x)=(g_1x_1-\frac12x_1^2)+g_2x_2$. If $g_2\ne0$, the points
 $x=(0,tg_2)$ give $tg_2^2\to+\infty$ as $t\to+\infty$. If $g_2=0$, the
@@ -583,13 +583,9 @@ $\cj f$ is proper (\cref{conjugates:lem:minorants}). The
 \]
 \end{definition}
 
-The hypothesis of an affine minorant is there for one reason: the
-conjugate is defined for proper functions only
-(\cref{conjugates:def:conjugate}), and $\cj f$ is proper exactly when
-$f$ has an affine minorant (\cref{conjugates:lem:minorants}). Every
-proper convex function has an affine minorant (Step~4 of the proof of
-\cref{conjugates:prop:closed-convex}), so its biconjugate is defined. A
-proper function without affine minorant, such as $-x^2$
+Every proper convex function has an affine minorant (Step~4 of the proof
+of \cref{conjugates:prop:closed-convex}), so its biconjugate is defined.
+A proper function without affine minorant, such as $-x^2$
 (p.~\pageref{conjugates:ex:no-minorant}), has $\cj f\equiv+\infty$ and
 no biconjugate.
 
@@ -611,22 +607,84 @@ $c\ge\cj f(g)$ is $\inner gx-\cj f(g)$, obtained for $c=\cj f(g)$.
 Taking then the supremum over $g\in\dom\cj f$ gives $f^{**}(x)$.
 \end{proof}
 
-\begin{example*}[A function with two finite values]
-Let $f(-1)=f(1)=0$ and $f(x)=+\infty$ at the other points of $\R$: a
-proper function, not convex. The affine function $gx-c$ is a minorant of
-$f$ if and only if $-g-c\le0$ and $g-c\le0$, that is, $c\ge\abs g$. So
-$\cj f(g)=\abs g$, and the lemma gives
-\[
-  f^{**}(x)=\sup_{g\in\R}\bigl(gx-\abs g\bigr)
-  =\begin{cases}0&\text{if }\abs x\le1,\\
-  +\infty&\text{if }\abs x>1.\end{cases}
-\]
-If $\abs x\le1$, then $gx\le\abs g$ with equality at $g=0$; if
-$\abs x>1$, take $g=sx$ with $s\to+\infty$:
-$gx-\abs g=s\abs x(\abs x-1)\to+\infty$. The biconjugate has filled the
-hole between the two points, as the convex hull does for sets.
-\end{example*}
+A function that is finite at two points only shows the lemma at work
+(\cref{conjugates:fig:two-values}).
 
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=4.7cm, xmin=-1.1, xmax=3.3, ymin=-1.3,
+    ymax=1.9, axis lines=middle, xlabel={$x$}, xtick={2},
+    ytick={1}, tick label style={font=\scriptsize},
+    label style={font=\small}, clip=true]
+  \addplot[black!55, thin, domain=-1.1:3.3] {-x};
+  \addplot[black!55, thin, domain=-1.1:3.3] {0.5*x};
+  \addplot[black!55, thin, domain=-1.1:3.3] {1.5*x-2};
+  \addplot[bookexample, very thick, domain=0:2] {0.5*x};
+  \addplot[only marks, mark=*, mark size=2pt, bookaccent]
+    coordinates {(0,0) (2,1)};
+  \node[font=\scriptsize, black!70, anchor=west] at (axis cs:1.2,-0.98)
+    {$g=-1$};
+  \node[font=\scriptsize, black!70, anchor=south east] at
+    (axis cs:2.3,1.35) {$g=\frac32$};
+  \node[font=\scriptsize, black!70, anchor=north west] at
+    (axis cs:2.55,1.2) {$g=\frac12$};
+  \node[font=\scriptsize, bookexample, anchor=south east] at
+    (axis cs:1.2,0.6) {$f^{**}$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=4.7cm, xmin=-1.3, xmax=1.9, ymin=-1.3,
+    ymax=2.3, axis lines=middle, xlabel={$g$}, xtick={-1,0.5,1},
+    xticklabels={$-1$,$\frac12$,$1$}, ytick={1,2},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=true]
+  \addplot[bookaccent, very thick, domain=-1.3:0.5] {0};
+  \addplot[bookaccent, very thick, domain=0.5:1.6] {2*x-1};
+  \addplot[bookexample, thick, dashed, domain=-0.13:0.5] {2*x-1};
+  \addplot[bookexample, thick, dashed, domain=0.5:1.8] {0};
+  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:1.2,1.6)
+    {$\cj f$};
+  \node[font=\scriptsize, bookexample, anchor=west] at
+    (axis cs:0.15,-0.9) {$g\mapsto2g-1$};
+  \node[font=\scriptsize, bookexample, anchor=south] at
+    (axis cs:1.15,0.04) {$g\mapsto0$};
+\end{axis}
+\end{tikzpicture}
+\caption{The function with two finite values. Left: the two points of
+the graph of $f$ (blue), the highest affine minorants of slopes $-1$,
+$\frac12$ and $\frac32$ (grey), and the graph of $f^{**}$ on $[0,2]$
+(orange). Right: each point $x$ of $\dom f$ gives the affine function
+$g\mapsto gx-f(x)$, here $g\mapsto0$ from $x=0$ and $g\mapsto2g-1$ from
+$x=2$ (dashed orange); $\cj f$ (blue) is the larger of the two.}
+\label{conjugates:fig:two-values}
+\end{figure}
+
+\begin{example*}[A function with two finite values]
+\pagelabel{conjugates:ex:two-values}
+Let $f(0)=0$, $f(2)=1$ and $f(x)=+\infty$ at the other points of $\R$: a
+proper function, not convex (its domain $\{0,2\}$ is not a convex set).
+The affine function $x\mapsto gx-c$ is a minorant of $f$ if and only if
+it is below $f$ at the two points of the domain: $-c\le0$ and
+$2g-c\le1$, that is, $c\ge\max(0,2g-1)$. So
+$\cj f(g)=\max(0,2g-1)$ (\cref{conjugates:lem:minorants}), finite for
+every $g$, and the lemma gives
+\[
+  f^{**}(x)=\sup_{g\in\R}\bigl(gx-\max(0,2g-1)\bigr)
+  =\begin{cases}\frac x2&\text{if }0\le x\le2,\\[2pt]
+  +\infty&\text{otherwise.}\end{cases}
+\]
+The computation: for $g\le\frac12$ the quantity is $gx$, and for
+$g\ge\frac12$ it is $gx-2g+1=g(x-2)+1$. If $x<0$, $gx\to+\infty$ as
+$g\to-\infty$. If $x>2$, $g(x-2)+1\to+\infty$ as $g\to+\infty$. If
+$0\le x\le2$, the quantity $gx$ is non-decreasing in $g$ on
+$(-\infty,\frac12]$ and $g(x-2)+1$ is non-increasing in $g$ on
+$[\frac12,+\infty)$, so the supremum is the value at $g=\frac12$, which
+is $\frac x2$. For instance $f^{**}(1)=\frac12$, while $f(1)=+\infty$.
+The graph of $f^{**}$ is the chord from $(0,0)$ to $(2,1)$: the
+biconjugate has filled the hole between the two points of the graph of
+$f$, as the convex hull does for sets.
+\end{example*}
 
 The next theorem is the geometric heart: below the graph of a closed
 convex function there is room for affine functions that come as close to
@@ -858,32 +916,6 @@ The first example computes a biconjugate from part (ii) of the theorem
 (\cref{conjugates:fig:biconjugate}); the two examples after it show
 that neither hypothesis of (iii) can be dropped.
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=10cm, height=5cm, xmin=-1.75, xmax=1.75, ymin=-0.3,
-    ymax=2.7, axis lines=middle, xlabel={$x$}, xtick={-1,1},
-    ytick={1,2}, tick label style={font=\scriptsize},
-    label style={font=\small}, samples=121, clip=true]
-  \addplot[bookaccent, thick, domain=-1.65:1.65] {(x^2-1)^2};
-  \addplot[bookexample, very thick, domain=-1.65:-1] {(x^2-1)^2};
-  \addplot[bookexample, very thick, domain=-1:1] {0};
-  \addplot[bookexample, very thick, domain=1:1.65] {(x^2-1)^2};
-  \addplot[only marks, mark=o, mark size=1.5pt, black]
-    table[x=x, y=fss] {figures/conjugates-biconjugate.dat};
-  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:0.08,1.12)
-    {$f(x)=(x^2-1)^2$};
-  \node[font=\scriptsize, bookexample, anchor=south] at
-    (axis cs:0.5,0.1) {$f^{**}$};
-\end{axis}
-\end{tikzpicture}
-\caption{The double well $f(x)=(x^2-1)^2$ (blue) and its biconjugate
-$f^{**}$ (thick orange), which is $0$ on $[-1,1]$ and equal to $f$
-outside. The black circles are the values of $f^{**}$ computed
-numerically on a grid.}
-\label{conjugates:fig:biconjugate}
-\end{figure}
-
 \begin{example}[The biconjugate of a double well]
 \label{conjugates:ex:double-well}
 Let $f(x)=(x^2-1)^2$ on $\R$, which is not convex: $f(\pm1)=0$ and
@@ -926,6 +958,32 @@ $f^{**}$ on a grid (script \texttt{tools/conjugates\_data.py}) agrees
 with $h$ to within $10^{-3}$ at the points marked in
 \cref{conjugates:fig:biconjugate}.
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5cm, xmin=-1.75, xmax=1.75, ymin=-0.3,
+    ymax=2.7, axis lines=middle, xlabel={$x$}, xtick={-1,1},
+    ytick={1,2}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=121, clip=true]
+  \addplot[bookaccent, thick, domain=-1.65:1.65] {(x^2-1)^2};
+  \addplot[bookexample, very thick, domain=-1.65:-1] {(x^2-1)^2};
+  \addplot[bookexample, very thick, domain=-1:1] {0};
+  \addplot[bookexample, very thick, domain=1:1.65] {(x^2-1)^2};
+  \addplot[only marks, mark=o, mark size=1.5pt, black]
+    table[x=x, y=fss] {figures/conjugates-biconjugate.dat};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:0.08,1.12)
+    {$f(x)=(x^2-1)^2$};
+  \node[font=\scriptsize, bookexample, anchor=south] at
+    (axis cs:0.5,0.1) {$f^{**}$};
+\end{axis}
+\end{tikzpicture}
+\caption{The double well $f(x)=(x^2-1)^2$ (blue) and its biconjugate
+$f^{**}$ (thick orange), which is $0$ on $[-1,1]$ and equal to $f$
+outside. The black circles are the values of $f^{**}$ computed
+numerically on a grid.}
+\label{conjugates:fig:biconjugate}
+\end{figure}
 
 \begin{example*}[A convex function that is not closed]
 \pagelabel{conjugates:ex:not-closed}
@@ -1153,6 +1211,12 @@ the function $\supf C\colon\R^n\to\Rx$,
 \]
 \end{definition}
 
+For a non-empty compact set the supremum is a maximum, and
+$\supf C$ is the function $\max_{u\in C}\inner u\cdot$ of
+\cref{subgradients:lem:support,subgradients:exr:support}. In general the
+value $+\infty$ is possible: for the half-line $C=[0,+\infty)$ of $\R$,
+$\supf C(g)=\sup_{x\ge0}gx$ is $0$ for $g\le0$ and $+\infty$ for $g>0$.
+
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}[scale=1.35]
@@ -1206,7 +1270,8 @@ $\supf C(g)/\norm g$.}
         \le\sum_i\abs{g_i}$, with equality for $x_i=\sign(g_i)$ if
         $g_i\ne0$ and $x_i=0$ otherwise.
   \item \emph{The simplex.} For the probability simplex
-        $\simplex n=\{p\in\R^n:p_i\ge0,\ \sum_ip_i=1\}$,
+        $\simplex n=\{p\in\R^n:p_i\ge0,\ \sum_ip_i=1\}$
+        (\cref{sets:def:weights}),
         $\supf{\simplex n}(g)=\max_ig_i$. For $p\in\simplex n$,
         $\inner gp=\sum_ip_ig_i\le(\max_jg_j)\sum_ip_i=\max_jg_j$, with
         equality when $p$ is the vertex $e_j$ for an index $j$ where
@@ -1307,7 +1372,8 @@ For the converse inequalities, fix $g$; if $\supf C(g)=+\infty$ there is
 nothing to prove, so assume that $\supf C(g)$ is finite. A point of
 $\conv C$ is a convex combination $x=\sum_jt_jx_j$ of points $x_j\in C$,
 with $t_j\ge0$ and $\sum_jt_j=1$ (\cref{sets:prop:hull-combinations}); so
-$\inner gx=\sum_jt_j\inner g{x_j}\le\sum_jt_j\supf C(g)=\supf C(g)$,
+$\inner gx=\sum_jt_j\inner g{x_j}\le\sum_jt_j\supf C(g)=\supf C(g)$
+(this is inequality~\eqref{subgradients:eq:hull-max}),
 and $\supf{\conv C}(g)\le\supf C(g)$. A point of $\cl C$ is a limit
 $x=\lim_kx_k$ of points $x_k\in C$; so
 $\inner gx=\lim_k\inner g{x_k}\le\supf C(g)$, and
@@ -1320,7 +1386,6 @@ Part (iii) with numbers: for $C=[-1,1]$ and $D=\{2\}$ in $\R$,
 $\supf C(g)=\abs g$ and $\supf D(g)=2g$, while $C+D=[1,3]$ and
 $\supf{C+D}(g)=\max(g,3g)$. For $g=1$: $3=1+2$; for $g=-1$:
 $-1=1-2$.
-
 
 By (iv), the support function cannot distinguish a set from its closed
 convex hull: for $C=\{-1,1\}\subset\R$,
@@ -1423,6 +1488,17 @@ $\supf{C_\sigma}=\sigma$.
 By definition, $x\in C_\sigma$ means $\sigma(g)\ge\sigma(0)+\inner xg$
 for every $g$: the set $C_\sigma$ is the subdifferential
 $\subd\sigma(0)$.
+
+Part (i) extends \cref{subgradients:lem:support} from compact convex
+sets to closed convex sets: a point $x$ with
+$\inner gx\le\supf C(g)$ for every $g$ belongs to $C$. For a set that is
+not bounded the supremum $\supf C(g)$ is $+\infty$ for some $g$, and
+these $g$ give no condition on $x$. For example, for the half-plane
+$C=\{x\in\R^2:x_2\ge0\}$: $\supf C(g)=0$ if $g=(0,-s)$ with $s\ge0$, and
+$\supf C(g)=+\infty$ for every other $g$ (if $g_1\ne0$ take
+$x=(tg_1,0)$, and if $g_2>0$ take $x=(0,t)$, with $t\to+\infty$). The
+conditions $\inner gx\le\supf C(g)$ reduce to $-sx_2\le0$ for every
+$s\ge0$, that is, to $x_2\ge0$: they give back $C$.
 
 \begin{example*}[A sublinear function that is not closed]
 \pagelabel{conjugates:ex:sublinear-not-closed}
@@ -1909,7 +1985,81 @@ $y>\frac23x$. So the minimum is attained at $y=\frac23x$, and
 For $x=3$: $y=2$ and $x-y=1$ cost $2+1=3$, less than $y=3$ alone
 ($\frac92$) and than $x-y=3$ alone ($9$). The infimal convolution is
 exact at every $x$.
+
+\emph{The common slope.} Moving a small quantity $\eps$ from one side to
+the other, $y+\eps$ and $x-y-\eps$, changes the total cost by
+approximately $\bigl(f'(y)-h'(x-y)\bigr)\eps$. If the bracket were not
+$0$, a small $\eps$ of the opposite sign would lower the total. So at the
+best sharing the two costs have the same slope: for $x=3$,
+\[
+  f'(2)=2\qquad\text{and}\qquad h'(1)=2\cdot1=2 .
+\]
+This number $2$ is also the slope of $\frac13x^2$ at $x=3$.
 \end{example*}
+
+On the graphs (\cref{conjugates:fig:sharing}), the point $(2,2)$ of the
+graph of $f$ and the point $(1,1)$ of the graph of $h$, where the slope
+is $2$, add up to the point $(3,3)$ of the graph of $f\infconv h$, where
+the slope is $2$ again.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5.6cm, xmin=-0.35, xmax=3.7,
+    ymin=-0.5, ymax=6.4, axis lines=middle, xlabel={$y$},
+    xtick={1,2,3}, ytick={1,2,3,4,5}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=81, clip=true]
+  \addplot[bookaccent, thin, domain=0:3.4] {0.5*x^2};
+  \addplot[bookexample, thin, domain=0.5:3.3] {(3-x)^2};
+  \addplot[black, very thick, domain=0.6:3.5] {0.5*x^2+(3-x)^2};
+  \addplot[black, thin, dashed] coordinates {(2,0) (2,3)};
+  \addplot[only marks, mark=*, mark size=1.6pt, black]
+    coordinates {(2,3)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookaccent]
+    coordinates {(2,2)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookexample]
+    coordinates {(2,1)};
+  \node[font=\scriptsize, anchor=south] at (axis cs:2,3.15)
+    {total $3$};
+  \node[font=\scriptsize, bookaccent, anchor=south east] at
+    (axis cs:1.35,0.75) {$\frac12y^2$};
+  \node[font=\scriptsize, bookexample, anchor=south west] at
+    (axis cs:2.32,0.42) {$(3-y)^2$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5.6cm, xmin=-0.4, xmax=4, ymin=-0.35,
+    ymax=4.4, axis lines=middle, xlabel={$x$},
+    xtick={1,2,3}, ytick={1,2,3}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=81, clip=true]
+  \addplot[bookaccent, thick, domain=-0.4:2.9] {0.5*x^2};
+  \addplot[bookexample, thick, domain=-0.4:2.05] {x^2};
+  \addplot[black, very thick, domain=-0.4:3.6] {x^2/3};
+  \draw[->, bookaccent, dashed] (axis cs:0,0) -- (axis cs:1.95,1.95);
+  \draw[->, bookexample, dashed] (axis cs:2,2) -- (axis cs:2.95,2.95);
+  \addplot[only marks, mark=*, mark size=1.6pt, bookaccent]
+    coordinates {(2,2)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookexample]
+    coordinates {(1,1)};
+  \addplot[only marks, mark=*, mark size=1.6pt, black]
+    coordinates {(3,3)};
+  \node[font=\scriptsize, bookexample, anchor=east] at
+    (axis cs:1.72,3.2) {$h$};
+  \node[font=\scriptsize, bookaccent, anchor=east] at
+    (axis cs:2.52,3.35) {$f$};
+  \node[font=\scriptsize, anchor=west] at (axis cs:3.05,2.75)
+    {$f\infconv h$};
+\end{axis}
+\end{tikzpicture}
+\caption{Sharing $x=3$ between the costs $f(y)=\frac12y^2$ and
+$h(z)=z^2$. Left: the cost of the part $y$ (blue), of the part $3-y$
+(orange) and the total (black), smallest at $y=2$ (black dot), where the
+two parts cost $2$ (blue dot) and $1$ (orange dot). Right: the point
+$(2,2)$ of the graph of $f$ (blue) and the point $(1,1)$ of the graph of
+$h$ (orange) add up, as the dashed arrows show, to the point $(3,3)$ of
+the graph of $f\infconv h$ (black).}
+\label{conjugates:fig:sharing}
+\end{figure}
 
 \bookroom{10\baselineskip}
 \begin{proposition}[Conjugate of an infimal convolution]
@@ -1981,6 +2131,13 @@ not in $\dom(f\infconv h)$ and $0<t<1$, the right side of the convexity
 inequality is $+\infty$ and there is nothing to prove.
 \end{proof}
 
+For the two costs $f(y)=\frac12y^2$ and $h(z)=z^2$ of the last example,
+\cref{conjugates:ex:quadratic} with $Q=1$ and $Q=2$ gives
+$\cj f(g)=\frac12g^2$ and $\cj h(g)=\frac14g^2$, and with $Q=\frac23$ it
+gives $\cj{(f\infconv h)}(g)=\frac12\cdot\frac32g^2=\frac34g^2$ for
+$(f\infconv h)(x)=\frac13x^2$. This is the sum
+$\frac12g^2+\frac14g^2$, as (ii) says.
+
 \paragraph{What the common slope is for.}
 \pagelabel{conjugates:par:common-slope}
 The hypothesis $\dom\cj f\cap\dom\cj h\ne\varnothing$ says exactly that
@@ -2049,38 +2206,6 @@ In each case a slope common to $\dom\cj f$ and $\dom\cj h$ is named, so
 A fourth infimal convolution smooths the kink of the absolute value
 (\cref{conjugates:fig:huber}).
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=10.6cm, height=5.6cm, xmin=-3.3, xmax=4, ymin=-0.4,
-    ymax=3.4, axis lines=middle, xlabel={$x$}, xtick={-3,-2,-1,1,2,3},
-    ytick={1,2,3}, tick label style={font=\scriptsize},
-    label style={font=\small}, samples=121, clip=true]
-  \addplot[black, thin, dashed, domain=-3.3:3.3] {abs(x)};
-  \addplot[bookaccent, thin, domain=-2.6:2.6] {0.5*x^2};
-  \addplot[bookexample, very thick, domain=-3.3:-1] {-x-0.5};
-  \addplot[bookexample, very thick, domain=-1:1] {0.5*x^2};
-  \addplot[bookexample, very thick, domain=1:3.3] {x-0.5};
-  \addplot[only marks, mark=*, mark size=1.6pt, black]
-    coordinates {(3,2.5)};
-  \node[font=\scriptsize, anchor=east] at (axis cs:-2.45,3.05)
-    {$\abs x$};
-  \node[font=\scriptsize, bookaccent, anchor=west] at
-    (axis cs:-2.1,3.05) {$\tfrac12x^2$};
-  \node[font=\scriptsize, bookexample, anchor=west] at
-    (axis cs:1.75,0.85) {$M=\abs\cdot\infconv\tfrac12(\cdot)^2$};
-  \node[font=\scriptsize, anchor=north west] at (axis cs:3.1,2.42)
-    {$(3,\tfrac52)$};
-\end{axis}
-\end{tikzpicture}
-\caption{The Huber function $M$ (thick orange), infimal convolution of
-the absolute value (dashed black) and of $\frac12x^2$ (thin blue): $M$
-is equal to $\frac12x^2$ on $[-1,1]$ and to $\abs x-\frac12$ outside.
-The kink of $\abs x$ at $0$ has been smoothed. The black dot is
-$M(3)=\frac52$.}
-\label{conjugates:fig:huber}
-\end{figure}
-
 \begin{example}[The Huber function]
 \label{conjugates:ex:huber}
 On $\R$ let $f(y)=\abs y$ and $h(z)=\frac12z^2$, and $M=f\infconv h$:
@@ -2115,7 +2240,8 @@ $M(x)=-x-\frac12$.
 Hence $M(x)=\frac12x^2$ for $\abs x\le1$ and
 $M(x)=\abs x-\frac12$ for $\abs x\ge1$: a parabola continued by
 its tangents (\cref{conjugates:fig:huber}). This is the Huber
-function of \cref{subgradients:ex:huber}, defined there as
+function, which was written $H$ in \cref{functions:ex:huber} and $f$ in
+\cref{subgradients:ex:huber}; it was obtained there as
 $\max_{\abs\theta\le1}(\theta x-\frac12\theta^2)$, that is,
 as the conjugate of $\frac12\theta^2+\chf{[-1,1]}(\theta)$.
 For $x=3$ the
@@ -2124,6 +2250,38 @@ minimum is at $y=2$ and $M(3)=2+\frac12=\frac52$. By
 \cref{conjugates:ex:first},
 $\cj M(g)=\chf{[-1,1]}(g)+\frac12g^2$.
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.6cm, height=5.6cm, xmin=-3.3, xmax=4, ymin=-0.4,
+    ymax=3.4, axis lines=middle, xlabel={$x$}, xtick={-3,-2,-1,1,2,3},
+    ytick={1,2,3}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=121, clip=true]
+  \addplot[black, thin, dashed, domain=-3.3:3.3] {abs(x)};
+  \addplot[bookaccent, thin, domain=-2.6:2.6] {0.5*x^2};
+  \addplot[bookexample, very thick, domain=-3.3:-1] {-x-0.5};
+  \addplot[bookexample, very thick, domain=-1:1] {0.5*x^2};
+  \addplot[bookexample, very thick, domain=1:3.3] {x-0.5};
+  \addplot[only marks, mark=*, mark size=1.6pt, black]
+    coordinates {(3,2.5)};
+  \node[font=\scriptsize, anchor=east] at (axis cs:-2.45,3.05)
+    {$\abs x$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at
+    (axis cs:-2.1,3.05) {$\tfrac12x^2$};
+  \node[font=\scriptsize, bookexample, anchor=west] at
+    (axis cs:1.75,0.85) {$M=\abs\cdot\infconv\tfrac12(\cdot)^2$};
+  \node[font=\scriptsize, anchor=north west] at (axis cs:3.1,2.42)
+    {$(3,\tfrac52)$};
+\end{axis}
+\end{tikzpicture}
+\caption{The Huber function $M$ (thick orange), infimal convolution of
+the absolute value (dashed black) and of $\frac12x^2$ (thin blue): $M$
+is equal to $\frac12x^2$ on $[-1,1]$ and to $\abs x-\frac12$ outside.
+The kink of $\abs x$ at $0$ has been smoothed. The black dot is
+$M(3)=\frac52$.}
+\label{conjugates:fig:huber}
+\end{figure}
 
 \begin{pitfall}[An infimal convolution need not be exact, nor closed]
 \pagelabel{conjugates:pit:infconv}
@@ -2144,12 +2302,30 @@ $\chf C\infconv\chf D=\chf{C+D}$ is not a closed function, although
 $\chf C$ and $\chf D$ are closed.
 \end{pitfall}
 
-\paragraph{The conjugate of a sum.} For closed convex functions,
-conjugating $\cj{(f\infconv h)}=\cj f+\cj h$ suggests the dual formula
-$\cj{(f+h)}=\cj f\infconv\cj h$. This is true, with an infimum that is
-attained, under the same condition as the sum rule for subdifferentials
+\paragraph{The conjugate of a sum.} Let $f$ and $h$ be proper, closed
+and convex, both finite at some point. Then $\cj f$ and $\cj h$ are
+proper, and their conjugates are $f^{**}=f$ and $h^{**}=h$
+(\cref{conjugates:thm:biconjugate}). So
+\cref{conjugates:prop:infconv}(ii), applied to $\cj f$ and $\cj h$,
+gives $\cj{(\cj f\infconv\cj h)}=f+h$. Conjugating both sides,
+\[
+  \cj{(f+h)}=(\cj f\infconv\cj h)^{**} .
+\]
+Now $\cj f\infconv\cj h$ is convex
+(\cref{conjugates:prop:infconv}(iii)); if it is also closed, it is equal
+to its biconjugate, and $\cj{(f+h)}=\cj f\infconv\cj h$. But the pitfall
+above shows that an infimal convolution can fail to be closed. With its
+two sets $C$ and $D$, take $f=\supf C$ and $h=\supf D$, so that
+$\cj f=\chf C$ and $\cj h=\chf D$ (\cref{conjugates:thm:support}(i)):
+then $\cj f\infconv\cj h=\chf{C+D}$ is the indicator function of the
+open half-plane $\{x:x_2>0\}$, while $\cj{(f+h)}$, its biconjugate, is
+the indicator function of the closed half-plane $\{x:x_2\ge0\}$.
+
+The next theorem gives a condition under which the formula
+$\cj{(f+h)}=\cj f\infconv\cj h$ holds, with an infimum that is attained.
+It is the condition of the sum rule for subdifferentials
 (\cref{subgradients:thm:sum}): the relative interiors of the domains
-must meet.
+must meet. The functions need not be closed.
 
 \begin{theorem}[Conjugate of a sum]
 \label{conjugates:thm:sum}
@@ -2329,10 +2505,47 @@ otherwise, and $(\cj f\infconv\cj h)(g)=0$ for every $g$.
 Hence $\cj{(f+h)}(g)=-1<0=(\cj f\infconv\cj h)(g)$.
 \end{example*}
 
+In this first counterexample $h$ is not closed. For closed functions
+the formula can fail too (the functions $\supf C$ and $\supf D$ above),
+and even when the formula holds the infimum may not be attained; this
+second counterexample is drawn in \cref{conjugates:fig:sum-counter}.
+
+\begin{example*}[Without the condition on the relative interiors: the
+infimum is not attained]
+\pagelabel{conjugates:ex:sum-not-attained}
+On $\R$ let $f=\chf{(-\infty,0]}$ and $h(x)=-\sqrt x$ for $x\ge0$,
+$h(x)=+\infty$ for $x<0$; both are proper, closed and convex, and again
+the domains meet only at $0$ (\cref{conjugates:fig:sum-counter}, left).
+
+\emph{The left side.} $(f+h)(0)=0$ and $(f+h)(x)=+\infty$ for $x\ne0$,
+so $\cj{(f+h)}(g)=0$ for every $g$.
+
+\emph{The right side.} The function $f$ is the one of the first
+counterexample: $\cj f(u)=0$ for $u\ge0$ and $+\infty$ for $u<0$. For
+$w\ge0$, $wx+\sqrt x\to+\infty$ as $x\to+\infty$, so
+$\cj h(w)=+\infty$. For $w<0$, put $s=\sqrt x\ge0$:
+$wx+\sqrt x=ws^2+s$, a concave function of $s$ with derivative
+$2ws+1$, largest at $s=-\frac1{2w}>0$, where the value is
+$\frac w{4w^2}-\frac1{2w}=\frac1{4w}-\frac2{4w}=-\frac1{4w}$. So
+$\cj h(w)=\frac1{4\abs w}$ for $w<0$. Therefore
+\[
+  \cj f(u)+\cj h(g-u)=\frac1{4(u-g)}\quad\text{if }u\ge0\text{ and }u>g,
+  \qquad+\infty\ \text{otherwise}.
+\]
+The infimum over $u$ is $0$, the limit as $u\to+\infty$, so the formula
+$\cj{(f+h)}(g)=(\cj f\infconv\cj h)(g)$ holds; but every value
+$\frac1{4(u-g)}$ is positive, so no $u$ attains the infimum.
+\end{example*}
+
 \bookroom{14\baselineskip}
-In this first counterexample $h$ is not closed. With closed functions
-the infimum can still fail to be attained; the second counterexample is
-drawn in \cref{conjugates:fig:sum-counter}.
+The right panel of \cref{conjugates:fig:sum-counter} shows the case
+$g=0$: the values at $u=1,10,100$ are $\conjGapOne$, $\conjGapTen$,
+$\conjGapHundred$. The left panel shows the reason. By the definition of
+the conjugate, $\cj f(u)\ge u\cdot0-f(0)=0$ and
+$\cj h(w)\ge w\cdot0-h(0)=0$. If $u$ attained the infimum $0$, then, with
+$w=g-u$, both numbers would be $0$; so $h(0)+\cj h(w)=w\cdot0$, that is,
+$w\in\subd h(0)$ (\cref{conjugates:prop:fenchel-young}). But $-\sqrt x$
+has no subgradient at $0$ (p.~\pageref{subgradients:ex:sqrt}).
 
 \begin{figure}[H]
 \noindent
@@ -2374,36 +2587,6 @@ infimum $0$ without reaching it; the black dots are the values
 $\conjGapOne$ at $u=1$ and $\conjGapTen$ at $u=10$.}
 \label{conjugates:fig:sum-counter}
 \end{figure}
-
-\begin{example*}[Without the condition on the relative interiors: the
-infimum is not attained]
-\pagelabel{conjugates:ex:sum-not-attained}
-On $\R$ let $f=\chf{(-\infty,0]}$ and $h(x)=-\sqrt x$ for $x\ge0$,
-$h(x)=+\infty$ for $x<0$; both are proper, closed and convex, and again
-the domains meet only at $0$ (\cref{conjugates:fig:sum-counter}, left).
-
-\emph{The left side.} $(f+h)(0)=0$ and $(f+h)(x)=+\infty$ for $x\ne0$,
-so $\cj{(f+h)}(g)=0$ for every $g$.
-
-\emph{The right side.} The function $f$ is the one of the first
-counterexample: $\cj f(u)=0$ for $u\ge0$ and $+\infty$ for $u<0$. For
-$w\ge0$, $wx+\sqrt x\to+\infty$ as $x\to+\infty$, so
-$\cj h(w)=+\infty$. For $w<0$, put $s=\sqrt x\ge0$:
-$wx+\sqrt x=ws^2+s$, a concave function of $s$ with derivative
-$2ws+1$, largest at $s=-\frac1{2w}>0$, where the value is
-$\frac w{4w^2}-\frac1{2w}=\frac1{4w}-\frac2{4w}=-\frac1{4w}$. So
-$\cj h(w)=\frac1{4\abs w}$ for $w<0$. Therefore
-\[
-  \cj f(u)+\cj h(g-u)=\frac1{4(u-g)}\quad\text{if }u\ge0\text{ and }u>g,
-  \qquad+\infty\ \text{otherwise}.
-\]
-The infimum over $u$ is $0$, the limit as $u\to+\infty$, so the formula
-$\cj{(f+h)}(g)=(\cj f\infconv\cj h)(g)$ holds; but every value
-$\frac1{4(u-g)}$ is positive, so no $u$ attains the infimum. For $g=0$:
-the values at $u=1,10,100$ are
-$\conjGapOne$, $\conjGapTen$, $\conjGapHundred$
-(\cref{conjugates:fig:sum-counter}, right).
-\end{example*}
 
 % =====================================================================
 \section{Strong convexity and smoothness}
@@ -2496,17 +2679,20 @@ Take $s=\frac1k$, $k=1,2,\dots$, and let $k\to\infty$. The right side
 tends to $(1-t)f(x)+tf(y)-\frac m2t(1-t)\norm{x-y}^2$. On the left, the
 points $z_{1/k}$ tend to $z$, and $f$ is closed, hence lower
 semicontinuous (\cref{functions:prop:closed}); therefore, by
-\cref{functions:lem:liminf}, $f(z)\le\liminf_{k\to\infty}f(z_{1/k})$.
-A lower limit of numbers that are at most the terms of a convergent
-sequence is at most the limit of that sequence; this gives
-\eqref{conjugates:eq:strong}.
+\cref{functions:lem:liminf}, and since each $f(z_{1/k})$ is at most the
+right side for $s=\frac1k$,
+\[
+  f(z)\le\liminf_{k\to\infty}f(z_{1/k})
+  \le(1-t)f(x)+tf(y)-\frac m2t(1-t)\norm{x-y}^2 ,
+\]
+which is \eqref{conjugates:eq:strong}.
 \end{proof}
 
 For example, for $f(x)=\frac12x^2+\abs x$ on $\R$ and $m=1$, at $x=0$:
 $\subd f(0)=[-1,1]$, and (ii) reads
 $\frac12y^2+\abs y\ge gy+\frac12y^2$, true for every $g\in[-1,1]$.
 
-\bookroom{17\baselineskip}
+\bookroom{5\baselineskip}
 \begin{theorem}[Strong convexity of $f$ and smoothness of $\cj f$]
 \label{conjugates:thm:strong-smooth}
 Let $f\colon\R^n\to\Rx$ be proper, closed and convex, let $\norm\cdot$
@@ -2690,6 +2876,12 @@ $\cj\phi$ with the constant $\frac1L$: $\cj\phi$ is
 $\frac1L$-strongly convex if and only if its conjugate $\phi$ is
 $L$-smooth.
 \end{proof}
+
+For the Euclidean norm, the Lipschitz bound of (i) was met in
+\cref{subgradients:exr:stability}: the minimizer $x(v)$ of
+$y\mapsto f(y)-\inner vy$ of that exercise is the maximizer of
+$y\mapsto\inner vy-f(y)$, that is, $x(v)=\nabla\cj f(v)$, and the
+exercise shows $\norm{x(v)-x(w)}\le\frac1m\norm{v-w}$.
 
 \begin{intuition}
 The maximizer $x_g$ of $\inner gx-f(x)$ is where the graph of $f$ has
@@ -2879,12 +3071,13 @@ $x=(s,-s)$ and $y=(0,0)$ with $s=10^{-3}$ the ratio is
 $\conjSoftmaxSmall$ to four decimals.
 \end{example}
 
+\bookroom{9\baselineskip}
 \paragraph{A table of conjugate pairs.} \Cref{conjugates:tab:pairs}
 collects the pairs obtained in this chapter. In every line $f$ is
 proper, closed and convex, so the table can be read in both directions
 (\cref{conjugates:thm:biconjugate}).
 
-\begin{table}[H]
+\begin{table}[!t]
 \centering
 \renewcommand{\arraystretch}{1.35}
 \begin{tabular}{@{}lll@{}}
@@ -2919,7 +3112,7 @@ $\abs x+\frac12x^2$ on $\R$ & $\frac12(\max(\abs g-1,0))^2$
 \caption{Conjugate pairs. Each function of the first column is the
 conjugate of the function in the second column, and conversely; values
 not given are $+\infty$, $0\log0=0$, and $Q\succ0$ means that $Q$ is
-symmetric positive definite.}
+symmetric positive definite. The sets $C$ and $K$ are not empty.}
 \label{conjugates:tab:pairs}
 \end{table}
 
