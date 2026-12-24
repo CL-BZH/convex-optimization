@@ -46,7 +46,7 @@ for y in (-0.5, -1.0, -10.0):
 for y, val in ((-10, -0.025), (-100, -0.0025), (-1000, -0.00025)):
     assert abs(1 / (4 * y) - val) < 1e-15
 
-# --- norm minimisation: M = (2,1)^T, b = (1,3), Euclidean norm --------------
+# --- norm minimization: M = (2,1)^T, b = (1,3), Euclidean norm --------------
 M = np.array([[2.0], [1.0]])
 b = np.array([1.0, 3.0])
 xn = np.linalg.lstsq(M, b, rcond=None)[0]

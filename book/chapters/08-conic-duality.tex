@@ -5,7 +5,7 @@
 most convex problems}
 
 \begin{chapterintro}
-Two ideas organise this chapter. The first is a duality theorem written
+Two ideas organize this chapter. The first is a duality theorem written
 with conjugate functions: the minimum of $f(x)+h(Mx)$ equals the maximum
 of $-\cj f(M\tp y)-\cj h(-y)$ as soon as the domains of $f$ and $h$
 overlap well enough. This is the Fenchel--Rockafellar theorem; the
@@ -146,6 +146,16 @@ $\dom h=\R^m$ the condition holds for every proper convex $f$ and every
 $M$: the convex set $\dom f$ is not empty, so $\ri\dom f$ contains a
 point $\tilde x$ (\cref{sets:thm:ri-nonempty}), and
 $M\tilde x\in\R^m=\ri\dom h$.
+
+The last sentence of (ii) needs no qualification condition: by (i),
+$\psi(y)\le d_\star\le p_\star$ for every $y$, so $p_\star=-\infty$
+always forces $\psi(y)=-\infty$ for every $y$, that is, a dual problem
+without any feasible point. For instance, on $\R$, let $f(x)=x$, $h=0$
+and $M=1$. Then $\varphi(x)=x$ and $p_\star=-\infty$. By
+\cref{conjugates:ex:first}(iii), $\cj f=\chf{\{1\}}$ and
+$\cj h=\chf{\{0\}}$; so $\psi(y)=-\chf{\{1\}}(y)-\chf{\{0\}}(-y)$, and
+no $y$ satisfies both $y=1$ and $-y=0$: $\psi(y)=-\infty$ for every
+$y$.
 
 \begin{proof}
 The idea for (ii): write the primal problem as the minimization of a
@@ -555,7 +565,7 @@ solution.
 \end{proof}
 
 \bookroom{22\baselineskip}
-\begin{example}[Norm minimisation]
+\begin{example}[Norm minimization]
 \label{conic:ex:norm-min}
 Let $\norm\cdot$ be any norm on $\R^m$, with dual norm $\dnorm\cdot$
 (\cref{subgradients:def:dual-norm}), let $M$ be an $m\times n$ matrix
@@ -643,7 +653,7 @@ $\subd h(Mx)=\{-y\}$ (\cref{subgradients:prop:differentiable}).
   \node[bookdef, left] at (-0.42,0.95) {$y$};
   \fill (0,0) circle (1.2pt) node[below left=-1pt] {$0$};
 \end{tikzpicture}
-\caption{Norm minimisation in the plane (\cref{conic:ex:norm-plane}),
+\caption{Norm minimization in the plane (\cref{conic:ex:norm-plane}),
 with the Euclidean norm. The blue line is the subspace $\Img M$, spanned
 by $(2,1)$. The dashed red segment joins $b=(1,3)$ to the nearest point
 $Mx=(2,1)$ of the line; its length is $p_\star=\sqrt5$. The dual
@@ -652,12 +662,12 @@ orthogonal to the line on the side of $b$, and $\inner by=\sqrt5$.}
 \label{conic:fig:norm-min}
 \end{figure}
 
-\paragraph{Regularised risks.} The second family of examples is the one
+\paragraph{Regularized risks.} The second family of examples is the one
 announced in \cref{ch:conjugates}. Let $a_1,\dots,a_N\in\R^n$ be data
 points, the rows of an $N\times n$ matrix $M$; let
 $\ell_1,\dots,\ell_N\colon\R\to\R$ be convex loss functions with real
 values, $R\colon\R^n\to\Rx$ a proper convex penalty and $\lambda>0$.
-The regularised empirical risk problem is
+The regularized empirical risk problem is
 \[
   \text{minimize}\quad\sum_{i=1}^N\ell_i(\inner{a_i}x)+\lambda R(x)
   \quad\text{over }x\in\R^n .
@@ -814,10 +824,21 @@ written out as an infimum of the Lagrangian.
 \end{enumerate}
 \end{proposition}
 
-Part (iii) is \cref{lagrangian:thm:slater}(i): the point $\tilde x$ is
-a Slater point in the sense of \cref{lagrangian:def:slater}. In
-\cref{ch:lagrangian} the theorem is proved by separating two convex
-sets; here it is obtained from the conjugate of a sum.
+The point $\tilde x$ of part (iii) is a Slater point in the sense of
+\cref{lagrangian:def:slater}. When the common value is finite, part
+(iii) is \cref{lagrangian:thm:slater}(i); when the common value is
+$-\infty$, it is the remark that follows that theorem (weak duality
+alone). The two proofs are different. In \cref{ch:lagrangian}, the set
+$\mathcal E$ of the achievable triples (\cref{lagrangian:def:value}) is
+separated by a hyperplane from the half-line below the point
+$(0,0,p_\star)$, and the Slater point shows that this hyperplane is not
+vertical. Here the statement comes from the conjugate of a sum
+(\cref{conjugates:thm:sum}), whose proof takes a subgradient at $0$ of
+the function that gives the optimal value of a perturbed problem. The
+two arguments meet in \cref{lagrangian:prop:value}(iv): a pair
+$(\lambda,\nu)$ is a Lagrange multiplier exactly when $-(\lambda,\nu)$
+is a subgradient at $(0,0)$ of the value function of
+\cref{lagrangian:def:value}.
 
 \begin{proof}
 \emph{Step 1: (i).} A pair $(x,z)$ satisfies $Mx-z=0$ exactly when
@@ -994,6 +1015,57 @@ a non-empty set $K\subset\R^n$:
 A vector $y$ is in $\dcone K$ when the linear function
 $x\mapsto\inner yx$ is non-negative on $K$: the elements of $\dcone K$
 are the linear inequalities satisfied by all the points of $K$.
+Before the general properties, here is one dual cone in the plane.
+
+\bookroom{27\baselineskip}
+\begin{example}[A wedge and its dual]
+\label{conic:ex:wedge}
+In $\R^2$ let $K=\cone\{(1,0),(1,1)\}$, the wedge of opening angle
+$45^\circ$ of \cref{separation:ex:polar}, whose polar is
+$\polar K=\{y:y_1\le0,\ y_1+y_2\le0\}$. Hence
+\[
+  \dcone K=-\polar K=\{y:\ y_1\ge0,\ y_1+y_2\ge0\} ,
+\]
+the wedge between the half-lines of directions $(0,1)$ and $(1,-1)$, of
+opening angle $135^\circ$ (\cref{conic:fig:dual-cones}). The two
+inequalities are the conditions $\inner y{(1,0)}\ge0$ and
+$\inner y{(1,1)}\ge0$ on the two generators of $K$. The narrower the
+cone, the wider its dual: each boundary half-line of $\dcone K$ is
+orthogonal to a boundary half-line of $K$, since
+$\inner{(0,1)}{(1,0)}=0$ and $\inner{(1,-1)}{(1,1)}=0$. For instance
+$y=(1,-1)\in\dcone K$ is not in $K$, and
+$\inner y{(1,1)}=0$, $\inner y{(1,0)}=1\ge0$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.85, >=Stealth]
+  \fill[bookdef!14] (0,0) -- (0,2.5) -- (2.9,2.5) -- (2.9,-2.3)
+    -- (2.3,-2.3) -- cycle;
+  \fill[bookaccent!30] (0,0) -- (2.9,0) -- (2.9,2.5) -- (2.5,2.5)
+    -- cycle;
+  \draw[->, black!45] (-1.3,0) -- (3.6,0) node[right] {$x_1$};
+  \draw[->, black!45] (0,-2.5) -- (0,2.9) node[above] {$x_2$};
+  \draw[bookdef, very thick] (0,2.5) -- (0,0) -- (2.3,-2.3);
+  \draw[bookaccent, very thick] (2.9,0) -- (0,0) -- (2.5,2.5);
+  \node[bookaccent] at (2.45,1.45) {$K$};
+  \node[bookdef] at (2.5,-1.7) {$\dcone K$};
+  \node[bookdef] at (0.75,1.9) {$\dcone K$};
+  \fill (1,0) circle (1.5pt);
+  \node[anchor=north] at (1.4,-0.03) {\small$(1,0)$};
+  \fill (1,1) circle (1.5pt);
+  \node[anchor=north west] at (1.05,0.98) {\small$(1,1)$};
+  \fill[bookdef] (1,-1) circle (1.5pt);
+  \node[bookdef, anchor=west] at (1.15,-0.88) {\small$(1,-1)$};
+  \fill[bookdef] (0,1) circle (1.5pt);
+  \node[bookdef, left] at (-0.02,1) {\small$(0,1)$};
+\end{tikzpicture}
+\caption{The wedge $K=\cone\{(1,0),(1,1)\}$ (darker blue, between the
+blue half-lines) and its dual cone $\dcone K$ (light green together
+with the blue part, between the green half-lines through $(0,1)$ and
+$(1,-1)$). The dual cone contains $K$ and is three times as wide.}
+\label{conic:fig:dual-cones}
+\end{figure}
 
 \begin{lemma}[Dual cones]
 \label{conic:lem:dual-cone}
@@ -1048,56 +1120,6 @@ this is why the dual of the dual of a conic program will be the
 program itself. By part (iv), a variable that is \emph{free} (cone
 $\R^n$) is dual to an \emph{equality} (cone $\{0\}$), and by part (iii)
 these can be mixed with other cones in a product.
-
-\bookroom{27\baselineskip}
-\begin{example}[A wedge and its dual]
-\label{conic:ex:wedge}
-In $\R^2$ let $K=\cone\{(1,0),(1,1)\}$, the wedge of opening angle
-$45^\circ$ of \cref{separation:ex:polar}, whose polar is
-$\polar K=\{y:y_1\le0,\ y_1+y_2\le0\}$. Hence
-\[
-  \dcone K=-\polar K=\{y:\ y_1\ge0,\ y_1+y_2\ge0\} ,
-\]
-the wedge between the half-lines of directions $(0,1)$ and $(1,-1)$, of
-opening angle $135^\circ$ (\cref{conic:fig:dual-cones}). The two
-inequalities are the conditions $\inner y{(1,0)}\ge0$ and
-$\inner y{(1,1)}\ge0$ on the two generators of $K$. The narrower the
-cone, the wider its dual: each boundary half-line of $\dcone K$ is
-orthogonal to a boundary half-line of $K$, since
-$\inner{(0,1)}{(1,0)}=0$ and $\inner{(1,-1)}{(1,1)}=0$. For instance
-$y=(1,-1)\in\dcone K$ is not in $K$, and
-$\inner y{(1,1)}=0$, $\inner y{(1,0)}=1\ge0$.
-\end{example}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[scale=0.85, >=Stealth]
-  \fill[bookdef!14] (0,0) -- (0,2.5) -- (2.9,2.5) -- (2.9,-2.3)
-    -- (2.3,-2.3) -- cycle;
-  \fill[bookaccent!30] (0,0) -- (2.9,0) -- (2.9,2.5) -- (2.5,2.5)
-    -- cycle;
-  \draw[->, black!45] (-1.3,0) -- (3.6,0) node[right] {$x_1$};
-  \draw[->, black!45] (0,-2.5) -- (0,2.9) node[above] {$x_2$};
-  \draw[bookdef, very thick] (0,2.5) -- (0,0) -- (2.3,-2.3);
-  \draw[bookaccent, very thick] (2.9,0) -- (0,0) -- (2.5,2.5);
-  \node[bookaccent] at (2.45,1.45) {$K$};
-  \node[bookdef] at (2.5,-1.7) {$\dcone K$};
-  \node[bookdef] at (0.75,1.9) {$\dcone K$};
-  \fill (1,0) circle (1.5pt);
-  \node[anchor=north] at (1.4,-0.03) {\small$(1,0)$};
-  \fill (1,1) circle (1.5pt);
-  \node[anchor=north west] at (1.05,0.98) {\small$(1,1)$};
-  \fill[bookdef] (1,-1) circle (1.5pt);
-  \node[bookdef, anchor=west] at (1.15,-0.88) {\small$(1,-1)$};
-  \fill[bookdef] (0,1) circle (1.5pt);
-  \node[bookdef, left] at (-0.02,1) {\small$(0,1)$};
-\end{tikzpicture}
-\caption{The wedge $K=\cone\{(1,0),(1,1)\}$ (darker blue, between the
-blue half-lines) and its dual cone $\dcone K$ (light green together
-with the blue part, between the green half-lines through $(0,1)$ and
-$(1,-1)$). The dual cone contains $K$ and is three times as wide.}
-\label{conic:fig:dual-cones}
-\end{figure}
 
 \paragraph{Three cones.} Almost all the conic programs met in practice
 use three cones and their products: the orthant $\R^n_+$, the cone of
@@ -1762,8 +1784,10 @@ programs have a convex quadratic objective and linear constraints:
 least squares with bounds on the coefficients, the projection on a
 polyhedron, the support vector machine of \cref{ch:models}, the choice
 of a portfolio with the smallest variance. For these problems the dual
-can be written in closed form, and strong duality holds without any
-qualification condition, as for linear programs.
+can be written in closed form, and, as for linear programs, strong
+duality needs no qualification condition: a feasible point is enough
+(\cref{conic:prop:qp-dual}(iii) when the matrix of the quadratic part
+is positive definite, \cref{conic:rem:qp-semidefinite} otherwise).
 
 \bookroom{9\baselineskip}
 \begin{definition}[Quadratic program]
@@ -1951,6 +1975,31 @@ and the objective $\frac12x_1^2$ is minimized on the whole line
 $x_1=0$. \Cref{conic:exr:qp-semidefinite} gives the dual in the general
 case.
 \end{pitfall}
+
+\begin{remark}[Strong duality when $Q$ is only positive semidefinite]
+\label{conic:rem:qp-semidefinite}
+Let $Q\in\Sym_n^+$, and assume that the quadratic program of
+\cref{conic:def:qp} has a feasible point $\tilde x$. Let $p_\star$ be
+the optimal value and $d_\star$ the optimal value of the Lagrangian
+dual, the supremum of $\inf_{x\in\R^n}\Lag(x,\lambda,\nu)$ over
+$\lambda\ge0$ and $\nu$. Then $d_\star=p_\star$, and the dual has a
+solution when $p_\star$ is finite. Here is the proof. The objective
+$f_0$ has real values, so $\ri\dom f_0=\R^n$, and every constraint
+function $f_i(x)=\inner{g_i}x-e_i$ is affine. So $\tilde x$, which
+satisfies $A\tilde x=b$ and $f_i(\tilde x)\le0$ for every $i$, is a
+Slater point relative to the set $J=\{1,\dots,p\}$ of all the indices
+(\cref{lagrangian:def:slater}). If $p_\star$ is finite, the refined
+Slater theorem (\cref{lagrangian:thm:slater}(ii)) gives a pair
+$(\lambda,\nu)$ with $\lambda\ge0$ and
+$\inf_x\Lag(x,\lambda,\nu)=p_\star$; with weak duality
+(\cref{lagrangian:thm:weak}), $d_\star=p_\star$ and $(\lambda,\nu)$ is
+a dual solution. If $p_\star=-\infty$, weak duality gives
+$d_\star\le p_\star=-\infty$. What is lost, compared with
+\cref{conic:prop:qp-dual}(iii), is the uniqueness of the primal
+solution and the formula $\xs=-Q^{-1}w(\lambda,\nu)$; the existence of
+a primal solution when $p_\star$ is finite is true as well (a theorem
+of Frank and Wolfe, 1956), but it is not proved in this book.
+\end{remark}
 
 \bookroom{24\baselineskip}
 \Cref{conic:fig:qp} shows the quadratic program of the next example,
@@ -2593,6 +2642,14 @@ positive definite, since $v\tp Xv=X_{22}=0$ for the vector
 $v=(0,1,0)\ne0$, and no slack matrix is positive definite, since
 $v\tp Sv=S_{11}=0$ for $v=(1,0,0)$.
 
+The values $1$ and $0$ are established by the two arguments above, and
+not by a computation. Most numerical solvers for semidefinite programs
+work on the primal and on the dual together and stop when the two
+values nearly agree, which cannot happen here; on a program like this
+one a solver may stop with an error, or return a number that is
+neither $p_\star$ nor $d_\star$. The next paragraph gives another
+reason for caution: an arbitrarily small change of the data changes
+the optimal value.
 \end{example*}
 
 \bookroom{26\baselineskip}
@@ -2742,11 +2799,15 @@ $p_\star\ge\sum_iy_i$, hence the bound
 $\operatorname{mc}_\star\le\frac14\sum_{i,j}w_{ij}-\sum_iy_i$, which
 needs no optimization at all.
 
-\emph{How good is the bound in general?} The following result is quoted
-without proof (Goemans and Williamson, 1995; Bubeck, Theorem~6.11): for
-non-negative weights, if $X$ is a solution of the relaxation, $\xi$ a
-Gaussian vector with mean $0$ and covariance $X$, and $x_i=\sign(\xi_i)$,
-then $\E[\operatorname{cut}(x)]\ge0.878\,\operatorname{mc}_\star$.
+\emph{How good is the bound in general?} The following result is only
+quoted: it is not proved in this book, and nothing below uses it. It is
+due to Goemans and Williamson (1995) and is Theorem~6.11 of Bubeck,
+where a proof is given. For non-negative weights, if $X$ is a solution
+of the relaxation, $\xi$ a Gaussian random vector with mean $0$ and
+covariance matrix $X$, and $x_i=\sign(\xi_i)$ for every $i$, then
+$\E[\operatorname{cut}(x)]\ge0.878\,\operatorname{mc}_\star$: on
+average, the random cut $x$ reaches at least $87.8\,\%$ of the maximum
+cut.
 \end{example}
 
 \bookroom{30\baselineskip}
@@ -3076,7 +3137,8 @@ and dividing $xt\ge1$ by $x>0$ gives $t\ge\frac1x$.
 \end{proof}
 
 \bookroom{16\baselineskip}
-\Cref{conic:tab:epigraph} collects the nine representations.
+\Cref{conic:tab:epigraph} collects the representations of the nine
+items; the two of item (iii) are on separate rows.
 
 \begin{table}[H]
 \centering
@@ -3114,8 +3176,9 @@ row $R\tp R=Q$.}
 \begin{example}[A sum of absolute values as a linear program]
 \label{conic:ex:l1}
 Given numbers $b_1,\dots,b_N$, minimize
-$F(x)=\sum_{i=1}^N\abs{x-b_i}$ over $x\in\R$; the minimizers are the
-medians of the $b_i$ (\cref{subgradients:ex:median}). By
+$F(x)=\sum_{i=1}^N\abs{x-b_i}$ over $x\in\R$
+(\cref{subgradients:ex:median} solves such a problem with
+subgradients: for three numbers the minimizer is the middle one). By
 \cref{conic:lem:epigraph-form} and
 \cref{conic:prop:epigraph}(ii), applied to the vector
 $(x-b_1,\dots,x-b_N)$, the problem is the linear program in the
@@ -3126,7 +3189,7 @@ variables $(x,r,t)\in\R\times\R^N\times\R$
 \]
 \emph{With numbers.} For $b=(1,2,6)$: the point $x=2$, $r=(1,0,4)$,
 $t=5$ is feasible, with value $5$. Is this value optimal? The problem
-is also the norm minimisation of \cref{conic:ex:norm-min} with
+is also the norm minimization of \cref{conic:ex:norm-min} with
 the norm $\norm\cdot_1$, $M=(1,1,1)\tp$ and the vector $b$, whose dual
 uses the dual norm $\norm\cdot_\infty$
 (\cref{subgradients:ex:dual-norms}): maximize $\inner by$ subject to
@@ -3273,15 +3336,15 @@ of dimension $k+1$ by a matrix of size $k+1$, with
 $\frac{(k+1)(k+2)}2$ independent entries. A problem should be stated in
 the smallest class that contains it. The inclusions say nothing about
 duality either: a feasible linear program has no duality gap
-(\cref{linear:thm:strong}), a feasible quadratic program with a
-positive definite $Q$ has none (\cref{conic:prop:qp-dual}), and a
+(\cref{linear:thm:strong}), a feasible quadratic program has none
+(\cref{conic:prop:qp-dual,conic:rem:qp-semidefinite}), and a
 feasible semidefinite program can have one
 (p.~\pageref{conic:ex:gap}).
 \end{pitfall}
 
 \begin{mlthread}[Fenchel duality and conic programs in machine
 learning]
-\emph{Dual training algorithms.} For a regularised risk
+\emph{Dual training algorithms.} For a regularized risk
 $\sum_i\ell_i(\inner{a_i}x)+\lambda R(x)$, the dual
 \eqref{conic:eq:erm-dual} has one variable per example, and each term
 $\cj{\ell_i}(-y_i)$ involves a single coordinate. Coordinate ascent on
@@ -3551,8 +3614,9 @@ the smallest eigenvalue of the weight matrix $W$.
           \operatorname{mc}_\star\le\frac14\sum_{i,j}w_{ij}
           -\frac n4\lambda_{\min}(W).
         \]
-  \item Let $W=J-I$ be the weight matrix of the complete graph on $n$
-        vertices (all weights equal to $1$). Show that
+  \item Let $n\ge2$ and let $W=J-I$ be the weight matrix of the
+        complete graph on $n$ vertices (all weights equal to $1$,
+        $J$ being the matrix whose entries are all $1$). Show that
         $\lambda_{\min}(W)=-1$, that the bound of (i) is $\frac{n^2}4$,
         and that $\operatorname{mc}_\star=\frac{n^2}4$ if $n$ is even
         and $\frac{n^2-1}4$ if $n$ is odd.
