@@ -16,7 +16,8 @@ $\cj f\colon\R^n\to\Rx$,
   \cj f(g)=\sup_{x\in\dom f}\bigl(\inner gx-f(x)\bigr).
 \]
 For $c\in\R$, $\cj f(g)\le c$ if and only if $\inner gx-c\le f(x)$ for all
-$x\in\R^n$ (\bk{conjugates:lem:minorants}): $\cj f(g)$ is the smallest such $c$,
+$x\in\R^n$ (\bk{conjugates:lem:minorants}): $\cj f(g)$ is the smallest such $c$
+($+\infty$ if there is none),
 and the highest affine function of slope $g$ below $f$ cuts the vertical axis
 at $-\cj f(g)$. The function $\cj f$ is always convex and closed (its epigraph
 is closed), whether $f$ is convex or not; if $f$ is convex, $\cj f$ is proper
@@ -36,9 +37,9 @@ Let $f\colon\R^n\to\Rx$ be proper. For all $x,g\in\R^n$,
 the subdifferential of $f$ at $x$. The inequality is the definition of the
 supremum. Equality says that $x$
 maximizes $y\mapsto\inner gy-f(y)$, that is, $f(y)\ge f(x)+\inner g{y-x}$ for
-all $y$. Every weak duality theorem of Chapters~\bk{ch:linear}
-to~\bk{ch:conic} can be read as an
-instance.
+all $y$. The weak duality of
+Chapter~\bk{ch:conic} is the sum of two such inequalities
+(\bk{conic:thm:fenchel}).
 \innumbers{for $f=\frac13\abs\cdot^3$ on $\R$, $\cj f=\frac23\abs\cdot^{3/2}$
 and Young's inequality reads $xg\le\frac13\abs x^3+\frac23\abs g^{3/2}$. At
 $x=2$: for $g=1.5$, $3\le\conjYoungSum$; for $g=f'(2)=4$, $8=\frac83+\frac{16}3$
@@ -61,10 +62,10 @@ $f(x-b)$ & $\cj f(g)+\inner gb$ & $f(Ax)$ & $\cj f\bigl((A\tp)^{-1}g\bigr)$\\
 \end{tabular}
 \end{center}
 The order is reversed: if $f\le h$ then $\cj h\le\cj f$. For a separable sum
-$h(x,y)=f_1(x)+f_2(y)$ of proper functions, $\cj
-h(g,u)=\cj{f_1}(g)+\cj{f_2}(u)$.
-For a sum $f_1(x)+f_2(x)$ in the \emph{same} variable the conjugate is an
-infimal convolution (\bk{conjugates:thm:sum}).
+$h(x,y)=f_1(x)+f_2(y)$, with $f_1$ proper on $\R^n$ and $f_2$ proper on
+$\R^k$, $\cj h(g,u)=\cj{f_1}(g)+\cj{f_2}(u)$. For a sum $f_1(x)+f_2(x)$ in
+the \emph{same} variable the conjugate is an infimal convolution, for convex
+functions and under a condition on the domains (\bk{conjugates:thm:sum}).
 \innumbers{$h(x)=\frac1{2t}\norm{x-b}^2$ has $\cj h(g)=\frac t2\norm g^2+
 \inner gb$; for $t=2$, $b=(1,1)$, $g=(1,0)$ the value is $2$, attained at
 $x=b+tg=(3,1)$ (\bk{conjugates:ex:shifted}).}
@@ -78,7 +79,8 @@ the value $+\infty$ included.
         the table of pairs (p.~\pageref*{book-conjugates:par:pairs} of the
         book), or to functions of one variable if $f$ is separable.
   \item Otherwise fix $g$ and first find the $g$ for which $\inner gx-f(x)$ is
-        unbounded above, along a half-line $x=td$, $t\to+\infty$: there
+        unbounded above, usually along a half-line $x=x_0+td$, $t\to+\infty$:
+        there
         $\cj f(g)=+\infty$.
   \item For the other $g$, find a maximizer $x_g$: for $f$ convex, solve
         $g\in\subd f(x_g)$, or $\nabla f(x_g)=g$ where $f$ is differentiable.
@@ -147,7 +149,8 @@ function equal to its conjugate (\exr{conjugates:exr:self-conjugate}).
 \bookroom{17\baselineskip}
 \esssection{The biconjugate}
 
-\begin{essthm}[3]{Biconjugate theorem (Fenchel--Moreau)}{conjugates:thm:biconjugate}
+\begin{essthm}[3]{Biconjugate theorem
+(Fenchel--Moreau)}{conjugates:thm:biconjugate}
 Let $f\colon\R^n\to\Rx$ be proper with an affine minorant, which is automatic if
 $f$ is convex, and let $f^{**}=\cj{(\cj f)}$. Then:
 \begin{tight}
@@ -158,7 +161,8 @@ $f$ is convex, and let $f^{**}=\cj{(\cj f)}$. Then:
         (p.~\pageref*{book-conjugates:par:epi-biconjugate} of the book);
   \item $f^{**}=f$ if and only if $f$ is closed and convex.
 \end{tight}
-Neither word can be dropped. The double well $(x^2-1)^2$ is not convex:
+Neither ``closed'' nor ``convex'' can be dropped. The double well $(x^2-1)^2$ is
+not convex:
 $f^{**}=0$ on $[-1,1]$, $f^{**}=f$ outside, and $f^{**}(0)=0<1=f(0)$
 (\bk{conjugates:ex:double-well}). The indicator function of $(-1,1)$ is convex
 and not closed: $\cj f(g)=\abs g$ and $f^{**}=\chf{[-1,1]}$
@@ -173,7 +177,8 @@ $\R^{n+1}$, so a
 hyperplane separates them strictly. If the hyperplane is not vertical, it is the
 graph of the affine function wanted. If it is vertical, it gives $w\in\R^n$ and
 $\gamma\in\R$ with $\inner wx<\gamma<\inner w{x_0}$ for all $x\in\dom f$; take
-an affine function $a_0\le f$: for every $t>0$,
+an affine function $a_0\le f$ (one exists because $f$ is proper and convex):
+for every $t>0$,
 $a_0(x)+t(\inner wx-\gamma)$ is still below $f$, and at $x_0$ it is larger than
 $r_0$ for $t$ large.
 \end{essproof}
@@ -186,8 +191,8 @@ Let $f\colon\R^n\to\Rx$ be proper, closed and convex, and $x,g\in\R^n$. Then
 and these say that $x$ maximizes $\inner g\cdot-f$, and that $g$ maximizes
 $\inner\cdot x-\cj f$. Consequences: $\subd\cj f(0)$ is the set of the
 minimizers of $f$; if $f$ and $\cj f$ are differentiable, $\nabla\cj f$ is the
-inverse of $\nabla f$. If $f$ is not closed, only the implication
-$g\in\subd f(x)\Rightarrow x\in\subd\cj f(g)$ remains
+inverse of $\nabla f$. If $f$ is proper but not closed, or not convex, only the
+implication $g\in\subd f(x)\Rightarrow x\in\subd\cj f(g)$ remains
 (\exr{conjugates:exr:half-inverse}).
 \innumbers{for $f(x)=\abs x+\frac12x^2$ on $\R$, $\subd f(0)=[-1,1]$, so
 $\subd\cj f(g)=\{0\}$ for $\abs g\le1$: a kink of $f$ becomes a flat piece of
@@ -197,13 +202,15 @@ $\cj f$. For $g=3$, $3\in\subd f(2)$, so $\subd\cj f(3)=\{2\}$
 
 \esssection{Support functions, norms, entropy}
 
-\begin{essthm}[2]{Support functions describe closed convex sets}{conjugates:thm:support}
+\begin{essthm}[2]{Support functions describe closed convex
+sets}{conjugates:thm:support}
 The support function of a non-empty $C\subset\R^n$ is
 $\supf C(g)=\sup_{x\in C}\inner gx=\cj{(\chf C)}(g)$
 (\bk{conjugates:def:support}). Rules (\bk{conjugates:prop:support-basic}):
-$\supf{C+D}=\supf C+\supf D$, $\supf{tC}=t\supf C$ for $t>0$, and
-$\supf C=\supf D$ for $D$ the closed convex hull of $C$. For $C,D$ non-empty,
-closed and convex:
+for non-empty $C,D$, $\supf{C+D}=\supf C+\supf D$,
+$\supf{tC}=t\supf C$ for $t>0$, and $\supf C=\supf{\cl\conv C}$: a set and its
+closed convex hull have the same support function. For $C,D$ non-empty, closed
+and convex:
 \begin{tight}
   \item $\cj{(\supf C)}=\chf C$, and $x\in C$ if and only if
         $\inner gx\le\supf C(g)$ for every $g$;
@@ -229,7 +236,8 @@ $\{g:\dnorm g\le1\}$; the conjugate of $\frac12\norm\cdot^2$ is
 $\frac12\dnorm\cdot^2$ (\bk{conjugates:ex:norm-squared}). Dual pairs:
 $\norm\cdot_1$ and $\norm\cdot_\infty$, $\norm\cdot_2$ with itself,
 $\norm\cdot_\alpha$ and $\norm\cdot_\beta$ for $\frac1\alpha+\frac1\beta=1$
-(H\"older, \exr{conjugates:exr:holder}). A convex $f\colon\R^n\to\R$ satisfies
+(H\"older, \exr{conjugates:exr:holder}). For $G\ge0$, a convex
+$f\colon\R^n\to\R$ satisfies
 $\abs{f(x)-f(y)}\le G\norm{x-y}$ for all $x,y$ if and only if
 $\dom\cj f\subset\{g:\dnorm g\le G\}$ (\exr{conjugates:exr:lipschitz}).
 \innumbers{for $f=\frac12\norm\cdot_1^2$ on $\R^2$ and $g=(3,-1)$,
@@ -261,7 +269,8 @@ $\tau\lse(x/\tau)\approx\conjLseCold$.}
 
 \esssection{Sums and infimal convolutions}
 
-\begin{essdef}[2]{Infimal convolution and its conjugate}{conjugates:prop:infconv}
+\begin{essdef}[2]{Infimal convolution and its
+conjugate}{conjugates:prop:infconv}
 For proper $f,h\colon\R^n\to\Rx$,
 $(f\infconv h)(x)=\inf_{y\in\R^n}\bigl(f(y)+h(x-y)\bigr)$: the best way to share
 $x$ between two costs (\bk{conjugates:def:infconv}). If
@@ -272,7 +281,8 @@ with a common slope), then $f\infconv h$ is proper with values in $\Rx$, and
 \]
 If $f$ and $h$ are convex, so is $f\infconv h$. Examples
 (\bk{conjugates:ex:infconv}): $\chf C\infconv\chf D=\chf{C+D}$;
-$\norm\cdot\infconv\chf C$ is the distance to $C$; $\abs\cdot\infconv\frac12
+$\norm\cdot\infconv\chf C$ is the distance to $C$ ($C,D$ non-empty);
+$\abs\cdot\infconv\frac12
 \abs\cdot^2$ is the Huber function (\bk{conjugates:ex:huber}).
 \innumbers{for $f(y)=\frac12y^2$ and $h(z)=z^2$ on $\R$,
 $(f\infconv h)(x)=\frac13x^2$. For $x=3$ the best sharing is $3=2+1$, of cost
@@ -296,7 +306,8 @@ $\cj{(f+h)}(g)=\min\{\frac12u^2:\abs{g-u}\le1\}=\frac12(\max(\abs g-1,0))^2$;
 for $g=3$, $u=2$ and the value is $2$ (\bk{conjugates:ex:sum}).}
 \end{essthm}
 
-\begin{essex}[1]{When the condition on the domains fails}{conjugates:sec:infconv}
+\begin{essex}[1]{When the condition on the domains
+fails}{conjugates:sec:infconv}
 On $\R$ let $f=\chf{(-\infty,0]}$ and let $h$ have the domain $[0,+\infty)$: the
 domains meet only at $0$, their relative interiors do not meet.
 \begin{tight}
@@ -316,7 +327,8 @@ domains meet only at $0$, their relative interiors do not meet.
 
 \esssection{Strong convexity and smoothness}
 
-\begin{essthm}[3]{Strong convexity of $f$, smoothness of $\cj f$}{conjugates:thm:strong-smooth}
+\begin{essthm}[3]{Strong convexity of $f$, smoothness of $\cj
+f$}{conjugates:thm:strong-smooth}
 Let $f\colon\R^n\to\Rx$ be proper, closed and convex, $\norm\cdot$ a norm with
 dual norm $\dnorm\cdot$, and $m>0$. The following are equivalent:
 \begin{tight}
@@ -340,7 +352,8 @@ conjugate is $\frac34\abs g^{4/3}$, whose derivative is not Lipschitz at $0$
 (p.~\pageref*{book-conjugates:ex:quartic} of the book).}
 \end{essthm}
 
-\begin{essproof}[2]{The maximizer moves by at most $\frac1m$}{conjugates:thm:strong-smooth}
+\begin{essproof}[2]{The maximizer moves by at most
+$\frac1m$}{conjugates:thm:strong-smooth}
 Let $f$ be proper, closed and $m$-strongly convex, and let $x_g$ be the
 maximizer of $\inner g\cdot-f$: it exists and is unique because
 $f-\inner g\cdot$ is closed and strongly convex, and for all $y$,
@@ -357,7 +370,8 @@ quadratic lower bound of $f$.
 \end{essproof}
 
 \bookroom{13\baselineskip}
-\begin{essthm}[2]{The entropy is strongly convex for $\norm\cdot_1$; Pinsker}{conjugates:ex:pinsker}
+\begin{essthm}[2]{The entropy is strongly convex for $\norm\cdot_1$;
+Pinsker}{conjugates:ex:pinsker}
 On $\simplex n=\{p\ge0:\sum_ip_i=1\}$ the negative entropy $\sum_ip_i\log p_i$
 is
 $1$-strongly convex for $\norm\cdot_1$. Equivalently,
@@ -411,15 +425,18 @@ $\frac12\norm{p-q}_1^2=\frac12(\conjPinskerLone)^2=\conjPinskerBound$.}
         order; $\cj f=f$ only for $\frac12\norm\cdot^2$ (\stars{2}).
   \item \exr{conjugates:exr:holder}: H\"older's inequality from Young's; the
         dual
-        of $\norm\cdot_\alpha$ is $\norm\cdot_\beta$ (\stars{2}).
-  \item \exr{conjugates:exr:softplus}: the logistic loss and the binary entropy
-        (\stars{2}).
-  \item \exr{conjugates:exr:projection}: for $C$ closed and convex,
+        of $\norm\cdot_\alpha$ is $\norm\cdot_\beta$ for
+        $\frac1\alpha+\frac1\beta=1$ (\stars{2}).
+  \item \exr{conjugates:exr:softplus}: softplus and the binary entropy; the
+        conjugate
+        of the logistic loss $\log(1+e^{-x})$ is
+        $(-g)\log(-g)+(1+g)\log(1+g)$ for $-1\le g\le0$ (\stars{2}).
+  \item \exr{conjugates:exr:projection}: for $C$ non-empty, closed and convex,
         $\frac12\norm\cdot^2+\chf C$ has the conjugate
         $\frac12\norm g^2-\frac12\dist(g,C)^2$, with gradient the projection
         $\proj C$ (\stars{2}).
-  \item \exr{conjugates:exr:sharper}: the sharp quadratic upper bound of $\cj
-        f$,
-        with the constant $\frac1{2m}$ (\stars{1}).
+  \item \exr{conjugates:exr:sharper}: for $f$ closed and $m$-strongly convex,
+        $\cj f(u)\le\cj f(g)+\inner{\nabla\cj f(g)}{u-g}
+        +\frac1{2m}\dnorm{u-g}^2$ (\stars{1}).
 \end{tight}
 \end{essexercises}

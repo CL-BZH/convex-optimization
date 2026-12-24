@@ -88,7 +88,8 @@ bases and $5$ of them are feasible: the five corners of the polygon
 (\bk{linear:ex:production-bases}).}
 \end{essdef}
 
-\begin{essthm}[3]{Corners are the basic feasible solutions, and one is optimal}{linear:thm:vertices}
+\begin{essthm}[3]{Corners are the basic feasible solutions, and one is
+optimal}{linear:thm:vertices}
 Let $A$ be a $q\times n$ matrix of rank $q$, $b\in\R^q$, $c\in\R^n$ and
 $P=\{x\in\R^n:Ax=b,\ x\ge0\}$.
 \begin{tight}
@@ -107,7 +108,8 @@ non-zero coordinates; minimizing $\sum_j\abs{x_j}$ subject to $Ax=b$ has a
 solution with at most $q$ non-zero coordinates (\exr{linear:exr:sparse}).
 \end{essthm}
 
-\begin{essproof}[2]{Slide along the support until a coordinate vanishes}{linear:thm:vertices}
+\begin{essproof}[2]{Slide along the support until a coordinate
+vanishes}{linear:thm:vertices}
 In the setting of \bk{linear:thm:vertices}, let $\bar x$ be an optimal solution
 with the fewest positive coordinates. If the columns of its support were
 dependent, there would be $\delta\ne0$ with $A\delta=0$, zero outside the
@@ -125,7 +127,8 @@ a basic feasible solution.
 
 \begin{essdef}[3]{Dual of a linear program}{linear:def:dual}
 The dual of ``minimize $\inner cx$ subject to $Gx\le h$, $Ax=b$''
-($c\in\R^n$, $h\in\R^p$, $b\in\R^q$) is the linear program
+($c\in\R^n$, $G$ a $p\times n$ matrix, $h\in\R^p$, $A$ a $q\times n$ matrix,
+$b\in\R^q$) is the linear program
 \[
   \text{maximize}\quad-\inner h\lambda-\inner b\nu\quad\text{subject to}\quad
   G\tp\lambda+A\tp\nu+c=0,\quad\lambda\ge0,
@@ -231,7 +234,8 @@ primal is infeasible, a theorem of the alternative gives a direction along which
 the dual objective tends to $+\infty$, provided the dual is feasible.
 \end{essproof}
 
-\begin{essthm}[3]{Complementary slackness and optimality conditions}{linear:thm:slackness}
+\begin{essthm}[3]{Complementary slackness and optimality
+conditions}{linear:thm:slackness}
 Consider ``minimize $\inner cx$ subject to $Gx\le h$, $Ax=b$'' (at least one
 constraint, $g_i$ the rows of $G$) and its dual. A point $x\in\R^n$ is optimal
 if
@@ -263,6 +267,8 @@ optimality, or a proof that $x$ is not optimal (\bk{linear:cor:optimality}).
         $(\lambda,\nu)$ is dual optimal. If not, $x$ is not optimal; a
         multiplier $\lambda_i<0$ then suggests which constraint to leave.
 \end{steps}
+In standard form ($Ax=b$, $x\ge0$): solve $(A\tp\nu+c)_j=0$ for the $j$ with
+$x_j>0$; $x$ is optimal if and only if a solution $\nu$ has $A\tp\nu+c\ge0$.
 \innumbers{minimize $2x_1+3x_2+x_3$ subject to $x_1+x_2+x_3=4$, $x_1-x_2=1$,
 $x\ge0$. At $(\frac52,\frac32,0)$ the conditions of $x_1,x_2$ give
 $\nu=(-\frac52,\frac12)$, but $(A\tp\nu+c)_3=-\frac32<0$: not optimal. At
@@ -336,7 +342,8 @@ $s_2$ leaves, and the cost goes from $-20$ to $-23$.}
 
 \begin{essthm}[1]{The simplex method stops}{linear:thm:simplex}
 If $A$ has rank $q$ and every basic feasible solution is non-degenerate, the
-simplex method, started from any feasible basis, stops after at most
+simplex method, started from any feasible basis and with any rule for the
+choices of $k$ and $\ell$, stops after at most
 $\binom nq-1$ changes of basis: at an optimal basic feasible solution with a
 dual
 optimal solution, or with a proof that $p_\star=-\infty$. The reason is that the
@@ -369,7 +376,8 @@ $v(0,w)=p_\star-\inner{\bar\nu}w$ for all $w$ small enough; the same basis stays
 optimal, with $x_B=A_B^{-1}(b+w)$.
 \innumbers{in the production problem (\bk{linear:ex:production}) with $h_1$
 machine
-hours, the best profit is $\min\{4h_1,\frac52h_1+\frac92,2h_1+7,35\}$, one line
+hours, $h_1\ge0$, the best profit is
+$\min\{4h_1,\frac52h_1+\frac92,2h_1+7,35\}$, one line
 per
 corner of the dual. The price is $2$ for $5<h_1<14$; at the kink $h_1=14$ every
 price in $[0,2]$ is dual optimal
@@ -414,8 +422,10 @@ random choices $\min_i\max_jM_{ij}=1$ and $\max_j\min_iM_{ij}=-1$
         the
         book).
   \item Signs: in this book $\nu$ is the multiplier of $Ax-b=0$, so in standard
-        form the price of the right-hand side $b$ is $-\bar\nu$: $v$ has the
-        gradient $-\bar\nu$. A maximization must be turned into a minimization
+        form the price of the right-hand side $b$ is $-\bar\nu$: where the value
+        $v$
+        is differentiable in $b$, its gradient is $-\bar\nu$. A maximization
+        must be turned into a minimization
         before the table is used.
   \item Strong duality without a hypothesis is special to linear constraints:
         with
@@ -446,9 +456,12 @@ random choices $\min_i\max_jM_{ij}=1$ and $\max_j\min_iM_{ij}=-1$
   \item \exr{linear:exr:chebyshev}: write a dual;
         $\min_x\norm{Ax-b}_\infty=\max\{\inner by:A\tp y=0,\ \norm y_1\le1\}$
         (\stars{2}).
-  \item \exr{linear:exr:rps}: a symmetric game has the value $0$ (\stars{1}).
-  \item \exr{linear:exr:labour}: the profit as a function of a right-hand side,
-        and
-        all the dual solutions at a kink (\stars{2}).
+  \item \exr{linear:exr:rps}: a symmetric game ($M\tp=-M$) has the value $0$;
+        rock, paper, scissors has the optimal strategy
+        $(\frac13,\frac13,\frac13)$ (\stars{1}).
+  \item \exr{linear:exr:labour}: with $h_2\ge0$ hours of labour in the
+        production problem, the best profit is
+        $\min\{5h_2,h_2+16,\frac{49}2\}$; at the kink $h_2=4$ the prices of
+        labour are the numbers of $[1,5]$ (\stars{2}).
 \end{tight}
 \end{essexercises}

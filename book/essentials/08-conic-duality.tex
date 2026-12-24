@@ -6,8 +6,8 @@ theorem states duality with conjugates, for $f(x)+h(Mx)$; Lagrangian and conic
 duality follow from it. A conic program is a linear program in which $x\ge0$ is
 replaced by $x\in K$, a closed convex cone; the dual uses the dual cone. Weak
 duality
-always holds; strong duality needs a strictly feasible point, and a semidefinite
-program without one can have a gap. Quadratic, second-order cone and
+always holds; strong duality holds if one of the two programs is strictly
+feasible, and a semidefinite program without such a point can have a gap. Quadratic, second-order cone and
 semidefinite
 programs cover most convex problems met in practice.}
 
@@ -64,7 +64,8 @@ point
 $y$ where the supremum is attained.
 \end{essproof}
 
-\begin{essthm}[2]{Optimality conditions, and back to the primal}{conic:thm:fenchel-optimality}
+\begin{essthm}[2]{Optimality conditions, and back to the
+primal}{conic:thm:fenchel-optimality}
 In the setting of \bk{conic:thm:fenchel}, for $x\in\R^n$ and $y\in\R^m$ the
 following
 are equivalent:
@@ -74,9 +75,9 @@ are equivalent:
   \item $M\tp y\in\subd f(x)$ and $-y\in\subd h(Mx)$ (equality in the two
         Fenchel--Young inequalities).
 \end{tight}
-If $f$ is closed and strongly convex, the primal solution is computed from a
-dual
-solution $y$ by $x=\nabla\cj f(M\tp y)$ (\bk{conic:rem:recover}).
+If $f$ is closed and strongly convex, $p_\star=d_\star$ and $y$ is a dual
+solution, the only possible primal solution is $x=\nabla\cj f(M\tp y)$
+(\bk{conic:rem:recover}).
 \innumbers{for $f(x)=\frac12x^2$, $h(z)=\frac12(z-2)^2$ and $M=1$, the dual
 function is
 $2y-y^2$; $x=y=1$, $f'(1)=1=y$ and $h'(1)=-1=-y$, both values $1$
@@ -101,7 +102,8 @@ $R=\frac12\norm\cdot^2$: $x=\frac1\lambda M\tp y$ and $y=b-Mx$, the residuals.
 For
 $M=(1,2)\tp$, $b=(1,3)$, $\lambda=1$: $x=\frac76$, $y=(-\frac16,\frac23)$, both
 values
-$\frac{11}{12}$ (\bk{conic:ex:ridge}). Lasso: the dual solution is the
+$\frac{11}{12}$ (\bk{conic:ex:ridge}). Lasso (same losses, $R=\norm\cdot_1$):
+the dual solution is the
 projection of
 $b$ on $\{y:\norm{M\tp y}_\infty\le\lambda\}$ (\exr{conic:exr:lasso-dual}).}
 \end{essthm}
@@ -145,7 +147,9 @@ $\{(v,\tau):\dnorm v\le\tau\}$ (\exr{conic:exr:dual-cones}).
 
 \begin{essdef}[3]{Conic program and its dual}{conic:def:dual}
 Let $K$ be a non-empty closed convex cone and $\dcone K$ its dual cone
-(\bk{conic:def:program}).
+(\bk{conic:def:program}); $x\in\R^n$, $A$ is a $q\times n$ matrix and
+$K\subset\R^n$ in the standard form, $G$ is a $k\times n$ matrix and
+$K\subset\R^k$ in the inequality form.
 \begin{center}
 \small\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{@{}llll@{}}
@@ -173,11 +177,12 @@ $(-\frac35,-\frac45,1)$ and $y=-5$, both values $-5$
 \end{essdef}
 
 \bookroom{34\baselineskip}
-\begin{essthm}[2]{Linear, Lagrangian and conic duality side by side}{conic:par:conic-lagrangian}
+\begin{essthm}[2]{Linear, Lagrangian and conic duality side by
+side}{conic:par:conic-lagrangian}
 All problems are minimizations, with values $p_\star$ (primal) and $d_\star$
 (dual), and
-$d_\star\le p_\star$ always. Here $g_i$ are the rows of $G$, $f_0$ is proper and
-convex
+$d_\star\le p_\star$ always. The linear program has at least one
+constraint, $g_i$ are the rows of $G$, $f_0$ is proper and convex
 with values in $\Rx$, the $f_i$ are convex with real values, $K$ is a non-empty
 closed
 convex cone and $\dcone K$ its dual cone.
@@ -205,7 +210,7 @@ gap of a feasible pair & $\inner\lambda{h-Gx}$ & $f_0(x)-\varphi(\lambda,\nu)$ &
   $\inner sx$\\
 \midrule
 $d_\star=p_\star$ if & one of the two programs is feasible &
-  $p_\star$ is finite and Slater's condition holds &
+  Slater's condition holds &
   one of the two programs is strictly feasible\\
 dual solution if & $p_\star$ is finite &
   $p_\star$ is finite and Slater's condition holds &
@@ -329,11 +334,13 @@ still gives $d_\star=p_\star$ and a dual solution if $p_\star$ is finite
 (\bk{conic:rem:qp-semidefinite}), but not uniqueness, nor the formula.
 \innumbers{$Q=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, $c=(-8,-4)$,
 $x_1+x_2\le2$, $x\ge0$: at $(2,0)$ the gradient is $(-4,-2)=-4(1,1)-2(0,-1)$, so
-$\lambda=(4,2,0)\ge0$ and $(2,0)$ is the solution; both values are $-12$
+$\lambda=(4,2,0)\ge0$ for the constraints $x_1+x_2\le2$, $-x_2\le0$, $-x_1\le0$,
+and $(2,0)$ is the solution; both values are $-12$
 (\bk{conic:ex:qp}).}
 \end{essthm}
 
-\begin{essthm}[1]{Second-order cone programs; robust constraints}{conic:prop:socp-dual}
+\begin{essthm}[1]{Second-order cone programs; robust
+constraints}{conic:prop:socp-dual}
 Minimize $\inner cx$ subject to $\norm{B_ix+d_i}\le\inner{a_i}x+\beta_i$,
 $i=1,\dots,r$ (\bk{conic:def:socp}). The dual has the variables
 $(v_i,\tau_i)$:
@@ -344,8 +351,10 @@ $(v_i,\tau_i)$:
 \]
 Strict inequalities at one primal point give $d_\star=p_\star$, and a dual
 solution if
-this value is finite. Robust constraint, for $a$ uncertain in an ellipsoid
-(\bk{conic:eq:robust}): $\inner ax\le\beta$ for all
+this value is finite. Robust constraint, for $a$ uncertain in an ellipsoid of
+centre
+$\bar a\in\R^n$, with $P$ a matrix with $n$ rows (\bk{conic:eq:robust}): $\inner
+ax\le\beta$ for all
 $a\in\{\bar a+Pu:\norm u\le1\}$ if and only if $\inner{\bar a}x+\norm{P\tp
 x}\le\beta$.
 \innumbers{maximize $13x_1+4x_2$ on $[0,1]^2$: value $17$ at $(1,1)$. If the
@@ -371,9 +380,9 @@ SX\ge0$,
 and the gap is $0$ if and only if $XS=0$ (for $X,S\psd0$, $\inner SX=0$ if and
 only if
 $XS=0$, \bk{conic:lem:psd-product}). A feasible positive definite $X$ gives
-$d_\star=p_\star$ and a solution $y$; a positive definite $S$ gives
-$d_\star=p_\star$ and
-a solution $X$ (in both cases when the value is finite).
+$d_\star=p_\star$, and a solution
+$y$ if this value is finite; a feasible $y$ with $S$ positive definite gives
+$d_\star=p_\star$, and a solution $X$ if this value is finite.
 \innumbers{maximize $3y_1+4y_2$ subject to
 $\begin{psmallmatrix}1+y_1&y_2\\y_2&1-y_1\end{psmallmatrix}\psd0$, the unit
 disc:
@@ -400,9 +409,11 @@ $X=\frac12\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$.}
 \end{essex}
 
 \begin{essex}[1]{The maximum cut of a graph}{conic:ex:maxcut}
-Let $w_{ij}=w_{ji}\ge0$ be the weights of the edges of a graph, $w_{ii}=0$ and
-$W=(w_{ij})$. The largest weight $\operatorname{mc}_\star$ of a cut is the
-maximum of
+Let $w_{ij}=w_{ji}\ge0$ be the weights of the edges of a graph with $n$
+vertices, $w_{ii}=0$ and $W=(w_{ij})$. A cut splits the vertices into two
+groups, $x_i=1$ and $x_i=-1$; its weight is the sum of the weights of the edges
+between the groups. The largest weight $\operatorname{mc}_\star$ is the maximum
+of
 $\frac14\sum_{i,j}w_{ij}-\frac14\inner W{xx\tp}$ over $x\in\{-1,1\}^n$.
 Relaxation: replace
 $xx\tp$ by any $X\psd0$ with $X_{ii}=1$. This gives a semidefinite program and
@@ -463,7 +474,7 @@ $\norm x_\infty\le t$ & $-t\le x_i\le t$ for all $i$ & linear\\
 $\max_i(\inner{a_i}x+\beta_i)\le t$ & $\inner{a_i}x+\beta_i\le t$ for all $i$ &
 linear\\
 $\norm x_2\le t$ & $(x,t)\in\mathcal Q_{k+1}$ & second-order cone\\
-$\norm x_2^2\le rt$, $\ r,t\ge0$ & $\norm{(2x,r-t)}_2\le r+t$ $\quad(r\in\R)$ &
+$\norm x_2^2\le st$, $\ s,t\ge0$ & $\norm{(2x,s-t)}_2\le s+t$ $\quad(s\in\R)$ &
   second-order cone\\
 $\frac12\inner x{Qx}+\inner cx\le t$ & $\norm{(2Rx,1-\tau)}_2\le1+\tau$,
   $\ \tau=2(t-\inner cx)$, $R\tp R=Q$ & second-order cone\\
@@ -496,9 +507,10 @@ A quadratic program with $Q=R\tp R$ becomes ``minimize $t+\inner cx$ subject to
 $\norm{(2Rx,1-2t)}\le1+2t$'' with the same linear constraints; the constraint
 $\norm x\le t$ is $\begin{psmallmatrix}tI&x\\x\tp&t\end{psmallmatrix}\psd0$. The
 larger
-class is not a better formulation: a cone of dimension $k+1$ becomes a matrix
-with
-$\frac{(k+1)(k+2)}2$ entries, and a feasible linear or quadratic program has no
+class is not a better formulation: a cone of dimension $k+1$ becomes a symmetric
+matrix with
+$\frac{(k+1)(k+2)}2$ independent entries, and a feasible linear or quadratic
+program has no
 duality
 gap, while a feasible semidefinite program can have one
 (p.~\pageref*{book-conic:pit:hierarchy} of the book).
@@ -540,9 +552,10 @@ gap, while a feasible semidefinite program can have one
   \item \exr{conic:exr:lasso-dual}: the dual of the lasso; $x=0$ is a solution
         if and only
         if $\norm{M\tp b}_\infty\le\lambda$ (\stars{3}).
-  \item \exr{conic:exr:dual-cones}: compute dual cones; the cone of a norm and
-        of its dual
-        norm (\stars{2}).
+  \item \exr{conic:exr:dual-cones}: compute dual cones;
+        $\{0\le x_2\le2x_1\}$ in $\R^2$ has the dual cone
+        $\{y_1\ge0,\ y_1+2y_2\ge0\}$, and the cone of a norm has the cone of the
+        dual norm (\stars{2}).
   \item \exr{conic:exr:projection}: a quadratic program with one constraint; the
         projection
         of $a$ on $\{\inner gx\le e\}$ is $a-\lambda_\star g$ with
@@ -553,13 +566,17 @@ gap, while a feasible semidefinite program can have one
         feasibility; value $2$,
         $X=\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$, $y=2$
         (\stars{2}).
-  \item \exr{conic:exr:schur-apps}: three uses of the Schur complement; the
-        spectral norm
-        as a matrix inequality (\stars{2}).
-  \item \exr{conic:exr:soc-slack}: slackness in the second-order cone: $\tau
-        u+tv=0$ for
-        $x=(u,t)$ and $s=(v,\tau)$ (\stars{1}).
-  \item \exr{conic:exr:maxcut}: an eigenvalue bound for the maximum cut
-        (\stars{1}).
+  \item \exr{conic:exr:schur-apps}: three uses of the Schur complement; for
+        $t>0$,
+        $\norm{Nv}\le t\norm v$ for all $v$ if and only if
+        $\begin{psmallmatrix}tI&N\\N\tp&tI\end{psmallmatrix}\psd0$
+        (\stars{2}).
+  \item \exr{conic:exr:soc-slack}: slackness in the second-order cone: if
+        $x=(u,t)$ and $s=(v,\tau)$ are in $\mathcal Q_{k+1}$ and
+        $\inner sx=0$, then $\tau u+tv=0$ (\stars{1}).
+  \item \exr{conic:exr:maxcut}: an eigenvalue bound for the maximum cut,
+        $\operatorname{mc}_\star\le\frac14\sum_{i,j}w_{ij}
+        -\frac n4\lambda_{\min}(W)$; for the complete graph with weights $1$ the
+        bound is $\frac{n^2}4$, exact if $n$ is even (\stars{1}).
 \end{tight}
 \end{essexercises}
