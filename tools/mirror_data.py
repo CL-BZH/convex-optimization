@@ -605,6 +605,38 @@ mac["mirTwoLogFour"] = "%.3f" % (2 * np.log(4))
 for n in list(range(2, 2001)) + [10 ** 4, 10 ** 5, 10 ** 6]:
     assert (2 * np.log(n) < n - 1.0) == (n >= 4)
 
+# a linear function on the simplex of R^4 (pitfall "Both statements are
+# upper bounds"): f(x) = x_2 + x_3 + x_4, minimum 0 at e_1, G = 1, k = 16.
+# The projected subgradient method reaches e_1 exactly; the exponentiated
+# gradient method, whose bound is the smaller one, never does.
+NP, KP = 4, 16
+cP = np.array([0.0, 1.0, 1.0, 1.0])
+etaE = np.sqrt(2 * np.log(NP) / KP)             # entropy step, G = 1
+etaU = np.sqrt((NP - 1.0) / KP) / NP            # Euclidean step, G = 1
+xe = np.ones(NP) / NP
+xu = np.ones(NP) / NP
+valsE, valsU = [], []
+for i in range(KP):
+    valsE.append(cP @ xe)
+    valsU.append(cP @ xu)
+    xe = eg_step(xe, cP, etaE)
+    xu = proj_simplex(xu - etaU * cP)
+firstU = int(np.argmax(np.array(valsU) < 1e-14))
+assert valsU[firstU] < 1e-14 < 1e-3 < valsU[firstU - 1]
+assert min(valsE) > 1e-3 and etaE < np.sqrt((NP - 1.0) / KP)
+# before the vertex: coordinate 1 grows by 3 eta / 4 per step, the others
+# decrease by eta / 4, and 0.25 - i eta / 4 > 0 exactly for i < 1 / eta
+assert firstU == int(np.ceil(1 / etaU))
+assert abs(valsU[3] - 3 * (0.25 - 3 * etaU / 4)) < 1e-12
+mac["mirPitK"] = "%d" % KP
+mac["mirPitEntBound"] = "%.3f" % etaE
+mac["mirPitEuBound"] = "%.3f" % np.sqrt((NP - 1.0) / KP)
+mac["mirPitEuStep"] = "%.4f" % etaU
+mac["mirPitEuDrop"] = "%.4f" % (etaU / 4)
+mac["mirPitInvStep"] = "%.2f" % (1 / etaU)
+mac["mirPitFirst"] = "%d" % firstU
+mac["mirPitEntBest"] = "%.4f" % min(valsE)
+
 # numbers of the solution of the exercise on Bregman projections:
 # w = (1, 3), p = w / 4, z = (1/2, 1/2), entropy on the simplex of R^2
 r5 = lambda v: float("%.5f" % v)

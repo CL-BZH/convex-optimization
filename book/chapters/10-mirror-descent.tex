@@ -214,8 +214,8 @@ is drawn in \cref{mirror:fig:planar}.
   \node[font=\scriptsize, bookaccent, anchor=north] at (1.5,-0.54)
     {$x_3$};
   \node[font=\scriptsize, bookaccent, anchor=south] at (1,1.03) {$x_4$};
-  \node[font=\scriptsize, bookexample, anchor=west] at (2.3,0.2)
-    {$\bar x_4$};
+  \node[font=\scriptsize, bookexample, anchor=west, inner sep=1pt]
+    at (2.33,0.35) {$\bar x_4$};
 \end{tikzpicture}
 \caption{The four steps of \cref{mirror:ex:planar} (blue arrows),
 the level sets $f=3,4,5,6$ (grey, from the innermost to the
@@ -693,7 +693,7 @@ $f(\hat x_k)\approx\mirRatesAvgB$. The third run uses the step of
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{loglogaxis}[width=10cm, height=6.6cm, xmin=1, xmax=3000,
+\begin{loglogaxis}[width=10cm, height=5.8cm, xmin=1, xmax=3000,
     ymin=1e-4, ymax=400, xlabel={number of steps $j$},
     ylabel={error}, tick label style={font=\scriptsize},
     label style={font=\small}, clip=true,
@@ -734,7 +734,6 @@ $j=\mirRatesPolyakK$ on.}
 \label{mirror:fig:rates}
 \end{figure}
 
-\bookroom{5.5cm}
 The two step rules of \cref{mirror:thm:subgradient} are particular
 choices. The bound~\eqref{mirror:eq:two-terms} tends to $0$ for many
 others:
@@ -777,6 +776,28 @@ For instance $\eta_i=c/(i+1)^a$ with $c>0$ and $0<a\le1$ satisfies the
 two conditions. The corollary gives no rate; the choice $a=\frac12$ of
 \cref{mirror:thm:subgradient}(ii) is the one that balances the two
 terms of~\eqref{mirror:eq:two-terms}.
+
+\begin{remark}[No other $k$ steps give a smaller bound]
+\label{mirror:rem:best-steps}
+For a given number of steps $k$, the constant step of part (i) is the
+choice of $\eta_0,\dots,\eta_{k-1}>0$ that makes the
+bound~\eqref{mirror:eq:two-terms} smallest. Write
+$s=\bigl(\sum_{i=0}^{k-1}\eta_i^2\bigr)^{1/2}>0$. By the
+Cauchy--Schwarz inequality for the vectors $(1,\dots,1)$ and
+$(\eta_0,\dots,\eta_{k-1})$ of $\R^k$,
+$\sum_{i=0}^{k-1}\eta_i\le\sqrt k\,s$; and $R^2+G^2s^2\ge2RGs$,
+because the difference of the two sides is $(R-Gs)^2\ge0$. Hence
+\[
+  \frac{R^2+G^2\sum_{i=0}^{k-1}\eta_i^2}{2\sum_{i=0}^{k-1}\eta_i}
+  \ge\frac{R^2+G^2s^2}{2\sqrt k\,s}\ge\frac{2RGs}{2\sqrt k\,s}
+  =\frac{RG}{\sqrt k} .
+\]
+In particular the bound of part (ii) is never below the bound of part
+(i) for the same $k$: for $k=100$ and $RG=1$, part (ii) gives
+$\frac{2+\log100}{4(\sqrt{101}-1)}\approx\frac{6.605}{36.2}\approx0.182$
+and part (i) gives $\frac1{\sqrt{100}}=0.1$. What part (ii) offers is
+one sequence of steps that works for every $k$.
+\end{remark}
 
 \begin{example}[Two sequences of steps on the absolute value]
 \label{mirror:ex:convergence}
@@ -860,9 +881,9 @@ otherwise
         \[
           f^{\mathrm{best}}_k-\fs\le\frac{G\,\norm{x_0-\xs}}{\sqrt k} .
         \]
-  \item Assume moreover that $f$ is closed, that the method never
-        stops and that $\norm{g_i}\le G$ for all $i$. Then the
-        sequence $(x_i)$ converges to a minimizer of $f$ over $X$.
+  \item Assume that the method never stops and that $G>0$ is such
+        that $\norm{g_i}\le G$ for all $i$. Then $f(x_i)\to\fs$, and
+        the sequence $(x_i)$ converges to a minimizer of $f$ over $X$.
 \end{enumerate}
 \end{proposition}
 
@@ -910,18 +931,26 @@ converges, and its general term tends to $0$: $f(x_i)\to\fs$.
 $\xs$. By (ii), $\norm{x_i-\xs}\le\norm{x_0-\xs}$ for all $i$: the
 sequence is bounded. By the Bolzano--Weierstrass theorem
 (\acml{Theorem~4.17}), a subsequence $(x_{i_j})_j$ converges to a point
-$\bar x$, and $\bar x\in X$ because $X$ is closed. Since $f$ is closed,
-$f$ is lower semicontinuous (\cref{functions:prop:closed}); therefore,
-by \cref{functions:lem:liminf} and Step~4,
-$f(\bar x)\le\liminf_jf(x_{i_j})=\fs$. So $\bar x$ is a minimizer of
-$f$ over $X$.
+$x_\infty$, and $x_\infty\in X$ because $X$ is closed. By the standing
+hypothesis (ii) of \cref{mirror:def:setting}, $f$ has a subgradient
+$u$ at $x_\infty$, and the subgradient inequality at the points
+$x_{i_j}$ reads
+\[
+  f(x_{i_j})\ge f(x_\infty)+\inner u{x_{i_j}-x_\infty}
+  \qquad\text{for all }j .
+\]
+As $j\to\infty$, the left side tends to $\fs$ by Step~4, and the right
+side tends to $f(x_\infty)$, because $x_{i_j}\to x_\infty$. Hence
+$\fs\ge f(x_\infty)$. Since $x_\infty\in X$, also $f(x_\infty)\ge\fs$.
+So $f(x_\infty)=\fs$: the point $x_\infty$ is a minimizer of $f$ over
+$X$.
 
 \emph{Step 6: (iv), the whole sequence converges.} Apply (ii) to the
-minimizer $\bar x$: the sequence of numbers $\norm{x_i-\bar x}$ is
+minimizer $x_\infty$: the sequence of numbers $\norm{x_i-x_\infty}$ is
 non-increasing. A non-increasing sequence of non-negative numbers
 converges, and its limit is the limit of its subsequence
-$\norm{x_{i_j}-\bar x}$, which is $0$ by Step~5. Therefore
-$x_i\to\bar x$.
+$\norm{x_{i_j}-x_\infty}$, which is $0$ by Step~5. Therefore
+$x_i\to x_\infty$.
 \end{proof}
 
 Polyak's step needs neither $R$ nor $G$, only $\fs$, and its bound has
@@ -944,7 +973,9 @@ by $0.8$ at each step, and this goes on: if $x_i=(a,b)$ with $a>0$ and
 $a=3\abs b$, then $f(x_i)=2a$, the step is $\eta_i=\frac{2a}{10}$, and
 $x_{i+1}=(a-\frac a5,\ b-\frac{3a}5\sign b)
 =(\frac45a,\,-\frac45b)$, because $\frac{3a}5=\frac95\abs b$ and
-$b-\frac95b=-\frac45b$. So $f(x_i)=6\cdot0.8^i$: here the error
+$b-\frac95b=-\frac45b$. So $x_i=(3\cdot0.8^i,\,(-0.8)^i)$ and
+$f(x_i)=6\cdot0.8^i$: the
+iterates converge to the minimizer $(0,0)$, as (iv) says, and the error
 decreases geometrically, much faster than the bound of (iii), which
 for $k=4$ is $\sqrt{10}\sqrt{10}/\sqrt4=5$ while
 $f^{\mathrm{best}}_4=f(x_3)=6\cdot0.512=3.072$. The same happens in
@@ -1134,23 +1165,25 @@ bound (i) is $\mirStrongBound$.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{loglogaxis}[width=9.6cm, height=5.8cm, xmin=1, xmax=2000,
+\begin{loglogaxis}[width=11cm, height=6.4cm, xmin=1, xmax=2000,
     ymin=1e-6, ymax=400, xlabel={number of steps $k$},
-    tick label style={font=\scriptsize}, label style={font=\small},
-    legend pos=outer north east, legend cell align=left,
-    legend style={font=\scriptsize, draw=none}]
+    tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[bookaccent, very thick] table[x=k, y=avg]
     {figures/mirror-strong.dat};
-  \addlegendentry{$f(\tilde x_k)-\fs$}
   \addplot[bookaccent, thick, dashed] table[x=k, y=boundv]
     {figures/mirror-strong.dat};
-  \addlegendentry{$2G^2/(m(k+1))$}
   \addplot[bookexample, very thick] table[x=k, y=dist]
     {figures/mirror-strong.dat};
-  \addlegendentry{$\norm{x_{k+1}-\xs}^2$}
   \addplot[bookexample, thick, dashed] table[x=k, y=boundd]
     {figures/mirror-strong.dat};
-  \addlegendentry{$4G^2/(m^2(k+1))$}
+  \node[font=\scriptsize, bookexample, anchor=south, rotate=-10]
+    at (axis cs:300,0.8) {$4G^2/(m^2(k+1))$};
+  \node[font=\scriptsize, bookaccent, anchor=north, rotate=-10]
+    at (axis cs:300,0.24) {$2G^2/(m(k+1))$};
+  \node[font=\scriptsize, bookaccent, anchor=north, rotate=-10]
+    at (axis cs:300,0.0115) {$f(\tilde x_k)-\fs$};
+  \node[font=\scriptsize, bookexample, anchor=north east]
+    at (axis cs:40,0.004) {$\norm{x_{k+1}-\xs}^2$};
 \end{loglogaxis}
 \end{tikzpicture}
 \caption{The run of \cref{mirror:ex:strong-run}, both axes
@@ -1158,7 +1191,8 @@ logarithmic. Blue: the error of the
 weighted average $\tilde x_k$ (solid) and the bound (i) of
 \cref{mirror:thm:subgradient-strong} (dashed). Orange: the squared
 distance of $x_{k+1}$ to the minimizer (solid) and the bound (ii)
-(dashed). The two dashed lines have the slope $-1$ of a rate $1/k$.}
+(dashed). Each curve carries its label, in its colour. The two dashed lines
+have the slope $-1$ of a rate $1/k$.}
 \label{mirror:fig:strong}
 \end{figure}
 
@@ -1212,6 +1246,17 @@ the oracle $\gamma$ if
   \quad\text{for }i=1,\dots,k .
 \]
 \end{definition}
+
+Three remarks on this definition. The points $x_0,\dots,x_{k-1}$ are
+the points at which the oracle is called, and the definition does not
+say which point the method returns at the end:
+\cref{mirror:thm:lower} will bound the error at \emph{every} point of
+$\spn\{\gamma(x_0),\dots,\gamma(x_{k-1})\}$. The definition does not
+mention a constraint set either: a span method may leave $X$. And the
+start $x_0=0$ is a normalization: for another starting point $a$, one
+applies the definition to the function $x\mapsto f(x+a)$, which amounts
+to asking $x_i\in a+\spn\{\gamma(x_0),\dots,\gamma(x_{i-1})\}$, as in
+\cref{descent:def:first-order}.
 
 The subgradient method with $X=\R^n$, $x_0=0$ and any step sizes,
 Polyak's included, is a span method. So is the projected subgradient
@@ -1419,7 +1464,7 @@ coordinate, and then it is at the minimizer.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{loglogaxis}[width=8.5cm, height=4.6cm, xmin=1, xmax=100,
+\begin{loglogaxis}[width=8.5cm, height=3.9cm, xmin=1, xmax=100,
     ymin=0.08, ymax=1.3, xlabel={$k$},
     ytick={0.1,0.2,0.5,1}, yticklabels={$0.1$,$0.2$,$0.5$,$1$},
     tick label style={font=\scriptsize}, label style={font=\small}]
@@ -1446,8 +1491,9 @@ The dots are on the green curve.}
 
 \begin{intuition}
 For every number of steps $k$ there is a problem, in dimension $k+1$,
-on which every span method has an error at least $RG/\sqrt{k+1}$ after
-$k$ steps, while \cref{mirror:thm:subgradient}(i) guarantees an error
+with an oracle, on which every span method started at $0$ has an error
+at least $RG/\sqrt{k+1}$ after $k$ steps, while
+\cref{mirror:thm:subgradient}(i) guarantees an error
 at most $RG/\sqrt k$ on every problem. The ratio of the two bounds is
 $\sqrt{k/(k+1)}$, between $0.7$ and $1$. So no span method has a
 guarantee of the form $c\,RG/\sqrt k$ for all problems and all $k$
@@ -1461,7 +1507,7 @@ smoothness, \cref{ch:descent}; a structure $f=$ smooth $+$ simple,
 
 \begin{pitfall}[What the lower bound does not say]
 \pagelabel{mirror:pit:lower}
-Three hypotheses of \cref{mirror:thm:lower} matter.
+Two hypotheses of \cref{mirror:thm:lower} matter first.
 
 \emph{The dimension.} The theorem needs $n\ge k+1$: the hard function
 uses one new coordinate per step. In a fixed dimension $n$, methods
@@ -1469,10 +1515,11 @@ that are not span methods converge much faster once $k$ is larger than
 $n$. In dimension $1$, bisection divides the error bound by $2$ at each
 step (\cref{mirror:exr:bisection}). In dimension $n$, Bubeck,
 Theorem~2.1, proves that the centre of gravity method has an error at
-most $2B(1-\frac1e)^{k/n}$ after $k$ steps, for a continuous convex
-function with values in $[-B,B]$ on a compact convex set with
-non-empty interior; each step of that method computes the centre of
-gravity of a convex set, which is expensive. The bound $RG/\sqrt k$ is
+most $2B(1-\frac1e)^{k/n}$ at the best of the first $k$ points where
+it calls the oracle, for a continuous convex function with values in
+$[-B,B]$ on a compact convex set with non-empty interior; each step of
+that method computes the centre of gravity of a convex set, which is
+expensive. The bound $RG/\sqrt k$ is
 the right one when the dimension is large compared with the number of
 steps, the usual situation in machine learning.
 
@@ -1484,10 +1531,28 @@ $0$ (it is the mean of the subgradients $Ge_j$, and $\subd f(0)$ is
 convex by \cref{subgradients:prop:closed-convex}), and it points
 exactly from $\xs$ to $0$. A guarantee for a method must hold for
 every subgradient that may be returned, so the lower bound applies.
-
-\emph{The class of functions.} The hard function is neither smooth
-nor strongly convex, and the bound says nothing about these classes.
 \end{pitfall}
+
+\begin{remark}[The class of functions, the number of steps, the
+starting point and the ball]
+\label{mirror:rem:lower-start}
+Four more features of \cref{mirror:thm:lower} should be kept in mind.
+The hard function is neither smooth nor strongly convex, and the bound
+says nothing about these classes (\cref{mirror:exr:strong-lower} treats
+the strongly convex case). The theorem gives one hard function for each number
+of steps, not one
+function that is hard for all $k$: on the function built for $k$
+steps, the method of \cref{mirror:ex:lower} is at the minimizer after
+$k+1$ steps. The hard function
+is built for the start $x_0=0$, the centre of the ball. For the same
+function, a method that starts at $\xs$ has the error $0$ at once. A
+lower bound for another start $a$ needs the translated function
+$x\mapsto f(x-a)$ on the ball of centre $a$. The ball is there so that
+a minimizer exists: on $X=\R^n$ the function is not bounded below,
+since $f\bigl(-t(e_1+\dots+e_{k+1})\bigr)=-Gt\to-\infty$ as
+$t\to+\infty$. The ball plays no other role: part (iii) holds for the
+points of the span that are outside $X$ as well.
+\end{remark}
 
 % =====================================================================
 \section{Bregman divergences}
@@ -1795,21 +1860,9 @@ sum is $\inner{\nabla\Phi(z)}{x-y}-\inner{\nabla\Phi(y)}{x-y}$, which
 is the right side of the statement.
 \end{proof}
 
-\begin{example}[The identity in two cases]
-\label{mirror:ex:three-points}
-\emph{Euclidean.} For $\Phi=\frac12\norm\cdot^2$ the identity reads
-\[
-  \tfrac12\norm{x-y}^2+\tfrac12\norm{y-z}^2-\tfrac12\norm{x-z}^2
-  =\inner{z-y}{x-y} ,
-\]
-the law of cosines in the triangle $x,y,z$
-(\cref{mirror:fig:three-points}): the right side is
-$\norm{z-y}\norm{x-y}\cos\theta$, where $\theta$ is the angle at $y$.
-With $x=(2,0)$, $y=(0,0)$, $z=(1,2)$: the left side is
-$\frac12\cdot4+\frac12\cdot5-\frac12\cdot5=2$ and the right side is
-$\inner{(1,2)}{(2,0)}=2$.
-
-\emph{Entropy.} For the function~\eqref{mirror:eq:entropy} with $n=2$
+\begin{example}[The identity for the entropy]
+\label{mirror:ex:three-points-entropy}
+For the function~\eqref{mirror:eq:entropy} with $n=2$
 and the points $x=(0.5,0.5)$, $y=(0.8,0.2)$, $z=(0.2,0.8)$ of the
 simplex, where $D_\Phi$ is the Kullback--Leibler divergence:
 \begin{align*}
@@ -1827,6 +1880,7 @@ $x-y=(-0.3,0.3)$, with inner product $0.6\log4\approx\mirTpYZ$. Note
 also $D_\Phi(y,x)\approx\mirTpYX\ne D_\Phi(x,y)$.
 \end{example}
 
+\bookroom{8cm}
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[scale=1.5]
@@ -1849,14 +1903,29 @@ also $D_\Phi(y,x)\approx\mirTpYX\ne D_\Phi(x,y)$.
   \node[font=\scriptsize, bookpitfall, anchor=west] at (1.58,1.15)
     {$\norm{x-z}=\sqrt5$};
 \end{tikzpicture}
-\caption{The three points of \cref{mirror:ex:three-points} in the
-Euclidean case. The identity
+\caption{The three points of \cref{mirror:ex:three-points}. The
+identity
 $\frac12\norm{x-y}^2+\frac12\norm{y-z}^2-\frac12\norm{x-z}^2
 =\norm{z-y}\norm{x-y}\cos\theta$ involves the blue side $[y,x]$, the
 green side $[y,z]$, the red side $[x,z]$ and the angle $\theta$ at
 $y$: here $2+2.5-2.5=\sqrt5\cdot2\cdot\frac1{\sqrt5}$.}
 \label{mirror:fig:three-points}
 \end{figure}
+
+\begin{example}[The identity for the squared Euclidean norm]
+\label{mirror:ex:three-points}
+For $\Phi=\frac12\norm\cdot^2$ the identity reads
+\[
+  \tfrac12\norm{x-y}^2+\tfrac12\norm{y-z}^2-\tfrac12\norm{x-z}^2
+  =\inner{z-y}{x-y} ,
+\]
+the law of cosines in the triangle $x,y,z$
+(\cref{mirror:fig:three-points}): the right side is
+$\norm{z-y}\norm{x-y}\cos\theta$, where $\theta$ is the angle at $y$.
+With $x=(2,0)$, $y=(0,0)$, $z=(1,2)$: the left side is
+$\frac12\cdot4+\frac12\cdot5-\frac12\cdot5=2$ and the right side is
+$\inner{(1,2)}{(2,0)}=2$.
+\end{example}
 
 The last property is the one that brings a norm into the picture. In
 the Euclidean analysis, the bad term $\eta_i^2\norm{g_i}^2$ was paid
@@ -1891,9 +1960,11 @@ In particular, for such $x$ and $y$, $D_\Phi(x,y)=0$ only if $x=y$.
 The inequality~\eqref{mirror:eq:strong-on-X} is
 inequality~\eqref{functions:eq:strong} for the function $\Phi+\chf X$
 at two points of $X$, where $\chf X=0$ (the point $(1-t)y+tx$ is in
-$X$ because $X$ is convex); at the other pairs of points the right
-side of~\eqref{functions:eq:strong} is $+\infty$ and nothing is
-required. The idea of the proof is to let $t\to0$
+$X$ because $X$ is convex). When one of the two points is outside
+$X$, nothing is required: for $0<t<1$ the right side
+of~\eqref{functions:eq:strong} is $+\infty$, and for $t=0$ or $t=1$ the
+two sides are the same number, by the rule $0\cdot(+\infty)=0$ of
+\cref{ch:functions}. The idea of the proof is to let $t\to0$
 in~\eqref{mirror:eq:strong-on-X}.
 
 Let $x\in X$, $y\in X\cap U$ and $t\in(0,1)$. Subtract $\Phi(y)$ from
@@ -1917,7 +1988,7 @@ If $D_\Phi(x,y)=0$, then $\norm{x-y}^2\le0$, so $x=y$.
 \label{mirror:ex:bregman-strong}
 (a) For $\Phi=\frac12\norm\cdot^2$ and any convex $X$: $m=1$ for the
 Euclidean norm (\cref{functions:prop:strong}), and
-$D_\Phi(x,y)=\frac12\norm{x-y}^2$ is the bound itself.
+$D_\Phi(x,y)=\frac12\norm{x-y}^2$: equality.
 
 (b) For $\Phi(x)=\frac12\inner x{Qx}$ with $Q$ symmetric positive
 definite, $N(x)=\sqrt{\inner x{Qx}}$ is a norm (the Euclidean norm of
@@ -1930,28 +2001,10 @@ function $\Phi+\chf{\simplex n}$ is the negative entropy $\psi$ of
 \cref{conjugates:sec:entropy}, which is $1$-strongly convex for the
 norm $\norm\cdot_1$ by \cref{conjugates:ex:pinsker}. The proposition
 gives $\KL xy\ge\frac12\norm{x-y}_1^2$ for $x,y\in\simplex n$ with all
-$y_j>0$: Pinsker's inequality. In \cref{mirror:ex:three-points},
+$y_j>0$: Pinsker's inequality. In \cref{mirror:ex:three-points-entropy},
 $D_\Phi(x,y)\approx\mirTpXY$ and
 $\frac12\norm{x-y}_1^2=\frac12(0.3+0.3)^2=0.18$.
 \end{example}
-
-\begin{pitfall}[The entropy is strongly convex on the simplex, not on
-the orthant]
-\pagelabel{mirror:pit:orthant}
-For the entropy~\eqref{mirror:eq:entropy} in dimension $n=1$, take
-$x=11$ and $y=10$ in the orthant $[0,+\infty)$:
-\[
-  D_\Phi(11,10)=11\log\tfrac{11}{10}-11+10\approx\mirOrthD,
-  \qquad\text{while}\qquad\tfrac12\abs{11-10}^2=\mirOrthHalf .
-\]
-So $D_\Phi(x,y)\ge\frac12\norm{x-y}_1^2$ fails on the orthant, and by
-\cref{mirror:prop:bregman-strong} the entropy is not $1$-strongly
-convex there for $\norm\cdot_1$. It is not $m$-strongly convex for any
-$m>0$ either: $\varphi''(t)=\frac1t$ tends to $0$ as $t\to+\infty$, and
-with $x=y+1$ one finds $D_\Phi(y+1,y)\to0$ as $y\to+\infty$. The
-constant $m$ of a mirror map belongs to the pair $(\Phi,X)$, with its
-norm; changing the set changes the constant.
-\end{pitfall}
 
 \bookroom{11cm}
 \Cref{mirror:fig:balls} compares, in the simplex of $\R^3$, the sets of
@@ -1964,7 +2017,7 @@ cheap.
 
 \begin{figure}[H]
 \noindent
-\begin{tikzpicture}[scale=6.3]
+\begin{tikzpicture}[scale=4.8]
   \draw[black!70, thick] (0,0) -- (1,0) -- (0.5,0.866) -- cycle;
   \foreach \j/\col in {0/bookaccent,1/bookexample,2/bookpitfall}
     \draw[\col, thick] plot file {figures/mirror-kl-\j.dat};
@@ -1975,7 +2028,7 @@ cheap.
   \draw[black!60, thin] (\mirCentreX,\mirCentreY) -- (0.6,0.3);
   \node[font=\scriptsize, anchor=west] at (0.6,0.31) {$y$};
 \end{tikzpicture}\hfill
-\begin{tikzpicture}[scale=6.3]
+\begin{tikzpicture}[scale=4.8]
   \draw[black!70, thick] (0,0) -- (1,0) -- (0.5,0.866) -- cycle;
   \foreach \j/\col in {0/bookaccent,1/bookexample,2/bookpitfall}
     \draw[\col, thick] plot file {figures/mirror-eu-\j.dat};
@@ -1995,6 +2048,25 @@ of $c$ and the same colours; they are discs cut by the triangle. Where
 a curve follows an edge of the triangle, the set reaches this edge.}
 \label{mirror:fig:balls}
 \end{figure}
+
+\begin{pitfall}[The entropy is strongly convex on the simplex, not on
+the orthant]
+\pagelabel{mirror:pit:orthant}
+For the entropy~\eqref{mirror:eq:entropy} in dimension $n=1$, take
+$x=11$ and $y=10$ in the orthant $[0,+\infty)$:
+\[
+  D_\Phi(11,10)=11\log\tfrac{11}{10}-11+10\approx\mirOrthD,
+  \qquad\text{while}\qquad\tfrac12\abs{11-10}^2=\mirOrthHalf .
+\]
+So $D_\Phi(x,y)\ge\frac12\norm{x-y}_1^2$ fails on the orthant, and by
+\cref{mirror:prop:bregman-strong} the entropy is not $1$-strongly
+convex there for $\norm\cdot_1$. It is not $m$-strongly convex for any
+$m>0$ either: since $\log(1+s)\le s$,
+$D_\Phi(y+1,y)=(y+1)\log(1+\frac1y)-1\le\frac{y+1}y-1=\frac1y$, which
+is smaller than $\frac m2\abs{(y+1)-y}^2=\frac m2$ when $y>\frac2m$. The
+constant $m$ of a mirror map belongs to the pair $(\Phi,X)$, with its
+norm; changing the set changes the constant.
+\end{pitfall}
 
 % =====================================================================
 \section{Mirror descent}
@@ -2144,6 +2216,42 @@ $X\subset\dom\Phi$), the minimizer $x_{i+1}$ exists and is unique by
 \cref{mirror:lem:prox} with $a=x_i$ and $v=\eta_ig_i$, and
 $x_{i+1}\in X\cap U$ by (M4), so the next step can be made.
 
+\begin{remark}[Where each hypothesis is used]
+\label{mirror:rem:hypotheses}
+\emph{(M1).} Convexity and differentiability on $U$ define $D_\Phi$
+and give $D_\Phi\ge0$ (\cref{mirror:prop:bregman-basic}). Closedness is
+used once, in \cref{mirror:lem:prox}, for the existence of the
+minimizer, and it cannot be dropped: let $\Phi(t)=\frac12t^2$ for
+$t>0$, $\Phi(0)=1$ and $\Phi(t)=+\infty$ for $t<0$, a convex function
+that is not closed (its epigraph does not contain the limit $(0,0)$ of
+its points $(t,\frac12t^2)$, $t\to0^+$), and $X=[0,1]$, $a=\frac12$,
+$v=1$. Raising the value at $0$ keeps~\eqref{mirror:eq:strong-on-X}
+with $m=1$, so (M2) and (M3) hold. For $0<z\le1$,
+$h(z)=z+\frac12(z-\frac12)^2$ as in
+\cref{mirror:ex:prox}, an increasing function with $h(z)\to\frac18$ as
+$z\to0^+$; but
+$h(0)=D_\Phi(0,\frac12)=1-\frac18-\frac12\cdot(0-\frac12)=\frac98$. The
+infimum $\frac18$ of $h$ over $X$ is not attained.
+
+\emph{(M2).} $X\subset\dom\Phi$ makes $D_\Phi(y,x_i)$ a real number for
+every $y\in X$, in particular for $y=\xs$ in the rate; and
+$X\cap U\ne\varnothing$ provides a starting point $x_0$.
+
+\emph{(M3).} Strong convexity is used twice: for the existence and the
+uniqueness of the minimizer (\cref{mirror:lem:prox}), and for the
+inequality $D_\Phi(x_{i+1},x_i)\ge\frac m2\norm{x_{i+1}-x_i}^2$
+(\cref{mirror:prop:bregman-strong}), which pays for the term in
+$\eta_i^2$ in the proof of the rate (\cref{mirror:thm:rate}). The norm
+of (M3) is the one whose dual norm measures the subgradients.
+\Cref{mirror:ex:mirror-map}(c) shows a function without (M3).
+
+\emph{(M4).} The new point must be in $U$ so that $\nabla\Phi(x_{i+1})$
+exists: this gradient appears in the next step and in the optimality
+condition of \cref{mirror:prop:step}(i), on which the rate rests.
+\Cref{mirror:ex:steep}(b) shows a pair $(\Phi,X)$ with (M1), (M2), (M3)
+and without (M4).
+\end{remark}
+
 When is (M4) satisfied? Trivially when $X\subset U$, in particular
 when $\Phi$ is finite on $\R^n$. Otherwise $X$ has points on the
 boundary of $\dom\Phi$, and (M4) says that the minimization never
@@ -2210,6 +2318,7 @@ $\frac{t^2/2}t=\frac t2\to0$, not $-\infty$. The remedy here is to
 use $\frac12t^2$ on all of $\R$, for which $U=\R$ and (i) applies.
 \end{example}
 
+\bookroom{6cm}
 The next proposition gives the three ways of writing a step that are
 used in practice and in the proofs. \Cref{mirror:fig:diagram} shows
 the third one.
@@ -2217,8 +2326,8 @@ the third one.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=1.0]
-  \draw[thick, rounded corners=6pt] (0,0) rectangle (4.6,3.0);
-  \draw[thick, rounded corners=6pt] (7.4,0) rectangle (12.0,3.0);
+  \draw[thick, rounded corners=6pt] (0,-0.2) rectangle (4.6,3.0);
+  \draw[thick, rounded corners=6pt] (7.4,-0.2) rectangle (12.0,3.0);
   \node[above, font=\small] at (2.3,3.0) {points: $U\subset\R^n$};
   \node[above, font=\small] at (9.7,3.0) {slopes: $\R^n$};
   % the set X
@@ -2362,8 +2471,11 @@ the projection $\proj X$ (\cref{conjugates:exr:projection}).
 
 \emph{With numbers.} Let $X=[0,1]^2$, $x_i=(\frac12,\frac12)$ and
 $\eta_ig_i=(1,-1)$. Then $w_{i+1}=x_i-\eta_ig_i=(-\frac12,\frac32)$,
-and its projection on the square is $x_{i+1}=(0,1)$ (each coordinate
-is brought back to $[0,1]$, \cref{subgradients:exr:box}). The vector
+and its projection on the square is $x_{i+1}=(0,1)$: the squared
+distance $(z_1+\frac12)^2+(z_2-\frac32)^2$ is a sum of a function of
+$z_1$ and a function of $z_2$, each minimized separately over $[0,1]$,
+at $z_1=0$ and $z_2=1$ (\cref{subgradients:exr:box} does this for the
+box $[-1,1]^n$). The vector
 of the optimality condition (i) is
 $\eta_ig_i+x_{i+1}-x_i=(1,-1)+(0,1)-(\frac12,\frac12)
 =(\frac12,-\frac12)$, and for $z\in X$,
@@ -2815,8 +2927,10 @@ $\sqrt{\frac{n-1}n}\cdot\sqrt n\,G\cdot\frac1{\sqrt k}
 if $2\log n<n-1$. Let $\chi(t)=t-1-2\log t$ for $t>0$. Then
 $\chi'(t)=1-\frac2t>0$ for $t>2$, so $\chi$ is increasing on
 $[2,+\infty)$. Now $\chi(3)=2-2\log3\approx2-\mirTwoLogThree<0$ and
-$\chi(4)=3-2\log4\approx3-\mirTwoLogFour>0$. Hence $\chi(n)<0$ for $n=2,3$ and
-$\chi(n)>0$ for all $n\ge4$. The square of the ratio is
+$\chi(4)=3-2\log4\approx3-\mirTwoLogFour>0$. Since $\chi$ is
+increasing on $[2,+\infty)$: $\chi(2)\le\chi(3)<0$, and
+$\chi(n)\ge\chi(4)>0$ for all $n\ge4$. So $2\log n<n-1$ holds for
+$n\ge4$ and fails for $n=2$ and $n=3$. The square of the ratio is
 $\frac{n-1}{2\log n}$, which tends to $+\infty$ because
 $\frac{\log n}n\to0$.
 \end{proof}
@@ -2826,8 +2940,18 @@ This is the comparison announced in the box on machine learning of
 \cref{ch:conjugates}: for the same information on the problem
 (subgradients bounded by $G$ in the norm $\norm\cdot_\infty$, uniform
 start), the guaranteed error after $k$ steps is $G\sqrt{2\log n/k}$
-with the entropy and $G\sqrt{(n-1)/k}$, less than $G\sqrt{n/k}$, with
-the Euclidean norm. The constants $\sqrt{2\log n}$ and $\sqrt{n-1}$
+with the entropy and $G\sqrt{(n-1)/k}$ with the Euclidean norm. That
+box says ``proportional to $G\sqrt{(\log n)/k}$'' and ``proportional to
+$G\sqrt{n/k}$''; the factors are $\sqrt2$ for the entropy and, for the
+Euclidean bound,
+\[
+  G\sqrt{\frac{n-1}k}=\sqrt{1-\frac1n}\cdot G\sqrt{\frac nk},
+  \qquad\frac1{\sqrt2}\le\sqrt{1-\frac1n}<1\quad(n\ge2) ,
+\]
+where $\sqrt n\,G$ is the Euclidean bound on the subgradients and
+$\sqrt{1-\frac1n}$ is the bound $R$ on the distance from the uniform
+vector to a point of the simplex (Step~2 of the proof). The constants
+$\sqrt{2\log n}$ and $\sqrt{n-1}$
 are $\mirCmpEntTwo$ and $\mirCmpEuTwo$ for $n=2$, $\mirCmpEntThree$
 and $\mirCmpEuThree$ for $n=3$, $\mirCmpEntFour$ and $\mirCmpEuFour$
 for $n=4$, $\mirCmpEntHundred$ and $\mirCmpEuHundred$ for $n=100$,
@@ -2854,6 +2978,26 @@ measured
 errors differ by a smaller factor than the bounds do. The two steps
 also assume that $G$ is known, and that the number of steps is fixed
 in advance.
+
+\emph{The method with the smaller bound can have the larger error.}
+On $\simplex4$ let $f(x)=x_2+x_3+x_4$, with the gradient
+$c=(0,1,1,1)$ at every point, $G=\norm c_\infty=1$, $\xs=e_1$ and
+$\fs=0$, and take $k=\mirPitK$. The bounds are
+$\sqrt{2\log4/\mirPitK}\approx\mirPitEntBound$ for the entropy and
+$\sqrt{3/\mirPitK}\approx\mirPitEuBound$ for the Euclidean method: the
+entropy has the smaller bound. But the projected subgradient method,
+with its step $\eta=\frac14\sqrt{3/\mirPitK}\approx\mirPitEuStep$,
+lowers each of the coordinates $2,3,4$ by
+$\frac\eta4\approx\mirPitEuDrop$ per step from the value $\frac14$
+(as long as the result has positive coordinates, the projection adds
+the same number $\frac34\eta$ to every coordinate of $x_i-\eta c$, so
+that the sum is $1$ again, and $-\eta+\frac34\eta=-\frac\eta4$), and
+the projection sets them to $0$ as soon as
+$i\ge\frac1\eta\approx\mirPitInvStep$: the script finds
+$x_{\mirPitFirst}=e_1=\xs$, so $f^{\mathrm{best}}_{\mirPitK}-\fs=0$.
+The exponentiated gradient method keeps all its coordinates positive
+(\cref{mirror:exr:linear}), so its error is never $0$; the script
+finds $f^{\mathrm{best}}_{\mirPitK}-\fs\approx\mirPitEntBest$.
 \end{pitfall}
 
 \begin{example}[A matrix game in dimension $\mirSimplexN$]
@@ -2865,22 +3009,22 @@ random by the script) and whose diagonal is $0$. Let
   f(x)=\max_{1\le j\le n}(Ax)_j,\qquad X=\simplex n .
 \]
 In the language of \cref{linear:thm:minimax}, $x$ is a mixed strategy
-of one player, and $f(x)$ is what the other player can gain against
-$x$ by choosing a row $j$.
+of one player, and $f(x)$ is the most that the other player can gain
+against $x$ by choosing one index $j$.
 
 \emph{The minimum is $0$.} For $x\in\simplex n$, $\inner x{Ax}
 =\inner{A\tp x}x=-\inner{Ax}x$, so $\inner x{Ax}=0$; and
 $\inner x{Ax}=\sum_jx_j(Ax)_j\le\max_j(Ax)_j$ because the $x_j$ are
 non-negative with sum $1$. Hence $f\ge0$ on the simplex. Conversely,
 apply \cref{linear:thm:minimax} to the matrix $M=A\tp$: there are
-$\bar x,\bar y\in\simplex n$ and a number $\theta$ with
-$\inner{\bar x}{A\tp y}\le\theta\le\inner x{A\tp\bar y}$ for all
-$x,y\in\simplex n$. Taking $x=\bar y$ gives
-$\theta\le\inner{\bar y}{A\tp\bar y}=0$, and taking $y=\bar x$ gives
-$0=\inner{\bar x}{A\tp\bar x}\le\theta$; so $\theta=0$, and
-$\inner{A\bar x}y=\inner{\bar x}{A\tp y}\le0$ for all $y\in\simplex n$.
-With $y=e_j$: $(A\bar x)_j\le0$ for every $j$, that is,
-$f(\bar x)\le0$. Therefore $\fs=0$ and $\bar x$ is a minimizer, and
+$p,q\in\simplex n$ and a number $\theta$ with
+$\inner p{A\tp y}\le\theta\le\inner x{A\tp q}$ for all
+$x,y\in\simplex n$. Taking $x=q$ gives
+$\theta\le\inner q{A\tp q}=\inner{Aq}q=0$, and taking $y=p$ gives
+$0=\inner p{A\tp p}\le\theta$; so $\theta=0$, and
+$\inner{Ap}y=\inner p{A\tp y}\le0$ for all $y\in\simplex n$.
+With $y=e_j$: $(Ap)_j\le0$ for every $j$, that is,
+$f(p)\le0$. Therefore $\fs=0$ and $p$ is a minimizer, and
 the standing hypotheses hold ($f$ is finite and convex on $\R^n$, as a
 maximum of linear functions).
 
@@ -2908,24 +3052,26 @@ errors of the averages is $\mirSimplexRatioRuns$.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{loglogaxis}[width=9.8cm, height=6.2cm, xmin=1, xmax=3000,
+\begin{loglogaxis}[width=11cm, height=6.4cm, xmin=1, xmax=3000,
     ymin=3e-3, ymax=60, xlabel={number of steps $j$},
     ylabel={$f(\bar x_j)-\fs$},
-    tick label style={font=\scriptsize}, label style={font=\small},
-    legend pos=outer north east, legend cell align=left,
-    legend style={font=\scriptsize, draw=none}]
+    tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[bookaccent, very thick] table[x=k, y=entavg]
     {figures/mirror-simplex.dat};
-  \addlegendentry{entropy: run}
   \addplot[bookaccent, thick, dashed] table[x=k, y=entbound]
     {figures/mirror-simplex.dat};
-  \addlegendentry{entropy: bound}
   \addplot[bookexample, very thick] table[x=k, y=euavg]
     {figures/mirror-simplex.dat};
-  \addlegendentry{Euclidean: run}
   \addplot[bookexample, thick, dashed] table[x=k, y=eubound]
     {figures/mirror-simplex.dat};
-  \addlegendentry{Euclidean: bound}
+  \node[font=\scriptsize, bookexample, anchor=south west]
+    at (axis cs:70,10) {Euclidean: bound};
+  \node[font=\scriptsize, bookaccent, anchor=north east]
+    at (axis cs:30,2.6) {entropy: bound};
+  \node[font=\scriptsize, bookexample, anchor=south west]
+    at (axis cs:60,0.11) {Euclidean: run};
+  \node[font=\scriptsize, bookaccent, anchor=north east]
+    at (axis cs:120,0.045) {entropy: run};
 \end{loglogaxis}
 \end{tikzpicture}
 \caption{The matrix game of \cref{mirror:ex:game}
@@ -2969,18 +3115,24 @@ is a subgradient method, and
 \cref{mirror:thm:subgradient,mirror:thm:lower} say what can be
 expected of it: an error of the order of $1/\sqrt k$, values that go
 up and down, and an answer that is the best or the averaged iterate
-rather than the last one. Adding the penalty $\frac m2\norm x^2$ makes
-the objective $m$-strongly convex, and
+rather than the last one. Adding the penalty $\frac m2\norm x^2$ to a convex
+loss makes
+the objective $m$-strongly convex (\cref{functions:prop:strong}), and
 \cref{mirror:thm:subgradient-strong} then gives the rate $1/k$ with
-steps proportional to $1/i$ (\cref{ch:models}).
+steps proportional to $1/i$; the hinge loss with this penalty is the
+support vector machine, one of the models of \cref{ch:models}.
 
 \textbf{Stochastic gradients.} The proof of the basic inequality uses
 $g_i$ only through $\inner{g_i}{x_i-y}\ge f(x_i)-f(y)$. If $g_i$ is a
-random vector whose conditional expectation is a subgradient, the same
-computation holds in expectation, with $\E[\norm{g_i}^2]$ in the place
-of $G^2$. This is how \cref{ch:stochastic} obtains the rate
-$1/\sqrt k$ of stochastic gradient descent from one data point per
-step.
+random vector whose conditional expectation, given $x_i$, is a
+subgradient of $f$ at $x_i$, and if the step sizes are not random,
+taking expectations in the same computation gives
+$\E[\norm{x_{i+1}-y}^2]\le\E[\norm{x_i-y}^2]
+-2\eta_i\E[f(x_i)-f(y)]+\eta_i^2\E[\norm{g_i}^2]$: the basic
+inequality in expectation, with $\E[\norm{g_i}^2]$ in the place of
+$\norm{g_i}^2$. Stochastic gradient methods, in which $g_i$ is computed
+from one data point or from a few, are the subject of
+\cref{ch:stochastic}.
 
 \textbf{Learning with experts.} There are $n$ experts; at round $i$
 the learner chooses weights $x_i\in\simplex n$, then the losses
@@ -3000,8 +3152,9 @@ about $\mirCmpEuThousand$.
 which changes of the parameters are small. For probability vectors the
 Kullback--Leibler divergence is the natural one, and the step is a
 softmax of the accumulated slopes (\cref{mirror:rem:softmax}). The
-same divergence regularizes the transport problem of
-\cref{ch:transport}. \acml{Theorem~15.26} shows that a step of mirror
+Kullback--Leibler divergence comes back in \cref{ch:transport},
+where an entropy term is added to the optimal transport problem.
+\acml{Theorem~15.26} shows that a step of mirror
 descent in the interior is a gradient step for the Riemannian metric
 given by the second differential of $\Phi$, and the text that follows
 that theorem relates the exponentiated gradient update to natural
@@ -3011,10 +3164,14 @@ gradient descent for the categorical family.
 \begin{sources}
 \emph{Beck}, Chapter~8, for the projected subgradient method: the
 basic inequality is Lemma~8.11, Polyak's step is Theorem~8.13, with
-the convergence of the iterates in Theorem~8.17; decreasing steps are
-Theorems~8.25 and~8.28 (with a logarithm, as here) and Theorem~8.30
-(without logarithm on a compact set, as in
-\cref{mirror:exr:bounded}); the strongly convex case is Theorem~8.31,
+the convergence of the iterates in Theorem~8.17 (for a closed
+function; \cref{mirror:prop:polyak}(iv) does not need closedness,
+because a subgradient is assumed at every point of $X$); Theorem~8.25 gives
+conditions on the steps for convergence (compare
+\cref{mirror:cor:convergence}), Theorem~8.28 a rate with a logarithm
+for decreasing steps, as here, and Theorem~8.30 a rate without
+logarithm on a compact set, as in \cref{mirror:exr:bounded}; the strongly
+convex case is Theorem~8.31,
 with the same steps and weights as
 \cref{mirror:thm:subgradient-strong}. Chapter~9 for mirror descent:
 Assumption~9.3 and Lemma~9.4 (Bregman distances and strong convexity
@@ -3032,8 +3189,9 @@ Theorem~4.2, and the simplex set-up). \emph{Nesterov}, Section~3.2.1
 (Theorem~3.2.1, lower bound $MR/(2(2+\sqrt{k+1}))$) and Section~3.2.3
 (Theorem~3.2.2, the bound~\eqref{mirror:eq:two-terms} for normalized
 steps). Bubeck and Nesterov obtain their lower bounds with the
-function $\gamma\max_jx_j+\frac\alpha2\norm x^2$ and no constraint in
-the method; the function of \cref{mirror:thm:lower} has no quadratic
+function $c\max_jx_j+\frac m2\norm x^2$ (in our notation) and no
+constraint in the method; the function of \cref{mirror:thm:lower} has no
+quadratic
 term and uses the ball as constraint set, which gives the constant
 $1$ and a shorter proof. \emph{Boyd--Vandenberghe} does not cover
 subgradient methods: the bibliography of its Chapter~1 lists them
@@ -3275,19 +3433,19 @@ step $\eta>0$.
 
 \begin{exercise}[A lower bound for strongly convex functions]
 \label{mirror:exr:strong-lower}
-Let $k\ge1$, $n\ge k+1$, $\gamma>0$, $m>0$,
-$\rho=\dfrac\gamma{m\sqrt{k+1}}$, $X=\{x\in\R^n:\norm x\le\rho\}$ and
+Let $k\ge1$, $n\ge k+1$, $c>0$, $m>0$,
+$\rho=\dfrac c{m\sqrt{k+1}}$, $X=\{x\in\R^n:\norm x\le\rho\}$ and
 \[
-  f(x)=\gamma\max_{1\le j\le k+1}x_j+\frac m2\norm x^2 .
+  f(x)=c\max_{1\le j\le k+1}x_j+\frac m2\norm x^2 .
 \]
 \begin{enumerate}
   \item Show that $f$ is $m$-strongly convex, and that for $x\in X$
-        the vector $\gamma(x)=\gamma e_{j(x)}+mx$, with $j(x)$ as in
+        the vector $\gamma(x)=c\,e_{j(x)}+mx$, with $j(x)$ as in
         \cref{mirror:thm:lower}, is a subgradient of $f$ at $x$ with
-        $\norm{\gamma(x)}\le G$, where $G=\gamma+m\rho\le2\gamma$.
+        $\norm{\gamma(x)}\le G$, where $G=c+m\rho\le2c$.
   \item Show that the minimum of $f$ over $\R^n$ is
-        $\fs=-\dfrac{\gamma^2}{2m(k+1)}$, attained at
-        $\xs=-\dfrac\gamma{m(k+1)}(e_1+\dots+e_{k+1})\in X$.
+        $\fs=-\dfrac{c^2}{2m(k+1)}$, attained at
+        $\xs=-\dfrac c{m(k+1)}(e_1+\dots+e_{k+1})\in X$.
   \item Show that every sequence $x_0,\dots,x_k$ produced by a span
         method with the oracle $\gamma$ satisfies
         $f(x_i)-\fs\ge\dfrac{G^2}{8m(k+1)}$ for $i=0,\dots,k$.
