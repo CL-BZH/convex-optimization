@@ -169,13 +169,23 @@ z2 = np.array([3.0, 4.0])
 p2 = max(0.0, 1.0 - 2.0 / np.linalg.norm(z2)) * z2
 assert np.allclose(p2, [1.8, 2.4])
 check_prox(lambda y: float(np.linalg.norm(y)), p2, z2, 2.0, rng)
-# the point of the figure: z = (1, 4), gamma = 2, for |.| and for |.|_1
-z2c = np.array([1.0, 4.0])
+# the point of the figure: z = (1.4, 4.8), of norm 5, gamma = 2, for |.|
+# and for |.|_1; in both cases prox = z - projection on the dual ball
+z2c = np.array([1.4, 4.8])
+assert abs(np.linalg.norm(z2c) - 5.0) < 1e-12
 p2c = (1.0 - 2.0 / np.linalg.norm(z2c)) * z2c
 check_prox(lambda y: float(np.linalg.norm(y)), p2c, z2c, 2.0, rng)
-macro("BlockA", p2c[0], 3)
-macro("BlockB", p2c[1], 3)
-assert np.allclose(soft(z2c, 2.0), [0.0, 2.0])
+q2c = z2c - p2c                    # projection of z on the disc of radius 2
+assert abs(np.linalg.norm(q2c) - 2.0) < 1e-12
+assert np.allclose(p2c, [0.84, 2.88]) and np.allclose(q2c, [0.56, 1.92])
+macro("BlockA", p2c[0], 2)
+macro("BlockB", p2c[1], 2)
+macro("BlockPa", q2c[0], 2)
+macro("BlockPb", q2c[1], 2)
+s2c = soft(z2c, 2.0)
+assert np.allclose(s2c, [0.0, 2.8])
+assert np.allclose(z2c - s2c, np.clip(z2c, -2.0, 2.0))   # = (1.4, 2)
+check_prox(lambda y: float(np.sum(np.abs(y))), s2c, z2c, 2.0, rng)
 z2b = np.array([0.6, 0.8])
 check_prox(lambda y: float(np.linalg.norm(y)), np.zeros(2), z2b, 2.0, rng)
 
@@ -390,6 +400,8 @@ for k in range(1, 41):
     d2 = float(np.sum((x - xstar) ** 2))
     assert err <= Lp * R2p / (2 * k) + 1e-12
     assert d2 <= (1 - mp / Lp) ** k * R2p + 1e-12
+    # f is quadratic: the forward step contracts by 1 - m/L (distance)
+    assert d2 <= (1 - mp / Lp) ** (2 * k) * R2p + 1e-12
     assert err <= 0.5 * Lp * (1 - mp / Lp) ** k * R2p + 1e-12
 assert np.allclose(half[1], [1.0, 4.0 / 3.0])
 assert np.allclose(path[1], [2.0 / 3.0, 1.0])
@@ -649,9 +661,23 @@ Ks = 60
 rows = [(0, R2s, R2s)]
 Fss = 0.5 * float(np.sum((As @ xss - bs) ** 2)) + lams * float(
     np.sum(np.abs(xss)))
+# the support of the solution, and the constant of strong convexity of
+# the smooth part restricted to the coordinates of the support
+supp = np.nonzero(xss)[0]
+mS = float(np.linalg.eigvalsh(As[:, supp].T @ As[:, supp])[0])
+rateS = (1.0 - mS / Ls) ** 2          # factor on the squared distance
+last_wrong = 0                        # last k where x_k has another pattern
+d2_prev = R2s
 for k in range(1, Ks + 1):
     x = soft(x - As.T @ (As @ x - bs) / Ls, lams / Ls)
     d2 = float(np.sum((x - xss) ** 2))
+    if not np.array_equal(np.sign(x), np.sign(xss)):
+        last_wrong = k
+    elif last_wrong < k - 1 and d2 > 1e-24:
+        # x_{k-1} and x_k have the signs of the solution: the step was
+        # the same affine map for x_{k-1} and for the solution
+        assert d2 <= rateS * d2_prev * (1 + 1e-9)
+    d2_prev = d2
     assert d2 <= rate ** k * R2s + 1e-13
     Fk = 0.5 * float(np.sum((As @ x - bs) ** 2)) + lams * float(
         np.sum(np.abs(x)))
@@ -662,6 +688,11 @@ macro_int("StrongCols", ns_)
 macro("StrongL", Ls, 3)
 macro("StrongM", mst, 3)
 macro("StrongRate", rate, 3)
+assert 0 < last_wrong < 20
+macro_int("StrongSupport", len(supp))
+macro_int("StrongSignStep", last_wrong + 1)  # signs of the solution from here
+macro("StrongMS", mS, 3)
+macro("StrongRateS", rateS, 3)
 macro("StrongRsq", R2s, 2)
 with open(os.path.join(FIG, "proximal-strong.dat"), "w") as out:
     out.write("k dist bound\n")

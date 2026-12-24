@@ -716,9 +716,11 @@ The second form of the formula follows from (i).
 
 \emph{Step 3: (iii).} The conjugate of $N$ is $\chf{B_*}$
 (\cref{conjugates:ex:norm}). The set $B_*$ is non-empty (it contains
-$0$), convex and closed, because $N_*$ is a norm
-(\cref{subgradients:lem:dual-norm}(i)), hence a convex continuous
-function. By \cref{proximal:thm:moreau} applied to $f=N$, exactly as in
+$0$), convex and closed: $N_*$ is a norm
+(\cref{subgradients:lem:dual-norm}(i)), hence a finite convex function
+(\cref{functions:ex:first}(ii)), which is continuous
+(\cref{functions:thm:continuity}); so its sublevel set $B_*$ is convex
+and closed. By \cref{proximal:thm:moreau} applied to $f=N$, exactly as in
 Step~2, $z=\prox_{\gamma N}(z)+\gamma\,\proj{B_*}(z/\gamma)$, and
 $\gamma\,\proj{B_*}(z/\gamma)=\proj{\gamma B_*}(z)$ by (i). Finally
 $g\in\gamma B_*$ means $N_*(g/\gamma)\le1$, that is, $N_*(g)\le\gamma$.
@@ -858,8 +860,14 @@ segments they form a rectangle.}
         $y=(\min\{z_i,0\})_i$ satisfy $z=x+y$, $x\in K$,
         $y\in\polar K$ and $x_iy_i=0$ for every $i$. So
         $\proj{\R^n_+}(z)=(\max\{z_i,0\})_i$: the projection on the
-        orthant applies the ReLU function to each coordinate, and
-        $z=\max\{z,0\}+\min\{z,0\}$ is a Moreau decomposition.
+        orthant applies the function $t\mapsto\max\{t,0\}$ to each
+        coordinate (in machine learning this function is called the
+        \emph{ReLU} function, for ``rectified linear unit''), and
+        $z_i=\max\{z_i,0\}+\min\{z_i,0\}$, coordinate by coordinate, is
+        a Moreau decomposition. For $z=(2,-1,0.5)$:
+        $\proj{\R^3_+}(z)=(2,0,0.5)$ and
+        $\proj{-\R^3_+}(z)=(0,-1,0)$, with the sum $z$ and the inner
+        product $0$.
   \item \emph{Positive semidefinite matrices.} In the space $\Sym_n$
         with $\inner XY=\tr(XY)$, identified with $\R^{n(n+1)/2}$ by
         an orthonormal basis as in \cref{ch:sets}, let
@@ -1108,9 +1116,10 @@ $\prox_h$ are known is the subject of the splitting methods of
 % =====================================================================
 
 A proximal method is useful for a function $h$ only if
-$\prox_{\gamma h}$ is cheap to compute. This section collects the
-functions most used in machine learning for which the proximal operator
-has a closed form, or is computed by sorting. Several of them are functions
+$\prox_{\gamma h}$ is cheap to compute. This section collects functions that
+serve as penalties or as constraints in machine learning and for which
+the proximal operator has a closed form, or is computed by sorting.
+Several of them are functions
 of one variable, extended to $\R^n$ by the separable-sum rule;
 \cref{proximal:fig:scalar} shows their proximal operators.
 
@@ -1165,16 +1174,21 @@ of one variable, extended to $\R^n$ by the separable-sum rule;
         $\begin{psmallmatrix}3&1\\1&3\end{psmallmatrix}p=(2,1)$ has the
         solution $p=\frac18(3\cdot2-1,\,-2+3)=(\frac58,\frac18)$.
   \item \emph{Minus the logarithm.} Let $f(x)=-\log x$ for $x>0$ and
-        $f(x)=+\infty$ for $x\le0$. The function $f$ is proper; convex,
-        because $f''(x)=\frac1{x^2}>0$ on $(0,+\infty)$
-        (\cref{functions:prop:differentiable}); and closed, because its
+        $f(x)=+\infty$ for $x\le0$. The function $f$ is proper; convex
+        (\cref{functions:ex:first}(iv): the second derivative of
+        $-\log$ on $(0,+\infty)$ is $\frac1{x^2}>0$); and closed,
+        because its
         sublevel sets $\{x>0:-\log x\le\alpha\}=[e^{-\alpha},+\infty)$
-        are closed (\cref{functions:prop:closed}). At $x>0$,
-        $\subd f(x)=\{-\frac1x\}$
-        (\cref{subgradients:prop:differentiable}(i)). By
-        \cref{proximal:thm:prox}(iii), $p=\prox_{\gamma f}(z)$ is the
-        point $p>0$ with $\frac1\gamma(z-p)=-\frac1p$, that is,
-        $p^2-zp-\gamma=0$. This equation has one positive root and one
+        are closed (\cref{functions:prop:closed}). At a point $x>0$,
+        which is in the interior of $\dom f=(0,+\infty)$, the function
+        $f$ is differentiable and $\subd f(x)=\{-\frac1x\}$
+        (\cref{subgradients:prop:differentiable}(i)). The proximal
+        point $p=\prox_{\gamma f}(z)$ is in $\dom f$
+        (\cref{proximal:thm:prox}(i)), so $p>0$, and by
+        \cref{proximal:thm:prox}(iii) it is the point $p>0$ with
+        $\frac1\gamma(z-p)=-\frac1p$, that is, after multiplication by
+        $\gamma p$, $p^2-zp-\gamma=0$. This equation has one positive
+        root and one
         negative root (their product is $-\gamma<0$), so
         \[
           \prox_{\gamma f}(z)=\frac{z+\sqrt{z^2+4\gamma}}2\ >0
@@ -1330,8 +1344,9 @@ Therefore, by \acml{Proposition~11.11}(ii), $x=\proj{B_1(r)}(z)$.
 
 \Cref{proximal:fig:linf} shows the proximal operator of the
 $\ell^\infty$ norm computed in \cref{proximal:ex:linf}(i) (left), and
-compares those of the Euclidean norm and of the $\ell^1$ norm at one
-point of the plane (right).
+compares those of the Euclidean norm
+(\cref{proximal:ex:closed-forms}(i)) and of the $\ell^1$ norm
+(\cref{proximal:ex:calculus}(i)) at one point of the plane (right).
 
 \begin{figure}[H]
 \noindent
@@ -1341,60 +1356,77 @@ point of the plane (right).
     ytick={-2,-1.5,0,1,1.5,3},
     yticklabels={$-2$,$-1.5$,$0$,$1$,$1.5$,$3$},
     tick label style={font=\scriptsize}, label style={font=\small}]
-  \addplot[ybar, bar width=16pt, draw=black!60, fill=black!12]
-    coordinates {(1,3) (2,1) (3,-2)};
+  \fill[black!12] (axis cs:0.75,0) rectangle (axis cs:1.25,1.5);
+  \fill[black!12] (axis cs:1.75,0) rectangle (axis cs:2.25,1);
+  \fill[black!12] (axis cs:2.75,-1.5) rectangle (axis cs:3.25,0);
   \fill[bookexample!60] (axis cs:0.75,1.5) rectangle (axis cs:1.25,3);
   \fill[bookexample!60] (axis cs:2.75,-2) rectangle (axis cs:3.25,-1.5);
-  \draw[black!60] (axis cs:0.75,1.5) rectangle (axis cs:1.25,3);
-  \draw[black!60] (axis cs:2.75,-2) rectangle (axis cs:3.25,-1.5);
+  \draw[black!60] (axis cs:0.75,0) rectangle (axis cs:1.25,3);
+  \draw[black!60] (axis cs:1.75,0) rectangle (axis cs:2.25,1);
+  \draw[black!60] (axis cs:2.75,-2) rectangle (axis cs:3.25,0);
   \addplot[bookpitfall, thick, dashed] coordinates {(0.4,1.5) (3.6,1.5)};
   \addplot[bookpitfall, thick, dashed] coordinates {(0.4,-1.5) (3.6,-1.5)};
   \draw[black!60] (axis cs:0.4,0) -- (axis cs:3.6,0);
   \node[font=\scriptsize, bookpitfall, anchor=south east] at
     (axis cs:3.58,1.5) {$\tau_\star$};
-  \node[font=\scriptsize, bookpitfall, anchor=north west] at
+  \node[font=\scriptsize, bookpitfall, anchor=south west] at
     (axis cs:0.42,-1.5) {$-\tau_\star$};
   \node[font=\scriptsize, bookexample!85!black, anchor=west] at
     (axis cs:1.3,2.4) {removed: $1.5$};
   \node[font=\scriptsize, bookexample!85!black, anchor=east] at
-    (axis cs:2.7,-1.95) {removed: $0.5$};
+    (axis cs:2.68,-1.78) {removed: $0.5$};
 \end{axis}
 \end{tikzpicture}\hfill
-\begin{tikzpicture}[>=Stealth, scale=0.9]
+\begin{tikzpicture}[>=Stealth, scale=0.76]
   \fill[bookexample!14] (-2,-2) rectangle (2,2);
   \draw[bookexample, thick] (-2,-2) rectangle (2,2);
   \fill[bookaccent!18] (0,0) circle (2);
   \draw[bookaccent, thick] (0,0) circle (2);
-  \draw[->, black!60] (-2.6,0) -- (4.1,0) node[below, font=\small]
+  \draw[->, black!60] (-2.6,0) -- (4.3,0) node[below, font=\small]
     {$x_1$};
-  \draw[->, black!60] (0,-2.5) -- (0,4.75) node[left, font=\small]
+  \draw[->, black!60] (0,-2.5) -- (0,5.5) node[left, font=\small]
     {$x_2$};
-  \draw[->, bookaccent, very thick] (1,4) -- (0.535,2.14);
-  \draw[->, bookexample, very thick] (1,4) -- (0.04,2.08);
-  \fill (1,4) circle (1.6pt) node[right, font=\small] {$z=(1,4)$};
-  \fill[bookaccent] (0.515,2.06) circle (1.6pt);
-  \fill[bookexample] (0,2) circle (1.6pt);
-  \node[font=\scriptsize, bookaccent, anchor=west] at (0.72,2.38)
+  \draw[->, bookaccent, thin, dashed] (0,0) -- (0.535,1.835);
+  \draw[->, bookexample, thin, dashed] (0,0) -- (1.345,1.92);
+  \draw[->, bookaccent, very thick] (1.4,4.8) -- (0.865,2.965);
+  \draw[->, bookexample, very thick] (1.4,4.8) -- (0.055,2.88);
+  \fill (1.4,4.8) circle (1.6pt) node[right, font=\small]
+    {$z=(1.4,\,4.8)$};
+  \fill[bookaccent] (0.84,2.88) circle (1.6pt);
+  \fill[bookexample] (0,2.8) circle (1.6pt);
+  \draw[bookaccent, thick, fill=white] (0.56,1.92) circle (1.7pt);
+  \draw[bookexample, thick, fill=white] (1.4,2) circle (1.7pt);
+  \node[font=\scriptsize, bookaccent, anchor=west] at (0.98,2.95)
     {$(\prxBlockA,\,\prxBlockB)$};
-  \node[font=\scriptsize, bookexample!85!black, anchor=south east] at
-    (-0.1,2.08) {$(0,2)$};
+  \node[font=\scriptsize, bookexample!85!black, anchor=east] at
+    (-0.12,3.05) {$(0,\,2.8)$};
+  \node[font=\scriptsize, bookexample!85!black, anchor=south west] at
+    (1.48,2.02) {$(1.4,\,2)$};
+  \node[font=\scriptsize, bookaccent, anchor=east] at (-0.2,2.36)
+    {$(\prxBlockPa,\,\prxBlockPb)$};
+  \draw[bookaccent, very thin] (-0.2,2.3) -- (0.47,1.98);
   \node[font=\scriptsize, bookaccent] at (-0.75,-0.8) {$\norm g\le2$};
   \node[font=\scriptsize, bookexample!85!black, anchor=west] at
     (2.1,-1.6) {$\norm g_\infty\le2$};
 \end{tikzpicture}
 \caption{Left: the proximal operator of $2\norm\cdot_\infty$ at
-$z=(3,1,-2)$ (\cref{proximal:ex:linf}(i)). The coordinates (grey bars)
-are clipped at the levels $\pm\tau_\star=\pm1.5$ (dashed red); the parts
-removed (orange) have the total length $1.5+0.5=2=\gamma$, and the
-result is $(1.5,1,-1.5)$. Right: two proximal operators with
-$\gamma=2$ at $z=(1,4)$, each equal to $z$ minus a projection on a dual
-ball (\cref{proximal:cor:support}). For the Euclidean norm (blue), the
-dual ball is the disc of radius $2$, and $z$ moves towards the origin
-to $(1-\frac2{\sqrt{17}})z\approx(\prxBlockA,\prxBlockB)$, keeping its
-direction. For $\norm\cdot_1$ (orange), the dual ball is the square
-$\norm g_\infty\le2$, and $z$ moves to $S_2(z)=(0,2)$, on the vertical
-axis: the first coordinate is set to $0$. The points of the disc,
-respectively of the square, are sent to $0$.}
+$z=(3,1,-2)$ (\cref{proximal:ex:linf}(i)). The coordinates (bars) are
+clipped at the levels $\pm\tau_\star=\pm1.5$ (dashed red): the grey
+parts are kept, and the parts removed (orange) have the total length
+$1.5+0.5=2=\gamma$; the result is $(1.5,1,-1.5)$. Right: two proximal
+operators with $\gamma=2$ at $z=(1.4,4.8)$, of norm $5$; each one is
+$z$ minus the projection of $z$ on a dual ball
+(\cref{proximal:cor:support}). Euclidean norm (blue): the dual ball is
+the disc of radius $2$, the projection of $z$ is
+$\frac25z=(\prxBlockPa,\prxBlockPb)$ (blue circle), and $z$ moves
+(thick blue arrow) to $\frac35z=(\prxBlockA,\prxBlockB)$ (blue dot),
+keeping its direction. Norm $\norm\cdot_1$ (orange): the dual ball is
+the square $\norm g_\infty\le2$, the projection of $z$ is $(1.4,2)$
+(orange circle), and $z$ moves (thick orange arrow) to
+$S_2(z)=z-(1.4,2)=(0,2.8)$ (orange dot): the first coordinate is set to
+$0$. Each thick arrow is the opposite of the dashed arrow of the same
+colour, which goes from the origin to the projection. The points of the
+disc, respectively of the square, are sent to~$0$.}
 \label{proximal:fig:linf}
 \end{figure}
 
@@ -1477,8 +1509,8 @@ norm} is $\norm Z_{\mathrm{op}}=\max\{\norm{Zv}:\norm v=1\}=\sigma_1$
   \item For every $Y\in\R^{m\times n}$,\quad
         $\norm Y_{\mathrm{nuc}}=\max\{\inner GY:
         \norm G_{\mathrm{op}}\le1\}$. Consequently
-        $\norm\cdot_{\mathrm{nuc}}$ is a finite, closed and convex
-        function on $\R^{m\times n}$.
+        $\norm\cdot_{\mathrm{nuc}}$ is a norm on $\R^{m\times n}$, and
+        a finite, closed and convex function.
   \item Let $\gamma>0$ and let $Z$ have the decomposition
         \eqref{proximal:eq:svd}. Then
         \[
@@ -1536,6 +1568,24 @@ $\inner{G_0}Y=\sum_{j,k}s_k\inner{a_j}{a_k}\inner{b_j}{b_k}
 equals $\norm Y_{\mathrm{nuc}}$. As a supremum of the linear functions
 $Y\mapsto\inner GY$, the nuclear norm is convex and closed
 (\cref{functions:prop:operations}(iii)); it is finite by definition.
+
+The three properties of a norm. \emph{Definiteness:}
+$\norm Y_{\mathrm{nuc}}\ge0$ as a sum of numbers $s_k\ge0$, and if
+$\norm Y_{\mathrm{nuc}}=0$ then every $s_k$ is $0$, so
+$Y=\sum_ks_k\,a_kb_k\tp=0$. \emph{Homogeneity:} let $t\in\R$. The
+matrix $tY$ has the decomposition
+$tY=\sum_k\abs ts_k\,(\epsilon a_k)b_k\tp$ with $\epsilon=1$ if $t\ge0$
+and $\epsilon=-1$ if $t<0$, in which the vectors $\epsilon a_k$ are
+orthonormal; as in Step~3 below, \linalg{Proposition~11.3} shows that
+the singular values of $tY$ are the numbers $\abs ts_k$, completed by
+zeros, so $\norm{tY}_{\mathrm{nuc}}=\abs t\norm Y_{\mathrm{nuc}}$.
+\emph{Triangle inequality:} for $Y,\tilde Y\in\R^{m\times n}$ and
+every $G$ with $\norm G_{\mathrm{op}}\le1$,
+$\inner G{Y+\tilde Y}=\inner GY+\inner G{\tilde Y}
+\le\norm Y_{\mathrm{nuc}}+\norm{\tilde Y}_{\mathrm{nuc}}$ by (i);
+taking the maximum over $G$ gives
+$\norm{Y+\tilde Y}_{\mathrm{nuc}}\le\norm Y_{\mathrm{nuc}}
++\norm{\tilde Y}_{\mathrm{nuc}}$.
 
 \emph{Step 3: the candidate of (iii) and its nuclear norm.} Let
 $\tau_k=\max\{\sigma_k-\gamma,0\}$ and $P=\sum_k\tau_k\,u_kv_k\tp$.
@@ -1856,7 +1906,8 @@ and their derivatives, computed in the first part of the next example.
 \begin{tikzpicture}
 \begin{axis}[width=7.6cm, height=6.1cm, xmin=-3.6, xmax=3.6, ymin=-1.5,
     ymax=1.5, axis lines=middle, xlabel={$z$}, xtick={-3,-2,-1,1,2,3},
-    ytick={-1,1}, tick label style={font=\scriptsize},
+    ytick={-1,1}, yticklabels={,$1$},
+    tick label style={font=\scriptsize},
     label style={font=\small}, clip=true,
     legend style={font=\scriptsize, draw=none, fill=none,
       at={(0.98,0.04)}, anchor=south east, row sep=-2pt},
@@ -1870,6 +1921,7 @@ and their derivatives, computed in the first part of the next example.
   \addplot[bookaccent, thick] coordinates
     {(-3.6,-1) (-2,-1) (2,1) (3.6,1)};
   \addlegendentry{$\gamma=2$}
+  \node[font=\scriptsize, anchor=west] at (axis cs:0.08,-1) {$-1$};
 \end{axis}
 \end{tikzpicture}
 \caption{Left: the absolute value (black) and its Moreau envelopes
@@ -2120,19 +2172,87 @@ $2\gamma k\bigl(f(x_k)-\fs\bigr)\le\norm{x_0-\xs}^2$.
 \emph{Step 5: (iv).} By (ii), $\norm{x_k-\xs}\le\norm{x_0-\xs}$ for
 every $k$: the sequence stays in a closed ball, which is compact
 (\acml{Corollary~4.23}). So a subsequence $(x_{k_j})$ converges to a
-point $\bar x$. Since $f$ is closed, $f$ is lower semicontinuous
-(\cref{functions:prop:closed}), and by \cref{functions:lem:liminf} and
-(iii),
+point $\bar x$. By (iii), $\fs\le f(x_k)\le\fs
++\frac{\norm{x_0-\xs}^2}{2\gamma k}$ for $k\ge1$, so $f(x_k)\to\fs$,
+and in particular $f(x_{k_j})\to\fs$. Since $f$ is closed, $f$ is lower
+semicontinuous (\cref{functions:prop:closed}), and by
+\cref{functions:lem:liminf},
 \[
   f(\bar x)\le\liminf_{j\to\infty}f(x_{k_j})=\fs .
 \]
-So $\bar x$ is a minimizer of $f$. Now (ii) holds for every minimizer,
-in particular for $\bar x$ in the place of $\xs$: the sequence
+Since $\fs$ is the smallest value of $f$, this gives $f(\bar x)=\fs$:
+the point $\bar x$ is a minimizer of $f$. Now the proof of (ii) used
+nothing about $\xs$ except that $\xs$ is a minimizer; so (ii) holds
+with $\bar x$ in the place of $\xs$, and the sequence
 $\norm{x_k-\bar x}$ is non-increasing. It has a subsequence that tends
 to $0$, namely $\norm{x_{k_j}-\bar x}$; a non-increasing sequence of
-non-negative numbers with a subsequence tending to $0$ tends to $0$.
+non-negative numbers with a subsequence tending to $0$ tends to $0$
+(given $\eps>0$, take $j$ with $\norm{x_{k_j}-\bar x}\le\eps$; then
+$\norm{x_k-\bar x}\le\eps$ for every $k\ge k_j$).
 Hence $x_k\to\bar x$.
 \end{proof}
+
+\Cref{proximal:fig:ppm} shows the two runs of \cref{proximal:ex:ppm},
+on the graph of $f$ and on the graph of its envelope.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.6cm, height=6.0cm, xmin=-1.3, xmax=6.1, ymin=-1.3,
+    ymax=5.6, axis lines=middle, xlabel={$x$}, xtick={1,3,5},
+    ytick={1,3,5}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=141, clip=true]
+  \addplot[black, thick, domain=-1.3:5.6] {abs(x)};
+  \addplot[bookaccent, thick, domain=-1.3:6.1]
+    {(abs(x)<=2)*(0.25*x^2) + (abs(x)>2)*(abs(x)-1)};
+  \addplot[only marks, mark=*, mark size=1.6pt, black]
+    coordinates {(5,5) (3,3) (1,1) (0,0)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookaccent]
+    coordinates {(5,4) (3,2) (1,0.25)};
+  \draw[->, bookexample, thick] (axis cs:5,-1.0) -- (axis cs:3.08,-1.0);
+  \draw[->, bookexample, thick] (axis cs:3,-1.0) -- (axis cs:1.08,-1.0);
+  \draw[->, bookexample, thick] (axis cs:1,-1.0) -- (axis cs:0.08,-1.0);
+  \node[font=\scriptsize, anchor=east] at (axis cs:4.3,4.75)
+    {$\abs x$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:4.2,2.75)
+    {$\env2f$};
+  \node[font=\scriptsize, anchor=south east] at (axis cs:5,5) {$x_0$};
+  \node[font=\scriptsize, anchor=south east] at (axis cs:3,3) {$x_1$};
+  \node[font=\scriptsize, anchor=south east] at (axis cs:1,1) {$x_2$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.6cm, height=6.0cm, xmin=-1.3, xmax=6.1, ymin=-3.4,
+    ymax=13.9, axis lines=middle, xlabel={$x$}, xtick={1.667,5},
+    xticklabels={$\frac53$,$5$}, ytick={4,8,12},
+    tick label style={font=\scriptsize},
+    label style={font=\small}, samples=141, clip=true]
+  \addplot[black, thick, domain=-1.3:5.15] {0.5*x^2};
+  \addplot[bookaccent, thick, domain=-1.3:6.1] {x^2/6};
+  \addplot[only marks, mark=*, mark size=1.6pt, black]
+    coordinates {(5,12.5) (1.667,1.389) (0.556,0.154)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookaccent]
+    coordinates {(5,4.167) (1.667,0.463)};
+  \draw[->, bookexample, thick] (axis cs:5,-2.7) -- (axis cs:1.75,-2.7);
+  \draw[->, bookexample, thick] (axis cs:1.667,-2.7) -- (axis cs:0.63,-2.7);
+  \node[font=\scriptsize, anchor=east] at (axis cs:4.45,11.5)
+    {$\frac12x^2$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:4.6,2.6)
+    {$\env2f$};
+  \node[font=\scriptsize, anchor=south east] at (axis cs:5,12.5) {$x_0$};
+  \node[font=\scriptsize, anchor=south east] at (axis cs:1.6,1.5)
+    {$x_1$};
+\end{axis}
+\end{tikzpicture}
+\caption{The proximal point method with $\gamma=2$ from $x_0=5$
+(\cref{proximal:ex:ppm}). The function $f$ is in black and its envelope
+$\env2f$ in blue, with the iterates marked on both graphs; the orange
+arrows at the bottom are the steps. Left: $f=\abs{\,\cdot\,}$; the
+steps $5\to3\to1\to0$ reach the minimizer at the third step. Right:
+$f(x)=\frac12x^2$, whose envelope is $\env2f(x)=\frac16x^2$; each step
+divides $x$ by $3$: $5\to\frac53\to\frac59$.}
+\label{proximal:fig:ppm}
+\end{figure}
 
 \begin{example}[Two runs]
 \label{proximal:ex:ppm}
@@ -2165,64 +2285,17 @@ and the bound of (iii) is $\frac{25}{4k}$.
 \end{enumerate}
 \end{example}
 
-\begin{figure}[H]
-\noindent
-\begin{tikzpicture}
-\begin{axis}[width=7.6cm, height=6.0cm, xmin=-1.3, xmax=6.1, ymin=-0.6,
-    ymax=5.6, axis lines=middle, xlabel={$x$}, xtick={1,3,5},
-    ytick={1,3,5}, tick label style={font=\scriptsize},
-    label style={font=\small}, samples=141, clip=true]
-  \addplot[black, thick, domain=-1.3:5.6] {abs(x)};
-  \addplot[bookaccent, thick, domain=-1.3:6.1]
-    {(abs(x)<=2)*(0.25*x^2) + (abs(x)>2)*(abs(x)-1)};
-  \addplot[only marks, mark=*, mark size=1.6pt, black]
-    coordinates {(5,5) (3,3) (1,1) (0,0)};
-  \addplot[only marks, mark=*, mark size=1.6pt, bookaccent]
-    coordinates {(5,4) (3,2) (1,0.25)};
-  \draw[->, bookexample, thick] (axis cs:5,-0.3) -- (axis cs:3.08,-0.3);
-  \draw[->, bookexample, thick] (axis cs:3,-0.3) -- (axis cs:1.08,-0.3);
-  \draw[->, bookexample, thick] (axis cs:1,-0.3) -- (axis cs:0.08,-0.3);
-  \node[font=\scriptsize, anchor=east] at (axis cs:4.3,4.75)
-    {$\abs x$};
-  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:4.2,2.75)
-    {$\env2f$};
-  \node[font=\scriptsize, anchor=south east] at (axis cs:5,5) {$x_0$};
-  \node[font=\scriptsize, anchor=south east] at (axis cs:3,3) {$x_1$};
-  \node[font=\scriptsize, anchor=south east] at (axis cs:1,1) {$x_2$};
-\end{axis}
-\end{tikzpicture}\hfill
-\begin{tikzpicture}
-\begin{axis}[width=7.6cm, height=6.0cm, xmin=-1.3, xmax=6.1, ymin=-1.4,
-    ymax=13.5, axis lines=middle, xlabel={$x$}, xtick={1.667,5},
-    xticklabels={$\frac53$,$5$}, ytick={4,8,12},
-    tick label style={font=\scriptsize},
-    label style={font=\small}, samples=141, clip=true]
-  \addplot[black, thick, domain=-1.3:5.15] {0.5*x^2};
-  \addplot[bookaccent, thick, domain=-1.3:6.1] {x^2/6};
-  \addplot[only marks, mark=*, mark size=1.6pt, black]
-    coordinates {(5,12.5) (1.667,1.389) (0.556,0.154)};
-  \addplot[only marks, mark=*, mark size=1.6pt, bookaccent]
-    coordinates {(5,4.167) (1.667,0.463)};
-  \draw[->, bookexample, thick] (axis cs:5,-0.7) -- (axis cs:1.75,-0.7);
-  \draw[->, bookexample, thick] (axis cs:1.667,-0.7) -- (axis cs:0.63,-0.7);
-  \node[font=\scriptsize, anchor=east] at (axis cs:4.45,11.5)
-    {$\frac12x^2$};
-  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:4.6,2.6)
-    {$\env2f$};
-  \node[font=\scriptsize, anchor=south east] at (axis cs:5,12.5) {$x_0$};
-  \node[font=\scriptsize, anchor=south east] at (axis cs:1.6,1.5)
-    {$x_1$};
-\end{axis}
-\end{tikzpicture}
-\caption{The proximal point method with $\gamma=2$ from $x_0=5$
-(\cref{proximal:ex:ppm}). The function $f$ is in black and its envelope
-$\env2f$ in blue, with the iterates marked on both graphs; the orange
-arrows under the axis are the steps. Left: $f=\abs{\,\cdot\,}$; the
-steps $5\to3\to1\to0$ reach the minimizer at the third step. Right:
-$f(x)=\frac12x^2$, whose envelope is $\env2f(x)=\frac16x^2$; each step
-divides $x$ by $3$: $5\to\frac53\to\frac59$.}
-\label{proximal:fig:ppm}
-\end{figure}
+\begin{example*}[Without a minimizer]
+\pagelabel{proximal:ex:ppm-no-min}
+The theorem assumes that $f$ has a minimizer. On $\R$ let $f(x)=-x$,
+which is finite and convex, hence closed, and has no minimizer. The
+function $-x+\frac1{2\gamma}(x-z)^2$ has the derivative
+$-1+\frac1\gamma(x-z)$, which vanishes at $x=z+\gamma$ only; so
+$\prox_{\gamma f}(z)=z+\gamma$, and the proximal point method gives
+$x_k=x_0+k\gamma$. For $\gamma=2$ and $x_0=5$: $x_1=7$, $x_2=9$,
+$x_3=11$. The iterates tend to $+\infty$ and do not converge, while
+$f(x_k)=-x_0-k\gamma$ tends to $\inf f=-\infty$.
+\end{example*}
 
 \begin{pitfall}[A proximal step can be as hard as the problem]
 \pagelabel{proximal:pit:cost}
@@ -2355,8 +2428,9 @@ name, \emph{forward-backward splitting}.
 \begin{enumerate}
   \item \emph{$h=0$: the gradient method.} The proximal operator of the
         zero function is the identity, and
-        $x_{k+1}=x_k-\eta\nabla f(x_k)$ is the gradient method of
-        \cref{ch:descent}.
+        $x_{k+1}=x_k-\eta\nabla f(x_k)$ is the gradient method with
+        the constant step size $\eta$
+        (\cref{descent:def:gradient-method}).
   \item \emph{$h=\chf C$: the projected gradient method.} For a
         non-empty closed convex set $C$,
         $\prox_{\eta\chf C}=\proj C$ (\cref{proximal:ex:first}(i)) and
@@ -2607,12 +2681,16 @@ $2\eta k\bigl(F(x_k)-F_\star\bigr)\le R^2$.
 \emph{Step 4: (iv).} By (ii), the sequence stays in the closed ball of
 centre $\xs$ and radius $R$, which is compact
 (\acml{Corollary~4.23}); so a subsequence $(x_{k_j})$ converges to a
-point $\bar x$. Since $F$ is closed, hence lower semicontinuous
-(\cref{functions:prop:closed}), \cref{functions:lem:liminf} and (iii)
-give $F(\bar x)\le\liminf_jF(x_{k_j})=F_\star$: the point $\bar x$ is a
-minimizer. Statement (ii) holds for every minimizer, in particular for
-$\bar x$: the sequence $\norm{x_k-\bar x}$ is non-increasing, and its
-subsequence $\norm{x_{k_j}-\bar x}$ tends to $0$; so the whole sequence
+point $\bar x$. By (iii), $F_\star\le F(x_k)\le F_\star+\frac{R^2}{2\eta k}$
+for $k\ge1$, so $F(x_{k_j})\to F_\star$. Since $F$ is closed, hence
+lower semicontinuous (\cref{functions:prop:closed}),
+\cref{functions:lem:liminf} gives
+$F(\bar x)\le\liminf_jF(x_{k_j})=F_\star$; so $F(\bar x)=F_\star$, and
+the point $\bar x$ is a minimizer. Step~2 used nothing about $\xs$
+except that $\xs$ is a minimizer; so (ii) holds with $\bar x$ in the
+place of $\xs$: the sequence $\norm{x_k-\bar x}$ is non-increasing. Its
+subsequence $\norm{x_{k_j}-\bar x}$ tends to $0$; so, as in Step~5 of
+the proof of \cref{proximal:thm:proximal-point}, the whole sequence
 tends to $0$, that is, $x_k\to\bar x$.
 
 \emph{Step 5: (v), $m\le L$ and uniqueness.} By
@@ -2651,13 +2729,110 @@ the bound on the values at the index $k+1\ge1$.
 \begin{intuition}
 With the step $\frac1L$, the proximal gradient method has the rate
 $\frac{LR^2}{2k}$ of the gradient method for smooth convex functions
-(\cref{descent:thm:convex}), although $F=f+h$ is not smooth: the
+(\cref{descent:thm:convex}(iii)), although $F=f+h$ is not smooth: the
 non-smooth term costs nothing in the rate, provided its proximal
-operator is available. A subgradient method applied to $F$ would only
-reach the rate $O(1/\sqrt k)$ of \cref{ch:mirror}. With $f=0$ and
+operator is available. For a subgradient method applied to $F$, the
+guarantee of \cref{mirror:thm:subgradient} is only of the order
+$\frac1{\sqrt k}$, for the best or the averaged iterate, and it asks
+for a bound on the subgradients used. With $f=0$ and
 $\eta=\gamma$, statement (iii) is the rate of the proximal point method
 (\cref{proximal:thm:proximal-point}(iii)).
 \end{intuition}
+
+\Cref{proximal:fig:plane} shows the iterates of the method on the
+two problems of the plane treated next: an $\ell^1$ penalty
+(\cref{proximal:ex:plane}), and a constraint
+(p.~\pageref{proximal:ex:box}).
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[scale only axis, width=6.9cm, height=5.94cm, xmin=-0.6,
+    xmax=3.7, ymin=-1.25, ymax=2.45, axis lines=middle, xlabel={$x_1$},
+    ylabel={$x_2$}, xtick={1,3}, ytick={-1,1},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=true]
+  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-a.dat};
+  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-b.dat};
+  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-c.dat};
+  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-d.dat};
+  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-e.dat};
+  \addplot[bookaccent, thick, mark=*, mark size=1.3pt]
+    table[x=x, y=y] {figures/proximal-plane-ista.dat};
+  \draw[->, bookexample, thick, dashed] (axis cs:0,2) --
+    (axis cs:0.95,1.367);
+  \draw[->, bookexample, thick] (axis cs:1,1.333) -- (axis cs:0.71,1.043);
+  \addplot[only marks, mark=o, mark size=1.7pt, bookexample]
+    coordinates {(1,1.333)};
+  \addplot[only marks, mark=*, mark size=2pt, bookpitfall]
+    coordinates {(2,0)};
+  \addplot[only marks, mark=x, mark size=2.8pt, black, thick]
+    coordinates {(2.667,-0.333)};
+  \node[font=\scriptsize, anchor=east] at (axis cs:-0.06,2.0) {$x_0$};
+  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:0.6,0.9)
+    {$x_1$};
+  \node[font=\scriptsize, bookaccent, anchor=north east] at
+    (axis cs:1.2,0.42) {$x_2$};
+  \node[font=\scriptsize, bookexample!85!black, anchor=west,
+    fill=white, inner sep=1pt] at
+    (axis cs:1.1,1.43) {$x_0-\frac13\nabla f(x_0)$};
+  \node[font=\scriptsize, bookpitfall, anchor=south west, fill=white,
+    inner sep=1pt] at (axis cs:2.04,0.07) {$\xs$};
+  \node[font=\scriptsize, anchor=north, fill=white, inner sep=1pt] at
+    (axis cs:2.75,-0.44) {$Q^{-1}c$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[scale only axis, width=5.9cm, height=4.99cm, xmin=-0.35,
+    xmax=2.25, ymin=-0.45, ymax=1.75, axis lines=middle,
+    xlabel={$x_1$}, ylabel={$x_2$}, xtick={1,2}, ytick={1},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=true]
+  \fill[bookaccent!10] (axis cs:0,0) rectangle (axis cs:1,1);
+  \draw[bookaccent!70] (axis cs:0,0) rectangle (axis cs:1,1);
+  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-b.dat};
+  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-c.dat};
+  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-d.dat};
+  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-e.dat};
+  \addplot[bookaccent, thick, mark=*, mark size=1.3pt]
+    table[x=x, y=y] {figures/proximal-plane-box.dat};
+  \draw[->, bookexample, thick, dashed] (axis cs:0,1) --
+    (axis cs:1.29,1);
+  \draw[->, bookexample, thick, dashed] (axis cs:1,1) --
+    (axis cs:1.63,0.685);
+  \draw[->, bookexample, thick] (axis cs:1.667,0.667) --
+    (axis cs:1.05,0.667);
+  \addplot[only marks, mark=o, mark size=1.7pt, bookexample]
+    coordinates {(1.333,1) (1.667,0.667)};
+  \addplot[only marks, mark=*, mark size=2pt, bookpitfall]
+    coordinates {(1,0.5)};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:0.02,1.03)
+    {$x_0$};
+  \node[font=\scriptsize, bookaccent, anchor=south] at (axis cs:0.9,1.04)
+    {$x_1$};
+  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:0.95,0.69)
+    {$x_2$};
+  \node[font=\scriptsize, bookpitfall, anchor=east] at
+    (axis cs:0.95,0.44) {$\xs$};
+  \node[font=\scriptsize, bookaccent] at (axis cs:0.4,0.25) {$C$};
+\end{axis}
+\end{tikzpicture}
+\caption{The proximal gradient method with $\eta=\frac13$ for the
+function $f$ of \cref{proximal:ex:plane}, whose level curves are the
+grey ellipses around its minimizer $Q^{-1}c$ (black cross, left). Left:
+$h=\norm\cdot_1$, from $x_0=(0,2)$. The first step is the forward step
+to $(1,\frac43)$ (dashed orange arrow, orange circle) followed by the
+soft thresholding to $x_1=(\frac23,1)$ (solid orange arrow). The
+iterates (blue dots) reach the horizontal axis at the fourth step and
+then move along it to $\xs=(2,0)$ (red dot). Right: $h=\chf C$ with
+$C=[0,1]^2$ (blue square), from $x_0=(0,1)$: the projected gradient
+method (p.~\pageref{proximal:ex:box}). The forward steps (dashed orange
+arrows) leave the square at the orange circles; the first one is
+projected back to $x_1=(1,1)$, the second one to $x_2=(1,\frac23)$
+(solid orange arrow), and the iterates move down the right side to
+$\xs=(1,\frac12)$ (red dot).}
+\label{proximal:fig:plane}
+\end{figure}
 
 \begin{example}[A lasso in the plane, step by step]
 \label{proximal:ex:plane}
@@ -2738,95 +2913,6 @@ at each step, and $\norm{x_k-\xs}^2$ by $9$, faster than the proved
 factor $\frac23$ (\cref{proximal:fig:plane}, left).
 \end{example}
 
-\begin{figure}[H]
-\noindent
-\begin{tikzpicture}
-\begin{axis}[scale only axis, width=6.9cm, height=5.94cm, xmin=-0.6,
-    xmax=3.7, ymin=-1.25, ymax=2.45, axis lines=middle, xlabel={$x_1$},
-    ylabel={$x_2$}, xtick={1,3}, ytick={-1,1},
-    tick label style={font=\scriptsize}, label style={font=\small},
-    clip=true]
-  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-a.dat};
-  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-b.dat};
-  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-c.dat};
-  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-d.dat};
-  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-e.dat};
-  \addplot[bookaccent, thick, mark=*, mark size=1.3pt]
-    table[x=x, y=y] {figures/proximal-plane-ista.dat};
-  \draw[->, bookexample, thick, dashed] (axis cs:0,2) --
-    (axis cs:0.95,1.367);
-  \draw[->, bookexample, thick] (axis cs:1,1.333) -- (axis cs:0.71,1.043);
-  \addplot[only marks, mark=o, mark size=1.7pt, bookexample]
-    coordinates {(1,1.333)};
-  \addplot[only marks, mark=*, mark size=2pt, bookpitfall]
-    coordinates {(2,0)};
-  \addplot[only marks, mark=x, mark size=2.8pt, black, thick]
-    coordinates {(2.667,-0.333)};
-  \node[font=\scriptsize, anchor=east] at (axis cs:-0.06,2.0) {$x_0$};
-  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:0.6,0.9)
-    {$x_1$};
-  \node[font=\scriptsize, bookaccent, anchor=north east] at
-    (axis cs:1.2,0.42) {$x_2$};
-  \node[font=\scriptsize, bookexample!85!black, anchor=west] at
-    (axis cs:1.08,1.43) {$x_0-\frac13\nabla f(x_0)$};
-  \node[font=\scriptsize, bookpitfall, anchor=south west] at
-    (axis cs:2.02,0.05) {$\xs$};
-  \node[font=\scriptsize, anchor=north] at (axis cs:2.75,-0.42)
-    {$Q^{-1}c$};
-\end{axis}
-\end{tikzpicture}\hfill
-\begin{tikzpicture}
-\begin{axis}[scale only axis, width=5.9cm, height=4.99cm, xmin=-0.35,
-    xmax=2.25, ymin=-0.45, ymax=1.75, axis lines=middle,
-    xlabel={$x_1$}, ylabel={$x_2$}, xtick={1,2}, ytick={1},
-    tick label style={font=\scriptsize}, label style={font=\small},
-    clip=true]
-  \fill[bookaccent!10] (axis cs:0,0) rectangle (axis cs:1,1);
-  \draw[bookaccent!70] (axis cs:0,0) rectangle (axis cs:1,1);
-  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-b.dat};
-  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-c.dat};
-  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-d.dat};
-  \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-e.dat};
-  \addplot[bookaccent, thick, mark=*, mark size=1.3pt]
-    table[x=x, y=y] {figures/proximal-plane-box.dat};
-  \draw[->, bookexample, thick, dashed] (axis cs:0,1) --
-    (axis cs:1.29,1);
-  \draw[->, bookexample, thick, dashed] (axis cs:1,1) --
-    (axis cs:1.63,0.685);
-  \draw[->, bookexample, thick] (axis cs:1.667,0.667) --
-    (axis cs:1.05,0.667);
-  \addplot[only marks, mark=o, mark size=1.7pt, bookexample]
-    coordinates {(1.333,1) (1.667,0.667)};
-  \addplot[only marks, mark=*, mark size=2pt, bookpitfall]
-    coordinates {(1,0.5)};
-  \node[font=\scriptsize, anchor=south west] at (axis cs:0.02,1.03)
-    {$x_0$};
-  \node[font=\scriptsize, bookaccent, anchor=south] at (axis cs:0.9,1.04)
-    {$x_1$};
-  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:0.95,0.69)
-    {$x_2$};
-  \node[font=\scriptsize, bookpitfall, anchor=east] at
-    (axis cs:0.95,0.44) {$\xs$};
-  \node[font=\scriptsize, bookaccent] at (axis cs:0.4,0.25) {$C$};
-\end{axis}
-\end{tikzpicture}
-\caption{The proximal gradient method with $\eta=\frac13$ for the
-function $f$ of \cref{proximal:ex:plane}, whose level curves are the
-grey ellipses around its minimizer $Q^{-1}c$ (black cross, left). Left:
-$h=\norm\cdot_1$, from $x_0=(0,2)$. The first step is the forward step
-to $(1,\frac43)$ (dashed orange arrow, orange circle) followed by the
-soft thresholding to $x_1=(\frac23,1)$ (solid orange arrow). The
-iterates (blue dots) reach the horizontal axis at the fourth step and
-then move along it to $\xs=(2,0)$ (red dot). Right: $h=\chf C$ with
-$C=[0,1]^2$ (blue square), from $x_0=(0,1)$: the projected gradient
-method (p.~\pageref{proximal:ex:box}). The forward steps (dashed orange
-arrows) leave the square at the orange circles; the first one is
-projected back to $x_1=(1,1)$, the second one to $x_2=(1,\frac23)$
-(solid orange arrow), and the iterates move down the right side to
-$\xs=(1,\frac12)$ (red dot).}
-\label{proximal:fig:plane}
-\end{figure}
-
 \begin{example*}[The projected gradient method as a special case]
 \pagelabel{proximal:ex:box}
 Keep the function $f$ of \cref{proximal:ex:plane} and take
@@ -2853,8 +2939,27 @@ $\norm{x_k-\xs}\le(1-\frac mL)^{k/2}R$ with $\eta=\frac1L$.
 class $C^2$ and obtains, for the same step, the better bound
 $\norm{x_k-\xs}\le(1-\frac mL)^kR$: the factor $1-\frac mL$ of
 statement (v) bears on the \emph{squared} distance and is not the best
-possible one. What the theorem of this chapter adds is the case without
-strong convexity, and a general $h$ in the place of $\chf C$.
+possible one. The argument of \acml{Theorem~11.15} also covers a
+general $h$: for $f$ of class $C^2$, $m$-strongly convex and
+$L$-smooth, the forward step
+$x\mapsto x-\frac1L\nabla f(x)$ is Lipschitz with the constant
+$1-\frac mL$ (\acml{Theorem~9.11} with $\eta=\frac1L$, where
+$\max\{\abs{1-\frac mL},\abs{1-\frac LL}\}=1-\frac mL$), and
+$\prox_{h/L}$ is Lipschitz with the constant $1$
+(\cref{proximal:prop:firm}(ii)); since $\xs=T_{1/L}(\xs)$
+(\cref{proximal:prop:stationary}),
+\begin{align*}
+  \norm{x_{k+1}-\xs}&=\norm{T_{1/L}(x_k)-T_{1/L}(\xs)}\\
+  &\le\Bigl\|\Bigl(x_k-\frac1L\nabla f(x_k)\Bigr)
+  -\Bigl(\xs-\frac1L\nabla f(\xs)\Bigr)\Bigr\|
+  \le\Bigl(1-\frac mL\Bigr)\norm{x_k-\xs} .
+\end{align*}
+In \cref{proximal:ex:plane}, where $f$ is quadratic, hence of class
+$C^2$, this gives
+$\norm{x_k-\xs}^2\le(\frac23)^{2k}R^2=(\frac49)^kR^2$ in the place of
+$(\frac23)^kR^2$. What the theorem of this chapter adds is the case
+without strong convexity, and functions $f$ that are not of class
+$C^2$.
 \end{example*}
 
 \begin{pitfall}[The step size, and the existence of a minimizer]
@@ -2883,7 +2988,9 @@ $x_0\ge0$) tend to $+\infty$ and $F(x_k)\to-\infty=F_\star$.
 \paragraph{Motivation.} For smooth convex functions, the rate
 $\frac{LR^2}{2k}$ of the gradient method is not the best possible
 among the methods that use one gradient per iteration: the accelerated
-method of Nesterov (\cref{descent:thm:accelerated}) reaches the order
+method of Nesterov
+(\cref{descent:def:accelerated,descent:thm:accelerated}) reaches the
+order
 $\frac{LR^2}{k^2}$ by evaluating the gradient not at the last iterate
 but at a point extrapolated from the last two iterates. Beck and
 Teboulle showed in 2009 that the same idea works for composite
@@ -2913,7 +3020,37 @@ the method keeps part of its last displacement, like a ball that
 keeps its momentum. The coefficients $\frac{t_k-1}{t_{k+1}}$ start at
 $0$ (so $y_2=x_1$): with $t_2\approx\prxTtwo$, $t_3\approx\prxTthree$
 and $t_4\approx\prxTfour$, the first ones are $0$, $\prxCoefTwo$ and
-$\prxCoefThree$ (\cref{proximal:fig:coef}).
+$\prxCoefThree$.
+
+The two properties of the numbers $t_k$ that the proof uses are the
+following.
+
+\begin{lemma}[The sequence $t_k$]
+\label{proximal:lem:tk}
+Let $t_1=1$ and $t_{k+1}=\frac12\bigl(1+\sqrt{1+4t_k^2}\bigr)$ for
+$k\ge1$. Then, for every $k\ge1$,
+\[
+  t_{k+1}^2-t_{k+1}=t_k^2\qquad\text{and}\qquad t_k\ge\frac{k+1}2 .
+\]
+\end{lemma}
+
+\begin{proof}
+The roots of the equation $t^2-t-t_k^2=0$ in $t$ are
+$\frac12\bigl(1\pm\sqrt{1+4t_k^2}\bigr)$, and $t_{k+1}$ is the one with
+the sign $+$; so $t_{k+1}^2-t_{k+1}=t_k^2$. For the lower bound:
+$t_1=1=\frac{1+1}2$, and if $t_k\ge\frac{k+1}2$ then, since
+$\sqrt{1+4t_k^2}\ge\sqrt{4t_k^2}=2t_k$,
+\[
+  t_{k+1}\ge\frac{1+2t_k}2=t_k+\frac12\ge\frac{k+1}2+\frac12
+  =\frac{k+2}2 .
+\]
+By induction, $t_k\ge\frac{k+1}2$ for every $k\ge1$.
+\end{proof}
+
+For instance $t_2=\frac12(1+\sqrt5)\approx\prxTtwo$ satisfies
+$t_2^2-t_2=1=t_1^2$ and $t_2\ge\frac32$. \Cref{proximal:fig:coef} shows
+the numbers $t_k$ and the extrapolation coefficients
+$\frac{t_k-1}{t_{k+1}}$ for $k\le40$.
 
 \begin{figure}[H]
 \noindent
@@ -2957,33 +3094,6 @@ $\frac{k-1}{k+2}$ obtained with $t_k=\frac{k+1}2$
 \label{proximal:fig:coef}
 \end{figure}
 
-The two properties of the numbers $t_k$ that the proof uses are the
-following.
-
-\begin{lemma}[The sequence $t_k$]
-\label{proximal:lem:tk}
-Let $t_1=1$ and $t_{k+1}=\frac12\bigl(1+\sqrt{1+4t_k^2}\bigr)$ for
-$k\ge1$. Then, for every $k\ge1$,
-\[
-  t_{k+1}^2-t_{k+1}=t_k^2\qquad\text{and}\qquad t_k\ge\frac{k+1}2 .
-\]
-\end{lemma}
-
-\begin{proof}
-The roots of the equation $t^2-t-t_k^2=0$ in $t$ are
-$\frac12\bigl(1\pm\sqrt{1+4t_k^2}\bigr)$, and $t_{k+1}$ is the one with
-the sign $+$; so $t_{k+1}^2-t_{k+1}=t_k^2$. For the lower bound:
-$t_1=1=\frac{1+1}2$, and if $t_k\ge\frac{k+1}2$ then, since
-$\sqrt{1+4t_k^2}\ge\sqrt{4t_k^2}=2t_k$,
-\[
-  t_{k+1}\ge\frac{1+2t_k}2=t_k+\frac12\ge\frac{k+1}2+\frac12
-  =\frac{k+2}2 .
-\]
-By induction, $t_k\ge\frac{k+1}2$ for every $k\ge1$.
-\end{proof}
-
-For instance $t_2=\frac12(1+\sqrt5)\approx\prxTtwo$ satisfies
-$t_2^2-t_2=1=t_1^2$ and $t_2\ge\frac32$.
 
 \begin{lemma}[A weighted identity]
 \label{proximal:lem:identity}
@@ -3120,14 +3230,22 @@ needs $k+1\ge\sqrt{2LR^2/\eps}$: for $LR^2=100$ and $\eps=10^{-2}$,
 $5000$ iterations against $141$.
 
 \paragraph{Relation with \cref{ch:descent}.} For $h=0$ the proximal
-operator is the identity, and FISTA is a gradient method with
-extrapolation for a smooth convex function; its bound
-$\frac{2LR^2}{(k+1)^2}$ is then the bound of the accelerated gradient
-method (\cref{descent:thm:accelerated}). The lower bound of
-\cref{descent:thm:lower-convex} for smooth convex functions shows that
-the order $\frac{LR^2}{k^2}$ cannot be improved for the class of
-methods and the range of $k$ considered there; composite problems
-contain the smooth ones, so no better order holds for them in general.
+operator is the identity, $T_{1/L}(y)=y-\frac1L\nabla f(y)$, and
+\cref{proximal:def:fista} becomes, line by line, the accelerated
+gradient method of \cref{descent:def:accelerated}; the bound
+$\frac{2LR^2}{(k+1)^2}$ is then the one of
+\cref{descent:thm:accelerated}. In this case the points $y_k$ and $x_k$
+are obtained from $x_0$ by adding multiples of the gradients
+$\nabla f(y_1),\dots,\nabla f(y_k)$, so the method is a first-order
+method in the sense of \cref{descent:def:first-order}, and the lower
+bound of \cref{descent:thm:lower-convex} applies to it: for every
+$k\ge1$ and every dimension $n\ge2k+1$ there is a convex $L$-smooth
+function for which $F(x_k)-F_\star\ge\frac{3LR^2}{32(k+1)^2}$. So a
+bound valid for all composite problems (which include the problems
+with $h=0$) and all dimensions cannot be smaller than
+$\frac{3LR^2}{32(k+1)^2}$: the bound of \cref{proximal:thm:fista} has
+the best possible order in $k$, and only its constant $2$ could be
+lowered, at most to $\frac3{32}$.
 
 \Cref{proximal:fig:rates} shows the two methods and their bounds on
 the lasso problem of \cref{proximal:ex:lasso} (left), and the linear
@@ -3237,10 +3355,83 @@ order $\frac1k$, is real and not a weakness of the analysis.
 
 
 In the right panel of \cref{proximal:fig:rates} the method is much
-faster than the bound: as in \cref{proximal:ex:plane}, it finds after
-a few steps which coordinates vanish, and then works in a space of
-smaller dimension, where the problem is better conditioned. The bound
-is a guarantee for the worst case; a run can only be better.
+faster than the bound, for the reason seen in \cref{proximal:ex:plane}.
+The solution $\xs$ of this second problem has $\prxStrongSupport$
+non-zero coordinates; let $S$ be the set of their indices and $A_S$ the
+matrix of the corresponding columns of $A$. The script finds that for
+every computed iteration $k\ge\prxStrongSignStep$, each coordinate of
+$x_k$ has the sign ($+$, $-$ or $0$) of the same coordinate of $\xs$.
+Let $k\ge\prxStrongSignStep$ and $d=x_k-\xs$, a vector that vanishes
+outside $S$; write $d_S$ for its coordinates in $S$, so that
+$Ad=A_Sd_S$. Since $x_{k+1}=S_{\lambda/L}\bigl(x_k-\frac1LA\tp(Ax_k-b)
+\bigr)$ has the signs of $\xs$, the soft thresholding has subtracted
+$\frac\lambda L\sign([\xs]_i)$ from each coordinate $i\in S$; and the
+same holds for $\xs=T_{1/L}(\xs)$ (\cref{proximal:prop:stationary}).
+Subtracting the two, the terms $\frac\lambda L\sign([\xs]_i)$ and
+$\frac1LA\tp b$ cancel, and on the coordinates of $S$
+\[
+  (x_{k+1}-\xs)_S=d_S-\frac1LA_S\tp A_Sd_S,
+  \qquad\text{hence}\qquad
+  \norm{x_{k+1}-\xs}^2\le\Bigl(1-\frac{m_S}L\Bigr)^2\norm{x_k-\xs}^2,
+\]
+where $m_S\approx\prxStrongMS$ is the smallest eigenvalue of
+$A_S\tp A_S$: the eigenvalues of $A_S\tp A_S$ lie in $[m_S,L]$ (for a
+vector $u$ that vanishes outside $S$,
+$\norm{A_Su_S}^2=\norm{Au}^2\le L\norm u^2$), so those of the symmetric
+matrix $I-\frac1LA_S\tp A_S$ lie in $[0,1-\frac{m_S}L]$.
+The factor is $(1-\frac{m_S}L)^2\approx\prxStrongRateS$ in the place of
+$1-\frac mL\approx\prxStrongRate$: on the coordinates that matter, the
+problem is much better conditioned. The bound of the theorem is a
+guarantee for the worst case; a run can only be better.
+
+One more feature of the run of \cref{proximal:ex:lasso} is visible in
+\cref{proximal:fig:fista}: the errors of FISTA, and its distances to
+the minimizer, do not decrease at every step.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.8cm, height=4.9cm, xmin=78, xmax=96, ymin=0.05,
+    ymax=0.1, xlabel={iteration $k$}, xtick={78,80,82,84,86,88,90,92,94,96},
+    ytick={0.06,0.07,0.08,0.09},
+    yticklabels={$0.06$,$0.07$,$0.08$,$0.09$},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[bookexample, very thick, mark=*, mark size=1.2pt]
+    table[x=k, y=fista] {figures/proximal-zoom.dat};
+  \addplot[only marks, mark=*, mark size=2pt, bookpitfall]
+    coordinates {(86,\prxFistaUpBefore) (87,\prxFistaUpAfter)};
+  \draw[thin, bookpitfall] (axis cs:87.1,0.0728) -- (axis cs:89.2,0.083);
+  \node[font=\scriptsize, bookpitfall, anchor=south west] at
+    (axis cs:88.4,0.083) {the error increases};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=7.8cm, height=4.9cm, xmin=0, xmax=400,
+    ymin=1e-3, ymax=1e2, xlabel={iteration $k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none,
+      at={(0.04,0.05)}, anchor=south west, row sep=-1pt},
+    legend cell align=left]
+  \addplot[bookaccent, very thick] table[x=k, y=ista]
+    {figures/proximal-fista-dist.dat};
+  \addlegendentry{ISTA}
+  \addplot[bookexample, very thick] table[x=k, y=fista]
+    {figures/proximal-fista-dist.dat};
+  \addlegendentry{FISTA}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Run of \cref{proximal:ex:lasso}. Left: the error
+$F(x_k)-F_\star$ of FISTA on the iterations $78$ to $96$, on a linear
+scale; from the iteration $\prxFistaUpStep$ to the next one (red dots)
+it increases from $\prxFistaUpBefore$ to $\prxFistaUpAfter$. Right: the
+squared distances $\norm{x_k-\xs}^2$ to the computed minimizer for
+$k\le400$, on a logarithmic scale. For ISTA (blue) they never increase
+(\cref{proximal:thm:proximal-gradient}(ii)); for FISTA (orange) they
+oscillate: the first increase is from $\prxFistaDistBefore$ at
+$k=\prxFistaDistUpStep$ to $\prxFistaDistAfter$ at the next
+iteration.}
+\label{proximal:fig:fista}
+\end{figure}
 
 \begin{pitfall}[FISTA is not a descent method]
 \pagelabel{proximal:pit:monotone}
@@ -3259,91 +3450,61 @@ run when $F$ increases, or comparing two consecutive values to decide
 that the method has converged, is therefore not justified for FISTA.
 \end{pitfall}
 
-\begin{figure}[H]
-\noindent
-\begin{tikzpicture}
-\begin{axis}[width=7.8cm, height=5.8cm, xmin=78, xmax=96, ymin=0.05,
-    ymax=0.1, xlabel={iteration $k$}, xtick={78,80,82,84,86,88,90,92,94,96},
-    ytick={0.06,0.07,0.08,0.09},
-    yticklabels={$0.06$,$0.07$,$0.08$,$0.09$},
-    tick label style={font=\scriptsize}, label style={font=\small}]
-  \addplot[bookexample, very thick, mark=*, mark size=1.2pt]
-    table[x=k, y=fista] {figures/proximal-zoom.dat};
-  \addplot[only marks, mark=*, mark size=2pt, bookpitfall]
-    coordinates {(86,\prxFistaUpBefore) (87,\prxFistaUpAfter)};
-  \draw[thin, bookpitfall] (axis cs:87.1,0.0728) -- (axis cs:89.2,0.083);
-  \node[font=\scriptsize, bookpitfall, anchor=south west] at
-    (axis cs:88.4,0.083) {the error increases};
-\end{axis}
-\end{tikzpicture}\hfill
-\begin{tikzpicture}
-\begin{semilogyaxis}[width=7.8cm, height=5.8cm, xmin=0, xmax=400,
-    ymin=1e-3, ymax=1e2, xlabel={iteration $k$},
-    tick label style={font=\scriptsize}, label style={font=\small},
-    legend style={font=\scriptsize, draw=none, fill=none,
-      at={(0.04,0.05)}, anchor=south west, row sep=-1pt},
-    legend cell align=left]
-  \addplot[bookaccent, very thick] table[x=k, y=ista]
-    {figures/proximal-fista-dist.dat};
-  \addlegendentry{ISTA}
-  \addplot[bookexample, very thick] table[x=k, y=fista]
-    {figures/proximal-fista-dist.dat};
-  \addlegendentry{FISTA}
-\end{semilogyaxis}
-\end{tikzpicture}
-\caption{FISTA is not monotone (run of \cref{proximal:ex:lasso}).
-Left: the error $F(x_k)-F_\star$ of FISTA on the iterations $78$ to
-$96$, on a linear scale. From the iteration $\prxFistaUpStep$ to the
-next one (red dots) the error increases from $\prxFistaUpBefore$ to
-$\prxFistaUpAfter$. Right: the squared distances $\norm{x_k-\xs}^2$ to
-the computed minimizer, on a logarithmic scale, for the first $400$
-iterations. For ISTA (blue) they never increase, as
-\cref{proximal:thm:proximal-gradient}(ii) states; for FISTA (orange)
-they oscillate: the first increase is from $\prxFistaDistBefore$ at
-$k=\prxFistaDistUpStep$ to $\prxFistaDistAfter$ at the next
-iteration.}
-\label{proximal:fig:fista}
-\end{figure}
-
 % =====================================================================
 \begin{mlthread}[Proximal operators in machine learning]
 \textbf{Sparsity.} The lasso and its relatives add $\lambda\norm x_1$
 to a smooth loss. The proximal gradient method handles the penalty by
 soft thresholding (\cref{proximal:ex:special}(iv)), and its iterates
 have coordinates that are exactly zero, not merely small
-(\cref{proximal:ex:plane}); a subgradient step $x-\eta g$ has no
-mechanism that sets a coordinate exactly to zero. \Cref{ch:models}
+(\cref{proximal:ex:plane}); a subgradient step $x-\eta g$ sets the
+coordinate $i$ to zero only when $x_i=\eta g_i$ exactly. \Cref{ch:models}
 studies the lasso itself: which coordinates vanish, and how the
 solution depends on $\lambda$.
 
-\textbf{Groups and low rank.} The Euclidean norm of a block of
-coordinates, used as a penalty, sets the whole block to zero at once
-(\cref{proximal:ex:closed-forms}(i)): this is how a group of features,
-or all the weights entering a neuron, are removed together. For a
-matrix of parameters, the nuclear norm plays the role of the $\ell^1$
-norm, and its proximal operator, the soft thresholding of the singular
-values (\cref{proximal:prop:nuclear}), lowers the rank: it is the
-basic step of the methods that complete a matrix of ratings from a few
-observed entries.
+\textbf{Groups and low rank.} Split the coordinates into blocks
+$x=(x_{B_1},\dots,x_{B_J})$ and take as penalty the sum of the
+Euclidean norms of the blocks, $\sum_j\norm{x_{B_j}}$. By the
+separable-sum rule (\cref{proximal:prop:calculus}(i)) and
+\cref{proximal:ex:closed-forms}(i), its proximal operator shortens each
+block $z_{B_j}$ by $\gamma$ and sets the block to zero when
+$\norm{z_{B_j}}\le\gamma$: all the coordinates of a block vanish
+together. This is the penalty to choose when the coordinates come in
+groups that should be kept or dropped as a whole, for instance the
+coefficients attached to one feature. For a matrix of parameters, the
+nuclear norm plays the role of the $\ell^1$ norm, and its proximal
+operator, the soft thresholding of the singular values
+(\cref{proximal:prop:nuclear}), lowers the rank. A low rank is what
+one asks of the solution in the \emph{matrix completion} problem,
+where a matrix is to be recovered from some of its entries
+(\emph{Bubeck}, §1.1).
 
 \textbf{Constraints.} Parameters that must be probabilities,
-non-negative numbers or positive semidefinite matrices are handled by
-a projection after each gradient step: on the simplex
+non-negative numbers or positive semidefinite matrices can be handled
+by a projection after each gradient step
+(\cref{proximal:ex:special}(ii)): on the simplex
 (\cref{lagrangian:prop:simplex}), by the ReLU function, or by cutting
 the negative eigenvalues (\cref{proximal:ex:cones}).
 
-\textbf{Weight decay.} For the penalty $\frac c2\norm x^2$, the
+\textbf{The squared norm as a penalty.} Adding
+$\frac c2\norm x^2$ to a loss is Tikhonov regularization, or ridge
+regression when the loss is a least-squares one
+(\emph{Boyd--Vandenberghe}, §6.3.2); in the training of neural
+networks the same penalty goes by the name of \emph{weight decay}. Its
 proximal step multiplies the parameters by $\frac1{1+\eta c}$
 (\cref{proximal:ex:calculus}(ii)), while the gradient step on the
-penalty multiplies them by $1-\eta c$. The two agree to first order in
-$\eta c$, but the first one is a shrinkage for every $\eta c>0$,
-whereas the second one changes the sign of the parameters when
-$\eta c>1$.
+penalty multiplies them by $1-\eta c$. The two factors differ by
+$\frac1{1+\eta c}-(1-\eta c)=\frac{(\eta c)^2}{1+\eta c}$, of second
+order in $\eta c$; but the first one is in $(0,1)$ for every
+$\eta c>0$, whereas the second one is negative when $\eta c>1$: the
+gradient step then changes the sign of every parameter.
 
-\textbf{Smooth losses from non-smooth ones.} The Huber loss of robust
-regression is the Moreau envelope of the absolute value
-(\cref{proximal:ex:huber}): quadratic for small residuals, linear for
-large ones, so that an outlier pulls on the fit with a bounded force.
+\textbf{Smooth losses from non-smooth ones.} The Huber function,
+used as a penalty on the residuals in robust least squares
+(\emph{Boyd--Vandenberghe}, §6.1.2), is the Moreau envelope of the
+absolute value (\cref{proximal:ex:huber}): quadratic for small
+residuals, linear for large ones, with a derivative that stays in
+$[-1,1]$, so that a very large residual (an outlier) weighs on the
+fit no more than a residual equal to $\gamma$.
 More generally a Moreau envelope replaces a loss with kinks by a
 $\frac1\gamma$-smooth one at a distance at most $\frac{\gamma G^2}2$
 (\cref{proximal:prop:approximation}).
