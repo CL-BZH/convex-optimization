@@ -2,6 +2,57 @@
 \addcontentsline{toc}{chapter}{Preface}
 \markboth{Preface}{Preface}
 
-This book studies convex optimization in finite dimension, with proofs, for a
-reader who wants to understand the methods used in machine learning. It is
-being written; \texttt{PLAN.md} in the repository gives the planned contents.
+Many methods of machine learning come down to the minimization of a
+function. When the function and the set of admissible points are convex,
+three things become possible that fail in general: every local minimum is
+a global one; a minimizer can be recognized, even where the function has
+no gradient; and the distance to the optimal value can be bounded by a
+number that one can compute, the value of a second problem called the
+dual. This book develops the theory behind these three facts, and the
+algorithms that rest on it, in $\R^n$ and with complete proofs.
+
+\paragraph{How the book is organized.} Part~I is the geometry of convex
+sets and the analysis of convex functions: separation by hyperplanes,
+subgradients, which replace the gradient at a kink, and conjugate
+functions, which describe a function by its affine minorants. Part~II is
+duality: linear programs first, where everything can be checked by hand,
+then convex problems with their multipliers, then programs with conic
+constraints. Part~III studies the algorithms, each with a proved rate of
+convergence: gradient descent and its acceleration, with lower bounds
+that show how much can be hoped for; mirror descent; proximal methods;
+interior points; splitting methods. Part~IV applies them to machine
+learning: stochastic gradients, sparse and margin models, and optimal
+transport. \Cref{ch:background} lists the results quoted from the other
+books of the series.
+
+\paragraph{Ways through the book.} Chapters~1 to~5 are used everywhere.
+A reader interested first in algorithms can go from \cref{ch:conjugates}
+to \cref{ch:descent,ch:mirror,ch:proximal} and then to
+\cref{ch:stochastic}, and come back to Part~II for
+\cref{ch:interior,ch:splitting}. A reader interested first in duality can
+read Chapters~1 to~8 in order.
+
+\paragraph{How to read the proofs.} A proof longer than a few lines is cut
+into labelled steps, and starts with the idea of the argument. Most
+definitions and results are followed by a small example with numbers; where a hypothesis matters, a second
+example shows what goes wrong without it. The figures that show computed
+quantities (iterates, errors, bounds) are produced by the Python scripts
+in \texttt{tools/}, with fixed random seeds, and the continuous
+integration of the repository reruns them. When an algorithm is run, its
+error is drawn with the bound proved in the text.
+
+\paragraph{Prerequisites.} Linear algebra up to the spectral theorem
+(\emph{Linear and Multilinear Algebra}), sequences, compact sets and
+continuity (\emph{Topology}, \emph{Real Analysis}), and differential
+calculus in $\R^n$ up to Taylor's formula of order two (\emph{Advanced
+Calculus for Machine Learning}). That last book proves some
+results of this one for functions of class $C^2$; they are extended here
+to functions without derivatives. \Cref{ch:stochastic} uses conditional
+expectation (\emph{Measure Theory}).
+
+\paragraph{Sources.} Each chapter ends with a box giving the matching
+sections of the textbooks that it follows: Boyd--Vandenberghe and
+Gallier--Quaintance for the theory and duality; Krantz and Moklyachuk for
+convex analysis; Nesterov, Bubeck and Beck for the algorithms and their
+rates; Peyré--Cuturi for optimal transport. Nothing is copied from them:
+the statements, proofs, examples and exercises are written for this book.
