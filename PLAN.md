@@ -163,11 +163,11 @@ Statements, proofs, examples and exercises are our own.
 | Linear Programs | written | written | done | - |
 | Lagrangian Duality | written | written | done | - |
 | Fenchel Duality and Conic Programs | written | written | done | - |
-| Gradient Descent, Lower Bounds, Acceleration | planned | - | - | - |
-| Subgradient Methods and Mirror Descent | planned | - | - | - |
-| Proximal Methods | planned | - | - | - |
-| Newton's Method and Interior Points | planned | - | - | - |
-| Splitting Methods | planned | - | - | - |
+| Gradient Descent, Lower Bounds, Acceleration | written | written | in progress | - |
+| Subgradient Methods and Mirror Descent | written | written | in progress | - |
+| Proximal Methods | written | written | in progress | - |
+| Newton's Method and Interior Points | written | written | in progress | - |
+| Splitting Methods | written | written | in progress | - |
 | Stochastic Gradient Methods | planned | - | - | - |
 | Sparse and Margin Models | planned | - | - | - |
 | Optimal Transport | planned | - | - | - |
