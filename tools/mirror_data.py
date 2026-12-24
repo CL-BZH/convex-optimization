@@ -217,10 +217,12 @@ assert np.all(bestc <= boundc)
 assert np.all(np.diff(dist) <= 1e-12)       # distances do not increase
 
 idx = np.unique(np.round(np.logspace(0, np.log10(K2), 70)).astype(int))
+# Polyak's values are written with the floor 1e-6, far below the frame of
+# the figure: nearer to machine precision they depend on the platform
 write_dat("mirror-rates.dat",
           "k besta avga bounda bestb avgb boundb bestc boundc",
           [(j, besta[j - 1], avga[j - 1], bounda[j - 1], bestb[j - 1],
-            avgb[j - 1], boundb[j - 1], max(bestc[j - 1], 1e-16),
+            avgb[j - 1], boundb[j - 1], max(bestc[j - 1], 1e-6),
             boundc[j - 1]) for j in idx], fmt="%.5e")
 mac["mirRatesN"] = "%d" % N2
 mac["mirRatesM"] = "%d" % M2
