@@ -10,7 +10,8 @@ method, and are the prices of the constraints.}
 \esssection{Linear programs and their forms}
 
 \begin{essdef}[2]{Linear program}{linear:def:program}
-Data: $c\in\R^n$, a $p\times n$ matrix $G$ with rows $g_1,\dots,g_p$, $h\in\R^p$,
+Data: $c\in\R^n$, a $p\times n$ matrix $G$ with rows $g_1,\dots,g_p$,
+$h\in\R^p$,
 a $q\times n$ matrix $A$ and $b\in\R^q$. All programs are minimizations: to
 maximize $\inner cx$, minimize $\inner{-c}x$.
 \begin{center}
@@ -31,12 +32,15 @@ feasible $\bar x$ with $\inner c{\bar x}=p_\star$.
 \end{essdef}
 
 \begin{essthm}[2]{Existence of an optimal solution}{linear:thm:existence}
-A linear program that is feasible and whose cost is bounded below on the feasible
+A linear program that is feasible and whose cost is bounded below on the
+feasible
 set has an optimal solution. So a linear program is infeasible, or unbounded, or
-has an optimal solution, and nothing else can happen. The reason is that a linear
+has an optimal solution, and nothing else can happen. The reason is that a
+linear
 function bounded on a polyhedron attains its bound
 (\bk{separation:cor:lp-attained}). For other closed convex sets this fails: the
-cost $x_2$ on $\{x\in\R^2:x_1>0,\ x_1x_2\ge1\}$ has the infimum $0$, not attained
+cost $x_2$ on $\{x\in\R^2:x_1>0,\ x_1x_2\ge1\}$ has the infimum $0$, not
+attained
 (p.~\pageref*{book-linear:ex:not-attained} of the book).
 \innumbers{on the strip $\{x\in\R^2:x_1-x_2\le1,\ -x_1+x_2\le2\}$ the cost
 $-x_1-x_2$ is unbounded below, and $x_1-x_2$ has the minimum $-2$ at all the
@@ -66,11 +70,14 @@ solutions give those of the first (\bk{linear:prop:forms}).
 \esssection{Corners of the standard form}
 
 \begin{essdef}[2]{Basis, basic feasible solution}{linear:def:basic}
-Let $A$ be a $q\times n$ matrix of rank $q\ge1$ with columns $a_1,\dots,a_n$, and
+Let $A$ be a $q\times n$ matrix of rank $q\ge1$ with columns $a_1,\dots,a_n$,
+and
 $b\in\R^q$. A basis is a set $B$ of $q$ indices such that the columns $a_j$,
-$j\in B$, are linearly independent; $A_B$ is the invertible $q\times q$ matrix of
+$j\in B$, are linearly independent; $A_B$ is the invertible $q\times q$ matrix
+of
 these columns and $x_B$ the vector of the coordinates $x_j$, $j\in B$. The basic
-solution of $B$ is the point with $x_B=A_B^{-1}b$ and $x_j=0$ for $j\notin B$. If
+solution of $B$ is the point with $x_B=A_B^{-1}b$ and $x_j=0$ for $j\notin B$.
+If
 $x\ge0$ it is a basic feasible solution, non-degenerate if $x_j>0$ for every
 $j\in B$. The rank condition costs nothing: if $Ax=b$ has a solution, redundant
 equations can be deleted (\bk{linear:rem:rank}).
@@ -90,10 +97,12 @@ $P=\{x\in\R^n:Ax=b,\ x\ge0\}$.
         are linearly independent (\bk{linear:lem:support}). So $P$ has at most
         $\binom nq$ extreme points, each with at most $q$ non-zero coordinates.
   \item If $P\ne\varnothing$, then $P$ has a basic feasible solution.
-  \item If the infimum $p_\star$ of $\inner c\cdot$ over $P$ is finite, some basic
+  \item If the infimum $p_\star$ of $\inner c\cdot$ over $P$ is finite, some
+        basic
         feasible solution is optimal.
 \end{tight}
-Consequence: a system $Ax=b$, $x\ge0$ that has a solution has one with at most $q$
+Consequence: a system $Ax=b$, $x\ge0$ that has a solution has one with at most
+$q$
 non-zero coordinates; minimizing $\sum_j\abs{x_j}$ subject to $Ax=b$ has a
 solution with at most $q$ non-zero coordinates (\exr{linear:exr:sparse}).
 \end{essthm}
@@ -101,12 +110,14 @@ solution with at most $q$ non-zero coordinates (\exr{linear:exr:sparse}).
 \begin{essproof}[2]{Slide along the support until a coordinate vanishes}{linear:thm:vertices}
 In the setting of \bk{linear:thm:vertices}, let $\bar x$ be an optimal solution
 with the fewest positive coordinates. If the columns of its support were
-dependent, there would be $\delta\ne0$ with $A\delta=0$, zero outside the support.
+dependent, there would be $\delta\ne0$ with $A\delta=0$, zero outside the
+support.
 For $t$ small, $\bar x\pm t\delta$ are feasible; as $\bar x$ is optimal,
 $\inner c\delta=0$, so all these points are optimal. Increasing $t$ until a
 coordinate of $\bar x+t\delta$ or $\bar x-t\delta$ reaches $0$ gives an optimal
 solution with fewer positive coordinates: a contradiction. So the columns of the
-support are independent, and completing them into a basis of $\R^q$ makes $\bar x$
+support are independent, and completing them into a basis of $\R^q$ makes $\bar
+x$
 a basic feasible solution.
 \end{essproof}
 
@@ -119,22 +130,28 @@ The dual of ``minimize $\inner cx$ subject to $Gx\le h$, $Ax=b$''
   \text{maximize}\quad-\inner h\lambda-\inner b\nu\quad\text{subject to}\quad
   G\tp\lambda+A\tp\nu+c=0,\quad\lambda\ge0,
 \]
-with one multiplier $\lambda_i\ge0$ per inequality and one $\nu_k$ of any sign per
-equality; $d_\star$ is its optimal value ($-\infty$ if no pair $(\lambda,\nu)$ is
-feasible). The dual of the standard form ``minimize $\inner cx$ subject to $Ax=b$,
+with one multiplier $\lambda_i\ge0$ per inequality and one $\nu_k$ of any sign
+per
+equality; $d_\star$ is its optimal value ($-\infty$ if no pair $(\lambda,\nu)$
+is
+feasible). The dual of the standard form ``minimize $\inner cx$ subject to
+$Ax=b$,
 $x\ge0$'' is ``maximize $-\inner b\nu$ subject to $A\tp\nu+c\ge0$''. The dual of
 the dual is the primal (\bk{linear:prop:dual-dual}).
 \inwords{for $x$ feasible and $\lambda\ge0$, $\inner cx\ge\inner cx+
 \inner\lambda{Gx-h}+\inner\nu{Ax-b}$; if the coefficient of $x$ on the right
 vanishes, the right side is a number, a lower bound of $p_\star$. The dual looks
-for the best one. With $y=-\nu$ the second dual is ``maximize $\inner by$ subject
+for the best one. With $y=-\nu$ the second dual is ``maximize $\inner by$
+subject
 to $A\tp y\le c$'', the form of most books (\bk{linear:rem:signs}).}
 \end{essdef}
 
 \begin{essmethod}[2]{write the dual of a linear program directly}
-Input: a \emph{minimization} with inequalities $\inner{g_i}x\le h_i$ (multiply the
+Input: a \emph{minimization} with inequalities $\inner{g_i}x\le h_i$ (multiply
+the
 $\ge$ by $-1$), equalities $Ax=b$, and signs $x_j\ge0$ on some unknowns. Output:
-the dual, without multipliers for the signs (table of Section~\bk{linear:sec:dual}
+the dual, without multipliers for the signs (table of
+Section~\bk{linear:sec:dual}
 of the book).
 \begin{center}
 \small\renewcommand{\arraystretch}{1.2}
@@ -152,7 +169,8 @@ unknown $x_j\ge0$ & inequality $(G\tp\lambda+A\tp\nu+c)_j\ge0$\\
 \end{center}
 \begin{steps}
   \item Write the data $c,G,h,A,b$, leaving the signs $x_j\ge0$ out of $G$.
-  \item One multiplier per row of $G$ and of $A$; one condition per unknown $x_j$,
+  \item One multiplier per row of $G$ and of $A$; one condition per unknown
+        $x_j$,
         read on the column $j$.
   \item Check weak duality at one feasible point on each side.
 \end{steps}
@@ -164,7 +182,8 @@ Solutions: $x=(2,1)$, $\lambda=\frac23$, $\nu=\frac13$, both values $-3$
 \end{essmethod}
 
 \begin{essthm}[3]{Weak and strong duality}{linear:thm:strong}
-Consider ``minimize $\inner cx$ subject to $Gx\le h$, $Ax=b$'', with at least one
+Consider ``minimize $\inner cx$ subject to $Gx\le h$, $Ax=b$'', with at least
+one
 constraint, its dual ``maximize $-\inner h\lambda-\inner b\nu$ subject to
 $G\tp\lambda+A\tp\nu+c=0$, $\lambda\ge0$'', and their optimal values $p_\star$,
 $d_\star$.
@@ -172,7 +191,8 @@ $d_\star$.
   \item \emph{Weak duality} (\bk{linear:thm:weak}): for $x$ primal feasible and
         $(\lambda,\nu)$ dual feasible, the duality gap is
         $\inner cx-(-\inner h\lambda-\inner b\nu)=\inner\lambda{h-Gx}\ge0$. So
-        $d_\star\le p_\star$ always, and two feasible points with equal values are
+        $d_\star\le p_\star$ always, and two feasible points with equal values
+        are
         both optimal: $(\lambda,\nu)$ is a certificate (\bk{linear:cor:weak}).
   \item \emph{Strong duality:} if both programs are feasible, both have optimal
         solutions and $p_\star=d_\star$. If one of the values is finite, both
@@ -197,21 +217,24 @@ primal infeasible & $p_\star=d_\star=+\infty$ &
 \end{essthm}
 
 \begin{essproof}[3]{The multipliers come from Farkas' lemma}{linear:thm:strong}
-In the setting of \bk{linear:thm:strong}, let $p_\star$ be finite and $\bar x$ an
+In the setting of \bk{linear:thm:strong}, let $p_\star$ be finite and $\bar x$
+an
 optimal solution. As $\bar x$ maximizes $\inner{-c}\cdot$ over the feasible
 polyhedron, $-c$ is in the normal cone at $\bar x$, which by Farkas' lemma is
 generated by the rows $g_i$ of the \emph{active} inequalities and by the rows of
 $A$ and their opposites: $-c=G\tp\lambda+A\tp\nu$ with $\lambda\ge0$ and
 $\lambda_i=0$ if $\inner{g_i}{\bar x}<h_i$. So $(\lambda,\nu)$ is dual feasible,
 and its value is
-$-\inner h\lambda-\inner b\nu=-\inner{G\tp\lambda+A\tp\nu}{\bar x}=p_\star$. If the
+$-\inner h\lambda-\inner b\nu=-\inner{G\tp\lambda+A\tp\nu}{\bar x}=p_\star$. If
+the
 primal is infeasible, a theorem of the alternative gives a direction along which
 the dual objective tends to $+\infty$, provided the dual is feasible.
 \end{essproof}
 
 \begin{essthm}[3]{Complementary slackness and optimality conditions}{linear:thm:slackness}
 Consider ``minimize $\inner cx$ subject to $Gx\le h$, $Ax=b$'' (at least one
-constraint, $g_i$ the rows of $G$) and its dual. A point $x\in\R^n$ is optimal if
+constraint, $g_i$ the rows of $G$) and its dual. A point $x\in\R^n$ is optimal
+if
 and only if there are $\lambda\in\R^p$, $\nu\in\R^q$ with
 (\bk{linear:cor:optimality})
 \begin{tight}
@@ -230,9 +253,11 @@ $\lambda_i(h_i-\inner{g_i}x)$.
 Input: a linear program and a feasible point $x$. Output: a certificate of
 optimality, or a proof that $x$ is not optimal (\bk{linear:cor:optimality}).
 \begin{steps}
-  \item Compute the slacks $h_i-\inner{g_i}x$; set $\lambda_i=0$ for every inactive
+  \item Compute the slacks $h_i-\inner{g_i}x$; set $\lambda_i=0$ for every
+        inactive
         inequality.
-  \item Solve the \emph{linear} system $G\tp\lambda+A\tp\nu=-c$ in the multipliers
+  \item Solve the \emph{linear} system $G\tp\lambda+A\tp\nu=-c$ in the
+        multipliers
         that remain.
   \item If it has a solution with $\lambda\ge0$, then $x$ is optimal and
         $(\lambda,\nu)$ is dual optimal. If not, $x$ is not optimal; a
@@ -253,17 +278,20 @@ $x_1+2x_2\le7$ (labour), $x_2\le3$ (material), $x\ge0$.
         $0,20,23,17,12$. The best plan is $(3,2)$; $p_\star=-23$ for the
         minimization of $-5x_1-4x_2$.
   \item \emph{Dual} (\bk{linear:ex:production-dual}): minimize
-        $8\lambda_1+7\lambda_2+3\lambda_3$ subject to $2\lambda_1+\lambda_2\ge5$,
+        $8\lambda_1+7\lambda_2+3\lambda_3$ subject to
+        $2\lambda_1+\lambda_2\ge5$,
         $\lambda_1+2\lambda_2+\lambda_3\ge4$, $\lambda\ge0$. A buyer sets the
         cheapest prices of the resources that the workshop accepts.
-  \item \emph{Certificate} (\bk{linear:ex:certificate}): twice the first constraint
+  \item \emph{Certificate} (\bk{linear:ex:certificate}): twice the first
+        constraint
         plus the second gives $5x_1+4x_2\le2\cdot8+7=23$; $\lambda=(2,1,0)$.
   \item \emph{Slackness} (\bk{linear:ex:slackness}): material is left over, so
         $\lambda_3=0$; $x_1,x_2>0$ give two equalities,
         $2\lambda_1+\lambda_2=5$ and $\lambda_1+2\lambda_2=4$.
   \item \emph{Simplex} (\bk{linear:ex:simplex}): costs $0\to-20\to-23$ through
         $(0,0),(4,0),(3,2)$.
-  \item \emph{Prices} (\bk{linear:ex:prices}): one more machine hour brings $2$, one
+  \item \emph{Prices} (\bk{linear:ex:prices}): one more machine hour brings $2$,
+        one
         more hour of labour $1$, more material nothing.
 \end{tight}
 \end{essex}
@@ -272,25 +300,32 @@ $x_1+2x_2\le7$ (labour), $x_2\le3$ (material), $x\ge0$.
 \esssection{The simplex method}
 
 \begin{essmethod}[2]{one step of the simplex method}
-Input: ``minimize $\inner cx$ subject to $Ax=b$, $x\ge0$'', $A$ a $q\times n$ matrix
-of rank $q$ with columns $a_j$, and a feasible basis $B$; $c_B$ is the vector of the
+Input: ``minimize $\inner cx$ subject to $Ax=b$, $x\ge0$'', $A$ a $q\times n$
+matrix
+of rank $q$ with columns $a_j$, and a feasible basis $B$; $c_B$ is the vector of
+the
 $c_j$, $j\in B$ (\bk{linear:prop:simplex-step}).
 \begin{steps}
-  \item Solve $A_Bx_B=b$ (the corner $x$) and $A_B\tp\nu=-c_B$ (the multipliers);
+  \item Solve $A_Bx_B=b$ (the corner $x$) and $A_B\tp\nu=-c_B$ (the
+        multipliers);
         compute the reduced costs $r_j=c_j+\inner{a_j}\nu$, which are $0$ for
         $j\in B$. For every $\tilde x$ with $A\tilde x=b$,
         $\inner c{\tilde x}=\inner cx+\sum_{j\notin B}r_j\tilde x_j$.
   \item If $r\ge0$, stop: $x$ is optimal and $\nu$ is dual optimal.
-  \item If not, choose $k$ with $r_k<0$ (it enters) and solve $A_B\alpha=a_k$. When
+  \item If not, choose $k$ with $r_k<0$ (it enters) and solve $A_B\alpha=a_k$.
+        When
         $x_k$ grows by $t$, $x_B$ becomes $x_B-t\alpha$ and the cost changes by
         $tr_k<0$.
   \item If $\alpha\le0$, stop: the program is unbounded.
-  \item Ratio test: $t_\star=\min\{x_j/\alpha_j:j\in B,\ \alpha_j>0\}$, attained at
-        $\ell$ (it leaves). The new basis is $(B\setminus\{\ell\})\cup\{k\}$, and
+  \item Ratio test: $t_\star=\min\{x_j/\alpha_j:j\in B,\ \alpha_j>0\}$, attained
+        at
+        $\ell$ (it leaves). The new basis is $(B\setminus\{\ell\})\cup\{k\}$,
+        and
         the cost drops by $t_\star\abs{r_k}$.
 \end{steps}
 Cost per step: three systems with the $q\times q$ matrix $A_B$ and the products
-$\inner{a_j}\nu$, $j\notin B$. First basis: the slack variables if the program is
+$\inner{a_j}\nu$, $j\notin B$. First basis: the slack variables if the program
+is
 $Gx\le h$, $x\ge0$ with $h\ge0$; if not, an auxiliary program
 (\bk{linear:rem:phase-one}).
 \innumbers{in the production problem (\bk{linear:ex:production}), at the corner
@@ -302,14 +337,19 @@ $s_2$ leaves, and the cost goes from $-20$ to $-23$.}
 \begin{essthm}[1]{The simplex method stops}{linear:thm:simplex}
 If $A$ has rank $q$ and every basic feasible solution is non-degenerate, the
 simplex method, started from any feasible basis, stops after at most
-$\binom nq-1$ changes of basis: at an optimal basic feasible solution with a dual
+$\binom nq-1$ changes of basis: at an optimal basic feasible solution with a
+dual
 optimal solution, or with a proof that $p_\star=-\infty$. The reason is that the
 cost decreases strictly, so no basis comes back. At a degenerate corner the step
-$t_\star$ can be $0$ and the method can cycle; Bland's rule (smallest index for the
+$t_\star$ can be $0$ and the method can cycle; Bland's rule (smallest index for
+the
 entering and for the leaving variable) excludes this (quoted in the book,
-p.~\pageref*{book-linear:pit:degenerate-step}). In practice the number of steps is
-typically proportional to $q$, but it is $2^N-1$ on the examples of Klee and Minty,
-with $N$ unknowns $x_j\ge0$ and $N$ other inequalities, for the rule of the most negative reduced cost
+p.~\pageref*{book-linear:pit:degenerate-step}). In practice the number of steps
+is
+typically proportional to $q$, but it is $2^N-1$ on the examples of Klee and
+Minty,
+with $N$ unknowns $x_j\ge0$ and $N$ other inequalities, for the rule of the most
+negative reduced cost
 (\bk{linear:rem:steps}, quoted).
 \end{essthm}
 
@@ -327,8 +367,10 @@ In standard form, with $A$ of rank $q$, if an optimal basic feasible solution of
 basis $B$ is non-degenerate, the dual optimal solution $\bar\nu$ is unique and
 $v(0,w)=p_\star-\inner{\bar\nu}w$ for all $w$ small enough; the same basis stays
 optimal, with $x_B=A_B^{-1}(b+w)$.
-\innumbers{in the production problem (\bk{linear:ex:production}) with $h_1$ machine
-hours, the best profit is $\min\{4h_1,\frac52h_1+\frac92,2h_1+7,35\}$, one line per
+\innumbers{in the production problem (\bk{linear:ex:production}) with $h_1$
+machine
+hours, the best profit is $\min\{4h_1,\frac52h_1+\frac92,2h_1+7,35\}$, one line
+per
 corner of the dual. The price is $2$ for $5<h_1<14$; at the kink $h_1=14$ every
 price in $[0,2]$ is dual optimal
 (p.~\pageref*{book-linear:par:four-slopes} of the book).}
@@ -343,12 +385,15 @@ $\simplex k=\{z\in\R^k:z\ge0,\ \sum_iz_i=1\}$. Then
   =\max_{y\in\simplex n}\min_{x\in\simplex m}\inner x{My}=\theta ,
 \]
 all attained, and there are optimal strategies $\bar x,\bar y$ with
-$\inner{\bar x}{My}\le\theta\le\inner x{M\bar y}$ for all $x,y$. The two sides are
-dual linear programs: minimize $\tau$ subject to $(M\tp x)_j\le\tau$ for all $j$,
+$\inner{\bar x}{My}\le\theta\le\inner x{M\bar y}$ for all $x,y$. The two sides
+are
+dual linear programs: minimize $\tau$ subject to $(M\tp x)_j\le\tau$ for all
+$j$,
 $x\in\simplex m$; maximize $\kappa$ subject to $(My)_i\ge\kappa$ for all $i$,
 $y\in\simplex n$. If $M\tp=-M$, then $\theta=0$ (\exr{linear:exr:rps}).
 \innumbers{for $M=\begin{psmallmatrix}3&-1\\-2&1\end{psmallmatrix}$,
-$\theta=\frac17$, $\bar x=(\frac37,\frac47)$, $\bar y=(\frac27,\frac57)$; without
+$\theta=\frac17$, $\bar x=(\frac37,\frac47)$, $\bar y=(\frac27,\frac57)$;
+without
 random choices $\min_i\max_jM_{ij}=1$ and $\max_j\min_iM_{ij}=-1$
 (\bk{linear:ex:game}).}
 \end{essthm}
@@ -359,17 +404,21 @@ random choices $\min_i\max_jM_{ij}=1$ and $\max_j\min_iM_{ij}=-1$
 \begin{esspitfall}
 \begin{tight}
   \item ``One solution is a corner'' is a statement about the standard form (or
-        $Gx\le h$, $x\ge0$, \bk{linear:cor:vertex-inequality}). In inequality form
-        there may be no corner: the strip $x_1-x_2\le1$, $-x_1+x_2\le2$ of $\R^2$
+        $Gx\le h$, $x\ge0$, \bk{linear:cor:vertex-inequality}). In inequality
+        form
+        there may be no corner: the strip $x_1-x_2\le1$, $-x_1+x_2\le2$ of
+        $\R^2$
         contains lines (p.~\pageref*{book-linear:pit:no-vertex} of the book).
   \item At a degenerate corner a negative reduced cost does not prove that the
-        corner is not optimal (p.~\pageref*{book-linear:pit:degenerate-step} of the
+        corner is not optimal (p.~\pageref*{book-linear:pit:degenerate-step} of
+        the
         book).
   \item Signs: in this book $\nu$ is the multiplier of $Ax-b=0$, so in standard
         form the price of the right-hand side $b$ is $-\bar\nu$: $v$ has the
         gradient $-\bar\nu$. A maximization must be turned into a minimization
         before the table is used.
-  \item Strong duality without a hypothesis is special to linear constraints: with
+  \item Strong duality without a hypothesis is special to linear constraints:
+        with
         other convex constraints there can be a gap, or no multiplier, or no
         solution (p.~\pageref*{book-linear:pit:strong} of the book, and
         Chapters~\bk{ch:lagrangian} and~\bk{ch:conic}).
@@ -380,21 +429,26 @@ random choices $\min_i\max_jM_{ij}=1$ and $\max_j\min_iM_{ij}=-1$
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{linear:exr:graphical} and \exr{linear:exr:simplex}: the same problem by
-        corners, by its dual and by the simplex method. Maximize $2x_1+3x_2$ subject
+  \item \exr{linear:exr:graphical} and \exr{linear:exr:simplex}: the same
+        problem by
+        corners, by its dual and by the simplex method. Maximize $2x_1+3x_2$
+        subject
         to $x_1+x_2\le4$, $x_1+3x_2\le6$, $x\ge0$: solution $(3,1)$, value $9$,
         $\lambda=(\frac32,\frac12)$ (\stars{3}).
   \item \exr{linear:exr:slackness-test}: test a candidate by slackness
         (\stars{3}).
-  \item \exr{linear:exr:farkas}: Farkas' lemma follows from strong duality, so the
+  \item \exr{linear:exr:farkas}: Farkas' lemma follows from strong duality, so
+        the
         two are equivalent (\stars{2}).
-  \item \exr{linear:exr:sparse}: solutions with at most $q$ non-zero coordinates; the
+  \item \exr{linear:exr:sparse}: solutions with at most $q$ non-zero
+        coordinates; the
         $\ell^1$ norm as a linear program (\stars{2}).
   \item \exr{linear:exr:chebyshev}: write a dual;
         $\min_x\norm{Ax-b}_\infty=\max\{\inner by:A\tp y=0,\ \norm y_1\le1\}$
         (\stars{2}).
   \item \exr{linear:exr:rps}: a symmetric game has the value $0$ (\stars{1}).
-  \item \exr{linear:exr:labour}: the profit as a function of a right-hand side, and
+  \item \exr{linear:exr:labour}: the profit as a function of a right-hand side,
+        and
         all the dual solutions at a kink (\stars{2}).
 \end{tight}
 \end{essexercises}

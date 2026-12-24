@@ -1,9 +1,12 @@
 % Essentials of Chapter 7: Lagrangian Duality
 \input{figures/lagrangian-data}%
-\esschapter{ch:lagrangian}{Lagrangian Duality}{Charge a price for the violation of
+\esschapter{ch:lagrangian}{Lagrangian Duality}{Charge a price for the violation
+of
 each constraint and minimize without constraints: every choice of prices gives a
-lower bound of the optimal value. The dual problem looks for the best bound. For a
-convex problem with a point that satisfies the constraints strictly, the best bound
+lower bound of the optimal value. The dual problem looks for the best bound. For
+a
+convex problem with a point that satisfies the constraints strictly, the best
+bound
 is exact and is attained; the best prices are the multipliers of the KKT
 conditions, and the slopes, with the sign changed, of the optimal value as a
 function of the right-hand sides.}
@@ -17,16 +20,19 @@ The convex problem (\bk{lagrangian:def:problem}) is
   f_i(x)\le0\ (i=1,\dots,p),\quad Ax=b ,
 \]
 with $f_0\colon\R^n\to\Rx$ proper and convex, $f_1,\dots,f_p\colon\R^n\to\R$
-convex, $A$ a $q\times n$ matrix and $b\in\R^q$; $p_\star$ is its optimal value. For
+convex, $A$ a $q\times n$ matrix and $b\in\R^q$; $p_\star$ is its optimal value.
+For
 $x\in\dom f_0$, $\lambda\in\R^p$ and $\nu\in\R^q$,
 \[
   \Lag(x,\lambda,\nu)=f_0(x)+\sum_{i=1}^p\lambda_if_i(x)+\inner\nu{Ax-b},\qquad
   \varphi(\lambda,\nu)=\inf_{x\in\dom f_0}\Lag(x,\lambda,\nu)\ \text{ if }
   \lambda\ge0,
 \]
-and $\varphi=-\infty$ if some $\lambda_i<0$. The infimum is over the whole domain of
+and $\varphi=-\infty$ if some $\lambda_i<0$. The infimum is over the whole
+domain of
 the cost, not over the feasible points. The dual problem is to maximize the dual
-function $\varphi$; its value is $d_\star$. A constraint $x\in X$, with $X$ convex,
+function $\varphi$; its value is $d_\star$. A constraint $x\in X$, with $X$
+convex,
 can be put in the cost: $f_0+\chf X$, where $\chf X$ is $0$ on $X$ and $+\infty$
 outside (\bk{lagrangian:rem:form}).
 \end{essdef}
@@ -40,7 +46,8 @@ $\lambda\ge0$ and every $\nu\in\R^q$:
 \]
 The dual function is concave and $-\varphi$ is closed
 (\bk{lagrangian:prop:concave}). The duality gap of the problem is
-$p_\star-d_\star$ (for $p_\star$ finite); strong duality means $d_\star=p_\star$. A
+$p_\star-d_\star$ (for $p_\star$ finite); strong duality means
+$d_\star=p_\star$. A
 \emph{Lagrange multiplier} is a pair with $\lambda\ge0$ and
 $\varphi(\lambda,\nu)=p_\star$ finite: a dual solution of a problem without gap
 (\bk{lagrangian:def:gap}). Stopping test: for $x$ feasible,
@@ -54,18 +61,22 @@ $(1,1)$ (\bk{lagrangian:ex:running-dual}).}
 \begin{essmethod}[2]{compute a dual problem}
 Input: a convex problem. Output: its dual, and a candidate solution.
 \begin{steps}
-  \item Write every inequality as $f_i(x)\le0$, and form $\Lag$ with $\lambda\ge0$ and
+  \item Write every inequality as $f_i(x)\le0$, and form $\Lag$ with
+        $\lambda\ge0$ and
         $\nu$ of any sign.
-  \item Minimize $\Lag$ in $x$ for fixed multipliers: solve $\nabla_x\Lag=0$ for the
+  \item Minimize $\Lag$ in $x$ for fixed multipliers: solve $\nabla_x\Lag=0$ for
+        the
         minimizer $x(\lambda,\nu)$. A part that is affine in $x$ has the infimum
         $-\infty$ unless its slope is $0$: a constraint of the dual.
   \item With equalities only,
         $\varphi(\nu)=-\cj{f_0}(-A\tp\nu)-\inner b\nu$, where $\cj{f_0}$ is the
         conjugate of $f_0$ (\exr{lagrangian:exr:conjugate}).
-  \item Maximize $\varphi$. If $x(\lambda_\star,\nu_\star)$ is feasible and has the
+  \item Maximize $\varphi$. If $x(\lambda_\star,\nu_\star)$ is feasible and has
+        the
         cost $\varphi(\lambda_\star,\nu_\star)$, both are optimal.
 \end{steps}
-\innumbers{least norm (\bk{lagrangian:ex:least-norm}): minimize $\frac12\norm x^2$
+\innumbers{least norm (\bk{lagrangian:ex:least-norm}): minimize $\frac12\norm
+x^2$
 subject to $Ax=b$, $A$ of rank $q$. Here $x(\nu)=-A\tp\nu$,
 $\nu_\star=-(AA\tp)^{-1}b$ and $\xs=A\tp(AA\tp)^{-1}b$. For
 $A=\begin{psmallmatrix}1&1&0\\0&1&1\end{psmallmatrix}$, $b=(3,3)$:
@@ -82,7 +93,8 @@ For the convex problem of \bk{lagrangian:def:dual} let
 \]
 so that $v(0,0)=p_\star$ (\bk{lagrangian:def:value}). The function $v$ is convex
 (where it is $>-\infty$) and non-increasing in $u$. For $\lambda\ge0$ and
-$\nu\in\R^q$, $v(u,w)\ge\varphi(\lambda,\nu)-\inner\lambda u-\inner\nu w$ for all
+$\nu\in\R^q$, $v(u,w)\ge\varphi(\lambda,\nu)-\inner\lambda u-\inner\nu w$ for
+all
 $(u,w)$: $\varphi(\lambda,\nu)$ is the height at which the highest hyperplane of
 slope $-(\lambda,\nu)$ below the graph of $v$ crosses the vertical axis. If
 $p_\star$ is finite:
@@ -90,43 +102,57 @@ $p_\star$ is finite:
   \item $(\lambda,\nu)$ is a Lagrange multiplier if and only if
         $v(u,w)\ge v(0,0)-\inner\lambda u-\inner\nu w$ for all $(u,w)$, that is,
         $-(\lambda,\nu)\in\subd v(0,0)$;
-  \item if some pair is dual feasible, $\varphi(\lambda,\nu)=-\cj v(-\lambda,-\nu)$
-        and $d_\star=v^{**}(0,0)$: there is a gap exactly when the largest closed
-        convex function below $v$ is smaller than $v$ at the origin (\bk{lagrangian:rem:conjugate}).
+  \item if some pair is dual feasible, $\varphi(\lambda,\nu)=-\cj
+        v(-\lambda,-\nu)$
+        and $d_\star=v^{**}(0,0)$: there is a gap exactly when the largest
+        closed
+        convex function below $v$ is smaller than $v$ at the origin
+        (\bk{lagrangian:rem:conjugate}).
 \end{tight}
-\innumbers{for $x_1^2+x_2^2$ and $2-x_1-x_2\le u$, $v(u)=\frac12(2-u)^2$ if $u\le2$
+\innumbers{for $x_1^2+x_2^2$ and $2-x_1-x_2\le u$, $v(u)=\frac12(2-u)^2$ if
+$u\le2$
 and $0$ if $u\ge2$; $v'(0)=-2=-\lambda_\star$ (\bk{lagrangian:ex:value}).}
 \end{essthm}
 
 \begin{essthm}[3]{Strong duality under Slater's condition}{lagrangian:thm:slater}
-Consider the convex problem of \bk{lagrangian:def:dual} with a \emph{finite} optimal
+Consider the convex problem of \bk{lagrangian:def:dual} with a \emph{finite}
+optimal
 value $p_\star$. Suppose that there is a point $\tilde x$ with
 (\bk{lagrangian:def:slater})
 \begin{tight}
-  \item $\tilde x$ in the relative interior of $\dom f_0$ (no condition if $f_0$ is
+  \item $\tilde x$ in the relative interior of $\dom f_0$ (no condition if $f_0$
+        is
         finite on $\R^n$), and $A\tilde x=b$;
   \item $f_i(\tilde x)<0$ for every $i$ for which $f_i$ is not affine, and
         $f_i(\tilde x)\le0$ for the affine $f_i$.
 \end{tight}
 Then $d_\star=p_\star$ and the dual problem has a solution: there is a Lagrange
 multiplier $(\lambda,\nu)$. If $p_\star=-\infty$, then $d_\star=-\infty$ by weak
-duality. The theorem says nothing on the existence of a \emph{primal} solution. If
+duality. The theorem says nothing on the existence of a \emph{primal} solution.
+If
 all the constraints are affine and $f_0$ is finite, a feasible point is enough.
-\innumbers{the constraint $x_1+x_2\ge2$ has the Slater point $(2,2)$; $x^2\le0$ on
-$\R$ has none, since its only feasible point is $0$ (\bk{lagrangian:ex:slater}).}
+\innumbers{the constraint $x_1+x_2\ge2$ has the Slater point $(2,2)$; $x^2\le0$
+on
+$\R$ has none, since its only feasible point is $0$
+(\bk{lagrangian:ex:slater}).}
 \end{essthm}
 
 \begin{essproof}[2]{Separate, then exclude the vertical hyperplane}{lagrangian:thm:slater}
-In the setting of \bk{lagrangian:thm:slater}, with all the inequalities strict at
+In the setting of \bk{lagrangian:thm:slater}, with all the inequalities strict
+at
 $\tilde x$. Let $\mathcal E$ be the set of the $(u,w,s)$ for which some
-$x\in\dom f_0$ has $f_i(x)\le u_i$, $Ax-b=w$ and $f_0(x)\le s$. This set is convex and
+$x\in\dom f_0$ has $f_i(x)\le u_i$, $Ax-b=w$ and $f_0(x)\le s$. This set is
+convex and
 does not meet the half-line $\{(0,0,s):s<p_\star\}$. A hyperplane of normal
-$(\lambda,\nu,\omega)\ne0$ separates them properly; since $\mathcal E$ is stable when
+$(\lambda,\nu,\omega)\ne0$ separates them properly; since $\mathcal E$ is stable
+when
 $u$ and $s$ increase, $\lambda\ge0$ and $\omega\ge0$. If $\omega>0$, divide by
-$\omega$: $\Lag(x,\lambda/\omega,\nu/\omega)\ge p_\star$ for all $x\in\dom f_0$, a
+$\omega$: $\Lag(x,\lambda/\omega,\nu/\omega)\ge p_\star$ for all $x\in\dom f_0$,
+a
 Lagrange multiplier. If $\omega=0$ (vertical hyperplane), the inequality at
 $\tilde x$, where every $f_i(\tilde x)<0$, forces $\lambda=0$, and then, as
-$\tilde x$ is in the relative interior of $\dom f_0$, the hyperplane contains both
+$\tilde x$ is in the relative interior of $\dom f_0$, the hyperplane contains
+both
 sets, which proper separation excludes.
 \end{essproof}
 
@@ -151,16 +177,24 @@ $-\sqrt x$, $x\ge0$ & $x\le0$ & $0$ & $0$ & no Lagrange multiplier &
 \end{tabular}
 \end{center}
 \begin{tight}
-  \item \emph{Gap.} The constraint set is the half-line $x_1=0$, $x_2\ge0$, where the
-        cost is $1$. At $(t,t^3)$ the violation is at most $\frac1{2t}$ and the cost
-        $e^{-t}$: both tend to $0$, so $\varphi\equiv0$. The value function jumps:
+  \item \emph{Gap.} The constraint set is the half-line $x_1=0$, $x_2\ge0$,
+        where the
+        cost is $1$. At $(t,t^3)$ the violation is at most $\frac1{2t}$ and the
+        cost
+        $e^{-t}$: both tend to $0$, so $\varphi\equiv0$. The value function
+        jumps:
         $v(0)=1$, $v(u)=0$ for $u>0$, $v(u)=+\infty$ for $u<0$.
-  \item \emph{No multiplier.} $\varphi(\lambda)=-\frac1{4\lambda}$ for $\lambda>0$:
-        $\varphi(1)=\lagnomultone$, $\varphi(10)=\lagnomultten$, and the supremum $0$
-        is not attained. The value function $v(u)=-\sqrt u$, $u\ge0$, has a vertical
-        tangent at $0$. The solution $x=0$ satisfies no KKT system: stationarity reads
+  \item \emph{No multiplier.} $\varphi(\lambda)=-\frac1{4\lambda}$ for
+        $\lambda>0$:
+        $\varphi(1)=\lagnomultone$, $\varphi(10)=\lagnomultten$, and the
+        supremum $0$
+        is not attained. The value function $v(u)=-\sqrt u$, $u\ge0$, has a
+        vertical
+        tangent at $0$. The solution $x=0$ satisfies no KKT system: stationarity
+        reads
         $1+2\lambda\cdot0=0$.
-  \item \emph{Fourth problem.} The same dual function, although the constraint is
+  \item \emph{Fourth problem.} The same dual function, although the constraint
+        is
         affine: the feasible point $0$ is not in the relative interior of
         $\dom f_0=[0,+\infty)$.
 \end{tight}
@@ -176,14 +210,18 @@ $(x,\lambda,\nu)\in\R^n\times\R^p\times\R^q$ are
   \item primal feasibility: $x\in\dom f_0$, $f_i(x)\le0$, $Ax=b$;
   \item dual feasibility: $\lambda\ge0$;
   \item complementary slackness: $\lambda_if_i(x)=0$ for every $i$;
-  \item stationarity: $0\in\subd f_0(x)+\sum_i\lambda_i\subd f_i(x)+A\tp\nu$, which
+  \item stationarity: $0\in\subd f_0(x)+\sum_i\lambda_i\subd f_i(x)+A\tp\nu$,
+        which
         reads $\nabla f_0(x)+\sum_i\lambda_i\nabla f_i(x)+A\tp\nu=0$ when the
         functions are differentiable at $x$.
 \end{tight}
 \emph{Sufficient, always:} they imply that $x$ is a solution, $(\lambda,\nu)$ a
-Lagrange multiplier, and $p_\star=d_\star=f_0(x)$. \emph{Necessary} if a Lagrange
-multiplier exists: every solution $x$ satisfies them with every Lagrange multiplier.
-So under Slater's condition (\bk{lagrangian:thm:slater}), $x$ is a solution if and
+Lagrange multiplier, and $p_\star=d_\star=f_0(x)$. \emph{Necessary} if a
+Lagrange
+multiplier exists: every solution $x$ satisfies them with every Lagrange
+multiplier.
+So under Slater's condition (\bk{lagrangian:thm:slater}), $x$ is a solution if
+and
 only if some $(\lambda,\nu)$ completes the system.
 \innumbers{minimize $\abs{x_1}+2x_2$ on the unit disc $x_1^2+x_2^2-1\le0$. At
 $(0,-1)$, stationarity is $(\sigma,2)+\lambda(0,-2)=0$ with $\sigma\in[-1,1]$:
@@ -194,14 +232,18 @@ $\sigma=0$, $\lambda=1$. So $(0,-1)$ is a solution, of value $-2$
 \begin{essproof}[3]{A chain of inequalities that closes}{lagrangian:thm:kkt}
 For $x$ feasible and $\lambda\ge0$,
 \[
-  \varphi(\lambda,\nu)\le\Lag(x,\lambda,\nu)=f_0(x)+\sum_i\lambda_if_i(x)\le f_0(x).
+  \varphi(\lambda,\nu)\le\Lag(x,\lambda,\nu)=f_0(x)+\sum_i\lambda_if_i(x)\le
+  f_0(x).
 \]
 The first inequality is an equality if and only if $x$ minimizes
-$\Lag(\,\cdot\,,\lambda,\nu)$, which is stationarity by Fermat's rule and the sum
+$\Lag(\,\cdot\,,\lambda,\nu)$, which is stationarity by Fermat's rule and the
+sum
 rule for subdifferentials (\bk{lagrangian:lem:stationarity}). The second is an
 equality if and only if all the terms $\lambda_if_i(x)\le0$ are $0$, which is
-complementary slackness. So KKT gives $\varphi(\lambda,\nu)=f_0(x)$, and weak duality
-makes both optimal. Conversely, if $x$ is a solution and $(\lambda,\nu)$ a Lagrange
+complementary slackness. So KKT gives $\varphi(\lambda,\nu)=f_0(x)$, and weak
+duality
+makes both optimal. Conversely, if $x$ is a solution and $(\lambda,\nu)$ a
+Lagrange
 multiplier, both ends are $p_\star$, so both inequalities are equalities.
 \end{essproof}
 
@@ -209,33 +251,44 @@ multiplier, both ends are $p_\star$, so both inequalities are equalities.
 \begin{essmethod}[2]{solve a convex problem with the KKT conditions}
 Input: a convex problem. Output: a solution with its multipliers.
 \begin{steps}
-  \item Write the four groups of conditions, with one $\lambda_i$ per inequality.
-  \item Split into cases with $\lambda_if_i(x)=0$: for a constraint $x_i\ge0$, either
-        $x_i>0$ and $\lambda_i=0$, or $x_i=0$ and stationarity gives the condition
+  \item Write the four groups of conditions, with one $\lambda_i$ per
+        inequality.
+  \item Split into cases with $\lambda_if_i(x)=0$: for a constraint $x_i\ge0$,
+        either
+        $x_i>0$ and $\lambda_i=0$, or $x_i=0$ and stationarity gives the
+        condition
         $\lambda_i\ge0$.
-  \item Express each $x_i$ with the multipliers of the equalities. With one equality,
+  \item Express each $x_i$ with the multipliers of the equalities. With one
+        equality,
         one unknown number remains, found by solving one monotone equation.
-  \item Conclude with sufficiency (\bk{lagrangian:thm:kkt}): no Slater point and no
+  \item Conclude with sufficiency (\bk{lagrangian:thm:kkt}): no Slater point and
+        no
         existence theorem is needed to certify the answer.
 \end{steps}
-Guarantee: if Slater's condition holds, no solution is missed. This is how the next
-three problems of this chapter are solved: projection on the simplex, water-filling,
+Guarantee: if Slater's condition holds, no solution is missed. This is how the
+next
+three problems of this chapter are solved: projection on the simplex,
+water-filling,
 largest entropy.
 \end{essmethod}
 
 \begin{essthm}[2]{Normal cone of a set of constraints}{lagrangian:prop:normal-cone}
 Let $C=\{x\in\R^n:f_i(x)\le0\ (i=1,\dots,p),\ Ax=b\}$ with
 $f_i\colon\R^n\to\R$ convex. Suppose that some $\tilde x$ has $A\tilde x=b$,
-$f_i(\tilde x)<0$ for the $f_i$ that are not affine and $f_i(\tilde x)\le0$ for the
-others. For $x\in C$ let $I(x)=\{i:f_i(x)=0\}$ be the active set. The normal cone
+$f_i(\tilde x)<0$ for the $f_i$ that are not affine and $f_i(\tilde x)\le0$ for
+the
+others. For $x\in C$ let $I(x)=\{i:f_i(x)=0\}$ be the active set. The normal
+cone
 $\ncone Cx=\{\xi:\inner\xi{y-x}\le0\text{ for all }y\in C\}$ is
 \[
   \ncone Cx=\Bigl\{\sum_{i\in I(x)}\lambda_ig_i+A\tp\nu:\ \lambda_i\ge0,\
   g_i\in\subd f_i(x),\ \nu\in\R^q\Bigr\}.
 \]
 With this formula, ``$0\in\subd f_0(x)+\ncone Cx$'' is the KKT system.
-\innumbers{for the discs of radius $\sqrt2$ centred at $(\pm1,0)$, the cone at the
-corner $(0,1)$ is $\{\xi:\xi_2\ge\abs{\xi_1}\}$ (\bk{lagrangian:ex:lens}). With the
+\innumbers{for the discs of radius $\sqrt2$ centred at $(\pm1,0)$, the cone at
+the
+corner $(0,1)$ is $\{\xi:\xi_2\ge\abs{\xi_1}\}$ (\bk{lagrangian:ex:lens}). With
+the
 radius $1$, $C=\{0\}$ and the normal cone at $0$ is $\R^2$, but the gradients
 $(\mp2,0)$ generate only a line: no Slater point
 (p.~\pageref*{book-lagrangian:ex:normal-fails} of the book).}
@@ -246,10 +299,13 @@ $(\mp2,0)$ generate only a line: no Slater point
 \begin{essthm}[2]{Projection on the simplex}{lagrangian:prop:simplex}
 Let $\simplex n=\{x\in\R^n:x\ge0,\ \sum_ix_i=1\}$ and $z\in\R^n$. The Euclidean
 projection of $z$ on $\simplex n$ is $x_i=\max\{z_i-\nu_\star,0\}$, where the
-threshold $\nu_\star$ is the only solution of $\sum_i\max\{z_i-\nu,0\}=1$. To find it:
+threshold $\nu_\star$ is the only solution of $\sum_i\max\{z_i-\nu,0\}=1$. To
+find it:
 sort $z_{(1)}\ge\dots\ge z_{(n)}$, let
-$t_k=\frac1k\bigl(\sum_{j\le k}z_{(j)}-1\bigr)$, and let $\rho$ be the largest $k$ with
-$z_{(k)}>t_k$; then $\nu_\star=t_\rho$ and $\rho$ coordinates of $x$ are positive. The
+$t_k=\frac1k\bigl(\sum_{j\le k}z_{(j)}-1\bigr)$, and let $\rho$ be the largest
+$k$ with
+$z_{(k)}>t_k$; then $\nu_\star=t_\rho$ and $\rho$ coordinates of $x$ are
+positive. The
 cost is that of the sort.
 \innumbers{$z=(0.8,0.5,0.1,-0.2)$: $\rho=\lagsimrho$, $\nu_\star=\lagsimnu$,
 $x=(0.65,0.35,0,0)$ (\bk{lagrangian:ex:simplex}).}
@@ -257,18 +313,22 @@ $x=(0.65,0.35,0,0)$ (\bk{lagrangian:ex:simplex}).}
 
 \begin{essex}[1]{Water-filling}{lagrangian:ex:water}
 Maximize $\sum_i\log(\alpha_i+x_i)$ subject to $x\ge0$, $\sum_ix_i=B$, with
-$\alpha_i>0$ and $B>0$. The solution is $x_i=\max\{\ell_\star-\alpha_i,0\}$, where the
+$\alpha_i>0$ and $B>0$. The solution is $x_i=\max\{\ell_\star-\alpha_i,0\}$,
+where the
 level $\ell_\star=\frac1{\nu_\star}$ is the only number with
-$\sum_i\max\{\ell_\star-\alpha_i,0\}=B$: pour the quantity $B$ over floors of heights
+$\sum_i\max\{\ell_\star-\alpha_i,0\}=B$: pour the quantity $B$ over floors of
+heights
 $\alpha_i$.
 \innumbers{$\alpha=(1,2,5)$ and $B=3$: $\ell_\star=3$, $x=(2,1,0)$, value
-$\log45\approx\lagwaterbest$, against $\log36\approx\lagwateruniform$ for the uniform
+$\log45\approx\lagwaterbest$, against $\log36\approx\lagwateruniform$ for the
+uniform
 allocation.}
 \end{essex}
 
 \bookroom{15\baselineskip}
 \begin{essthm}[2]{Largest entropy with a given mean}{lagrangian:prop:entropy}
-Let $a\in\R^n$ and $\min_ia_i<m<\max_ia_i$. Among the probability vectors $x$ with
+Let $a\in\R^n$ and $\min_ia_i<m<\max_ia_i$. Among the probability vectors $x$
+with
 $\inner ax=m$, the entropy $-\sum_ix_i\log x_i$ is largest at the single point
 \[
   \xs=\softmax(-\nu_\star a),\qquad
@@ -280,39 +340,47 @@ equivalently $\inner a\xs=m$. If $m=\max_ia_i$, there may be no multiplier
 (p.~\pageref*{book-lagrangian:ex:entropy-boundary} of the book).
 \innumbers{a die with mean $4.5$: $\nu_\star\approx\lagdienu$; each face is
 $\lagdieratio$ times more likely than the one before, from $\lagdiepa$ to
-$\lagdiepf$; the entropy is $\lagdieentropy$, against $\log6\approx\lagdieuniform$
+$\lagdiepf$; the entropy is $\lagdieentropy$, against
+$\log6\approx\lagdieuniform$
 (\bk{lagrangian:ex:die}).}
 \end{essthm}
 
 \esssection{Sensitivity, saddle points, minimax}
 
 \begin{essthm}[2]{Multipliers are sensitivities}{lagrangian:prop:sensitivity}
-Let the convex problem of \bk{lagrangian:def:dual} have a finite value $p_\star$ and a
+Let the convex problem of \bk{lagrangian:def:dual} have a finite value $p_\star$
+and a
 Lagrange multiplier $(\lambda,\nu)$; let $v(u,w)$ be the optimal value with the
 constraints $f_i(x)\le u_i$, $Ax-b=w$. Then
 $v(u,w)\ge p_\star-\inner\lambda u-\inner\nu w$ for all $(u,w)$:
 \emph{tightening} the constraint $i$ by $t>0$ costs at least $\lambda_it$,
 \emph{relaxing} it by $t$ gains at most $\lambda_it$. The set of the Lagrange
-multipliers is $-\subd v(0,0)$, closed and convex, bounded if and only if $(0,0)$ is
-interior to $\dom v$. If $v$ is differentiable at $(0,0)$, the multiplier is unique
+multipliers is $-\subd v(0,0)$, closed and convex, bounded if and only if
+$(0,0)$ is
+interior to $\dom v$. If $v$ is differentiable at $(0,0)$, the multiplier is
+unique
 and $(\lambda,\nu)=-\nabla v(0,0)$.
 \innumbers{for $x_1^2+x_2^2$ with $x_1+x_2\ge2$, $\lambda=2$. Relaxed to
 $x_1+x_2\ge1.9$: bound $1.8$, true value $\lagrunvtenth$; tightened to
-$x_1+x_2\ge3$: bound $4$, true value $4.5$ (\bk{lagrangian:ex:sensitivity}). At a
+$x_1+x_2\ge3$: bound $4$, true value $4.5$ (\bk{lagrangian:ex:sensitivity}). At
+a
 kink there are several multipliers: $\max\{-x,-2x\}$ subject to $x\le0$ has the
 interval $[1,2]$ (p.~\pageref*{book-lagrangian:ex:kink} of the book).}
 \end{essthm}
 
 \begin{essthm}[2]{Saddle points of the Lagrangian}{lagrangian:thm:saddle}
 For any function $K\colon X\times Y\to\R$ on non-empty sets,
-$\sup_y\inf_xK\le\inf_x\sup_yK$ (\bk{lagrangian:lem:maxmin}): moving second is an
+$\sup_y\inf_xK\le\inf_x\sup_yK$ (\bk{lagrangian:lem:maxmin}): moving second is
+an
 advantage. For the convex problem of \bk{lagrangian:def:dual},
 $p_\star=\inf_{x\in\dom f_0}\sup_{\lambda\ge0,\nu}\Lag$ and
-$d_\star=\sup_{\lambda\ge0,\nu}\inf_{x\in\dom f_0}\Lag$ (\bk{lagrangian:lem:penalty}).
+$d_\star=\sup_{\lambda\ge0,\nu}\inf_{x\in\dom f_0}\Lag$
+(\bk{lagrangian:lem:penalty}).
 For $\xs\in\dom f_0$ and $\lambda_\star\ge0$, the following are equivalent:
 \begin{tight}
   \item $\Lag(\xs,\lambda,\nu)\le\Lag(\xs,\lambda_\star,\nu_\star)\le
-        \Lag(x,\lambda_\star,\nu_\star)$ for all $x\in\dom f_0$, $\lambda\ge0$, $\nu$
+        \Lag(x,\lambda_\star,\nu_\star)$ for all $x\in\dom f_0$, $\lambda\ge0$,
+        $\nu$
         (saddle point);
   \item $\xs$ is a primal solution and $(\lambda_\star,\nu_\star)$ a Lagrange
         multiplier;
@@ -323,17 +391,20 @@ For $\xs\in\dom f_0$ and $\lambda_\star\ge0$, the following are equivalent:
 \bookroom{15\baselineskip}
 \begin{essthm}[2]{Minimax theorem}{lagrangian:thm:minimax}
 Let $X\subset\R^n$, $Y\subset\R^l$ be non-empty, compact and convex, and
-$K\colon X\times Y\to\R$ convex and continuous in $x\in X$ for every $y$, concave and
+$K\colon X\times Y\to\R$ convex and continuous in $x\in X$ for every $y$,
+concave and
 continuous in $y\in Y$ for every $x$. Then $K$ has a saddle point and
 \[
   \min_{x\in X}\max_{y\in Y}K(x,y)=\max_{y\in Y}\min_{x\in X}K(x,y).
 \]
 Matrix games are the case $K(x,y)=\inner x{My}$ on two simplices
 (\bk{lagrangian:rem:games}).
-\innumbers{without concavity in $y$, $K(x,y)=(x-y)^2$ on $[0,1]^2$ has $\max\min=0$
+\innumbers{without concavity in $y$, $K(x,y)=(x-y)^2$ on $[0,1]^2$ has
+$\max\min=0$
 and $\min\max=\frac14$. Without compactness, $K(x,y)=x+y$ on $\R\times\R$ has
 $\sup\inf=-\infty$ and $\inf\sup=+\infty$
-(p.~\pageref*{book-lagrangian:ex:minimax-fails} of the book). For a Lagrangian the set
+(p.~\pageref*{book-lagrangian:ex:minimax-fails} of the book). For a Lagrangian
+the set
 of the multipliers is not compact: Slater's condition replaces compactness.}
 \end{essthm}
 
@@ -342,47 +413,61 @@ of the multipliers is not compact: Slater's condition replaces compactness.}
 
 \begin{esspitfall}
 \begin{tight}
-  \item Without Slater's condition the KKT conditions are still sufficient but no longer
+  \item Without Slater's condition the KKT conditions are still sufficient but
+        no longer
         necessary: ``minimize $x$ subject to $x^2\le0$'' has a solution without
         multiplier (p.~\pageref*{book-lagrangian:ex:no-kkt} of the book).
-  \item A minimizer of the Lagrangian for the best price need not be a solution: for
+  \item A minimizer of the Lagrangian for the best price need not be a solution:
+        for
         $\abs x$ subject to $x\ge1$ and $\lambda=1$, every $x\ge0$ minimizes
         $\abs x+\lambda(1-x)$; feasibility and slackness select $x=1$
         (Section~\bk{lagrangian:sec:kkt} of the book).
-  \item Two uses of ``multiplier'' and of ``gap'': any $\lambda\ge0$ gives a bound, a
-        Lagrange multiplier gives the exact one; $p_\star-d_\star$ belongs to the
+  \item Two uses of ``multiplier'' and of ``gap'': any $\lambda\ge0$ gives a
+        bound, a
+        Lagrange multiplier gives the exact one; $p_\star-d_\star$ belongs to
+        the
         problem, $f_0(x)-\varphi(\lambda,\nu)$ to a pair of points
         (p.~\pageref*{book-lagrangian:pit:multiplier} of the book).
-  \item An equality constraint must be affine: $\{x:r(x)=0\}$ is not convex for a
+  \item An equality constraint must be affine: $\{x:r(x)=0\}$ is not convex for
+        a
         general convex $r$. A constraint $r(x)\ge c$ needs $r$ concave
         (\bk{lagrangian:rem:form}).
-  \item The multipliers need not be unique, even with one constraint: for $\abs x$
+  \item The multipliers need not be unique, even with one constraint: for $\abs
+        x$
         subject to $x\le0$ they form $[0,1]$ (\bk{lagrangian:rem:acml}).
 \end{tight}
 \end{esspitfall}
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{lagrangian:exr:quadratic}: the full circle (dual function, solution, value
+  \item \exr{lagrangian:exr:quadratic}: the full circle (dual function,
+        solution, value
         function). For $(x_1-1)^2+(x_2-2)^2$ subject to $x_1+2x_2\le2$:
         $\lambda_\star=\frac65$, $\xs=(\frac25,\frac45)$, $p_\star=\frac95$,
         $v'(0)=-\frac65$ (\stars{3}).
   \item \exr{lagrangian:exr:ball}: KKT with a curved constraint; the minimum of
-        $\inner cx$ on the unit ball is $-\norm c$, with $\lambda=\frac12\norm c$
+        $\inner cx$ on the unit ball is $-\norm c$, with $\lambda=\frac12\norm
+        c$
         (\stars{3}).
   \item \exr{lagrangian:exr:lp}: the dual of a linear program found again by the
         Lagrangian (\stars{2}).
   \item \exr{lagrangian:exr:conjugate}: duals through conjugates; the dual of
-        ``minimize $\norm x$ subject to $Ax=b$'' is ``maximize $-\inner b\nu$ subject to
+        ``minimize $\norm x$ subject to $Ax=b$'' is ``maximize $-\inner b\nu$
+        subject to
         $\dnorm{A\tp\nu}\le1$'' (\stars{2}).
   \item \exr{lagrangian:exr:penalty}: constraint $r(x)\le\tau$ or penalty
-        $\lambda r(x)$; under Slater's condition $\lambda$ is a multiplier (\stars{2}).
-  \item \exr{lagrangian:exr:simplex-cone}: the normal cone of the simplex; a minimizer of
+        $\lambda r(x)$; under Slater's condition $\lambda$ is a multiplier
+        (\stars{2}).
+  \item \exr{lagrangian:exr:simplex-cone}: the normal cone of the simplex; a
+        minimizer of
         $\inner c\cdot$ puts its mass on the smallest $c_i$ (\stars{2}).
-  \item \exr{lagrangian:exr:alternative}: a theorem of the alternative from Slater's
-        condition: either all $f_i<0$ at some $x$, or $\sum_i\lambda_if_i\ge0$ for some
+  \item \exr{lagrangian:exr:alternative}: a theorem of the alternative from
+        Slater's
+        condition: either all $f_i<0$ at some $x$, or $\sum_i\lambda_if_i\ge0$
+        for some
         $\lambda\ge0$, $\lambda\ne0$ (\stars{1}).
   \item \exr{lagrangian:exr:minimax}: find a saddle point; $(x-1)^2+xy-y^2$ on
-        $[0,2]\times[-1,1]$ has $(\frac45,\frac25)$, value $\frac15$ (\stars{1}).
+        $[0,2]\times[-1,1]$ has $(\frac45,\frac25)$, value $\frac15$
+        (\stars{1}).
 \end{tight}
 \end{essexercises}
