@@ -1125,17 +1125,16 @@ $x\in\dom f$, reads
 \label{functions:eq:vertical}
   \inner a{x-x_0}\le0\qquad\text{for all }x\in\dom f .
 \end{equation}
-Since $x_0\in\ri\dom f$, there is $\rho>0$ with
-$B(x_0,\rho)\cap\aff\dom f\subset\dom f$. Let $x\in\dom f$ with
-$x\ne x_0$, let $\eps=\rho/(2\norm{x-x_0})$ and let
-$y=x_0-\eps(x-x_0)$, the point on the other side of $x_0$. Then
-$y=(1+\eps)x_0-\eps x$ is an affine combination of two points of
-$\dom f$, so $y\in\aff\dom f$, and $\norm{y-x_0}=\eps\norm{x-x_0}=
-\frac\rho2<\rho$; hence $y\in\dom f$. By \eqref{functions:eq:vertical}
-at $y$, $\inner a{y-x_0}=-\eps\inner a{x-x_0}\le0$, that is,
-$\inner a{x-x_0}\ge0$. With \eqref{functions:eq:vertical} at $x$, this
-gives $\inner a{x-x_0}=0$ for every $x\in\dom f$ (for $x=x_0$ both
-sides are $0$). Then, for every
+that is, $\inner ax\le\inner a{x_0}$ on the convex set $\dom f$, with
+equality at the point $x_0$, which is in $\ri\dom f$. A linear function
+cannot touch its upper bound on a convex set at a relative interior
+point unless the function is constant on the set: by
+\cref{separation:lem:touch}, applied to $C=\dom f$, the level
+$\inner a{x_0}$ and the point $z=x_0$,
+\[
+  \inner ax=\inner a{x_0}\qquad\text{for every }x\in\dom f .
+\]
+Then, for every
 $(x,s)\in E$, $\inner ax+\beta s=\inner ax=\inner a{x_0}=
 \inner a{x_0}+\beta f(x_0)$: the inequality
 \eqref{functions:eq:support} is an equality on all of $E$, which
@@ -1215,9 +1214,10 @@ Checking the inequality \eqref{functions:eq:convex} by hand is rarely
 the way to recognize a convex function. In practice a function is seen
 to be convex because it is built from simple convex functions by
 operations that keep convexity. The function minimized in a regularized
-regression, $\norm{Ax-b}^2+\norm x_1$, is convex because norms and
-squares are, and because sums and affine changes of variable keep
-convexity. This section proves the rules.
+regression, $\norm{Ax-b}^2+\norm x_1$, where
+$\norm x_1=\sum_{i=1}^n\abs{x_i}$ is the $\ell^1$ norm, is convex
+because norms and squares are, and because sums and affine changes of
+variable keep convexity. This section proves the rules.
 
 \subsection{Sums, affine changes of variable, suprema, compositions}
 
@@ -1312,8 +1312,7 @@ $z=(1-t)x+ty$ and $s=(1-t)f(x)+tf(y)\in\R$. Then
 \begin{enumerate}
   \item \emph{Least squares with a penalty.} For a $p\times n$ matrix
         $A$, $b\in\R^p$ and $\lambda\ge0$, the function
-        $x\mapsto\norm{Ax-b}^2+\lambda\norm x_1$, where
-        $\norm x_1=\sum_i\abs{x_i}$, is convex on $\R^n$. The norm
+        $x\mapsto\norm{Ax-b}^2+\lambda\norm x_1$ is convex on $\R^n$. The norm
         $u\mapsto\norm u$ on $\R^p$ is convex
         (\cref{functions:ex:first}(ii)) with values in $[0,\infty)$;
         the function $h(s)=s^2$ for $s\ge0$, $h(s)=0$ for $s<0$ is
@@ -1334,11 +1333,18 @@ $z=(1-t)x+ty$ and $s=(1-t)f(x)+tf(y)\in\R$. Then
         $X\in\Sym_n$, the largest eigenvalue is
         $\lambda_{\max}(X)=\max\{u\tp Xu:\norm u=1\}$
         (\acml{Theorem~5.12}). For each fixed $u$, the function
-        $X\mapsto u\tp Xu$ is linear in $X$. So $\lambda_{\max}$ is a
-        supremum of linear functions on the space $\Sym_n$ (a vector
-        space of dimension $\frac{n(n+1)}2$, identified with
-        $\R^{n(n+1)/2}$ by listing the entries on and above the
-        diagonal): a convex function of the matrix, by (iii).
+        $X\mapsto u\tp Xu=\inner X{uu\tp}$ is linear in $X$, by
+        \eqref{sets:eq:quadratic-form}. So $\lambda_{\max}$ is a
+        supremum of linear functions on the space $\Sym_n$ (identified
+        with $\R^{n(n+1)/2}$ as in \cref{sets:sec:psd}): a convex
+        function of the matrix, by (iii). For
+        $X=\bigl(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\bigr)$
+        and $Y=\bigl(\begin{smallmatrix}1&0\\0&-1\end{smallmatrix}
+        \bigr)$: $\lambda_{\max}(X)=3$, $\lambda_{\max}(Y)=1$, and the
+        midpoint $\frac12(X+Y)=\bigl(\begin{smallmatrix}3/2&1/2\\
+        1/2&1/2\end{smallmatrix}\bigr)$ has the eigenvalues
+        $1\pm\frac1{\sqrt2}$ (trace $2$, determinant $\frac12$), so
+        $\lambda_{\max}=1+\frac1{\sqrt2}\approx1.71\le\frac12(3+1)=2$.
   \item \emph{Exponential of a convex function.} If $f$ is convex,
         then $e^f$ (with $e^{+\infty}=+\infty$) is convex, by (iv) with
         $h=\exp$.
@@ -1483,12 +1489,14 @@ function, $\inf_yF(x,y)=-\infty$ for every $x$: the result is not a
 function with values in $\Rx$. The hypothesis $\varphi>-\infty$
 excludes this.
 
-\emph{Closedness.} Let $D=\{(x,y)\in\R^2: y>0,\ xy\ge1\}$, the region
-above a branch of hyperbola; $D$ is closed and convex ($D$ is the
-epigraph of the convex function equal to $1/x$ for $x>0$ and to
-$+\infty$ for $x\le0$, which is closed because its sublevel sets
-$[1/\alpha,\infty)$, $\alpha>0$, and $\emptyset$, $\alpha\le0$, are
-closed). So $F=\chf D$ is closed and convex. For $x>0$ the point
+\emph{Closedness.} Let $D=\{(x,y)\in\R^2: x>0,\ xy\ge1\}$, the region
+above a branch of hyperbola. This set is the closed convex set of the
+pitfall ``The closure does not pass to images''
+(p.~\pageref{sets:pit:closure-image}), whose projection on the first
+axis is not closed; the same fact is read here on functions. As $D$ is
+closed and convex, $F=\chf D$ is closed and convex
+(\cref{functions:ex:first}(iii) and
+\cref{functions:ex:indicator-closed}). For $x>0$ the point
 $(x,1/x)$ is in $D$, so $\varphi(x)=0$; for $x\le0$ no point $(x,y)$
 is in $D$, so $\varphi(x)=+\infty$. Hence $\varphi=\chf{(0,\infty)}$,
 which is convex but not closed (\cref{functions:ex:indicator-closed}).
