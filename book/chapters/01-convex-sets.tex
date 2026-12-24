@@ -7,7 +7,8 @@
 A convex optimization problem asks for the smallest value of a convex
 function over a convex set. Before any function appears, the sets have
 to be understood: the constraint sets of the problems (boxes, balls,
-simplices, sets of positive semidefinite matrices), and later the
+sets of probability vectors, sets of positive semidefinite matrices),
+and later the
 epigraphs and the sets of subgradients of the functions, are all
 convex sets of $\R^n$, and every theorem of this book rests on their
 geometry. This chapter collects the part of that geometry which does
@@ -20,7 +21,8 @@ You will learn:
         convexity;
   \item the convex hull of a set, described from outside (the smallest
         convex set containing it) and from inside (convex
-        combinations);
+        combinations), and the simplices, the convex hulls in which the
+        weights of a point are unique;
   \item cones, conic combinations, and why a cone with finitely many
         generators is closed;
   \item Carath\'eodory's theorem: in $\R^n$, a point of a convex hull
@@ -227,28 +229,18 @@ D$, that is, $(1-t)x+ty\in F^{-1}(D)$.
         sets are the \emph{polyhedra} of \cref{ch:separation}; the left
         panel of \cref{sets:fig:operations} shows one, cut out by five
         half-planes.
-  \item \emph{The probability simplex.} The set
-        \[
-          \simplex k=\Bigl\{\lambda\in\R^k:\lambda_i\ge0
-          \text{ for all }i,\ \sum_{i=1}^k\lambda_i=1\Bigr\}
-        \]
-        is the intersection of the $k$ half-spaces
-        $\{\lambda:\lambda_i\ge0\}$ and of one hyperplane, hence convex.
-        The points of $\simplex k$ are the probability vectors on $k$
-        outcomes. For $k=2$ the set $\simplex2$ is the segment from
-        $(1,0)$ to $(0,1)$, and for $k=3$ the set $\simplex3$ is a
-        triangle with corners $(1,0,0)$, $(0,1,0)$, $(0,0,1)$. The
-        general notion of a simplex is \cref{sets:def:simplex}.
   \item \emph{Ellipsoids.} For an invertible $n\times n$ matrix $M$ and
         $b\in\R^n$, the set $\{Mu+b:\norm u\le1\}$ is the image of the
         closed unit ball by the affine map $u\mapsto Mu+b$, hence convex
         by \cref{sets:prop:operations}(v).
   \item \emph{A sum.} Let $C_1=[0,1]^2$ be the unit square of $\R^2$
-        (the product of two intervals, convex by (iv)) and
+        (the product of two intervals, convex by
+        \cref{sets:prop:operations}(iv)) and
         $C_2=\{y:\norm y\le\frac12\}$. The sum $C_1+C_2$ is the set of
         points $z$ with $\norm{z-x}\le\frac12$ for some point $x$ of the
         square: the square with rounded corners of the right panel of
-        \cref{sets:fig:operations}, convex by (ii). For instance
+        \cref{sets:fig:operations}, convex by
+        \cref{sets:prop:operations}(ii). For instance
         $z=(1.3,1.4)=(1,1)+(0.3,0.4)$ is in $C_1+C_2$, because
         $\norm{(0.3,0.4)}=\sqrt{0.09+0.16}=0.5$. The point
         $w=(1.4,1.4)$ is not: every $x\in C_1$ has $x_1\le1$ and
@@ -358,10 +350,24 @@ is a point
 The numbers $\lambda_i$ are the \emph{weights} of the combination.
 \end{definition}
 
-The weight vector $(\lambda_1,\dots,\lambda_k)$ is a point of the simplex
-$\simplex k$ of \cref{sets:ex:operations}(ii). If a random vector $X$
-takes the value $x_i$ with probability $\lambda_i$, the convex
-combination is the expectation $\E[X]$.
+If a random vector $X$ takes the value $x_i$ with probability
+$\lambda_i$, the convex combination is the expectation $\E[X]$. The
+vectors of weights appear so often that their set has a symbol.
+
+\begin{definition}[The set of weight vectors]
+\label{sets:def:weights}
+For $k\ge1$, let
+\[
+  \simplex k=\Bigl\{\lambda\in\R^k:\lambda_i\ge0
+  \text{ for all }i,\ \sum_{i=1}^k\lambda_i=1\Bigr\}.
+\]
+\end{definition}
+
+The points of $\simplex k$ are the probability vectors on $k$ outcomes.
+The set $\simplex k$ is convex, by \cref{sets:prop:operations}(i): it is
+the intersection of the $k$ half-spaces $\{\lambda:\lambda_i\ge0\}$ and
+of the hyperplane $\{\lambda:\sum_i\lambda_i=1\}$. We shall see its
+shape, and the name of this shape, at the end of the section.
 
 \begin{lemma}[Convex sets contain convex combinations]
 \label{sets:lem:combinations}
@@ -518,6 +524,182 @@ line), closed by the dashed blue segment that joins the two tips of the
 crescent.}
 \label{sets:fig:hulls}
 \end{figure}
+
+\subsection*{Simplices}
+
+Among the polytopes, the simplest are the segments, the triangles and
+the tetrahedra. They are the hulls of $2$, $3$ and $4$ points, provided
+that the points do not lie in a set that is too flat: three points of one
+line do not give a triangle. The next definition states this condition.
+
+\begin{definition}[Affinely independent points]
+\label{sets:def:affinely-independent}
+Points $x_0,x_1,\dots,x_d$ of $\R^n$ are \emph{affinely independent} if
+the $d$ vectors $x_1-x_0,\dots,x_d-x_0$ are linearly independent. (One
+point $x_0$ alone is affinely independent.)
+\end{definition}
+
+Two points are affinely independent if and only if they are different,
+and three points if and only if they are not on one line. The order of
+the points does not matter: \cref{sets:exr:affine-caratheodory}(i) gives
+a condition in which all the points play the same role.
+
+\begin{definition}[Simplex]
+\label{sets:def:simplex}
+Let $d\ge0$ be an integer. A \emph{$d$-dimensional simplex}, or
+\emph{$d$-simplex}, is the convex hull of $d+1$ affinely independent
+points $x_0,\dots,x_d$ of $\R^n$. These points are its
+\emph{vertices}.
+\end{definition}
+
+\bookroom{15\baselineskip}
+\Cref{sets:fig:simplices} shows the simplices of dimension $0$, $1$, $2$ and
+$3$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  % d=0
+  \fill[bookaccent] (0,0.7) circle (2pt);
+  \node[above, font=\small] at (0,0.75) {$x_0$};
+  \node[font=\small] at (0,-0.75) {$d=0$: a point};
+  % d=1
+  \begin{scope}[shift={(2.5,0)}]
+    \draw[bookaccent, very thick] (0,0.3) -- (1.7,1.1);
+    \fill[bookaccent] (0,0.3) circle (2pt) (1.7,1.1) circle (2pt);
+    \node[below, font=\small] at (0,0.25) {$x_0$};
+    \node[above, font=\small] at (1.7,1.15) {$x_1$};
+    \node[font=\small] at (0.85,-0.75) {$d=1$: a segment};
+  \end{scope}
+  % d=2
+  \begin{scope}[shift={(6.1,0)}]
+    \filldraw[bookaccent, very thick, fill=bookaccent!14]
+      (0,0) -- (1.9,0.2) -- (0.8,1.6) -- cycle;
+    \fill[bookaccent] (0,0) circle (2pt) (1.9,0.2) circle (2pt)
+      (0.8,1.6) circle (2pt);
+    \node[left, font=\small] at (-0.05,0) {$x_0$};
+    \node[right, font=\small] at (1.95,0.2) {$x_1$};
+    \node[above, font=\small] at (0.8,1.65) {$x_2$};
+    \node[font=\small] at (0.95,-0.75) {$d=2$: a triangle};
+  \end{scope}
+  % d=3
+  \begin{scope}[shift={(10.2,0)}]
+    \filldraw[bookaccent, very thick, fill=bookaccent!14]
+      (0,0.2) -- (1.2,-0.25) -- (2.1,0.55) -- (1.0,1.7) -- cycle;
+    \draw[bookaccent, very thick] (1.2,-0.25) -- (1.0,1.7);
+    \draw[bookaccent, thick, dashed] (0,0.2) -- (2.1,0.55);
+    \fill[bookaccent] (0,0.2) circle (2pt) (1.2,-0.25) circle (2pt)
+      (2.1,0.55) circle (2pt) (1.0,1.7) circle (2pt);
+    \node[left, font=\small] at (-0.05,0.2) {$x_0$};
+    \node[right, font=\small] at (1.25,-0.3) {$x_1$};
+    \node[right, font=\small] at (2.15,0.55) {$x_2$};
+    \node[above, font=\small] at (1.0,1.75) {$x_3$};
+    \node[font=\small] at (1.05,-0.75) {$d=3$: a tetrahedron};
+  \end{scope}
+\end{tikzpicture}
+\caption{The simplices of dimension $0$, $1$, $2$ and $3$ with their
+vertices. The dashed edge of the tetrahedron is hidden behind the
+solid.}
+\label{sets:fig:simplices}
+\end{figure}
+
+\emph{In a simplex the weights are unique.} By
+\cref{sets:prop:hull-combinations}, every point of the simplex is
+$\sum_{i=0}^d\lambda_ix_i$ with $\lambda_i\ge0$ and
+$\sum_{i=0}^d\lambda_i=1$. Suppose that the weights $\alpha_0,\dots,
+\alpha_d$, also of sum $1$, give the same point. Since
+$\sum_{i=0}^d(\lambda_i-\alpha_i)=1-1=0$,
+\[
+  0=\sum_{i=0}^d(\lambda_i-\alpha_i)x_i
+  =\sum_{i=0}^d(\lambda_i-\alpha_i)x_i
+  -\Bigl(\sum_{i=0}^d(\lambda_i-\alpha_i)\Bigr)x_0
+  =\sum_{i=1}^d(\lambda_i-\alpha_i)(x_i-x_0).
+\]
+The vectors $x_i-x_0$, $1\le i\le d$, are linearly independent, so
+$\lambda_i=\alpha_i$ for $i\ge1$; then
+$\lambda_0=1-\sum_{i\ge1}\lambda_i=\alpha_0$. In the square of
+\cref{sets:ex:hulls}(iii), which is not a simplex, the point $x$ has two
+different lists of weights. The proof did not use the signs of the
+weights: any two lists of sum $1$ that give the same point are equal.
+
+\bookroom{17\baselineskip}
+\Cref{sets:fig:triangle} shows a triangle and, for contrast, three points
+that do not give one; the example computes with both.
+
+\begin{figure}[H]
+\centering
+\noindent
+\begin{tikzpicture}[scale=0.95]
+  \filldraw[bookaccent, very thick, fill=bookaccent!14]
+    (0,0) -- (4,0) -- (1,3) -- cycle;
+  \fill[bookaccent] (0,0) circle (2pt) (4,0) circle (2pt)
+    (1,3) circle (2pt);
+  \node[below, font=\small] at (0,-0.05) {$x_0=(0,0)$};
+  \node[below, font=\small] at (4,-0.05) {$x_1=(4,0)$};
+  \node[above, font=\small] at (1,3.05) {$x_2=(1,3)$};
+  \fill[bookdef] (2,1) circle (2pt);
+  \node[bookdef, right, font=\small] at (2.02,1.0) {$x$};
+  \fill[bookpitfall] (3,3) circle (2pt);
+  \node[bookpitfall, right, font=\small] at (3.05,3) {$y$};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[scale=0.95]
+  \draw[bookexample, very thick] (0,0) -- (3,3);
+  \fill[bookexample] (0,0) circle (2pt) (1.5,1.5) circle (2pt)
+    (3,3) circle (2pt);
+  \node[right, font=\small] at (0.1,-0.05) {$z_0=(0,0)$};
+  \node[right, font=\small] at (1.6,1.45) {$z_1=(1,1)$};
+  \node[right, font=\small] at (3.1,2.95) {$z_2=(2,2)$};
+\end{tikzpicture}
+\caption{Left: the triangle with vertices $x_0,x_1,x_2$ (blue), the point
+$x=(2,1)$ (green) inside and the point $y=(3,3)$ (red) outside. Right
+(larger scale): three points on one line; their hull is only a segment
+(orange).}
+\label{sets:fig:triangle}
+\end{figure}
+
+\begin{example}[A triangle, and three points that do not give one]
+\label{sets:ex:triangle}
+\begin{enumerate}
+  \item \emph{A $2$-simplex.} Let $x_0=(0,0)$, $x_1=(4,0)$, $x_2=(1,3)$.
+        The vectors $x_1-x_0=(4,0)$ and $x_2-x_0=(1,3)$ are linearly
+        independent, because their determinant is
+        $4\cdot3-1\cdot0=12\ne0$. So the three points are affinely
+        independent, and their hull is a triangle.
+  \item \emph{The weights of a point.} For $x=(2,1)$ we look for
+        $\lambda_0+\lambda_1+\lambda_2=1$ with
+        $\lambda_0x_0+\lambda_1x_1+\lambda_2x_2=x$, that is,
+        \[
+          4\lambda_1+\lambda_2=2,\qquad 3\lambda_2=1 .
+        \]
+        So $\lambda_2=\frac13$, $\lambda_1=\frac14\bigl(2-\frac13\bigr)
+        =\frac5{12}$ and $\lambda_0=1-\frac5{12}-\frac4{12}=\frac14$. The
+        three weights are positive: $x$ is in the triangle.
+  \item \emph{A point outside.} For $y=(3,3)$ the equations are
+        $4\lambda_1+\lambda_2=3$ and $3\lambda_2=3$, so $\lambda_2=1$,
+        $\lambda_1=\frac12$ and $\lambda_0=-\frac12$. No other list of
+        sum $1$ gives $y$, and this one has a negative weight; so $y$ is
+        not in the triangle.
+  \item \emph{Three points on a line.} Let $z_0=(0,0)$, $z_1=(1,1)$,
+        $z_2=(2,2)$. Here $z_2-z_0=2(z_1-z_0)$: the points are not
+        affinely independent. Their hull is the segment $[z_0,z_2]$, and
+        the weights are not unique:
+        $z_1=0\,z_0+1\,z_1+0\,z_2=\frac12\,z_0+0\,z_1+\frac12\,z_2$.
+\end{enumerate}
+\end{example}
+
+\emph{The probability simplex.} The set $\simplex k$ of
+\cref{sets:def:weights} is $\conv\{e_1,\dots,e_k\}$, by
+\cref{sets:ex:hulls}(ii). The points $e_1,\dots,e_k$ are affinely
+independent: if $\sum_{i=2}^kc_i(e_i-e_1)=0$, then the $i$-th coordinate
+of the left side is $c_i$ for each $i\ge2$, so every $c_i$ is $0$. So
+$\simplex k$ is a $(k-1)$-simplex with vertices $e_1,\dots,e_k$; it is
+called the \emph{probability simplex}. For $k=2$ the set $\simplex2$ is
+the segment from $(1,0)$ to $(0,1)$, and for $k=3$ the set $\simplex3$ is
+the triangle with corners $(1,0,0)$, $(0,1,0)$, $(0,0,1)$. The weights of
+a point $\lambda=\sum_i\lambda_ie_i$ of $\simplex k$ are its own
+coordinates: for instance
+$(0.2,0.3,0.5)=0.2\,e_1+0.3\,e_2+0.5\,e_3$.
 
 % =====================================================================
 \section{Cones}
@@ -696,27 +878,9 @@ hence a point of $\conv S$ by \cref{sets:prop:hull-combinations}.
 \end{proof}
 
 
-\bookroom{24\baselineskip}
-\begin{example}[Three generated cones]
-\label{sets:ex:generated}
-(i) By \cref{sets:def:conic}, $\cone\{e_1,\dots,e_n\}$ is the set of
-vectors $\sum_i\lambda_ie_i=(\lambda_1,\dots,\lambda_n)$ with
-$\lambda_i\ge0$, that is, the orthant $\R^n_+$.
-
-(ii) In $\R^2$ let $a_1=(1,0)$ and $a_2=(1,1)$
-(\cref{sets:fig:generated}). A conic combination is
-$\lambda_1a_1+\lambda_2a_2=(\lambda_1+\lambda_2,\lambda_2)$, a point $x$
-with $0\le x_2\le x_1$. Conversely, if $0\le x_2\le x_1$, then
-$x=(x_1-x_2)\,a_1+x_2\,a_2$ with coefficients $x_1-x_2\ge0$ and
-$x_2\ge0$. So $\cone\{a_1,a_2\}=\{x\in\R^2:0\le x_2\le x_1\}$. For
-$x=(3,1)$ the coefficients are $3-1=2$ and $1$.
-
-(iii) For the cone $K$ of \cref{sets:ex:cones}(iv), which is not
-convex, $\cone K=\R^2_+$: the points of $K$ have non-negative
-coordinates, so the conic combinations of points of $K$ are in
-$\R^2_+$; and a point $x\in\R^2_+$ is $x_1\,(1,0)+x_2\,(0,1)$, a conic
-combination of two points of $K$.
-\end{example}
+\bookroom{15\baselineskip}
+\Cref{sets:fig:generated} shows a cone generated by two vectors of the
+plane; the second item of the example computes it.
 
 \begin{figure}[H]
 \centering
@@ -739,6 +903,27 @@ $2a_1+a_2=(3,1)$ is reached by the two green arrows, $2a_1$ then
 $a_2$.}
 \label{sets:fig:generated}
 \end{figure}
+
+\begin{example}[Three generated cones]
+\label{sets:ex:generated}
+(i) By \cref{sets:def:conic}, $\cone\{e_1,\dots,e_n\}$ is the set of
+vectors $\sum_i\lambda_ie_i=(\lambda_1,\dots,\lambda_n)$ with
+$\lambda_i\ge0$, that is, the orthant $\R^n_+$.
+
+(ii) In $\R^2$ let $a_1=(1,0)$ and $a_2=(1,1)$
+(\cref{sets:fig:generated}). A conic combination is
+$\lambda_1a_1+\lambda_2a_2=(\lambda_1+\lambda_2,\lambda_2)$, a point $x$
+with $0\le x_2\le x_1$. Conversely, if $0\le x_2\le x_1$, then
+$x=(x_1-x_2)\,a_1+x_2\,a_2$ with coefficients $x_1-x_2\ge0$ and
+$x_2\ge0$. So $\cone\{a_1,a_2\}=\{x\in\R^2:0\le x_2\le x_1\}$. For
+$x=(3,1)$ the coefficients are $3-1=2$ and $1$.
+
+(iii) For the cone $K$ of \cref{sets:ex:cones}(iv), which is not
+convex, $\cone K=\R^2_+$: the points of $K$ have non-negative
+coordinates, so the conic combinations of points of $K$ are in
+$\R^2_+$; and a point $x\in\R^2_+$ is $x_1\,(1,0)+x_2\,(0,1)$, a conic
+combination of two points of $K$.
+\end{example}
 
 \subsection*{Carath\'eodory's theorem for cones}
 
@@ -819,32 +1004,9 @@ Step 2 is a procedure: starting from any conic combination with positive
 coefficients, as long as the vectors used are linearly dependent, one
 step of the procedure removes at least one of them.
 
-\bookroom{30\baselineskip}
-\begin{example}[The reduction at work]
-\label{sets:ex:reduction}
-In $\R^2$ let $a_1=(1,0)$, $a_2=(1,1)$, $a_3=(0,1)$ and
-\[
-  x=2a_1+a_2+3a_3=(2+1,\ 1+3)=(3,4).
-\]
-Three vectors of $\R^2$ are linearly dependent; here $a_1-a_2+a_3=0$,
-so $\gamma=(1,-1,1)$. The positive $\gamma_i$ are $\gamma_1$ and
-$\gamma_3$, with ratios $\lambda_1/\gamma_1=2$ and $\lambda_3/\gamma_3=3$,
-so $\theta=2$ and the new coefficients are
-\[
-  (2-2\cdot1,\ 1-2\cdot(-1),\ 3-2\cdot1)=(0,3,1):\qquad
-  x=3a_2+a_3=(3,3)+(0,1) .
-\]
-The relation $-a_1+a_2-a_3=0$ is as good. With $\gamma=(-1,1,-1)$ the
-only positive $\gamma_i$ is $\gamma_2$, so $\theta=\lambda_2/\gamma_2=1$,
-and the new coefficients are
-\[
-  (2-1\cdot(-1),\ 1-1\cdot1,\ 3-1\cdot(-1))=(3,0,4):\qquad
-  x=3a_1+4a_3=(3,0)+(0,4) .
-\]
-Both results use two linearly independent vectors
-(\cref{sets:fig:reduction}). The theorem promises a short
-representation, not a unique one.
-\end{example}
+\bookroom{22\baselineskip}
+\Cref{sets:fig:reduction} shows the procedure on three vectors of the
+plane; the example gives the computation.
 
 \begin{figure}[H]
 \centering
@@ -878,6 +1040,32 @@ last part of the green path are drawn slightly shifted, so that they do
 not hide the blue path.}
 \label{sets:fig:reduction}
 \end{figure}
+
+\begin{example}[The reduction at work]
+\label{sets:ex:reduction}
+In $\R^2$ let $a_1=(1,0)$, $a_2=(1,1)$, $a_3=(0,1)$ and
+\[
+  x=2a_1+a_2+3a_3=(2+1,\ 1+3)=(3,4).
+\]
+Three vectors of $\R^2$ are linearly dependent; here $a_1-a_2+a_3=0$,
+so $\gamma=(1,-1,1)$. The positive $\gamma_i$ are $\gamma_1$ and
+$\gamma_3$, with ratios $\lambda_1/\gamma_1=2$ and $\lambda_3/\gamma_3=3$,
+so $\theta=2$ and the new coefficients are
+\[
+  (2-2\cdot1,\ 1-2\cdot(-1),\ 3-2\cdot1)=(0,3,1):\qquad
+  x=3a_2+a_3=(3,3)+(0,1) .
+\]
+The relation $-a_1+a_2-a_3=0$ is as good. With $\gamma=(-1,1,-1)$ the
+only positive $\gamma_i$ is $\gamma_2$, so $\theta=\lambda_2/\gamma_2=1$,
+and the new coefficients are
+\[
+  (2-1\cdot(-1),\ 1-1\cdot1,\ 3-1\cdot(-1))=(3,0,4):\qquad
+  x=3a_1+4a_3=(3,0)+(0,4) .
+\]
+Both results use two linearly independent vectors
+(\cref{sets:fig:reduction}). The theorem promises a short
+representation, not a unique one.
+\end{example}
 
 \subsection*{Finitely generated cones are closed}
 
@@ -1433,15 +1621,10 @@ S$, a point of $F(\aff S)$.
 
 
 To compute inside an affine hull of dimension $d$ we use coordinates:
-$d+1$ well-chosen points of the set play the role that a basis plays in
-a vector space.
+$d+1$ affinely independent points of the set
+(\cref{sets:def:affinely-independent}) play the role that a basis plays
+in a vector space.
 
-\begin{definition}[Affinely independent points]
-\label{sets:def:affinely-independent}
-Points $x_0,x_1,\dots,x_d$ of $\R^n$ are \emph{affinely independent} if
-the $d$ vectors $x_1-x_0,\dots,x_d-x_0$ are linearly independent. (One
-point $x_0$ alone is affinely independent.)
-\end{definition}
 
 \bookroom{15\baselineskip}
 \begin{lemma}[Affine coordinates]
@@ -1505,90 +1688,12 @@ affine combination of $x_0,\dots,x_d$ that gives the point $\Phi(c)$.
 For $S=\simplex3$ one can take $x_0=e_1$, $x_1=e_2$, $x_2=e_3$; then
 $\Phi(c_1,c_2)=(1-c_1-c_2,\,c_1,\,c_2)$.
 
-The convex hull of affinely independent points is the simplest convex
-set of its dimension: a segment, a triangle, a tetrahedron, and so on
-(\cref{sets:fig:simplices}).
+\emph{A $d$-simplex has dimension $d$.} Let $C$ be the simplex with
+vertices $x_0,\dots,x_d$. By \cref{sets:prop:affine-hull}(iii),
+$\aff C=\aff\{x_0,\dots,x_d\}$, and by \cref{sets:prop:affine-hull}(i)
+the direction of this affine subspace is the span of the $d$ linearly
+independent vectors $x_1-x_0,\dots,x_d-x_0$.
 
-\begin{definition}[Simplex]
-\label{sets:def:simplex}
-Let $d\ge0$ be an integer. A \emph{$d$-dimensional simplex}, or
-\emph{$d$-simplex}, is the convex hull of $d+1$ affinely independent
-points $x_0,\dots,x_d$ of $\R^n$. These points are its
-\emph{vertices}.
-\end{definition}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[scale=1.0]
-  % d=0
-  \fill[bookaccent] (0,0.7) circle (2pt);
-  \node[above, font=\small] at (0,0.75) {$x_0$};
-  \node[font=\small] at (0,-0.75) {$d=0$: a point};
-  % d=1
-  \begin{scope}[shift={(2.5,0)}]
-    \draw[bookaccent, very thick] (0,0.3) -- (1.7,1.1);
-    \fill[bookaccent] (0,0.3) circle (2pt) (1.7,1.1) circle (2pt);
-    \node[below, font=\small] at (0,0.25) {$x_0$};
-    \node[above, font=\small] at (1.7,1.15) {$x_1$};
-    \node[font=\small] at (0.85,-0.75) {$d=1$: a segment};
-  \end{scope}
-  % d=2
-  \begin{scope}[shift={(6.1,0)}]
-    \filldraw[bookaccent, very thick, fill=bookaccent!14]
-      (0,0) -- (1.9,0.2) -- (0.8,1.6) -- cycle;
-    \fill[bookaccent] (0,0) circle (2pt) (1.9,0.2) circle (2pt)
-      (0.8,1.6) circle (2pt);
-    \node[left, font=\small] at (-0.05,0) {$x_0$};
-    \node[right, font=\small] at (1.95,0.2) {$x_1$};
-    \node[above, font=\small] at (0.8,1.65) {$x_2$};
-    \node[font=\small] at (0.95,-0.75) {$d=2$: a triangle};
-  \end{scope}
-  % d=3
-  \begin{scope}[shift={(10.2,0)}]
-    \filldraw[bookaccent, very thick, fill=bookaccent!14]
-      (0,0.2) -- (1.2,-0.25) -- (2.1,0.55) -- (1.0,1.7) -- cycle;
-    \draw[bookaccent, very thick] (1.2,-0.25) -- (1.0,1.7);
-    \draw[bookaccent, thick, dashed] (0,0.2) -- (2.1,0.55);
-    \fill[bookaccent] (0,0.2) circle (2pt) (1.2,-0.25) circle (2pt)
-      (2.1,0.55) circle (2pt) (1.0,1.7) circle (2pt);
-    \node[left, font=\small] at (-0.05,0.2) {$x_0$};
-    \node[right, font=\small] at (1.25,-0.3) {$x_1$};
-    \node[right, font=\small] at (2.15,0.55) {$x_2$};
-    \node[above, font=\small] at (1.0,1.75) {$x_3$};
-    \node[font=\small] at (1.05,-0.75) {$d=3$: a tetrahedron};
-  \end{scope}
-\end{tikzpicture}
-\caption{The simplices of dimension $0$, $1$, $2$ and $3$ with their
-vertices. The dashed edge of the tetrahedron is hidden behind the
-solid.}
-\label{sets:fig:simplices}
-\end{figure}
-
-The definition gives two facts.
-\begin{itemize}
-  \item \emph{Dimension.} A $d$-simplex has dimension $d$: its
-        affine hull is $\aff\{x_0,\dots,x_d\}$
-        (\cref{sets:prop:affine-hull}(iii)), whose direction is the
-        span of the $d$ linearly independent vectors
-        $x_1-x_0,\dots,x_d-x_0$ (\cref{sets:prop:affine-hull}(i)).
-  \item \emph{Unique weights.} Every point $x$ of the simplex is
-        $x=\sum_{i=0}^d\lambda_ix_i$ with $\lambda_i\ge0$ and
-        $\sum_{i=0}^d\lambda_i=1$ (\cref{sets:prop:hull-combinations}),
-        and these weights are unique: $\lambda_0=1-\sum_{i=1}^d
-        \lambda_i$, so $x=\Phi(\lambda_1,\dots,\lambda_d)$, and $\Phi$
-        is injective (\cref{sets:lem:affine-basis}(ii)). In the square
-        with corners $(0,0)$, $(1,0)$, $(1,1)$, $(0,1)$, which is not a
-        simplex, the weights are not unique: the centre
-        $(\frac12,\frac12)$ is the midpoint of both diagonals.
-\end{itemize}
-
-The probability simplex $\simplex k$ of \cref{sets:ex:operations}(ii)
-is the $(k-1)$-simplex with vertices $e_1,\dots,e_k$, by
-\cref{sets:ex:hulls}. These points are affinely independent: if
-$\sum_{i=2}^kc_i(e_i-e_1)=0$, then the $i$-th coordinate of the left
-side is $c_i$ for each $i\ge2$, so every $c_i$ is $0$. The weights of
-$\lambda\in\simplex k$ are its own coordinates,
-$\lambda=\sum_i\lambda_ie_i$.
 
 \bookroom{11\baselineskip}
 % =====================================================================
@@ -1622,6 +1727,7 @@ follow from the definition.
         $B(x,r)\cap\aff E\subset E$ for every $x\in E$ and $r>0$.
 \end{itemize}
 
+\bookroom{18\baselineskip}
 \Cref{sets:fig:ri-example} shows what the definition gives for a segment
 of the plane; \cref{sets:ex:ri-segment} proves what the picture
 suggests.
@@ -2311,29 +2417,9 @@ $\ri C_1\cap\ri C_2=\varnothing$.}
 \label{sets:fig:ri-intersection}
 \end{figure}
 
-\bookroom{30\baselineskip}
-\begin{pitfall}[The closure does not pass to images]
-\pagelabel{sets:pit:closure-image}
-For closures, only $F(\cl C)\subset\cl F(C)$ holds in general, and
-the image of a closed convex set need not be closed. Let
-$C=\{(x_1,x_2)\in\R^2:x_1>0,\ x_1x_2\ge1\}$, the region above a branch
-of hyperbola (\cref{sets:fig:closure-image}), and
-$F(x_1,x_2)=x_1$. The set $C$ is convex: if $x,y\in C$ and
-$t\in[0,1]$, then $z_1=(1-t)x_1+ty_1>0$, $x_2\ge\frac1{x_1}$ and
-$y_2\ge\frac1{y_1}$, so
-\begin{align*}
-  z_1\bigl((1-t)x_2+ty_2\bigr)
-  &\ge\bigl((1-t)x_1+ty_1\bigr)\Bigl(\frac{1-t}{x_1}+\frac t{y_1}\Bigr)
-  =(1-t)^2+t^2+t(1-t)\Bigl(\frac{x_1}{y_1}+\frac{y_1}{x_1}\Bigr)\\
-  &\ge(1-t)^2+t^2+2t(1-t)=\bigl((1-t)+t\bigr)^2=1,
-\end{align*}
-because $a+\frac1a\ge2$ for $a>0$ (as $a+\frac1a-2=\frac{(a-1)^2}a$).
-The set $C$ is closed: if $x^{(j)}\in C$ and $x^{(j)}\to x$, then
-$x_1\ge0$ and $x_1x_2\ge1$ in the limit, so $x_1\ne0$, hence $x_1>0$.
-The image of $C$ is $F(C)=(0,\infty)$: every $s>0$ is $F(s,\frac1s)$. So
-$F(\cl C)=F(C)=(0,\infty)$ is not closed, and
-$\cl F(C)=[0,\infty)$ is strictly larger.
-\end{pitfall}
+\bookroom{18\baselineskip}
+For closures, the rule for images fails: \cref{sets:fig:closure-image} shows
+a closed convex set whose image by a projection is not closed.
 
 \begin{figure}[H]
 \centering
@@ -2357,6 +2443,29 @@ dashed arrows): the open half-line $x_1>0$, which does not contain its
 end point $0$ (red circle).}
 \label{sets:fig:closure-image}
 \end{figure}
+
+\begin{pitfall}[The closure does not pass to images]
+\pagelabel{sets:pit:closure-image}
+For closures, only $F(\cl C)\subset\cl F(C)$ holds in general, and
+the image of a closed convex set need not be closed. Let
+$C=\{(x_1,x_2)\in\R^2:x_1>0,\ x_1x_2\ge1\}$, the region above a branch
+of hyperbola (\cref{sets:fig:closure-image}), and
+$F(x_1,x_2)=x_1$. The set $C$ is convex: if $x,y\in C$ and
+$t\in[0,1]$, then $z_1=(1-t)x_1+ty_1>0$, $x_2\ge\frac1{x_1}$ and
+$y_2\ge\frac1{y_1}$, so
+\begin{align*}
+  z_1\bigl((1-t)x_2+ty_2\bigr)
+  &\ge\bigl((1-t)x_1+ty_1\bigr)\Bigl(\frac{1-t}{x_1}+\frac t{y_1}\Bigr)
+  =(1-t)^2+t^2+t(1-t)\Bigl(\frac{x_1}{y_1}+\frac{y_1}{x_1}\Bigr)\\
+  &\ge(1-t)^2+t^2+2t(1-t)=\bigl((1-t)+t\bigr)^2=1,
+\end{align*}
+because $a+\frac1a\ge2$ for $a>0$ (as $a+\frac1a-2=\frac{(a-1)^2}a$).
+The set $C$ is closed: if $x^{(j)}\in C$ and $x^{(j)}\to x$, then
+$x_1\ge0$ and $x_1x_2\ge1$ in the limit, so $x_1\ne0$, hence $x_1>0$.
+The image of $C$ is $F(C)=(0,\infty)$: every $s>0$ is $F(s,\frac1s)$. So
+$F(\cl C)=F(C)=(0,\infty)$ is not closed, and
+$\cl F(C)=[0,\infty)$ is strictly larger.
+\end{pitfall}
 
 
 % =====================================================================
@@ -2546,7 +2655,51 @@ constraint sets of the semidefinite programs of \cref{ch:conic} are of
 this form; \cref{sets:ex:psd2} ends with an instance.
 \end{example}
 
-\bookroom{40\baselineskip}
+\bookroom{19\baselineskip}
+For $n=2$ the cone can be drawn: \cref{sets:fig:psd} shows it in the
+coordinates that the next example introduces.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x={(-0.45cm,-0.28cm)}, y={(1cm,0cm)}, z={(0cm,1cm)},
+    scale=1.2, >=Stealth]
+  % silhouette: apex, the arc of the top circle between the two
+  % tangent generators (angles -50.98 and 99.44 degrees), and the disc
+  \fill[bookaccent!14] (0,0,0)
+    -- plot[domain=-50.98:99.44, samples=40, variable=\t]
+       ({2*cos(\t)},{2*sin(\t)},2) -- cycle;
+  \fill[bookaccent!22] plot[domain=0:360, samples=60, variable=\t]
+    ({2*cos(\t)},{2*sin(\t)},2) -- cycle;
+  \draw[bookaccent, thick] plot[domain=0:360, samples=60, variable=\t]
+    ({2*cos(\t)},{2*sin(\t)},2) -- cycle;
+  \draw[bookaccent, thick] (0,0,0)
+    -- ({2*cos(-50.98)},{2*sin(-50.98)},2);
+  \draw[bookaccent, thick] (0,0,0) -- ({2*cos(99.44)},{2*sin(99.44)},2);
+  \draw[->, black!60] (0,0,0) -- (2.6,0,0) node[left] {$p$};
+  \draw[->, black!60] (0,0,0) -- (0,3.2,0) node[right] {$q$};
+  \draw[->, black!60] (0,0,0) -- (0,0,2.9) node[above] {$w$};
+  % the three matrices of the example, in the plane p = 0
+  \draw[black, thick, dashed] (0,0,0) -- (0,2,2);
+  \fill[bookdef] (0,1,2) circle (1.5pt);
+  \draw[bookdef, thin] (0,1,2) -- (0,1.5,2.75);
+  \node[bookdef, right=0pt] at (0,1.5,2.75) {\small$(0,1,2)$};
+  \fill[bookexample] (0,1,1) circle (1.5pt);
+  \node[bookexample, below right=-1pt] at (0,1,1) {\small$(0,1,1)$};
+  \fill[bookpitfall] (0,2,1) circle (1.5pt);
+  \node[bookpitfall, right=1pt] at (0,2,1) {\small$(0,2,1)$};
+  \fill (0,0,1) circle (1.2pt) node[left=1pt] {$I$};
+\end{tikzpicture}
+\caption{The cone $\Sym_2^+$ in the coordinates $p=\frac{x-z}2$, $q=y$,
+$w=\frac{x+z}2$ of the matrix
+$\begin{psmallmatrix}x&y\\y&z\end{psmallmatrix}$, cut at height $w=2$
+(blue). The identity matrix $I$ is the point $(0,0,1)$ of the axis. The
+three matrices of \cref{sets:ex:psd2} lie in the plane $p=0$: $(0,1,2)$
+(green, labelled above the cone) is inside the cone, $(0,1,1)$ (orange)
+is on the surface, on the dashed generator through $(0,2,2)$, and
+$(0,2,1)$ (red) is outside.}
+\label{sets:fig:psd}
+\end{figure}
+
 \begin{example}[The cone $\Sym_2^+$]
 \label{sets:ex:psd2}
 A matrix of $\Sym_2$ is
@@ -2589,47 +2742,6 @@ coordinates $(p,q,w)=(x_1,x_2,1)$, so this matrix is positive
 semidefinite exactly when $\sqrt{x_1^2+x_2^2}\le1$: the set of
 \cref{sets:ex:lmi} is here the closed unit disc.
 \end{example}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[x={(-0.45cm,-0.28cm)}, y={(1cm,0cm)}, z={(0cm,1cm)},
-    scale=1.2, >=Stealth]
-  % silhouette: apex, the arc of the top circle between the two
-  % tangent generators (angles -50.98 and 99.44 degrees), and the disc
-  \fill[bookaccent!14] (0,0,0)
-    -- plot[domain=-50.98:99.44, samples=40, variable=\t]
-       ({2*cos(\t)},{2*sin(\t)},2) -- cycle;
-  \fill[bookaccent!22] plot[domain=0:360, samples=60, variable=\t]
-    ({2*cos(\t)},{2*sin(\t)},2) -- cycle;
-  \draw[bookaccent, thick] plot[domain=0:360, samples=60, variable=\t]
-    ({2*cos(\t)},{2*sin(\t)},2) -- cycle;
-  \draw[bookaccent, thick] (0,0,0)
-    -- ({2*cos(-50.98)},{2*sin(-50.98)},2);
-  \draw[bookaccent, thick] (0,0,0) -- ({2*cos(99.44)},{2*sin(99.44)},2);
-  \draw[->, black!60] (0,0,0) -- (2.6,0,0) node[left] {$p$};
-  \draw[->, black!60] (0,0,0) -- (0,3.2,0) node[right] {$q$};
-  \draw[->, black!60] (0,0,0) -- (0,0,2.9) node[above] {$w$};
-  % the three matrices of the example, in the plane p = 0
-  \draw[black, thick, dashed] (0,0,0) -- (0,2,2);
-  \fill[bookdef] (0,1,2) circle (1.5pt);
-  \draw[bookdef, thin] (0,1,2) -- (0,1.5,2.75);
-  \node[bookdef, right=0pt] at (0,1.5,2.75) {\small$(0,1,2)$};
-  \fill[bookexample] (0,1,1) circle (1.5pt);
-  \node[bookexample, below right=-1pt] at (0,1,1) {\small$(0,1,1)$};
-  \fill[bookpitfall] (0,2,1) circle (1.5pt);
-  \node[bookpitfall, right=1pt] at (0,2,1) {\small$(0,2,1)$};
-  \fill (0,0,1) circle (1.2pt) node[left=1pt] {$I$};
-\end{tikzpicture}
-\caption{The cone $\Sym_2^+$ in the coordinates $p=\frac{x-z}2$, $q=y$,
-$w=\frac{x+z}2$ of the matrix
-$\begin{psmallmatrix}x&y\\y&z\end{psmallmatrix}$, cut at height $w=2$
-(blue). The identity matrix $I$ is the point $(0,0,1)$ of the axis. The
-three matrices of \cref{sets:ex:psd2} lie in the plane $p=0$: $(0,1,2)$
-(green, labelled above the cone) is inside the cone, $(0,1,1)$ (orange)
-is on the surface, on the dashed generator through $(0,2,2)$, and
-$(0,2,1)$ (red) is outside.}
-\label{sets:fig:psd}
-\end{figure}
 
 \begin{mlthread}[Convex sets in machine learning]
 \emph{Probabilities and softmax.} A model that classifies into $k$
@@ -2701,7 +2813,9 @@ same section.
         sets are convex (\cref{sets:prop:operations,sets:prop:closure}).
   \item The convex hull $\conv S$ is the smallest convex set containing
         $S$, and the set of all convex combinations of points of $S$
-        (\cref{sets:prop:hull-combinations}). In $\R^n$, $n+1$ points
+        (\cref{sets:prop:hull-combinations}). In a simplex, the hull of
+        affinely independent points, the weights of a point are unique
+        (\cref{sets:def:simplex}). In $\R^n$, $n+1$ points
         are enough (\cref{sets:thm:caratheodory}); the hull of a
         compact set is compact (\cref{sets:cor:hull-compact}).
   \item A cone is stable under multiplication by $t\ge0$. A non-zero
