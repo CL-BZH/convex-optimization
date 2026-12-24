@@ -15,8 +15,9 @@ constraint, and lets a vector of prices enforce the agreement little by
 little. Duality (\cref{ch:lagrangian}) is the tool. Recall its
 vocabulary: the \emph{Lagrangian} is the cost plus the prices times the
 violation of the constraint; the \emph{dual function} gives, for each
-vector of prices, the smallest value of the Lagrangian; prices at which
-the dual function is equal to the optimal value of the problem form a
+vector of prices, the smallest value of the Lagrangian; the \emph{dual
+problem} is to maximize the dual function; prices at which the dual
+function is equal to the optimal value of the problem form a
 \emph{Lagrange multiplier}; and a \emph{saddle point} of the Lagrangian
 is a pair made of a point and of prices such that the Lagrangian is
 smallest at the point for these prices, and largest at these prices for
@@ -33,20 +34,21 @@ You will learn:
         order $1/k$ after $k$ iterations;
   \item the \emph{augmented Lagrangian}, which is the Lagrangian plus
         a multiple of the squared violation of the constraint, and the
-        \emph{method of multipliers}, which need no strong convexity:
-        the method is the proximal point method of \cref{ch:proximal}
-        applied to the dual problem;
+        \emph{method of multipliers}, which need no strong convexity.
+        The \emph{proximal operator} of a function sends a point $w$
+        to the minimizer of the function plus a multiple of the squared
+        distance to $w$ (\cref{ch:proximal}); applying this operator
+        again and again is the \emph{proximal point method}, and the
+        method of multipliers is the proximal point method for the
+        dual problem;
   \item the \emph{alternating direction method of multipliers} (ADMM),
         with a complete proof that the constraint is satisfied in the
         limit and that the values converge to the optimal value, what
         this proof does \emph{not} say about the iterates, and a
         stopping criterion;
   \item the \emph{primal--dual method} of Chambolle and Pock, which
-        uses only the proximal operators of the two functions (the
-        proximal operator of a function sends a point $w$ to the
-        minimizer of the function plus a multiple of the squared
-        distance to $w$, \cref{ch:proximal}) and multiplications by
-        one matrix, with an error of order $1/k$;
+        uses only the proximal operators of the two functions and
+        multiplications by one matrix, with an error of order $1/k$;
   \item these methods at work on the \emph{lasso} (least squares with
         a penalty on the sum of the absolute values of the unknowns),
         on a \emph{consensus} problem (several machines must agree on
@@ -119,11 +121,13 @@ minimizing $\Lag(\,\cdot\,,\nu)$ is a problem \emph{without
 constraint}: the decision $x$ pays its cost $f(x)$ plus the price of
 what it uses beyond $b$. If the minimizer uses too much of the resource
 $j$, that is, if $[Ax-b]_j>0$, the price of $j$ was too low: raise it.
-If it uses too little, lower it. The update
-$\nu\leftarrow\nu+\eta(Ax-b)$, with a step $\eta>0$, does exactly this.
+If it uses too little, lower it. The vector $Ax-b$ is called the
+\emph{residual} of the constraint at $x$; the update
+$\nu\leftarrow\nu+\eta(Ax-b)$, with a step $\eta>0$, moves each price
+in the direction of its residual.
 
 This rule is not a heuristic. When the minimizer of the Lagrangian is
-unique, the vector $Ax-b$ is the gradient of the dual function, and the
+unique, the residual $Ax-b$ is the gradient of the dual function, and the
 rule is gradient ascent on the dual problem. The hypothesis that makes
 everything work is strong convexity (\cref{functions:def:strong}).
 
@@ -450,8 +454,10 @@ $f(x)-\frac12\norm x^2=-\inner tx+\frac12\norm t^2+\chf X(x)$ is the
 sum of an affine function and of the indicator function of a convex
 set, hence convex; therefore, by \cref{functions:prop:strong}, $f$ is
 $1$-strongly convex: $m=1$. The function $f$ is closed, as the sum of a
-continuous function and of the indicator function of a closed set
-(\cref{functions:ex:indicator-closed}, \cref{functions:prop:operations}(i)).
+continuous function and of the indicator function of a closed set,
+which are both closed (\cref{functions:lem:closed-continuous},
+\cref{functions:ex:indicator-closed},
+\cref{functions:prop:operations}(i)).
 By the Cauchy--Schwarz inequality,
 $\abs{Ax}=\abs{[x]_1+[x]_2+[x]_3}\le\sqrt3\,\norm x$, with equality for
 $x=(1,1,1)$; so $\norm A^2=3$.
@@ -516,8 +522,8 @@ the first prices, and the same comparison for a larger problem.
 \begin{figure}[H]
 \noindent
 \begin{tikzpicture}
-\begin{axis}[width=7.4cm, height=6.2cm, xmin=-0.25, xmax=0.95,
-    ymin=-0.14, ymax=0.26, xlabel={$\nu$}, xtick={0,0.4,0.8},
+\begin{axis}[name=dualmain, width=7.4cm, height=6.2cm, xmin=-0.25,
+    xmax=0.95, ymin=-0.14, ymax=0.26, xlabel={$\nu$}, xtick={0,0.4,0.8},
     ytick={0,0.1,0.205}, yticklabels={$0$,$0.1$,$0.205$},
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[bookpitfall, thick, dashed] coordinates
@@ -530,7 +536,7 @@ the first prices, and the same comparison for a larger problem.
     {(0.4,0.205)};
   \node[font=\scriptsize, bookpitfall, anchor=south east]
     at (axis cs:0.95,0.205) {$p_\star=0.205$};
-  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:0.72,0.05)
+  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:0.74,0.13)
     {$\varphi$};
   \node[font=\scriptsize, bookexample, anchor=north west]
     at (axis cs:0.0,0.015) {$\nu_0$};
@@ -538,6 +544,26 @@ the first prices, and the same comparison for a larger problem.
     at (axis cs:0.29,0.18) {$\nu_1$};
   \node[font=\scriptsize, anchor=north] at (axis cs:0.44,0.19)
     {$\nu_\star$};
+  \draw[black!50] (axis cs:0.35,0.2) rectangle (axis cs:0.42,0.21);
+\end{axis}
+% inset: the neighbourhood of the maximum; for 0.3 <= nu <= 0.6 the dual
+% function of the example is -nu^2 + 0.8 nu + 0.045
+\begin{axis}[at={(dualmain.south west)}, anchor=south west,
+    xshift=2.6cm, yshift=0.4cm, width=3.8cm, height=3.1cm,
+    xmin=0.355, xmax=0.412, ymin=0.2032, ymax=0.2054,
+    xtick={0.3667,0.3889,0.4},
+    xticklabels={$\nu_2$,$\nu_3$,$\nu_\star$}, ytick={0.204,0.205},
+    yticklabels={$0.204$,$0.205$}, scaled ticks=false,
+    tick label style={font=\tiny}, axis background/.style={fill=white},
+    axis line style={black!50}]
+  \addplot[bookpitfall, thick, dashed] coordinates
+    {(0.355,0.205) (0.412,0.205)};
+  \addplot[bookaccent, very thick, domain=0.355:0.412, samples=40]
+    {-x^2+0.8*x+0.045};
+  \addplot[only marks, mark=*, mark size=1.4pt, bookexample]
+    table[x=nu, y=phi] {figures/splitting-da-iter.dat};
+  \addplot[only marks, mark=*, mark size=1.4pt] coordinates
+    {(0.4,0.205)};
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
@@ -560,8 +586,8 @@ the first prices, and the same comparison for a larger problem.
 \caption{Dual ascent. Left: the dual function $\varphi$ of
 \cref{splitting:ex:dual-ascent} (blue) stays below $p_\star=0.205$
 (dashed red) and reaches this value at $\nu_\star=0.4$ (black dot); the
-orange dots are the points $(\nu_k,\varphi(\nu_k))$ for $k=0,1,2,3$,
-which climb towards the maximum. Right, with logarithmic scales: a
+orange dots are the points $(\nu_k,\varphi(\nu_k))$ for $k=0,1,2,3$;
+the inset magnifies the grey rectangle at the maximum. Right, with logarithmic scales: a
 problem of the same kind with $60$ users and a constraint
 $\sum_ia_i[x]_i=b$ with random weights $a_i$ (here
 $\norm A^2=\splitDaLargeNormSq$, $m=1$, $\nu_0=0$ and
@@ -1333,13 +1359,22 @@ definition of the proximal operator recalled before
 $z_{k+1}=\prox_{\gamma h}(Ax_{k+1}-c+u_k)$. So for the first situation
 above, $x-z=0$, ADMM needs only the proximal operators of $f$ and of
 $h$, never of their sum. The vector $u_k$ is the running sum of the
-residuals: $u_k=u_0+r_1+\dots+r_k$.
+residuals: $u_k=u_0+r_1+\dots+r_k$. In
+\cref{splitting:ex:admm-first}, where $\rho=1$, $A=1$ and $B=-1$:
+$u_0=\nu_0=0$, the first line is
+$x_1=\prox_f(z_0-u_0)=\prox_f(-1)$, the minimizer of
+$\frac12(x-3)^2+\frac12(x+1)^2$, that is, $x_1=1$; the second line is
+$z_1=\prox_h(x_1+u_0)=\prox_h(1)$, the minimizer of
+$\frac12(z+1)^2+\frac12(z-1)^2$, that is, $z_1=0$; and
+$u_1=u_0+x_1-z_1=1=\nu_1$: the same numbers as in the example.
 \end{remark}
 
 \paragraph{When the two steps can be carried out.} The theorem below
 assumes that the method is well defined. This is not automatic, even
 for closed functions and a problem with a solution (see the example
-after the lemma). The next lemma covers most uses.
+after the lemma). The next lemma covers most uses. In its statement,
+$\Ker A=\{x\in\R^n:Ax=0\}$ is the kernel of the matrix $A$; the
+condition $\Ker A=\{0\}$ says that $Ax\ne0$ for every $x\ne0$.
 
 \begin{lemma}[Existence and uniqueness in one step]
 \label{splitting:lem:subproblem}
@@ -1541,6 +1576,19 @@ $s_{k+1}$. This vector measures what is lost by minimizing in $x$
 before $z$ is updated; it is called the \emph{dual residual}, and it
 vanishes when $z$ stops moving.
 
+\begin{intuition}
+A convergence proof needs a number that measures how far the method is
+from a saddle point and that each iteration decreases. For the method
+of multipliers this number was $\norm{\nu_k-\nu_\star}^2$
+(\cref{splitting:thm:multipliers}(ii)). For ADMM, the iteration $k+1$
+is computed from the pair $(z_k,\nu_k)$ alone: the point $x_k$ is not
+used again, and $z_k$ enters only through the vector $Bz_k$. So the
+number is built from the two things that the method remembers: the
+distance from $\nu_k$ to $\nu_\star$ and the distance from $Bz_k$ to
+$Bz_\star$, with the weights $\frac1\rho$ and $\rho$ that make the
+computation of the proof close.
+\end{intuition}
+
 \bookroom{18\baselineskip}
 \begin{theorem}[Convergence of ADMM]
 \label{splitting:thm:admm}
@@ -1709,9 +1757,11 @@ So $\inner{r_{k+1}}{\Delta_{k+1}}\le0$, and
 $\norm{r_{k+1}-\Delta_{k+1}}^2
 =\norm{r_{k+1}}^2-2\inner{r_{k+1}}{\Delta_{k+1}}
 +\norm{\Delta_{k+1}}^2\ge\norm{r_{k+1}}^2+\norm{\Delta_{k+1}}^2$. With
-Step~4 this gives the second inequality of (i). (For $k=0$ the point
-$z_0$ is arbitrary and satisfies no optimality condition; this is why
-the second inequality starts at $k=1$.)
+Step~4 this gives the second inequality of (i). For $k=0$ the point
+$z_0$ is arbitrary and satisfies no optimality condition, so this step
+is not available; and the second inequality can indeed be false for
+$k=0$: see the example ``The second inequality can fail at the first
+iteration'' (p.~\pageref{splitting:ex:admm-k0}).
 
 \emph{Step 6: (ii).} Summing the second inequality of (i) for
 $k=1,\dots,K$, the terms $V_k$ telescope:
@@ -2056,6 +2106,32 @@ $s_1=-(z_1-z_0)=-0.5$ and $s_2=-(z_2-z_1)=-0.75$, and the bound of
 $F_2-p_\star=0.28125\le\abs{\nu_2}\cdot0+0.75\cdot\abs{1.25-2}=0.5625$.
 \end{example}
 
+\begin{example*}[The second inequality can fail at the first iteration]
+\pagelabel{splitting:ex:admm-k0}
+In \cref{splitting:ex:scalar-lasso} ($\rho=1$, $B=-1$, saddle point
+$(2,2,1)$, so $V_k=(\nu_k-1)^2+(z_k-2)^2$), start from $z_0=2$ and
+$\nu_0=3$ instead. The formulas of that example give
+\[
+  x_1=\tfrac12(3+2-3)=1,\qquad z_1=S_1(1+3)=3,\qquad
+  \nu_1=3+1-3=1 .
+\]
+So $V_0=(3-1)^2+(2-2)^2=4$ and $V_1=(1-1)^2+(3-2)^2=1$, with
+$r_1=x_1-z_1=-2$ and $B(z_1-z_0)=-(3-2)=-1$.
+\begin{itemize}
+  \item The first inequality of \cref{splitting:thm:admm}(i) holds for
+        $k=0$: $V_0-\rho(x_1-z_0)^2=4-(1-2)^2=3\ge1=V_1$.
+  \item The second one does not:
+        $V_0-\rho r_1^2-\rho\bigl(B(z_1-z_0)\bigr)^2=4-4-1=-1$, which
+        is smaller than $V_1=1$.
+\end{itemize}
+What fails is Step~5 of the proof: the cross term
+$\inner{r_1}{B(z_1-z_0)}=(-2)\cdot(-1)=2$ is positive. The starting
+pair does not satisfy the condition $-B\tp\nu_0\in\subd h(z_0)$ that
+an iterate would satisfy: $-B\tp\nu_0=3$, while
+$\subd\abs\cdot(2)=\{1\}$. From the next iteration on, the pair
+$(z_k,\nu_k)$ comes out of the method and the second inequality holds.
+\end{example*}
+
 \begin{example}[The lasso by ADMM]
 \label{splitting:ex:lasso}
 Let $M$ be a real $N\times n$ matrix, $a\in\R^N$ and $\lambda>0$. The
@@ -2309,11 +2385,21 @@ rational arithmetic. Numerically, the largest modulus of its
 eigenvalues is $\splitThreeRadius$. To have a statement that does not
 rest on rounded eigenvalues, the script also computes, exactly, the
 trace of $T^{\splitThreeCertK}$: it is $\splitThreeCertTrace$ (rounded),
-larger than $5$. The trace of $T^{\splitThreeCertK}$ is the sum of the
-powers $\lambda_i^{\splitThreeCertK}$ of the five complex eigenvalues
-$\lambda_1,\dots,\lambda_5$ of $T$, counted with multiplicity
-(triangular form of a complex matrix, \linalg{Chapter~7}); if all had
-$\abs{\lambda_i}\le1$, the trace would have a modulus at most $5$. So
+larger than $5$ (the trace of a square matrix is the sum of its
+diagonal entries). Now $T=PUP^{-1}$ for an invertible complex matrix
+$P$ and an upper triangular complex matrix $U$, whose diagonal entries
+$\lambda_1,\dots,\lambda_5$ are the eigenvalues of $T$, counted with
+multiplicity (\linalg{Theorem~7.3}). For every integer $K\ge1$,
+$T^K=PU^KP^{-1}$; the matrix $U^K$ is upper triangular with the
+diagonal entries $\lambda_1^K,\dots,\lambda_5^K$ (a product of upper
+triangular matrices is upper triangular, and its diagonal entries are
+the products of the diagonal entries of the factors); and the matrices
+$T^K$ and $U^K$ have the same trace
+(\linalg{Proposition~8.16}(ii)). So the trace of $T^K$ is
+$\lambda_1^K+\dots+\lambda_5^K$. If all the eigenvalues had
+$\abs{\lambda_i}\le1$, this sum would have a modulus at most $5$ for
+every $K$, by the triangle inequality. Since the trace of
+$T^{\splitThreeCertK}$ is larger than $5$, the matrix
 $T$ has an eigenvalue $\lambda$ with $\abs\lambda>1$. For an
 eigenvector $v=v_1+\mathrm iv_2$ of $\lambda$, with $v_1,v_2\in\R^5$,
 $\norm{T^kv}=\abs\lambda^k\norm v\to\infty$; since
@@ -2850,6 +2936,29 @@ For (iii): $\abs{x_k-2}^2\le4+1=5$ for every $k$; the iterates of the
 example satisfy this with room to spare.
 \end{example*}
 
+\begin{example*}[Steps that are too large]
+\pagelabel{splitting:ex:pd-large-steps}
+The condition $\tau\sigma\norm M^2\le1$ cannot simply be dropped. Take
+$n=d=1$, $f=0$, $M=1$ and $h=\chf{\{0\}}$, so that $\cj h=0$ and
+$\Phi(x,y)=xy$ on $\R\times\R$, with the saddle point $(0,0)$
+($\Phi(0,y)=0=\Phi(x,0)$ for all $x$, $y$). The proximal operator of
+the zero function is the identity, so the method
+\eqref{splitting:eq:primal-dual} is $y_{k+1}=y_k+\sigma\bar x_k$,
+$x_{k+1}=x_k-\tau y_{k+1}$, $\bar x_{k+1}=2x_{k+1}-x_k$. With
+$\tau=\sigma=2$, for which $\tau\sigma\norm M^2=4$, and
+$(x_0,y_0)=(1,0)$, $\bar x_0=1$:
+\begin{align*}
+  y_1&=0+2\cdot1=2, & x_1&=1-2\cdot2=-3, & \bar x_1&=2\cdot(-3)-1=-7;\\
+  y_2&=2+2\cdot(-7)=-12, & x_2&=-3-2\cdot(-12)=21, &
+  \bar x_2&=2\cdot21+3=45 .
+\end{align*}
+The bound of \cref{splitting:thm:primal-dual}(iii) would be
+$\abs{x_k-0}^2\le\abs{x_0-0}^2+\frac\tau\sigma\abs{y_0-0}^2=1$; it
+is already false for $k=1$, since $\abs{x_1}^2=9$. The points move
+away from the saddle point: the next one is
+$y_3=-12+2\cdot45=78$, $x_3=21-2\cdot78=-135$.
+\end{example*}
+
 \begin{remark}[Reading the bound]
 \label{splitting:rem:gap}
 The number $\Phi(X,y)-\Phi(x,Y)$ is called a \emph{partial
@@ -2892,9 +3001,9 @@ the point $X_k\in\dom f$ gives the upper bound. The lower bound holds
 because $p_\star$ is the infimum of $x\mapsto f(x)+h(Mx)$.
 \end{proof}
 
-The hypothesis holds when $h$ is a multiple of a norm:
+The hypothesis holds when $h$ is a positive multiple of a norm:
 $\cj h$ is then the indicator function of a ball of the dual norm
-(\cref{conjugates:ex:norm}).
+(\cref{conjugates:ex:norm}, \cref{conjugates:prop:calculus}(iv)).
 
 \begin{example*}[The corollary with numbers]
 \pagelabel{splitting:ex:pd-values}
@@ -3179,70 +3288,6 @@ solved. (ADMM with $z=Dx$ solves at each iteration a system with the
 matrix $I+\rho D\tp D$.)
 \end{example}
 
-\bookroom{22\baselineskip}
-\paragraph{A run.} \Cref{splitting:fig:tv} shows the method of
-\cref{splitting:ex:tv} for $n=100$ samples, $\lambda=2$ and the steps
-$\tau=\sigma=\frac12$, from $x_0=0$ and $y_0=0$ (the example that
-follows the figure shows that these steps are allowed). The noisy
-signal has the cost $\splitTvNoisyValue$; the solution has the cost
-$p_\star=\splitTvValue$ and $\splitTvJumps$ jumps, where the noisy
-signal has $99$.
-
-\begin{figure}[H]
-\noindent
-\begin{tikzpicture}
-\begin{axis}[width=7.6cm, height=5.8cm, xmin=0, xmax=101, ymin=-0.9,
-    ymax=4.3, xlabel={sample $i$}, xtick={0,25,50,75,100},
-    ytick={0,1,2,3,4}, tick label style={font=\scriptsize},
-    label style={font=\small}]
-  \addplot[only marks, mark=*, mark size=0.8pt, black!45]
-    table[x=i, y=a] {figures/splitting-tv-signal.dat};
-  \addplot[bookexample, thick, dashed, const plot mark mid]
-    table[x=i, y=clean] {figures/splitting-tv-signal.dat};
-  \addplot[bookaccent, very thick, const plot mark mid]
-    table[x=i, y=x] {figures/splitting-tv-signal.dat};
-\end{axis}
-\end{tikzpicture}\hfill
-\begin{tikzpicture}
-\begin{axis}[width=7.6cm, height=5.8cm, xmode=log, ymode=log,
-    xmin=1, xmax=300, ymin=1e-6, ymax=3000, xlabel={iteration $k$},
-    tick label style={font=\scriptsize}, label style={font=\small},
-    ytick={1e-6,1e-4,1e-2,1,1e2}, legend pos=south west,
-    legend style={font=\scriptsize, draw=black!30}]
-  \addplot[bookpitfall, thick, dashed] table[x=k, y=bound]
-    {figures/splitting-tv-pd.dat};
-  \addplot[bookaccent, very thick] table[x=k, y=erg]
-    {figures/splitting-tv-pd.dat};
-  \addplot[bookml, thick] table[x=k, y=last]
-    {figures/splitting-tv-pd.dat};
-  \addplot[bookexample, thick] table[x=k, y=gap]
-    {figures/splitting-tv-admm.dat};
-  \legend{bound,averages $X_k$,iterates $x_k$,ADMM}
-\end{axis}
-\end{tikzpicture}
-\caption{Total-variation denoising (\cref{splitting:ex:tv}). Left: the
-noisy signal $a$ (grey dots), the signal without noise (dashed
-orange) and the solution $\xs$ (blue), which is piecewise constant.
-Right, with logarithmic scales, the error of the cost against the
-iteration $k$: for the averages $X_k$ of the primal--dual method
-(thick blue), below the bound of \cref{splitting:cor:primal-dual}
-(dashed red); for the iterates $x_k$ themselves (teal); and, for
-comparison, for the points $x_k$ of ADMM with $z=Dx$ and $\rho=1$
-(orange; absolute value of the error, since these values may be
-below $p_\star$).}
-\label{splitting:fig:tv}
-\end{figure}
-
-The right panel of \cref{splitting:fig:tv} shows a common situation:
-the average $X_k$, for which
-the rate is proved, converges more slowly than the last iterate $x_k$,
-for which \cref{splitting:thm:primal-dual-iterates} proves convergence
-without a rate. Averaging is a tool of the proof; in practice one
-keeps the last iterate. The reference solution $\xs$ of this figure
-was computed by a third method (accelerated projected gradient on the
-dual problem); the primal and dual values of this reference agree to
-$10^{-8}$.
-
 \begin{example*}[Total-variation denoising: the steps and the guarantees]
 \pagelabel{splitting:ex:tv-steps}
 \emph{The steps.} In \cref{splitting:ex:tv}, for $x\in\R^n$, since
@@ -3272,9 +3317,134 @@ from $x_0=0$,
   \tfrac12\norm{X_k-a}^2+\lambda\norm{DX_k}_1-p_\star
   \le\frac1k\Bigl(\norm{\xs}^2+(n-1)\lambda^2\Bigr).
 \]
-Here $\norm D^2=\splitTvNormSq$ and $\norm{\xs}^2=\splitTvDistSq$,
-so the bound is $\frac{\splitTvBoundConst}k$: the dashed line of
+For the run described below ($n=100$, $\lambda=4$),
+$\norm D^2=\splitTvNormSq$ and $\norm{\xs}^2=\splitTvDistSq$, so the
+bound is $\frac{\splitTvDistSq+99\cdot16}k
+=\frac{\splitTvBoundConst}k$: the dashed line of
 \cref{splitting:fig:tv}.
+\end{example*}
+
+\bookroom{24\baselineskip}
+\paragraph{A run.} \Cref{splitting:fig:tv} shows the method of
+\cref{splitting:ex:tv} for $n=100$ samples, $\lambda=4$ and the steps
+$\tau=\sigma=\frac12$, from $x_0=0$ and $y_0=0$ (these steps are allowed, by the
+example above). The signal
+without noise takes the four values $1$, $3$, $2$, $0.5$ and has three
+jumps. The noisy signal has $99$ jumps and the cost
+$\splitTvNoisyValue$; the solution has the cost
+$p_\star=\splitTvValue$ and $\splitTvJumps$ jumps, at the places of
+the three jumps of the signal without noise.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.6cm, height=5.8cm, xmin=0, xmax=101, ymin=-0.9,
+    ymax=4.3, xlabel={sample $i$}, xtick={0,25,50,75,100},
+    ytick={0,1,2,3,4}, tick label style={font=\scriptsize},
+    label style={font=\small}]
+  \addplot[only marks, mark=*, mark size=0.8pt, black!45]
+    table[x=i, y=a] {figures/splitting-tv-signal.dat};
+  \addplot[bookexample, thick, dashed, const plot mark mid]
+    table[x=i, y=clean] {figures/splitting-tv-signal.dat};
+  \addplot[bookaccent, very thick, const plot mark mid]
+    table[x=i, y=x] {figures/splitting-tv-signal.dat};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.6cm, height=5.8cm, xmode=log, ymode=log,
+    xmin=1, xmax=300, ymin=1e-3, ymax=3000, xlabel={iteration $k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={1e-2,1,1e2}, legend pos=south west,
+    legend style={font=\scriptsize, draw=black!30}]
+  \addplot[bookpitfall, thick, dashed] table[x=k, y=bound]
+    {figures/splitting-tv-pd.dat};
+  \addplot[bookaccent, very thick] table[x=k, y=erg]
+    {figures/splitting-tv-pd.dat};
+  \addplot[bookml, thick] table[x=k, y=last]
+    {figures/splitting-tv-pd.dat};
+  \addplot[bookexample, thick] table[x=k, y=gap]
+    {figures/splitting-tv-admm.dat};
+  \legend{bound,averages $X_k$,iterates $x_k$,ADMM}
+\end{axis}
+\end{tikzpicture}
+\caption{Total-variation denoising (\cref{splitting:ex:tv}). Left: the
+noisy signal $a$ (grey dots), the signal without noise (dashed
+orange) and the solution $\xs$ (blue), which is piecewise constant.
+Right, with logarithmic scales, the error of the cost against the
+iteration $k$: for the averages $X_k$ of the primal--dual method
+(thick blue), below the bound of \cref{splitting:cor:primal-dual}
+(dashed red); for the iterates $x_k$ themselves (teal); and, for
+comparison, for the points $x_k$ of ADMM with $z=Dx$ and $\rho=1$
+(orange; absolute value of the error, since these values may be
+below $p_\star$).}
+\label{splitting:fig:tv}
+\end{figure}
+
+\emph{The left panel.} The noise of this figure was drawn so that the
+picture is as simple as possible; other draws often leave one or two
+small jumps next to a true one. The four values of the solution are
+$\splitTvLevelA$, $\splitTvLevelB$, $\splitTvLevelC$ and
+$\splitTvLevelD$, not $1$, $3$, $2$, $0.5$: the penalty charges the
+height of every jump, so the values on the two sides of a jump are
+pulled towards each other; the example below computes by how much. A
+smaller $\lambda$ pulls less and removes less noise: for $\lambda=0.5$
+the solution has $\splitTvJumpsSmall$ jumps.
+
+\emph{The right panel} shows a common situation: from the iteration
+$35$ on, the average $X_k$, for which the rate is proved, has a larger
+error than the last iterate $x_k$, for which
+\cref{splitting:thm:primal-dual-iterates} proves convergence without a
+rate (after $300$ iterations the errors are $\splitTvErgEnd$ and
+$\splitTvLastEnd$). Averaging is a tool of the proof; in practice one
+keeps the last iterate. The reference solution $\xs$ of this figure
+was computed by a third method (accelerated projected gradient on the
+dual problem); the primal and dual values of this reference agree to
+$10^{-8}$.
+
+\begin{example*}[Total-variation denoising: the values of the solution]
+\pagelabel{splitting:ex:tv-levels}
+In \cref{splitting:ex:tv}, let $(\xs,y_\star)$ be a saddle
+point. By \cref{splitting:lem:saddle-function}(ii),
+$-D\tp y_\star\in\subd f(\xs)=\{\xs-a\}$, that is,
+$a-\xs=D\tp y_\star$; and $y_\star\in\subd h(D\xs)$, where
+$h=\lambda\norm\cdot_1$, so that, by \cref{subgradients:ex:l1} and
+\cref{subgradients:prop:scaling}, $[y_\star]_i=\lambda$ at a jump up
+($[D\xs]_i>0$) and $[y_\star]_i=-\lambda$ at a jump down
+($[D\xs]_i<0$). With the
+convention $[y_\star]_0=[y_\star]_n=0$, the coordinate $i$ of
+$D\tp y_\star$ is $[y_\star]_{i-1}-[y_\star]_i$. Consider a piece
+$i=j+1,\dots,l$ on which $\xs$ has the constant value $v$, between two
+jumps, or between a jump and an end of the signal. Adding the
+coordinates $j+1,\dots,l$ of $a-\xs=D\tp y_\star$, the sum on the
+right telescopes:
+\[
+  \sum_{i=j+1}^{l}[a]_i-(l-j)\,v=[y_\star]_j-[y_\star]_l,
+  \qquad\text{that is,}\qquad
+  v=\frac1{l-j}\sum_{i=j+1}^{l}[a]_i
+  -\frac{[y_\star]_j-[y_\star]_l}{l-j} .
+\]
+The value on a piece is the mean of the noisy samples of the piece,
+moved by $\frac{[y_\star]_j-[y_\star]_l}{l-j}$. In
+\cref{splitting:fig:tv}, the
+jumps are at $i=25$ (up), $55$ and $75$ (down), so
+$[y_\star]_{25}=4$ and $[y_\star]_{55}=[y_\star]_{75}=-4$, and (all
+numbers rounded):
+\begin{itemize}
+  \item first piece ($25$ samples, mean $\splitTvMeanA$):
+        $v=\splitTvMeanA-\frac{0-4}{25}=\splitTvMeanA+0.16
+        =\splitTvLevelA$;
+  \item second piece ($30$ samples, mean $\splitTvMeanB$):
+        $v=\splitTvMeanB-\frac{4-(-4)}{30}=\splitTvMeanB-0.267
+        =\splitTvLevelB$;
+  \item third piece ($20$ samples, mean $\splitTvMeanC$):
+        $v=\splitTvMeanC-\frac{-4-(-4)}{20}=\splitTvLevelC$;
+  \item fourth piece ($25$ samples, mean $\splitTvMeanD$):
+        $v=\splitTvMeanD-\frac{-4-0}{25}=\splitTvMeanD+0.16
+        =\splitTvLevelD$.
+\end{itemize}
+The highest piece is lowered, each of the two end pieces is raised
+towards its neighbour, and the third piece, which lies between a
+higher and a lower neighbour, keeps the mean of its samples.
 \end{example*}
 
 % =====================================================================
@@ -3339,18 +3509,18 @@ ascent), 16.2 (augmented Lagrangian and method of multipliers), 16.3
 attribute to S.~Boyd, N.~Parikh, E.~Chu, B.~Peleato and J.~Eckstein,
 \emph{Distributed optimization and statistical learning via the
 alternating direction method of multipliers} (Foundations and Trends
-in Machine Learning 3, 2011; this monograph, the standard reference
-on ADMM, was not consulted). Three points differ here. The second
+in Machine Learning 3, 2011, 1--122; this monograph, the standard
+reference on ADMM, was not consulted). Three points differ here. The second
 inequality of \cref{splitting:thm:admm}(i) is stated from $k=1$ only,
 because its proof uses the optimality condition of $z_k$, which the
-starting point $z_0$ need not satisfy. The existence of the minimizers
+starting point $z_0$ need not satisfy
+(p.~\pageref{splitting:ex:admm-k0}). The existence of the minimizers
 is a hypothesis, with an example showing that it can fail.
 Gallier--Quaintance assume that $A$ and $B$ have full column rank and
 state the convergence of the iterates, as in
-\cref{splitting:cor:admm-iterates}(ii); their argument passes from the
-convergence of $\sum_k\norm{r_k}^2$ to that of $\sum_k\norm{r_k}$, a
-step that we could not justify, and the proof given here goes through
-the limits of subsequences instead.
+\cref{splitting:cor:admm-iterates}(ii); their proof sums the residuals,
+and the proof given here goes through the limits of subsequences
+instead.
 \emph{Bubeck} mentions the primal--dual method in Section~5.2 without
 treating it; \emph{Boyd--Vandenberghe} and \emph{Nesterov} do not
 treat the methods of this chapter. The primal--dual method is due to

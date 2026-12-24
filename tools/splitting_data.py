@@ -634,12 +634,15 @@ write_dat("splitting-cp-game.dat", "x y", cp[:27])
 macro_text("GameCpLast", sci(float(np.hypot(*cp[26]))))
 
 # --- total-variation denoising in dimension 1 -----------------------------
-rng = np.random.default_rng(131313)
+# The seed and lambda are chosen so that the solution has exactly the three
+# jumps of the signal without noise (this is asserted below).  For most
+# draws of the noise a few small jumps remain next to the true ones.
+rng = np.random.default_rng(109)
 nt = 100
 clean = np.concatenate([np.full(25, 1.0), np.full(30, 3.0), np.full(20, 2.0),
                         np.full(25, 0.5)])
 at = clean + 0.4 * rng.normal(size=nt)
-lam_t = 2.0
+lam_t = 4.0
 Dt = np.zeros((nt - 1, nt))
 for i in range(nt - 1):
     Dt[i, i], Dt[i, i + 1] = -1.0, 1.0
@@ -648,29 +651,70 @@ assert normD2 < 4.0
 macro("TvNormSq", normD2, 4)
 
 
-def tv_obj(x):
-    return 0.5 * np.sum((x - at) ** 2) + lam_t * np.sum(np.abs(Dt @ x))
+def tv_obj(x, lam=lam_t):
+    return 0.5 * np.sum((x - at) ** 2) + lam * np.sum(np.abs(Dt @ x))
 
 
-# reference: accelerated projected gradient on the dual problem
-#   maximize -|D^T y|^2/2 + <D^T y... written with x = a - D^T y, |y|_inf <= lam
-yr = np.zeros(nt - 1)
-w, tk = yr.copy(), 1.0
-for _ in range(400000):
-    new = np.clip(w + Dt @ (at - Dt.T @ w) / 4.0, -lam_t, lam_t)
-    tk1 = 0.5 * (1 + np.sqrt(1 + 4 * tk * tk))
-    w = new + (tk - 1) / tk1 * (new - yr)
-    if np.linalg.norm(new - yr) < 1e-15:
-        yr = new
-        break
-    yr, tk = new, tk1
-xt = at - Dt.T @ yr
+def tv_reference(lam):
+    """Accelerated projected gradient on the dual problem
+
+        maximize |a|^2/2 - |a - D^T y|^2/2  over |y|_inf <= lam ,
+
+    with the step 1/4 <= 1/|D|^2; returns x = a - D^T y and y, after
+    checking that the primal and dual values agree to 1e-8.
+    """
+    yv = np.zeros(nt - 1)
+    w, tk = yv.copy(), 1.0
+    for _ in range(400000):
+        new = np.clip(w + Dt @ (at - Dt.T @ w) / 4.0, -lam, lam)
+        tk1 = 0.5 * (1 + np.sqrt(1 + 4 * tk * tk))
+        w = new + (tk - 1) / tk1 * (new - yv)
+        if np.linalg.norm(new - yv) < 1e-15:
+            yv = new
+            break
+        yv, tk = new, tk1
+    xv = at - Dt.T @ yv
+    dual = 0.5 * at @ at - 0.5 * np.sum((at - Dt.T @ yv) ** 2)
+    assert abs(tv_obj(xv, lam) - dual) < 1e-8     # zero gap certifies both
+    return xv, yv
+
+
+def tv_jumps(xv):
+    """Indices i (from 1) with [x]_{i+1} != [x]_i; the differences are
+    either below 1e-9 or above 1e-3, so the count does not depend on the
+    machine."""
+    dv = np.abs(Dt @ xv)
+    assert np.all((dv < 1e-9) | (dv > 1e-3))
+    return [int(i) + 1 for i in np.nonzero(dv > 1e-3)[0]]
+
+
+xt, yr = tv_reference(lam_t)
 p_tv = tv_obj(xt)
-d_tv = 0.5 * at @ at - 0.5 * np.sum((at - Dt.T @ yr) ** 2)
-assert abs(p_tv - d_tv) < 1e-8                 # zero gap certifies both
+# the solution jumps exactly where the signal without noise does
+assert tv_jumps(xt) == [25, 55, 75]
+assert [int(i) + 1 for i in np.nonzero(np.abs(Dt @ clean) > 0)[0]] == [25, 55, 75]
 macro("TvValue", p_tv, 3)
-macro_text("TvJumps", str(int(np.sum(np.abs(Dt @ xt) > 1e-6))))
+macro_text("TvJumps", str(len(tv_jumps(xt))))
 macro("TvNoisyValue", tv_obj(at), 3)
+# the four levels of the solution (the levels without noise are 1, 3, 2, 0.5)
+for name, idx in (("A", 0), ("B", 30), ("C", 60), ("D", 90)):
+    macro("TvLevel" + name, xt[idx], 3)
+# each level is the mean of the noisy samples of its piece, moved by
+# (y_before - y_after) / length, where y = +lam at a jump up, -lam at a
+# jump down and 0 at the two ends
+assert abs(yr[24] - lam_t) < 1e-9 and abs(yr[54] + lam_t) < 1e-9 and abs(yr[74] + lam_t) < 1e-9
+pieces = ((0, 25, 0.0, lam_t), (25, 55, lam_t, -lam_t), (55, 75, -lam_t, -lam_t),
+          (75, 100, -lam_t, 0.0))
+for name, (lo, hi, ybefore, yafter) in zip("ABCD", pieces):
+    mean = float(np.mean(at[lo:hi]))
+    assert np.max(np.abs(xt[lo:hi] - xt[lo])) < 1e-9
+    assert abs(xt[lo] - (mean - (ybefore - yafter) / (hi - lo))) < 1e-9
+    macro("TvMean" + name, mean, 3)
+# a smaller lambda keeps more of the noise
+lam_small = 0.5
+xt_small, _ = tv_reference(lam_small)
+assert len(tv_jumps(xt_small)) > 3 * len(tv_jumps(xt))
+macro_text("TvJumpsSmall", str(len(tv_jumps(xt_small))))
 write_dat("splitting-tv-signal.dat", "i a x clean",
           [(i + 1, at[i], xt[i], clean[i]) for i in range(nt)])
 
@@ -710,6 +754,11 @@ for k in range(1, 3001):
             rows.append((k, gap, bound, tv_obj(x) - p_tv))
 assert np.linalg.norm(x - xt) < 1e-6 and np.linalg.norm(y - yr) < 1e-5
 write_dat("splitting-tv-pd.dat", "k erg bound last", rows)
+# from the iteration 35 to the iteration 300, the last iterate has a smaller
+# error than the average
+assert all(row[3] < row[1] for row in rows if row[0] >= 35)
+macro("TvErgEnd", rows[-1][1], 2)
+macro("TvLastEnd", rows[-1][3], 2)
 macro("TvBoundConst", np.sum((xt - x0) ** 2) / (2 * tau) + Dy2 / (2 * sig), 1)
 macro("TvDistSq", np.sum((xt - x0) ** 2), 1)
 
@@ -842,6 +891,29 @@ assert Phi_(1, 1) - Phi_(2, 0) == Fraction(5, 2)
 X2, Y2 = Fraction(7, 6), Fraction(1, 2)
 assert Phi_(X2, 1) - Phi_(2, Y2) == Fraction(97, 72)
 assert Fraction(1, 2) * (X2 - 3) ** 2 + X2 - Fraction(5, 2) == Fraction(25, 72)
+# the scalar lasso from z_0 = 2, nu_0 = 3: the second inequality of the ADMM
+# theorem fails at k = 0, the first one holds
+z0_, nu0_ = Fraction(2), Fraction(3)
+x1_ = (3 + z0_ - nu0_) / 2
+v1_ = x1_ + nu0_
+z1_ = v1_ - 1 if v1_ > 1 else (v1_ + 1 if v1_ < -1 else Fraction(0))
+nu1_ = nu0_ + x1_ - z1_
+assert (x1_, z1_, nu1_) == (1, 3, 1)
+V0_ = (nu0_ - 1) ** 2 + (z0_ - 2) ** 2
+V1_ = (nu1_ - 1) ** 2 + (z1_ - 2) ** 2
+assert (V0_, V1_) == (4, 1)
+assert V1_ <= V0_ - (x1_ - z0_) ** 2 == 3
+assert V0_ - (x1_ - z1_) ** 2 - (z1_ - z0_) ** 2 == -1 < V1_
+assert (x1_ - z1_) * (-(z1_ - z0_)) == 2          # <r_1, B(z_1 - z_0)> > 0
+# the bilinear game with the steps tau = sigma = 2 (tau sigma |M|^2 = 4)
+xk, yk, xb_ = Fraction(1), Fraction(0), Fraction(1)
+big_ = []
+for k in range(3):
+    yk = yk + 2 * xb_
+    xn_ = xk - 2 * yk
+    xb_, xk = 2 * xn_ - xk, xn_
+    big_.append((xk, yk))
+assert big_ == [(-3, 2), (21, -12), (-135, 78)]
 
 # --- the exercises ----------------------------------------------------------
 # a dual function without maximizer: f = x^2/2 - sqrt(x), constraint x = 0
