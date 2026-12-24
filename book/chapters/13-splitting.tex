@@ -454,6 +454,47 @@ $\frac{2\norm A^2\norm{\nu_0-\nu_\star}^2}{m(k+1)^2}$. And the cost of one
 iteration is one minimization of $f$ plus a linear function, one product
 by $A$ and one by $A\tp$.
 
+\begin{example*}[When to stop dual ascent]
+\pagelabel{splitting:ex:stop-dual}
+In the setting of \cref{splitting:thm:dual-ascent}, let
+$r_{k+1}=Ax_{k+1}-b$ be the residual computed at the iteration
+$k\ge0$. This vector is known, and its norm bounds the two errors.
+
+\emph{The value.} By \cref{splitting:prop:dual-gradient}(i),
+$\varphi(\nu_k)=\Lag(x_{k+1},\nu_k)=f(x_{k+1})+\inner{\nu_k}{r_{k+1}}$,
+and $\varphi(\nu_k)\le p_\star$ by weak duality
+(\cref{lagrangian:thm:weak}). In the other direction,
+$p_\star=\varphi(\nu_\star)\le\Lag(x_{k+1},\nu_\star)
+=f(x_{k+1})+\inner{\nu_\star}{r_{k+1}}$. Hence
+\[
+  -\norm{\nu_\star}\norm{r_{k+1}}\le-\inner{\nu_\star}{r_{k+1}}\le
+  f(x_{k+1})-p_\star\le-\inner{\nu_k}{r_{k+1}}\le
+  \norm{\nu_k}\norm{r_{k+1}} .
+\]
+\emph{The point.} The function $-\varphi$ is convex and its gradient at
+$\nu_k$ is $-r_{k+1}$; the gradient inequality
+(\cref{functions:prop:differentiable}(ii)) gives
+$-\varphi(\nu_\star)\ge-\varphi(\nu_k)-\inner{r_{k+1}}{\nu_\star-\nu_k}$,
+that is, $d_\star-\varphi(\nu_k)\le\inner{r_{k+1}}{\nu_\star-\nu_k}
+\le\norm{r_{k+1}}\norm{\nu_k-\nu_\star}$. For the step
+$\eta=\frac m{\norm A^2}$, $\norm{\nu_k-\nu_\star}\le
+\norm{\nu_0-\nu_\star}$ (\cref{descent:thm:convex}(ii) for $-\varphi$);
+therefore, by \cref{splitting:thm:dual-ascent}(iii),
+\[
+  \norm{x_{k+1}-\xs}^2\le\frac2m\,\norm{\nu_0-\nu_\star}\,
+  \norm{r_{k+1}} .
+\]
+So one stops when $\norm{r_{k+1}}\le\eps$ for a chosen tolerance $\eps$.
+
+\emph{With numbers.} In the example ``Two steps of dual ascent''
+(p.~\pageref{splitting:ex:two-steps}), at the iteration $k=1$,
+$\nu_1=-0.6$, $x_2=(0.3,\,1.2)$ and $r_2=-0.3$. The value is
+$f(x_2)=0.09+0.72=0.81$, so $f(x_2)-p_\star=-0.19$, which is between
+$-\nu_\star r_2=-\frac23\cdot0.3=-0.2$ and $-\nu_1r_2=-0.18$. The squared
+distance $\norm{x_2-\xs}^2=0.0189$ (rounded) is below
+$2\cdot\frac23\cdot0.3=0.4$.
+\end{example*}
+
 \begin{remark}[When the dual function has a maximizer]
 \label{splitting:rem:dual-solution}
 The theorem assumes a maximizer of $\varphi$. One exists as soon as
@@ -3311,6 +3352,71 @@ $(x_k,y_k)\to(2,1)$, with the error of $x_k$ multiplied by $\frac23$
 at each iteration.
 \end{example*}
 
+\begin{example*}[When to stop the primal--dual method]
+\pagelabel{splitting:ex:stop-pd}
+\emph{Two residuals.} For $k\ge0$ let
+\[
+  g_{k+1}=\tfrac1\tau(x_k-x_{k+1})\in\R^n,\qquad
+  e_{k+1}=\tfrac1\sigma(y_k-y_{k+1})+M(\bar x_k-x_{k+1})\in\R^d .
+\]
+By the characterization \eqref{splitting:eq:prox} of the proximal
+operator, the second and the first line of
+\eqref{splitting:eq:primal-dual} say that
+\[
+  g_{k+1}-M\tp y_{k+1}\in\subd f(x_{k+1})\qquad\text{and}\qquad
+  e_{k+1}+Mx_{k+1}\in\subd\cj h(y_{k+1}) .
+\]
+If $g_{k+1}=0$ and $e_{k+1}=0$, then $(x_{k+1},y_{k+1})$ is a saddle
+point, by \cref{splitting:lem:saddle-function}(ii). If the two vectors
+are only small, write the two subgradient inequalities at the points
+$x\in\dom f$ and $y\in\dom\cj h$:
+\begin{align*}
+  f(x)&\ge f(x_{k+1})+\inner{g_{k+1}}{x-x_{k+1}}
+  -\inner{y_{k+1}}{Mx-Mx_{k+1}},\\
+  \cj h(y)&\ge\cj h(y_{k+1})+\inner{e_{k+1}}{y-y_{k+1}}
+  +\inner{Mx_{k+1}}{y-y_{k+1}} .
+\end{align*}
+Add the two lines. The terms $\inner{y_{k+1}}{Mx_{k+1}}$ cancel, and the
+other terms without $g_{k+1}$ and $e_{k+1}$ are those of
+$\Phi(x_{k+1},y)-\Phi(x,y_{k+1})$:
+\[
+  \Phi(x_{k+1},y)-\Phi(x,y_{k+1})\le\inner{g_{k+1}}{x_{k+1}-x}
+  +\inner{e_{k+1}}{y_{k+1}-y} .
+\]
+Let $\xs$ be a solution, and suppose that $\dom\cj h$ is bounded, with
+$R=\sup\{\norm{y-y_0}:y\in\dom\cj h\}$ as in
+\cref{splitting:cor:primal-dual}. Then $\norm{y_{k+1}-y}\le2R$ by the
+triangle inequality. Take $x=\xs$, use $\Phi(\xs,y_{k+1})\le p_\star$ and
+take the supremum over $y$; by \cref{splitting:lem:saddle-function}(i),
+\[
+  f(x_{k+1})+h(Mx_{k+1})-p_\star\le\norm{g_{k+1}}\norm{x_{k+1}-\xs}
+  +2R\,\norm{e_{k+1}} .
+\]
+Under the hypotheses of \cref{splitting:thm:primal-dual-iterates},
+$g_k\to0$ and $e_k\to0$, because $(x_k)$ and $(y_k)$ converge. So one
+stops when $\norm{g_{k+1}}\le\eps_1$ and $\norm{e_{k+1}}\le\eps_2$.
+
+\emph{The duality gap.} When $\cj f$ and $\cj h$ have formulas, there is
+a test without unknown numbers. By weak duality
+(\cref{conic:thm:fenchel}(i), at the dual point $-y$), for all
+$x\in\R^n$ and $y\in\R^d$,
+\[
+  f(x)+h(Mx)-p_\star\le f(x)+h(Mx)+\cj f(-M\tp y)+\cj h(y) .
+\]
+\emph{With numbers.} In the example ``Three iterations of the
+primal--dual method'' (p.~\pageref{splitting:ex:pd-three}), $x_2=\frac43$,
+$\bar x_2=\frac53$, $x_3=\frac{14}9$ and $y_2=y_3=1$. So
+$g_3=2(\frac43-\frac{14}9)=-\frac49$ and
+$e_3=0+\frac53-\frac{14}9=\frac19$, and $R=1$ for $\dom\cj h=[-1,1]$ and
+$y_0=0$.
+The bound is $\frac49\cdot\frac49+2\cdot\frac19=\frac{34}{81}=0.420$
+(rounded). For the gap, $\cj f(s)=3s+\frac12s^2$, so
+$\cj f(-1)+\cj h(1)=-\frac52$, and
+$f(x_3)+\abs{x_3}=\frac{169}{162}+\frac{14}9=\frac{421}{162}$: the gap is
+$\frac{421}{162}-\frac52=\frac8{81}=0.099$ (rounded). Since
+$p_\star=\frac52$, the gap is here the exact error.
+\end{example*}
+
 \begin{pitfall}[Without the extrapolation]
 \pagelabel{splitting:pit:extrapolation}
 Take $n=d=1$, $f=0$, $M=1$ and $h=\chf{\{0\}}$, so that $\cj h=0$ and
@@ -3892,6 +3998,7 @@ $z_0\in\R$, and $\nu^{(i)}_0=0$ for every $i$.
 \end{enumerate}
 \end{exercise}
 
+\bookroom{6\baselineskip}
 \begin{exercise}[Two proximal operators for the primal--dual method]
 \label{splitting:exr:moreau}
 \begin{enumerate}
