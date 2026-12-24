@@ -325,6 +325,34 @@ mac["intlogdata"] = " \\\\ ".join(
     "%.1f & %.1f & %+d" % (Adat[i, 0] + 0.0, Adat[i, 1] + 0.0, ylab[i])
     for i in range(NPT))
 mac["intlogxs"] = "(%.4f,%.4f)" % tuple(xs_log)
+# a Newton step is a weighted least-squares problem: weights w_i = l''(b_i.x),
+# targets z_i = -l'(b_i.x)/w_i, penalty (m/2)|x+u|^2; checked along the run
+sgm = lambda r: 1 / (1 + np.exp(-r))
+rng_ls = np.random.default_rng(5)
+for kk_, xk in enumerate(xl[:5]):
+    rr = Bm @ xk
+    w_ = sgm(rr) * (1 - sgm(rr))
+    lp_ = -sgm(-rr)
+    z_ = -lp_ / w_
+    assert np.allclose(gr_log(xk), MREG * xk - Bm.T @ (w_ * z_))
+    u_ = np.linalg.solve(MREG * np.eye(2) + Bm.T @ (Bm * w_[:, None]),
+                         Bm.T @ (w_ * z_) - MREG * xk)
+    d_ = -np.linalg.solve(he_log(xk), gr_log(xk))
+    assert np.allclose(u_, d_, rtol=1e-9, atol=1e-12)
+    # the two quadratic functions differ by a constant
+    qm = lambda u: (gr_log(xk) @ u + 0.5 * u @ he_log(xk) @ u)
+    ls = lambda u: (0.5 * (w_ * (Bm @ u - z_) ** 2).sum()
+                    + 0.5 * MREG * (xk + u) @ (xk + u))
+    us = rng_ls.normal(size=(5, 2))
+    cst = [ls(u) - qm(u) for u in us]
+    assert max(cst) - min(cst) < 1e-7 * max(1, abs(cst[0]))
+    if kk_ == 0:
+        assert abs(rr[0] + 8) < 1e-12
+        mac["intirlssig"] = sci(sgm(rr[0]))
+        mac["intirlsw"] = sci(w_[0])
+        mac["intirlslp"] = "%.5f" % lp_[0]
+        mac["intirlsz"] = "%.1f" % z_[0]
+        mac["intirlsu"] = "(%.3f,\\ %.3f)" % (d_[0], d_[1])
 
 # ---------------------------------------------------------------------------
 # 4. The production polygon of Chapter 6 and its logarithmic barrier
@@ -563,6 +591,17 @@ mac["intshortfactor"] = "%.4f" % (1 + 1 / (8 * np.sqrt(THETA)))
 mac["intshortfinalgap"] = sci(rows[-1][4])
 mac["intshortfinalx"] = "(%.7f,\\ %.7f)" % (x[0], x[1])
 mac["intshortdecz"] = "%.4f" % dec(xcen, t0)
+# the starting pair: the dual local norm of c is at most c.x0 - p_star
+gap0 = c @ xcen - PSTAR
+assert cn0 <= gap0
+Nstart = int(np.ceil((8 * np.sqrt(THETA) + 1)
+                     * np.log(41 * THETA * gap0 / (2 * EPS))))
+assert Nbound <= Nstart
+mac["intstartcost"] = "%.4f" % (c @ xcen)
+mac["intstartgap"] = "%.4f" % gap0
+mac["intstartlow"] = "%.5f" % (1 / (18 * gap0))
+mac["intstartbound"] = "%d" % Nstart
+assert 1 / (18 * gap0) <= t0
 
 # long-step barrier method (factor 10, centring by the Newton method above)
 KAPPA = 10.0
@@ -570,6 +609,7 @@ x, t, tot = xcen.copy(), t0, 0
 rows = [(0, t, c @ x - PSTAR, THETA / t)]
 x, n1 = centre(x, t, tol=1e-6)
 tot += n1
+mac["intlongfirst"] = "%d" % n1          # steps of the first centring, at t_0
 rows.append((tot, t, c @ x - PSTAR, THETA / t))
 outer = 0
 worst = 0
@@ -588,6 +628,7 @@ write_dat("interior-long.dat", ["n", "t", "gap", "bound"], rows, fmt="%.8g")
 mac["intlongouter"] = "%d" % outer
 mac["intlongtotal"] = "%d" % tot
 mac["intlongworst"] = "%d" % worst
+assert worst == 6          # quoted in the solution of the last exercise
 mac["intlongvalue"] = "%.2f" % (THETA * (KAPPA - 1 - np.log(KAPPA)))
 mac["intlongdamped"] = "%d" % np.ceil(
     THETA * (KAPPA - 1 - np.log(KAPPA)) / omega(0.25))
@@ -694,6 +735,7 @@ for trial in range(6):
             break
         x = x + d / (1 + dl) if dl >= 0.25 else x + d
     t = 1 / (18 * np.sqrt(cr @ np.linalg.solve(hs_(x), cr)))
+    cnr = np.sqrt(cr @ np.linalg.solve(hs_(x), cr))
     vals = []
     for k in range(int(40 * np.sqrt(th))):
         t *= 1 + 1 / (8 * np.sqrt(th))
@@ -704,6 +746,15 @@ for trial in range(6):
         assert np.sqrt(g @ np.linalg.solve(hs_(x), g)) <= 1 / 9 + 1e-9
         vals.append((cr @ x, t))
     lowest = vals[-1][0] - (41 / 36.0) * th / vals[-1][1]   # <= p_star
+    # Proposition "A starting pair"(iii): the dual local norm of the cost
+    # at any interior point is at most max - min of the cost on the set
+    # (here min >= lowest, and max >= the cost at the first point)
+    sample = rng.uniform(-1, 1, size=(4000, n))
+    sample = sample[(hr - sample @ Gr.T).min(axis=1) > 0]
+    for zz in sample[:50]:
+        cz = np.sqrt(cr @ np.linalg.solve(hs_(zz), cr))
+        assert cz <= np.abs(cr).sum() * 2 + 1e-9      # range on [-1,1]^n
+        assert cz <= (cr @ zz) - lowest + 1e-9        # <= c.z - min
     for v, tt in vals:
         assert v - (41 / 36.0) * th / tt <= vals[-1][0] + 1e-9
         assert v >= lowest - 1e-9
@@ -736,6 +787,15 @@ for N in (2, 4, 6, 8, 10, 12):
     hs_ = lambda x: Gk.T @ (Gk / (hk - Gk @ x)[:, None] ** 2)
     x = np.full(N, 0.5)
     assert (hk - Gk @ x).min() > 0
+    # on the cube every slack is at most 1, so the barrier is >= 0, and at
+    # the start it equals 2 log 2 + 2 (N - 1) log(1 / 0.35)
+    Fk = lambda z: -np.log(hk - Gk @ z).sum()
+    Fstart = Fk(x)
+    assert abs(Fstart - (2 * np.log(2) + 2 * (N - 1) * np.log(1 / 0.35))) < 1e-12
+    for _ in range(2000):
+        z = rng.uniform(0, 1, size=N)
+        if (hk - Gk @ z).min() > 0:
+            assert (hk - Gk @ z).max() <= 1 and Fk(z) >= 0
     nc_ = 0
     while True:
         g = gr_(x)
@@ -746,6 +806,13 @@ for N in (2, 4, 6, 8, 10, 12):
         x = x + d / (1 + dl) if dl >= 0.25 else x + d
         nc_ += 1
         assert nc_ < 500
+    # proved bound on the steps to a decrement <= 1/18 (starting pair)
+    cbound = int(np.ceil((Fstart - Fk(x)) / omega(0.25))) + 2
+    assert nc_ <= cbound + 4          # the run goes on to 1e-10
+    assert cbound <= 79 * N
+    # the dual local norm of c at the centre is at most max - min of the
+    # cost on the cube, which is 1 (x_N ranges over [0, 1])
+    assert np.sqrt(ck @ np.linalg.solve(hs_(x), ck)) <= 1.0
     tk0 = 1 / (18 * np.sqrt(ck @ np.linalg.solve(hs_(x), ck)))
     t, k = tk0, 0
     while (41 / 36.0) * th / t > EPS:
@@ -759,8 +826,11 @@ for N in (2, 4, 6, 8, 10, 12):
     Nb = int(np.ceil((8 * np.sqrt(th) + 1)
                      * np.log(41 * th / (36 * tk0 * EPS))))
     assert k <= Nb
-    tabkm.append("$%d$ & $%d$ & $%d$ & $%d$ & $%d$ & $%d$"
-                 % (N, 2 * N, nc_, k, Nb, 2 ** N - 1))
+    # bound that uses t_0 >= 1/18 only (no quantity computed in the run)
+    Nu = int(np.ceil((8 * np.sqrt(th) + 1) * np.log(41 * th / (2 * EPS))))
+    assert Nb <= Nu
+    tabkm.append("$%d$ & $%d$ & $%d$ & $%d$ & $%d$ & $%d$ & $%d$"
+                 % (N, 2 * N, nc_, cbound, k, Nb, 2 ** N - 1))
 mac["intkmtable"] = " \\\\\n".join(tabkm)
 
 out = ["%% Generated by tools/%s -- do not edit by hand." % SCRIPT]

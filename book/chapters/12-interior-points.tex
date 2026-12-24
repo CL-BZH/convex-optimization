@@ -431,10 +431,18 @@ a minimizer, with $\fs=2e^{-\frac12\log2}+e^{\frac12\log2}
 =\frac2{\sqrt2}+\sqrt2=2\sqrt2$. The minimizer of $g$ is
 $T^{-1}\xs=\xs$, since the second coordinate is $0$.
 
-\emph{Two methods, both with the same rule for the step size} (the
-backtracking rule of \cref{interior:def:backtracking} below, with
-$\alpha=\frac14$, $\beta=\frac12$), started at $x_0=(1,0.75)$ for $f$
-and at $y_0=T^{-1}x_0=(1,3)$ for $g$. The first points are:
+\emph{Two methods, both with the same rule for the step size},
+started at $x_0=(1,0.75)$ for $f$ and at $y_0=T^{-1}x_0=(1,3)$ for $g$.
+Each method has a direction $u$ at the current point $x$: the Newton
+step $u=d(x)$ for Newton's method, and $u=-\nabla f(x)$ for gradient
+descent. The step size $\eta$ is the first number of the list
+$1,\frac12,\frac14,\dots$ with
+$f(x+\eta u)\le f(x)+\frac14\,\eta\inner{\nabla f(x)}u$, and the next
+point is $x+\eta u$. (For Newton's method this is the backtracking rule
+of \cref{interior:def:backtracking} below, with $\alpha=\frac14$ and
+$\beta=\frac12$, because $\inner{\nabla f(x)}{d(x)}=-\delta(x)^2$.) For
+$g$ the same rule is applied with $g$ in the place of $f$. The first
+points are:
 \begin{center}
 \begin{tabular}{lll}
 \toprule
@@ -472,10 +480,10 @@ runs.
     table[x=x1, y=x2] {figures/interior-inv-newton.dat};
   \node[font=\scriptsize, anchor=south west] at (axis cs:1.0,0.76)
     {$x_0$};
-  \node[font=\scriptsize, bookaccent, anchor=north] at
-    (axis cs:0.75,-0.02) {gradient};
-  \node[font=\scriptsize, bookpitfall, anchor=south east] at
-    (axis cs:0.25,0.66) {Newton};
+  \node[font=\scriptsize, bookaccent, anchor=north, fill=white,
+    inner sep=1pt] at (axis cs:0.80,-0.06) {gradient};
+  \node[font=\scriptsize, bookpitfall, anchor=south east, fill=white,
+    inner sep=1pt] at (axis cs:0.22,0.68) {Newton};
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
@@ -494,10 +502,10 @@ runs.
     table[x=y1, y=y2] {figures/interior-inv-newton.dat};
   \node[font=\scriptsize, anchor=south west] at (axis cs:1.0,3.05)
     {$y_0$};
-  \node[font=\scriptsize, bookaccent, anchor=east] at
-    (axis cs:-0.66,2.5) {gradient};
-  \node[font=\scriptsize, bookpitfall, anchor=west] at
-    (axis cs:0.5,2.05) {Newton};
+  \node[font=\scriptsize, bookaccent, anchor=east, fill=white,
+    inner sep=1pt] at (axis cs:-0.70,2.62) {gradient};
+  \node[font=\scriptsize, bookpitfall, anchor=west, fill=white,
+    inner sep=1pt] at (axis cs:0.52,1.95) {Newton};
 \end{axis}
 \end{tikzpicture}
 \caption{\Cref{interior:ex:invariance}. Grey: level curves of $f$
@@ -545,54 +553,57 @@ one is a full step, to $\intsqrtbtb$.
 \begin{figure}[H]
 \noindent
 \begin{tikzpicture}
-\begin{axis}[width=7.6cm, height=5.6cm, xmin=-1.6, xmax=1.6, ymin=0.85,
-    ymax=1.9, axis lines=middle, xlabel={$x$}, xtick={-1,-0.125,0.5,1},
+\begin{axis}[width=7.6cm, height=6.0cm, xmin=-1.6, xmax=1.6, ymin=0.4,
+    ymax=1.9, axis lines=left, xlabel={$x$}, xtick={-1,-0.125,0.5,1},
     xticklabels={$-1$,$-0.125\ $,$0.5$,$1$},
-    ytick={1,1.5}, tick label style={font=\scriptsize},
+    ytick={0.5,1,1.5}, tick label style={font=\scriptsize},
     label style={font=\small}, samples=81,
     title={\small from $x_0=0.5$}]
   \addplot[bookaccent, very thick, domain=-1.6:1.6] {sqrt(1+x^2)};
   % model at 0.5: f=1.1180, f'=0.4472, f''=0.7155
-  \addplot[bookpitfall, thick, dashed, domain=-1.25:1.6]
+  \addplot[bookpitfall, thick, dashed, domain=-1.6:1.6]
     {1.1180+0.4472*(x-0.5)+0.5*0.7155*(x-0.5)^2};
+  \draw[bookpitfall, thin] (axis cs:-0.125,0.9783) -- (axis cs:-0.125,0.4);
   \fill[black] (axis cs:0.5,1.1180) circle (1.6pt);
   \fill[bookpitfall] (axis cs:-0.125,0.9783) circle (1.6pt);
-  \draw[bookpitfall, thin] (axis cs:-0.125,0.9783) -- (axis cs:-0.125,0.85);
   \node[font=\scriptsize, anchor=north west] at (axis cs:0.52,1.11)
     {$x_0$};
   \node[font=\scriptsize, bookaccent, anchor=south west] at
     (axis cs:-0.95,1.43) {$f$};
   \node[font=\scriptsize, bookpitfall, anchor=north east] at
-    (axis cs:-0.72,1.06) {$q_{x_0}$};
+    (axis cs:-0.80,1.08) {$q_{x_0}$};
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
-\begin{axis}[width=7.6cm, height=5.6cm, xmin=-1.6, xmax=1.6, ymin=0.85,
-    ymax=1.9, axis lines=middle, xlabel={$x$}, xtick={-1.331,1.1},
-    xticklabels={$-1.331$,$1.1$}, ytick={1,1.5},
+\begin{axis}[width=7.6cm, height=6.0cm, xmin=-1.6, xmax=1.6, ymin=0.4,
+    ymax=1.9, axis lines=left, xlabel={$x$}, xtick={-1.331,0,1.1},
+    xticklabels={$-1.331$,$0$,$1.1$}, ytick={0.5,1,1.5},
     tick label style={font=\scriptsize}, label style={font=\small},
     samples=81, title={\small from $x_0=1.1$}]
   \addplot[bookaccent, very thick, domain=-1.6:1.6] {sqrt(1+x^2)};
-  % model at 1.1: f=1.4866, f'=0.7399, f''=0.3044
+  % model at 1.1: f=1.4866, f'=0.7399, f''=0.3044; minimum 0.5872
   \addplot[bookpitfall, thick, dashed, domain=-1.6:1.6]
     {1.4866+0.7399*(x-1.1)+0.5*0.3044*(x-1.1)^2};
+  \draw[bookpitfall, thin] (axis cs:-1.331,0.4) -- (axis cs:-1.331,1.6648);
   \fill[black] (axis cs:1.1,1.4866) circle (1.6pt);
-  \draw[bookpitfall, thin] (axis cs:-1.331,0.85) -- (axis cs:-1.331,1.6648);
+  \fill[bookpitfall] (axis cs:-1.331,0.5872) circle (1.6pt);
   \fill[bookaccent] (axis cs:-1.331,1.6648) circle (1.6pt);
   \node[font=\scriptsize, anchor=north west] at (axis cs:1.12,1.47)
     {$x_0$};
   \node[font=\scriptsize, bookaccent, anchor=west] at
-    (axis cs:-1.27,1.67) {$f(-1.331)$};
+    (axis cs:-1.25,1.72) {$f(-1.331)$};
   \node[font=\scriptsize, bookpitfall, anchor=north west] at
-    (axis cs:0.4,0.98) {$q_{x_0}$};
+    (axis cs:-0.25,0.66) {$q_{x_0}$};
 \end{axis}
 \end{tikzpicture}
 \caption{The pitfall ``The full Newton step can diverge''. Blue:
-$f(x)=\sqrt{1+x^2}$. Dashed red: the second-order model at the black
-point $x_0$. Left: the minimizer $-0.125$ of the model (red dot) is
-closer to $0$ than $x_0=0.5$. Right: from $x_0=1.1$ the model is
-flatter, its minimizer is $-1.331$, farther from $0$, and the value of
-$f$ there (blue dot) is larger than $f(x_0)$.}
+$f(x)=\sqrt{1+x^2}$. Dashed red: the second-order model $q_{x_0}$ at
+the black point $x_0$, drawn as a function of the point $x_0+u$; the
+red dot is its lowest point (the vertical scale starts at $0.4$). Left:
+the minimizer $-0.125$ of the model is closer to $0$ than $x_0=0.5$.
+Right: from $x_0=1.1$ the model is flatter, its minimizer is $-1.331$,
+farther from $0$, and the value of $f$ there (blue dot) is larger than
+$f(x_0)$.}
 \label{interior:fig:diverge}
 \end{figure}
 
@@ -735,7 +746,10 @@ $f(z)\ge f(0)-\norm{\nabla f(0)}\norm z+\frac m2\norm z^2$, which tends
 to $+\infty$ as $\norm z\to\infty$: $f$ is coercive. $f$ is continuous
 and finite, hence proper and closed
 (\cref{functions:prop:closed}). Therefore, by
-\cref{functions:thm:existence}, $f$ has a minimizer $\xs$, and
+\cref{functions:thm:existence}, $f$ has a minimizer $\xs$. For every
+$v\in\R^n$ the function $s\mapsto f(\xs+sv)$ is smallest at $s=0$, so
+its derivative $\inner{\nabla f(\xs)}v$ at $0$ vanishes
+(\eqref{interior:eq:line}); with $v=\nabla f(\xs)$ this gives
 $\nabla f(\xs)=0$. If $z$ is any point, the left inequality of
 \eqref{interior:eq:quadratic-bounds} at $y=\xs$ gives
 \begin{equation}
@@ -960,7 +974,7 @@ follows the figure.
     table[x=k, y=grad] {figures/interior-damped.dat};
   \addlegendentry{$\norm{\nabla f(x_k)}$}
   \addplot[bookpitfall, thick, dashed, mark=o, mark size=2pt,
-    restrict x to domain=3.5:6] table[x=k, y=bound]
+    mark options={solid}, restrict x to domain=3.5:6] table[x=k, y=bound]
     {figures/interior-damped.dat};
   \addlegendentry{bound of \cref{interior:thm:damped}(v)}
   \addplot[bookdef, thick, densely dotted] coordinates
@@ -1008,6 +1022,55 @@ for $k=4$: the gradient is already being squared at $k=3$, when its
 norm is still more than five times $\rho$.
 \end{example*}
 
+\begin{example*}[A Newton step of the logistic loss is a weighted
+least-squares problem]
+\pagelabel{interior:ex:irls}
+Let $f$ be the function of \cref{interior:ex:logistic}, $x\in\R^2$, and
+for $i=1,\dots,8$ put
+\[
+  w_i=\ell''\bigl(\inner{b_i}x\bigr)>0,\qquad
+  z_i=-\frac{\ell'\bigl(\inner{b_i}x\bigr)}{w_i} .
+\]
+By the chain rule, $\nabla f(x)=mx+\sum_i\ell'(\inner{b_i}x)\,b_i
+=mx-\sum_iw_iz_ib_i$, and $\nabla^2f(x)=mI+\sum_iw_ib_ib_i\tp$. So the
+second-order model of $f$ at $x$ is
+\[
+  q_x(u)=f(x)+m\inner xu-\sum_{i=1}^8w_iz_i\inner{b_i}u
+  +\frac m2\norm u^2+\frac12\sum_{i=1}^8w_i\inner{b_i}u^2 .
+\]
+On the other hand, expanding the squares,
+\begin{align*}
+  \frac12\sum_{i=1}^8w_i\bigl(\inner{b_i}u-z_i\bigr)^2
+  &=\frac12\sum_{i=1}^8w_i\inner{b_i}u^2-\sum_{i=1}^8w_iz_i\inner{b_i}u
+  +\frac12\sum_{i=1}^8w_iz_i^2,\\
+  \frac m2\norm{x+u}^2&=\frac m2\norm x^2+m\inner xu+\frac m2\norm u^2 .
+\end{align*}
+The terms that contain $u$ are the same on both sides: there is a
+number $\gamma_0$, which does not depend on $u$, with
+\[
+  q_x(u)=\frac12\sum_{i=1}^8w_i\bigl(\inner{b_i}u-z_i\bigr)^2
+  +\frac m2\norm{x+u}^2+\gamma_0\qquad\text{for every }u\in\R^2 .
+\]
+The Newton step $d(x)$ is the minimizer of $q_x$ (the motivation of
+\cref{interior:def:newton-step}); therefore $d(x)$ is the solution of
+the least-squares problem in which the $i$-th residual
+$\inner{b_i}u-z_i$ has the weight $w_i$, with the same penalty
+$\frac m2\norm{\cdot}^2$ on the new point $x+u$. The weights and the
+targets $z_i$ change with $x$; hence the name \emph{iteratively
+reweighted least squares}.
+
+\emph{With numbers.} At $x_0=(6,5)$ and for the first data point,
+$b_1=y_1a_1=(0,-1.6)$, so $\inner{b_1}{x_0}=-8$,
+$\varsigma(-8)=\intirlssig$,
+$w_1=\varsigma(-8)(1-\varsigma(-8))=\intirlsw$,
+$\ell'(-8)=-\varsigma(8)=\intirlslp$ and $z_1=\intirlsz$. The minimizer
+of the weighted least-squares problem, computed from its normal
+equations
+$\bigl(mI+\sum_iw_ib_ib_i\tp\bigr)u=\sum_iw_iz_ib_i-mx_0$, is
+$u=\intirlsu$, and the Newton step computed from
+\cref{interior:def:newton-step} is $d(x_0)=\intirlsu$: the same vector.
+\end{example*}
+
 \begin{example*}[Without a Lipschitz Hessian the error is not squared]
 \pagelabel{interior:ex:three-halves}
 Let $f(x)=\frac12x^2+\abs x^{5/2}$ on $\R$. Then
@@ -1028,11 +1091,17 @@ $x_{k+1}/x_k^{3/2}$ are $\intthreehalfra$, $\intthreehalfrb$,
 $\intthreehalfrc$, $\intthreehalfrd$, $\intthreehalfre$, and tend to
 $\frac54$; the ratios $x_{k+1}/x_k^2$ are $\intthreehalfqa$,
 $\intthreehalfqb$, $\intthreehalfqc$, $\intthreehalfqd$,
-$\intthreehalfqe$, and are not bounded. So no inequality
-$x_{k+1}\le Cx_k^2$ holds: the error is raised to the power $\frac32$,
-not squared.
+$\intthreehalfqe$, and are not bounded: by the formula,
+$x_{k+1}/x_k^2=\frac54x_k^{-1/2}/(1+\frac{15}4x_k^{1/2})$, and this
+number tends to $+\infty$ when $x_k\to0$, while
+$x_{k+1}/x_k^{3/2}=\frac54/(1+\frac{15}4x_k^{1/2})\to\frac54$. (The
+points do tend to $0$: $x_{k+1}\le\frac54x_k^{3/2}\le\frac12x_k$ as
+soon as $x_k\le0.16$, because then $\frac54x_k^{1/2}\le\frac12$.) So no
+inequality $x_{k+1}\le Cx_k^2$ holds: the error is raised to the power
+$\frac32$, not squared.
 \end{example*}
 
+\bookroom{11\baselineskip}
 \begin{pitfall}[The constants are not those of the method]
 \pagelabel{interior:pit:constants}
 The points of Newton's method are the same in all affine coordinates
@@ -1145,7 +1214,7 @@ of its epigraph converge to $(0,0)$, which is not in the epigraph.
 \label{interior:def:self-concordant}
 Let $D\subset\R^n$ be a non-empty open convex set. A function
 $f:D\to\R$ is \emph{self-concordant} if
-\begin{enumerate}
+\begin{enumerate}[label=(\alph*)]
   \item $f$ is of class $C^3$ and convex on $D$;
   \item for every $x\in D$ and every $v\in\R^n$,
         \begin{equation}
@@ -1463,59 +1532,59 @@ $u$ and $v$ also gives the largest value, with a smaller angle.
 \emph{Step 1: the case $Q=I$; the maximum.} Let
 $\Sigma=\{z\in\R^n:\norm z=1\}$, a compact set
 (\acml{Corollary~4.23}), and let
-$\mu=\max\{T[u,v,v]:u,v\in\Sigma\}$, which exists because
+$\bar M=\max\{T[u,v,v]:u,v\in\Sigma\}$, which exists because
 $(u,v)\mapsto T[u,v,v]$ is a polynomial in the coordinates, hence
 continuous, on the compact set $\Sigma\times\Sigma$
-(\acml{Theorem~4.15}). Since $T[-u,v,v]=-T[u,v,v]$, we have $\mu\ge0$
-and $\abs{T[u,v,v]}\le\mu$ for all $u,v\in\Sigma$. For arbitrary
+(\acml{Theorem~4.15}). Since $T[-u,v,v]=-T[u,v,v]$, we have $\bar M\ge0$
+and $\abs{T[u,v,v]}\le\bar M$ for all $u,v\in\Sigma$. For arbitrary
 non-zero $u,v$, linearity in each argument gives
 $T[u,v,v]=\norm u\norm v^2\,T[u/\norm u,v/\norm v,v/\norm v]$, so
 \begin{equation}
 \label{interior:eq:mu}
-  \abs{T[u,v,v]}\le\mu\norm u\norm v^2\qquad
+  \abs{T[u,v,v]}\le\bar M\norm u\norm v^2\qquad
   \text{for all }u,v\in\R^n
 \end{equation}
 (both sides are $0$ if $u=0$ or $v=0$). It is enough to prove
-$\mu\le M$. If $\mu=0$ this holds. Assume $\mu>0$.
+$\bar M\le M$. If $\bar M=0$ this holds. Assume $\bar M>0$.
 
-The set $\Pi=\{(u,v)\in\Sigma\times\Sigma:T[u,v,v]=\mu\}$ is not empty,
+The set $\Pi=\{(u,v)\in\Sigma\times\Sigma:T[u,v,v]=\bar M\}$ is not empty,
 closed and bounded, hence compact; so the continuous function
 $(u,v)\mapsto\inner uv$ has a maximum on $\Pi$. Fix $(u,v)\in\Pi$ at
 which this maximum is attained and put $c=\inner uv\in[-1,1]$.
 
-\emph{Step 2: $T[w,v,v]=\mu\inner uw$ for every $w$.} The map
+\emph{Step 2: $T[w,v,v]=\bar M\inner uw$ for every $w$.} The map
 $w\mapsto T[w,v,v]$ is linear, so there is a vector $a\in\R^n$ with
 $T[w,v,v]=\inner aw$ for every $w$ (its coordinates are
 $a_i=T[e_i,v,v]$, with $e_i$ the vectors of the standard basis). By
 \eqref{interior:eq:mu} with $\norm v=1$,
-$\inner aw\le\mu\norm w$ for every $w$; with $w=a$ this gives
-$\norm a\le\mu$. Since $\inner au=T[u,v,v]=\mu$ and $\norm u=1$,
+$\inner aw\le\bar M\norm w$ for every $w$; with $w=a$ this gives
+$\norm a\le\bar M$. Since $\inner au=T[u,v,v]=\bar M$ and $\norm u=1$,
 \[
-  \norm{a-\mu u}^2=\norm a^2-2\mu\inner au+\mu^2
-  \le\mu^2-2\mu^2+\mu^2=0 .
+  \norm{a-\bar M u}^2=\norm a^2-2\bar M\inner au+\bar M^2
+  \le\bar M^2-2\bar M^2+\bar M^2=0 .
 \]
-So $a=\mu u$, that is, $T[w,v,v]=\mu\inner uw$ for every $w$.
+So $a=\bar M u$, that is, $T[w,v,v]=\bar M\inner uw$ for every $w$.
 
-\emph{Step 3: $T[u,v,w]=\mu\inner vw$ for every $w$.} Let
+\emph{Step 3: $T[u,v,w]=\bar M\inner vw$ for every $w$.} Let
 $w\in\R^n$ and $\eps\in\R$. By \eqref{interior:eq:mu} with the vector
 $v+\eps w$ in the place of $v$,
-$T[u,v+\eps w,v+\eps w]\le\mu\norm{v+\eps w}^2$. Expanding both sides
-(with $T[u,w,v]=T[u,v,w]$, $T[u,v,v]=\mu$ and $\norm v=1$):
+$T[u,v+\eps w,v+\eps w]\le\bar M\norm{v+\eps w}^2$. Expanding both sides
+(with $T[u,w,v]=T[u,v,w]$, $T[u,v,v]=\bar M$ and $\norm v=1$):
 \[
-  \mu+2\eps\,T[u,v,w]+\eps^2T[u,w,w]\le
-  \mu+2\eps\,\mu\inner vw+\eps^2\mu\norm w^2 ,
+  \bar M+2\eps\,T[u,v,w]+\eps^2T[u,w,w]\le
+  \bar M+2\eps\,\bar M\inner vw+\eps^2\bar M\norm w^2 ,
 \]
 that is,
-$2\eps\bigl(T[u,v,w]-\mu\inner vw\bigr)\le
-\eps^2\bigl(\mu\norm w^2-T[u,w,w]\bigr)$. Dividing by $2\eps>0$ and
-letting $\eps\to0$ gives $T[u,v,w]-\mu\inner vw\le0$; dividing by
+$2\eps\bigl(T[u,v,w]-\bar M\inner vw\bigr)\le
+\eps^2\bigl(\bar M\norm w^2-T[u,w,w]\bigr)$. Dividing by $2\eps>0$ and
+letting $\eps\to0$ gives $T[u,v,w]-\bar M\inner vw\le0$; dividing by
 $2\eps<0$ (which reverses the inequality) and letting $\eps\to0$ gives
-$T[u,v,w]-\mu\inner vw\ge0$.
+$T[u,v,w]-\bar M\inner vw\ge0$.
 
 \emph{Step 4: the cases $c=\pm1$.} If $c=1$, then
-$\norm{u-v}^2=2-2c=0$, so $u=v$ and $\mu=T[v,v,v]\le M\norm v^3=M$. If
+$\norm{u-v}^2=2-2c=0$, so $u=v$ and $\bar M=T[v,v,v]\le M\norm v^3=M$. If
 $c=-1$, then $\norm{u+v}^2=2+2c=0$, so $u=-v$ and
-$\mu=T[-v,v,v]=-T[v,v,v]\le M$.
+$\bar M=T[-v,v,v]=-T[v,v,v]\le M$.
 
 \emph{Step 5: the case $-1<c<1$ is impossible.} Then
 $\norm{u+v}^2=2+2c>0$; let $\tilde v=(u+v)/\norm{u+v}\in\Sigma$. By
@@ -1524,12 +1593,12 @@ linearity and symmetry,
   T[v,u+v,u+v]=T[v,u,u]+2\,T[v,u,v]+T[v,v,v]
   =T[u,v,u]+2\,T[u,v,v]+T[v,v,v] .
 \]
-By Step~3 with $w=u$, $T[u,v,u]=\mu\inner vu=\mu c$; by the choice of
-the pair, $T[u,v,v]=\mu$; by Step~2 with $w=v$,
-$T[v,v,v]=\mu\inner uv=\mu c$. Hence $T[v,u+v,u+v]=2\mu(1+c)$ and
+By Step~3 with $w=u$, $T[u,v,u]=\bar M\inner vu=\bar M c$; by the choice of
+the pair, $T[u,v,v]=\bar M$; by Step~2 with $w=v$,
+$T[v,v,v]=\bar M\inner uv=\bar M c$. Hence $T[v,u+v,u+v]=2\bar M(1+c)$ and
 \[
-  T[v,\tilde v,\tilde v]=\frac{2\mu(1+c)}{\norm{u+v}^2}
-  =\frac{2\mu(1+c)}{2+2c}=\mu :
+  T[v,\tilde v,\tilde v]=\frac{2\bar M(1+c)}{\norm{u+v}^2}
+  =\frac{2\bar M(1+c)}{2+2c}=\bar M :
 \]
 the pair $(v,\tilde v)$ is in $\Pi$. Its inner product is
 \[
@@ -1541,7 +1610,7 @@ $0<c<1$, then $\frac{1+c}2-c^2=\frac{(1+2c)(1-c)}2>0$, so
 $\sqrt{\frac{1+c}2}>c$. In both cases
 $\inner v{\tilde v}>c$, which contradicts the choice of $(u,v)$ as a
 pair of $\Pi$ with the largest inner product. So $c=\pm1$, and
-$\mu\le M$ by Step~4. This proves the lemma for $Q=I$.
+$\bar M\le M$ by Step~4. This proves the lemma for $Q=I$.
 
 \emph{Step 6: $Q$ positive definite.} Let $S$ be the symmetric
 positive definite square root of $Q$, as in Step~1 of the proof of
@@ -1577,8 +1646,18 @@ attained for $\cos^2a=\frac13$ and equals
 $3\cdot\frac1{\sqrt3}\cdot\frac23=\frac2{\sqrt3}\approx1.155$. So the
 hypothesis holds with $M=\frac2{\sqrt3}$, and the lemma says that
 $\abs{T[u,v,v]}=\abs{u_1v_2^2+2u_2v_1v_2}\le1.155$ for all unit
-vectors $u,v$. For $u=(1,0)$, $v=(0,1)$ the value is $1$; a search
-over a grid of pairs of unit vectors finds no value above $1.155$.
+vectors $u,v$. For $u=(1,0)$, $v=(0,1)$ the value is $1$. The largest
+value can be computed. For a fixed $v$, the number
+$T[u,v,v]=\inner{(v_2^2,\,2v_1v_2)}u$ is largest, over the unit vectors
+$u$, when $u$ is the unit vector in the direction of $(v_2^2,2v_1v_2)$,
+and is then the length
+$\sqrt{v_2^4+4v_1^2v_2^2}=\abs{v_2}\sqrt{v_2^2+4v_1^2}$. With
+$v=(\cos a,\sin a)$ and $\zeta=\cos^2a\in[0,1]$, the square of this
+length is $\sin^2a\,(\sin^2a+4\cos^2a)=(1-\zeta)(1+3\zeta)
+=1+2\zeta-3\zeta^2$, which is largest at $\zeta=\frac13$, with the
+value $\frac43$. So the largest value of $\abs{T[u,v,v]}$ is
+$\sqrt{4/3}=\frac2{\sqrt3}$: exactly the largest value of
+$\abs{T[u,u,u]}$, as the lemma says (and it is attained with $u=v$).
 
 \emph{Without symmetry the lemma fails.} Let
 $T[u,v,w]=u_1v_2w_2-u_2v_1w_2$, linear in each argument but changed
@@ -1819,7 +1898,14 @@ The function $f(x)=-\log x$ on $D=(0,1)$ satisfies (a) and (b) of
 (\cref{interior:ex:first}(v)). At $x=0.9$, $\norm v_x=\abs v/0.9$, so
 $W(x,1)=(0.9-0.9,\ 0.9+0.9)=(0,1.8)$, which is not contained in
 $(0,1)$. In the proof of \cref{interior:thm:dikin}, closedness is used
-in Step~2, and only there. On $D=(0,+\infty)$, where $-\log$ is closed,
+in Step~2, and only there. In the rest of the chapter, condition (c)
+is used directly in two more places, each time to know that a sublevel
+set $\{x\in D:f(x)\le\alpha\}$ is a closed subset of $\R^n$: for the
+existence of a minimizer in \cref{interior:thm:newton}(iii) (Step~4 of
+its proof) and for the existence of the central points
+(\cref{interior:prop:central-path}, Step~1). Every other use goes
+through \cref{interior:thm:dikin}(i). On $D=(0,+\infty)$, where $-\log$ is
+closed,
 the same computation gives $W(x,1)=(0,2x)$ for every $x>0$: the Dikin
 ellipsoid touches the boundary point $0$, so the radius $1$ of
 \cref{interior:thm:dikin}(i) cannot be replaced by a larger one.
@@ -1881,11 +1967,11 @@ $r\to1$.
   \addplot[bookpitfall, very thick, domain=0:0.905] {-x-ln(1-x)};
   \draw[black!40, thin, densely dotted] (axis cs:1,0) -- (axis cs:1,1.55);
   \node[font=\scriptsize, bookaccent, anchor=north west] at
-    (axis cs:1.55,0.62) {$\omega(r)=r-\log(1+r)$};
-  \node[font=\scriptsize, black!70, anchor=west] at (axis cs:1.42,0.98)
+    (axis cs:1.18,0.36) {$\omega(r)=r-\log(1+r)$};
+  \node[font=\scriptsize, black!70, anchor=west] at (axis cs:1.52,0.92)
     {$\frac12r^2$};
   \node[font=\scriptsize, bookpitfall, anchor=east] at
-    (axis cs:0.80,1.2) {$\Omega(r)=-r-\log(1-r)$};
+    (axis cs:0.81,1.40) {$\Omega(r)=-r-\log(1-r)$};
 \end{axis}
 \end{tikzpicture}
 \caption{The functions $\omega$ (blue) and $\Omega$ (red) of
@@ -1988,6 +2074,7 @@ same two phases, with a threshold on $\delta$ that is an absolute
 number, and a damped step whose size is given by a formula: no line
 search is needed.
 
+\bookroom{24\baselineskip}
 \begin{theorem}[Newton's method for a self-concordant function]
 \label{interior:thm:newton}
 Let $f:D\to\R$ be self-concordant and non-degenerate. Let $x\in D$,
@@ -2116,11 +2203,15 @@ $S=\{y\in D:f(y)\le f(x)\}$. For $y\in S$ and $r=\norm{y-x}_x$,
 \end{equation}
 because $\inner{-g}{y-x}\le\norm g_{x,*}\norm{y-x}_x=\delta r$. Since
 $f(y)\le f(x)$, this gives $\omega(r)\le\delta r$, that is,
-$(1-\delta)r\le\log(1+r)$. Now $\log(1+r)\le\sqrt r$ for $r\ge0$ (both
-sides vanish at $0$, and the derivatives satisfy
-$\frac1{1+r}\le\frac1{2\sqrt r}$ because
-$1+r-2\sqrt r=(1-\sqrt r)^2\ge0$). Hence $(1-\delta)r\le\sqrt r$, so
-$r\le(1-\delta)^{-2}$. So $S$ is contained in the set
+$(1-\delta)r\le\log(1+r)$. Now $\log(1+r)\le\sqrt r$ for $r\ge0$: the
+function $\tau\mapsto\tau-\log(1+\tau^2)$ vanishes at $\tau=0$ and has
+the derivative
+$1-\frac{2\tau}{1+\tau^2}=\frac{(1-\tau)^2}{1+\tau^2}\ge0$, so this
+function is increasing on $[0,+\infty)$
+(\realan{Corollary~7.12}(ii)) and $\log(1+\tau^2)\le\tau$ for
+$\tau\ge0$; take $\tau=\sqrt r$. Hence $(1-\delta)r\le\sqrt r$. If
+$r>0$, dividing by $\sqrt r$ gives $(1-\delta)\sqrt r\le1$, so
+$r\le(1-\delta)^{-2}$; this also holds if $r=0$. So $S$ is contained in the set
 $\{y:\norm{y-x}_x\le(1-\delta)^{-2}\}$, which is bounded for the norm
 $\norm\cdot_x$ (\cref{interior:lem:forms}(i)), hence bounded for the
 Euclidean norm, because all norms on $\R^n$ are equivalent
@@ -2185,6 +2276,17 @@ $f(x)-f(\xs)=\frac12+\log2-1\approx0.1931$ and
 $\Omega(\frac12)=-\frac12+\log2\approx0.1931$: equality in (iii); and
 $\norm{x-\xs}_x=\frac{1/2}{1/2}=1=\frac\delta{1-\delta}$: equality
 again.
+
+\emph{Without closedness (ii) and (iii) fail.} Let
+$\tilde f(x)=\frac x2-\log x$ on $\tilde D=(0,1)$. Conditions (a) and
+(b) of \cref{interior:def:self-concordant} hold (they hold on
+$(0,+\infty)$), and (c) fails: $\tilde f(x)\to\frac12$ as $x\to1$. Here
+$\tilde f'(x)=\frac12-\frac1x<0$ on $(0,1)$, so $\tilde f$ is
+decreasing and has no minimizer in $\tilde D$. Yet at $x=0.9$ the
+decrement is
+$\abs{\tilde f'(x)}/\sqrt{\tilde f''(x)}=\abs{\frac x2-1}=0.55<1$, and
+the full Newton step leads to
+$x-x^2(\frac12-\frac1x)=2x-\frac{x^2}2=1.395$, outside $\tilde D$.
 \end{example}
 
 \begin{definition}[Newton's method for self-concordant functions]
@@ -2263,6 +2365,59 @@ so $\Omega(r)\le\frac{r^2}{2(1-r)}$, which is at most
 $\frac{r^2}{2\cdot3/4}=\frac23r^2\le r^2$ for $r\le\frac14$.
 \end{proof}
 
+\Cref{interior:fig:centre} shows a run of this method on the
+logarithmic barrier of the production polygon; the numbers are in
+\cref{interior:ex:centre}.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.7cm, height=5.8cm, xmin=-0.5, xmax=17.5, ymin=0,
+    ymax=9.6, xlabel={$k$}, xtick={0,4,8,12,14,16},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title={\small $F(x_k)-\fs$}]
+  \addplot[bookaccent, very thick, mark=*, mark size=1.3pt]
+    table[x=k, y=gap] {figures/interior-centre.dat};
+  \addplot[bookpitfall, thick, dashed, restrict x to domain=0:14]
+    table[x=k, y=line] {figures/interior-centre.dat};
+  \draw[black!45, densely dotted] (axis cs:14,0) -- (axis cs:14,9.6);
+  \node[font=\scriptsize, bookpitfall, anchor=north west] at
+    (axis cs:5.2,8.35) {$F(x_0)-\fs-k\,\omega(\frac14)$};
+  \node[font=\scriptsize, anchor=west] at (axis cs:14.1,5.0) {$k_0$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=7.7cm, height=5.8cm, xmin=-0.5, xmax=17.5,
+    ymin=1e-9, ymax=5, xlabel={$k$}, xtick={0,4,8,12,14,16},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title={\small $\delta_k$}]
+  \addplot[bookaccent, very thick, mark=*, mark size=1.3pt,
+    restrict x to domain=0:17] table[x=k, y=dec]
+    {figures/interior-centre.dat};
+  \addplot[bookpitfall, thick, dashed, mark=o, mark size=1.8pt,
+    mark options={solid}, restrict x to domain=14:17] table[x=k, y=qbound]
+    {figures/interior-centre.dat};
+  \addplot[bookdef, thick, densely dotted] coordinates
+    {(-0.5,0.25) (17.5,0.25)};
+  \node[font=\scriptsize, bookdef, anchor=north west] at
+    (axis cs:0.2,0.2) {threshold $\frac14$};
+  \node[font=\scriptsize, bookpitfall, anchor=east] at
+    (axis cs:13.2,2e-3) {bound $\frac9{16}(\frac49)^{2^l}$};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Newton's method of \cref{interior:def:newton-sc} for the
+analytic centre of the production polygon
+(\cref{interior:ex:centre}). Left: the distance $F(x_k)-\fs$ to the
+minimum value (blue) and, dashed red, the line
+$F(x_0)-\fs-k\,\omega(\frac14)$ below which
+\cref{interior:cor:newton-steps} keeps the values during the damped
+phase, which ends at $k_0=\intcenkfull$ (dotted line). Right
+(logarithmic scale): the decrements $\delta_k$ (blue), the threshold
+$\frac14$ (dotted green) and, from $k_0$ on, the proved bound
+$\frac9{16}(\frac49)^{2^l}$, $l=k-k_0$ (dashed red).}
+\label{interior:fig:centre}
+\end{figure}
+
 \begin{example}[The analytic centre of the production polygon]
 \label{interior:ex:centre}
 The logarithmic barrier $F$ of the production polygon $P$
@@ -2294,54 +2449,6 @@ pessimistic, because the decrements of the damped phase are between
 $0.45$ and $1.52$, and $\omega(1.4)\approx0.52$.
 \end{example}
 
-\begin{figure}[H]
-\noindent
-\begin{tikzpicture}
-\begin{axis}[width=7.7cm, height=5.8cm, xmin=-0.5, xmax=17.5, ymin=0,
-    ymax=9.6, xlabel={$k$}, xtick={0,4,8,12,14,16},
-    tick label style={font=\scriptsize}, label style={font=\small},
-    title={\small $F(x_k)-\fs$}]
-  \addplot[bookaccent, very thick, mark=*, mark size=1.3pt]
-    table[x=k, y=gap] {figures/interior-centre.dat};
-  \addplot[bookpitfall, thick, dashed, restrict x to domain=0:14]
-    table[x=k, y=line] {figures/interior-centre.dat};
-  \draw[black!45, densely dotted] (axis cs:14,0) -- (axis cs:14,9.6);
-  \node[font=\scriptsize, bookpitfall, anchor=north west] at
-    (axis cs:5.2,8.35) {$F(x_0)-\fs-k\,\omega(\frac14)$};
-  \node[font=\scriptsize, anchor=west] at (axis cs:14.1,5.0) {$k_0$};
-\end{axis}
-\end{tikzpicture}\hfill
-\begin{tikzpicture}
-\begin{semilogyaxis}[width=7.7cm, height=5.8cm, xmin=-0.5, xmax=17.5,
-    ymin=1e-9, ymax=5, xlabel={$k$}, xtick={0,4,8,12,14,16},
-    tick label style={font=\scriptsize}, label style={font=\small},
-    title={\small $\delta_k$}]
-  \addplot[bookaccent, very thick, mark=*, mark size=1.3pt,
-    restrict x to domain=0:17] table[x=k, y=dec]
-    {figures/interior-centre.dat};
-  \addplot[bookpitfall, thick, dashed, mark=o, mark size=1.8pt,
-    restrict x to domain=14:17] table[x=k, y=qbound]
-    {figures/interior-centre.dat};
-  \addplot[bookdef, thick, densely dotted] coordinates
-    {(-0.5,0.25) (17.5,0.25)};
-  \node[font=\scriptsize, bookdef, anchor=north west] at
-    (axis cs:0.2,0.2) {threshold $\frac14$};
-  \node[font=\scriptsize, bookpitfall, anchor=east] at
-    (axis cs:13.2,2e-3) {bound $\frac9{16}(\frac49)^{2^l}$};
-\end{semilogyaxis}
-\end{tikzpicture}
-\caption{Newton's method of \cref{interior:def:newton-sc} for the
-analytic centre of the production polygon
-(\cref{interior:ex:centre}). Left: the distance $F(x_k)-\fs$ to the
-minimum value (blue) and, dashed red, the line
-$F(x_0)-\fs-k\,\omega(\frac14)$ below which
-\cref{interior:cor:newton-steps} keeps the values during the damped
-phase, which ends at $k_0=\intcenkfull$ (dotted line). Right
-(logarithmic scale): the decrements $\delta_k$ (blue), the threshold
-$\frac14$ (dotted green) and, from $k_0$ on, the proved bound
-$\frac9{16}(\frac49)^{2^l}$, $l=k-k_0$ (dashed red).}
-\label{interior:fig:centre}
-\end{figure}
 
 % =====================================================================
 \section{Barriers}
@@ -2352,8 +2459,8 @@ $\frac9{16}(\frac49)^{2^l}$, $l=k-k_0$ (dashed red).}
 cost $\inner cx$ over a closed convex set $C$ with a non-empty
 interior. (A linear cost loses no generality: minimizing a convex
 function $f_0$ over $C$ is minimizing the new unknown $\tau$ over the
-pairs $(x,\tau)$ with $x\in C$ and $f_0(x)\le\tau$, as in
-\cref{conic:prop:epigraph}.) Newton's method minimizes functions on
+pairs $(x,\tau)$ with $x\in C$ and $f_0(x)\le\tau$
+(\cref{conic:lem:epigraph-form}).) Newton's method minimizes functions on
 open sets, without constraints. The idea of the interior-point
 methods is to add to the cost a function $F$ that is finite in the
 interior of $C$ and tends to $+\infty$ at the boundary, and to minimize
@@ -2370,7 +2477,7 @@ Let $C\subset\R^n$ be a closed convex set with a non-empty interior and
 $\theta\ge1$ a real number. A \emph{$\theta$-self-concordant barrier}
 for $C$, or \emph{barrier with the parameter $\theta$}, is a function
 $F:\intr C\to\R$ such that
-\begin{enumerate}
+\begin{enumerate}[label=(\alph*)]
   \item $F$ is self-concordant on $D=\intr C$
         (\cref{interior:def:self-concordant});
   \item for every $x\in\intr C$ and every $v\in\R^n$,
@@ -2475,7 +2582,9 @@ $\R^r$: $(\sum_ic_i)^2\le r\sum_ic_i^2$.
         $F(z,\tau)=-\log\bigl(\tau^2-\norm z^2\bigr)$ is a
         $2$-self-concordant barrier for the cone
         $\mathcal Q_{k+1}=\{(z,\tau)\in\R^k\times\R:\norm z\le\tau\}$
-        of \cref{conic:def:soc}.
+        of \cref{conic:def:soc} (whose points are written $(u,t)$
+        there; in this chapter $t$ is kept for the parameter of the
+        central path).
   \item \emph{Positive semidefinite cone.} $F(X)=-\log\det X$ is an
         $n$-self-concordant barrier for the cone $\Sym_n^+$ of positive
         semidefinite matrices, in the space $\Sym_n$.
@@ -2572,9 +2681,13 @@ $F(z_k,\tau_k)\to+\infty$.
 \emph{Step 4: the positive semidefinite cone.} By
 \cref{sets:prop:psd-cone}(ii), the interior of $\Sym_n^+$ is the set
 $\Sym_n^{++}$ of positive definite matrices. The determinant is a
-polynomial in the entries, and is positive on $\Sym_n^{++}$ (it is the
-product of the eigenvalues, \linalg{Proposition~8.18}, which are
-positive); so $F$ is of class $C^3$ there. Let $X\in\Sym_n^{++}$ and
+polynomial in the entries, and is positive on $\Sym_n^{++}$: a
+symmetric matrix is $U\Lambda U\tp$ with $U$ orthogonal and $\Lambda$
+diagonal (\linalg{Theorem~10.8}), so its determinant is
+$\det U\det\Lambda\det U\tp=\det\Lambda$ (\linalg{Theorem~5.11}, with
+$\det U\det U\tp=\det(UU\tp)=1$), the product of the eigenvalues, which
+are positive for a positive definite matrix. So $F$ is of class $C^3$
+there. Let $X\in\Sym_n^{++}$ and
 $V\in\Sym_n$. Let $S$ be the symmetric positive definite square root
 of $X$ (\linalg{Theorem~10.11}) and $B=S^{-1}VS^{-1}$, a symmetric
 matrix. By the spectral theorem (\linalg{Theorem~10.8}),
@@ -2875,6 +2988,55 @@ those of $F$, for every $t$, and $\delta_t(x)$ is the decrement of
 point for $t$ minimizes $\inner cx+\frac1tF(x)$: the cost plus a
 barrier term whose weight $\frac1t$ decreases as $t$ grows.
 
+The simplest case is a segment of the line. \Cref{interior:fig:segment}
+shows the functions $x\mapsto\inner cx+\frac1tF(x)$ of
+\cref{interior:ex:segment} for three values of $t$, with their
+minimizers.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.8cm, xmin=0, xmax=1, ymin=0,
+    ymax=1.9, axis lines=left, xlabel={$x$},
+    xtick={\intsegxb,\intsegxa,0.5,1},
+    xticklabels={$x(8)$,$x(2)$,$\frac12$,$1$}, ytick={0,0.5,1,1.5},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=201, clip=true]
+  \addplot[black!60, thick, dashed, domain=0:1] {x};
+  \addplot[bookaccent, very thick, domain=0.005:0.995]
+    {x-(ln(x)+ln(1-x))/2};
+  \addplot[bookdef, very thick, domain=0.002:0.998]
+    {x-(ln(x)+ln(1-x))/8};
+  \addplot[bookpitfall, very thick, domain=0.001:0.999]
+    {x-(ln(x)+ln(1-x))/40};
+  \addplot[only marks, mark=*, mark size=1.8pt] coordinates
+    {(\intsegxa,{\intsegxa-(ln(\intsegxa)+ln(1-\intsegxa))/2})
+     (\intsegxb,{\intsegxb-(ln(\intsegxb)+ln(1-\intsegxb))/8})
+     (\intsegxc,{\intsegxc-(ln(\intsegxc)+ln(1-\intsegxc))/40})};
+  \node[font=\scriptsize, bookaccent, anchor=south] at (axis cs:0.45,1.27)
+    {$t=2$};
+  \node[font=\scriptsize, bookdef, anchor=south] at (axis cs:0.55,0.88)
+    {$t=8$};
+  \node[font=\scriptsize, bookpitfall, anchor=north west] at
+    (axis cs:0.8,0.76) {$t=40$};
+  \node[font=\scriptsize, black!70, anchor=north west] at
+    (axis cs:0.42,0.38) {cost $x$};
+  \draw[black, thin] (axis cs:\intsegxc,0.117) -- (axis cs:0.07,0.60);
+  \node[font=\scriptsize, anchor=south west, inner sep=1pt] at
+    (axis cs:0.065,0.60) {$x(40)$};
+\end{axis}
+\end{tikzpicture}
+\caption{\Cref{interior:ex:segment}: the functions
+$x\mapsto x+\frac1tF(x)$ on $(0,1)$ for $t=2$ (blue), $t=8$ (green)
+and $t=40$ (red), with their minimizers $x(2)$, $x(8)$ and $x(40)$
+(black dots; the first two are marked on the horizontal axis, the third
+by its name), and the cost $x$ (dashed grey). As $t$ grows the curve
+comes down to the cost,
+except near the two end points, and the minimizer moves to the
+solution $0$.}
+\label{interior:fig:segment}
+\end{figure}
+
 \begin{example}[A segment]
 \label{interior:ex:segment}
 Let $C=[0,1]$, $c=1$ and $F(x)=-\log x-\log(1-x)$, a barrier with the
@@ -2897,44 +3059,6 @@ solution. \Cref{interior:fig:segment} shows the three functions
 $x+\frac1tF(x)$.
 \end{example}
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=10cm, height=5.8cm, xmin=0, xmax=1, ymin=0,
-    ymax=1.9, axis lines=left, xlabel={$x$},
-    xtick={0,\intsegxc,\intsegxb,\intsegxa,0.5,1},
-    xticklabels={$0$,,,$x(2)$,$\frac12$,$1$}, ytick={0,0.5,1,1.5},
-    tick label style={font=\scriptsize}, label style={font=\small},
-    samples=201, clip=true]
-  \addplot[black!60, thick, dashed, domain=0:1] {x};
-  \addplot[bookaccent, very thick, domain=0.005:0.995]
-    {x-(ln(x)+ln(1-x))/2};
-  \addplot[bookdef, very thick, domain=0.002:0.998]
-    {x-(ln(x)+ln(1-x))/8};
-  \addplot[bookpitfall, very thick, domain=0.001:0.999]
-    {x-(ln(x)+ln(1-x))/40};
-  \addplot[only marks, mark=*, mark size=1.8pt] coordinates
-    {(\intsegxa,{\intsegxa-(ln(\intsegxa)+ln(1-\intsegxa))/2})
-     (\intsegxb,{\intsegxb-(ln(\intsegxb)+ln(1-\intsegxb))/8})
-     (\intsegxc,{\intsegxc-(ln(\intsegxc)+ln(1-\intsegxc))/40})};
-  \node[font=\scriptsize, bookaccent, anchor=south] at (axis cs:0.45,1.27)
-    {$t=2$};
-  \node[font=\scriptsize, bookdef, anchor=south] at (axis cs:0.55,0.88)
-    {$t=8$};
-  \node[font=\scriptsize, bookpitfall, anchor=north west] at
-    (axis cs:0.8,0.76) {$t=40$};
-  \node[font=\scriptsize, black!70, anchor=north west] at
-    (axis cs:0.3,0.27) {cost $x$};
-\end{axis}
-\end{tikzpicture}
-\caption{\Cref{interior:ex:segment}: the functions
-$x\mapsto x+\frac1tF(x)$ on $(0,1)$ for $t=2$ (blue), $t=8$ (green)
-and $t=40$ (red), with their minimizers $x(t)$ (black dots), and the
-cost $x$ (dashed grey). As $t$ grows the curve comes down to the cost,
-except near the two end points, and the minimizer moves to the
-solution $0$.}
-\label{interior:fig:segment}
-\end{figure}
 
 \begin{proposition}[The central path]
 \label{interior:prop:central-path}
@@ -3034,7 +3158,16 @@ value $-\infty$. For $c=1$, $F_t'(x)=t-\frac1x$ vanishes at
 $x(t)=\frac1t$, which is central for $t>0$, and
 $\inner c{x(t)}-p_\star=\frac1t=\frac\theta t$ with $\theta=1$: the
 bound of \cref{interior:prop:central-path}(ii) is attained here.
-Compactness is used in Step~1 of the proof, and only there.
+
+\emph{Where compactness is used.} Three times: before
+\cref{interior:def:central-path}, for the existence of a solution
+(used in Step~3) and for the non-degeneracy of $F$ (a bounded set
+contains no line; used in Steps~2 and~4); and in Step~1 of the proof,
+for the existence of a central point. In the case $c=1$ above, the set
+$[0,+\infty)$ contains no line and the problem has the solution $0$,
+so the first two uses are covered, and the conclusions (i) for $t>0$
+and (ii) hold although the set is not compact; they fail for $t=0$ and
+for $c=-1$, where Step~1 has no bounded sublevel set to work with.
 \end{example*}
 
 \subsection{Linear programs: dual points on the path}
@@ -3047,6 +3180,18 @@ dual feasible point. This is the announcement made at the end of
 together with a dual feasible $\lambda$, and the duality gap
 \eqref{linear:eq:gap} of the pair measures how far $x$ is from
 optimal.
+
+Recall the optimality conditions of the linear program ``minimize
+$\inner cx$ subject to $Gx\le h$'' (\cref{linear:cor:optimality}, or
+the KKT conditions of \cref{lagrangian:thm:kkt}): $x$ is feasible,
+$\lambda$ is dual feasible, and complementary slackness holds, that is,
+$\lambda_i\,(h_i-\inner{g_i}x)=0$ for every $i$. The proposition below
+says that on the central path the first two conditions hold, with
+strict inequalities, and that the products $\lambda_i\,(h_i-\inner{g_i}x)$
+are all equal to $\frac1t$ instead of $0$
+(\eqref{interior:eq:lp-central}). The central path is a path of
+approximate KKT points, exact in the limit $t\to+\infty$; this is the
+sentence of the machine-learning box of \cref{ch:lagrangian}.
 
 \bookroom{24\baselineskip}
 \begin{proposition}[Central path of a linear program]
@@ -3089,16 +3234,6 @@ with $\theta=p$, and $s_i(x)=h_i-\inner{g_i}x$ the slacks.
         $\lambda$ is at most $\dfrac{p+\sqrt p\,\delta}t$.
 \end{enumerate}
 \end{proposition}
-
-Compare \eqref{interior:eq:lp-central} with the optimality conditions
-of a linear program (\cref{linear:cor:optimality}, or the KKT
-conditions of \cref{lagrangian:thm:kkt}): $x$ feasible, $\lambda$ dual
-feasible, and complementary slackness $\lambda_is_i(x)=0$ for every
-$i$. On the central path the first two hold, with strict inequalities,
-and the products $\lambda_is_i(x)$ are all equal to $\frac1t$ instead
-of $0$. The central path is a path of approximate KKT points, exact in
-the limit $t\to+\infty$; this is the sentence of the machine-learning
-box of \cref{ch:lagrangian}.
 
 \begin{proof}
 By \cref{interior:ex:barrier-sets}(i), $F$ is a barrier with the
@@ -3478,6 +3613,7 @@ $k\log(1+\beta_0)\ge\frac{1+\beta_0}{\beta_0}\Lambda\cdot
 \frac{\beta_0}{1+\beta_0}=\Lambda$.
 \end{proof}
 
+\bookroom{8.9cm}
 \begin{proposition}[A starting pair]
 \label{interior:prop:start}
 In the setting of \cref{interior:thm:barrier-method}, assume $c\ne0$.
@@ -3494,8 +3630,22 @@ In the setting of \cref{interior:thm:barrier-method}, assume $c\ne0$.
           \frac{F(\hat x)-F(x(0))}{\omega(1/4)}+2
         \]
         steps, where $x(0)$ is the analytic centre.
+  \item For every $x\in\intr C$,
+        $\norm c_{x,*}\le\inner cx-p_\star$. Consequently the number
+        $t_0$ of (i) satisfies
+        $t_0\ge\dfrac1{18\,(\inner c{x_0}-p_\star)}$, and the bound of
+        \cref{interior:thm:barrier-method}(iii) is at most
+        \[
+          \bigl(8\sqrt\theta+1\bigr)\,
+          \log\frac{41\,\theta\,(\inner c{x_0}-p_\star)}{2\,\eps} .
+        \]
 \end{enumerate}
 \end{proposition}
+
+Part (iii) removes $t_0$ from the count: the short-step method started
+from the pair of (i) needs a number of steps of the order of
+$\sqrt\theta$ times the logarithm of $\theta$ times the ratio of the
+first error $\inner c{x_0}-p_\star$ to the wanted error $\eps$.
 
 \begin{proof}
 (i) By the triangle inequality,
@@ -3514,7 +3664,45 @@ $\frac9{16}(\frac49)^{2^l}$. For $l=2$ this is
 $\frac9{16}\cdot\frac{256}{6561}=\frac{16}{729}<\frac1{18}$. (If the
 decrement is below $\frac1{18}$ earlier, the method is stopped
 earlier.)
+
+(iii) Let $x\in\intr C$ and $v\in\R^n$ with $\norm v_x<1$. Then
+$\norm{-v}_x<1$, so $x-v\in W(x,1)$; therefore, by
+\cref{interior:thm:dikin}(i), $x-v\in\intr C$, and
+$\inner c{x-v}\ge p_\star$, that is,
+\[
+  \inner cv\le\inner cx-p_\star\qquad
+  \text{for every }v\text{ with }\norm v_x<1 .
+\]
+By \cref{interior:lem:forms}(i) there is $\hat v$ with
+$\norm{\hat v}_x=1$ and $\inner c{\hat v}=\norm c_{x,*}$. For
+$0<r<1$ the vector $r\hat v$ has $\norm{r\hat v}_x=r<1$, so
+$r\norm c_{x,*}=\inner c{r\hat v}\le\inner cx-p_\star$; letting
+$r\to1$ gives $\norm c_{x,*}\le\inner cx-p_\star$. With $x=x_0$:
+$t_0=\frac1{18\norm c_{x_0,*}}\ge\frac1{18(\inner c{x_0}-p_\star)}$
+(the number $\inner c{x_0}-p_\star\ge\norm c_{x_0,*}$ is positive).
+Finally the logarithm is increasing, and
+\[
+  \frac{41\,\theta}{36\,t_0\,\eps}\le
+  \frac{41\,\theta\cdot18\,(\inner c{x_0}-p_\star)}{36\,\eps}
+  =\frac{41\,\theta\,(\inner c{x_0}-p_\star)}{2\,\eps} .
+\]
 \end{proof}
+
+\begin{example*}[The starting pair of the production problem]
+\pagelabel{interior:ex:start}
+For the production problem and its analytic centre
+$x_0\approx\intcenx$ (\cref{interior:ex:centre}): the cost is
+$\inner c{x_0}=-5\cdot\intcenxa-4\cdot\intcenxb\approx\intstartcost$
+(computed before rounding $x_0$), so
+$\inner c{x_0}-p_\star=\intstartgap$, and
+$\norm c_{x_0,*}=\intshortcnorm$ (computed in
+\cref{interior:ex:production-run}), which is indeed smaller. Part
+(iii) gives $t_0\ge\frac1{18\cdot\intstartgap}=\intstartlow$, against
+the true value $t_0=\intshortt$, and for $\eps=10^{-6}$ the bound
+$(8\sqrt5+1)\log\frac{41\cdot5\cdot\intstartgap}{2\cdot10^{-6}}$, that
+is, $\intstartbound$ steps, against $\intshortbound$ with the true
+$t_0$.
+\end{example*}
 
 So the complete method has two parts: first Newton's method on $F$
 alone, towards the analytic centre; then the short-step method. The
@@ -3525,6 +3713,7 @@ replaces this part by a second path-following scheme, whose number of
 steps is again proportional to $\sqrt\theta$ times a logarithm; we do
 not prove this here.
 
+\bookroom{10cm}
 \Cref{interior:fig:gap} shows two runs of the barrier method on the
 production problem, described in \cref{interior:ex:production-run}
 and in \cref{interior:rem:long}.
@@ -3556,8 +3745,9 @@ and in \cref{interior:rem:long}.
     label style={font=\small}, title={\small long steps, factor $10$}]
   \addplot[bookaccent, very thick, mark=*, mark size=1.4pt]
     table[x=n, y=gap] {figures/interior-long.dat};
-  \addplot[bookpitfall, thick, dashed, mark=o, mark size=1.7pt]
-    table[x=n, y=bound] {figures/interior-long.dat};
+  \addplot[bookpitfall, thick, dashed, mark=o, mark size=1.7pt,
+    mark options={solid}] table[x=n, y=bound]
+    {figures/interior-long.dat};
   \addplot[black!50, densely dotted] coordinates {(0,1e-6) (58,1e-6)};
   \node[font=\scriptsize, bookaccent, anchor=north east] at
     (axis cs:22,5e-2) {$\inner c{x}-p_\star$};
@@ -3637,51 +3827,95 @@ sufficient.
 \begin{remark}[Comparison with the simplex method: the cubes of Klee
 and Minty]
 \label{interior:rem:klee-minty}
-\Cref{linear:rem:steps} quotes linear programs on which the simplex
-method, with the rule of the most negative reduced cost, takes a
-number of steps that doubles with each new unknown. The sentence there
-about the present chapter means the following, and no more. For a
-linear program ``minimize $\inner cx$ subject to $Gx\le h$'' with $p$
-inequalities, a bounded feasible set and a point with $Gx<h$,
-\cref{interior:thm:barrier-method} with $\theta=p$ bounds the number
-of Newton steps of the short-step method by
-$(8\sqrt p+1)\log\frac{41p}{36t_0\eps}$, to which
-\cref{interior:prop:start} adds the steps needed to reach a starting
-pair. This bound grows like $\sqrt p$, not like a power of $2$. Three
-things must be kept in mind when the two methods are compared. The
-barrier method returns a point whose cost is within $\eps$ of the
-optimal value, not an exact solution, and the bound contains
-$\log\frac1\eps$. The bound also contains $t_0$ and the quantity
-$F(\hat x)-F(x(0))$ of \cref{interior:prop:start}, which depend on
-the data and on the first point. And the cost of one Newton step,
-the solution of a linear system with $n$ unknowns, is not the cost of
-one change of basis.
+\Cref{linear:rem:steps} quotes linear programs with $N$ unknowns on
+which the simplex method, with the rule of the most negative reduced
+cost, takes $2^N-1$ steps: a number that doubles with each new
+unknown. The sentence there about the present chapter means the
+following, and no more.
 
-As an illustration, take the deformed cubes of $\R^N$
+\emph{What is proved.} Consider a linear program ``minimize
+$\inner cx$ subject to $Gx\le h$'' with $p$ inequalities, a bounded
+feasible set $P$, a point $\hat x$ with $G\hat x<h$, and $c\ne0$. The
+method in two parts (Newton's method on the barrier $F$ from $\hat x$,
+then the short-step method from the pair of
+\cref{interior:prop:start}(i)) returns a point $x_k\in P$ with
+$\inner c{x_k}-p_\star\le\eps$, for any
+$\eps\le\inner c{x_0}-p_\star$, after at most
+\begin{equation}
+\label{interior:eq:total}
+  \frac{F(\hat x)-F(x(0))}{\omega(1/4)}+2
+  \;+\;\bigl(8\sqrt p+1\bigr)\,
+  \log\frac{41\,p\,(\inner c{x_0}-p_\star)}{2\,\eps}\;+\;1
+\end{equation}
+Newton steps, by \cref{interior:prop:start}(ii) and (iii) and
+\cref{interior:thm:barrier-method}(iii) with $\theta=p$ (the last
+$+1$ because the number of steps is an integer). Each step is the
+solution of one linear system with $n$ unknowns. The second term
+depends on the program only through $p$ and the ratio
+$(\inner c{x_0}-p_\star)/\eps$, and grows like $\sqrt p$ times a
+logarithm. The first term is not bounded in terms of $p$ and $n$
+alone: it depends on the first point $\hat x$, through the number
+$F(\hat x)-F(x(0))$, which is large when $\hat x$ is close to the
+boundary of $P$.
+
+\emph{What is not said.} The barrier method returns a point whose cost
+is within $\eps$ of the optimal value, not an optimal corner, and the
+count contains $\log\frac1\eps$; the simplex method returns an exact
+solution. One Newton step does not cost the same as one change of
+basis. And \eqref{interior:eq:total} is an upper bound for one method,
+while $2^N-1$ is the exact count of another method on particular
+programs; in practice the simplex method takes few steps
+(\cref{linear:rem:steps}).
+
+\emph{On cubes of the kind used by Klee and Minty.} Take the deformed
+cubes of $\R^N$
 \[
   \text{maximize }x_N\quad\text{subject to}\quad
   0\le x_1\le1,\qquad
   0.3\,x_{j-1}\le x_j\le1-0.3\,x_{j-1}\quad(j=2,\dots,N),
 \]
-which have $p=2N$ inequalities, and are of the kind used by Klee and
-Minty. The optimal value is $1$, attained at $(0,\dots,0,1)$. The table
-gives, for the start $\hat x=(\frac12,\dots,\frac12)$ and
-$\eps=10^{-6}$: the number of Newton steps to the analytic centre, the
-number of steps of the short-step method, the bound of
-\cref{interior:thm:barrier-method}(iii), and the number $2^N-1$ of
+that is, minimize $\inner cx$ with $c=(0,\dots,0,-1)$, with $p=2N$
+inequalities. Every feasible point has $0\le x_j\le1$ for all $j$ (by
+induction on $j$: $x_j\ge0.3x_{j-1}\ge0$ and
+$x_j\le1-0.3x_{j-1}\le1$); so $x_N\le1$, and the point
+$(0,\dots,0,1)$, which is feasible, is a solution: $p_\star=-1$, and
+$\inner cx-p_\star=1-x_N\le1$ on the cube. Each of the $2N$ slacks
+$x_1$, $1-x_1$, $x_j-0.3x_{j-1}$, $1-0.3x_{j-1}-x_j$ is at most $1$ on
+the cube, so $F\ge0$ there. At $\hat x=(\frac12,\dots,\frac12)$ the
+slacks are $\frac12$, $\frac12$ and, for $j\ge2$,
+$\frac12-0.15=0.35$ twice; so
+$F(\hat x)=2\log2+2(N-1)\log\frac1{0.35}\le1.39+2.10\,(N-1)$. With
+$\omega(\frac14)\ge0.0268$, the bound \eqref{interior:eq:total} is at
+most
+\[
+  \frac{1.39+2.10\,(N-1)}{0.0268}+3+\bigl(8\sqrt{2N}+1\bigr)
+  \log\frac{41N}\eps
+  \ \le\ 79N+3+\bigl(8\sqrt{2N}+1\bigr)\log\frac{41N}\eps :
+\]
+a number that grows like $N$, not like $2^N$. This is the sense of
+the sentence of \cref{linear:rem:steps}, for these cubes and this
+first point. The table gives, for $\eps=10^{-6}$: the number of Newton
+steps of the first part when it is run until the decrement is below
+$10^{-10}$ (``centre''); the first term of \eqref{interior:eq:total}
+with its $+2$, computed with the true value of $F(\hat x)-F(x(0))$
+(``its bound''); the number of steps of the short-step method
+(``short''); the bound of \cref{interior:thm:barrier-method}(iii) with
+the true $t_0$ (``its bound''); and the number $2^N-1$ of
 \cref{linear:rem:steps}.
 \begin{center}
-\begin{tabular}{rrrrrr}
+\begin{tabular}{rrrrrrr}
 \toprule
-$N$ & $p$ & centre & short steps & bound & $2^N-1$\\
+$N$ & $p$ & centre & its bound & short & its bound & $2^N-1$\\
 \midrule
 \intkmtable\\
 \bottomrule
 \end{tabular}
 \end{center}
-The simplex method was not run on these cubes; the last column is the
-count quoted in \cref{linear:rem:steps} for the programs of Klee and
-Minty, given for comparison of the growth.
+The simplex method was not run on these cubes, which are not the
+programs of Klee and Minty themselves; the last column is the count
+quoted in \cref{linear:rem:steps} for those programs, given for
+comparison of the growth. In the table the proved bounds are below
+$2^N-1$ from $N=10$ on, and above for the smaller $N$.
 \end{remark}
 
 \begin{remark}[Long steps]
@@ -3696,8 +3930,9 @@ Boyd--Vandenberghe, \S11.3. On the production problem, with
 $\kappa=10$, the same $t_0$ and each centring stopped when the
 decrement is below $10^{-6}$, the precision $\theta/t\le10^{-6}$ is
 reached after $\intlongouter$ multiplications of $t$ and
-$\intlongtotal$ Newton steps in all (at most $\intlongworst$ per
-centring), instead of $\intshortsteps$ steps
+$\intlongtotal$ Newton steps in all (the first $\intlongfirst$ to
+centre $x_0$ for $t_0$, then at most $\intlongworst$ per centring),
+instead of $\intshortsteps$ steps
 (\cref{interior:fig:gap}, right). The theory is less favourable to
 long steps than the practice: \cref{interior:exr:long-step} shows that,
 for a linear program, the value of $F_{\kappa t}$ at the central point
@@ -3730,8 +3965,11 @@ learning]
 \textbf{Newton's method for logistic regression.} For the logistic
 loss of \cref{interior:ex:logistic}, a Newton step solves a weighted
 least-squares problem, with the weights $\ell''(\inner{b_i}x)$ that
-appear in the Hessian; the method is known in statistics as
-iteratively reweighted least squares. \Cref{interior:ex:logistic}
+appear in the Hessian: this is proved in the example ``A Newton step
+of the logistic loss is a weighted least-squares problem''
+(p.~\pageref{interior:ex:irls}). The method is known in statistics as
+iteratively reweighted least squares. The run of
+\cref{interior:ex:logistic} (p.~\pageref{interior:ex:logistic-run})
 shows what it buys, $\intlognsteps$ steps where gradient descent with
 the step $\frac1L$ needs $\intloggdsteps$ to bring the gradient to
 the same size, and what it costs: a linear system with an $n\times n$
@@ -3859,7 +4097,10 @@ invariance, local quadratic convergence, Kantorovich's theorem).
   \item Short-step method: multiply $t$ by $1+\frac1{8\sqrt\theta}$,
         take one Newton step; the decrement stays $\le\frac19$, and
         $(8\sqrt\theta+1)\log\frac{41\theta}{36t_0\eps}$ steps give
-        the precision $\eps$ (\cref{interior:thm:barrier-method}).
+        the precision $\eps$ (\cref{interior:thm:barrier-method}). A
+        starting pair is found by Newton's method on $F$, with
+        $t_0\ge1/(18(\inner c{x_0}-p_\star))$
+        (\cref{interior:prop:start}).
 \end{itemize}
 \end{chaptersummary}
 
