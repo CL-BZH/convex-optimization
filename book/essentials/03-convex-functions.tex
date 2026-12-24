@@ -1,0 +1,408 @@
+% Essentials of Chapter 3: Convex Functions
+\input{figures/functions-data}%
+\esschapter{ch:functions}{Convex Functions}{A function is convex if its
+epigraph is a convex set. The value $+\infty$ puts the constraints inside the
+function; closedness (lower semicontinuity) and growth at infinity give
+minimizers, and every local minimizer is global. A differentiable convex
+function lies above its tangents. Two constants measure the curvature: $m$
+(strong convexity) from below and $L$ (smoothness) from above; their ratio
+$\kappa=L/m$ governs the speed of gradient descent.}
+
+\esssection{Convex functions and closed functions}
+
+\begin{essdef}[3]{Convex function, epigraph, Jensen's inequality}{functions:def:convex}
+A function $f\colon\R^n\to\Rx$ is convex if
+$f((1-t)x+ty)\le(1-t)f(x)+tf(y)$ for all $x,y\in\R^n$ and $t\in[0,1]$. It is
+enough to check $x,y\in\dom f$ and $t\in(0,1)$, and then $\dom f$ is convex
+(\bk{functions:prop:domain}). The function $f$ is strictly convex if moreover
+the inequality is strict for $x\ne y$ in $\dom f$ and $0<t<1$. Equivalent
+forms of convexity:
+\begin{tight}
+  \item the epigraph $\epi f=\{(x,s)\in\R^n\times\R:f(x)\le s\}$ is a convex
+        set (\bk{functions:prop:epigraph});
+  \item $\tau\mapsto f(x+\tau d)$ is convex on $\R$ for all $x,d\in\R^n$
+        (\bk{functions:prop:lines}).
+\end{tight}
+If $f$ is convex, its sublevel sets $\{f\le\alpha\}$ are convex, and Jensen's
+inequality holds (\bk{functions:prop:jensen}): $f\bigl(\sum_it_ix_i\bigr)\le
+\sum_it_if(x_i)$ for all points $x_1,\dots,x_k$ and weights $t_i\ge0$ of sum
+$1$, that is, $f(\E[X])\le\E[f(X)]$ for a random vector $X$ with finitely many
+values.
+\innumbers{$-\log$ at $1,4,16$ with the weights $\frac12,\frac14,\frac14$
+gives the inequality of the means:
+$2\sqrt2\approx\functionsGeo\le5.5$ (\bk{functions:ex:amgm}).}
+\end{essdef}
+
+\begin{essex}[2]{Convex functions to know}{functions:ex:first}
+\begin{tight}
+  \item On $\R$: $e^{ax}$; $-\log x$ ($+\infty$ for $x\le0$); the negative
+        entropy $x\log x$ ($0$ at $0$, $+\infty$ for $x<0$); the logistic loss
+        $\log(1+e^x)$ (\bk{functions:ex:logistic}).
+  \item On $\R^n$: affine functions; norms; the indicator function $\chf C$
+        ($0$ on $C$, $+\infty$ outside $C$), convex if and only if $C$ is;
+        $\frac12x\tp Qx+\inner bx$ with $Q\in\Sym_n$, convex if and only if
+        $Q\psd0$; log-sum-exp $\log\sum_ie^{x_i}$, whose Hessian matrix is
+        $\diag(p)-pp\tp$ with $p_i=e^{x_i}/\sum_je^{x_j}$
+        (\bk{functions:ex:hessians}).
+  \item On $\Sym_n$: the largest eigenvalue $\lambda_{\max}(X)=
+        \max_{\norm u=1}u\tp Xu$, a maximum of linear functions of $X$
+        (\bk{functions:ex:building}).
+  \item Not convex: $x_1x_2$ on $\R^2$, although this function is affine on
+        every line parallel to a coordinate axis; $\sqrt{\abs x}$ on $\R$,
+        although all its sublevel sets are convex
+        (p.~\pageref*{book-functions:ex:quasi} of the book).
+\end{tight}
+\end{essex}
+
+\begin{essdef}[2]{Closed function}{functions:prop:closed}
+For $f\colon\R^n\to\Rx$ the following are equivalent, and $f$ is then called
+closed (\bk{functions:def:closed}): the epigraph of $f$ is closed; $f$ is lower
+semicontinuous, that is, for every $x$ and every real $\alpha<f(x)$, $f>\alpha$
+on some ball $B(x,r)$; every sublevel set $\{f\le\alpha\}$, $\alpha\in\R$, is
+closed; $\liminf_kf(x_k)\ge f(x)$ whenever $x_k\to x$
+(\bk{functions:lem:liminf}). Convexity is not used. Sufficient condition:
+$\dom f$ is closed and $f$ is continuous on $\dom f$
+(\bk{functions:lem:closed-continuous}). The indicator function $\chf C$ is
+closed if and only if $C$ is closed; $-\log$ is closed although its domain is
+open, because $\{-\log\le\alpha\}=[e^{-\alpha},\infty)$. A convex function need
+not be closed: $f=0$ on $(0,\infty)$, $f(0)=1$, $f=+\infty$ on $(-\infty,0)$
+(\bk{functions:ex:not-closed}).
+\end{essdef}
+
+\bookroom{14\baselineskip}
+\begin{essthm}[2]{Inside the domain: continuity and affine minorants}{functions:thm:continuity}
+Let $f\colon\R^n\to\Rx$ be convex and $x_0\in\ri\dom f$.
+\begin{tight}
+  \item There are $r>0$ and $K\ge0$ with $\abs{f(x)-f(y)}\le K\norm{x-y}$ for
+        all $x,y\in B(x_0,r)\cap\aff\dom f$. In particular a convex function
+        with finite values on $\R^n$ is continuous.
+  \item There is $g\in\R^n$ with $f(x)\ge f(x_0)+\inner g{x-x_0}$ for all
+        $x\in\R^n$ (\bk{functions:prop:minorant}): a supporting hyperplane of
+        the epigraph that is not vertical. So every proper convex function has
+        an affine minorant.
+\end{tight}
+Both statements can fail at a relative boundary point: the function of
+\bk{functions:ex:not-closed}, $0$ on $(0,\infty)$ and $1$ at $0$, jumps at $0$;
+and $f(x)=-\sqrt x$ on $[0,\infty)$, $+\infty$ elsewhere, has no affine
+minorant equal to $f$ at $0$
+(p.~\pageref*{book-functions:ex:minorant-boundary} of the book).
+\end{essthm}
+
+\esssection{Operations that keep convexity}
+
+\begin{essthm}[3]{Operations on convex functions}{functions:prop:operations}
+All functions take their values in $\Rx$. The following are convex:
+\begin{tight}
+  \item $c_1f_1+\dots+c_kf_k$, for $f_i$ convex and $c_i\ge0$;
+  \item $x\mapsto f(Ax+b)$, for $f$ convex on $\R^p$, $A$ a $p\times n$ matrix
+        and $b\in\R^p$;
+  \item $\sup_{i\in I}f_i$, for any non-empty family of convex functions;
+  \item $h\circ f$, for $f$ convex and $h\colon\R\to\Rx$ convex and
+        non-decreasing, with $h(+\infty)=+\infty$.
+\end{tight}
+In the first three cases the result is closed if the given functions are. So
+$\norm{Ax-b}^2+\lambda\sum_i\abs{x_i}$ is convex for $\lambda\ge0$, and so is
+every maximum of affine functions, $\max_i(\inner{a_i}x+\beta_i)$
+(\bk{functions:ex:building}).
+\end{essthm}
+
+\begin{essthm}[2]{Partial minimization and perspective}{functions:prop:partial-min}
+\emph{Partial minimization.} If $F\colon\R^n\times\R^p\to\Rx$ is convex in the
+pair $(x,y)$ and $\varphi(x)=\inf_yF(x,y)>-\infty$ for every $x$, then
+$\varphi$ is convex. Example: the distance $\dist(x,C)=\inf_{y\in C}
+\norm{x-y}$ to a non-empty convex set $C$ (\bk{functions:ex:distance}).
+
+\emph{Perspective} (\bk{functions:prop:perspective}). If $f\colon\R^n\to\Rx$ is
+convex, the function $(x,u)\mapsto uf(x/u)$ for $u>0$, $+\infty$ for $u\le0$,
+is convex on $\R^{n+1}$. Examples (\bk{functions:ex:perspective}): $x^2/u$ for
+$u>0$; $u\log(u/x)$ for $x,u>0$; hence the Kullback--Leibler divergence
+$\sum_ip_i\log(p_i/q_i)$ is convex in the pair $(p,q)$ of vectors with positive
+coordinates.
+\innumbers{for $P(x,u)=x^2/u$, $P(1,1)=1$ and $P(3,2)=4.5$; at the midpoint,
+$P(2,\frac32)=\frac83\approx\functionsPerspMid\le2.75$.}
+\end{essthm}
+
+\begin{essmethod}[2]{decide whether a function is convex}
+Input: a formula for $f\colon\R^n\to\Rx$.
+\begin{steps}
+  \item Check that $\dom f$ is convex; otherwise $f$ is not convex.
+  \item Try to build $f$ from known convex functions with the operations of
+        \bk{functions:prop:operations} and \bk{functions:prop:partial-min}.
+  \item If $\dom f$ is open and $f$ is $C^2$ on it, study the sign of
+        $h\tp\nabla^2f(x)h$ (\bk{functions:prop:differentiable}).
+  \item Otherwise restrict $f$ to lines, or use the definition on $\dom f$.
+  \item To show that $f$ is not convex, find two points whose midpoint has a
+        value larger than the mean of the two values.
+\end{steps}
+Examples (\exr{functions:exr:recognize}): $\sqrt{1+\norm x^2}$ is the Euclidean
+norm of $(x,1)\in\R^{n+1}$, hence convex. For $x_1x_2$, the values at $(1,-1)$
+and $(-1,1)$ are $-1$, and the value at the midpoint is $0$: not convex.
+\end{essmethod}
+
+\bookroom{17\baselineskip}
+\esssection{Differentiable convex functions}
+
+\begin{essthm}[3]{Three tests of convexity}{functions:prop:differentiable}
+Let $U\subset\R^n$ be a convex open set and $f\colon U\to\R$ differentiable.
+Equivalent:
+\begin{tight}
+  \item $f$ is convex on $U$;
+  \item gradient inequality: $f(y)\ge f(x)+\inner{\nabla f(x)}{y-x}$ for all
+        $x,y\in U$;
+  \item monotone gradient: $\inner{\nabla f(y)-\nabla f(x)}{y-x}\ge0$ for all
+        $x,y\in U$;
+  \item if $f$ is $C^2$: $\nabla^2f(x)\psd0$ for every $x\in U$.
+\end{tight}
+If $f$ is $C^2$ and $h\tp\nabla^2f(x)h>0$ for all $x\in U$ and $h\ne0$, then $f$
+is strictly convex; the converse is false, by $x^4$ at $0$.
+\innumbers{for $\ell(z)=\log(1+e^z)$, $\ell'(z)=1/(1+e^{-z})$; the tangent at
+$0$ has at $z=2$ the value $\log2+1\approx\functionsEllTangent$, below
+$\ell(2)\approx\functionsEllTwo$ (\bk{functions:ex:logistic}).}
+\end{essthm}
+
+\esssection{Minimizers}
+
+\begin{essthm}[3]{Local minimizers are global}{functions:thm:local-global}
+Let $f\colon\R^n\to\Rx$ be convex. Every local minimizer of $f$ is a minimizer;
+the set $\argmin f$ of the minimizers is convex; if $f$ is strictly convex,
+$f$ has at most one minimizer. At a point $\bar x\in\intr\dom f$ where $f$ is
+differentiable, $\bar x$ is a minimizer if and only if $\nabla f(\bar x)=0$.
+Reason for the first statement: if $f(y)<f(\bar x)$, then
+$f((1-t)\bar x+ty)<f(\bar x)$ for all $t\in(0,1]$, also for points as close to
+$\bar x$ as one wants.
+\end{essthm}
+
+\begin{essthm}[2]{Existence of a minimizer}{functions:thm:existence}
+A function $f\colon\R^n\to\Rx$ is coercive if $f(x)\to+\infty$ as
+$\norm x\to\infty$, that is, if every sublevel set is bounded
+(\bk{functions:def:coercive}). If $f$ is proper, closed and coercive, then
+$\fs=\inf f$ is a real number and $\argmin f$ is non-empty and compact.
+Convexity is not needed, and does not replace the hypotheses
+(p.~\pageref*{book-functions:ex:no-minimizer} of the book):
+\begin{tight}
+  \item not coercive: $e^x$ on $\R$ has the infimum $0$, not attained;
+  \item not closed: $f(x)=x$ for $x>0$, $+\infty$ for $x\le0$, has the infimum
+        $0$, not attained.
+\end{tight}
+For a proper, closed, convex $f$, one non-empty bounded sublevel set is enough
+for coercivity (\exr{functions:exr:coercive}).
+\end{essthm}
+
+\begin{essproof}[2]{A minimizing sequence in a compact sublevel set}{functions:thm:existence}
+Let $f$ be proper, closed and coercive, $x_0\in\dom f$ and
+$S=\{f\le f(x_0)\}$. The set $S$ is closed ($f$ is closed) and bounded ($f$ is
+coercive), hence compact. Take $x_k\in S$ with $f(x_k)\to\fs$, and a
+subsequence $x_{k_j}\to\bar x\in S$. By lower semicontinuity,
+$f(\bar x)\le\lim_jf(x_{k_j})=\fs$, so $\bar x$ is a minimizer.
+\end{essproof}
+
+\bookroom{22\baselineskip}
+\esssection{Strong convexity}
+
+\begin{essdef}[3]{Strong convexity and its equivalent forms}{functions:def:strong}
+Let $m>0$. A function $f\colon\R^n\to\Rx$ is $m$-strongly convex for a norm $N$
+if, for all $x,y\in\R^n$ and $t\in[0,1]$,
+\[
+  f((1-t)x+ty)\le(1-t)f(x)+tf(y)-\tfrac m2\,t(1-t)N(x-y)^2 .
+\]
+If $f$ is finite and differentiable on a convex open set $U$, and $+\infty$
+outside $U$, this is equivalent to
+$f(y)\ge f(x)+\inner{\nabla f(x)}{y-x}+\frac m2N(y-x)^2$ for all $x,y\in U$. For
+the Euclidean norm (the default) there are further equivalent forms:
+\begin{tight}
+  \item $f-\frac m2\norm\cdot^2$ is convex (\bk{functions:prop:strong});
+  \item for $f$ differentiable on $U$,
+        $\inner{\nabla f(y)-\nabla f(x)}{y-x}\ge m\norm{y-x}^2$ for all
+        $x,y\in U$;
+  \item for $f$ of class $C^2$ on $U$, all the eigenvalues of every
+        $\nabla^2f(x)$ are at least $m$
+        (\bk{functions:prop:strong-differentiable}).
+\end{tight}
+So a convex function plus $\frac\lambda2\norm x^2$, $\lambda>0$, is
+$\lambda$-strongly convex (\bk{functions:ex:strong}).
+\innumbers{the constant depends on the norm: $\frac12\norm x^2$ on $\R^n$ is
+$1$-strongly convex for $\norm\cdot$ and for $\max_i\abs{x_i}$, but only
+$\frac1n$-strongly convex for $\sum_i\abs{x_i}$
+(\bk{functions:ex:strong-norms}).}
+\end{essdef}
+
+\begin{essthm}[3]{Minimizer of a strongly convex function}{functions:thm:strong-min}
+Let $f\colon\R^n\to\Rx$ be proper, closed and $m$-strongly convex for a norm
+$N$. Then $f$ has exactly one minimizer $\xs$, and
+\[
+  f(x)-\fs\ge\tfrac m2N(x-\xs)^2\qquad\text{for all }x\in\R^n .
+\]
+Closedness is needed: $x^2$ for $x>0$, $+\infty$ for $x\le0$, is $2$-strongly
+convex and has no minimizer. Strict convexity is not enough for this growth:
+$x^4$ fails near $0$
+(p.~\pageref*{book-functions:ex:strong-not-closed} of the book).
+\innumbers{$\frac12x^2+\abs{x-1}$ on $\R$: $m=1$, $\xs=1$, $\fs=\frac12$, and
+equality at $x=0$ (\bk{functions:ex:strong-min}).}
+\end{essthm}
+
+\begin{essproof}[1]{An affine minorant improves to a quadratic one}{functions:lem:strong-minorant}
+Let $f$ be $m$-strongly convex for $N$, and
+$f(x)\ge f(x_0)+\inner g{x-x_0}$ for all $x$. For $x\in\dom f$ and
+$t\in(0,1)$, use this bound at $x_t=x_0+t(x-x_0)$ and then strong convexity:
+\[
+  f(x_0)+t\inner g{x-x_0}\le f(x_t)\le(1-t)f(x_0)+tf(x)-
+  \tfrac m2t(1-t)N(x-x_0)^2 .
+\]
+Subtract $(1-t)f(x_0)$, divide by $t$ and let $t\to0$: $f(x)\ge f(x_0)+
+\inner g{x-x_0}+\frac m2N(x-x_0)^2$. With $x_0=\xs$ and $g=0$ this is the
+growth inequality of \bk{functions:thm:strong-min}; with $x_0\in\ri\dom f$ it
+gives coercivity, hence the existence of $\xs$.
+\end{essproof}
+
+\esssection{Smoothness and the condition number}
+
+\begin{essthm}[3]{Smooth function and descent lemma}{functions:lem:descent}
+Let $L\ge0$. A function $f\colon\R^n\to\R$ is $L$-smooth if $f$ is
+differentiable and $\norm{\nabla f(x)-\nabla f(y)}\le L\norm{x-y}$ for all
+$x,y\in\R^n$ (\bk{functions:def:smooth}). Then, for all $x,y\in\R^n$,
+\[
+  \bigl|f(y)-f(x)-\inner{\nabla f(x)}{y-x}\bigr|\le\tfrac L2\norm{y-x}^2 ,
+\]
+whether $f$ is convex or not. For $f$ convex and $C^2$ and $L>0$: $f$ is
+$L$-smooth if and only if all the eigenvalues of every $\nabla^2f(x)$ are at
+most $L$ (\bk{functions:cor:smooth-hessian}).
+\innumbers{$\sin$ is $1$-smooth; at $x=0$, $y=1$: $\abs{\sin1-1}\approx0.16
+\le0.5$.}
+\end{essthm}
+
+\bookroom{13\baselineskip}
+\begin{essthm}[2]{Smooth convex functions}{functions:thm:smooth}
+Let $f\colon\R^n\to\R$ be convex and differentiable and $L>0$. Equivalent, each
+for all $x,y\in\R^n$:
+\begin{tight}
+  \item $f$ is $L$-smooth;
+  \item $f(y)\le f(x)+\inner{\nabla f(x)}{y-x}+\frac L2\norm{y-x}^2$;
+  \item $f(y)\ge f(x)+\inner{\nabla f(x)}{y-x}+\frac1{2L}
+        \norm{\nabla f(y)-\nabla f(x)}^2$;
+  \item cocoercivity: $\inner{\nabla f(y)-\nabla f(x)}{y-x}\ge
+        \frac1L\norm{\nabla f(y)-\nabla f(x)}^2$.
+\end{tight}
+Without convexity the equivalence fails: $-x^4$ satisfies the second statement
+for every $L>0$ and is not smooth
+(p.~\pageref*{book-functions:ex:smooth-nonconvex} of the book).
+\end{essthm}
+
+\begin{essproof}[2]{Tilt, then take one gradient step}{functions:thm:smooth}
+In the setting of \bk{functions:thm:smooth}, the second statement implies the
+third. Fix $x$ and let $h(z)=f(z)-\inner{\nabla f(x)}z$. The function $h$ is
+convex with $\nabla h(x)=0$, so $x$ minimizes $h$, and $h$ satisfies the
+second statement with the same $L$. At $w=y-\frac1L\nabla h(y)$ this gives
+$h(x)\le h(w)\le h(y)-\frac1{2L}\norm{\nabla h(y)}^2$, which is the third
+statement. Adding the third statement for $(x,y)$ and for $(y,x)$ gives
+cocoercivity, and the Cauchy--Schwarz inequality then gives $L$-smoothness.
+\end{essproof}
+
+\begin{essthm}[2]{Both constants: the condition number}{functions:eq:sandwich}
+Let $f\colon\R^n\to\R$ be differentiable, $m$-strongly convex and $L$-smooth.
+Then $m\le L$, and for all $x,y\in\R^n$,
+\[
+  \tfrac m2\norm{y-x}^2\le f(y)-f(x)-\inner{\nabla f(x)}{y-x}\le
+  \tfrac L2\norm{y-x}^2 .
+\]
+The condition number is $\kappa=L/m\ge1$; the larger $\kappa$, the weaker the
+guarantee for gradient descent (Chapter~\bk{ch:descent}). At the minimizer:
+$\frac m2\norm{x-\xs}^2\le f(x)-\fs\le\frac L2\norm{x-\xs}^2$. Both constants
+enter the inequality (\exr{functions:exr:strong-smooth})
+\[
+  \inner{\nabla f(x)-\nabla f(y)}{x-y}\ge\tfrac{mL}{m+L}\norm{x-y}^2+
+  \tfrac1{m+L}\norm{\nabla f(x)-\nabla f(y)}^2 .
+\]
+\end{essthm}
+
+\begin{essex}[2]{The constants $m$ and $L$ of standard functions}{functions:ex:smooth}
+\begin{tight}
+  \item $\frac12x\tp Qx+\inner bx$ with $Q\in\Sym_n$ positive definite: the best
+        constants are $m=\lambda_{\min}(Q)$ and $L=\lambda_{\max}(Q)$. For
+        $Q=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, $m=1$, $L=3$,
+        $\kappa=3$.
+  \item $\frac12\norm{Ax-b}^2$: gradient $A\tp(Ax-b)$, Hessian matrix $A\tp A$,
+        $L=\lambda_{\max}(A\tp A)$.
+  \item Logistic loss $\ell(z)=\log(1+e^z)$: $\frac14$-smooth, because
+        $\ell''=s(1-s)\le\frac14$ with $s=\ell'$.
+  \item Huber function, $\frac12x^2$ for $\abs x\le1$ and $\abs x-\frac12$ for
+        $\abs x>1$: $1$-smooth, not twice differentiable at $\pm1$, not strongly
+        convex (\bk{functions:ex:huber}).
+  \item Neither smooth nor strongly convex on $\R$: $\abs x$ and $x^4$.
+\end{tight}
+\end{essex}
+
+\bookroom{15\baselineskip}
+\begin{essmethod}[2]{find the constants of a regularized objective}
+Input: $F(w)=\frac1N\sum_{i=1}^N\ell_i(\inner{a_i}w)+\frac\lambda2\norm w^2$ on
+$\R^n$, with $\lambda\ge0$ and convex losses $\ell_i\colon\R\to\R$ of class
+$C^2$ with $\ell_i''\le c$; $A$ is the matrix with rows $a_i\tp$.
+\begin{steps}
+  \item Convexity: each $\ell_i(\inner{a_i}\cdot)$ is convex (affine change of
+        variable), and so is the sum.
+  \item Strong convexity: if $\lambda>0$, $F$ is $\lambda$-strongly convex, so
+        $F$ has exactly one minimizer.
+  \item Smoothness: $h\tp\nabla^2F(w)h\le\frac cN\norm{Ah}^2+\lambda\norm h^2$,
+        so $F$ is $L$-smooth with $L=\frac cN\lambda_{\max}(A\tp A)+\lambda$
+        ($c=1$ for the square loss $\frac12(z-y_i)^2$, $c=\frac14$ for the
+        logistic loss).
+\end{steps}
+Output: $m=\lambda$, $L$, and $\kappa=L/m$ when $\lambda>0$ (for a quadratic
+$F$, use the exact eigenvalues instead).
+\innumbers{for $f(x)=\frac12\norm{Ax-b}^2+\frac12\norm x^2$ with
+$A\tp A=\diag(2,3)$ and $A\tp b=(2,3)$, the Hessian matrix is $\diag(3,4)$:
+$m=3$, $L=4$, $\kappa=\frac43$, $\xs=(\frac23,\frac34)$
+(\exr{functions:exr:ridge}).}
+\end{essmethod}
+
+\bookroom{18\baselineskip}
+\esssection{Pitfalls and exercises}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Minima, differences and compositions with a function that is not
+        monotone do not keep convexity: $\min\{(x+1)^2,(x-1)^2\}$, $0-x^2$,
+        $(x^2-1)^2$ (p.~\pageref*{book-functions:ex:not-kept} of the book).
+  \item Partial minimization can lose closedness: for the indicator function of
+        $\{x>0,\ xy\ge1\}$, $\inf_y$ is the indicator function of $(0,\infty)$
+        (p.~\pageref*{book-functions:pit:partial-min} of the book).
+  \item A closed convex function need not be continuous on its domain: $x^2/u$
+        for $u>0$, $0$ at the origin and $+\infty$ elsewhere, has the value $1$
+        at the points $(\frac1k,\frac1{k^2})$, which tend to the origin
+        (p.~\pageref*{book-functions:pit:perspective} of the book).
+  \item The test ``$f-\frac m2N^2$ is convex'' is valid for the Euclidean norm
+        only: with $N(x)=\abs{x_1}+\abs{x_2}$ on $\R^2$, $\frac12N^2$ passes the
+        test with $m=1$ and is not strongly convex for $N$
+        (p.~\pageref*{book-functions:pit:strong-norm} of the book).
+  \item Strictly convex is weaker than strongly convex ($e^x$, $x^4$), and does
+        not give a minimizer ($e^x$).
+  \item Without convexity a local minimizer need not be global:
+        $x^4-2x^2+\frac12x$ has a local minimizer in $(0.9,1)$ and smaller
+        values near $-1$
+        (p.~\pageref*{book-functions:ex:local-not-global} of the book).
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{functions:exr:recognize}: recognize convex functions
+        (\stars{3}).
+  \item \exr{functions:exr:closure}: close an epigraph; only the values at the
+        boundary of the domain change (\stars{2}).
+  \item \exr{functions:exr:young}: from Jensen's inequality to
+        $ab\le\frac{a^p}p+\frac{b^q}q$ ($a,b\ge0$, $p,q>1$,
+        $\frac1p+\frac1q=1$), then to H\"older's inequality (\stars{3}).
+  \item \exr{functions:exr:slopes}: the slopes of the chords increase, and a
+        convex $f\colon\R\to\R$ has right derivatives (\stars{2}).
+  \item \exr{functions:exr:perspective}:
+        $\frac{(a_1+\dots+a_k)^2}{b_1+\dots+b_k}\le\sum_i\frac{a_i^2}{b_i}$ for
+        $b_i>0$ (\stars{2}).
+  \item \exr{functions:exr:coercive}: one bounded sublevel set gives a minimizer
+        (\stars{2}).
+  \item \exr{functions:exr:ridge}: compute $m$, $L$, $\kappa$, $\xs$ and $\fs$
+        for a ridge regression (\stars{3}).
+  \item \exr{functions:exr:huber}: the Huber function is
+        $\inf_y(\abs y+\frac12(x-y)^2)$ (\stars{2}).
+  \item \exr{functions:exr:strong-smooth}: the inequality with $m$ and $L$
+        together, from cocoercivity of $f-\frac m2\norm\cdot^2$ (\stars{2}).
+\end{tight}
+\end{essexercises}

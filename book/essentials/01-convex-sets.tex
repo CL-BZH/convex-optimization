@@ -1,0 +1,333 @@
+% Essentials of Chapter 1: Convex Sets
+\esschapter{ch:sets}{Convex Sets}{A set is convex if it contains the
+segments between its points; convexity survives intersections, sums and
+affine images and preimages. The convex hull collects the weighted means of
+the points of a set, and in $\R^n$ means of $n+1$ points are enough
+(Carath\'eodory). The relative interior, the interior taken inside the
+affine hull, is never empty for a non-empty convex set, and most hypotheses
+of the later chapters are stated with it. The positive semidefinite
+matrices form a closed convex cone, the matrix version of the orthant.}
+
+\esssection{Convex sets and convex hulls}
+
+\begin{essdef}[3]{Convex set}{sets:def:convex}
+A set $C\subset\R^n$ is convex if it contains the segment
+$[x,y]=\{(1-t)x+ty:0\le t\le1\}$ for all $x,y\in C$. The first examples
+(\bk{sets:ex:first}): the closed half-spaces $\{x:\inner ax\le\beta\}$ with
+$a\ne0$, the open half-spaces, the hyperplanes $\{x:\inner ax=\beta\}$, the
+balls of every norm, and in $\R$ exactly the intervals. The sphere
+$\{x:\norm x=1\}$ is not convex: the midpoint $0$ of $e_1$ and $-e_1$ is
+missing.
+\end{essdef}
+
+\begin{essthm}[3]{Operations that keep convexity}{sets:prop:operations}
+Let $C,C_1,C_2\subset\R^n$ and $D\subset\R^m$ be convex, $(C_i)_{i\in I}$ any
+family of convex subsets of $\R^n$, $s\in\R$, and $F(x)=Mx+b$ an affine map
+from $\R^n$ to $\R^m$. The following sets are convex:
+\begin{tight}
+  \item the intersection $\bigcap_{i\in I}C_i$, the sum
+        $C_1+C_2=\{x_1+x_2:x_1\in C_1,\ x_2\in C_2\}$, the multiple $sC$ and
+        the product $C\times D$;
+  \item the image $F(C)$ and the preimage $F^{-1}(D)$;
+  \item the closure $\cl C$ and the interior $\intr C$
+        (\bk{sets:prop:closure}).
+\end{tight}
+So the solution set of any system of inequalities $\inner{a_i}x\le\beta_i$ is
+convex, and so is an ellipsoid $\{Mu+b:\norm u\le1\}$
+(\bk{sets:ex:operations}).
+\end{essthm}
+
+\begin{essdef}[3]{Convex combinations and convex hull}{sets:prop:hull-combinations}
+A convex combination of $x_1,\dots,x_k\in\R^n$ is a point
+$\sum_{i=1}^k\lambda_ix_i$ whose vector of weights $\lambda$ is in
+$\simplex k=\{\lambda\in\R^k:\lambda_i\ge0\text{ for all }i,\
+\sum_i\lambda_i=1\}$ (\bk{sets:def:weights}). A convex set contains every
+convex combination of its points (\bk{sets:lem:combinations}). The convex
+hull $\conv S$ of $S\subset\R^n$ is the intersection of the convex sets that
+contain $S$ (\bk{sets:def:hull}). The hull $\conv S$ is the smallest convex
+set containing $S$, and also the set of all convex combinations of points of
+$S$. In particular $S$ is convex if and only if $\conv S=S$. The hull of a
+finite set is called a polytope.
+\innumbers{$\conv([0,1]\cup[2,3])=[0,3]$. In the square with corners
+$(0,0),(4,0),(4,4),(0,4)$, the point $(1.6,1.2)$ has the weights
+$(0.4,0.3,0.1,0.2)$ and also $(0.3,0.4,0,0.3)$: the weights are not unique.}
+\end{essdef}
+
+\begin{essdef}[2]{Affinely independent points, simplex}{sets:def:simplex}
+Points $x_0,\dots,x_d$ of $\R^n$ are affinely independent if the vectors
+$x_1-x_0,\dots,x_d-x_0$ are linearly independent
+(\bk{sets:def:affinely-independent}); equivalently, the vectors
+$(x_0,1),\dots,(x_d,1)$ of $\R^{n+1}$ are linearly independent
+(\exr{sets:exr:affine-caratheodory}). Their convex hull is then a
+$d$-dimensional simplex with vertices $x_0,\dots,x_d$, and the weights of
+each of its points are unique. The probability simplex $\simplex k$ is the
+$(k-1)$-dimensional simplex with vertices $e_1,\dots,e_k$.
+\innumbers{in the triangle $(0,0),(4,0),(1,3)$, the point $(2,1)$ has the
+weights $\frac14,\frac5{12},\frac13$. The only weights of sum $1$ that give
+$(3,3)$ are $-\frac12,\frac12,1$; one is negative, so $(3,3)$ is outside
+(\bk{sets:ex:triangle}).}
+\end{essdef}
+
+\begin{essthm}[2]{Carath\'eodory's theorem}{sets:thm:caratheodory}
+Let $S\subset\R^n$. Every point of $\conv S$ is a convex combination of at
+most $n+1$ points of $S$, which can be chosen affinely independent
+(\exr{sets:exr:affine-caratheodory}). The number $n+1$ cannot be lowered: the
+point $(\frac13,\frac13)$ of the triangle with vertices $(0,0),(1,0),(0,1)$
+is on none of its sides. Consequence: if $S$ is compact, $\conv S$ is compact
+(\bk{sets:cor:hull-compact}), as the image of the compact set
+$\simplex{n+1}\times S^{n+1}$ by the continuous map
+$(\lambda,x_1,\dots,x_{n+1})\mapsto\sum_i\lambda_ix_i$. In particular every
+polytope is compact.
+\end{essthm}
+
+\begin{essproof}[2]{Slide along a dependence relation}{sets:thm:caratheodory}
+Let $x=\sum_{i=1}^k\lambda_ix_i$ be a convex combination of points of
+$S\subset\R^n$ with positive weights and $k\ge n+2$. The $k$ vectors
+$(x_i,1)$ of $\R^{n+1}$ are linearly dependent: there is $\gamma\ne0$ with
+$\sum_i\gamma_ix_i=0$ and $\sum_i\gamma_i=0$, so some $\gamma_i$ is positive.
+For every $\theta\in\R$, $x=\sum_i(\lambda_i-\theta\gamma_i)x_i$, and the new
+weights still have the sum $1$. For
+$\theta=\min\{\lambda_i/\gamma_i:\gamma_i>0\}$ all the new weights are
+non-negative and at least one is $0$: one point is removed. Repeat until
+$k\le n+1$.
+\end{essproof}
+
+\begin{essmethod}[2]{shorten a convex combination}
+Input: $x=\sum_{i=1}^k\lambda_ix_i$ in $\R^n$ with $\lambda_i>0$ and
+$\sum_i\lambda_i=1$.
+\begin{steps}
+  \item If the vectors $(x_i,1)$ are linearly independent, stop. Otherwise
+        solve the linear system $\sum_i\gamma_ix_i=0$, $\sum_i\gamma_i=0$ for
+        some $\gamma\ne0$.
+  \item Compute $\theta=\min\{\lambda_i/\gamma_i:\gamma_i>0\}$.
+  \item Replace each $\lambda_i$ by $\lambda_i-\theta\gamma_i$, delete the
+        points whose weight is now $0$, and go back to step 1.
+\end{steps}
+Each pass costs one linear system and removes at least one point. The output
+is $x$ as a convex combination, with positive weights, of at most $n+1$ of
+the points, affinely independent.
+\innumbers{for the points $(0,0),(4,0),(4,4),(0,4)$, $\gamma=(1,-1,1,-1)$ and
+$\theta=\min(0.4,0.1)=0.1$ turn $(0.4,0.3,0.1,0.2)$ into $(0.3,0.4,0,0.3)$
+(\bk{sets:ex:cara-reduction}).}
+\end{essmethod}
+
+\esssection{Cones}
+
+\begin{essdef}[2]{Cone, convex cone, generated cone}{sets:def:cone}
+A set $K\subset\R^n$ is a cone if $tx\in K$ for all $x\in K$ and $t\ge0$; a
+non-empty cone contains $0$. A cone $K$ is convex if and only if $x+y\in K$
+for all $x,y\in K$ (\bk{sets:lem:convex-cone}). For a non-empty $S\subset
+\R^n$, the cone generated by $S$, written $\cone S$, is the set of the conic
+combinations $\sum_i\lambda_ix_i$, $\lambda_i\ge0$, of points $x_i\in S$
+(\bk{sets:def:conic}). It is the smallest convex cone containing $S$, and
+$\cone S=\{sy:s\ge0,\ y\in\conv S\}$ (\bk{sets:prop:conic-hull}). Convex
+cones to know (\bk{sets:ex:cones}): the orthant $\R^n_+$, the linear
+subspaces, the second-order cone $\{(x,s)\in\R^n\times\R:\norm x\le s\}$. The
+union of the half-lines $\{(s,0):s\ge0\}$ and $\{(0,s):s\ge0\}$ is a cone
+that is not convex.
+\innumbers{$\cone\{(1,0),(1,1)\}=\{x\in\R^2:0\le x_2\le x_1\}$ contains
+$(3,1)=2\,(1,0)+(1,1)$ and not $(1,2)=-(1,0)+2\,(1,1)$.}
+\end{essdef}
+
+\begin{essthm}[2]{Finitely generated cones are closed}{sets:thm:fg-cone-closed}
+For all $a_1,\dots,a_k\in\R^n$, the cone $\cone\{a_1,\dots,a_k\}$ is closed.
+The proof uses Carath\'eodory's theorem for cones
+(\bk{sets:thm:conic-caratheodory}): for any $S\subset\R^n$, a point $x\ne0$ of
+$\cone S$ is a combination, with positive coefficients, of linearly
+independent vectors of $S$, hence of at most $n$ vectors. So the cone is a
+finite union of cones with linearly independent generators, which are closed.
+Farkas' lemma (Chapter~\bk{ch:separation}) rests on this theorem. For
+infinitely many generators: if $S$ is compact and $0\notin\conv S$, then
+$\cone S$ is closed (\exr{sets:exr:compact-cone}).
+\end{essthm}
+
+\begin{essex}[2]{Three sets that should be closed and are not}{sets:pit:closure-image}
+\begin{tight}
+  \item \emph{The hull of a closed set.} For
+        $S=\{(0,1)\}\cup\{(u,0):u\in\R\}$, $\conv S=\{(0,1)\}\cup
+        \{(v,s):v\in\R,\ 0\le s<1\}$ misses the limit point $(1,1)$ ($S$ is
+        not bounded; p.~\pageref*{book-sets:ex:hull-not-closed} of the book).
+  \item \emph{The cone generated by a compact convex set.} The closed disc
+        of centre $(0,1)$ and radius $1$ generates $\{0\}\cup\{x\in\R^2:
+        x_2>0\}$, which misses $(1,0)$ (the disc contains $0$;
+        p.~\pageref*{book-sets:ex:disc-cone} of the book).
+  \item \emph{The linear image of a closed convex set.} The set
+        $C=\{x\in\R^2:x_1>0,\ x_1x_2\ge1\}$ is closed and convex; its
+        projection on the first axis is $(0,\infty)$.
+\end{tight}
+The third set returns in Chapter~\bk{ch:separation} (two closed convex sets
+that are not strictly separated) and in Chapter~\bk{ch:functions} (a partial
+minimum that is not closed).
+\end{essex}
+
+\esssection{Affine hull and relative interior}
+
+\begin{essdef}[2]{Affine hull, dimension}{sets:def:affine-hull}
+The affine hull $\aff S$ of a non-empty $S\subset\R^n$ is the set of the
+combinations $\sum_i\lambda_ix_i$ of points of $S$ with $\sum_i\lambda_i=1$
+and real $\lambda_i$ of any sign. The affine hull is the smallest affine
+subspace containing $S$; its direction is $\spn\{x-x_0:x\in S\}$ for any
+$x_0\in S$, and the dimension of $S$ is the dimension of this direction. The
+set $\aff S$ is closed, contains $\conv S$ and $\cl S$, and is also the
+affine hull of these two sets (\bk{sets:prop:affine-hull}).
+\innumbers{$\aff[a,b]$ is the line through $a\ne b$;
+$\aff\simplex k=\{\lambda\in\R^k:\sum_i\lambda_i=1\}$, so $\simplex k$ has
+dimension $k-1$ (\bk{sets:ex:affine-hulls}).}
+\end{essdef}
+
+\begin{essthm}[3]{The relative interior, and why it is not empty}{sets:thm:ri-nonempty}
+The relative interior of a non-empty $C\subset\R^n$ is
+$\ri C=\{x\in C:B(x,r)\cap\aff C\subset C\text{ for some }r>0\}$
+(\bk{sets:def:relative-interior}). If $C$ is convex and not empty, then
+$\ri C\ne\varnothing$ and $\aff(\ri C)=\aff C$. A non-empty convex set $C$ has
+interior points if and only if $\aff C=\R^n$, and then $\ri C=\intr C$
+(\bk{sets:cor:interior}).
+\innumbers{for $a\ne b$, $\ri[a,b]$ is the segment without its end points,
+although $\intr[a,b]=\varnothing$ in $\R^n$, $n\ge2$; $\ri\{a\}=\{a\}$;
+$\ri E=E$ for an affine subspace $E$; for $k\ge2$,
+$\ri\simplex k=\{\lambda\in\simplex k:\lambda_i>0\text{ for all }i\}$
+(\bk{sets:ex:ri-simplex}).}
+\end{essthm}
+
+\begin{essthm}[2]{Segment principle and its consequences}{sets:prop:ri-segment}
+Let $C\subset\R^n$ be convex. If $x\in\ri C$ and $y\in\cl C$, then
+$(1-t)x+ty\in\ri C$ for every $t\in[0,1)$. Consequences:
+\begin{tight}
+  \item $\ri C$ is convex, $\cl(\ri C)=\cl C$ and $\ri(\cl C)=\ri C$; two
+        convex sets with the same closure have the same relative interior
+        (\bk{sets:prop:ri-closure});
+  \item prolongation (\bk{sets:lem:prolongation}): for $C$ not empty,
+        $z\in\ri C$ if and only if for every $x\in C$ there is $\eps>0$ with
+        $z+\eps(z-x)\in C$.
+\end{tight}
+Convexity is needed: $S=\Q\cap[0,1]$ has $\ri S=\varnothing$ and
+$\ri(\cl S)=(0,1)$ (p.~\pageref*{book-sets:ex:rationals} of the book).
+\end{essthm}
+
+\begin{essproof}[1]{Shrink a ball towards the other end}{sets:prop:ri-segment}
+Let $C$ be convex, $B(x,r)\cap\aff C\subset C$, $y\in\cl C$, $0<t<1$ and
+$z=(1-t)x+ty$. Let $w\in\aff C$ with $\norm{w-z}<(1-t)r$; we show $w\in C$.
+Choose $\tilde y\in C$ close to $y$ and write $w=(1-t)u+t\tilde y$. Then
+$u\in\aff C$ and $(1-t)(u-x)=(w-z)+t(y-\tilde y)$, so $\norm{u-x}<r$ as soon
+as $t\norm{y-\tilde y}<(1-t)r-\norm{w-z}$. Hence $u\in C$, and $w$ is on the
+segment $[u,\tilde y]\subset C$. So $B(z,(1-t)r)\cap\aff C\subset C$.
+\end{essproof}
+
+\begin{essthm}[2]{Rules for relative interiors}{sets:prop:ri-operations}
+Let $C,C_1,C_2\subset\R^n$ and $D\subset\R^m$ be convex, $s\in\R$ and
+$F\colon\R^n\to\R^m$ affine.
+\begin{tight}
+  \item With no hypothesis: $\ri F(C)=F(\ri C)$,
+        $\ri(C\times D)=\ri C\times\ri D$, $\ri(C_1+C_2)=\ri C_1+\ri C_2$,
+        $\ri(sC)=s\,\ri C$.
+  \item If $\ri C_1\cap\ri C_2\ne\varnothing$:
+        $\ri(C_1\cap C_2)=\ri C_1\cap\ri C_2$ and
+        $\cl(C_1\cap C_2)=\cl C_1\cap\cl C_2$.
+  \item If $F^{-1}(\ri D)\ne\varnothing$:
+        $\ri F^{-1}(D)=F^{-1}(\ri D)$.
+\end{tight}
+The condition $\ri C_1\cap\ri C_2\ne\varnothing$ returns in the theorem on
+proper separation (\bk{separation:thm:proper}) and in the sum rule for
+subgradients (\bk{subgradients:thm:sum}).
+\end{essthm}
+
+\begin{essmethod}[1]{find the relative interior of a convex set}
+Input: a non-empty convex set $C\subset\R^n$.
+\begin{steps}
+  \item Find $\aff C$. If $\aff C=\R^n$, then $\ri C=\intr C$.
+  \item If $C$ is built from simpler convex sets, apply the rules of
+        \bk{sets:prop:ri-operations}; for an intersection or a preimage,
+        first exhibit a point common to the relative interiors.
+  \item Otherwise guess the points where the inequalities that define $C$
+        inside $\aff C$ are strict, and check them with the definition; to
+        exclude a point $z$, find $x\in C$ such that $z+\eps(z-x)\notin C$
+        for every $\eps>0$ (\bk{sets:lem:prolongation}).
+\end{steps}
+Example (\exr{sets:exr:spectraplex}): $T=\{X\in\Sym_n:X\psd0,\ \tr X=1\}$ is
+the intersection of the cone of positive semidefinite matrices and of the
+hyperplane $\{\tr X=1\}$. The matrix $\frac1nI$, positive definite with trace
+$1$, is common to the two relative interiors, so
+$\ri T=\{X\in\Sym_n:X\succ0,\ \tr X=1\}$.
+\end{essmethod}
+
+\esssection{Positive semidefinite matrices}
+
+\begin{essthm}[2]{The positive semidefinite cone}{sets:prop:psd-cone}
+A matrix $X\in\Sym_n$ is positive semidefinite, $X\psd0$, if $v\tp Xv\ge0$
+for all $v\in\R^n$, and positive definite, $X\succ0$, if $v\tp Xv>0$ for all
+$v\ne0$. The key identity is $v\tp Xv=\inner X{vv\tp}$: for fixed $v$,
+$v\tp Xv$ is linear in $X$. The set $\Sym_n^+$ of the $X\psd0$ is a closed
+convex cone of $\Sym_n$; its interior is the set $\Sym_n^{++}$ of the
+$X\succ0$; every $X\psd0$ is a conic combination of at most $n$ matrices
+$vv\tp$ (spectral decomposition); and
+\[
+  X\psd0\iff\inner XY\ge0\text{ for every }Y\psd0 ,
+\]
+so $\Sym_n^+$ is self-dual, as the orthant $\R^n_+$ is. For
+$M_0,\dots,M_k\in\Sym_n$, the set
+$\{x\in\R^k:M_0+x_1M_1+\dots+x_kM_k\psd0\}$ is closed and convex
+(\bk{sets:ex:lmi}).
+\end{essthm}
+
+\begin{essex}[2]{The $2\times2$ case is a second-order cone}{sets:ex:psd2}
+For $X=\begin{psmallmatrix}x&y\\y&z\end{psmallmatrix}$: $X\psd0$ if and only if
+$x+z\ge0$ and $xz\ge y^2$. With $p=\frac{x-z}2$, $q=y$, $w=\frac{x+z}2$ this
+is $\sqrt{p^2+q^2}\le w$, a circular cone. The matrices of rank one
+$\lambda uu\tp$, $\lambda>0$, are the points of its surface other than $0$.
+\innumbers{$\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ has the
+eigenvalues $3$ and $1$ and is inside the cone;
+$\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}=vv\tp$, $v=(1,1)$, is on the
+surface; $\begin{psmallmatrix}1&2\\2&1\end{psmallmatrix}$ has the determinant
+$-3$ and is outside, although all its entries are positive.}
+\end{essex}
+
+\bookroom{21\baselineskip}
+\esssection{Pitfalls and exercises}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Unions and complements do not keep convexity: $\{0\}\cup\{1\}$ and
+        the complement of $[0,1]$ in $\R$ are not convex
+        (p.~\pageref*{book-sets:pit:union} of the book).
+  \item $C\subset D$ does not give $\ri C\subset\ri D$: for $a\ne b$,
+        $\{a\}\subset[a,b]$ and $\ri\{a\}=\{a\}$, but $a\notin\ri[a,b]$. The
+        inclusion holds when moreover $\aff C=\aff D$
+        (p.~\pageref*{book-sets:pit:monotone} of the book).
+  \item Without convexity the relative interior can be empty: for $a\ne b$,
+        $\ri\{a,b\}=\varnothing$ (p.~\pageref*{book-sets:ex:ri-empty} of the
+        book).
+  \item The rule for intersections needs relative interiors that meet. For
+        $C_1=[0,1]^2$ and the line $C_2=\{x\in\R^2:x_2=0\}$,
+        $\ri(C_1\cap C_2)=(0,1)\times\{0\}$ while
+        $\ri C_1\cap\ri C_2=\varnothing$
+        (p.~\pageref*{book-sets:ex:ri-intersection} of the book).
+  \item For closures, only $F(\cl C)\subset\cl F(C)$ holds in general under
+        an affine map $F$ (\bkp{sets:pit:closure-image}).
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{sets:exr:convex-or-not}: recognize convex sets. The points at
+        least as close to $a$ as to $b\ne a$ form a half-space;
+        $\{x_2\ge x_1^2\}$ is convex, $\{x_2\le x_1^2\}$ is not (\stars{3}).
+  \item \exr{sets:exr:multiples}: for $C$ convex and $s,t\ge0$,
+        $(s+t)C=sC+tC$; false for $C=\{0,1\}$, $s=t=1$ (\stars{1}).
+  \item \exr{sets:exr:hull-sum}: for non-empty sets,
+        $\conv(S+T)=\conv S+\conv T$ (\stars{2}).
+  \item \exr{sets:exr:radon}: Radon's theorem. At least $n+2$ points of
+        $\R^n$ can be split into two groups whose hulls meet; for the corners
+        of the square $[0,4]^2$, the two diagonals meet at $(2,2)$
+        (\stars{2}).
+  \item \exr{sets:exr:compact-cone}: passing to the limit in $s_jy_j$; the
+        cone generated by a compact $S$ with $0\notin\conv S$ is closed
+        (\stars{2}).
+  \item \exr{sets:exr:disc}: a flat disc of $\R^3$ has an empty interior and
+        the open disc as relative interior; a convex set dense in an affine
+        subspace is the whole subspace (\stars{2}).
+  \item \exr{sets:exr:spectraplex}: $\{X\psd0,\ \tr X=1\}$ is compact, and is
+        the hull of the matrices $uu\tp$, $\norm u=1$ (\stars{2}).
+  \item \exr{sets:exr:psd-orthogonal}: if $X,Y\psd0$ and $\inner XY=0$, then
+        $XY=0$ (\stars{2}).
+\end{tight}
+\end{essexercises}

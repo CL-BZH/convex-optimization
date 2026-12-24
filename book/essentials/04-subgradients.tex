@@ -1,0 +1,369 @@
+% Essentials of Chapter 4: Subgradients
+\esschapter{ch:subgradients}{Subgradients}{A subgradient is the slope of an
+affine function that touches $f$ at a point and stays below $f$ everywhere. At
+interior points of the domain of a convex function, subgradients exist and
+form a compact convex set, a single point exactly where $f$ is
+differentiable. The calculus (sums, affine maps, maxima) needs hypotheses on
+the relative interiors of the domains. A point minimizes $f$ if and only if
+$0$ is a subgradient there, and over a convex set $C$ if and only if
+$0\in\subd f(x)+\ncone Cx$.}
+
+\esssection{Subgradients}
+
+\begin{essdef}[3]{Subgradient, subdifferential}{subgradients:def:subgradient}
+Let $f\colon\R^n\to\Rx$ be proper and $x\in\dom f$. A vector $g\in\R^n$ is a
+subgradient of $f$ at $x$ if
+\[
+  f(y)\ge f(x)+\inner g{y-x}\qquad\text{for all }y\in\R^n .
+\]
+The set $\subd f(x)$ of the subgradients is the subdifferential of $f$ at $x$;
+$\subd f(x)=\varnothing$ for $x\notin\dom f$. The set $\subd f(x)$ is closed and
+convex (\bk{subgradients:prop:closed-convex}). For $f$ convex and
+$x\in\intr\dom f$: $f$ is differentiable at $x$ if and only if $\subd f(x)$ has
+exactly one element, and then $\subd f(x)=\{\nabla f(x)\}$
+(\bk{subgradients:prop:differentiable}). The inequality is global, for all $y$:
+the graph of $y\mapsto f(x)+\inner g{y-x}$ supports the epigraph of $f$ at
+$(x,f(x))$.
+\innumbers{$f(y)=\frac14y^2+\abs{y-1}$ on $\R$ has the one-sided derivatives
+$-\frac12$ and $\frac32$ at $1$, and $\subd f(1)=[-\frac12,\frac32]$
+(\bk{subgradients:ex:kink}).}
+\end{essdef}
+
+\begin{essex}[3]{Subdifferentials to know by heart}{subgradients:ex:abs}
+\begin{tight}
+  \item $\abs x$ on $\R$: $\{-1\}$ for $x<0$, $[-1,1]$ at $x=0$, $\{1\}$ for
+        $x>0$.
+  \item ReLU $\max\{0,s\}$: $\{0\}$ for $s<0$, $[0,1]$ at $s=0$, $\{1\}$ for
+        $s>0$. Hinge $\max\{0,1-s\}$: $\{-1\}$ for $s<1$, $[-1,0]$ at $s=1$,
+        $\{0\}$ for $s>1$ (\bk{subgradients:ex:hinge}).
+  \item Euclidean norm on $\R^n$: $\{x/\norm x\}$ for $x\ne0$, the closed unit
+        ball at $0$ (\bk{subgradients:ex:euclidean}).
+  \item $\sum_i\abs{x_i}$ on $\R^n$: the $g$ with $g_i=\sign(x_i)$ if $x_i\ne0$
+        and $g_i\in[-1,1]$ if $x_i=0$ (\bk{subgradients:ex:l1}). At
+        $x=(2,0,-3)$: $\{1\}\times[-1,1]\times\{-1\}$.
+  \item $\max_i\abs{x_i}$ at $x\ne0$: the convex hull of the vectors
+        $\sign(x_i)e_i$ for the indices $i$ where $\abs{x_i}$ is the largest
+        (\bk{subgradients:ex:linf}).
+  \item Indicator function $\chf C$ of a convex set $C$ ($0$ on $C$, $+\infty$
+        outside $C$) at $x\in C$: the normal cone
+        $\ncone Cx=\{g:\inner g{y-x}\le0\text{ for all }y\in C\}$
+        (\bk{subgradients:prop:indicator}).
+\end{tight}
+\end{essex}
+
+\begin{essthm}[2]{Existence and boundedness}{subgradients:thm:existence}
+Let $f\colon\R^n\to\Rx$ be proper and convex, and $x\in\dom f$.
+\begin{tight}
+  \item If $x\in\ri\dom f$, then $\subd f(x)\ne\varnothing$.
+  \item If $x\in\intr\dom f$, then $\subd f(x)$ is non-empty, convex and
+        compact.
+  \item If $x\notin\intr\dom f$, then $\subd f(x)$ is empty or unbounded.
+\end{tight}
+Examples on $\R$: $-\sqrt y$ for $y\ge0$, $+\infty$ for $y<0$, has no
+subgradient at $0$ (p.~\pageref*{book-subgradients:ex:sqrt} of the book); the
+indicator function of $[0,1]$ has $\subd\chf{[0,1]}(0)=(-\infty,0]$.
+\end{essthm}
+
+\bookroom{12\baselineskip}
+\esssection{Directional derivatives and norms}
+
+\begin{essthm}[2]{Directional derivatives and the max formula}{subgradients:thm:max-formula}
+Let $f\colon\R^n\to\Rx$ be proper and convex, $x\in\dom f$ and $d\in\R^n$. The
+quotient $\frac{f(x+td)-f(x)}t$ is non-decreasing in $t>0$, so the directional
+derivative
+\[
+  f'(x;d)=\lim_{t\downarrow0}\frac{f(x+td)-f(x)}t=
+  \inf_{t>0}\frac{f(x+td)-f(x)}t
+\]
+exists in $[-\infty,+\infty]$ (\bk{subgradients:prop:directional}), and
+$g\in\subd f(x)$ if and only if $\inner gd\le f'(x;d)$ for all $d$
+(\bk{subgradients:lem:directional}). If $x\in\intr\dom f$, then $f'(x;d)$ is
+finite and
+\[
+  f'(x;d)=\max_{g\in\subd f(x)}\inner gd .
+\]
+On $\R$, for $x\in\intr\dom f$, $\subd f(x)=[f'_-(x),f'_+(x)]$, the interval
+between the left and right derivatives (\bk{subgradients:cor:one-variable}).
+\innumbers{for $f(y)=\abs{y_1}+\abs{y_2}$ on $\R^2$, $f'((1,0);d)=d_1+
+\abs{d_2}$ and $\subd f(1,0)=\{1\}\times[-1,1]$; for $d=(-1,2)$, both sides are
+$1$ (\bk{subgradients:ex:max-formula}).}
+\end{essthm}
+
+\begin{essproof}[1]{A subgradient of the directional derivative}{subgradients:thm:max-formula}
+Let $f$ be proper and convex, $x\in\intr\dom f$, and $p(e)=f'(x;e)$, a finite
+convex function on $\R^n$ with $p(\lambda e)=\lambda p(e)$ for $\lambda>0$ and
+$p(0)=0$. Given $d$, $p$ has a subgradient $g$ at $d$: $p(e)\ge p(d)+
+\inner g{e-d}$ for all $e$. For $e=0$ and $e=2d$ this gives $\inner gd\ge p(d)$
+and $\inner gd\le p(d)$, so $\inner gd=p(d)$. Then $p(e)\ge\inner ge$ for all
+$e$, that is, $g\in\subd f(x)$: the bound $\inner gd\le f'(x;d)$ is attained.
+\end{essproof}
+
+\begin{essthm}[2]{Dual norm; subdifferential of a norm}{subgradients:prop:norm}
+Let $\norm\cdot$ be any norm on $\R^n$. Its dual norm is
+$\dnorm g=\max\{\inner gx:\norm x\le1\}$ (\bk{subgradients:def:dual-norm}), a
+norm with $\inner gx\le\dnorm g\norm x$ for all $g,x$
+(\bk{subgradients:lem:dual-norm}). For every $x\in\R^n$,
+\[
+  \subd\norm\cdot(x)=\{g\in\R^n:\dnorm g\le1\text{ and }\inner gx=\norm x\};
+\]
+at $x=0$ this is the unit ball of the dual norm. The Euclidean norm
+$\norm\cdot_2$ is its own dual norm;
+$\norm x_1=\sum_i\abs{x_i}$ and $\norm x_\infty=\max_i\abs{x_i}$ are dual to
+each other.
+\innumbers{for $g=(3,-4)$, $\norm g_2=5$, the dual norm of $\norm\cdot_1$ is
+$\norm g_\infty=4$ and that of $\norm\cdot_\infty$ is $\norm g_1=7$
+(\bk{subgradients:ex:dual-norms}).}
+\end{essthm}
+
+\esssection{Consequences of the subgradient inequality}
+
+\begin{essthm}[3]{Fermat's rule}{subgradients:prop:optimality}
+Let $f\colon\R^n\to\Rx$ be proper and $x\in\dom f$. Then $x$ minimizes $f$ over
+$\R^n$ if and only if $0\in\subd f(x)$. The proof is one line: for $g=0$ the
+subgradient inequality reads $f(y)\ge f(x)$ for all $y$. No other hypothesis is
+needed; the work is in computing $\subd f(x)$.
+\innumbers{for $f(y)=\frac14y^2+\abs{y-1}$, $0\in\subd f(1)=[-\frac12,
+\frac32]$: the minimizer is $1$, a kink, where $f$ has no derivative
+(\bk{subgradients:ex:fermat}).}
+\end{essthm}
+
+\bookroom{12\baselineskip}
+\begin{essthm}[2]{Monotonicity, strong convexity, limits}{subgradients:prop:strong}
+Let $f\colon\R^n\to\Rx$ be proper, $g_x\in\subd f(x)$ and $g_y\in\subd f(y)$.
+\begin{tight}
+  \item Monotonicity: $\inner{g_x-g_y}{x-y}\ge0$
+        (\bk{subgradients:prop:monotone}).
+  \item If $f$ is $m$-strongly convex for a norm $\norm\cdot$, $m>0$, then
+        $f(z)\ge f(x)+\inner{g_x}{z-x}+\frac m2\norm{z-x}^2$ for all
+        $z\in\R^n$, and $\inner{g_x-g_y}{x-y}\ge m\norm{x-y}^2$.
+  \item Closed graph (\bk{subgradients:prop:closed-graph}): let $f$ be convex,
+        $x_k\to x$, $g_k\to g$ and $g_k\in\subd f(x_k)$ for every $k$. If $f$ is
+        closed, or if $x\in\ri\dom f$, then $g\in\subd f(x)$.
+\end{tight}
+Stability (\exr{subgradients:exr:stability}): if $f$ is closed and
+$m$-strongly convex for the Euclidean norm, the minimizer of
+$f-\inner v\cdot$ is a $\frac1m$-Lipschitz function of $v\in\R^n$.
+\end{essthm}
+
+\begin{essthm}[2]{Lipschitz means bounded subgradients}{subgradients:prop:lipschitz}
+Let $f\colon\R^n\to\Rx$ be proper and convex, $U\subset\dom f$ non-empty, open
+and convex, $\norm\cdot$ a norm with dual norm $\dnorm\cdot$, and $G\ge0$. Then
+$\abs{f(x)-f(y)}\le G\norm{x-y}$ for all $x,y\in U$ if and only if
+$\dnorm g\le G$ for all $x\in U$ and $g\in\subd f(x)$. On a compact subset of
+$\intr\dom f$ the subgradients are always bounded
+(\bk{subgradients:cor:bounded}).
+\innumbers{on $\R^n$, $\norm x_1=\sum_i\abs{x_i}$ has the constant $1$ for
+$\norm\cdot_1$, and $\sqrt n$ for $\norm\cdot_2$
+(\bk{subgradients:ex:lipschitz}).}
+\end{essthm}
+
+\esssection{Calculus}
+
+\begin{essthm}[3]{Sums, multiples and affine maps}{subgradients:thm:sum}
+\begin{tight}
+  \item \emph{Multiples.} $\subd(\alpha f)(x)=\alpha\,\subd f(x)$ for $f$ proper
+        and $\alpha>0$ (\bk{subgradients:prop:scaling}).
+  \item \emph{Sums.} For $f,h\colon\R^n\to\Rx$ proper and convex,
+        $\subd f(x)+\subd h(x)\subset\subd(f+h)(x)$ always; if
+        $\ri\dom f\cap\ri\dom h\ne\varnothing$, there is equality at every
+        $x\in\R^n$. The same holds for finitely many functions with a point
+        common to all the $\ri\dom f_i$ (\bk{subgradients:cor:sum}).
+  \item \emph{Affine maps} (\bk{subgradients:thm:chain}). Let
+        $f\colon\R^m\to\Rx$ be proper and convex, $A$ an $m\times n$ matrix,
+        $b\in\R^m$, and $\varphi(x)=f(Ax+b)$ proper. Then
+        $A\tp\subd f(Ax+b)\subset\subd\varphi(x)$ always; if
+        $A\tilde x+b\in\ri\dom f$ for some $\tilde x$, there is equality
+        at every $x\in\R^n$.
+\end{tight}
+The hypotheses on the relative interiors hold when $f$ is finite on the whole
+space.
+\end{essthm}
+
+\begin{essproof}[2]{Separate an epigraph from the region under a graph}{subgradients:thm:sum}
+Let $f,h$ be proper and convex with $\ri\dom f\cap\ri\dom h\ne\varnothing$, and
+$g\in\subd(f+h)(x)$. Let $f_1(y)=f(y)-f(x)-\inner g{y-x}$ and
+$h_1(y)=h(y)-h(x)$; then $f_1\ge-h_1$, with equality at $x$. The convex sets
+$\{(y,s):s\ge f_1(y)\}$ and $\{(y,s):s\le-h_1(y)\}$ of $\R^n\times\R$ have
+disjoint relative interiors, so a hyperplane separates them properly
+(\bk{separation:thm:proper}). This hyperplane is not vertical, since a
+vertical one would separate $\dom f$ and $\dom h$ properly. So it is the graph
+of an affine function $y\mapsto-\inner v{y-x}$ between $-h_1$ and $f_1$, which
+says $v\in\subd h(x)$ and $g-v\in\subd f(x)$.
+\end{essproof}
+
+\begin{essthm}[2]{Maximum of finitely many functions}{subgradients:thm:max}
+Let $f_1,\dots,f_k\colon\R^n\to\Rx$ be proper and convex, $f=\max_if_i$, and
+$x\in\intr\dom f_i$ for every $i$. Let $I(x)=\{i:f_i(x)=f(x)\}$ be the set of
+the active indices. Then
+\[
+  \subd f(x)=\conv\Bigl(\,\bigcup_{i\in I(x)}\subd f_i(x)\Bigr),\qquad
+  f'(x;d)=\max_{i\in I(x)}f_i'(x;d)\quad\text{for all }d\in\R^n .
+\]
+For differentiable $f_i$, $\subd f(x)$ is the convex hull of the active
+gradients.
+\innumbers{for $f(x)=\max\{x^2,2-x\}$ on $\R$, both functions are active at
+$x=1$, with the derivatives $2$ and $-1$; $0\in\subd f(1)=[-1,2]$, so $1$ is a
+minimizer (\exr{subgradients:exr:max}).}
+\end{essthm}
+
+\begin{essthm}[2]{Danskin's theorem}{subgradients:thm:danskin}
+Let $\Theta\subset\R^p$ be non-empty and compact, and
+$\varphi\colon\R^n\times\Theta\to\R$ continuous, with
+$\varphi_\theta=\varphi(\,\cdot\,,\theta)$ convex for every $\theta\in\Theta$.
+Let $f(x)=\max_{\theta\in\Theta}\varphi(x,\theta)$ and let $\Theta(x)$ be the
+set of the maximizers $\theta$ at $x$. Then $f$ is convex on $\R^n$ and
+$\subd f(x)=\conv\bigl(\bigcup_{\theta\in\Theta(x)}\subd\varphi_\theta(x)
+\bigr)$. If the maximizer at $x$ is a single $\theta$ and $\varphi_\theta$ is
+differentiable at $x$, then $f$ is differentiable at $x$ and
+$\nabla f(x)=\nabla\varphi_\theta(x)$ (\bk{subgradients:cor:danskin}).
+\inwords{find a maximizer, freeze it, differentiate.}
+
+Largest eigenvalue (\bk{subgradients:ex:eigenvalue}): on $\Sym_n$,
+$\lambda_{\max}(X)=\max_{\norm v=1}\inner X{vv\tp}$ and
+$\subd\lambda_{\max}(X)=\conv\{vv\tp:\norm v=1,\ Xv=\lambda_{\max}(X)v\}$; if
+$\lambda_{\max}(X)$ is a simple eigenvalue, its gradient is $vv\tp$ for a unit
+eigenvector $v$.
+\end{essthm}
+
+\begin{essex}[2]{Soft thresholding}{subgradients:ex:soft}
+For $a\in\R$ and $c>0$, the function $\frac12(x-a)^2+c\abs x$ on $\R$ has the
+unique minimizer
+\[
+  S_c(a)=a-c\ \text{ if }a>c,\qquad S_c(a)=0\ \text{ if }\abs a\le c,\qquad
+  S_c(a)=a+c\ \text{ if }a<-c .
+\]
+Fermat's rule at $x=0$ reads $0\in[-a-c,-a+c]$, that is, $\abs a\le c$: the
+interval $c\,\subd\abs{\,\cdot\,}(0)=[-c,c]$ absorbs the slope $-a$. This is why
+an $\ell^1$ penalty gives coordinates that are exactly $0$. In $\R^n$, for
+$\frac12\norm{x-a}^2+c\norm x$ with the Euclidean norm, the minimizer is
+$(1-\frac c{\norm a})a$ if $\norm a>c$ and $0$ otherwise
+(\exr{subgradients:exr:block}).
+\innumbers{$S_1(2.5)=1.5$, $S_1(0.6)=0$, $S_1(-3)=-2$.}
+\end{essex}
+
+\begin{essex}[1]{Where the rules of calculus fail}{subgradients:sec:calculus}
+Let $D$ be the closed disc of $\R^2$ of centre $(0,1)$ and radius $1$, and
+$\tilde D$ the one of centre $(0,-1)$; the discs touch at $0$, and
+$\subd\chf D(0)=\{(0,-s):s\ge0\}$.
+\begin{tight}
+  \item \emph{Sum.} $\chf D+\chf{\tilde D}=\chf{\{0\}}$ has the subdifferential
+        $\R^2$ at $0$, but the sum of the subdifferentials is
+        $\{0\}\times\R$ (p.~\pageref*{book-subgradients:ex:sum-fails} of the
+        book).
+  \item \emph{Affine map.} $x\mapsto\chf D(x,0)=\chf{\{0\}}(x)$ on $\R$ has the
+        subdifferential $\R$ at $0$; the rule would give $\{0\}$
+        (p.~\pageref*{book-subgradients:ex:chain-fails} of the book).
+  \item \emph{Max formula at a boundary point.} For $d=(1,0)$,
+        $\chf D'(0;d)=+\infty$, but $\inner gd=0$ for every
+        $g\in\subd\chf D(0)$ (p.~\pageref*{book-subgradients:ex:disc} of the
+        book).
+  \item \emph{Maximum.} With $f_1(y)=-\sqrt y$ ($+\infty$ for $y<0$) and
+        $f_2=0$ on $\R$, $\max\{f_1,f_2\}=\chf{[0,\infty)}$ has the
+        subdifferential $(-\infty,0]$ at $0$; the rule would give $\{0\}$
+        (p.~\pageref*{book-subgradients:ex:max-fails} of the book).
+\end{tight}
+In each case the hypothesis on the interiors or relative interiors fails.
+\end{essex}
+
+\esssection{Minimizing over a convex set}
+
+\begin{essthm}[3]{Optimality over a convex set}{subgradients:thm:constrained}
+Let $f\colon\R^n\to\Rx$ be proper and convex, $C\subset\R^n$ non-empty and
+convex, and $x\in C\cap\dom f$.
+\begin{tight}
+  \item If some $g\in\subd f(x)$ satisfies $\inner g{y-x}\ge0$ for all $y\in C$,
+        then $x$ minimizes $f$ over $C$.
+  \item If $\ri\dom f\cap\ri C\ne\varnothing$ (for instance if $f$ is finite on
+        $\R^n$), the converse holds: $x$ minimizes $f$ over $C$ if and only if
+        $0\in\subd f(x)+\ncone Cx$, where
+        $\ncone Cx=\{w:\inner w{y-x}\le0\text{ for all }y\in C\}$.
+\end{tight}
+For $f$ finite on $\R^n$ and differentiable at $x$, the condition is
+$\inner{\nabla f(x)}{y-x}\ge0$ for all $y\in C$. For
+$f(y)=\frac12\norm{y-z}^2$ and $C$ closed, it characterizes the projection $x$
+of $z$ on $C$: $z-x\in\ncone Cx$ (\bk{subgradients:ex:projection}).
+\innumbers{$\abs{y_1}+2y_2$ over the closed unit disc of $\R^2$ is minimal at
+$x=(0,-1)$, with the value $-2$: the subgradient $g=(0,2)$ gives
+$\inner g{y-x}=2(y_2+1)\ge0$ on the disc (\bk{subgradients:ex:constrained}).}
+\end{essthm}
+
+\begin{essproof}[2]{Put the constraint into the function}{subgradients:thm:constrained}
+In the setting of \bk{subgradients:thm:constrained}, with
+$\ri\dom f\cap\ri C\ne\varnothing$: $x$ minimizes $f$ over $C$ if and only if
+$x$ minimizes $f+\chf C$ over $\R^n$, that is, $0\in\subd(f+\chf C)(x)$ by
+Fermat's rule. The sum rule and $\subd\chf C(x)=\ncone Cx$ give
+$\subd(f+\chf C)(x)=\subd f(x)+\ncone Cx$.
+\end{essproof}
+
+\begin{essmethod}[2]{minimize a non-smooth convex function by hand}
+Input: a convex function $f\colon\R^n\to\Rx$ and a non-empty convex set $C$
+(possibly $\R^n$, and then $\ncone Cx=\{0\}$).
+\begin{steps}
+  \item Write $f$ with sums, affine changes of variable and maxima of simple
+        functions, and check the hypotheses on the relative interiors,
+        including $\ri\dom f\cap\ri C\ne\varnothing$.
+  \item Compute $\subd f(x)$ in each region where $f$ is differentiable, and at
+        the kinks; compute $\ncone Cx$ inside $C$ and on its boundary.
+  \item Solve $0\in\subd f(x)+\ncone Cx$ case by case; reject a solution that is
+        not in the region of its case.
+\end{steps}
+Guarantee: the solutions are exactly the minimizers of $f$ over $C$, all
+global. To prove that a given $x$ is a minimizer, one good $g\in\subd f(x)$ is
+enough.
+\innumbers{for $C=[-1,1]^2$ and $f(x)=(x_1-3)^2+(x_2-\frac12)^2+x_1x_2$,
+$\nabla f(1,0)=(-4,0)$ and $(4,0)\in\ncone C{(1,0)}$: the minimizer is $(1,0)$,
+with the value $4.25$ (\exr{subgradients:exr:box}).}
+\end{essmethod}
+
+\esssection{Pitfalls and exercises}
+
+\begin{esspitfall}
+\begin{tight}
+  \item The opposite of a subgradient need not be a descent direction: for
+        $f(y)=\abs{y_1}+2\abs{y_2}$ on $\R^2$, $x=(1,0)$ and
+        $g=(1,2)\in\subd f(x)$, $f(x-tg)=1+3t$ for $0<t<1$. What decreases, for
+        $0<t<\frac25$, is the distance to the minimizer $0$
+        (p.~\pageref*{book-subgradients:pit:descent} of the book).
+  \item ``$\subd f(x)$ is compact'' does not characterize the interior points of
+        the domain: the empty set is compact. The correct statement is
+        ``non-empty and compact''
+        (p.~\pageref*{book-subgradients:pit:empty} of the book).
+  \item A supremum that is not attained has no active function: for
+        $f_k(y)=y-\frac1k$, $\sup_kf_k(y)=y$ has the derivative $1$, and no
+        $f_k$ is active
+        (p.~\pageref*{book-subgradients:pit:sup} of the book).
+  \item The factor in $\subd(\alpha f)=\alpha\,\subd f$ must be positive:
+        $-\abs x$ has no subgradient at $0$ (\bk{subgradients:rem:convexity}).
+  \item The condition for optimality over $C$ asks for one good subgradient, not
+        for all: for $f(y)=\abs{y_1}+2y_2$ on the closed unit disc and
+        $x=(0,-1)$, $(0,2)\in\subd f(x)$ satisfies it and $(1,2)\in\subd f(x)$
+        does not (\bk{subgradients:ex:constrained}).
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{subgradients:exr:max}: the max rule and Fermat's rule on
+        $\max\{x^2,2-x\}$ (\stars{3}).
+  \item \exr{subgradients:exr:linf}: compute $\subd\norm\cdot_\infty$ from the
+        cases of equality in $\inner gx\le\norm g_1\norm x_\infty$ (\stars{2}).
+  \item \exr{subgradients:exr:sum-fails}: a sum rule that fails in one variable,
+        $\varnothing$ against $\R$ (\stars{2}).
+  \item \exr{subgradients:exr:residual}: the chain rule for the Euclidean norm
+        $\norm{Ax+b}$; where $Ax+b\ne0$, $x$ is a minimizer if and only if
+        $A\tp(Ax+b)=0$ (\stars{2}).
+  \item \exr{subgradients:exr:median}: $\sum_iw_i\abs{x-a_i}$ is minimal at the
+        weighted medians; for $1,2,4,7$ with equal weights, on $[2,4]$
+        (\stars{2}).
+  \item \exr{subgradients:exr:block}: block soft thresholding; $a=(3,4)$, $c=1$
+        gives $(2.4,3.2)$ (\stars{3}).
+  \item \exr{subgradients:exr:box}: signs of the partial derivatives at a
+        minimizer over $[-1,1]^n$; the projection clips each coordinate
+        (\stars{3}).
+  \item \exr{subgradients:exr:support}: for $K$ non-empty, compact and convex,
+        $\subd\supf K(x)$ is the set of the $u\in K$ where
+        $\supf K(x)=\max_{u\in K}\inner ux$ is attained (\stars{2}).
+  \item \exr{subgradients:exr:stability}: for $f$ strongly convex, the minimizer
+        of $f-\inner v\cdot$ is Lipschitz in $v$ (\stars{2}).
+\end{tight}
+\end{essexercises}

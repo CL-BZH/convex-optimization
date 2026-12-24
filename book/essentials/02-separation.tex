@@ -1,0 +1,376 @@
+% Essentials of Chapter 2: Separation and Polyhedra
+\input{figures/separation-data}%
+\esschapter{ch:separation}{Separation and Polyhedra}{A point outside a closed
+convex set is cut off by the hyperplane orthogonal to the segment that joins
+the point to its projection. Everything else in the chapter is this picture
+applied to a well-chosen set: strict and proper separation of two sets,
+supporting hyperplanes, normal cones, the bipolar theorem and Farkas' lemma,
+which certifies that a linear system has no solution. Compact convex sets are
+the hulls of their extreme points; for polyhedra, extreme points and normal
+cones are computed from the active constraints.}
+
+\esssection{Separation}
+
+\begin{essdef}[2]{Separating hyperplanes}{separation:def:separation}
+Let $C,D\subset\R^n$ be non-empty, $a\in\R^n$ with $a\ne0$ and $\beta\in\R$. The
+hyperplane $H(a,\beta)=\{x:\inner ax=\beta\}$ separates $C$ and $D$ if
+$\inner ax\le\beta\le\inner ay$ for all $x\in C$, $y\in D$. The separation is
+proper if moreover $H(a,\beta)$ does not contain both sets. The sets are
+strictly separated by the normal $a$ if
+$\sup_{x\in C}\inner ax<\inf_{y\in D}\inner ay$, so that a slab lies between
+them.
+\innumbers{let $C$ be the closed unit disc of $\R^2$ and $a=(1,0)$. The normal
+$a$ separates $C$ strictly from $[2,3]\times[0,1]$. The line $x_1=1$
+separates $C$ from $[1,2]\times[0,1]$ properly; no normal does so strictly,
+because $(1,0)$ is in both sets.}
+\end{essdef}
+
+\begin{essthm}[3]{Separation of a point from a closed convex set}{separation:thm:point}
+Let $C\subset\R^n$ be non-empty, closed and convex, and $z\notin C$. Let
+$\hat z=\proj C(z)$ be the projection of $z$ on $C$, the point of $C$ closest
+to $z$, characterized by $\hat z\in C$ and $\inner{z-\hat z}{x-\hat z}\le0$ for
+all $x\in C$. Then $a=z-\hat z\ne0$, and
+$\inner ax\le\inner a{\hat z}=\inner az-\norm a^2<\inner az$ for all $x\in C$.
+Consequently (\bk{separation:cor:half-spaces}) a non-empty closed convex set
+$C\ne\R^n$ is the intersection of the closed half-spaces that contain $C$. For
+any non-empty $S\subset\R^n$ with $\cl\conv S\ne\R^n$, the intersection of the
+closed half-spaces that contain $S$ is $\cl\conv S$.
+\innumbers{for $C=[0,2]\times[0,1]$ and $z=(4,3)$: $\hat z=(2,1)$, $a=(2,2)$,
+and $\inner ax\le6<14=\inner az$ on $C$ (\bk{separation:ex:box}).}
+\end{essthm}
+
+\begin{essproof}[3]{The projection gives the normal}{separation:thm:point}
+In the setting of \bk{separation:thm:point}: $\hat z\in C$ and $z\notin C$ give
+$a=z-\hat z\ne0$. The characterization of the projection reads
+$\inner a{x-\hat z}\le0$, that is, $\inner ax\le\inner a{\hat z}$, for $x\in
+C$. Since $z=\hat z+a$, $\inner az=\inner a{\hat z}+\norm a^2$.
+\end{essproof}
+
+\begin{essthm}[2]{Strict separation of two sets}{separation:cor:strict}
+Let $C,D\subset\R^n$ be non-empty disjoint convex sets, $C$ compact and $D$
+closed. There are closest points $c_\star\in C$, $d_\star\in D$, that is,
+$\norm{d_\star-c_\star}\le\norm{y-x}$ for all $x\in C$, $y\in D$. The vector
+$a=d_\star-c_\star$ is not $0$ and separates strictly:
+\[
+  \sup_{x\in C}\inner ax=\inner a{c_\star}<\inner a{d_\star}
+  =\inf_{y\in D}\inner ay .
+\]
+The slab between the two sets has the width $\norm{d_\star-c_\star}$, and no
+separating slab is wider (\exr{separation:exr:margin}). Idea of the proof:
+$D-C$ is convex, closed because $C$ is compact, and does not contain $0$;
+project $0$ on $D-C$.
+\innumbers{for the closed unit disc and the half-plane $y_1+y_2\ge4$,
+$c_\star=\frac1{\sqrt2}(1,1)$, $d_\star=(2,2)$; the distance is
+$2\sqrt2-1\approx\sepDiscGap$ (\bk{separation:ex:disc}).}
+\end{essthm}
+
+\begin{essthm}[2]{Linear separability of two classes}{separation:prop:separable}
+Let $X,Y\subset\R^n$ be non-empty and finite. There are $a\in\R^n$ and
+$\beta\in\R$ with $\inner ax<\beta$ on $X$ and $\inner ay>\beta$ on $Y$ if and
+only if $\conv X\cap\conv Y=\varnothing$. For $X=\{(0,0),(1,1)\}$ and
+$Y=\{(1,0),(0,1)\}$ (exclusive or), the point $(\frac12,\frac12)$ is in both
+hulls: no line separates the classes
+(p.~\pageref*{book-separation:ex:xor} of the book).
+\end{essthm}
+
+\begin{essthm}[3]{Supporting hyperplane}{separation:thm:supporting}
+Let $C\subset\R^n$ be a non-empty convex set and $\bar x\in\cl C$ with
+$\bar x\notin\ri C$. There is $a\ne0$ with $\inner ax\le\inner a{\bar x}$ for
+all $x\in C$, and $\inner a{x_1}<\inner a{\bar x}$ for some $x_1\in C$: a
+hyperplane supports $C$ at $\bar x$ and does not contain $C$. If $C$ has
+interior points, this holds at every boundary point of $C$. Conversely, a
+hyperplane that supports $C$ at a point of $\ri C$ contains $C$
+(\bk{separation:lem:touch}).
+\innumbers{the closed unit disc has at $(\frac35,\frac45)$ the single
+supporting line $\frac35x_1+\frac45x_2=1$; the square $[0,1]^2$ has at the
+corner $(1,1)$ all the lines $a_1x_1+a_2x_2=a_1+a_2$ with $a\ge0$, $a\ne0$
+(\bk{separation:ex:supporting}).}
+\end{essthm}
+
+\begin{essthm}[2]{Proper separation}{separation:thm:proper}
+Two non-empty convex sets $C,D\subset\R^n$ are properly separated if and only
+if $\ri C\cap\ri D=\varnothing$. In particular two disjoint non-empty convex
+sets are properly separated, closed or not (\bk{separation:cor:disjoint}).
+\innumbers{in $\R^2$, the segments $[-1,1]\times\{0\}$ and
+$\{0\}\times[0,1]$ meet at the origin and are properly separated by the line
+$x_2=0$; the segments $[-1,1]\times\{0\}$ and $\{0\}\times[-1,1]$ cross at a
+point of both relative interiors, and no line separates them.}
+\end{essthm}
+
+\begin{essex}[2]{Where strict separation fails}{separation:sec:strict}
+\begin{tight}
+  \item \emph{The set is not closed.} The open unit disc of $\R^2$ and the
+        point $(1,0)$ (p.~\pageref*{book-separation:ex:not-closed} of the
+        book).
+  \item \emph{The set is not convex.} $\{(-1,0),(1,0)\}$ and the point
+        $(0,0)$ (p.~\pageref*{book-separation:ex:not-convex} of the book).
+  \item \emph{Two closed convex sets, neither compact.}
+        $C=\{x\in\R^2:x_1>0,\ x_1x_2\ge1\}$ and $D=\{x\in\R^2:x_2\le0\}$ are
+        disjoint, but $(k,\frac1k)\in C$ and $(k,0)\in D$ are at the distance
+        $\frac1k$. The sets are properly separated by $x_2=0$, and by no slab
+        (p.~\pageref*{book-separation:ex:hyperbola} of the book).
+\end{tight}
+\end{essex}
+
+\esssection{Normal cones and polar cones}
+
+\begin{essdef}[3]{Normal cone}{separation:prop:normal-cone}
+The normal cone of a convex set $C\subset\R^n$ at $\bar x\in C$ is
+$\ncone C{\bar x}=\{g\in\R^n:\inner g{x-\bar x}\le0\text{ for all }x\in C\}$
+(\bk{separation:def:normal-cone}), a closed convex cone. It is $\{0\}$ if
+$\bar x\in\intr C$, and contains a vector $g\ne0$ if $\bar x\notin\ri C$. Two
+readings:
+\begin{tight}
+  \item for $c\in\R^n$, $\bar x$ maximizes $\inner c\cdot$ over $C$ if and only
+        if $c\in\ncone C{\bar x}$;
+  \item for $C$ closed and $z\in\R^n$, the projection of $z$ on $C$ is
+        $\bar x$ if and only if $z-\bar x\in\ncone C{\bar x}$.
+\end{tight}
+\innumbers{for $C=[0,1]^2$, $\ncone C{(1,1)}=\{g:g\ge0\}$ and
+$\ncone C{(1,\frac12)}=\{(g_1,0):g_1\ge0\}$. So the projection of $(3,2)$ is
+$(1,1)$, since $(3,2)-(1,1)=(2,1)\ge0$ (\bk{separation:ex:normal-square}).}
+\end{essdef}
+
+\begin{essex}[2]{Normal cones to know}{separation:ex:normal-cones}
+\begin{tight}
+  \item \emph{Half-space} $\{x:\inner ax\le\beta\}$, $a\ne0$: $\{ta:t\ge0\}$ at
+        a point with $\inner a{\bar x}=\beta$, and $\{0\}$ at the others.
+  \item \emph{Linear subspace} $V$: $\ncone V{\bar x}=V^\perp$ at every
+        $\bar x\in V$.
+  \item \emph{Orthant}: $\ncone{\R^n_+}{\bar x}=\{g:g\le0\text{ and }
+        g_i\bar x_i=0\text{ for every }i\}$ (complementarity).
+  \item \emph{Euclidean unit ball}: $\{t\bar x:t\ge0\}$ at a point with
+        $\norm{\bar x}=1$ (\exr{separation:exr:normal-ball}).
+  \item \emph{Convex cone} $K$: $\ncone K{\bar x}=\{y:\inner yx\le0\text{ for
+        all }x\in K,\text{ and }\inner y{\bar x}=0\}$
+        (\bk{separation:prop:polar}).
+\end{tight}
+\end{essex}
+
+\begin{essthm}[2]{Polar cone, dual cone, bipolar theorem}{separation:thm:bipolar}
+The polar of a non-empty $K\subset\R^n$ is $\polar K=\{y\in\R^n:\inner yx\le0
+\text{ for all }x\in K\}$, and the dual cone is $\dcone K=-\polar K$
+(\bk{separation:def:polar}). Both are closed convex cones, and
+$K_1\subset K_2$ implies $\polar{K_2}\subset\polar{K_1}$
+(\bk{separation:prop:polar}). Bipolar theorem: for a non-empty cone $K$,
+$K^{\circ\circ}=\cl\conv K$, so $K^{\circ\circ}=K$ if $K$ is closed and convex.
+For non-empty closed convex cones, $\polar{(K_1\cap K_2)}=
+\cl(\polar{K_1}+\polar{K_2})$ (\bk{separation:cor:polar-intersection}). For a
+linear subspace, $\polar V=V^\perp$. Self-dual cones, $\dcone K=K$: the orthant
+$\R^n_+$, the cone of positive semidefinite matrices
+(\bk{separation:ex:polar}), the second-order cone
+(\exr{separation:exr:lorentz}).
+\innumbers{for $K=\cone\{(1,0),(1,1)\}$, $\polar K=\{y\in\R^2:y_1\le0,\
+y_1+y_2\le0\}=\cone\{(0,-1),(-1,1)\}$; the opening angles are $45^\circ$ and
+$135^\circ$.}
+\end{essthm}
+
+\esssection{Farkas' lemma}
+
+\begin{essthm}[3]{Farkas' lemma, three forms}{separation:thm:farkas}
+Let $A$ be a $p\times n$ matrix with rows $a_1,\dots,a_p$, $b\in\R^p$ and
+$c\in\R^n$.
+\begin{tight}
+  \item Exactly one of the following holds: there is $x\ge0$ with $Ax=b$; or
+        there is $y\in\R^p$ with $A\tp y\ge0$ and $\inner by<0$.
+  \item Exactly one of the following holds: there is $x\in\R^n$ with
+        $Ax\le b$; or there is $y\ge0$ with $A\tp y=0$ and $\inner by<0$
+        (\bk{separation:cor:gale}).
+  \item $\inner cx\le0$ for every $x$ with $Ax\le0$ if and only if
+        $c=A\tp\lambda=\sum_i\lambda_ia_i$ for some $\lambda\ge0$
+        (\bk{separation:cor:farkas-inequality}).
+\end{tight}
+\inwords{either a linear system has a solution, or a vector $y$ proves that
+there is none; and every linear inequality that follows from a system
+$Ax\le0$ is a non-negative combination of the rows.}
+\innumbers{for $A=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$ and
+$b=(1,2)$, the only solution of $Ax=b$ is $(-1,2)\not\ge0$; the certificate
+$y=(1,-1)$ has $A\tp y=(1,0)\ge0$ and $\inner by=-1<0$
+(\bk{separation:ex:farkas}).}
+\end{essthm}
+
+\begin{essproof}[2]{Separate $b$ from the cone of the columns}{separation:thm:farkas}
+In the setting of \bk{separation:thm:farkas}, first form. Both statements
+cannot hold, since $\inner by=\inner{Ax}y=\inner x{A\tp y}\ge0$. The set
+$K=\{Ax:x\ge0\}$ is a convex cone with finitely many generators, hence closed
+(\bk{sets:thm:fg-cone-closed}). If $b\notin K$, there are $w$ and $s$ with
+$\inner wv\le s<\inner wb$ for all $v\in K$. As $0\in K$, $s\ge0$ and
+$\inner wb>0$. As $tv\in K$ for all $t>0$, $\inner wv\le\frac st$ for all
+$t>0$, so $\inner wv\le0$ on $K$; for the columns of $A$ this reads
+$A\tp w\le0$. Take $y=-w$. The bipolar theorem has the same proof.
+\end{essproof}
+
+\begin{essmethod}[2]{certify that a linear system has no solution}
+Input: finitely many linear equalities and inequalities in $x\in\R^n$.
+\begin{steps}
+  \item Write the system as $Ax\le b$ (an equality is two inequalities), or as
+        $Ax=b$, $x\ge0$ (a slack vector $s\ge0$ turns $Ax\le b$ into
+        $Ax+s=b$; a free $x$ is $u-v$ with $u,v\ge0$).
+  \item Look for multipliers $y$: for $Ax\le b$, $y\ge0$ with $A\tp y=0$ and
+        $\inner by<0$; for $Ax=b$, $x\ge0$, $A\tp y\ge0$ and $\inner by<0$.
+  \item Check these signs: they prove that there is no solution. In the first
+        form, adding the inequalities with the weights $y_i$ gives
+        $0\le\inner by<0$.
+\end{steps}
+Guarantee: such a $y$ exists whenever the system has no solution.
+\innumbers{$x\le1$ and $-x\le-2$ with $y=(1,1)$ add up to $0\le-1$
+(\bk{separation:ex:gale}).}
+\end{essmethod}
+
+\bookroom{12\baselineskip}
+\esssection{Extreme points and polyhedra}
+
+\begin{essthm}[2]{Extreme points; Minkowski's theorem}{separation:thm:minkowski}
+A point $x$ of a convex set $C\subset\R^n$ is extreme if $x=(1-t)y+tz$ with
+$y,z\in C$ and $0<t<1$ implies $y=z=x$ (\bk{separation:def:extreme}). Let
+$\ext C$ be the set of the extreme points of $C$. If $C$ is non-empty, compact
+and convex, then $C=\conv(\ext C)$; with Carath\'eodory's theorem, every point
+of $C$ is a convex combination of at most $n+1$ extreme points. Consequently,
+for every $c\in\R^n$, the maximum of $\inner c\cdot$ over $C$ is attained at an
+extreme point (\bk{separation:cor:linear-extreme}).
+\innumbers{the extreme points of the closed unit disc are the points of the
+circle; of $[0,1]^2$, the four corners; of $\{x\in\R^n:\sum_i\abs{x_i}\le1\}$,
+the $2n$ points $\pm e_i$ (\exr{separation:exr:l1-ball}). Compactness is
+needed: $\R^2_+$ has the single extreme point $0$, and the open disc and a
+closed half-plane have none.}
+\end{essthm}
+
+\begin{essproof}[1]{Induction on the dimension}{separation:thm:minkowski}
+Let $C\subset\R^n$ be non-empty, compact and convex, of dimension $d$. For
+$d=0$, $C$ is one point. Let $d\ge1$ and suppose the theorem true in dimensions
+smaller than $d$. A point $\bar x\in C$ outside $\ri C$ lies in a supporting
+hyperplane $H$ that does not contain $C$; the set $C\cap H$ is compact and
+convex, of dimension smaller than $d$, and its extreme points are extreme
+points of $C$ (\bk{separation:lem:face}); so $\bar x\in\conv(\ext C)$. Any
+other point of $C$ is on a line of $\aff C$ that meets $C$ in a segment, whose
+two end points are not in $\ri C$; so this point is a convex combination of
+two points of $\conv(\ext C)$.
+\end{essproof}
+
+\begin{essthm}[2]{Extreme points of a polyhedron}{separation:thm:polyhedron-extreme}
+A polyhedron is a set $P=\{x\in\R^n:\inner{a_i}x\le b_i,\ i=1,\dots,p\}$; the
+active set at $x\in P$ is $I(x)=\{i:\inner{a_i}x=b_i\}$
+(\bk{separation:def:polyhedron}). A point $x\in P$ is extreme if and only if
+$n$ of the active rows $a_i$, $i\in I(x)$, are linearly independent. So $P$ has
+at most $\binom pn$ extreme points. A non-empty $P$ has an extreme point if and
+only if $P$ contains no line, if and only if the rows $a_1,\dots,a_p$ span
+$\R^n$ (\exr{separation:exr:no-line}). Standard form: a point $x$ of
+$\{x\in\R^n:Mx=h,\ x\ge0\}$, with $M$ a $q\times n$ matrix, is extreme if and
+only if the columns $m_j$ of $M$ with $x_j>0$ are linearly independent; an
+extreme point then has at most $q$ non-zero coordinates
+(\exr{separation:exr:standard-form}).
+\end{essthm}
+
+\begin{essthm}[2]{Normal cone of a polyhedron}{separation:prop:polyhedron-normal}
+Let $P=\{x\in\R^n:\inner{a_i}x\le b_i,\ i=1,\dots,p\}$, $\bar x\in P$ and
+$I(\bar x)=\{i:\inner{a_i}{\bar x}=b_i\}$. Then
+$\ncone P{\bar x}=\bigl\{\sum_{i\in I(\bar x)}\lambda_ia_i:\lambda_i\ge0
+\bigr\}$, which is $\{0\}$ if no constraint is active. So $\bar x$ maximizes
+$\inner c\cdot$ over $P$ if and only if $c$ is a non-negative combination of
+the active rows: this is the multiplier rule for linear constraints, a form of
+Farkas' lemma.
+\innumbers{let $P\subset\R^2$ be defined by $x\ge0$, $x_1+x_2\le4$ and
+$x_1+3x_2\le6$. At $(3,1)$ the active rows are $(1,1)$ and $(1,3)$; as
+$(1,2)=\frac12(1,1)+\frac12(1,3)$, the maximum of $x_1+2x_2$ over $P$ is $5$,
+at $(3,1)$ (\bk{separation:ex:polygon-normal}).}
+\end{essthm}
+
+\bookroom{18\baselineskip}
+\begin{essthm}[2]{Minkowski--Weyl theorem}{separation:thm:minkowski-weyl}
+A non-empty set $P\subset\R^n$ is a polyhedron if and only if
+\[
+  P=\conv\{v_1,\dots,v_k\}+\cone\{r_1,\dots,r_l\}
+\]
+for finitely many points $v_j$, at least one, and finitely many directions
+$r_j$, possibly none (then the cone is $\{0\}$). Consequences:
+\begin{tight}
+  \item the finitely generated cones are the sets $\{x:Bx\le0\}$
+        (\bk{separation:thm:cone-weyl}); the polytopes are the bounded
+        non-empty polyhedra (\bk{separation:cor:polytope});
+  \item if $\sup_{x\in P}\inner cx<\infty$, the supremum is attained and is
+        $\max_j\inner c{v_j}$ (\bk{separation:cor:lp-attained}). For other
+        closed convex sets this fails: $-x_2$ on $\{x\in\R^2:x_1>0,\
+        x_1x_2\ge1\}$ has the supremum $0$, not attained.
+\end{tight}
+The tool is Fourier--Motzkin elimination (\bk{separation:lem:elimination}): the
+projection of a polyhedron along one coordinate is a polyhedron, obtained by
+adding, with positive multipliers, the pairs of inequalities in which this
+coordinate cancels.
+\innumbers{$\{x\in\R^2:x\ge0,\ x_2-x_1\le1\}=\conv\{(0,0),(0,1)\}+
+\cone\{(1,0),(1,1)\}$ (\bk{separation:ex:unbounded}).}
+\end{essthm}
+
+\begin{essmethod}[1]{maximize a linear function over a polytope by its corners}
+Input: $c\in\R^n$ and a bounded non-empty
+$P=\{x\in\R^n:\inner{a_i}x\le b_i,\ i=1,\dots,p\}$.
+\begin{steps}
+  \item For each choice of $n$ linearly independent rows, solve the
+        $n\times n$ system $\inner{a_i}x=b_i$ for these rows.
+  \item Keep the solution if it satisfies the other inequalities: the points
+        kept are the extreme points of $P$.
+  \item Compare the values $\inner cx$ at these points; the largest is the
+        maximum over $P$ (\bk{separation:cor:linear-extreme}).
+  \item Check: at the maximizer, $c=\sum_i\lambda_ia_i$ over the active rows
+        with $\lambda_i\ge0$ (\bk{separation:prop:polyhedron-normal}).
+\end{steps}
+Cost: at most $\binom pn$ systems, so only small problems.
+\innumbers{for $x\ge0$, $x_1+x_2\le4$, $x_1+3x_2\le6$, the $\binom42=6$ systems
+give the corners $(0,0),(0,2),(3,1),(4,0)$ and two points outside $P$, $(0,4)$
+and $(6,0)$; the values of $x_1+2x_2$ are $0,4,5,4$
+(\bk{separation:ex:polygon}).}
+\end{essmethod}
+
+\bookroom{24\baselineskip}
+\esssection{Pitfalls and exercises}
+
+\begin{esspitfall}
+\begin{tight}
+  \item The condition for proper separation is on relative interiors. The
+        segments $[-1,1]\times\{0\}$ and $[0,2]\times\{0\}$ of $\R^2$ have empty
+        interiors, and yet the only line that separates them contains both
+        (p.~\pageref*{book-separation:pit:interiors} of the book).
+  \item The polar does not see the difference between a cone $K$ and
+        $\cl\conv K$: $K\mapsto\polar K$ is one-to-one only on the closed convex
+        cones (p.~\pageref*{book-separation:pit:polar} of the book).
+  \item The sum of two closed convex cones need not be closed, so the closure
+        in $\cl(\polar{K_1}+\polar{K_2})$ cannot be removed
+        (\exr{separation:exr:sum-not-closed}).
+  \item Farkas' lemma needs finitely many generators. With the cone $\Sym_2^+$
+        of positive semidefinite matrices in place of $x\ge0$: no $X\in\Sym_2^+$
+        has $(x_{11},x_{12})=(0,1)$, and there is no certificate either,
+        because the image cone $\{(u,v):u>0\}\cup\{(0,0)\}$ is not closed
+        (p.~\pageref*{book-separation:pit:farkas-psd} of the book).
+  \item The intersection of $n$ independent constraint hyperplanes is an
+        extreme point only if this point is in the polyhedron
+        (p.~\pageref*{book-separation:pit:basic} of the book).
+  \item In the Minkowski--Weyl theorem the $v_j$ need not be extreme points: a
+        closed half-plane has none
+        (p.~\pageref*{book-separation:pit:generators} of the book).
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{separation:exr:ball-point}: project and separate. For the disc of
+        centre $(1,2)$ and radius $1$ and $z=(4,6)$, $\hat z=(1.6,2.8)$ and the
+        middle hyperplane is $3x_1+4x_2=26$ (\stars{3}).
+  \item \exr{separation:exr:margin}: the slab between the closest points is the
+        widest (\stars{2}).
+  \item \exr{separation:exr:normal-ball}: compute a normal cone; for the unit
+        ball at $\norm{\bar x}=1$, the half-line through $\bar x$ (\stars{2}).
+  \item \exr{separation:exr:convex-support}: a closed set with interior points
+        and a supporting hyperplane at every boundary point is convex
+        (\stars{1}).
+  \item \exr{separation:exr:lorentz}: compute a polar; the second-order cone
+        $K$ has $\polar K=-K$ (\stars{2}).
+  \item \exr{separation:exr:gordan}: use Farkas' lemma for strict inequalities.
+        Exactly one holds: some $x$ has $(Ax)_i<0$ for all $i$; or some $y\ge0$,
+        $y\ne0$, has $A\tp y=0$ (\stars{2}).
+  \item \exr{separation:exr:l1-ball}: find extreme points by active rows; the
+        $\ell^1$ ball of $\R^n$ has $2^n$ inequalities and $2n$ extreme points
+        (\stars{3}).
+  \item \exr{separation:exr:no-line} and \exr{separation:exr:standard-form}:
+        extreme points through linear independence, the basis of linear
+        programming (\stars{2}).
+\end{tight}
+\end{essexercises}
