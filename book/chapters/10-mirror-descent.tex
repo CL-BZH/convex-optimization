@@ -226,65 +226,10 @@ outermost), the minimizer $\xs$ (red) and the average $\bar x_4$
 \label{mirror:fig:planar}
 \end{figure}
 
-\begin{pitfall}[A subgradient step can increase $f$]
-\pagelabel{mirror:pit:increase}
-In \cref{mirror:ex:planar} the value goes from $f(x_1)=4$ up to
-$f(x_2)=5$, and from $f(x_3)=3$ up to $f(x_4)=4$: the subgradient
-method is \emph{not} a descent method. The reason was seen in the
-pitfall ``A negative subgradient need not be a descent direction''
-(p.~\pageref{subgradients:pit:descent}). Two consequences follow.
-First, the last iterate is not the natural output of the method: after
-four steps the last point $x_4$ has the value $4$, while the best
-value met is $3$. This is why the theorems below speak of
-$f^{\mathrm{best}}_k$ and of the averages $\bar x_k$, $\hat x_k$.
-Second, one cannot choose the step by asking that $f$ decrease, as a
-line search does for a differentiable function
-(\cref{descent:prop:backtracking}): the step sizes of this chapter are
-fixed in advance, or computed from known constants.
-\end{pitfall}
-
 In \cref{mirror:ex:planar} the set is $X=\R^2$ and nothing is
-projected. Here is a step in which the projection acts, on the set
-that the chapter uses most often after $\R^n$, a ball
-(\cref{mirror:fig:ball}).
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[scale=1.2]
-  \begin{scope}
-  \clip (-0.75,-0.45) rectangle (4.9,2.25);
-  \fill[bookdef!12] (0,0) circle (2);
-  \draw[bookdef, thick] (0,0) circle (2);
-  \end{scope}
-  \draw[->, black!60] (-0.75,0) -- (3.7,0) node[below, font=\scriptsize]
-    {$y_1$};
-  \draw[->, black!60] (0,-0.45) -- (0,2.35) node[left, font=\scriptsize]
-    {$y_2$};
-  \draw[black!45, thin, densely dashed] (0,0) -- (3,1);
-  \draw[bookaccent, thick, -{Stealth[length=4pt]}] (2,0) -- (2.96,0.96);
-  \draw[bookexample, thick, -{Stealth[length=4pt]}] (3,1)
-    -- (1.935,0.645);
-  \fill (2,0) circle (0.035);
-  \draw[bookaccent, fill=white] (3,1) circle (0.04);
-  \fill[bookexample] (1.897,0.632) circle (0.04);
-  \fill[bookpitfall] (1.414,1.414) circle (0.04);
-  \node[font=\scriptsize, anchor=north west] at (2.0,-0.03) {$x_0$};
-  \node[font=\scriptsize, bookaccent, anchor=west] at (3.07,1.02)
-    {$x_0-\eta_0g=(3,1)$};
-  \node[font=\scriptsize, bookexample, anchor=south east] at (1.86,0.66)
-    {$x_1$};
-  \node[font=\scriptsize, bookpitfall, anchor=south west]
-    at (1.44,1.44) {$\xs$};
-  \node[font=\scriptsize, bookdef!70!black] at (0.6,1.3) {$X$};
-\end{tikzpicture}
-\caption{The projected step of the example below, in the disc $X$
-(green; its upper right part is drawn). From $x_0=(2,0)$ (black dot)
-the step $-\eta_0g$ (blue arrow) ends at $(3,1)$ (blue circle),
-outside $X$; the projection (orange arrow) brings this point back,
-along the dashed segment that joins it to the centre, to $x_1$ (orange
-dot). The red dot is the minimizer $\xs=(\sqrt2,\sqrt2)$.}
-\label{mirror:fig:ball}
-\end{figure}
+projected. Here is a step in which the projection acts. The set $X$ is
+a ball, which is also the constraint set of the lower bound of
+\cref{mirror:sec:lower}.
 
 \begin{example*}[The projection on a ball, and a projected step]
 \pagelabel{mirror:ex:ball}
@@ -325,11 +270,65 @@ the minimizer are
 \end{align*}
 where $\inner{x_1}{\xs}=\frac2{\sqrt{10}}(3\sqrt2+\sqrt2)
 =\frac{8\sqrt2}{\sqrt{10}}=\frac8{\sqrt5}$. The projection has brought
-the point closer to $\xs$. This is no accident: a projection on $X$
-never increases the distance to a point of $X$, and the proof of the
-next lemma begins with this fact.
+the point closer to $\xs$ (\cref{mirror:fig:ball}). This is no
+accident: a projection on $X$ never increases the distance to a point
+of $X$, and the proof of \cref{mirror:lem:step} begins with this fact.
 \end{example*}
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.2]
+  \begin{scope}
+  \clip (-0.75,-0.45) rectangle (4.9,2.25);
+  \fill[bookdef!12] (0,0) circle (2);
+  \draw[bookdef, thick] (0,0) circle (2);
+  \end{scope}
+  \draw[->, black!60] (-0.75,0) -- (3.7,0) node[below, font=\scriptsize]
+    {$y_1$};
+  \draw[->, black!60] (0,-0.45) -- (0,2.35) node[left, font=\scriptsize]
+    {$y_2$};
+  \draw[black!45, thin, densely dashed] (0,0) -- (3,1);
+  \draw[bookaccent, thick, -{Stealth[length=4pt]}] (2,0) -- (2.96,0.96);
+  \draw[bookexample, thick, -{Stealth[length=4pt]}] (3,1)
+    -- (1.935,0.645);
+  \fill (2,0) circle (0.035);
+  \draw[bookaccent, fill=white] (3,1) circle (0.04);
+  \fill[bookexample] (1.897,0.632) circle (0.04);
+  \fill[bookpitfall] (1.414,1.414) circle (0.04);
+  \node[font=\scriptsize, anchor=north west] at (2.0,-0.03) {$x_0$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (3.07,1.02)
+    {$x_0-\eta_0g=(3,1)$};
+  \node[font=\scriptsize, bookexample, anchor=south east] at (1.86,0.66)
+    {$x_1$};
+  \node[font=\scriptsize, bookpitfall, anchor=south west]
+    at (1.44,1.44) {$\xs$};
+  \node[font=\scriptsize, bookdef!70!black] at (0.6,1.3) {$X$};
+\end{tikzpicture}
+\caption{The projected step of the example above, in the disc $X$
+(green; its upper right part is drawn). From $x_0=(2,0)$ (black dot)
+the step $-\eta_0g$ (blue arrow) ends at $(3,1)$ (blue circle),
+outside $X$; the projection (orange arrow) brings this point back,
+along the dashed segment that joins it to the centre, to $x_1$ (orange
+dot). The red dot is the minimizer $\xs=(\sqrt2,\sqrt2)$.}
+\label{mirror:fig:ball}
+\end{figure}
+
+\begin{pitfall}[A subgradient step can increase $f$]
+\pagelabel{mirror:pit:increase}
+In \cref{mirror:ex:planar} the value goes from $f(x_1)=4$ up to
+$f(x_2)=5$, and from $f(x_3)=3$ up to $f(x_4)=4$: the subgradient
+method is \emph{not} a descent method. The reason was seen in the
+pitfall ``A negative subgradient need not be a descent direction''
+(p.~\pageref{subgradients:pit:descent}). Two consequences follow.
+First, the last iterate is not the natural output of the method: after
+four steps the last point $x_4$ has the value $4$, while the best
+value met is $3$. This is why the theorems below speak of
+$f^{\mathrm{best}}_k$ and of the averages $\bar x_k$, $\hat x_k$.
+Second, one cannot choose the step by asking that $f$ decrease, as a
+line search does for a differentiable function
+(\cref{descent:prop:backtracking}): the step sizes of this chapter are
+fixed in advance, or computed from known constants.
+\end{pitfall}
 
 \subsection*{The basic inequality}
 
@@ -344,47 +343,6 @@ $g_i$. Moving from $x_i$ in the direction $-g_i$ is moving towards
 this half-space, so for a short step the distance to each of these
 points decreases. The next lemma makes this quantitative; all the
 rates of the Euclidean part of the chapter come from it.
-
-\begin{lemma}[Basic inequality]
-\label{mirror:lem:step}
-Let $(f,X)$ satisfy the standing hypotheses, let $x_i\in X$,
-$g_i\in\subd f(x_i)$, $\eta_i>0$ and
-$x_{i+1}=\proj X(x_i-\eta_ig_i)$. Then, for every $y\in X$,
-\begin{equation}
-\label{mirror:eq:step}
-  \norm{x_{i+1}-y}^2\le\norm{x_i-y}^2-2\eta_i\bigl(f(x_i)-f(y)\bigr)
-  +\eta_i^2\norm{g_i}^2 .
-\end{equation}
-\end{lemma}
-
-\begin{proof}
-The idea is to expand the square of the distance after the step, and
-to bound the cross term with the subgradient inequality.
-
-\emph{Step 1: the projection does not increase the distance to $y$.}
-Since $y\in X$, we have $\proj X(y)=y$. The projection is $1$-Lipschitz
-(\acml{Proposition~11.11}(iii)), so
-\[
-  \norm{x_{i+1}-y}=\norm{\proj X(x_i-\eta_ig_i)-\proj X(y)}
-  \le\norm{x_i-\eta_ig_i-y} .
-\]
-
-\emph{Step 2: expansion.} Squaring and expanding the square of the
-norm of $(x_i-y)-\eta_ig_i$,
-\[
-  \norm{x_{i+1}-y}^2\le\norm{x_i-y}^2-2\eta_i\inner{g_i}{x_i-y}
-  +\eta_i^2\norm{g_i}^2 .
-\]
-
-\emph{Step 3: the subgradient inequality.} By
-\cref{subgradients:def:subgradient} applied at the point $y$,
-$f(y)\ge f(x_i)+\inner{g_i}{y-x_i}$, that is,
-$\inner{g_i}{x_i-y}\ge f(x_i)-f(y)$; both values are finite because
-$x_i,y\in X\subset\dom f$. Since $-2\eta_i<0$, multiplying by
-$-2\eta_i$ reverses the inequality:
-$-2\eta_i\inner{g_i}{x_i-y}\le-2\eta_i(f(x_i)-f(y))$. Inserting this
-in Step~2 gives~\eqref{mirror:eq:step}.
-\end{proof}
 
 \begin{figure}[H]
 \centering
@@ -427,6 +385,47 @@ segment reaches the circle at $\eta=\frac65$, and a longer step moves
 away from $\xs$.}
 \label{mirror:fig:step}
 \end{figure}
+
+\begin{lemma}[Basic inequality]
+\label{mirror:lem:step}
+Let $(f,X)$ satisfy the standing hypotheses, let $x_i\in X$,
+$g_i\in\subd f(x_i)$, $\eta_i>0$ and
+$x_{i+1}=\proj X(x_i-\eta_ig_i)$. Then, for every $y\in X$,
+\begin{equation}
+\label{mirror:eq:step}
+  \norm{x_{i+1}-y}^2\le\norm{x_i-y}^2-2\eta_i\bigl(f(x_i)-f(y)\bigr)
+  +\eta_i^2\norm{g_i}^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The idea is to expand the square of the distance after the step, and
+to bound the cross term with the subgradient inequality.
+
+\emph{Step 1: the projection does not increase the distance to $y$.}
+Since $y\in X$, we have $\proj X(y)=y$. The projection is $1$-Lipschitz
+(\acml{Proposition~11.11}(iii)), so
+\[
+  \norm{x_{i+1}-y}=\norm{\proj X(x_i-\eta_ig_i)-\proj X(y)}
+  \le\norm{x_i-\eta_ig_i-y} .
+\]
+
+\emph{Step 2: expansion.} Squaring and expanding the square of the
+norm of $(x_i-y)-\eta_ig_i$,
+\[
+  \norm{x_{i+1}-y}^2\le\norm{x_i-y}^2-2\eta_i\inner{g_i}{x_i-y}
+  +\eta_i^2\norm{g_i}^2 .
+\]
+
+\emph{Step 3: the subgradient inequality.} By
+\cref{subgradients:def:subgradient} applied at the point $y$,
+$f(y)\ge f(x_i)+\inner{g_i}{y-x_i}$, that is,
+$\inner{g_i}{x_i-y}\ge f(x_i)-f(y)$; both values are finite because
+$x_i,y\in X\subset\dom f$. Since $-2\eta_i<0$, multiplying by
+$-2\eta_i$ reverses the inequality:
+$-2\eta_i\inner{g_i}{x_i-y}\le-2\eta_i(f(x_i)-f(y))$. Inserting this
+in Step~2 gives~\eqref{mirror:eq:step}.
+\end{proof}
 
 \begin{example}[The basic inequality on the first step]
 \label{mirror:ex:step}
@@ -623,18 +622,6 @@ most $\dfrac{R^2(2+\log k)\,G}{4R(\sqrt{k+1}-1)}
 =\dfrac{RG(2+\log k)}{4(\sqrt{k+1}-1)}$.
 \end{proof}
 
-\begin{intuition}
-With the right constant step, $k$ steps guarantee an error at most
-$RG/\sqrt k$: to divide the guaranteed error by $10$, one needs $100$
-times more steps. The bound has only two constants: $R$, how far the
-start is from a minimizer, and $G$, how large the subgradients are.
-The dimension $n$ does not appear. Part (i) needs the number of steps
-$k$ in advance, because the step depends on $k$; part (ii) does not,
-and pays for this with the factor $(2+\log k)/4$ approximately (for
-large $k$, $\sqrt{k+1}-1$ is close to $\sqrt k$). In both parts the
-step needs $R$ and $G$, or estimates of them.
-\end{intuition}
-
 \begin{example}[The bound on the planar example]
 \label{mirror:ex:planar-bound}
 In \cref{mirror:ex:planar}, $R=\norm{x_0-\xs}=\sqrt{10}$. For
@@ -665,7 +652,7 @@ increases at $\mirPlanarUps$ of the $\mirPlanarK$ steps.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=10.5cm, height=5cm, xmin=0, xmax=30.5, ymin=0,
+\begin{axis}[width=10.5cm, height=4.6cm, xmin=0, xmax=30.5, ymin=0,
     ymax=6.4, xlabel={$i$}, xtick={0,5,10,15,20,25,30},
     ytick={0,2,4,6}, tick label style={font=\scriptsize},
     label style={font=\small}]
@@ -691,6 +678,18 @@ $f(x_i)$ (black dots, joined by a grey line), the best value so far
 \cref{mirror:thm:subgradient}(i) (dashed red).}
 \label{mirror:fig:planar-values}
 \end{figure}
+
+\begin{intuition}
+With the right constant step, $k$ steps guarantee an error at most
+$RG/\sqrt k$: to divide the guaranteed error by $10$, one needs $100$
+times more steps. The bound has only two constants: $R$, how far the
+start is from a minimizer, and $G$, how large the subgradients are.
+The dimension $n$ does not appear. Part (i) needs the number of steps
+$k$ in advance, because the step depends on $k$; part (ii) does not,
+and pays for this with the factor $(2+\log k)/4$ approximately (for
+large $k$, $\sqrt{k+1}-1$ is close to $\sqrt k$). In both parts the
+step needs $R$ and $G$, or estimates of them.
+\end{intuition}
 
 \bookroom{9.5cm}
 \begin{pitfall}[A constant step that does not depend on $k$ does not
@@ -1255,7 +1254,7 @@ bound (i) is $\mirStrongBound$.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{loglogaxis}[width=11cm, height=6.4cm, xmin=1, xmax=2000,
+\begin{loglogaxis}[width=11cm, height=5.5cm, xmin=1, xmax=2000,
     ymin=1e-6, ymax=400, xlabel={number of steps $k$},
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[bookaccent, very thick] table[x=k, y=avg]
@@ -1281,8 +1280,7 @@ logarithmic. Blue: the error of the
 weighted average $\tilde x_k$ (solid) and the bound (i) of
 \cref{mirror:thm:subgradient-strong} (dashed). Orange: the squared
 distance of $x_{k+1}$ to the minimizer (solid) and the bound (ii)
-(dashed). Each curve carries its label, in its colour. The two dashed lines
-have the slope $-1$ of a rate $1/k$.}
+(dashed). The two dashed lines have the slope $-1$ of a rate $1/k$.}
 \label{mirror:fig:strong}
 \end{figure}
 
@@ -1354,8 +1352,8 @@ method on a closed ball $X=\{x:\norm x\le R\}$ from $x_0=0$: the
 projection of a point $z$ on this ball is $z$ itself if $\norm z\le R$
 and $\frac R{\norm z}z$ otherwise (example ``The projection on a ball,
 and a projected step'', p.~\pageref{mirror:ex:ball}), a multiple of $z$
-in both cases, so the projection does not leave the span. The averages $\bar x_k$ and
-$\hat x_k$ of points of the span are again in the span.
+in both cases, so the projection does not leave the span. The averages
+$\bar x_k$ and $\hat x_k$ of points of the span are again in the span.
 
 \begin{example}[A span method, and a method that is not one]
 \label{mirror:ex:span}
@@ -1388,7 +1386,7 @@ negative (\cref{mirror:fig:lower}).
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=1.25]
+\begin{tikzpicture}[scale=1.12]
   \fill[bookdef!12] (0,0) -- (-1.5,0) arc (180:270:1.5) -- cycle;
   \draw[black!70, thick] (0,0) circle (1.5);
   \begin{scope}
@@ -1592,9 +1590,9 @@ than $1/\sqrt k$: averaging differently, changing the step sizes or
 adding momentum cannot help in general. Faster rates need more
 hypotheses (strong convexity, \cref{mirror:thm:subgradient-strong};
 smoothness, \cref{ch:descent}; a structure $f=$ smooth $+$ simple,
-\cref{ch:proximal}), or a method that receives more than one
-subgradient per step: the proximal step of \cref{ch:proximal} is not a
-span method, and the example ``The lower bound for span methods and
+\cref{ch:proximal}), or a step that uses more of $f$ than one
+subgradient at the current point: the proximal step of
+\cref{ch:proximal} is not the step of a span method, and the example ``The lower bound for span methods and
 the proximal step'' (p.~\pageref{proximal:ex:span}) runs it on the
 hard function.
 \end{intuition}
@@ -2088,10 +2086,9 @@ Euclidean norm (\cref{functions:prop:strong}), and
 $D_\Phi(x,y)=\frac12\norm{x-y}^2$: equality.
 
 (b) For $\Phi(x)=\frac12\inner x{Qx}$ with $Q$ symmetric positive
-definite, $N(x)=\sqrt{\inner x{Qx}}$ is a norm (the Euclidean norm of
-the inner product $(x,y)\mapsto\inner x{Qy}$), and
-$D_\Phi(x,y)=\frac12N(x-y)^2$: the bound holds with $m=1$ for the norm
-$N$, with equality (\cref{mirror:exr:quadratic} studies this case).
+definite, $N(x)=\sqrt{\inner x{Qx}}$ is a norm, that of the inner
+product $(x,y)\mapsto\inner x{Qy}$, and $D_\Phi(x,y)=\frac12N(x-y)^2$:
+equality with $m=1$ for the norm $N$ (\cref{mirror:exr:quadratic}).
 
 (c) For the entropy~\eqref{mirror:eq:entropy} and $X=\simplex n$: the
 function $\Phi+\chf{\simplex n}$ is the negative entropy $\psi$ of
@@ -2102,6 +2099,24 @@ $y_j>0$: Pinsker's inequality. In \cref{mirror:ex:three-points-entropy},
 $D_\Phi(x,y)\approx\mirTpXY$ and
 $\frac12\norm{x-y}_1^2=\frac12(0.3+0.3)^2=0.18$.
 \end{example}
+
+\begin{pitfall}[The entropy is strongly convex on the simplex, not on
+the orthant]
+\pagelabel{mirror:pit:orthant}
+For the entropy~\eqref{mirror:eq:entropy} in dimension $n=1$, take
+$x=11$ and $y=10$ in the orthant $[0,+\infty)$:
+\[
+  D_\Phi(11,10)=11\log\tfrac{11}{10}-11+10\approx\mirOrthD,
+  \qquad\text{while}\qquad\tfrac12\abs{11-10}^2=\mirOrthHalf .
+\]
+So $D_\Phi(x,y)\ge\frac12\norm{x-y}_1^2$ fails on the orthant, and by
+\cref{mirror:prop:bregman-strong} the entropy is not $1$-strongly
+convex there for $\norm\cdot_1$. It is not $m$-strongly convex for any
+$m>0$ either: since $\log(1+s)\le s$,
+$D_\Phi(y+1,y)=(y+1)\log(1+\frac1y)-1\le\frac{y+1}y-1=\frac1y$, which
+is smaller than $\frac m2\abs{(y+1)-y}^2=\frac m2$ when $y>\frac2m$. The
+constant $m$ depends on the set $X$, not on $\Phi$ alone.
+\end{pitfall}
 
 \bookroom{11cm}
 \Cref{mirror:fig:balls} compares, in the simplex of $\R^3$, the sets of
@@ -2145,25 +2160,6 @@ of $c$ and the same colours; they are discs cut by the triangle. Where
 a curve follows an edge of the triangle, the set reaches this edge.}
 \label{mirror:fig:balls}
 \end{figure}
-
-\begin{pitfall}[The entropy is strongly convex on the simplex, not on
-the orthant]
-\pagelabel{mirror:pit:orthant}
-For the entropy~\eqref{mirror:eq:entropy} in dimension $n=1$, take
-$x=11$ and $y=10$ in the orthant $[0,+\infty)$:
-\[
-  D_\Phi(11,10)=11\log\tfrac{11}{10}-11+10\approx\mirOrthD,
-  \qquad\text{while}\qquad\tfrac12\abs{11-10}^2=\mirOrthHalf .
-\]
-So $D_\Phi(x,y)\ge\frac12\norm{x-y}_1^2$ fails on the orthant, and by
-\cref{mirror:prop:bregman-strong} the entropy is not $1$-strongly
-convex there for $\norm\cdot_1$. It is not $m$-strongly convex for any
-$m>0$ either: since $\log(1+s)\le s$,
-$D_\Phi(y+1,y)=(y+1)\log(1+\frac1y)-1\le\frac{y+1}y-1=\frac1y$, which
-is smaller than $\frac m2\abs{(y+1)-y}^2=\frac m2$ when $y>\frac2m$. The
-constant $m$ of a mirror map belongs to the pair $(\Phi,X)$, with its
-norm; changing the set changes the constant.
-\end{pitfall}
 
 % =====================================================================
 \section{Mirror descent}
@@ -2464,6 +2460,7 @@ $x_{i+1}$ in one move.}
 \label{mirror:fig:diagram}
 \end{figure}
 
+\bookroom{15\baselineskip}
 \begin{proposition}[Three forms of the step]
 \label{mirror:prop:step}
 Let $\Phi$ be a mirror map for $X$, $m$-strongly convex for
@@ -2612,6 +2609,7 @@ condition replaces the properties of the projection, the three-point
 identity replaces the expansion of a square, and
 \cref{mirror:prop:bregman-strong} pays for the term in $\eta_i^2$.
 
+\bookroom{17\baselineskip}
 \begin{theorem}[Rate of mirror descent]
 \label{mirror:thm:rate}
 Let $(f,X)$ satisfy the standing hypotheses
@@ -2957,6 +2955,7 @@ the softmax. The same formula is found in
 \acml{Example~15.25}(ii) with a Lagrange multiplier.
 \end{remark}
 
+\bookroom{16\baselineskip}
 \begin{corollary}[Entropy against Euclidean on the simplex]
 \label{mirror:cor:simplex}
 Let $n\ge2$, let $(f,\simplex n)$ satisfy the standing hypotheses
