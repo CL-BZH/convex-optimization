@@ -13,6 +13,7 @@ convexity constant); $a$ and $b$ are vectors of masses, not data and labels,
 in the simplices $\simplex m$, $\simplex n$ (coordinates $\ge0$ of sum $1$);
 $C$ is a matrix of costs; $\alpha$, $\beta$ are prices; $\mu$, $\nu$ are
 measures; $\inner CP=\sum_{i,j}C_{ij}P_{ij}$; $\mathbf1$ is the vector of ones.
+``The bakeries'' are the example whose data $a$, $b$, $C$ are in the first box.
 
 \esssection{Plans and prices}
 
@@ -119,9 +120,9 @@ Write three discrete probability measures $\mu,\nu,\omega$ on the same points
 $z_1,\dots,z_N$, with the weights $a,b,w\in\simplex N$; let $P\in\Pi(a,b)$ and
 $Q\in\Pi(b,w)$ be optimal for the cost $\norm{z_i-z_j}^p$, $p\ge1$. Send each
 piece of mass through its intermediate stop:
-$T_{ijk}=P_{ij}Q_{jk}/b_j$ for $b_j>0$. Summing over $k$ gives $P_{ij}$, over
-$i$ gives $Q_{jk}$, so $S_{ik}=\sum_jT_{ijk}$ is a plan of $\Pi(a,w)$. The
-cost of $S$, the triangle inequality
+$T_{ijk}=P_{ij}Q_{jk}/b_j$ if $b_j>0$, $T_{ijk}=0$ if $b_j=0$. Summing over $k$
+gives $P_{ij}$, over $i$ gives $Q_{jk}$, so $S_{ik}=\sum_jT_{ijk}$ is a plan of
+$\Pi(a,w)$. The cost of $S$, the triangle inequality
 $\norm{z_i-z_k}\le\norm{z_i-z_j}+\norm{z_j-z_k}$ and Minkowski's inequality
 for the weights $T_{ijk}$ give $W_p(\mu,\omega)\le W_p(\mu,\nu)
 +W_p(\nu,\omega)$.
@@ -270,7 +271,7 @@ coordinate by coordinate.
 \end{steps}
 Output and guarantee: $P$ tends to the entropic solution $P_\eps$, linearly
 (\bk{transport:thm:sinkhorn}). The two half-steps maximize the dual function
-$J_\eps$ alternately in $\alpha$ and in $\beta$
+$J_\eps$ of \bk{transport:thm:entropic} alternately in $\alpha$ and in $\beta$
 (\exr{transport:exr:alternate}).
 \end{essmethod}
 
@@ -368,7 +369,9 @@ the rounded plan $\trRoundCostAfter$ (\bk{transport:ex:rounding}).
         (p.~\pageref*{book-transport:ex:unbalanced} of the book).
   \item The root in $W_p$ and the condition $p\ge1$ are needed: $W_2^2$ is not
         a distance, since
-        $W_2^2(\delta_0,\delta_2)=4>1+1$
+        $W_2^2(\delta_0,\delta_2)=4>1+1$; and for $p=\frac12$ the formula gives
+        $1>\frac14+\frac14$ from $\delta_0$ to $\delta_1$ through
+        $\frac12\delta_0+\frac12\delta_1$
         (p.~\pageref*{book-transport:ex:root} of the book).
   \item Prices can differ by more than a constant when the optimal plan uses
         fewer than $m+n-1$ routes
@@ -388,12 +391,14 @@ the rounded plan $\trRoundCostAfter$ (\bk{transport:ex:rounding}).
   \item \exr{transport:exr:two-three}: two sources and three destinations; the
         monotone plan certified by prices, value $1.5$ (\stars{3}).
   \item \exr{transport:exr:response}: alternating best responses improves
-        prices, then stops, not always at an optimum (\stars{2}).
+        prices, then stops, not always at an optimum: at the value $1.7$ for
+        the bakeries, from $\alpha=0$ and $\beta=(1,1,1)$ (\stars{2}).
   \item \exr{transport:exr:matching}: the extreme plans between $n$ equal
         masses and $n$ equal masses are the permutation matrices divided by
         $n$ (\stars{2}).
-  \item \exr{transport:exr:cumulative}: $W_1$ on the line by cumulative sums
-        (\stars{2}).
+  \item \exr{transport:exr:cumulative}: $W_1$ on the line is
+        $\sum_k\abs{\hat a_k-\hat b_k}(z_{k+1}-z_k)$, with the cumulative sums
+        of the masses at the points $z_1<\dots<z_N$ (\stars{2}).
   \item \exr{transport:exr:means}: $\norm{\bar x-\bar y}\le W_1\le W_p$, with
         $\bar x,\bar y$ the means of the two measures (\stars{2}).
   \item \exr{transport:exr:tv}: for the cost $1$ if $i\ne j$, $0$ if $i=j$,

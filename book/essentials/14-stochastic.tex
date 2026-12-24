@@ -129,9 +129,9 @@ $\E[(x_i-\xs)^2]=9,\ 3.75,\ 2.4375$ for $i=0,1,2$
 
 \begin{essthm}[2]{Basic inequality in conditional expectation}{stochastic:lem:one-step}
 Let $(x_i)$ be produced by the stochastic gradient method
-(\bk{stochastic:def:sgd}) for a convex $f\colon\R^n\to\R$ and a closed convex
-set $X$, with stochastic subgradients $g_i$ given $\mathcal F_i$. For every
-non-random $y\in X$, almost surely,
+(\bk{stochastic:def:sgd}) for a convex $f\colon\R^n\to\R$ and a non-empty
+closed convex set $X$, with stochastic subgradients $g_i$ given $\mathcal F_i$.
+For every non-random $y\in X$, almost surely,
 \[
   \E\bigl[\norm{x_{i+1}-y}^2\cond\mathcal F_i\bigr]\le\norm{x_i-y}^2
   -2\eta_i\bigl(f(x_i)-f(y)\bigr)
@@ -189,7 +189,8 @@ $\frac{2R^2}{2R\sqrt k/G}=\frac{RG}{\sqrt k}$.
 \begin{essthm}[2]{Strongly convex functions: the rate $1/k$}{stochastic:thm:strong}
 Let $f\colon\R^n\to\R$ be $m$-strongly convex, $m>0$, with minimizer $\xs$
 over the non-empty closed convex set $X$. Run the stochastic gradient method
-with unbiased $g_i$ and the steps $\eta_i=\frac2{m(i+1)}$, let $k\ge1$, and
+$x_{i+1}=\proj X(x_i-\eta_ig_i)$ with stochastic subgradients $g_i$ (unbiased
+given the past) and the steps $\eta_i=\frac2{m(i+1)}$, let $k\ge1$, and
 suppose $\E[\norm{g_i}^2]\le G^2$ for $i=1,\dots,k$ (expectation over all the
 draws). Then, with the weighted average
 $\tilde x_k=\sum_{i=1}^k\frac{2i}{k(k+1)}x_i$ and expectations over the
@@ -236,7 +237,7 @@ if moreover $f$ is $m$-strongly convex, $m>0$, then for the last iterate
 \[
   \E\bigl[\norm{x_k-\xs}^2\bigr]\le(1-\eta m)^kR^2+\frac{\eta\sigma^2}m .
 \]
-For a given $k$ and $\sigma>0$, the step $\eta=\min\{\frac1L,\frac
+For a given $k$ and $\sigma,R>0$, the step $\eta=\min\{\frac1L,\frac
 R{\sigma\sqrt k}\}$ gives
 $\E[f(\bar x_k)]-\fs\le\frac{LR^2}{2k}+\frac{R\sigma}{\sqrt k}$.
 \inwords{the first term is that of gradient descent; the second, the noise
@@ -275,19 +276,21 @@ No bound on the variance at the other points is assumed (for least squares
 the variance is not bounded on $\R^n$); smoothness controls the variance
 through $\frac1N\sum_j\norm{\nabla f_j(x)-\nabla f_j(\xs)}^2\le
 2L(f(x)-\fs)$ (\bk{stochastic:lem:gradient-variance}). \emph{Interpolation:}
-if every $\nabla f_j(\xs)=0$, there is no floor, and a constant step
-converges linearly.
+if every $\nabla f_j(\xs)=0$, there is no floor: with a constant step
+$\eta\le\frac1{2L}$, $\E[\norm{x_k-\xs}^2]$ tends to $0$ linearly.
 \end{essthm}
 
 \bookroom{28\baselineskip}
 \begin{essmethod}[2]{run a stochastic gradient method}
-Input: a convex $f\colon\R^n\to\R$ with a minimizer $\xs$ over the closed
-convex set $X$, $R\ge\norm{x_0-\xs}$, $x_0\in X$.
+Input: a convex $f\colon\R^n\to\R$, an average $\frac1N\sum_jf_j$ of convex
+functions or an expected risk, with a minimizer $\xs$ over the closed convex
+set $X$; $x_0\in X$ and $R\ge\norm{x_0-\xs}$, $R>0$.
 \begin{steps}
-  \item Produce an unbiased direction: one component $f_j$ drawn uniformly,
-        independently of the past (with probabilities $\pi_j$, use
-        $\frac1{N\pi_j}s_j$, $s_j$ a subgradient of $f_j$); one \emph{new}
-        sample per step if the goal is the expected risk.
+  \item Produce an unbiased direction $g_i$: draw $j$ uniformly in
+        $\{1,\dots,N\}$, independently of the past, and take for $g_i$ a
+        subgradient of $f_j$ at $x_i$ (if $j$ has the probability $\pi_j>0$,
+        multiply this subgradient by $\frac1{N\pi_j}$). For the expected
+        risk, use one \emph{new} sample per step.
   \item Choose non-random steps and the output from what is known
         ($\E[\norm{g_i}^2]\le G^2$, or conditional variance at most
         $\sigma^2$):\par\smallskip
@@ -371,9 +374,10 @@ bound no longer applies.
 \begin{essthm}[1]{SVRG: variance reduction, a linear rate with a constant step}{stochastic:thm:svrg}
 Let $f=\frac1N\sum_{j=1}^Nf_j$ with $f_j\colon\R^n\to\R$ convex and
 $L$-smooth, $L>0$, and $f$ $m$-strongly convex, $m>0$; $\kappa=\frac Lm$. In
-each epoch $r=0,1,\dots$, SVRG (\bk{stochastic:def:svrg}) computes the full
-gradient $\nabla f(w_r)$ at a reference point, starts from $x_{r,0}=w_r$, makes
-$T$ steps with indices $I_{r,i}$ independent and uniform on $\{1,\dots,N\}$,
+each epoch $r=0,1,\dots$, from a non-random $w_0\in\R^n$, SVRG
+(\bk{stochastic:def:svrg}) computes the full gradient $\nabla f(w_r)$ at a
+reference point, starts from $x_{r,0}=w_r$, makes $T\ge1$ steps with indices
+$I_{r,i}$ independent and uniform on $\{1,\dots,N\}$,
 \[
   x_{r,i+1}=x_{r,i}-\eta\bigl(\nabla f_j(x_{r,i})-\nabla f_j(w_r)
   +\nabla f(w_r)\bigr),\qquad j=I_{r,i},
@@ -426,36 +430,45 @@ $L_f\le L$ a smoothness constant of $f$): a sum in the place of a product.
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{stochastic:exr:hand}: two points $0,4$, two steps, all outcomes
-        listed; conditional expectations by hand and
-        $\E[(x_i-2)^2]=4,\ 2,\ 1.5$ for $i=0,1,2$ (\stars{3}).
+  \item \exr{stochastic:exr:hand}: two points $0,4$, two steps of size
+        $\frac12$ from $x_0=4$, all outcomes listed; conditional expectations
+        by hand and $\E[(x_i-2)^2]=4,\ 2,\ 1.5$ for $i=0,1,2$ (\stars{3}).
   \item \exr{stochastic:exr:importance}: unequal probabilities $\pi_j$ with
         the weight $\frac1{N\pi_j}$; the second moment is smallest for
         $\pi_j$ proportional to $\norm{s_j(y)}$ (\stars{2}).
-  \item \exr{stochastic:exr:markov}: from an expectation to a probability; the
-        error is at least $4RG/\sqrt k$ with probability at most $\frac14$, and
-        for all of $q$ independent runs with probability at most $4^{-q}$
-        (\stars{2}).
+  \item \exr{stochastic:exr:markov}: from an expectation to a probability; with
+        the constant step $\frac R{G\sqrt k}$, the error of $\bar x_k$ is at
+        least $4RG/\sqrt k$ with probability at most $\frac14$, and for all of
+        $q$ independent runs with probability at most $4^{-q}$ (\stars{2}).
   \item \exr{stochastic:exr:nonconvex}: without convexity, for an $L$-smooth
         $f\ge f_{\mathrm{low}}$, a constant step $\eta\le\frac1L$ and a variance
-        at most $\sigma^2$, $\min_{i<k}\E[\norm{\nabla f(x_i)}^2]\le
-        \frac{2(f(x_0)-f_{\mathrm{low}})}{\eta k}+L\eta\sigma^2$
+        at most $\sigma^2$ at every point, $\min_{i<k}\E[\norm{\nabla
+        f(x_i)}^2]\le \frac{2(f(x_0)-f_{\mathrm{low}})}{\eta k}+L\eta\sigma^2$
         (\stars{2}).
-  \item \exr{stochastic:exr:decreasing}: smooth and strongly convex, steps
-        $\frac2{m(i+2\kappa)}$, $\kappa=\frac Lm$: no floor,
+  \item \exr{stochastic:exr:decreasing}: $f$ $L$-smooth and $m$-strongly convex,
+        conditional variance at most $\sigma^2$, $R=\norm{x_0-\xs}$, steps
+        $\frac2{m(i+2\kappa)}$ with $\kappa=\frac Lm$: no floor,
         $\E[\norm{x_i-\xs}^2]\le\max\{2\kappa R^2,\frac{4\sigma^2}{m^2}\}
         /(i+2\kappa)$ (\stars{2}).
-  \item \exr{stochastic:exr:kaczmarz}: interpolation; projecting on one
-        equation $\inner{a_j}x=b_j$ of a consistent system, drawn at random,
-        converges linearly (\stars{1}).
-  \item \exr{stochastic:exr:batch}: the two variances of a batch, checked on
-        the six pairs among four points (\stars{2}).
-  \item \exr{stochastic:exr:reuse}: a sample used twice gives a biased
-        direction for the expected risk (\stars{2}).
-  \item \exr{stochastic:exr:svrg}: when the bound for SVRG is useful;
-        $\eta=\frac1{8L}$ and $T=32\kappa$ give $\theta=\frac23$ (\stars{1}).
-  \item \exr{stochastic:exr:svm}: a penalized support vector machine; the
-        number of steps does not depend on the number of data points
+  \item \exr{stochastic:exr:kaczmarz}: interpolation; projecting on one equation
+        $\inner{a_j}x=b_j$, drawn at random, of a system with the solution
+        $\xs$, the $a_j$ of norm $1$ spanning $\R^n$:
+        $\E[\norm{x_k-\xs}^2]\le(1-m)^k\norm{x_0-\xs}^2$, $m$ the smallest
+        eigenvalue of $\frac1N\sum_ja_ja_j\tp$ (\stars{1}).
+  \item \exr{stochastic:exr:batch}: the two variances of a batch of $2$, checked
+        on the six pairs among the points $0,2,4,10$: $\sigma^2=14$, then $7$
+        with and $\frac{14}3$ without replacement (\stars{2}).
+  \item \exr{stochastic:exr:reuse}: a sample used twice gives a biased direction
+        for the expected risk: for $\ell(x,z)=\frac12(x-z)^2$ and
+        $x_1=Z_0$, the direction $x_1-Z_0$ is $0$, not $x_1-\E[Z]$
         (\stars{2}).
+  \item \exr{stochastic:exr:svrg}: when the bound for SVRG is useful;
+        $\theta<1$ exactly when $\eta<\frac1{4L}$ and
+        $T>\frac1{m\eta(1-4L\eta)}$; $\eta=\frac1{8L}$ and $T=32\kappa$ give
+        $\theta=\frac23$ (\stars{1}).
+  \item \exr{stochastic:exr:svm}: a support vector machine with the penalty
+        $\frac\lambda2\norm x^2$ and data of norm at most $1$: the error is at
+        most $\frac{2(1+\sqrt{2\lambda})^2}{\lambda(k+1)}$ in expectation,
+        whatever the number of data points (\stars{2}).
 \end{tight}
 \end{essexercises}

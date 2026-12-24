@@ -4,10 +4,10 @@
 solutions can be read from their optimality conditions and duals. Lasso: a
 coefficient is zero unless the correlation of its feature with the residual
 reaches $\lambda$. Logistic regression: smooth and convex, with a minimizer
-only if the classes overlap. Support vector machine: the separating
-hyperplane farthest from the data, a combination of the few data points whose
-dual multiplier is not zero; the dual uses only inner products, which a kernel
-can replace.}
+exactly when the data are not weakly separable. Support vector machine: the
+separating hyperplane farthest from the data, a combination of the few data
+points whose dual multiplier is not zero; the dual uses only inner products,
+which a kernel can replace.}
 
 Letters of this chapter: the data points are $a_1,\dots,a_N\in\R^n$ ($N$
 points, $n$ coordinates), each with a number $b_i$, a real response for the
@@ -18,7 +18,7 @@ parameter, never a multiplier.
 
 \esssection{The lasso}
 
-\begin{essdef}[2]{Lasso}{models:def:lasso}
+\begin{essdef}[3]{Lasso}{models:def:lasso}
 Let $A$ be a real $N\times n$ matrix with columns $A_1,\dots,A_n\in\R^N$ (the
 features), $b\in\R^N$ (the responses) and $\lambda>0$. The lasso is the
 problem of minimizing over $x\in\R^n$
@@ -124,8 +124,9 @@ $1\le\lambda\le3$, $(1-\lambda,1)$ for $0<\lambda\le1$
 \bookroom{9\baselineskip}
 \begin{essthm}[1]{Uniqueness and number of non-zero coefficients}{models:prop:lasso-uniqueness}
 For the lasso $\min_x\frac12\norm{Ax-b}^2+\lambda\norm x_1$ ($A$ a real
-$N\times n$ matrix of columns $A_j$, $b\in\R^N$, $\lambda>0$) with dual
-solution $y_\star$, let $E=\{j:\abs{\inner{A_j}{y_\star}}=\lambda\}$.
+$N\times n$ matrix of columns $A_j$, $b\in\R^N$, $\lambda>0$) with the dual
+solution $y_\star$ (\bk{models:prop:lasso-dual}), let
+$E=\{j:\abs{\inner{A_j}{y_\star}}=\lambda\}$.
 \begin{tight}
   \item All solutions $x$ have the same $Ax=b-y_\star$, the same
         $\norm x_1$, and $x_j=0$ for $j\notin E$.
@@ -160,24 +161,28 @@ within $G$ of the maximum is within $\sqrt{2G}$ of the maximizer.}
 
 \begin{essmethod}[2]{solve a lasso with a certificate}
 Input: a real $N\times n$ matrix $A$ with columns $A_j$, $b\in\R^N$,
-$\lambda>0$, a tolerance.
+$\lambda>0$, a tolerance. Objective $F(x)=\frac12\norm{Ax-b}^2+\lambda\norm
+x_1$, dual function $D(y)=\inner by-\frac12\norm y^2$.
 \begin{steps}
   \item Compute $\lambda_{\max}=\max_j\abs{\inner{A_j}b}$. If
         $\lambda\ge\lambda_{\max}$, the solution is $0$.
   \item Otherwise iterate the proximal gradient step
         $x\leftarrow S_{\eta\lambda}\bigl(x+\eta A\tp(b-Ax)\bigr)$,
-        $\eta=1/\lambda_{\max}(A\tp A)$ (largest eigenvalue), or FISTA.
+        $S_c(t)=\sign(t)\max(\abs t-c,0)$ on each coordinate, $\eta=\frac1L$
+        with $L$ the largest eigenvalue of $A\tp A$, or FISTA.
         Cost: one product by $A$ and one by $A\tp$ per step.
   \item From the residual $r=b-Ax$ form the dual feasible point
-        $y=\min(1,\lambda/\max_j\abs{\inner{A_j}r})\,r$ and the gap
+        $y=\theta r$, with $t=\max_j\abs{\inner{A_j}r}$, $\theta=1$ if
+        $t\le\lambda$ and $\theta=\lambda/t$ if $t>\lambda$, and the gap
         $G=F(x)-D(y)$. Since $F(x)-\min F\le G$, stop when $G$ is below the
         tolerance.
   \item Now and then delete the columns with
         $\abs{\inner{A_j}y}+\norm{A_j}\sqrt{2G}<\lambda$.
 \end{steps}
-In floating-point arithmetic, use $G+\eps(\abs{F(x)}+\abs{D(y)})$ with, for
-instance, $\eps=10^{-12}$ in the test: a computed gap at the rounding level
-proves nothing.
+In floating-point arithmetic, replace $G$ in the test of step 4 by
+$G+\eps(\abs{F(x)}+\abs{D(y)})$ with, for instance, $\eps=10^{-12}$: a computed
+gap at the rounding level proves nothing
+(p.~\pageref*{book-models:pit:rounding} of the book).
 \innumbers{a random lasso with $N=\modelsRunN$, $n=\modelsRunDim$: after $100$
 iterations of FISTA the gap is $\modelsRunGapHundred$ and the rule keeps
 $\modelsRunKeptHundred$ features, those of the support
@@ -241,7 +246,8 @@ largest margin is the smallest norm.}
 
 \begin{essthm}[2]{The maximum-margin classifier and the closest points of the hulls}{models:prop:max-margin}
 Let $a_1,\dots,a_N\in\R^n$ have labels $b_i\in\{-1,1\}$, both occurring, and
-be linearly separable (by some pair $(x,\beta)$). The hard-margin problem has
+be linearly separable (by some pair $(x,\beta)$). The hard-margin problem,
+minimize $\frac12\norm x^2$ subject to $b_i(\inner{a_i}x+\beta)\ge1$, has
 exactly one solution $(\xs,\beta_\star)$; $\xs\ne0$, and
 $b_i(\inner{a_i}{\xs}+\beta_\star)=1$ for at least one point of each class.
 The largest margin of a separating pair is $\frac1{\norm{\xs}}$, attained only
@@ -265,7 +271,8 @@ for $\alpha\in\R^N$ (one multiplier per data point) let
   \Bigr\|^2=\sum_i\alpha_i-\tfrac12\sum_{i,j}\alpha_i\alpha_jb_ib_j
   \inner{a_i}{a_j} .
 \]
-The dual of the soft-margin problem with parameter $C>0$ is: maximize
+The dual of the soft-margin problem with parameter $C>0$
+(\bk{models:def:svm}) is: maximize
 $W(\alpha)$ subject to $0\le\alpha_i\le C$ for all $i$ and
 $\sum_i\alpha_ib_i=0$. The dual of the hard-margin problem is the same without
 the upper bound $C$. Weak duality: $W(\alpha)$ is at most the cost of every
@@ -298,7 +305,8 @@ stationarity condition is $\xs=w$.
 \begin{essthm}[3]{Support vectors}{models:thm:support-vectors}
 Let $a_1,\dots,a_N\in\R^n$ have labels $b_i\in\{-1,1\}$, both occurring, and
 $C>0$. Let $(\xs,\beta_\star)$, with its slacks, be a solution of the
-soft-margin problem, $\alpha$ a solution of its dual, and
+soft-margin problem (\bk{models:def:svm}), $\alpha$ a solution of its dual
+(\bk{models:thm:svm-dual}), and
 $t_i=b_i(\inner{a_i}{\xs}+\beta_\star)$. For every $i$,
 \[
   \alpha_i=0\Rightarrow t_i\ge1,\qquad
@@ -324,7 +332,8 @@ hyperplane, or misclassified, count with the largest weight allowed, $C$.}
 
 \begin{essex}[2]{Support vector machines by hand}{models:ex:soft-hand}
 In the plane, $a_1=(2,0)$, $a_2=(0,2)$, $a_3=(3,2)$ have the label $1$ and
-$a_4=(0,0)$ the label $-1$.
+$a_4=(0,0)$ the label $-1$. Put $t_i=b_i(\inner{a_i}{\xs}+\beta_\star)$ and
+$W(\alpha)=\sum_i\alpha_i-\frac12\norm{\sum_i\alpha_ib_ia_i}^2$.
 \begin{tight}
   \item \emph{Hard margin} (\bk{models:ex:hard-dual}): $\xs=(1,1)$,
         $\beta_\star=-1$, cost $1$, margin $\frac1{\sqrt2}$. The proof is the
@@ -356,8 +365,9 @@ occurring, and $C>0$ (or a hard margin for separable data).
         $t_i>1$ and $\alpha_i=C$ where $t_i<1$ (excluded for a hard margin).
   \item Find the other $\alpha_i$, in $[0,C]$ (or $\ge0$), from
         $\sum_i\alpha_ib_ia_i=x$ and $\sum_i\alpha_ib_i=0$. If they exist,
-        $(x,\beta)$ and $\alpha$ are optimal, and $W(\alpha)$ equals the
-        primal cost; if not, the guess was wrong.
+        $(x,\beta)$ and $\alpha$ are optimal, and the dual cost
+        $\sum_i\alpha_i-\frac12\norm x^2$ equals the primal cost; if not, the
+        guess was wrong.
 \end{steps}
 On a computer, the dual is a quadratic problem in $N$ unknowns, for an
 interior-point method or ADMM (p.~\pageref*{book-models:par:admm} of the
@@ -368,7 +378,8 @@ book).
 
 \begin{essthm}[2]{Representer theorem}{models:thm:representer}
 Let $k$ be a positive definite kernel on a set $\mathcal X$: symmetric, with
-positive semidefinite Gram matrices $(k(a_i,a_j))_{i,j}$. Let $\mathcal H$ be
+positive semidefinite Gram matrix $(k(a_i,a_j))_{i,j}$ for every finite family
+of points $a_i$. Let $\mathcal H$ be
 the Hilbert space of functions on $\mathcal X$ with reproducing kernel $k$,
 that is, $k_t=k(t,\cdot)\in\mathcal H$ and $f(t)=\inner f{k_t}_{\mathcal H}$
 for all $f\in\mathcal H$ and $t\in\mathcal X$. Let
@@ -402,7 +413,7 @@ $f_\star=\sum_i\alpha_ib_ik(a_i,\cdot)$, for every dual solution $\alpha$. The
 three implications and the certificate of \bk{models:thm:support-vectors} hold
 with $t_i=b_i(f_\star(a_i)+\beta_\star)$. Kernels on $\R^n$: $\inner st$,
 $(c+\inner st)^p$ with $c\ge0$ and $p$ a positive integer,
-$e^{-\norm{s-t}^2/(2\sigma^2)}$.
+$e^{-\norm{s-t}^2/(2\sigma^2)}$ with $\sigma>0$.
 \innumbers{exclusive or: $(1,1),(-1,-1)$ with the label $1$, $(1,-1),(-1,1)$
 with the label $-1$, no separating line. With $k(s,t)=(1+\inner st)^2$ and
 $C>\frac18$: $\alpha_i=\frac18$, $\beta_\star=0$, and $f_\star(a)$ is the
@@ -440,12 +451,17 @@ product of the two coordinates of $a$ (\bk{models:ex:xor}).}
 \begin{essexercises}
 \begin{tight}
   \item \exr{models:exr:lasso-hand}: a whole path by hand,
-        $A_1=(1,1)$, $A_2=(0,1)$, $b=(3,1)$; a feature with a positive
-        correlation with $b$ enters with a negative coefficient (\stars{3}).
+        $A_1=(1,1)$, $A_2=(0,1)$, $b=(3,1)$: $0$ for $\lambda\ge4$,
+        $(\frac{4-\lambda}2,0)$ for $\frac23\le\lambda\le4$,
+        $(3-2\lambda,3\lambda-2)$ for $\lambda\le\frac23$; the second feature,
+        with a positive correlation with $b$, enters with a negative
+        coefficient (\stars{3}).
   \item \exr{models:exr:monotone}: when $\lambda$ increases, $\norm x_1$ does
         not increase and $\norm{Ax-b}$ does not decrease (\stars{2}).
   \item \exr{models:exr:static}: the screening rule at $x=0$, before any
-        iteration (\stars{1}).
+        iteration, for $0<\lambda<\lambda_{\max}$: the feature $j$ is deleted
+        when $\abs{\inner{A_j}b}<\lambda_{\max}-\norm{A_j}\norm b\,
+        \frac{\lambda_{\max}-\lambda}\lambda$ (\stars{1}).
   \item \exr{models:exr:elastic}: the elastic net, penalty
         $\lambda\norm x_1+\frac c2\norm x^2$ with $c>0$: one minimizer,
         $\frac1{1+c}S_\lambda(\inner{A_j}b)$ for orthonormal features, equal
@@ -454,7 +470,8 @@ product of the two coordinates of $a$ (\bk{models:ex:xor}).}
         points; the penalized minimizer tends to $+\infty$ as $\lambda\to0$
         for separable data (\stars{2}).
   \item \exr{models:exr:svm-hand}: hard and soft margins on the line for the
-        points $-1$ (label $-1$), $1$ and $3$ (label $1$): $\xs=\min(2C,1)$
+        points $-1$ (label $-1$), $1$ and $3$ (label $1$): $(\xs,\beta_\star)
+        =(1,0)$ for the hard margin, $\xs=\min(2C,1)$ for the soft one
         (\stars{3}).
   \item \exr{models:exr:hull-dual}: the hard-margin dual is the closest-point
         problem of the two hulls; its value is $2/\delta^2$, $\delta$ the
@@ -462,7 +479,9 @@ product of the two coordinates of $a$ (\bk{models:ex:xor}).}
   \item \exr{models:exr:kernel-line}: $-1,0,1$ with the labels $1,-1,1$ and
         the kernel $(1+st)^2$: $f_\star(t)+\beta_\star=2t^2-1$ for $C>2$
         (\stars{2}).
-  \item \exr{models:exr:kernel-ridge}: kernel ridge regression,
-        $c=(K+\lambda I)^{-1}b$ (\stars{2}).
+  \item \exr{models:exr:kernel-ridge}: kernel ridge regression, minimize
+        $\frac12\sum_i(f(a_i)-b_i)^2+\frac\lambda2\norm f_{\mathcal H}^2$: the
+        only solution is $f=\sum_jc_jk(a_j,\cdot)$ with
+        $c=(K+\lambda I)^{-1}b$, $K$ the Gram matrix (\stars{2}).
 \end{tight}
 \end{essexercises}
