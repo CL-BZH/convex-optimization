@@ -515,9 +515,9 @@ for eps in np.geomspace(0.03, 30, 61):
     assert -1e-10 <= cost - OT3 <= eps * (KLstar - klp) + 1e-10
     assert -1e-10 <= val - OT3 <= eps * KLstar + 1e-10
     assert KLstar <= min(Ha, Hb) + 1e-12 <= np.log(3) + 1e-12
-    rows.append([eps, max(cost - OT3, 1e-16), val - OT3, eps * np.log(3),
-                 eps * KLstar, indep3 - cost])
-write_dat("transport-gap.dat", "eps gapcost gapval bound sharp toindep", rows)
+    # below 1e-10 the excess cost is of the size of the rounding errors
+    rows.append([eps, max(cost - OT3, 1e-10), val - OT3, eps * np.log(3)])
+write_dat("transport-gap.dat", "eps gapcost gapval bound", rows, fmt="%.3g")
 for eps, tag in [(0.5, "Half"), (0.1, "Tenth")]:
     _, _, P = solve_eps(a3, b3, C3, eps)
     macro("GapCost" + tag, np.sum(C3 * P) - OT3, 5)
@@ -707,15 +707,18 @@ sink_eps = [2.0, 1.0, 0.5]
 for idx, eps in enumerate(sink_eps):
     iters = [10, 16, 30][idx]
     rows, lam, d0 = sinkhorn_report(a3, b3, C3, eps, iters)
-    rows = [r for r in rows if r[1] > 1e-13]
+    # rows whose distance is far above the rounding errors (so that the
+    # printed digits do not depend on the machine)
+    rows = [r for r in rows if r[1] > 1e-9]
     write_dat("transport-sink-%s.dat" % "abc"[idx],
-              "k du dv bound l1 dm logerr", rows)
+              "k du bound", [[r[0], r[1], r[3]] for r in rows], fmt="%.4g")
     tag = "ABC"[idx]
     macro("SinkLam" + tag, lam, 4)
     macro("SinkLamSq" + tag, lam ** 2, 4)
     macro("SinkEta" + tag, eta_of(np.exp(-C3 / eps)), 1)
     # observed rate: geometric mean of the ratios du_{k+1}/du_k
     obs = (rows[-1][1] / rows[2][1]) ** (1.0 / (len(rows) - 3))
+    macro("SinkLast" + tag, rows[-1][0])
     macro("SinkObs" + tag, obs, 4)
     macro("SinkDzero" + tag, d0, 4)
     assert obs <= lam ** 2

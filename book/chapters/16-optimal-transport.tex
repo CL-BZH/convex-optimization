@@ -843,11 +843,13 @@ $\alpha_3=\min(3,-1,-3)=-3$, the prices of
 Let $x\ne y$ be two points of $\R^r$. The measures $\delta_x$ and
 $\delta_y$ put all their mass at different points, and a comparison of
 weights point by point finds them as different as two probability
-measures can be, whether $y$ is next to $x$ or far away: their total
-variation distance is the largest possible, and the Kullback--Leibler
-divergence between them is not even defined, since
-$\KL pq$ of \cref{conjugates:ex:pinsker} requires $q_i>0$ wherever
-$p_i>0$. The transport problem between $\delta_x$ and $\delta_y$ has
+measures can be, whether $y$ is next to $x$ or far away: half the sum of
+the absolute differences of their weights (their \emph{total
+variation distance}) is $1$, the largest possible value, and the
+Kullback--Leibler divergence $\KL pq$ of
+\cref{conjugates:ex:pinsker} is not defined for them, since it
+requires $q_i>0$ for all $i$ and the weight that $\delta_y$ gives to
+$x$ is $0$. The transport problem between $\delta_x$ and $\delta_y$ has
 one plan only, the $1\times1$ matrix $(1)$, and if the cost of a route
 is its length the least cost is $\norm{x-y}$: small when the points
 are close. Taking a power of the length as the cost of a route gives
@@ -1074,8 +1076,9 @@ $T_{135}=\frac12$, and $S_{14}=S_{15}=\frac12$
 (\cref{transport:fig:gluing}). For $p=1$:
 $W_1(\mu,\nu)=\frac12(1+2)=1.5$; the cost of $Q$ is
 $\frac12(2+2)=2$, and so is the cost $\frac12(3+1)$ of the other
-extreme plan from $\nu$ to $\omega$, so $W_1(\nu,\omega)=2$; and the
-glued plan costs $\frac12(3+4)=3.5=1.5+2$. Here $\mu$ has a single
+extreme plan from $\nu$ to $\omega$, so $W_1(\nu,\omega)=2$ (the
+cost is affine on the segment of the plans, as in
+\cref{transport:ex:two-points}); and the glued plan costs $\frac12(3+4)=3.5=1.5+2$. Here $\mu$ has a single
 point, so $S$ is the only plan from $\mu$ to $\omega$ and
 $W_1(\mu,\omega)=3.5$: the triangle inequality is an equality, as
 expected for points met in this order on a line.
@@ -1261,9 +1264,11 @@ the corner sums:
 \[
   P_{ij}=G_{ij}-G_{i-1,j}-G_{i,j-1}+G_{i-1,j-1} ,
 \]
-because the right-hand side counts the entry $(k,l)$ with the
-coefficient $1$ if $k=i$ and $l=j$, and with the coefficient $1-1=0$
-or $1-1-1+1=0$ otherwise. By Step~3 the right-hand side is the same
+because the right-hand side counts the entry $(i,j)$ once, an entry
+$(k,l)$ with $k<i$ and $l<j$ with the coefficient $1-1-1+1=0$, an
+entry with $k=i$, $l<j$ or with $k<i$, $l=j$ with the coefficient
+$1-1=0$, and no other entry, since the other entries belong to none
+of the four corners. By Step~3 the right-hand side is the same
 for every plan without crossing; so there is at most one such plan,
 and by Step~2 there is one, $\bar P$, which is optimal. It remains to
 compute it. Write $s_0=\hat a_{i-1}\le s_1=\hat a_i$ and
@@ -3157,7 +3162,7 @@ $\eps$; the example that follows gives the numbers.
 \centering
 \begin{tikzpicture}
 \begin{semilogyaxis}[width=12cm, height=6.4cm, xmin=0, xmax=30,
-    ymin=1e-12, ymax=30, xlabel={iteration $k$},
+    ymin=1e-9, ymax=30, xlabel={iteration $k$},
     ylabel={$d_H(u^{(k)},u_\star)$},
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[bookaccent, very thick] table[x=k, y=du]
@@ -3173,11 +3178,11 @@ $\eps$; the example that follows gives the numbers.
   \addplot[bookexample, thick, densely dashed] table[x=k, y=bound]
     {figures/transport-sink-c.dat};
   \node[font=\scriptsize, bookaccent, anchor=west]
-    at (axis cs:6.2,1e-9) {$\eps=2$};
+    at (axis cs:3.2,3e-7) {$\eps=2$};
   \node[font=\scriptsize, bookdef, anchor=west]
-    at (axis cs:13.3,1e-9) {$\eps=1$};
+    at (axis cs:11.2,3e-7) {$\eps=1$};
   \node[font=\scriptsize, bookexample, anchor=west]
-    at (axis cs:24.5,1e-7) {$\eps=0.5$};
+    at (axis cs:24.5,3e-6) {$\eps=0.5$};
 \end{semilogyaxis}
 \end{tikzpicture}
 \caption{Sinkhorn's algorithm on the bakeries. Solid lines: the
@@ -3208,9 +3213,9 @@ $3$ & $\trSinkDuthree$ & $\trSinkBdthree$ & $\trSinkLonethree$\\
 \end{tabular}
 \end{center}
 The distances are below the bounds, and they decrease much faster:
-over the iterations shown in \cref{transport:fig:sinkhorn} the
-distance is multiplied at each iteration by about $\trSinkObsB$ on
-average, where the theorem guarantees $\tau^2\approx\trSinkLamSqB$.
+from the iteration $3$ to the iteration $\trSinkLastB$, the last one
+shown in \cref{transport:fig:sinkhorn}, the distance is multiplied at
+each iteration by about $\trSinkObsB$ on average, where the theorem guarantees $\tau^2\approx\trSinkLamSqB$.
 The figure shows the same comparison for $\eps=2$ (observed factor
 $\trSinkObsA$, guaranteed $\trSinkLamSqA$) and for $\eps=0.5$
 (observed $\trSinkObsC$, guaranteed $\trSinkLamSqC$). All the
@@ -3232,8 +3237,8 @@ $1-\tau^2=\frac{4\sqrt\gamma}{(\sqrt\gamma+1)^2}$ is then of the
 order of $4/\sqrt{\gamma}$. For the bakeries,
 $1-\tau^2\approx\trGapOne$ for $\eps=1$ but
 $1-\tau^2\approx\trGapSixteenth$ for $\eps=\frac1{16}$: the
-theorem then guarantees a gain of one part in $10^{20}$ per
-iteration. The algorithm does much better on this example (it brings
+theorem then guarantees a gain of less than one part in $10^{20}$
+per iteration. The algorithm does much better on this example (it brings
 the error $\sum_i\abs{\rho^{(k)}_i-a_i}$ below $10^{-8}$ in
 $\trItersOne$ iterations for $\eps=1$ and in $\trItersSixteenth$ for
 $\eps=\frac1{16}$), but not on every example: in
