@@ -89,7 +89,13 @@ absolute value, and for a vector $u\in\R^m$, $\diag(u)$ is the
 $m\times m$ diagonal matrix with the diagonal entries
 $u_1,\dots,u_m$. In this chapter the letters $\mu$ and $\nu$ denote
 measures, and $\alpha$, $\beta$ denote vectors of prices; the letter
-$\nu$ is not a multiplier here.
+$\nu$ is not a multiplier here. Other letters change their meaning too:
+$a$ and $b$ are vectors of masses, with coordinates $a_i$ and $b_j$, and
+no longer the data points and the labels of
+\cref{ch:stochastic,ch:models}; and $m$ is the number of sources, not a
+constant of strong convexity. As in \cref{ch:models}, the number of an
+iteration is a superscript in parentheses, $u^{(k)}$, because $u_i$ is a
+coordinate.
 
 \section{The transport problem}
 \label{transport:sec:problem}
@@ -423,8 +429,9 @@ by columns, gives
   \sum_{i=1}^mP_{in}=\sum_{i,j}P_{ij}-\sum_{j=1}^{n-1}\sum_{i}P_{ij}
   =\sum_ia_i-\sum_{j=1}^{n-1}b_j=1-(1-b_n)=b_n ,
 \]
-which is the equation of the destination $n$. So $P\in\Pi(a,b)$. The
-converse is clear, and (iii) is proved.
+which is the equation of the destination $n$. So $P\in\Pi(a,b)$.
+Conversely, a matrix of $\Pi(a,b)$ satisfies all the $m+n$ equations, in
+particular the $m+n-1$ remaining ones. This proves (iii).
 
 \emph{Step 6: (iv).} By Steps~1 and~5, the transport problem is the
 program in standard form with the matrix $\bar A_{m,n}$, which has
@@ -512,8 +519,11 @@ changing place costs $1$),
 \]
 which is smallest at $t=0.5$: the optimal plan is $P(0.5)$ and
 $\mathrm{OT}(a,b)=0.1$. Only the mass $0.1$ that the first source has
-in excess moves (\cref{transport:fig:segment}).
+in excess moves.
 \end{example}
+
+\bookroom{6.8cm}
+\Cref{transport:fig:segment} shows the cost along this segment.
 
 \begin{figure}[H]
 \centering
@@ -1262,16 +1272,16 @@ Let $P\in\Pi(a,b)$ have no crossing, and for $0\le i\le m$,
 $0\le j\le n$ let $G_{ij}=\sum_{k\le i}\sum_{l\le j}P_{kl}$ be the
 mass of the upper left corner of size $i\times j$ ($G_{ij}=0$ if
 $i=0$ or $j=0$). We claim $G_{ij}=\min(\hat a_i,\hat b_j)$. First,
-$G_{ij}\le\sum_{k\le i}\sum_{l=1}^nP_{kl}=\hat a_i$ and in the same
-way $G_{ij}\le\hat b_j$. Suppose that $G_{ij}<\hat a_i$ and
-$G_{ij}<\hat b_j$. Since the rows $1,\dots,i$ carry the mass
-$\hat a_i>G_{ij}$, some entry $P_{kl}$ with $k\le i$ and $l>j$ is
-positive. Since the columns $1,\dots,j$ carry the mass
-$\hat b_j>G_{ij}$, some entry $P_{\tilde k\tilde l}$ with
-$\tilde k>i$ and $\tilde l\le j$ is positive. Then $k<\tilde k$ and
-$\tilde l<l$: the plan has a crossing, a contradiction. So
-$G_{ij}=\hat a_i$ or $G_{ij}=\hat b_j$, and with the two upper
-bounds, $G_{ij}=\min(\hat a_i,\hat b_j)$.
+$G_{ij}\le\sum_{k\le i}\sum_{l=1}^nP_{kl}=\hat a_i$ and
+$G_{ij}\le\sum_{l\le j}\sum_{k=1}^mP_{kl}=\hat b_j$. Suppose that
+$G_{ij}<\hat a_i$ and $G_{ij}<\hat b_j$. Since the rows $1,\dots,i$
+carry the mass $\hat a_i>G_{ij}$, some entry $P_{kl}$ with $k\le i$ and
+$l>j$ is positive. Since the columns $1,\dots,j$ carry the mass $\hat
+b_j>G_{ij}$, some entry $P_{\tilde k\tilde l}$ with $\tilde k>i$ and
+$\tilde l\le j$ is positive. Then $k<\tilde k$ and $\tilde l<l$: the
+plan has a crossing, a contradiction. So $G_{ij}=\hat a_i$ or
+$G_{ij}=\hat b_j$, and with the two upper bounds,
+$G_{ij}=\min(\hat a_i,\hat b_j)$.
 
 \emph{Step 4: the plan without crossing is the monotone plan.} For
 $1\le i\le m$ and $1\le j\le n$, the entry $P_{ij}$ is recovered from
@@ -1653,8 +1663,8 @@ sit at extreme points of $\Pi(a,b)$, they may jump from one extreme
 point to another when the data change slightly, and there may be
 several of them. A classical remedy is to add to the cost a strictly
 convex function, multiplied by a small number $\eps>0$: the solution
-becomes unique, moves continuously, and, for a well-chosen function,
-can be computed by a very simple iteration.
+becomes unique and, for a well-chosen function, can be computed by a
+very simple iteration.
 
 The function chosen here measures how far a plan is from the
 independent plan $ab\tp$, the plan that ignores the costs. The
@@ -1881,7 +1891,11 @@ and the positive vectors $u_i=a_ie^{\alpha_i/\eps}$,
 $v_j=b_je^{\beta_j/\eps}$, it reads
 $P^{\alpha,\beta}_{ij}=u_iK_{ij}v_j$, that is,
 $P^{\alpha,\beta}=\diag(u)\,K\,\diag(v)$: the kernel with its row $i$
-multiplied by $u_i$ and its column $j$ multiplied by $v_j$.
+multiplied by $u_i$ and its column $j$ multiplied by $v_j$. (This
+kernel is not one of the positive definite kernels of
+\cref{models:sec:kernels}: the matrix $K$ need not be square or
+symmetric, and the only property used here is that its entries are
+positive.)
 Conversely, for $u\in\R^m_{>0}$ and $v\in\R^n_{>0}$ the matrix
 $\diag(u)K\diag(v)$ is $P^{\alpha,\beta}$ for the prices
 \begin{equation}
@@ -2474,8 +2488,24 @@ According to J.~Weed (\emph{An explicit analysis of the entropic
 penalty in linear programming}, Conference on Learning Theory, 2018,
 \S1.1), they show, under mild conditions, that the regularized solution
 approaches its limit exponentially fast in $1/\eps$; Weed's article
-gives a proof with explicit constants. We have not used these two articles.
+gives a proof with explicit constants. We have not used these two
+articles.
 \end{remark}
+
+\paragraph{The entropy as a barrier.}
+The path $\eps\mapsto P_\eps$ resembles the central path of
+\cref{ch:interior}, with $\eps$ in the role of $\frac1t$. There a
+barrier is added to $t$ times the cost, the points of the path are in
+the interior of the feasible set, their cost does not increase with $t$,
+and this cost exceeds the optimal value by at most $\frac\theta t$, where
+$\theta$ is the parameter of the barrier
+(\cref{interior:prop:central-path}). Here the entries of $P_\eps$ are
+positive, its cost does not increase when $\eps$ decreases
+(\cref{transport:prop:limit}(ii)), and this cost exceeds the
+optimal value by at most $\eps\log\min(m,n)$. The difference is in the
+computation: a central point is reached by Newton steps, that is, by
+solving linear systems; $P_\eps$ is reached by the row and column
+corrections of \cref{transport:sec:sinkhorn}.
 
 \begin{figure}[H]
 \centering
