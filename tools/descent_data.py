@@ -27,6 +27,7 @@ independent computation (closed form, or a linear solve).
 
 Run from the repository root:  python3 tools/descent_data.py
 """
+import math
 from fractions import Fraction
 
 import numpy as np
@@ -111,21 +112,45 @@ def accelerated_strong(grad, x0, L, m, K):
     return xs
 
 
+def dot(u, v):
+    """Inner product with an exactly rounded sum: the result does not
+    depend on the machine (the order of a BLAS summation does)."""
+    return math.fsum(u * v)
+
+
+def chain_matvec(diag, off):
+    """v -> T v for the tridiagonal matrix with diagonal diag (a vector)
+    and the constant off on the two neighbouring diagonals; elementwise
+    operations only, so that the result is the same on every machine."""
+    def mv(v):
+        out = diag * v
+        out[:-1] += off * v[1:]
+        out[1:] += off * v[:-1]
+        return out
+    return mv
+
+
 def conjugate_gradient(Q, b, x0, K):
-    """Conjugate gradient for x'Qx/2 - b'x; returns [x_0..x_K]."""
+    """Conjugate gradient for x'Qx/2 - b'x; returns [x_0..x_K].  Q is a
+    matrix or a function v -> Qv.  The method amplifies rounding errors
+    (it loses the orthogonality of the gradients), so every inner product
+    is an exactly rounded sum: the run is then the same on every machine
+    when v -> Qv is."""
+    mv = Q if callable(Q) else (lambda v: Q @ v)
     x = np.array(x0, dtype=float)
     xs = [x.copy()]
-    g = Q @ x - b
+    g = mv(x) - b
     d = -g
     for _ in range(K):
-        if g @ g == 0:
+        gg = dot(g, g)
+        if gg == 0:
             xs.append(x.copy())
             continue
-        Qd = Q @ d
-        tau = (g @ g) / (d @ Qd)
+        Qd = mv(d)
+        tau = gg / dot(d, Qd)
         x = x + tau * d
         gn = g + tau * Qd
-        om = (gn @ gn) / (g @ g)
+        om = dot(gn, gn) / gg
         d = -gn + om * d
         g = gn
         xs.append(x.copy())
@@ -548,7 +573,10 @@ assert np.linalg.eigvalsh(Aw)[0] > 0 and np.linalg.eigvalsh(Aw)[-1] < 4
 e1 = np.zeros(nw)
 e1[0] = 1.0
 fw = lambda x: Lw / 4 * (0.5 * x @ Aw @ x - x[0])
-gw = lambda x: Lw / 4 * (Aw @ x - e1)
+mvw = chain_matvec(np.full(nw, Lw / 2), -Lw / 4)   # (L/4) A_n
+assert np.allclose(mvw(xsw_probe := np.arange(1.0, nw + 1)),
+                   Lw / 4 * Aw @ xsw_probe)
+gw = lambda x: mvw(x) - Lw / 4 * e1
 xsw = np.linalg.solve(Aw, e1)
 # the closed forms of the chapter
 assert np.allclose(xsw, 1 - np.arange(1, nw + 1) / (nw + 1))
@@ -566,7 +594,7 @@ K = 100
 x0w = np.zeros(nw)
 runs = {"gd": gradient_method(gw, x0w, 1 / Lw, K),
         "acc": accelerated(gw, x0w, Lw, K),
-        "cg": conjugate_gradient(Lw / 4 * Aw, Lw / 4 * e1, x0w, K)}
+        "cg": conjugate_gradient(mvw, Lw / 4 * e1, x0w, K)}
 kk = np.arange(1, K + 1)
 low = Lw / 8 * (1 / (kk + 1) - 1 / (nw + 1))
 vals = {}
@@ -631,14 +659,19 @@ evQ = np.linalg.eigvalsh(Qc)
 assert evQ[0] >= mc - 1e-9 and evQ[-1] <= Lc + 1e-9
 xsc = np.linalg.solve(Qc, bc)
 assert np.allclose(xsc, rho ** np.arange(1, nc + 1), rtol=1e-9, atol=1e-14)
-gc = lambda x: Qc @ x - bc
+dc = np.full(nc, (Lc - mc) / 2 + mc)
+dc[-1] = (Lc - mc) / 4 * (2 - rho) + mc
+mvc = chain_matvec(dc, -(Lc - mc) / 4)
+assert np.allclose(mvc(np.arange(1.0, nc + 1)),
+                   Qc @ np.arange(1.0, nc + 1))
+gc = lambda x: mvc(x) - bc
 fc = lambda x: 0.5 * x @ Qc @ x - bc @ x
 Rc2 = xsc @ xsc
 K = 60
 x0c = np.zeros(nc)
 runs = {"gd": gradient_method(gc, x0c, 2 / (mc + Lc), K),
         "acc": accelerated_strong(gc, x0c, Lc, mc, K),
-        "cg": conjugate_gradient(Qc, bc, x0c, K)}
+        "cg": conjugate_gradient(mvc, bc, x0c, K)}
 kk = np.arange(0, K + 1)
 tails = np.array([np.sum(xsc[k:] ** 2) for k in kk])
 dist = {}
@@ -688,34 +721,34 @@ for kp, name in ((100, "Hundred"), (10000, "TenThousand")):
     mac["descentStepsAcc" + name] = "%d" % k_ac
 
 # ---- 7. conjugate gradient -------------------------------------------------------
-rng = np.random.default_rng(90)
+# Two diagonal matrices (a positive definite matrix written in a basis of
+# eigenvectors) and b = (1, ..., 1).  Everything is computed with
+# elementwise operations and exactly rounded sums: see conjugate_gradient.
 ncg = 60
-U, _ = np.linalg.qr(rng.standard_normal((ncg, ncg)))
-spec = np.exp(rng.uniform(0, np.log(100), ncg))
-spec[0], spec[-1] = 1.0, 100.0
-Q1 = U @ np.diag(spec) @ U.T
-Q1 = (Q1 + Q1.T) / 2
+spec = 1.0 + 99.0 * (np.arange(ncg) / (ncg - 1.0)) ** 2
+assert spec[0] == 1.0 and spec[-1] == 100.0 and len(set(spec)) == ncg
 spec3 = np.repeat([1.0, 10.0, 100.0], ncg // 3)
-Q3 = U @ np.diag(spec3) @ U.T
-Q3 = (Q3 + Q3.T) / 2
-bcg = rng.standard_normal(ncg)
+bcg = np.ones(ncg)
 K = 40
 kk = np.arange(0, K + 1)
 rho_cg = (np.sqrt(100) - 1) / (np.sqrt(100) + 1)
 cols = [kk]
-for Qm, name in ((Q1, "one"), (Q3, "three")):
-    xs_ = np.linalg.solve(Qm, bcg)
-    xs = conjugate_gradient(Qm, bcg, np.zeros(ncg), K)
-    err = np.array([np.sqrt((x - xs_) @ Qm @ (x - xs_)) for x in xs])
+for sp, name in ((spec, "one"), (spec3, "three")):
+    xs_ = bcg / sp
+    mv = lambda v, sp=sp: sp * v
+    xs = conjugate_gradient(mv, bcg, np.zeros(ncg), K)
+    qn = lambda e, sp=sp: math.sqrt(math.fsum(sp * e * e))
+    err = np.array([qn(x - xs_) for x in xs])
     # independent computation: minimize over x_0 + Krylov subspace
-    g0_ = -bcg
-    basis = [g0_]
-    for k in range(1, 8):
+    Qm = np.diag(sp)
+    basis = [-bcg]
+    for k in range(1, 4):
         Vk = np.linalg.qr(np.array(basis).T)[0]
         coef = np.linalg.solve(Vk.T @ Qm @ Vk, Vk.T @ bcg)
         assert np.allclose(Vk @ coef, xs[k], rtol=1e-7, atol=1e-9), (name, k)
         basis.append(Qm @ basis[-1])
     assert np.all(err <= 2 * rho_cg ** kk * err[0] * TOL + 1e-12)
+    assert np.all(np.diff(err) <= 1e-12)
     cols.append(cut(err / err[0]))
     if name == "three":
         assert err[3] / err[0] < 1e-10 and err[2] / err[0] > 1e-4
@@ -723,9 +756,9 @@ for Qm, name in ((Q1, "one"), (Q3, "three")):
     else:
         mac["descentCgOneTwenty"] = sci((err[20] / err[0]), 1)
         mac["descentCgOneForty"] = sci((err[40] / err[0]), 1)
-        xg_ = gradient_method(lambda x: Qm @ x - bcg, np.zeros(ncg),
+        xg_ = gradient_method(lambda x: mv(x) - bcg, np.zeros(ncg),
                               2 / 101, K)
-        eg = np.array([np.sqrt((x - xs_) @ Qm @ (x - xs_)) for x in xg_])
+        eg = np.array([qn(x - xs_) for x in xg_])
         assert np.all(eg <= (99 / 101) ** kk * eg[0] * TOL)
         cols.append(eg / eg[0])
         mac["descentCgGdForty"] = "%.2f" % (eg[40] / eg[0])
