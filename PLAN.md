@@ -162,7 +162,7 @@ Statements, proofs, examples and exercises are our own.
 | Conjugate Functions | written | written | done | - |
 | Linear Programs | written | written | done | - |
 | Lagrangian Duality | written | written | done | - |
-| Fenchel Duality and Conic Programs | written | written | in progress | - |
+| Fenchel Duality and Conic Programs | written | written | done | - |
 | Gradient Descent, Lower Bounds, Acceleration | planned | - | - | - |
 | Subgradient Methods and Mirror Descent | planned | - | - | - |
 | Proximal Methods | planned | - | - | - |
