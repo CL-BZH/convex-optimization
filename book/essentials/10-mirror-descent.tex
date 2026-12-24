@@ -1,0 +1,417 @@
+% Essentials of Chapter 10: Subgradient Methods and Mirror Descent
+\input{figures/mirror-data}%
+\esschapter{ch:mirror}{Subgradient Methods and Mirror Descent}{Without a
+gradient, one moves against a subgradient. The values can increase, but the
+distance to a minimizer is under control, and with steps of the order
+$\frac1{\sqrt k}$ the best and the averaged iterates have an error at most
+$\frac{RG}{\sqrt k}$. No method that combines subgradients does better in
+large dimension. Mirror descent replaces the squared Euclidean distance by a
+Bregman divergence that fits the constraint set: on the simplex, the entropy
+replaces the factor $\sqrt n$ of the dimension by $\sqrt{\log n}$.}
+
+In this chapter $x_0,x_1,\dots$ are the iterates, $i$ counts the steps, and
+$k$ is the total number of steps. After $k$ steps of sizes $\eta_i$,
+$f^{\mathrm{best}}_k=\min_{0\le i<k}f(x_i)$ is the best value,
+$\bar x_k=\frac1k\sum_{i<k}x_i$ the average, and
+$\hat x_k=\sum_{i<k}\eta_ix_i/\sum_{i<k}\eta_i$ the weighted average. A
+\emph{subgradient} of $f$ at $x$ is a vector $g$ with
+$f(y)\ge f(x)+\inner g{y-x}$ for all $y$; their set is $\subd f(x)$.
+
+\esssection{The projected subgradient method}
+
+\begin{essdef}[2]{Standing hypotheses}{mirror:def:setting}
+The problem is to minimize $f$ over $X$. The pair $(f,X)$ satisfies the
+standing hypotheses if $f\colon\R^n\to\Rx$ is proper and convex, $X\subset\dom
+f$ is non-empty, closed and convex, $\subd f(x)\ne\varnothing$ for every
+$x\in X$, and $f$ has a minimizer $\xs$ over $X$; then $\fs=f(\xs)$. The third
+condition holds when $f$ is finite on $\R^n$. The conditions can fail:
+$-\sqrt y$ on $[0,1]$ has no subgradient at $0$, and $e^y$ has no minimizer
+over $\R$ (\bk{mirror:ex:setting}).
+\end{essdef}
+
+\begin{essthm}[3]{Basic inequality}{mirror:lem:step}
+Let $(f,X)$ satisfy the standing hypotheses \bk{mirror:def:setting}, $x_i\in
+X$, $g_i\in\subd f(x_i)$, $\eta_i>0$ and $x_{i+1}=\proj X(x_i-\eta_ig_i)$,
+with $\proj X$ the Euclidean projection on $X$. For every $y\in X$,
+\[
+  \norm{x_{i+1}-y}^2\le\norm{x_i-y}^2-2\eta_i\bigl(f(x_i)-f(y)\bigr)
+  +\eta_i^2\norm{g_i}^2 .
+\]
+Adding over $i<k$ (\bk{mirror:prop:master}):
+\[
+  \max\bigl\{f^{\mathrm{best}}_k,f(\hat x_k)\bigr\}-f(y)\le
+  \frac{\norm{x_0-y}^2+\sum_{i<k}\eta_i^2\norm{g_i}^2}{2\sum_{i<k}\eta_i} .
+\]
+\inwords{a short step brings the point closer to every point $y$ that is
+better than $x_i$, even when the value $f$ increases.}
+\end{essthm}
+
+\begin{essproof}[2]{The basic inequality}{mirror:lem:step}
+In the setting of \bk{mirror:lem:step}: the projection is $1$-Lipschitz and
+$\proj X(y)=y$, so $\norm{x_{i+1}-y}\le\norm{x_i-\eta_ig_i-y}$. Expand the
+square: $\norm{x_i-y}^2-2\eta_i\inner{g_i}{x_i-y}+\eta_i^2\norm{g_i}^2$. The
+subgradient inequality at $y$ gives $\inner{g_i}{x_i-y}\ge f(x_i)-f(y)$. In
+the sum over $i$ the squared distances cancel in pairs; the weighted mean of
+the errors $f(x_i)-f(y)$ is at least the smallest one, and at least
+$f(\hat x_k)-f(y)$ by Jensen's inequality.
+\end{essproof}
+
+\bookroom{10\baselineskip}
+\begin{essmethod}[3]{projected subgradient method}
+\emph{Input:} $(f,X)$ with the standing hypotheses \bk{mirror:def:setting},
+$x_0\in X$, a number of steps $k$, and numbers $R,G>0$ with
+$\norm{x_0-\xs}\le R$ and $\norm{g_i}\le G$ for the subgradients used
+(\bk{mirror:def:subgradient-method}).
+\begin{steps}
+  \item For $i=0,\dots,k-1$: take any $g_i\in\subd f(x_i)$ and set
+        $x_{i+1}=\proj X(x_i-\eta g_i)$ with $\eta=\frac R{G\sqrt k}$.
+  \item Keep the best value met and the running average of the points.
+\end{steps}
+\emph{Output:} the best iterate or $\bar x_k$, not the last iterate.
+\emph{Cost per step:} one subgradient and one projection on $X$.
+\emph{Guarantee:} an error at most $\frac{RG}{\sqrt k}$, whatever the
+dimension.
+\end{essmethod}
+
+\begin{essthm}[3]{Rate of the projected subgradient method}{mirror:thm:subgradient}
+Let $(f,X)$ satisfy the standing hypotheses \bk{mirror:def:setting}, let
+$(x_i)$ be produced by the projected subgradient method, and let $R,G>0$ with
+$\norm{x_0-\xs}\le R$ and $\norm{g_i}\le G$ for all the subgradients used.
+\begin{tight}
+  \item \emph{Constant step}, $k$ fixed in advance, $\eta_i=\frac R{G\sqrt k}$:
+        $f^{\mathrm{best}}_k-\fs\le\frac{RG}{\sqrt k}$ and
+        $f(\bar x_k)-\fs\le\frac{RG}{\sqrt k}$.
+  \item \emph{Decreasing step} $\eta_i=\frac R{G\sqrt{i+1}}$, for every
+        $k\ge1$: $f^{\mathrm{best}}_k-\fs$ and $f(\hat x_k)-\fs$ are at most
+        $\dfrac{RG(2+\log k)}{4(\sqrt{k+1}-1)}$. If the diameter of $X$ is at
+        most $d$, the steps $\frac d{G\sqrt{i+1}}$ give
+        $\frac{3dG}{2\sqrt k}$, without logarithm
+        (\exr{mirror:exr:bounded}).
+  \item \emph{Any steps} with $\eta_i\to0$ and $\sum_i\eta_i=+\infty$:
+        $f^{\mathrm{best}}_k\to\fs$ and $f(\hat x_k)\to\fs$
+        (\bk{mirror:cor:convergence}).
+\end{tight}
+\innumbers{for $f(y)=\abs{y_1}+3\abs{y_2}$, $x_0=(3,1)$ and $k=4$:
+$R=G=\sqrt{10}$, $\eta=\frac12$, the values are $6,4,5,3$, and
+$f^{\mathrm{best}}_4=f(\bar x_4)=3$ for the bound $5$
+(\bk{mirror:ex:planar}).}
+\end{essthm}
+
+\bookroom{12\baselineskip}
+\begin{essmethod}[2]{Polyak's step, when the minimum value is known}
+\emph{Input:} $(f,X)$ with the standing hypotheses \bk{mirror:def:setting},
+the number $\fs$ (for instance $\fs=0$ for a system known to be solvable), and
+$x_0\in X$. Neither $R$ nor $G$ nor $k$ is needed.
+\begin{steps}
+  \item If $f(x_i)=\fs$, stop: $x_i$ is a minimizer.
+  \item Otherwise take $g_i\in\subd f(x_i)$ and set
+        $\eta_i=\bigl(f(x_i)-\fs\bigr)/\norm{g_i}^2$,
+        $x_{i+1}=\proj X(x_i-\eta_ig_i)$.
+\end{steps}
+\emph{Output:} the best iterate. \emph{Cost per step:} one value, one
+subgradient, one projection. \emph{Guarantee} (\bk{mirror:prop:polyak}): the
+distance to every minimizer does not increase; if $\norm{g_i}\le G$ for all
+$i$, then $f^{\mathrm{best}}_k-\fs\le\frac{G\norm{x_0-\xs}}{\sqrt k}$, and
+$(x_i)$ converges to a minimizer.
+\end{essmethod}
+
+\bookroom{14\baselineskip}
+\begin{essmethod}[2]{subgradient method, strongly convex case}
+\emph{Input:} $(f,X)$ with the standing hypotheses \bk{mirror:def:setting},
+$f$ $m$-strongly convex for the Euclidean norm, the constant $m>0$, and
+$x_0\in X$.
+\begin{steps}
+  \item For $i=0,1,\dots,k$: take $g_i\in\subd f(x_i)$ and set
+        $x_{i+1}=\proj X(x_i-\eta_ig_i)$ with $\eta_i=\frac2{m(i+1)}$.
+\end{steps}
+\emph{Output:} $\tilde x_k=\sum_{i=1}^k\frac{2i}{k(k+1)}x_i$, where the late
+iterates weigh more, or the best iterate. \emph{Cost per step:} one
+subgradient and one projection. \emph{Guarantee}
+(\bk{mirror:thm:subgradient-strong}): if $\norm{g_i}\le G$ for $1\le i\le k$,
+\[
+  f(\tilde x_k)-\fs\le\frac{2G^2}{m(k+1)}\qquad\text{and}\qquad
+  \norm{x_{k+1}-\xs}^2\le\frac{4G^2}{m^2(k+1)} .
+\]
+A bound $G$ on all the subgradients over $X$ exists only if $X$ is bounded.
+\end{essmethod}
+
+\bookroom{21\baselineskip}
+\esssection{Why the rate cannot be improved}
+
+\begin{essthm}[3]{Lower bound for span methods}{mirror:thm:lower}
+An \emph{oracle} for a convex $f\colon\R^n\to\R$ chooses a subgradient
+$\gamma(x)\in\subd f(x)$ at each $x$; a \emph{span method} starts at $x_0=0$
+and has $x_i\in\spn\{\gamma(x_0),\dots,\gamma(x_{i-1})\}$. Let $k\ge1$,
+$n\ge k+1$ and $R,G>0$. For
+\[
+  f(x)=G\max_{1\le j\le k+1}x_j ,\qquad X=\{x\in\R^n:\norm x\le R\} ,
+\]
+and the oracle $\gamma(x)=Ge_j$, with $j$ the smallest index where the maximum
+is attained: the subgradients of $f$ have norm at most $G$,
+$\norm{x_0-\xs}=R$, and every span method has
+\[
+  f(x)-\fs\ge\frac{RG}{\sqrt{k+1}}\qquad\text{at every point }x\text{ of }
+  \spn\{\gamma(x_0),\dots,\gamma(x_{k-1})\} ,
+\]
+so also for $f^{\mathrm{best}}_k$ and the averages. The bound
+$\frac{RG}{\sqrt k}$ of the projected subgradient method, which is a span
+method on this ball, is therefore optimal up to the factor
+$\sqrt{k/(k+1)}\ge0.7$. For $m$-strongly convex functions, the rate
+$\frac{2G^2}{m(k+1)}$ is matched, up to the factor $16$, by the lower bound
+$\frac{G^2}{8m(k+1)}$ (\exr{mirror:exr:strong-lower}).
+\end{essthm}
+
+\begin{essproof}[2]{One new coordinate per subgradient}{mirror:thm:lower}
+In the setting of \bk{mirror:thm:lower}, at $x_0=0$ all the coordinates tie
+and the oracle answers $Ge_1$. If only the first $i\le k$ coordinates of $x$
+can be non-zero, the oracle answers one of $Ge_1,\dots,Ge_{i+1}$. So the span
+of the first $k$ answers lies in $\spn\{e_1,\dots,e_k\}$: there $x_{k+1}=0$
+(coordinate number $k+1$) and $f(x)\ge0$. On the ball, the largest of $k+1$
+coordinates is at least their mean, so $\fs=-\frac{RG}{\sqrt{k+1}}$, attained
+at $\xs=-\frac R{\sqrt{k+1}}(e_1+\dots+e_{k+1})$.
+\end{essproof}
+
+\esssection{Bregman divergences and mirror descent}
+
+\begin{essdef}[2]{Bregman divergence}{mirror:def:bregman}
+Let $\Phi\colon\R^n\to\Rx$ be proper and convex, with
+$U=\intr\dom\Phi\ne\varnothing$, and differentiable on $U$. For
+$x\in\dom\Phi$ and $y\in U$,
+\[
+  D_\Phi(x,y)=\Phi(x)-\Phi(y)-\inner{\nabla\Phi(y)}{x-y} ,
+\]
+the gap at $x$ between $\Phi$ and its tangent plane at $y$. The divergence is
+non-negative, $D_\Phi(y,y)=0$, and $D_\Phi$ is convex in its first argument
+(\bk{mirror:prop:bregman-basic}). Examples (\bk{mirror:ex:bregman}):
+\begin{tight}
+  \item $\Phi=\frac12\norm\cdot^2$: $D_\Phi(x,y)=\frac12\norm{x-y}^2$;
+  \item $\Phi(x)=\frac12\inner x{Qx}$, $Q$ symmetric positive definite:
+        $D_\Phi(x,y)=\frac12\inner{x-y}{Q(x-y)}$;
+  \item the entropy $\Phi(x)=\sum_jx_j\log x_j$ for $x\ge0$ (with
+        $0\log0=0$), $+\infty$ otherwise:
+        $D_\Phi(x,y)=\sum_j(x_j\log\frac{x_j}{y_j}-x_j+y_j)$, equal to the
+        Kullback--Leibler divergence $\KL xy=\sum_jx_j\log\frac{x_j}{y_j}$
+        when $\sum_jx_j=\sum_jy_j=1$.
+\end{tight}
+\end{essdef}
+
+\bookroom{12\baselineskip}
+\begin{essthm}[2]{Two facts on Bregman divergences}{mirror:prop:three-points}
+Let $\Phi$, $U$ and $D_\Phi$ be as in \bk{mirror:def:bregman}.
+\begin{tight}
+  \item \emph{Three-point identity.} For $x\in\dom\Phi$ and $y,z\in U$,
+        $D_\Phi(x,y)+D_\Phi(y,z)-D_\Phi(x,z)=
+        \inner{\nabla\Phi(z)-\nabla\Phi(y)}{x-y}$: the law of cosines for
+        $\Phi=\frac12\norm\cdot^2$.
+  \item \emph{Strong convexity} (\bk{mirror:prop:bregman-strong}). Let
+        $X\subset\dom\Phi$ be convex and $\Phi+\chf X$ be $m$-strongly convex
+        for a norm $\norm\cdot$ of $\R^n$, not necessarily Euclidean ($\chf X$
+        is $0$ on $X$ and $+\infty$ outside). Then
+        $D_\Phi(x,y)\ge\frac m2\norm{x-y}^2$ for $x\in X$ and $y\in X\cap U$.
+\end{tight}
+For the entropy on the simplex
+$\simplex n=\{x\in\R^n:x\ge0,\ \sum_jx_j=1\}$, $m=1$ for the norm
+$\norm\cdot_1$: this is Pinsker's inequality
+$\KL xy\ge\frac12\norm{x-y}_1^2$.
+\end{essthm}
+
+\begin{essdef}[2]{Mirror map}{mirror:def:mirror-map}
+Let $X\subset\R^n$ be non-empty, closed and convex, $\norm\cdot$ a norm on
+$\R^n$ and $m>0$. A function $\Phi\colon\R^n\to\Rx$ is a mirror map for $X$,
+$m$-strongly convex for $\norm\cdot$ on $X$, if
+\begin{tight}
+  \item (M1) $\Phi$ is proper, closed and convex, $U=\intr\dom\Phi$ is not
+        empty, and $\Phi$ is differentiable on $U$;
+  \item (M2) $X\subset\dom\Phi$ and $X\cap U\ne\varnothing$;
+  \item (M3) $\Phi+\chf X$ is $m$-strongly convex for $\norm\cdot$.
+\end{tight}
+Mirror descent asks moreover: (M4) for all $a\in X\cap U$ and $v\in\R^n$, the
+minimizer of $z\mapsto\inner vz+D_\Phi(z,a)$ over $X$, which exists and is
+unique by (M1) to (M3) (\bk{mirror:lem:prox}), belongs to $U$. Condition (M4)
+holds if $X\subset U$, or if the slope of $\Phi$ at each point of
+$X\setminus U$, towards every point of $X\cap U$, is $-\infty$
+(\bk{mirror:lem:steep}). The two cases to know: $\frac12\norm\cdot^2$ for
+every $X$ ($m=1$, Euclidean norm), and the entropy for $\simplex n$ ($m=1$,
+norm $\norm\cdot_1$).
+\end{essdef}
+
+\bookroom{17\baselineskip}
+\begin{essmethod}[2]{mirror descent}
+\emph{Input:} $(f,X)$ with the standing hypotheses \bk{mirror:def:setting}; a
+mirror map $\Phi$ for $X$, $m$-strongly convex for $\norm\cdot$ on $X$, with
+(M4) (\bk{mirror:def:mirror-map}); $x_0\in X\cap U$; a number of steps $k$;
+$B,G>0$ with $D_\Phi(\xs,x_0)\le B$ and $\dnorm{g_i}\le G$, where
+$\dnorm g=\max\{\inner gx:\norm x\le1\}$ is the dual norm.
+\begin{steps}
+  \item For $i=0,\dots,k-1$: take $g_i\in\subd f(x_i)$ and let $x_{i+1}$ be
+        the minimizer over $X$ of $z\mapsto\eta\inner{g_i}z+D_\Phi(z,x_i)$,
+        with $\eta=\frac1G\sqrt{\frac{2mB}k}$.
+\end{steps}
+\emph{Output:} the best iterate or $\bar x_k$. \emph{Cost per step:} one
+subgradient and one minimization over $X$, in closed form for a well-chosen
+$\Phi$. \emph{Guarantee} (\bk{mirror:thm:rate}):
+\[
+  f^{\mathrm{best}}_k-\fs\le G\sqrt{\frac{2B}{mk}}\qquad\text{and}\qquad
+  f(\bar x_k)-\fs\le G\sqrt{\frac{2B}{mk}} .
+\]
+For $\Phi=\frac12\norm\cdot^2$ and $B=\frac{R^2}2$ the method is the projected
+subgradient method, with the bound $\frac{RG}{\sqrt k}$
+(\bk{mirror:ex:rate-euclidean}).
+\end{essmethod}
+
+\begin{essthm}[1]{Three ways of writing the mirror step}{mirror:prop:step}
+Let $\Phi$ be a mirror map for $X$ with (M4) (\bk{mirror:def:mirror-map}),
+$x_i\in X\cap U$, $g_i\in\R^n$, $\eta_i>0$, and let $x_{i+1}$ be the minimizer
+over $X$ of $z\mapsto\eta_i\inner{g_i}z+D_\Phi(z,x_i)$.
+\begin{tight}
+  \item \emph{Optimality:} $x_{i+1}$ is the only $p\in X\cap U$ with
+        $\inner{\eta_ig_i+\nabla\Phi(p)-\nabla\Phi(x_i)}{z-p}\ge0$ for all
+        $z\in X$; if $x_{i+1}\in\intr X$, this reads
+        $\nabla\Phi(x_{i+1})=\nabla\Phi(x_i)-\eta_ig_i$.
+  \item \emph{Dual form:} $x_{i+1}=\nabla\cj{(\Phi+\chf X)}
+        (\nabla\Phi(x_i)-\eta_ig_i)$, with $\cj{(\Phi+\chf X)}$ the conjugate
+        of $\Phi+\chf X$.
+  \item \emph{Two steps:} if $w\in U$ satisfies
+        $\nabla\Phi(w)=\nabla\Phi(x_i)-\eta_ig_i$, then $x_{i+1}$ minimizes
+        $D_\Phi(\,\cdot\,,w)$ over $X$ (Bregman projection).
+\end{tight}
+\end{essthm}
+
+\bookroom{12\baselineskip}
+\begin{essproof}[2]{The rate of mirror descent}{mirror:thm:rate}
+In the setting of mirror descent, for $y\in X$, write
+$f(x_i)-f(y)\le\inner{g_i}{x_i-x_{i+1}}+\inner{g_i}{x_{i+1}-y}$. The
+optimality condition and the three-point identity give
+$\eta_i\inner{g_i}{x_{i+1}-y}\le D_\Phi(y,x_i)-D_\Phi(y,x_{i+1})-
+D_\Phi(x_{i+1},x_i)$. The other term is at most
+$\eta_i\dnorm{g_i}\norm{x_i-x_{i+1}}\le\frac{\eta_i^2\dnorm{g_i}^2}{2m}+
+\frac m2\norm{x_{i+1}-x_i}^2$, and strong convexity pays for the last square
+with $D_\Phi(x_{i+1},x_i)$. Hence
+\[
+  \eta_i\bigl(f(x_i)-f(y)\bigr)\le D_\Phi(y,x_i)-D_\Phi(y,x_{i+1})+
+  \frac{\eta_i^2\dnorm{g_i}^2}{2m} ;
+\]
+add over $i<k$, take $y=\xs$ and balance the two remaining terms.
+\end{essproof}
+
+\esssection{The simplex}
+
+\begin{essmethod}[2]{exponentiated gradient (mirror descent with the entropy)}
+\emph{Input:} $(f,\simplex n)$ with the standing hypotheses
+\bk{mirror:def:setting}, $n\ge2$; $G>0$ with
+$\norm{g_i}_\infty=\max_j\abs{(g_i)_j}\le G$; a number of steps $k$. Start at
+the uniform vector $x_0=(\frac1n,\dots,\frac1n)$.
+\begin{steps}
+  \item For $i=0,\dots,k-1$: take $g_i\in\subd f(x_i)$ and set, for
+        $j=1,\dots,n$,
+        \[
+          (x_{i+1})_j=\frac{(x_i)_je^{-\eta(g_i)_j}}
+          {\sum_{l=1}^n(x_i)_le^{-\eta(g_i)_l}} ,\qquad
+          \eta=\frac1G\sqrt{\frac{2\log n}k} .
+        \]
+\end{steps}
+\emph{Output:} the best iterate or $\bar x_k$. \emph{Cost per step:} one
+subgradient and $n$ exponentials; no projection. \emph{Guarantee}
+(\bk{mirror:cor:simplex}): an error at most $G\sqrt{\frac{2\log n}k}$.
+\innumbers{from $(0.5,0.3,0.2)$ with $g=(1,0,-1)$ and $\eta=1$, the step gives
+about $(0.179,0.292,0.529)$; the projected subgradient step gives
+$(0,0.05,0.95)$ (\bk{mirror:ex:onestep}).}
+\end{essmethod}
+
+\begin{essthm}[2]{Entropy against Euclidean on the simplex}{mirror:cor:simplex}
+Let $n\ge2$, let $(f,\simplex n)$ satisfy the standing hypotheses
+\bk{mirror:def:setting}, with $\norm{g_i}_\infty\le G$ for the subgradients
+used, and start at the uniform vector. For the best and for the averaged
+iterate after $k$ steps, the guaranteed errors are
+\[
+  G\sqrt{\frac{2\log n}k}\ \text{ (exponentiated gradient)},\qquad
+  G\sqrt{\frac{n-1}k}\ \text{ (projected subgradient, }
+  \eta=\tfrac1{nG}\sqrt{\tfrac{n-1}k}\text{)} .
+\]
+The first bound is the smaller one if and only if $n\ge4$. The reasons:
+$\KL{\xs}{x_0}\le\log n$ and the entropy fits the norm $\norm\cdot_1$, whose
+dual norm is $\norm\cdot_\infty$; in the Euclidean norm a subgradient can have
+the length $\sqrt n\,G$.
+\innumbers{$\sqrt{2\log n}$ and $\sqrt{n-1}$ are $\mirCmpEntHundred$ and
+$\mirCmpEuHundred$ for $n=100$, $\mirCmpEntMyriad$ and $\mirCmpEuMyriad$ for
+$n=10^4$.}
+\end{essthm}
+
+\bookroom{13\baselineskip}
+\begin{essthm}[1]{Changing the function at every step (online learning)}{mirror:rem:online}
+In the setting of mirror descent, let step $i$ use a subgradient
+$g_i\in\subd f_i(x_i)$ of its own convex function $f_i$, each $(f_i,X)$
+satisfying the standing hypotheses except the existence of a minimizer. If
+$\dnorm{g_i}\le G$ and $D_\Phi(y,x_0)\le B$ for a point $y\in X$, the constant
+step $\frac1G\sqrt{\frac{2mB}k}$ gives
+\[
+  \sum_{i<k}\bigl(f_i(x_i)-f_i(y)\bigr)\le G\sqrt{\frac{2Bk}m} ,
+\]
+even if $f_i$ is chosen after $x_i$ is known. With $n$ experts whose losses
+are in $[0,1]$, the exponentiated gradient update (called multiplicative
+weights, or Hedge) loses over $k$ rounds at most $\sqrt{2k\log n}$ more than
+the best expert.
+\end{essthm}
+
+\bookroom{20\baselineskip}
+\esssection{Pitfalls and exercises}
+
+\begin{esspitfall}
+\begin{tight}
+  \item A subgradient step can increase $f$: on
+        $\abs{y_1}+3\abs{y_2}$ the values are $6,4,5,3,4$ in
+        \bk{mirror:ex:planar}. A line search on the values makes no sense, and
+        the last iterate is not the answer
+        (p.~\pageref*{book-mirror:pit:increase} of the book).
+  \item A constant step that does not depend on $k$ does not converge: for
+        $f=\abs{\,\cdot\,}$ and $x_0=\frac\eta2$ the iterates jump for ever
+        between $\frac\eta2$ and $-\frac\eta2$
+        (p.~\pageref*{book-mirror:pit:constant} of the book). Steps whose sum
+        is finite may stop too early: with $\eta_i=2^{-i}$ and $x_0=3$,
+        $x_i\to1$ (\bk{mirror:ex:convergence}).
+  \item The lower bound needs $n\ge k+1$ and an oracle that answers badly; in
+        dimension $1$, bisection halves the error bound at each step
+        (p.~\pageref*{book-mirror:pit:lower} of the book).
+  \item A Bregman divergence is not a distance: for $\Phi(t)=t\log t$,
+        $D_\Phi(1,2)=1-\log2\approx0.307$ and
+        $D_\Phi(2,1)=2\log2-1\approx0.386$, and the triangle inequality fails
+        (p.~\pageref*{book-mirror:pit:distance} of the book).
+  \item The entropy is $1$-strongly convex for $\norm\cdot_1$ on the simplex,
+        not on the orthant: $D_\Phi(11,10)\approx0.048<\frac12$ in dimension
+        $1$ (p.~\pageref*{book-mirror:pit:orthant} of the book).
+  \item For exponentiated gradient, a coordinate that starts at $0$ stays at
+        $0$: start in the interior
+        (p.~\pageref*{book-mirror:pit:boundary} of the book).
+  \item Comparing two upper bounds does not compare the errors on a given
+        function (p.~\pageref*{book-mirror:pit:upper} of the book).
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{mirror:exr:hand}: four steps by hand on $2\abs{y_1}+\abs{y_2}$
+        with two oracles; $f^{\mathrm{best}}_4=\frac12$ for both, and the bound
+        is $2.5$ (\stars{3}).
+  \item \exr{mirror:exr:constant}: the step $\eta=\frac\eps{G^2}$ reaches the
+        accuracy $\eps$ in $k\ge\frac{R^2G^2}{\eps^2}$ steps: $10^4$ steps for
+        $\eps=10^{-2}$ and $R=G=1$ (\stars{3}).
+  \item \exr{mirror:exr:normalized}: steps of constant length $c$; the best
+        choice $c=\frac R{\sqrt k}$ gives $\frac{RG}{\sqrt k}$ again
+        (\stars{2}).
+  \item \exr{mirror:exr:bisection}: in dimension one,
+        $f(c_k)-\fs\le G(b-a)2^{-(k+1)}$ at the midpoints $c_k$ (\stars{1}).
+  \item \exr{mirror:exr:bregman}: for $\Phi(x)=-\sum_j\log x_j$,
+        $D_\Phi(x,y)=\sum_j(\frac{x_j}{y_j}-\log\frac{x_j}{y_j}-1)$; a
+        divergence need not be convex in its second argument (\stars{2}).
+  \item \exr{mirror:exr:pythagoras}: Bregman projection, and
+        $D_\Phi(z,w)\ge D_\Phi(z,p)+D_\Phi(p,w)$ for the projection $p$ of $w$
+        on $X$ and $z\in X$; for the entropy on the simplex,
+        $p=w/\sum_jw_j$ (\stars{2}).
+  \item \exr{mirror:exr:quadratic}: with $\Phi(x)=\frac12\inner x{Qx}$ the
+        step is $x_{i+1}=x_i-\eta_iQ^{-1}g_i$; on the example of
+        \bk{mirror:ex:planar}, $Q=\diag(1,9)$ lowers the bound from
+        $\frac{10}{\sqrt k}$ to $\frac6{\sqrt k}$ (\stars{2}).
+  \item \exr{mirror:exr:strong-lower}: the lower bound
+        $\frac{G^2}{8m(k+1)}$ for strongly convex functions (\stars{1}).
+\end{tight}
+\end{essexercises}

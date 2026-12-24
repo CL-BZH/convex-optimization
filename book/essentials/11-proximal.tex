@@ -1,0 +1,473 @@
+% Essentials of Chapter 11: Proximal Methods
+\input{figures/proximal-data}%
+\esschapter{ch:proximal}{Proximal Methods}{The proximal operator of $f$
+decreases $f$ without going far from the current point; it exists for every
+closed convex function, smooth or not. It is a projection for an indicator
+function and a soft thresholding for the absolute value. For a sum of a smooth
+function and a function with a computable proximal operator, a gradient step
+followed by a proximal step has the rate $\frac{LR^2}{2k}$ of the smooth case,
+and the accelerated form, FISTA, has the rate $\frac{2LR^2}{(k+1)^2}$.}
+
+In this chapter $\norm\cdot$ is the Euclidean norm, $\gamma>0$ is the
+parameter of a proximal operator and $\eta>0$ a step size. The function
+$\chf C$ is $0$ on $C$ and $+\infty$ outside, $\proj C$ is the projection on a
+non-empty closed convex set $C$, and $\cj f(g)=\sup_x(\inner gx-f(x))$ is the
+conjugate of $f$.
+
+\esssection{The proximal operator}
+
+\begin{essdef}[3]{Proximal operator}{proximal:thm:prox}
+Let $f\colon\R^n\to\Rx$ be proper, closed and convex, $\gamma>0$ and
+$z\in\R^n$. The function $x\mapsto f(x)+\frac1{2\gamma}\norm{x-z}^2$ has
+exactly one minimizer, written $\prox_{\gamma f}(z)$, and
+\[
+  p=\prox_{\gamma f}(z)\iff\frac{z-p}\gamma\in\subd f(p) .
+\]
+So $p=z-\gamma g$ with $g\in\subd f(p)$: an \emph{implicit} gradient step,
+whose slope is taken at the arrival point. For $f$ convex and differentiable,
+$p$ solves $p+\gamma\nabla f(p)=z$.
+\innumbers{for $f=\abs{\,\cdot\,}$ on $\R$ and $\gamma=1$, $2.5\mapsto1.5$,
+$0.6\mapsto0$, $-3\mapsto-2$ (\bk{proximal:ex:abs}). For
+$f(x)=\frac12x^2$ and $\gamma=3$, the proximal step sends $z$ to $\frac z4$,
+the explicit step $z-3f'(z)$ sends $z$ to $-2z$ (\bk{proximal:ex:first}).}
+\end{essdef}
+
+\begin{essthm}[2]{Fixed points and firm non-expansiveness}{proximal:prop:firm}
+Let $f\colon\R^n\to\Rx$ be proper, closed and convex and $\gamma>0$.
+\begin{tight}
+  \item $\prox_{\gamma f}(x)=x$ if and only if $x$ is a minimizer of $f$
+        (\bk{proximal:cor:fixed}).
+  \item For $z,w\in\R^n$, $p=\prox_{\gamma f}(z)$ and
+        $q=\prox_{\gamma f}(w)$:
+        $\inner{p-q}{z-w}\ge\norm{p-q}^2$, hence $\norm{p-q}\le\norm{z-w}$,
+        and $\norm{p-q}^2+\norm{(z-p)-(w-q)}^2\le\norm{z-w}^2$.
+\end{tight}
+The constant $1$ cannot be lowered in general (take $f=0$); if $f$ is
+$m$-strongly convex, the Lipschitz constant is at most $\frac1{1+\gamma m}$
+(\exr{proximal:exr:ppm-strong}).
+\end{essthm}
+
+\begin{essthm}[2]{Moreau decomposition}{proximal:thm:moreau}
+Let $f\colon\R^n\to\Rx$ be proper, closed and convex. For all $z\in\R^n$ and
+$\gamma>0$,
+\[
+  z=\prox_{\gamma f}(z)+\gamma\,\prox_{\gamma^{-1}\cj f}
+  \Bigl(\frac z\gamma\Bigr) ,\qquad\text{and}\qquad
+  z=\prox_f(z)+\prox_{\cj f}(z)\ \text{ for }\gamma=1 .
+\]
+So $\prox_{\cj f}$ is known as soon as $\prox_f$ is. Two consequences:
+\begin{tight}
+  \item \emph{Norms} (\bk{proximal:cor:support}): for a norm $N$ with dual
+        norm $N_*$, $\prox_{\gamma N}(z)=z-\proj{\gamma B_*}(z)$, where
+        $\gamma B_*=\{g:N_*(g)\le\gamma\}$. The result is $0$ exactly when
+        $N_*(z)\le\gamma$ (\exr{proximal:exr:support}).
+  \item \emph{Cones} (\bk{proximal:cor:cone}): for a non-empty closed convex
+        cone $K$ with polar cone
+        $\polar K=\{g:\inner gx\le0\text{ for all }x\in K\}$,
+        $z=\proj K(z)+\proj{\polar K}(z)$, and the two terms are orthogonal.
+\end{tight}
+\innumbers{for $f=\abs{\,\cdot\,}$, $\cj f=\chf{[-1,1]}$; with $\gamma=2$ and
+$z=5$, $5=3+2\cdot1$ (\bk{proximal:ex:moreau-abs}).}
+\end{essthm}
+
+\bookroom{26\baselineskip}
+\begin{essthm}[2]{Proximal operators to know}{proximal:sec:table}
+In the table, $S_\gamma(t)=\sign(t)\max\{\abs t-\gamma,0\}$ is the \emph{soft
+thresholding} of $t\in\R$, applied to each coordinate of a vector.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ll@{}}
+\toprule
+$f(x)$ & $\prox_{\gamma f}(z)$\\
+\midrule
+$\chf C$, $C$ non-empty closed convex & $\proj C(z)$, for every $\gamma$\\
+$\norm x_1=\sum_i\abs{x_i}$ & $S_\gamma(z)$\\
+$\norm x$ & $(1-\frac\gamma{\norm z})z$ if $\norm z>\gamma$, and $0$ if
+  $\norm z\le\gamma$\\
+$\frac c2\norm x^2$, $c\ge0$ & $\frac z{1+\gamma c}$\\
+$\frac12\inner x{Qx}+\inner bx$, $Q$ positive semidefinite
+  & $(I+\gamma Q)^{-1}(z-\gamma b)$\\
+$-\sum_i\log x_i$ on $x>0$ & $\frac12\bigl(z_i+\sqrt{z_i^2+4\gamma}\bigr)$
+  for each $i$\\
+$\norm x_\infty=\max_i\abs{x_i}$ & each $z_i$ is clipped to
+  $[-\tau_\star,\tau_\star]$, $\tau_\star$ below\\
+$\norm X_{\mathrm{nuc}}$, sum of the singular values
+  & $S_\gamma$ applied to the singular values
+  (\bk{proximal:prop:nuclear})\\
+\bottomrule
+\end{tabular}
+\end{center}
+Projections: on $\R^n_+$, replace the negative coordinates by $0$; on the
+positive semidefinite matrices, replace the negative eigenvalues by $0$
+(\bk{proximal:ex:cones}); on a ball of centre $0$ and radius $r$, multiply $z$
+by $\frac r{\norm z}$ if $\norm z>r$.
+\innumbers{$S_1(3,-0.5,1.2)=(2,0,0.2)$; for $\gamma=2$, the Euclidean norm
+sends $(3,4)$ to $(1.8,2.4)$ and $(0.6,0.8)$ to $0$.}
+\end{essthm}
+
+\begin{essthm}[2]{Rules of calculus}{proximal:prop:calculus}
+Let $f\colon\R^n\to\Rx$ be proper, closed and convex, and $\gamma>0$.
+\begin{tight}
+  \item \emph{Separable sum:} for $h(x)=\sum_i\theta_i(x_i)$, with
+        $\theta_i\colon\R\to\Rx$ proper, closed and convex, the proximal
+        operator acts on each coordinate:
+        $\prox_{\gamma h}(z)=(\prox_{\gamma\theta_i}(z_i))_i$; the same holds
+        for blocks of coordinates.
+  \item \emph{Scaling and translation:} for $h(x)=f(ax+b)$, $a\ne0$ real,
+        $b\in\R^n$,
+        $\prox_{\gamma h}(z)=\frac1a(\prox_{a^2\gamma f}(az+b)-b)$.
+  \item \emph{Affine term:} for $h(x)=f(x)+\inner ax+c$, with $a\in\R^n$ and
+        $c\in\R$, $\prox_{\gamma h}(z)=\prox_{\gamma f}(z-\gamma a)$.
+  \item \emph{Squared norm:} for $h(x)=f(x)+\frac c2\norm x^2$, $c\ge0$,
+        $\prox_{\gamma h}(z)=\prox_{\tilde\gamma f}(\frac z{1+\gamma c})$ with
+        $\tilde\gamma=\frac\gamma{1+\gamma c}$ (elastic net:
+        $f=\norm\cdot_1$).
+  \item \emph{Orthogonal matrix:} for $h(x)=f(Ux)$ with $U\tp U=I$, $U$
+        square, $\prox_{\gamma h}(z)=U\tp\prox_{\gamma f}(Uz)$.
+\end{tight}
+There is no rule for a sum $f+h$, nor for $f(Ax)$ with a general matrix $A$:
+these are the subject of the splitting methods (Chapter~\bk{ch:splitting}).
+\end{essthm}
+
+\bookroom{11\baselineskip}
+\begin{essmethod}[1]{project on the $\ell^1$ ball}
+\emph{Input:} $z\in\R^n$ and $r>0$ (\bk{proximal:prop:l1-ball}).
+\begin{steps}
+  \item If $\norm z_1\le r$, the projection is $z$.
+  \item Otherwise sort the absolute values,
+        $a_{(1)}\ge\dots\ge a_{(n)}$, and compute
+        $t_k=\frac1k(\sum_{j\le k}a_{(j)}-r)$.
+  \item Let $\rho$ be the largest $k$ with $a_{(k)}>t_k$, and
+        $\tau_\star=t_\rho$.
+\end{steps}
+\emph{Output:} $S_{\tau_\star}(z)$. \emph{Cost:} one sort. With $r=\gamma$,
+$\prox_{\gamma\norm\cdot_\infty}(z)=z-S_{\tau_\star}(z)$, and $0$ if
+$\norm z_1\le\gamma$.
+\innumbers{for $z=(3,1,-2)$ and $r=2$: $t=(1,1.5,\frac43)$, $\rho=2$,
+$\tau_\star=1.5$; the projection is $(1.5,0,-0.5)$ and
+$\prox_{2\norm\cdot_\infty}(z)=(1.5,1,-1.5)$ (\bk{proximal:ex:linf}).}
+\end{essmethod}
+
+\bookroom{14\baselineskip}
+\begin{essthm}[2]{Moreau envelope}{proximal:thm:envelope}
+Let $f\colon\R^n\to\Rx$ be proper, closed and convex and $\gamma>0$. The
+Moreau envelope
+$\env\gamma f(z)=\min_x\bigl(f(x)+\frac1{2\gamma}\norm{x-z}^2\bigr)$ is finite
+on $\R^n$, and:
+\begin{tight}
+  \item $\env\gamma f\le f$, with the same infimum and the same minimizers
+        as $f$;
+  \item $\env\gamma f$ is convex, differentiable and $\frac1\gamma$-smooth,
+        with $\nabla\env\gamma f(z)=\frac1\gamma(z-\prox_{\gamma f}(z))$: the
+        proximal step is the gradient step of length $\gamma$ on the envelope;
+  \item if $f\colon\R^n\to\R$ is moreover $G$-Lipschitz,
+        $f-\frac{\gamma G^2}2\le\env\gamma f\le f$
+        (\bk{proximal:prop:approximation});
+  \item $\cj{(\env\gamma f)}=\cj f+\frac\gamma2\norm\cdot^2$
+        (Section~\bk{proximal:sec:envelope}).
+\end{tight}
+Examples (\bk{proximal:ex:huber}): the envelope of $\abs{\,\cdot\,}$ is the
+\emph{Huber function}, $\frac{z^2}{2\gamma}$ for $\abs z\le\gamma$ and
+$\abs z-\frac\gamma2$ beyond; the envelope of $\chf C$ is
+$\frac1{2\gamma}\dist(z,C)^2$.
+\end{essthm}
+
+\esssection{The proximal point method and the proximal gradient method}
+
+\bookroom{13\baselineskip}
+\begin{essmethod}[2]{proximal point method}
+\emph{Input:} $f\colon\R^n\to\Rx$ proper, closed and convex, with a minimizer
+$\xs$; $\gamma>0$; $x_0\in\R^n$ (\bk{proximal:def:proximal-point}).
+\begin{steps}
+  \item For $k=0,1,2,\dots$: $x_{k+1}=\prox_{\gamma f}(x_k)$.
+\end{steps}
+\emph{Output:} the last iterate. \emph{Cost per step:} one proximal operator
+of $f$. \emph{Guarantee} (\bk{proximal:thm:proximal-point}):
+$f(x_k)-\fs\le\norm{x_0-\xs}^2/(2\gamma k)$ for $k\ge1$, the values and
+the distances to each minimizer do not increase, and $(x_k)$ converges to a
+minimizer. A large $\gamma$ gives a good bound, but then a step is as hard as
+the problem: the method serves when $\prox_{\gamma f}$ has a closed form, and
+to analyse other methods.
+\innumbers{for $f=\abs{\,\cdot\,}$, $\gamma=2$ and $x_0=5$: $5,3,1,0$
+(\bk{proximal:ex:ppm}).}
+\end{essmethod}
+
+\begin{essthm}[2]{Composite problem and its minimizers}{proximal:prop:stationary}
+A composite problem (\bk{proximal:def:composite}) is the minimization over
+$\R^n$ of $F=f+h$, with $f\colon\R^n\to\R$ convex and $L$-smooth and
+$h\colon\R^n\to\Rx$ proper, closed and convex. For $\eta>0$ let
+$T_\eta(x)=\prox_{\eta h}(x-\eta\nabla f(x))$. For $x\in\R^n$ the following
+are equivalent: $x$ is a minimizer of $F$; $-\nabla f(x)\in\subd h(x)$;
+$x=T_\eta(x)$.
+\end{essthm}
+
+\bookroom{16\baselineskip}
+\begin{essmethod}[3]{proximal gradient method (ISTA for the lasso)}
+\emph{Input:} a composite problem $F=f+h$ (\bk{proximal:prop:stationary}) with
+a minimizer $\xs$, $L$ a smoothness constant of $f$, $\eta=\frac1L$ (or
+$0<\eta\le\frac1L$), $x_0\in\R^n$.
+\begin{steps}
+  \item Forward step on $f$: $z_k=x_k-\eta\nabla f(x_k)$.
+  \item Backward step on $h$: $x_{k+1}=\prox_{\eta h}(z_k)$.
+\end{steps}
+\emph{Output:} the last iterate. \emph{Cost per step:} one gradient of $f$ and
+one proximal operator of $h$. \emph{Guarantee:} with $R=\norm{x_0-\xs}$,
+$F(x_k)-F(\xs)\le\frac{LR^2}{2k}$ for $\eta=\frac1L$. If $L$ is not known,
+halve $\eta$ from $\eta_{\max}$ until $f(\hat x)\le f(x_k)+
+\inner{\nabla f(x_k)}{\hat x-x_k}+\frac1{2\eta}\norm{\hat x-x_k}^2$ for
+$\hat x=T_\eta(x_k)$: the bound becomes $\frac{R^2}{2\eta_{\min}k}$ with
+$\eta_{\min}=\min\{\eta_{\max},\frac1{2L}\}$
+(\exr{proximal:exr:backtracking}).
+
+\emph{Special cases} (\bk{proximal:ex:special}): $h=0$, gradient method;
+$h=\chf C$, projected gradient method $x_{k+1}=\proj C(x_k-\eta\nabla
+f(x_k))$; $f=0$, proximal point method; the lasso
+$\frac12\norm{Ax-b}^2+\lambda\norm x_1$ with $\lambda>0$, $x_{k+1}=
+S_{\eta\lambda}(x_k-\eta A\tp(Ax_k-b))$ with $L$ the largest eigenvalue of
+$A\tp A$.
+\end{essmethod}
+
+\bookroom{15\baselineskip}
+\begin{essthm}[3]{Rates of the proximal gradient method}{proximal:thm:proximal-gradient}
+Let $F=f+h$ be a composite problem (\bk{proximal:prop:stationary}) with a
+minimizer $\xs$, $0<\eta\le\frac1L$, $x_{k+1}=T_\eta(x_k)$ and
+$R=\norm{x_0-\xs}$.
+\begin{tight}
+  \item The values $F(x_k)$ and the distances $\norm{x_k-\xs}$ do not
+        increase, and $(x_k)$ converges to a minimizer of $F$.
+  \item $F(x_k)-F(\xs)\le\frac{R^2}{2\eta k}$ for $k\ge1$, that is,
+        $\frac{LR^2}{2k}$ for $\eta=\frac1L$.
+  \item If $f$ is $m$-strongly convex, $\xs$ is unique,
+        $\norm{x_k-\xs}^2\le(1-\eta m)^kR^2$ for $k\ge0$ and
+        $F(x_k)-F(\xs)\le\frac1{2\eta}(1-\eta m)^kR^2$ for $k\ge1$. For
+        $\eta=\frac1L$ even $\norm{x_k-\xs}\le(1-\frac mL)^kR$
+        (p.~\pageref*{book-proximal:par:factor} of the book).
+\end{tight}
+The function $h$ costs nothing in the rate, provided its proximal operator is
+available: a subgradient method on $F$ would only guarantee the order
+$\frac1{\sqrt k}$.
+\end{essthm}
+
+\bookroom{14\baselineskip}
+\begin{essproof}[2]{One inequality for every rate}{proximal:lem:prox-grad}
+Let $F=f+h$ be a composite problem, $0<\eta\le\frac1L$, $\hat x=T_\eta(x)$,
+and let $m\ge0$ be such that $f$ is $m$-strongly convex ($m=0$: convex only).
+For every $y\in\R^n$,
+\[
+  F(\hat x)+\frac1{2\eta}\norm{y-\hat x}^2\le F(y)+
+  \frac{1-\eta m}{2\eta}\norm{y-x}^2 .
+\]
+To prove it, add three bounds: the descent lemma for $f(\hat x)$, the
+inequality of (strong) convexity between $f(x)$ and $f(y)$, and the subgradient
+$\frac1\eta(x-\eta\nabla f(x)-\hat x)\in\subd h(\hat x)$ for $h$. The terms with
+$\nabla f(x)$ cancel. Then $y=x$ gives the descent; $y=\xs$ and $m=0$, summed
+over the steps, give $\frac{R^2}{2\eta k}$; $y=\xs$ and $m>0$ give the factor
+$1-\eta m$.
+\end{essproof}
+
+\bookroom{19\baselineskip}
+\begin{essmethod}[3]{FISTA, the accelerated proximal gradient method}
+\emph{Input:} a composite problem $F=f+h$ (\bk{proximal:prop:stationary}) with
+a minimizer $\xs$, the constant $L$, $x_0\in\R^n$. Start with $y_1=x_0$,
+$t_1=1$ (\bk{proximal:def:fista}).
+\begin{steps}
+  \item Proximal gradient step from the extrapolated point:
+        $x_k=\prox_{L^{-1}h}\bigl(y_k-\frac1L\nabla f(y_k)\bigr)$.
+  \item $t_{k+1}=\frac12\bigl(1+\sqrt{1+4t_k^2}\bigr)$, or $t_k=\frac{k+1}2$
+        for every $k$ (\exr{proximal:exr:simple-t}).
+  \item $y_{k+1}=x_k+\frac{t_k-1}{t_{k+1}}(x_k-x_{k-1})$.
+\end{steps}
+\emph{Output:} $x_k$. \emph{Cost per step:} as for the proximal gradient
+method. \emph{Guarantee} (\bk{proximal:thm:fista}): for every $k\ge1$,
+\[
+  F(x_k)-F(\xs)\le\frac{2L\norm{x_0-\xs}^2}{(k+1)^2} .
+\]
+\emph{Lower bound:} for $h=0$ the method is Nesterov's, so
+\bk{descent:thm:lower-convex} applies: no bound smaller than
+$\frac{3LR^2}{32(k+1)^2}$, $R=\norm{x_0-\xs}$, holds for all composite
+problems in all dimensions. The order $\frac1{k^2}$ is optimal.
+\innumbers{for $LR^2=100$ and the accuracy $10^{-2}$, the guarantees ask for
+$5000$ steps of the proximal gradient method and $141$ steps of FISTA.}
+\end{essmethod}
+
+\begin{essex}[2]{A lasso in the plane}{proximal:ex:plane}
+Let $F(x)=\frac12\inner x{Qx}-\inner cx+\norm x_1$ on $\R^2$ with
+$Q=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ and $c=(5,2)$: $L=3$,
+$m=1$. The minimizer is $\xs=(2,0)$, since $c-Q\xs=(1,0)$ is in
+$\subd\norm\cdot_1(\xs)=\{1\}\times[-1,1]$; without the penalty it would be
+$Q^{-1}c=(\frac83,-\frac13)$. With $\eta=\frac13$ and $x_0=(0,2)$, the forward
+step gives $(1,\frac43)$ and $S_{1/3}$ gives $x_1=(\frac23,1)$. From $k=4$ on
+the second coordinate is \emph{exactly} $0$: soft thresholding finds the zero
+coordinates of the solution in finitely many steps.
+\end{essex}
+
+\bookroom{48\baselineskip}
+\esssection{The methods of Chapters 9 to 11 compared}
+
+\begin{essthm}[2]{The rates and their hypotheses}{}
+$k$ is the number of steps, $R$ is $\norm{x_0-\xs}$ or a bound of it, $G$ is a
+bound on the norms of the subgradients used, $\kappa=\frac Lm$,
+$\varrho=\frac{\sqrt\kappa-1}{\sqrt\kappa+1}$. ``Needs'' lists what the step
+sizes use. A lower bound holds, for a well-chosen function of the class, for
+all first-order or span methods.
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}>{\raggedright}p{4.4cm}>{\raggedright}p{1.65cm}%
+  >{\raggedright}p{6.9cm}>{\raggedright\arraybackslash}p{1.75cm}@{}}
+\toprule
+Method & Needs & Guarantee after $k$ steps & Book\\
+\midrule
+\multicolumn{4}{@{}p{15.8cm}@{}}{\textbf{$f$ $L$-smooth, bounded below, not
+  convex}}\\
+gradient, $\eta=\frac1L$ & $L$ & $\min_{i<k}\norm{\nabla f(x_i)}^2\le
+  \frac{2L(f(x_0)-\inf f)}k$ & \bk{descent:prop:nonconvex}\\
+\midrule
+\multicolumn{4}{@{}p{15.8cm}@{}}{\textbf{$f$ convex, $L$-smooth, with a
+  minimizer.} Lower bound for $n\ge2k+1$:
+  $f(x_k)-\fs\ge\frac{3LR^2}{32(k+1)^2}$ (\bk{descent:thm:lower-convex})}\\
+gradient, $\eta=\frac1L$ & $L$ & $f(x_k)-\fs\le\frac{LR^2}{2k}$
+  & \bk{descent:thm:convex}\\
+accelerated & $L$ & $f(x_k)-\fs\le\frac{2LR^2}{(k+1)^2}$ \ (optimal order)
+  & \bk{descent:thm:accelerated}\\
+\midrule
+\multicolumn{4}{@{}p{15.8cm}@{}}{\textbf{$f$ $m$-strongly convex,
+  $L$-smooth.} Lower bound for $k\le\frac n2$:
+  $f(x_k)-\fs\ge\frac m4\varrho^{2k}R^2$ (\bk{descent:thm:lower-strong})}\\
+gradient, $\eta=\frac1L$ & $L$ & $\norm{x_k-\xs}\le(1-\frac1\kappa)^kR$
+  & \bk{descent:thm:strong}\\
+accelerated, constant momentum & $L$, $m$ & $f(x_k)-\fs\le
+  (1-\frac1{\sqrt\kappa})^k\frac{L+m}2R^2$ \ (optimal in $\kappa$)
+  & \bk{descent:thm:accelerated-strong}\\
+conjugate gradient, $f$ quadratic & nothing & $f(x_k)-\fs\le
+  4\varrho^{2k}(f(x_0)-\fs)$; exact for $k\ge n$
+  & \bk{descent:thm:cg-finite}, \bk{descent:thm:cg-rate}\\
+\midrule
+\multicolumn{4}{@{}p{15.8cm}@{}}{\textbf{$f$ convex, not smooth, on $X$ closed
+  convex, with a minimizer} and a subgradient at every point of $X$. Lower
+  bound for $n\ge k+1$ on a ball:
+  $\frac{RG}{\sqrt{k+1}}$ (\bk{mirror:thm:lower})}\\
+projected subgradient & $R$, $G$, $k$ & best and average:
+  $\frac{RG}{\sqrt k}$ \ (optimal) & \bk{mirror:thm:subgradient}\\
+Polyak's step & $\fs$ & best: $\frac{RG}{\sqrt k}$
+  & \bk{mirror:prop:polyak}\\
+mirror descent, $\Phi$ $m$-strongly convex for $\norm\cdot$ on $X$
+  & $B$, $G$, $m$, $k$ & best and average: $G\sqrt{\frac{2B}{mk}}$, with
+  $D_\Phi(\xs,x_0)\le B$ and $\dnorm{g_i}\le G$ & \bk{mirror:thm:rate}\\
+exponentiated gradient, $X=\simplex n$ & $G$, $k$ & best and average:
+  $G\sqrt{\frac{2\log n}k}$, with $\norm{g_i}_\infty\le G$
+  & \bk{mirror:cor:simplex}\\
+\midrule
+\multicolumn{4}{@{}p{15.8cm}@{}}{\textbf{$f$ $m$-strongly convex, not smooth,
+  on $X$.} Lower bound for $n\ge k+1$: $\frac{G^2}{8m(k+1)}$
+  (\exr{mirror:exr:strong-lower})}\\
+projected subgradient, $\eta_i=\frac2{m(i+1)}$ & $m$ & best and weighted
+  average: $\frac{2G^2}{m(k+1)}$ \ (optimal order)
+  & \bk{mirror:thm:subgradient-strong}\\
+\midrule
+\multicolumn{4}{@{}p{15.8cm}@{}}{\textbf{$F=f+h$, $f$ convex and $L$-smooth,
+  $h$ closed convex with a known proximal operator, with a minimizer.} The
+  lower bound of the smooth convex class applies (case $h=0$)}\\
+proximal gradient, $\eta=\frac1L$ & $L$ & $F(x_k)-F(\xs)\le\frac{LR^2}{2k}$;
+  for $f$ $m$-strongly convex, $\norm{x_k-\xs}\le(1-\frac1\kappa)^kR$
+  & \bk{proximal:thm:proximal-gradient}\\
+FISTA & $L$ & $F(x_k)-F(\xs)\le\frac{2LR^2}{(k+1)^2}$ \ (optimal order)
+  & \bk{proximal:thm:fista}\\
+\midrule
+\multicolumn{4}{@{}p{15.8cm}@{}}{\textbf{$f$ closed convex with a known
+  proximal operator, with a minimizer.} Not a span method: the lower bounds do
+  not apply}\\
+proximal point & $\gamma$ free & $f(x_k)-\fs\le\frac{R^2}{2\gamma k}$
+  & \bk{proximal:thm:proximal-point}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{essthm}
+
+\bookroom{24\baselineskip}
+\begin{essthm}[2]{One family of steps}{proximal:sec:pgm}
+Let $X$ be a non-empty closed convex constraint set. From the point $x$, with
+a step size $\eta>0$, a step minimizes a linear term, a term $h$ kept as it is,
+and a distance: $x^+=\argmin_z\bigl(\eta\inner gz+\eta h(z)+D(z,x)\bigr)$.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+step & $g$ & $h$ & $D(z,x)$ & $x^+$\\
+\midrule
+gradient & $\nabla f(x)$ & $0$ & $\frac12\norm{z-x}^2$
+  & $x-\eta\nabla f(x)$\\
+projected subgradient & $g\in\subd f(x)$ & $\chf X$
+  & $\frac12\norm{z-x}^2$ & $\proj X(x-\eta g)$\\
+mirror (mirror map $\Phi$) & $g\in\subd f(x)$ & $\chf X$ & $D_\Phi(z,x)$
+  & $\nabla\cj{(\Phi+\chf X)}(\nabla\Phi(x)-\eta g)$\\
+proximal point & $0$ & $f$ & $\frac12\norm{z-x}^2$ & $\prox_{\eta f}(x)$\\
+proximal gradient & $\nabla f(x)$ & $h$ & $\frac12\norm{z-x}^2$
+  & $\prox_{\eta h}(x-\eta\nabla f(x))$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\emph{Why $\frac1{\sqrt k}$ or $\frac1k$.} For every $y$ in $X$, respectively
+in $\R^n$:
+\begin{align*}
+  \text{projected subgradient: }&\norm{x^+-y}^2\le\norm{x-y}^2
+    -2\eta\bigl(f(x)-f(y)\bigr)+\eta^2\norm g^2 ,\\
+  \text{proximal gradient, }\eta\le\tfrac1L\text{: }&\norm{x^+-y}^2\le
+    \norm{x-y}^2-2\eta\bigl(F(x^+)-F(y)\bigr) .
+\end{align*}
+In the first line the error is measured at the departure point and the term
+$\eta^2\norm g^2$ forces small steps. In the second line the error is measured
+at the arrival point and no positive term remains, so the step is constant
+(p.~\pageref*{book-proximal:rem:family} of the book).
+\end{essthm}
+
+\bookroom{18\baselineskip}
+\esssection{Pitfalls and exercises}
+
+\begin{esspitfall}
+\begin{tight}
+  \item $\prox_{f+h}$ is not $\prox_f\circ\prox_h$: for $f(x)=\abs x$ and
+        $h(x)=\abs{x-1}$ with $\gamma=1$, at $z=1.5$ the two orders give
+        $1$ and $0$; the right value is $1$ (p.~\pageref*{book-proximal:pit:sum} of the book).
+  \item Non-expansive is not contracting: soft thresholding keeps the distance
+        between two numbers larger than $\gamma$; the fixed point theorem for
+        contractions does not apply
+        (p.~\pageref*{book-proximal:pit:contraction} of the book).
+  \item The hypotheses of the proximal problem matter: $\chf{(0,1)}$, not
+        closed, gives no minimizer; $\chf{\{-1,1\}}$, not convex, gives two at
+        $z=0$ (p.~\pageref*{book-proximal:ex:hypotheses} of the book).
+  \item The step must satisfy $\eta\le\frac1L$ in the theorem: for
+        $f(x)=\frac12x^2$, $h=\chf{[-1,1]}$ and $\eta=3$, the iterates from
+        $x_0=1$ are $1,-1,1,\dots$
+        (p.~\pageref*{book-proximal:pit:step} of the book).
+  \item FISTA is not a descent method: values and distances to the minimizer can
+        increase
+        (p.~\pageref*{book-proximal:pit:monotone} of the book).
+  \item The proximal point method can beat the lower bound for span methods in
+        one step, but that step is as hard as the problem
+        (p.~\pageref*{book-proximal:ex:span} of the book).
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{proximal:exr:scalar}: proximal operators in one variable. For the
+        hinge loss $\max\{0,1-x\}$: $z+\gamma$ if $z<1-\gamma$, $1$ if
+        $1-\gamma\le z\le1$, $z$ if $z>1$ (\stars{3}).
+  \item \exr{proximal:exr:support}: the $\ell^1$ ball of radius $1$ by hand:
+        $(2,-1,0.5)\mapsto(1,0,0)$ (\stars{2}).
+  \item \exr{proximal:exr:distance}: $\prox_{\gamma\dist(\cdot,C)}$ moves $z$
+        towards $\proj C(z)$ by at most $\gamma$ (\stars{2}).
+  \item \exr{proximal:exr:envelope}:
+        $\env\gamma f(z)+\env{1/\gamma}{\cj f}(\frac z\gamma)=
+        \frac1{2\gamma}\norm z^2$ (\stars{1}).
+  \item \exr{proximal:exr:ppm-strong}: proximal point method, $f$ $m$-strongly
+        convex: factor $\frac1{1+\gamma m}$ per step (\stars{2}).
+  \item \exr{proximal:exr:nonexpansive}: for $0<\eta\le\frac2L$ the map
+        $T_\eta$ is non-expansive (\stars{2}).
+  \item \exr{proximal:exr:by-hand}: three steps of FISTA by hand; the first two
+        are proximal gradient steps (\stars{2}).
+\end{tight}
+\end{essexercises}
