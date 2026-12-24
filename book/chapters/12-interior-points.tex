@@ -1,6 +1,4031 @@
+% Chapter 12: Newton's Method and Interior Points
 \chapter{Newton's Method and Interior Points}
 \label{ch:interior}
+\chaptersubtitle{Second derivatives, a class of functions made for
+Newton's method, and a path through the inside of the feasible set}
 
-\begin{chapterplan}
-See \texttt{PLAN.md} for the planned contents.
-\end{chapterplan}
+\begin{chapterintro}
+Gradient descent looks at a function through its tangent planes, and
+its speed depends on the coordinates in which the problem is written.
+Newton's method replaces the function by its second-order model and
+minimizes that model; the points it produces do not depend on the
+coordinates. The first half of this chapter measures what the method
+gains: far from the minimizer a decrease of the function by a fixed
+amount at each step, close to the minimizer an error that is squared at
+each step. The classical proof needs three constants of the function
+which change with the coordinates, although the method does not. The
+\emph{self-concordant} functions of Nesterov and Nemirovski remove this
+defect: the third derivative is bounded by the second one, and every
+estimate is written in a norm that the function itself supplies.
+
+The second half uses these functions to solve problems with
+constraints. A constraint $x\in C$ is replaced by a \emph{barrier}, a
+self-concordant function that is finite inside $C$ and tends to
+$+\infty$ at the boundary. Minimizing the cost plus $\frac1t$ times the
+barrier gives a point $x(t)$ inside $C$; as $t$ grows these points
+trace the \emph{central path}, which ends at a solution. Following the
+path with one Newton step for each increase of $t$ solves a linear
+program with $p$ inequalities to the precision $\eps$ in a number of
+steps proportional to $\sqrt p\,\log\frac1\eps$.
+
+You will learn:
+\begin{itemize}
+  \item the Newton step (the move to the minimizer of the second-order
+        model), the Newton decrement (a number that measures the
+        decrease promised by this move), and why both are unchanged by
+        an affine change of variables $x=Ty+a$, with $T$ an invertible
+        matrix;
+  \item the two phases of Newton's method with backtracking (a rule
+        that shortens a step until the function decreases enough), for
+        a strongly convex function whose matrix of second derivatives,
+        the Hessian, is Lipschitz;
+  \item self-concordant functions; the local norm, which measures a
+        displacement with the Hessian at the current point; the Dikin
+        ellipsoid, the set of the points at local distance less than
+        $1$; and the comparison of Hessians inside this ellipsoid;
+  \item the convergence of Newton's method for self-concordant
+        functions, with constants that are absolute numbers;
+  \item barriers and their parameter $\theta$, with the barriers of
+        the three cones of \cref{ch:conic};
+  \item the central path, the bound $\theta/t$ on its distance to the
+        optimal value, and its dual points for a linear program;
+  \item the short-step barrier method and the count of its Newton
+        steps.
+\end{itemize}
+\prerequisites{Convex functions of class $C^2$, closed functions,
+existence of minimizers and strong convexity (\cref{ch:functions}); the
+relative interior (\cref{ch:sets}); linear programs, their duals and
+the production problem (\cref{ch:linear}); the second-order cone and the
+cone of positive semidefinite matrices (\cref{ch:sets,ch:conic}).
+From the series: the Newton step (\acml{Definition~8.27 and
+Proposition~8.28}), the spectral theorem and the square root of a
+positive definite matrix (\linalg{Theorems~10.8 and~10.11}), the
+implicit function theorem (\acml{Theorem~10.6}). The chapter does not
+use \cref{ch:descent,ch:mirror,ch:proximal}.}
+\end{chapterintro}
+
+\input{figures/interior-data}%
+
+Throughout the chapter, $\inner\cdot\cdot$ is the Euclidean inner
+product of $\R^n$ and $\norm\cdot$ the Euclidean norm. For a function
+$f$ of class $C^2$ on an open set, $\nabla f(x)\in\R^n$ is the
+gradient and $\nabla^2f(x)$ the Hessian matrix at $x$, a symmetric
+$n\times n$ matrix (\acml{Proposition~8.5 and Theorem~8.9}). The
+letters $u,v,w$ denote directions (vectors of $\R^n$), the letter $s$ a
+real parameter along a line, and $\eta$ a step size. For a symmetric
+matrix $Q$, ``$Q$ is positive definite'' means $v\tp Qv>0$ for every
+$v\ne0$, and ``positive semidefinite'' means $v\tp Qv\ge0$ for every
+$v$.
+
+Two tools of one-variable calculus are used many times.
+
+\pagelabel{interior:par:line}\emph{Restriction to a line.} Let $f$ be
+of class $C^2$ on an open set $D\subset\R^n$, let $x\in D$ and
+$v\in\R^n$. The function $\varphi(s)=f(x+sv)$ is defined on the open
+set $\{s\in\R:x+sv\in D\}$, which contains $0$, and
+\begin{equation}
+\label{interior:eq:line}
+  \varphi'(s)=\inner{\nabla f(x+sv)}v,\qquad
+  \varphi''(s)=v\tp\nabla^2f(x+sv)\,v .
+\end{equation}
+The first formula is the derivative of $f$ along the curve
+$s\mapsto x+sv$, of velocity $v$ (\acml{Theorem~6.11}); the second is
+the same formula applied to each partial derivative
+$\partial_jf$, which is of class $C^1$: the derivative of
+$s\mapsto\partial_jf(x+sv)$ is $\sum_i\partial_i\partial_jf(x+sv)v_i$,
+and $\varphi'(s)=\sum_j\partial_jf(x+sv)v_j$.
+
+\pagelabel{interior:par:comparison}\emph{The comparison rule.} Let
+$a$ and $b$ be two real functions, differentiable on an interval
+$[0,\bar s)$ or $[0,\bar s]$, with $a(0)=b(0)=0$.
+\begin{equation}
+\label{interior:eq:comparison}
+  \text{If }\abs{a'(s)}\le b'(s)\text{ for every }s,\text{ then }
+  \abs{a(s)}\le b(s)\text{ for every }s .
+\end{equation}
+The reason: the functions $b-a$ and $b+a$ have the derivatives
+$b'-a'\ge0$ and $b'+a'\ge0$, so both are increasing
+(\realan{Corollary~7.12}(ii)); both vanish at $0$, so $b(s)-a(s)\ge0$
+and $b(s)+a(s)\ge0$ for $s\ge0$, that is, $-b(s)\le a(s)\le b(s)$. With
+the hypothesis $a'(s)\le b'(s)$ alone, the first half of the argument
+gives $a(s)\le b(s)$.
+
+% =====================================================================
+\section{Newton's method}
+\label{interior:sec:newton}
+% =====================================================================
+
+\subsection{The Newton step and the Newton decrement}
+
+\paragraph{Motivation.} Let $f$ be of class $C^2$ near a point $x$,
+with $\nabla^2f(x)$ positive definite. Taylor's formula
+(\acml{Theorem~8.14}) says that, for small $u$, the number $f(x+u)$ is
+close to the value at $u$ of the \emph{second-order model}
+\[
+  q_x(u)=f(x)+\inner{\nabla f(x)}u+\tfrac12\,u\tp\nabla^2f(x)\,u .
+\]
+A gradient step uses only the first two terms, and has to be told how
+far to go. The model $q_x$ has a minimizer of its own, and Newton's
+method moves there. By \acml{Proposition~8.28}(1), the model has
+exactly one critical point, which is its minimizer: the vector $u$ with
+$\nabla f(x)+\nabla^2f(x)u=0$.
+
+\begin{definition}[Newton step, Newton decrement]
+\label{interior:def:newton-step}
+Let $D\subset\R^n$ be open, $f:D\to\R$ of class $C^2$, and $x\in D$ a
+point where $\nabla^2f(x)$ is positive definite. The \emph{Newton step}
+of $f$ at $x$ is the vector
+\[
+  d(x)=-\nabla^2f(x)^{-1}\nabla f(x),
+\]
+and the \emph{Newton decrement} of $f$ at $x$ is the number
+\[
+  \delta(x)=\Bigl(\nabla f(x)\tp\,\nabla^2f(x)^{-1}\,\nabla f(x)
+  \Bigr)^{1/2}\ \ge0 .
+\]
+When several functions are in play, they are written $d_f(x)$ and
+$\delta_f(x)$.
+\end{definition}
+
+The Newton step is the one of \acml{Definition~8.27}, in coordinates.
+The matrix $\nabla^2f(x)^{-1}$ exists and is positive definite (a
+positive definite matrix is invertible, and its inverse has the
+inverse eigenvalues; \linalg{Chapter~10, paragraph ``Positive definite
+operators''}), so the number under the square root is $\ge0$, and it is
+$0$ only if $\nabla f(x)=0$. Three formulas explain the name
+``decrement''. Write $g=\nabla f(x)$, $Q=\nabla^2f(x)$ and $d=d(x)$, so
+that $Qd=-g$. Then
+\begin{equation}
+\label{interior:eq:decrement}
+\begin{aligned}
+  \delta(x)^2&=g\tp Q^{-1}g=-\inner gd=d\tp Qd,\\
+  q_x(d)&=f(x)+\inner gd+\tfrac12d\tp Qd=f(x)-\tfrac12\delta(x)^2 .
+\end{aligned}
+\end{equation}
+Indeed $-\inner gd=g\tp Q^{-1}g$ by the definition of $d$, and
+$d\tp Qd=d\tp(-g)=-\inner gd$. So $\frac12\delta(x)^2$ is the decrease
+that the model predicts for the step $d(x)$, and $-\delta(x)^2$ is the
+slope of $s\mapsto f(x+sd)$ at $s=0$, by \eqref{interior:eq:line}.
+
+\begin{example}[A Newton step by hand]
+\label{interior:ex:step}
+Let $f(x)=\frac12x_1^2+50x_2^2$ on $\R^2$ and $x=(10,1)$. Then
+\begin{gather*}
+  \nabla f(x)=\begin{pmatrix}x_1\\100x_2\end{pmatrix}
+  =\begin{pmatrix}10\\100\end{pmatrix},\qquad
+  \nabla^2f(x)=\begin{pmatrix}1&0\\0&100\end{pmatrix},\\
+  d(x)=-\begin{pmatrix}1&0\\0&\frac1{100}\end{pmatrix}
+  \begin{pmatrix}10\\100\end{pmatrix}=\begin{pmatrix}-10\\-1\end{pmatrix}.
+\end{gather*}
+So $x+d(x)=(0,0)$, the minimizer: for a quadratic function the model
+$q_x$ is the function itself, and one Newton step solves the problem.
+The decrement is
+$\delta(x)^2=10\cdot\frac11\cdot10+100\cdot\frac1{100}\cdot100=200$, and
+$f(x)-\frac12\delta(x)^2=50+50-100=0=f(0,0)$, as
+\eqref{interior:eq:decrement} says.
+
+A gradient step with the step size $\frac1{100}$ (the inverse of the
+largest eigenvalue of the Hessian, the step size of
+\acml{Theorem~8.26}) gives
+$x-\frac1{100}\nabla f(x)=(10-0.1,\ 1-1)=(9.9,0)$: the second
+coordinate is solved and the first has moved by one percent. Each
+further gradient step multiplies the first coordinate by $0.99$.
+\end{example}
+
+The decrement is a norm of the gradient, taken with the matrix
+$\nabla^2f(x)^{-1}$. Such norms are used in every section of this
+chapter; the next lemma collects what is needed about them.
+
+\begin{lemma}[Norms defined by a positive definite matrix]
+\label{interior:lem:forms}
+Let $Q$ be a symmetric positive definite $n\times n$ matrix. For
+$v,g\in\R^n$ put
+\[
+  \norm v_Q=\bigl(v\tp Qv\bigr)^{1/2},\qquad
+  \norm g_{Q,*}=\bigl(g\tp Q^{-1}g\bigr)^{1/2}.
+\]
+\begin{enumerate}
+  \item $\norm\cdot_Q$ and $\norm\cdot_{Q,*}$ are norms on $\R^n$. For
+        all $g,v\in\R^n$,
+        \[
+          \inner gv\le\norm g_{Q,*}\,\norm v_Q ,\qquad
+          \norm g_{Q,*}=\max\{\inner gv:\ \norm v_Q=1\},
+        \]
+        and $\norm{Q^{-1}g}_Q=\norm g_{Q,*}$.
+  \item Let $A$ be a symmetric $n\times n$ matrix and $a\ge0$ with
+        $\abs{v\tp Av}\le a\,v\tp Qv$ for every $v$. Then
+        $\abs{w\tp Av}\le a\,\norm w_Q\norm v_Q$ for all $v,w$.
+  \item Let $R$ be a symmetric $n\times n$ matrix and $\kappa>0$ with
+        $v\tp Rv\ge\kappa\,v\tp Qv$ for every $v$. Then $R$ is positive
+        definite and $\norm g_{R,*}\le\kappa^{-1/2}\norm g_{Q,*}$ for
+        every $g$.
+  \item Let $0<m\le L$ with $m\norm v^2\le v\tp Qv\le L\norm v^2$ for
+        every $v$. Then, for every $g$,
+        \[
+          \frac{\norm g^2}L\le\norm g_{Q,*}^2\le\frac{\norm g^2}m,
+          \qquad\norm{Q^{-1}g}\le\frac{\norm g}m .
+        \]
+\end{enumerate}
+\end{lemma}
+
+The norm $\norm\cdot_{Q,*}$ is the dual norm of $\norm\cdot_Q$ in the
+sense of \cref{ch:subgradients}: this is the formula with the maximum in
+(i). For $Q=I$ both are the Euclidean norm.
+
+\begin{example*}[The two norms for a diagonal matrix]
+\pagelabel{interior:ex:forms}
+Let $Q=\begin{psmallmatrix}1&0\\0&100\end{psmallmatrix}$, the Hessian
+of \cref{interior:ex:step}, so that
+$Q^{-1}=\begin{psmallmatrix}1&0\\0&0.01\end{psmallmatrix}$. For
+$v=(3,0.4)$ and $g=(10,100)$,
+\[
+  \norm v_Q=\sqrt{9+100\cdot0.16}=\sqrt{25}=5,\qquad
+  \norm g_{Q,*}=\sqrt{100+0.01\cdot10^4}=\sqrt{200}\approx14.14 .
+\]
+The norm $\norm\cdot_Q$ counts the second coordinate ten times more
+than the first, and $\norm\cdot_{Q,*}$ ten times less. (i):
+$\inner gv=30+40=70\le14.14\cdot5=70.7$. The maximum of $\inner gv$
+over $\norm v_Q=1$ is attained at
+$\hat v=Q^{-1}g/\norm g_{Q,*}=(10,1)/\sqrt{200}$, where
+$\inner g{\hat v}=200/\sqrt{200}=\sqrt{200}$. (iv): here $m=1$ and
+$L=100$, $\norm g^2=10100$, and indeed
+$\frac{10100}{100}=101\le200\le10100$. By contrast, the Euclidean
+Cauchy--Schwarz inequality gives only
+$\inner gv\le\norm g\norm v\approx100.5\cdot3.03\approx304$.
+\end{example*}
+
+\begin{proof}
+The idea: the square root $S$ of $Q$ turns both norms into Euclidean
+norms, and the four statements into the Cauchy--Schwarz inequality.
+
+\emph{Step 1: the square root.} By \linalg{Theorem~10.11}, there is a
+symmetric positive semidefinite matrix $S$ with $S^2=Q$; since $Q$ is
+positive definite, $S$ is positive definite and invertible
+(\linalg{Chapter~10, paragraph ``Positive definite operators''}). The
+inverse $S^{-1}$ is symmetric, and $Q^{-1}=S^{-1}S^{-1}$. Hence, for
+all $v,g$,
+\begin{equation}
+\label{interior:eq:root}
+  \norm v_Q^2=v\tp SSv=\norm{Sv}^2,\qquad
+  \norm g_{Q,*}^2=g\tp S^{-1}S^{-1}g=\norm{S^{-1}g}^2 .
+\end{equation}
+
+\emph{Step 2: (i).} By \eqref{interior:eq:root},
+$\norm v_Q=\norm{Sv}$ and $\norm g_{Q,*}=\norm{S^{-1}g}$. The Euclidean
+norm is a norm and the maps $v\mapsto Sv$, $g\mapsto S^{-1}g$ are linear
+and injective; so the three axioms of a norm (zero only at $0$,
+homogeneity, triangle inequality) pass from $\norm\cdot$ to
+$\norm\cdot_Q$ and $\norm\cdot_{Q,*}$. Next, since $S$ is symmetric,
+$\inner gv=\inner{S^{-1}g}{Sv}$, and by the Cauchy--Schwarz inequality
+(\linalg{Theorem~9.6})
+\[
+  \inner gv=\inner{S^{-1}g}{Sv}\le\norm{S^{-1}g}\,\norm{Sv}
+  =\norm g_{Q,*}\,\norm v_Q .
+\]
+So $\inner gv\le\norm g_{Q,*}$ when $\norm v_Q=1$. If $g=0$ both sides
+of the formula with the maximum are $0$. If $g\ne0$, the vector
+$\hat v=Q^{-1}g/\norm g_{Q,*}$ satisfies
+$\hat v\tp Q\hat v=g\tp Q^{-1}QQ^{-1}g/\norm g_{Q,*}^2=1$ and
+$\inner g{\hat v}=g\tp Q^{-1}g/\norm g_{Q,*}=\norm g_{Q,*}$: the
+maximum is attained at $\hat v$ and equals $\norm g_{Q,*}$. Finally
+$\norm{Q^{-1}g}_Q^2=(Q^{-1}g)\tp Q(Q^{-1}g)=g\tp Q^{-1}g
+=\norm g_{Q,*}^2$.
+
+\emph{Step 3: (ii).} Let $B=S^{-1}AS^{-1}$, a symmetric matrix. For
+$z\in\R^n$, the hypothesis at $v=S^{-1}z$ reads
+$\abs{z\tp Bz}=\abs{v\tp Av}\le a\,v\tp Qv=a\norm{Sv}^2=a\norm z^2$.
+For $y,z\in\R^n$, expanding the two squares and using $y\tp Bz=z\tp By$,
+\[
+  (y+z)\tp B(y+z)-(y-z)\tp B(y-z)=4\,y\tp Bz .
+\]
+Hence
+$4\abs{y\tp Bz}\le a\norm{y+z}^2+a\norm{y-z}^2=2a(\norm y^2+\norm z^2)$.
+If $\norm y=\norm z=1$ this gives $\abs{y\tp Bz}\le a$; for arbitrary
+non-zero $y,z$, applying this to $y/\norm y$ and $z/\norm z$ gives
+$\abs{y\tp Bz}\le a\norm y\norm z$, which also holds if $y=0$ or $z=0$.
+Now take $y=Sw$ and $z=Sv$: $y\tp Bz=w\tp SS^{-1}AS^{-1}Sv=w\tp Av$,
+and $\norm y=\norm w_Q$, $\norm z=\norm v_Q$.
+
+\emph{Step 4: (iii).} For $v\ne0$, $v\tp Rv\ge\kappa\,v\tp Qv>0$: $R$
+is positive definite, and (i) applies to $R$. Let $g\in\R^n$. For every
+$v$ with $\norm v_R=1$ we have $\norm v_Q^2\le\kappa^{-1}\norm v_R^2
+=\kappa^{-1}$, so by (i) for $Q$,
+$\inner gv\le\norm g_{Q,*}\norm v_Q\le\kappa^{-1/2}\norm g_{Q,*}$.
+Taking the maximum over these $v$ and using (i) for $R$,
+$\norm g_{R,*}\le\kappa^{-1/2}\norm g_{Q,*}$.
+
+\emph{Step 5: (iv).} Apply (iii) to the pair $R=Q$, $Q=I$, $\kappa=m$:
+the hypothesis is $v\tp Qv\ge m\,v\tp Iv$, and the conclusion is
+$\norm g_{Q,*}\le m^{-1/2}\norm g$. Apply (iii) to the pair $R=I$, $Q$,
+$\kappa=\frac1L$: the hypothesis is $v\tp Iv\ge\frac1L v\tp Qv$, and the
+conclusion is $\norm g\le L^{1/2}\norm g_{Q,*}$. These are the two
+inequalities on $\norm g_{Q,*}^2$. For the last one let $w=Q^{-1}g$.
+Then $m\norm w^2\le w\tp Qw=\inner wg\le\norm w\norm g$; therefore
+$\norm w\le\norm g/m$ (if $w=0$ there is nothing to prove).
+\end{proof}
+
+With this notation, for $Q=\nabla^2f(x)$,
+\begin{equation}
+\label{interior:eq:decrement-norms}
+  \delta(x)=\norm{\nabla f(x)}_{Q,*}=\norm{d(x)}_Q ,
+\end{equation}
+the second equality by the last formula of
+\cref{interior:lem:forms}(i), since $d(x)=-Q^{-1}\nabla f(x)$.
+
+\subsection{Affine invariance}
+
+Changing the units in which the unknowns are measured, or taking new
+unknowns that are combinations of the old ones, replaces $f$ by
+$g(y)=f(Ty+a)$ with an invertible matrix $T$. The problem is the same;
+a good method should produce the same points, written in the new
+coordinates. Newton's method does, and gradient descent does not.
+
+\begin{proposition}[Affine invariance of Newton's method]
+\label{interior:prop:affine-invariance}
+Let $D\subset\R^n$ be open, $f:D\to\R$ of class $C^2$ with
+$\nabla^2f(x)$ positive definite for every $x\in D$. Let $T$ be an
+invertible $n\times n$ matrix, $a\in\R^n$,
+$\tilde D=\{y\in\R^n:Ty+a\in D\}$ and $g(y)=f(Ty+a)$ for
+$y\in\tilde D$. Let $y\in\tilde D$ and $x=Ty+a$.
+\begin{enumerate}
+  \item $\nabla g(y)=T\tp\nabla f(x)$ and
+        $\nabla^2g(y)=T\tp\nabla^2f(x)\,T$, a positive definite matrix.
+  \item The Newton steps correspond and the decrements are equal:
+        \[
+          d_g(y)=T^{-1}d_f(x),\qquad\delta_g(y)=\delta_f(x).
+        \]
+  \item For every $\eta\in\R$ with $x+\eta\,d_f(x)\in D$:\quad
+        $T\bigl(y+\eta\,d_g(y)\bigr)+a=x+\eta\,d_f(x)$\quad and\quad
+        $g\bigl(y+\eta\,d_g(y)\bigr)=f\bigl(x+\eta\,d_f(x)\bigr)$.
+  \item The gradient step does not correspond: for $\eta\in\R$,
+        \[
+          T\bigl(y-\eta\nabla g(y)\bigr)+a=x-\eta\,TT\tp\nabla f(x),
+        \]
+        which is $x-\eta\nabla f(x)$ only if $\eta=0$ or
+        $TT\tp\nabla f(x)=\nabla f(x)$.
+\end{enumerate}
+\end{proposition}
+
+The first equality of (iii) is \acml{Proposition~8.28}(3), written
+with matrices. By (ii) and (iii), every rule that chooses the step size
+$\eta$ from the numbers $f(x+\eta d_f(x))$, $f(x)$ and $\delta_f(x)$
+makes the same choice for $f$ at $x$ and for $g$ at $y$. Consequently,
+if such a method is started for $g$ at $y_0$ and for $f$ at
+$x_0=Ty_0+a$, the points it produces satisfy $x_k=Ty_k+a$ for every
+$k$.
+
+\begin{proof}
+\emph{Step 1: (i).} The map $y\mapsto Ty+a$ is affine with the linear
+part $T$. By \acml{Proposition~8.11}, the differential of $g$ at $y$ is
+the differential of $f$ at $x$ composed with $T$, and
+$D^2g(y)(u,v)=D^2f(x)(Tu,Tv)$. In coordinates: for all $u,v$,
+$\inner{\nabla g(y)}u=\inner{\nabla f(x)}{Tu}=\inner{T\tp\nabla f(x)}u$
+and $u\tp\nabla^2g(y)v=(Tu)\tp\nabla^2f(x)(Tv)
+=u\tp T\tp\nabla^2f(x)Tv$. For $u\ne0$ we have $Tu\ne0$, because $T$
+is invertible; hence $u\tp\nabla^2g(y)u=(Tu)\tp\nabla^2f(x)(Tu)>0$.
+
+\emph{Step 2: (ii).} Write $Q=\nabla^2f(x)$. By (i) and
+$(T\tp QT)^{-1}=T^{-1}Q^{-1}(T\tp)^{-1}$,
+\[
+  d_g(y)=-(T\tp QT)^{-1}T\tp\nabla f(x)
+  =-T^{-1}Q^{-1}(T\tp)^{-1}T\tp\nabla f(x)
+  =-T^{-1}Q^{-1}\nabla f(x)=T^{-1}d_f(x),
+\]
+and, by \eqref{interior:eq:decrement} for $g$ and for $f$,
+\[
+  \delta_g(y)^2=-\inner{\nabla g(y)}{d_g(y)}
+  =-\inner{T\tp\nabla f(x)}{T^{-1}d_f(x)}
+  =-\inner{\nabla f(x)}{TT^{-1}d_f(x)}=\delta_f(x)^2 .
+\]
+
+\emph{Step 3: (iii) and (iv).} By (ii),
+$T(y+\eta\,d_g(y))+a=Ty+a+\eta\,TT^{-1}d_f(x)=x+\eta\,d_f(x)$; this
+point is in $D$, so $y+\eta\,d_g(y)\in\tilde D$, and applying $f$ gives
+the equality of the values. By (i),
+$T(y-\eta\nabla g(y))+a=Ty+a-\eta\,TT\tp\nabla f(x)$.
+\end{proof}
+
+\begin{example}[Two coordinate systems]
+\label{interior:ex:invariance}
+Let
+\begin{gather*}
+  f(x)=e^{x_1+2x_2}+e^{x_1-2x_2}+e^{-x_1}\quad(x\in\R^2),\qquad
+  T=\begin{pmatrix}1&0\\0&\frac14\end{pmatrix},\\
+  g(y)=f(Ty)=e^{y_1+y_2/2}+e^{y_1-y_2/2}+e^{-y_1}\quad(y\in\R^2).
+\end{gather*}
+The function $g$ is $f$ with the second unknown measured in a unit four
+times smaller. \emph{The minimizer.} The gradient of $f$ is
+\[
+  \nabla f(x)=\bigl(e^{x_1+2x_2}+e^{x_1-2x_2}-e^{-x_1},\
+  2e^{x_1+2x_2}-2e^{x_1-2x_2}\bigr).
+\]
+The second coordinate vanishes if and only if $x_1+2x_2=x_1-2x_2$, that
+is, $x_2=0$; then the first one is $2e^{x_1}-e^{-x_1}$, which vanishes
+if and only if $e^{2x_1}=\frac12$. So the only critical point is
+$\xs=(-\frac12\log2,0)\approx(-0.3466,0)$. The function $f$ is a sum of
+exponentials of linear functions, hence convex
+(\cref{functions:prop:operations}); therefore, by
+\cref{functions:prop:differentiable}(ii), the critical point $\xs$ is
+a minimizer, with $\fs=2e^{-\frac12\log2}+e^{\frac12\log2}
+=\frac2{\sqrt2}+\sqrt2=2\sqrt2$. The minimizer of $g$ is
+$T^{-1}\xs=\xs$, since the second coordinate is $0$.
+
+\emph{Two methods, both with the same rule for the step size} (the
+backtracking rule of \cref{interior:def:backtracking} below, with
+$\alpha=\frac14$, $\beta=\frac12$), started at $x_0=(1,0.75)$ for $f$
+and at $y_0=T^{-1}x_0=(1,3)$ for $g$. The first points are:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & for $f$: $x_1$ & for $g$: $y_1$, and its image $Ty_1$\\
+\midrule
+Newton's method & $\intinvnxone$ & $\intinvnyone$, image $\intinvnxone$\\
+gradient descent & $\intinvgxone$ & $\intinvgyone$, image
+  $\intinvgtyone$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two runs of Newton's method are the same run
+(\cref{interior:prop:affine-invariance}); the two runs of gradient
+descent are not. After $12$ steps, gradient descent is at the distance
+$\intinvgdtwelvef$ of the minimum value for $f$ and
+$\intinvgdtwelveg$ for $g$: the change of unit has made the method
+much slower. Newton's method is at $\intinvnewtonfive$ after $5$ steps,
+for $f$ and for $g$. \Cref{interior:fig:invariance} shows the four
+runs.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.6cm, height=6.4cm, xmin=-1.55, xmax=1.3,
+    ymin=-0.95, ymax=1.0, xlabel={$x_1$}, ylabel={$x_2$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ylabel style={yshift=-6pt}, title={\small the function $f$}]
+  \foreach \j in {0,1,2,3,4} {
+    \addplot[black!35, thin] table[x=x1, y=x2]
+      {figures/interior-inv-level\j.dat};}
+  \addplot[bookaccent, thick, mark=*, mark size=1.3pt] table[x=x1, y=x2]
+    {figures/interior-inv-gd.dat};
+  \addplot[bookpitfall, thick, mark=square*, mark size=1.5pt]
+    table[x=x1, y=x2] {figures/interior-inv-newton.dat};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:1.0,0.76)
+    {$x_0$};
+  \node[font=\scriptsize, bookaccent, anchor=north] at
+    (axis cs:0.75,-0.02) {gradient};
+  \node[font=\scriptsize, bookpitfall, anchor=south east] at
+    (axis cs:0.25,0.66) {Newton};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.6cm, height=6.4cm, xmin=-1.55, xmax=1.3,
+    ymin=-3.8, ymax=4.0, xlabel={$y_1$}, ylabel={$y_2$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ylabel style={yshift=-6pt}, title={\small the function $g$}]
+  \foreach \j in {0,1,2,3,4} {
+    \addplot[black!35, thin] table[x=y1, y=y2]
+      {figures/interior-inv-level\j.dat};}
+  \addplot[bookdef, only marks, mark=o, mark size=2.2pt] table[x=tx1,
+    y=tx2] {figures/interior-inv-gd.dat};
+  \addplot[bookaccent, thick, mark=*, mark size=1.3pt] table[x=y1, y=y2]
+    {figures/interior-inv-gd.dat};
+  \addplot[bookpitfall, thick, mark=square*, mark size=1.5pt]
+    table[x=y1, y=y2] {figures/interior-inv-newton.dat};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:1.0,3.05)
+    {$y_0$};
+  \node[font=\scriptsize, bookaccent, anchor=east] at
+    (axis cs:-0.66,2.5) {gradient};
+  \node[font=\scriptsize, bookpitfall, anchor=west] at
+    (axis cs:0.5,2.05) {Newton};
+\end{axis}
+\end{tikzpicture}
+\caption{\Cref{interior:ex:invariance}. Grey: level curves of $f$
+(left) and of $g$ (right) at the heights $2\sqrt2+0.05$, $+0.4$,
+$+1.2$, $+2.8$, $+5.5$; the right picture is the left one stretched by
+$4$ in the vertical direction. Red squares: Newton's method, the same
+points in both pictures up to the stretching. Blue dots: the first $12$
+steps of gradient descent run on $f$ (left) and on $g$ (right). Green
+circles (right): the blue points of the left picture, stretched; they
+are not the blue points of the right picture.}
+\label{interior:fig:invariance}
+\end{figure}
+
+\subsection{Backtracking, and the two phases}
+
+\paragraph{Motivation.} The full step $x+d(x)$ is the minimizer of a
+model which is accurate only near $x$. When $d(x)$ is long, the model
+can be wrong at $x+d(x)$, and the value of $f$ can increase. The cure
+is to move in the direction $d(x)$ by a fraction $\eta\le1$ of the
+step, chosen so that $f$ decreases by a fixed share of what the slope
+$-\delta(x)^2$ of \eqref{interior:eq:decrement} promises.
+
+\begin{pitfall}[The full Newton step can diverge]
+\pagelabel{interior:pit:diverge}
+Let $f(x)=\sqrt{1+x^2}$ on $\R$, a convex function with minimizer $0$.
+Then
+\[
+  f'(x)=\frac x{\sqrt{1+x^2}},\qquad
+  f''(x)=\frac{\sqrt{1+x^2}-x\cdot\frac x{\sqrt{1+x^2}}}{1+x^2}
+  =\frac1{(1+x^2)^{3/2}}>0,
+\]
+so the Newton step is
+$d(x)=-f'(x)/f''(x)=-x(1+x^2)$ and $x+d(x)=-x^3$. From $x_0=0.5$ the
+full steps give $\intsqrtaa$, then $\intsqrtab$: each error is the cube
+of the last. From $x_0=1.1$ they give $\intsqrtba$, $\intsqrtbb$,
+$\intsqrtbc$: the points leave every bounded set, and $f$ increases at
+each step. \Cref{interior:fig:diverge} shows why: far from $0$ the
+graph of $f$ is almost a line, the model is a very flat parabola, and
+its minimizer is far on the other side. With the backtracking rule
+below ($\alpha=\frac14$, $\beta=\frac12$), the first step from $1.1$ is
+taken with $\eta=\intsqrtbtstep$ and leads to $\intsqrtbta$; the next
+one is a full step, to $\intsqrtbtb$.
+\end{pitfall}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.6cm, height=5.6cm, xmin=-1.6, xmax=1.6, ymin=0.85,
+    ymax=1.9, axis lines=middle, xlabel={$x$}, xtick={-1,-0.125,0.5,1},
+    xticklabels={$-1$,$-0.125\ $,$0.5$,$1$},
+    ytick={1,1.5}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=81,
+    title={\small from $x_0=0.5$}]
+  \addplot[bookaccent, very thick, domain=-1.6:1.6] {sqrt(1+x^2)};
+  % model at 0.5: f=1.1180, f'=0.4472, f''=0.7155
+  \addplot[bookpitfall, thick, dashed, domain=-1.25:1.6]
+    {1.1180+0.4472*(x-0.5)+0.5*0.7155*(x-0.5)^2};
+  \fill[black] (axis cs:0.5,1.1180) circle (1.6pt);
+  \fill[bookpitfall] (axis cs:-0.125,0.9783) circle (1.6pt);
+  \draw[bookpitfall, thin] (axis cs:-0.125,0.9783) -- (axis cs:-0.125,0.85);
+  \node[font=\scriptsize, anchor=north west] at (axis cs:0.52,1.11)
+    {$x_0$};
+  \node[font=\scriptsize, bookaccent, anchor=south west] at
+    (axis cs:-0.95,1.43) {$f$};
+  \node[font=\scriptsize, bookpitfall, anchor=north east] at
+    (axis cs:-0.72,1.06) {$q_{x_0}$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.6cm, height=5.6cm, xmin=-1.6, xmax=1.6, ymin=0.85,
+    ymax=1.9, axis lines=middle, xlabel={$x$}, xtick={-1.331,1.1},
+    xticklabels={$-1.331$,$1.1$}, ytick={1,1.5},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=81, title={\small from $x_0=1.1$}]
+  \addplot[bookaccent, very thick, domain=-1.6:1.6] {sqrt(1+x^2)};
+  % model at 1.1: f=1.4866, f'=0.7399, f''=0.3044
+  \addplot[bookpitfall, thick, dashed, domain=-1.6:1.6]
+    {1.4866+0.7399*(x-1.1)+0.5*0.3044*(x-1.1)^2};
+  \fill[black] (axis cs:1.1,1.4866) circle (1.6pt);
+  \draw[bookpitfall, thin] (axis cs:-1.331,0.85) -- (axis cs:-1.331,1.6648);
+  \fill[bookaccent] (axis cs:-1.331,1.6648) circle (1.6pt);
+  \node[font=\scriptsize, anchor=north west] at (axis cs:1.12,1.47)
+    {$x_0$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at
+    (axis cs:-1.27,1.67) {$f(-1.331)$};
+  \node[font=\scriptsize, bookpitfall, anchor=north west] at
+    (axis cs:0.4,0.98) {$q_{x_0}$};
+\end{axis}
+\end{tikzpicture}
+\caption{The pitfall ``The full Newton step can diverge''. Blue:
+$f(x)=\sqrt{1+x^2}$. Dashed red: the second-order model at the black
+point $x_0$. Left: the minimizer $-0.125$ of the model (red dot) is
+closer to $0$ than $x_0=0.5$. Right: from $x_0=1.1$ the model is
+flatter, its minimizer is $-1.331$, farther from $0$, and the value of
+$f$ there (blue dot) is larger than $f(x_0)$.}
+\label{interior:fig:diverge}
+\end{figure}
+
+\begin{definition}[Newton's method with backtracking]
+\label{interior:def:backtracking}
+Let $f:\R^n\to\R$ be of class $C^2$ with $\nabla^2f(x)$ positive
+definite for every $x$, and let $\alpha\in(0,\frac12)$ and
+$\beta\in(0,1)$. \emph{Newton's method with backtracking}, started at
+$x_0\in\R^n$, is:
+\begin{center}
+\begin{minipage}{0.92\linewidth}
+\textbf{for} $k=0,1,2,\dots$:
+\begin{enumerate}
+  \item if $\nabla f(x_k)=0$, stop;
+  \item compute $d_k=d(x_k)$ and $\delta_k=\delta(x_k)$
+        (\cref{interior:def:newton-step});
+  \item let $\eta_k$ be the first number of the list
+        $1,\beta,\beta^2,\beta^3,\dots$ for which
+        \begin{equation}
+        \label{interior:eq:armijo}
+          f(x_k+\eta_kd_k)\le f(x_k)-\alpha\,\eta_k\,\delta_k^2 ;
+        \end{equation}
+  \item put $x_{k+1}=x_k+\eta_kd_k$.
+\end{enumerate}
+\end{minipage}
+\end{center}
+A step with $\eta_k=1$ is a \emph{full step}; a step with $\eta_k<1$
+is a \emph{damped step}.
+\end{definition}
+
+Condition \eqref{interior:eq:armijo} asks for the share $\alpha$ of the
+decrease $\eta\,\delta_k^2$ that the tangent line of
+$s\mapsto f(x_k+sd_k)$ at $s=0$ predicts for the step $\eta$. That the
+list contains a number satisfying \eqref{interior:eq:armijo} is part of
+the next theorem. The method uses only $f(x_k+\eta d_k)$, $f(x_k)$ and
+$\delta_k$; therefore, by \cref{interior:prop:affine-invariance}, its
+points are the same in all affine coordinates.
+
+\begin{example*}[One backtracking search]
+\pagelabel{interior:ex:backtracking}
+For $f(x)=\sqrt{1+x^2}$ and $x_0=1.1$, as in the pitfall above, with
+$\alpha=\frac14$ and $\beta=\frac12$: $d_0=-1.1\cdot2.21=-2.431$,
+$\delta_0^2=f'(x_0)^2/f''(x_0)=\intsqrtdec$ and
+$f(x_0)=\intsqrtfzero$. The first candidate is $\eta=1$:
+$f(x_0+d_0)=f(-1.331)=\intsqrtfone$, while
+$f(x_0)-\alpha\delta_0^2=\intsqrtrhsone$. Condition
+\eqref{interior:eq:armijo} fails, and $\eta=1$ is rejected. The second
+candidate is $\eta=\frac12$: $f(x_0+\frac12d_0)=f(-0.1155)
+=\intsqrtfhalf$, and
+$f(x_0)-\alpha\cdot\frac12\delta_0^2=\intsqrtrhshalf$. The condition
+holds: $\eta_0=\frac12$ and $x_1=\intsqrtbta$.
+\end{example*}
+
+\bookroom{14\baselineskip}
+\begin{theorem}[Newton's method with backtracking: two phases]
+\label{interior:thm:damped}
+Let $f:\R^n\to\R$ be of class $C^2$, and let $0<m\le L$ and $H>0$ be
+such that, for all $x,y,v,w\in\R^n$,
+\begin{align}
+\label{interior:eq:hyp-mL}
+  &m\norm v^2\le v\tp\nabla^2f(x)\,v\le L\norm v^2,\\
+\label{interior:eq:hyp-H}
+  &\bigl|v\tp\bigl(\nabla^2f(y)-\nabla^2f(x)\bigr)w\bigr|
+   \le H\,\norm{y-x}\,\norm v\,\norm w .
+\end{align}
+Then $f$ has exactly one minimizer $\xs$. Let $(x_k)$ be produced by
+Newton's method with backtracking with the parameters $\alpha,\beta$
+(\cref{interior:def:backtracking}), and put
+\[
+  \rho=\min\{1,\,3(1-2\alpha)\}\,\frac{m^2}H,\qquad
+  \sigma=\alpha\beta\,\rho^2\,\frac m{L^2}.
+\]
+For every $k$ at which the method has not stopped:
+\begin{enumerate}
+  \item the backtracking ends, with $\eta_k\ge\beta\,\dfrac mL$;
+  \item \emph{damped phase:} if $\norm{\nabla f(x_k)}\ge\rho$, then
+        $f(x_{k+1})\le f(x_k)-\sigma$;
+  \item \emph{quadratic phase:} if $\norm{\nabla f(x_k)}<\rho$, then
+        $\eta_k=1$ and
+        \[
+          \frac H{2m^2}\norm{\nabla f(x_{k+1})}\le
+          \Bigl(\frac H{2m^2}\norm{\nabla f(x_k)}\Bigr)^2,
+          \qquad\text{so that }\ \norm{\nabla f(x_{k+1})}
+          \le\tfrac12\norm{\nabla f(x_k)}<\rho .
+        \]
+\end{enumerate}
+Consequently:
+\begin{enumerate}[resume]
+  \item the number of indices $k$ with $\norm{\nabla f(x_k)}\ge\rho$
+        is at most $\dfrac{f(x_0)-\fs}\sigma$, and these indices come
+        first;
+  \item if $k_0$ is the first index with
+        $\norm{\nabla f(x_{k_0})}<\rho$, then for every integer
+        $l\ge0$ (as long as the method has not stopped)
+        \begin{gather*}
+          \norm{\nabla f(x_{k_0+l})}\le\frac{2m^2}H
+          \Bigl(\frac12\Bigr)^{2^l},\qquad
+          \norm{x_{k_0+l}-\xs}\le\frac{2m}H\Bigl(\frac12\Bigr)^{2^l},
+          \\
+          f(x_{k_0+l})-\fs\le\frac{2m^3}{H^2}
+          \Bigl(\frac12\Bigr)^{2^{l+1}} .
+        \end{gather*}
+\end{enumerate}
+\end{theorem}
+
+Hypothesis \eqref{interior:eq:hyp-mL} says that $f$ is $m$-strongly
+convex and $L$-smooth (Step~1 of the proof);
+hypothesis \eqref{interior:eq:hyp-H} says that the Hessian is
+Lipschitz with the constant $H$: the bilinear form of the matrix
+$\nabla^2f(y)-\nabla^2f(x)$ is at most $H\norm{y-x}$ on unit vectors.
+The exponent $2^l$ doubles at each step: once $\norm{\nabla f}<\rho$,
+the number of correct digits doubles at each step. For instance
+$l=5$ gives $(\frac12)^{32}<2.4\cdot10^{-10}$.
+
+\begin{proof}
+The idea. Two estimates of $f$ along the Newton direction are compared
+with the exit condition \eqref{interior:eq:armijo}. The first one uses
+only $m$ and $L$ and shows that the steps $\eta\le\frac mL$ are always
+accepted: this gives (i) and (ii). The second one uses the Lipschitz
+constant $H$ and shows that the step $\eta=1$ is accepted when the
+gradient is small; then the gradient at the new point is the error of a
+first-order Taylor formula for $\nabla f$, which is of second order.
+
+Throughout, $x=x_k$ is a point with $g=\nabla f(x)\ne0$,
+$Q=\nabla^2f(x)$, $d=d(x)$, $\delta=\delta(x)>0$ and
+$\varphi(s)=f(x+sd)$ for $s\in\R$.
+
+\emph{Step 1: quadratic bounds, and the minimizer.} Let
+$y,z\in\R^n$. By Taylor's formula (\acml{Theorem~8.14}) there is a point
+$\xi$ of the segment $[y,z]$ with
+$f(z)=f(y)+\inner{\nabla f(y)}{z-y}
++\frac12(z-y)\tp\nabla^2f(\xi)(z-y)$. By \eqref{interior:eq:hyp-mL},
+\begin{equation}
+\label{interior:eq:quadratic-bounds}
+  f(y)+\inner{\nabla f(y)}{z-y}+\frac m2\norm{z-y}^2\le f(z)\le
+  f(y)+\inner{\nabla f(y)}{z-y}+\frac L2\norm{z-y}^2 .
+\end{equation}
+With $y=0$ and the Cauchy--Schwarz inequality, the left inequality gives
+$f(z)\ge f(0)-\norm{\nabla f(0)}\norm z+\frac m2\norm z^2$, which tends
+to $+\infty$ as $\norm z\to\infty$: $f$ is coercive. $f$ is continuous
+and finite, hence proper and closed
+(\cref{functions:prop:closed}). Therefore, by
+\cref{functions:thm:existence}, $f$ has a minimizer $\xs$, and
+$\nabla f(\xs)=0$. If $z$ is any point, the left inequality of
+\eqref{interior:eq:quadratic-bounds} at $y=\xs$ gives
+\begin{equation}
+\label{interior:eq:growth}
+  f(z)-f(\xs)\ge\frac m2\norm{z-\xs}^2 ;
+\end{equation}
+so $f(z)>f(\xs)$ for $z\ne\xs$, and the minimizer is unique.
+
+\emph{Step 2: two consequences of strong convexity.} Let $z\in\R^n$.
+The left inequality of \eqref{interior:eq:quadratic-bounds} with $y=z$
+and the point $\xs$ in the place of $z$ reads
+$f(\xs)\ge f(z)+\inner{\nabla f(z)}{\xs-z}+\frac m2\norm{\xs-z}^2$. By
+the Cauchy--Schwarz inequality and then the minimization of
+$r\mapsto-\norm{\nabla f(z)}r+\frac m2r^2$ over $r\ge0$ (minimum
+$-\norm{\nabla f(z)}^2/(2m)$, at $r=\norm{\nabla f(z)}/m$),
+\begin{equation}
+\label{interior:eq:pl}
+  \fs\ge f(z)-\norm{\nabla f(z)}\norm{\xs-z}+\frac m2\norm{\xs-z}^2
+  \ge f(z)-\frac{\norm{\nabla f(z)}^2}{2m}.
+\end{equation}
+Adding the inequality
+$f(\xs)\ge f(z)+\inner{\nabla f(z)}{\xs-z}+\frac m2\norm{\xs-z}^2$ and
+\eqref{interior:eq:growth}, the values of $f$ cancel and
+$0\ge\inner{\nabla f(z)}{\xs-z}+m\norm{\xs-z}^2$; hence
+$m\norm{z-\xs}^2\le\inner{\nabla f(z)}{z-\xs}\le
+\norm{\nabla f(z)}\norm{z-\xs}$, and
+\begin{equation}
+\label{interior:eq:distance}
+  \norm{z-\xs}\le\frac{\norm{\nabla f(z)}}m .
+\end{equation}
+
+\emph{Step 3: sizes of $d$ and $\delta$.} By
+\cref{interior:lem:forms}(iv) for $Q$, with
+\eqref{interior:eq:decrement-norms},
+\begin{equation}
+\label{interior:eq:sizes}
+  \frac{\norm g^2}L\le\delta^2\le\frac{\norm g^2}m,\qquad
+  \norm d=\norm{Q^{-1}g}\le\frac{\norm g}m,\qquad
+  m\norm d^2\le d\tp Qd=\delta^2 .
+\end{equation}
+
+\emph{Step 4: (i) and (ii).} Let $\eta\in(0,\frac mL]$. By the right
+inequality of \eqref{interior:eq:quadratic-bounds} with $y=x$,
+$z=x+\eta d$, then $\inner gd=-\delta^2$
+(\eqref{interior:eq:decrement}) and $\norm d^2\le\delta^2/m$
+(\eqref{interior:eq:sizes}),
+\[
+  f(x+\eta d)\le f(x)+\eta\inner gd+\frac L2\eta^2\norm d^2
+  \le f(x)-\eta\delta^2+\frac L{2m}\eta^2\delta^2
+  =f(x)-\eta\delta^2\Bigl(1-\frac{L\eta}{2m}\Bigr).
+\]
+Since $\eta\le\frac mL$, the bracket is at least $\frac12>\alpha$;
+therefore
+$f(x+\eta d)\le f(x)-\alpha\eta\delta^2$: every $\eta\in(0,\frac mL]$
+satisfies \eqref{interior:eq:armijo}. The numbers $\beta^j$ tend to
+$0$, so the list $1,\beta,\beta^2,\dots$ contains numbers
+$\le\frac mL$, and the backtracking ends. If $\eta_k=1$, then
+$\eta_k\ge\beta\frac mL$ because $\beta<1$ and $m\le L$. If
+$\eta_k<1$, the previous number $\eta_k/\beta$ of the list was
+rejected, so $\eta_k/\beta>\frac mL$, that is,
+$\eta_k>\beta\frac mL$. This proves (i). Then, by
+\eqref{interior:eq:armijo}, (i) and $\delta^2\ge\norm g^2/L$
+(\eqref{interior:eq:sizes}),
+\[
+  f(x_{k+1})-f(x_k)\le-\alpha\eta_k\delta^2
+  \le-\alpha\beta\frac mL\cdot\frac{\norm g^2}L .
+\]
+If $\norm g\ge\rho$ the right side is at most
+$-\alpha\beta\rho^2m/L^2=-\sigma$: this is (ii).
+
+\emph{Step 5: an estimate of $\varphi$ that uses $H$.} By
+\eqref{interior:eq:line}, $\varphi'(s)=\inner{\nabla f(x+sd)}d$ and
+$\varphi''(s)=d\tp\nabla^2f(x+sd)d$; in particular
+$\varphi'(0)=-\delta^2$ and $\varphi''(0)=d\tp Qd=\delta^2$. By
+\eqref{interior:eq:hyp-H} with $y=x+sd$ and $v=w=d$, for $s\ge0$,
+\[
+  \varphi''(s)-\varphi''(0)
+  =d\tp\bigl(\nabla^2f(x+sd)-\nabla^2f(x)\bigr)d\le H\,s\,\norm d^3 .
+\]
+Hence $\varphi''(s)\le\delta^2+Hs\norm d^3$ for $s\ge0$. The function
+$a(s)=\varphi'(s)-\varphi'(0)$ has the derivative $\varphi''(s)$, and
+$b(s)=s\delta^2+\frac12Hs^2\norm d^3$ has the derivative
+$\delta^2+Hs\norm d^3$; both vanish at $0$. By the comparison rule
+\eqref{interior:eq:comparison} (the form with $a'\le b'$),
+$\varphi'(s)\le-\delta^2+s\delta^2+\frac12Hs^2\norm d^3$ for $s\ge0$.
+Applying the rule once more, to $\varphi(s)-\varphi(0)$ and
+$-s\delta^2+\frac12s^2\delta^2+\frac16Hs^3\norm d^3$,
+\[
+  \varphi(s)\le\varphi(0)-s\delta^2+\tfrac12s^2\delta^2
+  +\tfrac16Hs^3\norm d^3\qquad(s\ge0).
+\]
+At $s=1$, with $\norm d^3\le\delta^3/m^{3/2}$
+(\eqref{interior:eq:sizes}):
+\begin{equation}
+\label{interior:eq:full-step}
+  f(x+d)\le f(x)-\delta^2\Bigl(\frac12-\frac{H\delta}{6m^{3/2}}\Bigr).
+\end{equation}
+
+\emph{Step 6: (iii), the full step is accepted.} Assume
+$\norm g<\rho$. By \eqref{interior:eq:sizes},
+$\delta\le\norm g/\sqrt m<\rho/\sqrt m\le3(1-2\alpha)m^{3/2}/H$, so
+$\frac{H\delta}{6m^{3/2}}<\frac{1-2\alpha}2=\frac12-\alpha$, and the
+bracket of \eqref{interior:eq:full-step} is larger than $\alpha$.
+Therefore $f(x+d)\le f(x)-\alpha\delta^2$: the first number $\eta=1$ of
+the list satisfies \eqref{interior:eq:armijo}, and $\eta_k=1$.
+
+\emph{Step 7: (iii), the new gradient.} Let $w\in\R^n$ and
+$a(s)=\inner{\nabla f(x+sd)}w-\inner gw-s\,w\tp Qd$ for $s\in[0,1]$.
+Then $a(0)=0$, and by \eqref{interior:eq:line} applied to the
+function $z\mapsto\inner{\nabla f(z)}w$ (whose partial derivatives are
+the entries of $\nabla^2f(z)w$),
+$a'(s)=w\tp\nabla^2f(x+sd)d-w\tp Qd
+=w\tp(\nabla^2f(x+sd)-\nabla^2f(x))d$. By \eqref{interior:eq:hyp-H},
+$\abs{a'(s)}\le Hs\norm d^2\norm w$, which is the derivative of
+$b(s)=\frac12Hs^2\norm d^2\norm w$. By the comparison rule
+\eqref{interior:eq:comparison}, $\abs{a(1)}\le b(1)$. Since $Qd=-g$,
+the number $a(1)$ is
+$\inner{\nabla f(x+d)}w-\inner gw+\inner gw=\inner{\nabla f(x+d)}w$.
+So
+\[
+  \abs{\inner{\nabla f(x+d)}w}\le\tfrac12H\norm d^2\norm w
+  \qquad\text{for every }w\in\R^n .
+\]
+With $w=\nabla f(x+d)$ and $\norm d\le\norm g/m$
+(\eqref{interior:eq:sizes}):
+\[
+  \norm{\nabla f(x+d)}\le\frac H2\norm d^2\le\frac H{2m^2}\norm g^2 .
+\]
+Multiplying by $\frac H{2m^2}$ gives the first inequality of (iii).
+Since $\norm g<\rho\le m^2/H$, the factor $\frac H{2m^2}\norm g$ is
+smaller than $\frac12$; hence
+$\norm{\nabla f(x_{k+1})}\le\frac H{2m^2}\norm g\cdot\norm g
+\le\frac12\norm g<\rho$.
+
+\emph{Step 8: (iv).} By (iii), if $\norm{\nabla f(x_k)}<\rho$ then
+$\norm{\nabla f(x_{k+1})}<\rho$; by induction the inequality holds at
+all later indices. So the indices with $\norm{\nabla f(x_k)}\ge\rho$
+are the indices $k<k_0$, where $k_0$ is the first index with
+$\norm{\nabla f(x_{k_0})}<\rho$ (or all indices, if there is none). If
+$N$ of them have occurred, adding (ii) over the first $N$ steps gives
+$f(x_N)\le f(x_0)-N\sigma$; since $f(x_N)\ge\fs$, we get
+$N\le(f(x_0)-\fs)/\sigma$.
+
+\emph{Step 9: (v).} Put $\gamma_l=\frac H{2m^2}
+\norm{\nabla f(x_{k_0+l})}$. By the choice of $k_0$,
+$\gamma_0<\frac H{2m^2}\rho\le\frac12$. By (iii),
+$\gamma_{l+1}\le\gamma_l^2$. If $\gamma_l\le(\frac12)^{2^l}$, then
+$\gamma_{l+1}\le(\frac12)^{2^l\cdot2}=(\frac12)^{2^{l+1}}$; by
+induction $\gamma_l\le(\frac12)^{2^l}$ for every $l$, which is the
+first bound of (v). The second follows by
+\eqref{interior:eq:distance}:
+$\norm{x_{k_0+l}-\xs}\le\frac1m\cdot\frac{2m^2}H(\frac12)^{2^l}$. The
+third by \eqref{interior:eq:pl}:
+$f(x_{k_0+l})-\fs\le\frac1{2m}\bigl(\frac{2m^2}H\bigr)^2
+(\frac12)^{2^l\cdot2}=\frac{2m^3}{H^2}(\frac12)^{2^{l+1}}$.
+\end{proof}
+
+\begin{example}[A regularized logistic regression]
+\label{interior:ex:logistic}
+Eight points $a_i\in\R^2$ with labels $y_i\in\{-1,1\}$ are given (the
+table below). The regularized logistic loss, with $m=\intlogm$, is
+\[
+  f(x)=\frac m2\norm x^2+\sum_{i=1}^8\ell\bigl(y_i\inner{a_i}x\bigr),
+  \qquad\ell(r)=\log(1+e^{-r}).
+\]
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$a_{i,1}$ & $a_{i,2}$ & $y_i$\\
+\midrule
+\intlogdata\\
+\bottomrule
+\end{tabular}
+\end{center}
+\emph{The constants.} Put $\varsigma(r)=1/(1+e^{-r})$. Then
+$\ell'(r)=-\varsigma(-r)$, $\ell''(r)=\varsigma(r)(1-\varsigma(r))$ and
+$\ell'''(r)=\varsigma(r)(1-\varsigma(r))(1-2\varsigma(r))$. For
+$\varsigma\in[0,1]$, $0\le\varsigma(1-\varsigma)\le\frac14$, and the
+largest value of $\abs{\varsigma(1-\varsigma)(1-2\varsigma)}$ is
+$\frac1{6\sqrt3}$ (at $\varsigma=\frac12\pm\frac1{2\sqrt3}$, where the
+derivative $1-6\varsigma+6\varsigma^2$ vanishes). With $b_i=y_ia_i$,
+\[
+  \nabla^2f(x)=mI+\sum_{i=1}^8\ell''\bigl(\inner{b_i}x\bigr)b_ib_i\tp .
+\]
+So $v\tp\nabla^2f(x)v=m\norm v^2+\sum_i\ell''(\inner{b_i}x)
+\inner{b_i}v^2$ lies between $m\norm v^2$ and
+$(m+\frac14\lambda_{\max})\norm v^2$, where $\lambda_{\max}$ is the
+largest eigenvalue of $\sum_ib_ib_i\tp$:
+\eqref{interior:eq:hyp-mL} holds with $m=\intlogm$ and
+$L=\intlogL$. By the mean value theorem (\realan{Theorem~7.11}),
+$\abs{\ell''(r)-\ell''(r_0)}\le\frac1{6\sqrt3}\abs{r-r_0}$; hence
+\[
+  \bigl|v\tp\bigl(\nabla^2f(y)-\nabla^2f(x)\bigr)w\bigr|
+  \le\sum_{i=1}^8\frac{\abs{\inner{b_i}{y-x}}}{6\sqrt3}\,
+  \abs{\inner{b_i}v}\,\abs{\inner{b_i}w}
+  \le\frac{\sum_i\norm{b_i}^3}{6\sqrt3}\,\norm{y-x}\norm v\norm w ,
+\]
+and \eqref{interior:eq:hyp-H} holds with
+$H=\frac1{6\sqrt3}\sum_i\norm{b_i}^3=\intlogH$. With
+$\alpha=\frac14$ and $\beta=\frac12$, \cref{interior:thm:damped} gives
+$\min\{1,3(1-2\alpha)\}=1$,
+\[
+  \rho=\frac{m^2}H=\intlogrho,\qquad
+  \sigma=\alpha\beta\rho^2\frac m{L^2}=\intlogsigma .
+\]
+\end{example}
+
+\bookroom{9.5cm}
+\Cref{interior:fig:damped} shows the run of Newton's method with
+backtracking on this function; the numbers are in the example that
+follows the figure.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=10.5cm, height=6.0cm, xmin=-0.3, xmax=5.3,
+    ymin=1e-10, ymax=30, xlabel={$k$}, xtick={0,1,2,3,4,5},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, at={(0.03,0.05)},
+    anchor=south west, draw=none, fill=none}, legend cell align=left]
+  \addplot[bookaccent, very thick, mark=*, mark size=1.6pt]
+    table[x=k, y=grad] {figures/interior-damped.dat};
+  \addlegendentry{$\norm{\nabla f(x_k)}$}
+  \addplot[bookpitfall, thick, dashed, mark=o, mark size=2pt,
+    restrict x to domain=3.5:6] table[x=k, y=bound]
+    {figures/interior-damped.dat};
+  \addlegendentry{bound of \cref{interior:thm:damped}(v)}
+  \addplot[bookdef, thick, densely dotted] coordinates
+    {(-0.3,\intlogrhoplain) (5.3,\intlogrhoplain)};
+  \addlegendentry{threshold $\rho$}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Newton's method with backtracking on the logistic regression
+of \cref{interior:ex:logistic} (logarithmic vertical scale). Blue: the
+norm of the gradient. Dotted green: the threshold $\rho$ of
+\cref{interior:thm:damped}. Dashed red, from the first index
+$k_0=\intlogkq$ at which the blue curve is below the green line: the
+proved bound $\frac{2m^2}H(\frac12)^{2^l}$, $l=k-k_0$. The blue curve
+bends downwards before it reaches the green line.}
+\label{interior:fig:damped}
+\end{figure}
+
+\begin{example*}[The run of Newton's method on this problem]
+\pagelabel{interior:ex:logistic-run}
+For the function of \cref{interior:ex:logistic}, with
+$\alpha=\frac14$, $\beta=\frac12$: from $x_0=(6,5)$, where
+$f(x_0)-\fs=\intloggap$, the
+step sizes are $\eta_k=\intlogeta,\dots$: one damped step, then full
+steps. The norms of the gradient are
+\begin{center}
+\begin{tabular}{c|cccccc}
+$k$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$\\
+\midrule
+$\norm{\nabla f(x_k)}$ & $\intloggrada$ & $\intloggradb$ &
+$\intloggradc$ & $\intloggradd$ & $\intloggrade$ & $\intloggradf$
+\end{tabular}
+\end{center}
+and the minimizer is $\xs\approx\intlogxs$ (the same point is found by
+$2\cdot10^5$ gradient steps of size $\frac1L$). The gradient falls
+below $\rho$ at $k_0=\intlogkq$; from there the theorem promises
+$\norm{\nabla f(x_{k_0+l})}\le\frac{2m^2}H(\frac12)^{2^l}$, and the run
+satisfies this bound (\cref{interior:fig:damped}).
+
+\emph{What the theorem does not see.} For the first phase, (iv)
+bounds the number of steps by $(f(x_0)-\fs)/\sigma\approx
+\intlogdampedbound$. The run needs $\intlogkq$. The ratios
+$\norm{\nabla f(x_{k+1})}/\norm{\nabla f(x_k)}^2$ are
+$\intlogratc$ for $k=2$, $\intlogratd$ for $k=3$ and $\intlograte$
+for $k=4$: the gradient is already being squared at $k=3$, when its
+norm is still more than five times $\rho$.
+\end{example*}
+
+\begin{example*}[Without a Lipschitz Hessian the error is not squared]
+\pagelabel{interior:ex:three-halves}
+Let $f(x)=\frac12x^2+\abs x^{5/2}$ on $\R$. Then
+$f'(x)=x+\frac52\sign(x)\abs x^{3/2}$ and
+$f''(x)=1+\frac{15}4\abs x^{1/2}\ge1$: $f$ is of class $C^2$ and
+$1$-strongly convex, with minimizer $0$. But
+$\abs{f''(x)-f''(0)}=\frac{15}4\abs x^{1/2}$ is not bounded by a
+multiple of $\abs x$ near $0$: \eqref{interior:eq:hyp-H} fails for
+every $H$. For $x>0$ the full Newton step leads to
+\[
+  x-\frac{f'(x)}{f''(x)}
+  =\frac{x+\frac{15}4x^{3/2}-x-\frac52x^{3/2}}{1+\frac{15}4x^{1/2}}
+  =\frac{\frac54x^{3/2}}{1+\frac{15}4x^{1/2}} .
+\]
+From $x_0=0.1$ the points are $\intthreehalfa$, $\intthreehalfb$,
+$\intthreehalfc$, $\intthreehalfd$, $\intthreehalfe$. The ratios
+$x_{k+1}/x_k^{3/2}$ are $\intthreehalfra$, $\intthreehalfrb$,
+$\intthreehalfrc$, $\intthreehalfrd$, $\intthreehalfre$, and tend to
+$\frac54$; the ratios $x_{k+1}/x_k^2$ are $\intthreehalfqa$,
+$\intthreehalfqb$, $\intthreehalfqc$, $\intthreehalfqd$,
+$\intthreehalfqe$, and are not bounded. So no inequality
+$x_{k+1}\le Cx_k^2$ holds: the error is raised to the power $\frac32$,
+not squared.
+\end{example*}
+
+\begin{pitfall}[The constants are not those of the method]
+\pagelabel{interior:pit:constants}
+The points of Newton's method are the same in all affine coordinates
+(\cref{interior:prop:affine-invariance}), but $m$, $L$ and $H$ are
+not. For the quadratic $f(x)=\frac12x_1^2+50x_2^2$ of
+\cref{interior:ex:step}, $m=1$ and $L=100$; in the coordinates
+$y=(x_1,10x_2)$ the same function is $\frac12\norm y^2$, with $m=L=1$.
+The bound of (iv) contains $L^2/m$, and changes by the factor $10^4$
+between the two descriptions of one and the same run. Moreover the
+three constants are rarely known, and
+\cref{interior:ex:logistic} and its run show that the bounds they give can be
+far from what happens. Finally, the functions used to handle
+constraints, such as $-\log x$ on $(0,+\infty)$, satisfy none of the
+hypotheses: $f''(x)=1/x^2$ is neither bounded nor bounded away from
+$0$. The next section replaces the three constants by one condition
+that does not depend on the coordinates.
+\end{pitfall}
+
+% =====================================================================
+\section{Self-concordant functions}
+\label{interior:sec:self-concordant}
+% =====================================================================
+
+\subsection{The definition}
+
+\paragraph{Motivation.} The proof of \cref{interior:thm:damped}
+controlled the change of the Hessian along the step by
+$H\norm{y-x}$, with the Euclidean norm, which is foreign to $f$. The
+function has a measure of length of its own: the second derivative
+$v\tp\nabla^2f(x)v$ in the direction $v$. A condition that bounds the
+rate of change of $v\tp\nabla^2f(x)v$ along $v$, namely the third
+derivative, by a power of $v\tp\nabla^2f(x)v$ itself, mentions no
+outside norm. The power is forced by homogeneity: replacing $v$ by
+$cv$ multiplies the third derivative by $c^3$ and the second by $c^2$,
+so the power must be $\frac32$.
+
+\emph{Third derivatives.} Let $D\subset\R^n$ be open and $f:D\to\R$ of
+class $C^3$. For $x\in D$ and $u,v,w\in\R^n$ put
+\[
+  D^3f(x)[u,v,w]=\sum_{i,j,k=1}^n
+  \partial_i\partial_j\partial_kf(x)\,u_iv_jw_k .
+\]
+This number is linear in each of $u$, $v$, $w$. It does not change when
+$u,v,w$ are permuted: the partial derivatives of order three of a
+function of class $C^3$ do not depend on the order of the
+differentiations, by \acml{Theorem~8.9} applied to $f$ (exchange of
+$j$ and $k$) and to the function $\partial_kf$ of class $C^2$ (exchange
+of $i$ and $j$). And it is a derivative of the Hessian along a line:
+the entry $\partial_j\partial_kf$ of the Hessian is of class $C^1$, so
+by \acml{Theorem~6.11}, for $x+su\in D$,
+\begin{equation}
+\label{interior:eq:third}
+  \frac{\dd}{\dd s}\Bigl(v\tp\nabla^2f(x+su)\,w\Bigr)
+  =D^3f(x+su)[u,v,w] .
+\end{equation}
+In particular, for $\varphi(s)=f(x+sv)$, formula
+\eqref{interior:eq:line} continues with
+$\varphi'''(s)=D^3f(x+sv)[v,v,v]$.
+
+The functions of this chapter that handle constraints are finite on an
+open set and tend to $+\infty$ at its boundary. The next lemma says
+that this behaviour is closedness (\cref{functions:def:closed}).
+
+\begin{lemma}[Closedness of a function with an open domain]
+\label{interior:lem:closed}
+Let $D\subset\R^n$ be open and $f:D\to\R$ continuous. Let
+$\bar f:\R^n\to\Rx$ be equal to $f$ on $D$ and to $+\infty$ outside
+$D$. The following are equivalent:
+\begin{enumerate}
+  \item $\bar f$ is closed;
+  \item for every sequence $(x_k)$ of points of $D$ that converges to a
+        point $\bar x\notin D$, $f(x_k)\to+\infty$.
+\end{enumerate}
+\end{lemma}
+
+If $D=\R^n$ there is no point outside $D$, (ii) holds, and the lemma
+says that a continuous function on $\R^n$ is closed.
+
+\begin{proof}
+By \cref{functions:prop:closed}, $\bar f$ is closed if and only if
+$\bar f$ is lower semicontinuous at every point of $\R^n$.
+
+\emph{Step 1: (i) implies (ii).} Let $x_k\in D$, $x_k\to\bar x\notin D$,
+and let $\alpha\in\R$. Since $\alpha<+\infty=\bar f(\bar x)$ and
+$\bar f$ is lower semicontinuous at $\bar x$, there is $r>0$ with
+$\bar f(y)>\alpha$ for all $y\in B(\bar x,r)$. For all large $k$,
+$x_k\in B(\bar x,r)$, so $f(x_k)>\alpha$. This holds for every
+$\alpha$: $f(x_k)\to+\infty$.
+
+\emph{Step 2: (ii) implies (i).} Let $x\in D$ and $\alpha<f(x)$. Since
+$D$ is open and $f$ is continuous at $x$, there is $r>0$ with
+$B(x,r)\subset D$ and $f(y)>\alpha$ on $B(x,r)$: $\bar f$ is lower
+semicontinuous at $x$. Let $\bar x\notin D$ and $\alpha\in\R$, and
+suppose that no radius works: for every integer $k\ge1$ there is
+$x_k\in B(\bar x,\frac1k)$ with $\bar f(x_k)\le\alpha$. Then
+$x_k\in D$ (outside $D$ the value is $+\infty$), $x_k\to\bar x$ and
+$f(x_k)\le\alpha$ for every $k$, which contradicts (ii). So $\bar f$
+is lower semicontinuous at $\bar x$.
+\end{proof}
+
+For instance, $f(x)=\frac1x$ on $D=(0,+\infty)$ satisfies (ii): a
+sequence of $D$ that converges to a point outside $D$ converges to
+$0$, and $\frac1{x_k}\to+\infty$; so its extension is closed. The
+function $f(x)=x$ on the same $D$ does not: $x_k=\frac1k\to0\notin D$
+and $f(x_k)\to0$. Its extension, equal to $x$ for $x>0$ and to
+$+\infty$ for $x\le0$, is not closed: the points $(\frac1k,\frac1k)$
+of its epigraph converge to $(0,0)$, which is not in the epigraph.
+
+\begin{definition}[Self-concordant function]
+\label{interior:def:self-concordant}
+Let $D\subset\R^n$ be a non-empty open convex set. A function
+$f:D\to\R$ is \emph{self-concordant} if
+\begin{enumerate}
+  \item $f$ is of class $C^3$ and convex on $D$;
+  \item for every $x\in D$ and every $v\in\R^n$,
+        \begin{equation}
+        \label{interior:eq:sc}
+          \bigl|D^3f(x)[v,v,v]\bigr|\le
+          2\,\bigl(v\tp\nabla^2f(x)\,v\bigr)^{3/2} ;
+        \end{equation}
+  \item the function equal to $f$ on $D$ and to $+\infty$ outside $D$
+        is closed.
+\end{enumerate}
+The function $f$ is \emph{non-degenerate} if, moreover,
+$\nabla^2f(x)$ is positive definite for every $x\in D$.
+\end{definition}
+
+By \cref{functions:prop:differentiable}(iv), convexity in (a) means
+$v\tp\nabla^2f(x)v\ge0$, so the power $\frac32$ in (b) makes sense.
+In terms of the restrictions to lines: by \eqref{interior:eq:line}
+and \eqref{interior:eq:third}, condition (b) holds if and only if, for
+every $x\in D$ and $v\in\R^n$, the function $\varphi(s)=f(x+sv)$
+satisfies
+\begin{equation}
+\label{interior:eq:sc-line}
+  \abs{\varphi'''(s)}\le2\,\varphi''(s)^{3/2}
+  \qquad\text{for every }s\text{ with }x+sv\in D
+\end{equation}
+(for one direction: \eqref{interior:eq:sc} at the point $x+sv$; for the
+other: $s=0$). By \cref{interior:lem:closed}, condition (c) says that
+$f(x_k)\to+\infty$ along every sequence of $D$ that converges to a
+point outside $D$. The factor $2$ is a normalization: it is the
+constant for which the function $-\log x$ satisfies
+\eqref{interior:eq:sc} with equality, as the next example shows.
+Nesterov calls these functions \emph{standard} self-concordant and
+includes closedness in the definition, as here; Boyd and Vandenberghe
+state closedness separately.
+
+\begin{example}[First examples]
+\label{interior:ex:first}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Affine and convex quadratic functions.} Let
+        $f(x)=\frac12x\tp Ax+\inner bx+\gamma$ on $D=\R^n$ with $A$
+        symmetric positive semidefinite. Then $\nabla^2f(x)=A$ for
+        every $x$, the third partial derivatives vanish, and
+        \eqref{interior:eq:sc} reads $0\le2(v\tp Av)^{3/2}$. $f$ is
+        continuous on $\R^n$, hence closed
+        (\cref{interior:lem:closed}). So $f$ is self-concordant; $f$ is
+        non-degenerate if and only if $A$ is positive definite.
+  \item \emph{The logarithm.} Let $f(x)=-\log x$ on $D=(0,+\infty)$.
+        Then $f'(x)=-\frac1x$, $f''(x)=\frac1{x^2}>0$,
+        $f'''(x)=-\frac2{x^3}$. For $v\in\R$,
+        $D^3f(x)[v,v,v]=f'''(x)v^3$ and $v\tp\nabla^2f(x)v=f''(x)v^2$,
+        so \eqref{interior:eq:sc} reads
+        $\frac2{x^3}\abs v^3\le2\bigl(\frac{v^2}{x^2}\bigr)^{3/2}$: an
+        equality. If $x_k>0$ and $x_k\to\bar x\notin D$, then
+        $\bar x=0$ and $-\log x_k\to+\infty$: (c) holds. So $-\log$ is
+        self-concordant and non-degenerate.
+  \item \emph{The exponential is not.} For $f(x)=e^x$ on $\R$,
+        \eqref{interior:eq:sc} with $v=1$ reads $e^x\le2e^{3x/2}$,
+        that is, $e^{-x/2}\le2$, which fails for $x<-2\log2$.
+  \item \emph{A multiple of a self-concordant function may fail.} For
+        $f(x)=-\frac14\log x$ on $(0,+\infty)$,
+        $f''(x)=\frac1{4x^2}$ and $\abs{f'''(x)}=\frac1{2x^3}$, while
+        $2f''(x)^{3/2}=\frac2{8x^3}=\frac1{4x^3}<\frac1{2x^3}$.
+  \item \emph{Closedness is a separate condition.} The function
+        $f(x)=-\log x$ on $D=(0,1)$ satisfies (a) and (b), by (ii).
+        The sequence $x_k=1-\frac1{k+1}$ of $D$ converges to
+        $1\notin D$ and $f(x_k)\to-\log1=0$: (c) fails.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}[Operations that keep self-concordance]
+\label{interior:prop:operations}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Sums.} Let $f_1:D_1\to\R$ and $f_2:D_2\to\R$ be
+        self-concordant with $D_1\cap D_2\ne\varnothing$. Then
+        $f_1+f_2$ is self-concordant on $D_1\cap D_2$. If $f_1$ or
+        $f_2$ is non-degenerate, so is $f_1+f_2$.
+  \item \emph{Multiples.} Let $f:D\to\R$ be self-concordant and
+        $a\ge1$. Then $af$ is self-concordant on $D$.
+  \item \emph{Affine change of variable.} Let $f:D\to\R$ be
+        self-concordant, $D\subset\R^p$, let $A$ be a $p\times n$
+        matrix and $b\in\R^p$ such that
+        $\tilde D=\{y\in\R^n:Ay+b\in D\}$ is not empty. Then
+        $g(y)=f(Ay+b)$ is self-concordant on $\tilde D$.
+\end{enumerate}
+In particular, by (i) and \cref{interior:ex:first}(i), adding an affine
+function or a convex quadratic function to a self-concordant function
+on $D$ gives a self-concordant function on $D$.
+\end{proposition}
+
+\begin{proof}
+In each case the domain is open and convex (an intersection of two
+open convex sets; the preimage of an open convex set by an affine map,
+\cref{sets:prop:operations}), and the new function is of class $C^3$
+(\acml{Proposition~8.7}) and convex
+(\cref{functions:prop:operations}(i) and (ii), applied to the functions
+extended by $+\infty$). It remains to check (b), in the form
+\eqref{interior:eq:sc-line}, and (c), in the form of
+\cref{interior:lem:closed}(ii).
+
+\emph{Step 1: an inequality between powers.} For real numbers
+$a_1,a_2\ge0$,
+\begin{equation}
+\label{interior:eq:powers}
+  a_1^{3/2}+a_2^{3/2}\le(a_1+a_2)^{3/2} .
+\end{equation}
+If $a_1+a_2=0$ both sides are $0$. Otherwise put
+$r_i=a_i/(a_1+a_2)\in[0,1]$; since $r_i^{1/2}\le1$,
+$r_i^{3/2}=r_i\cdot r_i^{1/2}\le r_i$, so
+$r_1^{3/2}+r_2^{3/2}\le r_1+r_2=1$, and multiplying by
+$(a_1+a_2)^{3/2}$ gives \eqref{interior:eq:powers}.
+
+\emph{Step 2: (i).} Let $x\in D_1\cap D_2$, $v\in\R^n$,
+$\varphi_i(s)=f_i(x+sv)$ and $\varphi=\varphi_1+\varphi_2$. By
+\eqref{interior:eq:sc-line} for $f_1$ and $f_2$, and
+\eqref{interior:eq:powers} with $a_i=\varphi_i''(s)\ge0$,
+\[
+  \abs{\varphi'''(s)}\le\abs{\varphi_1'''(s)}+\abs{\varphi_2'''(s)}
+  \le2\varphi_1''(s)^{3/2}+2\varphi_2''(s)^{3/2}
+  \le2\bigl(\varphi_1''(s)+\varphi_2''(s)\bigr)^{3/2}
+  =2\varphi''(s)^{3/2}.
+\]
+For (c), let $x_k\in D_1\cap D_2$ converge to
+$\bar x\notin D_1\cap D_2$; say $\bar x\notin D_1$ (the other case is
+the same with the indices exchanged). Then $f_1(x_k)\to+\infty$ by (c)
+for $f_1$. If $\bar x\in D_2$, then $f_2(x_k)\to f_2(\bar x)$ by
+continuity; if $\bar x\notin D_2$, then $f_2(x_k)\to+\infty$ by (c) for
+$f_2$. In both cases the sequence $(f_2(x_k))$ is bounded below, and
+$f_1(x_k)+f_2(x_k)\to+\infty$. Finally
+$v\tp\nabla^2(f_1+f_2)(x)v=v\tp\nabla^2f_1(x)v+v\tp\nabla^2f_2(x)v$ is
+a sum of two numbers $\ge0$, and is $>0$ for $v\ne0$ if one of them
+is.
+
+\emph{Step 3: (ii).} Let $\varphi(s)=f(x+sv)$. The function
+$a\varphi$ satisfies
+\[
+  \abs{a\varphi'''}\le2a\,\varphi''^{3/2}
+  =2a^{-1/2}(a\varphi'')^{3/2}\le2(a\varphi'')^{3/2},
+\]
+because $a^{-1/2}\le1$. If $x_k\to\bar x\notin D$ with $x_k\in D$, then
+$af(x_k)\to+\infty$ because $f(x_k)\to+\infty$ and $a>0$.
+
+\emph{Step 4: (iii).} Let $y\in\tilde D$ and $v\in\R^n$. Then
+$g(y+sv)=f\bigl((Ay+b)+s\,Av\bigr)$: the restriction of $g$ to the
+line through $y$ with direction $v$ is the restriction of $f$ to the
+line through $Ay+b$ with direction $Av$, and
+\eqref{interior:eq:sc-line} for $f$ is
+\eqref{interior:eq:sc-line} for $g$. If $y_k\in\tilde D$ converges to
+$\bar y\notin\tilde D$, then $Ay_k+b\in D$ converges to
+$A\bar y+b\notin D$, so $g(y_k)=f(Ay_k+b)\to+\infty$.
+\end{proof}
+
+\begin{example}[The logarithmic barrier of a polyhedron]
+\label{interior:ex:barriers}
+Let $G$ be a $p\times n$ matrix with rows $g_1,\dots,g_p$ and
+$h\in\R^p$, as in \cref{linear:def:program}, and assume that
+$D=\{x\in\R^n:Gx<h\}$ (all $p$ inequalities strict) is not empty. For
+$x\in D$ the numbers $s_i(x)=h_i-\inner{g_i}x$ are positive; they are
+the \emph{slacks} of $x$. The \emph{logarithmic barrier} of the system
+$Gx\le h$ is
+\[
+  F(x)=-\sum_{i=1}^p\log\bigl(h_i-\inner{g_i}x\bigr)
+  =-\sum_{i=1}^p\log s_i(x)\qquad(x\in D).
+\]
+Each term is the function $-\log$ of \cref{interior:ex:first}(ii)
+composed with the affine map $x\mapsto h_i-\inner{g_i}x$ from $\R^n$ to
+$\R$; therefore, by \cref{interior:prop:operations}(iii), each term is
+self-concordant on the open half-space $\{\inner{g_i}x<h_i\}$, and by
+\cref{interior:prop:operations}(i), applied $p-1$ times, $F$ is
+self-concordant on $D$. Differentiating each term with the chain rule,
+\begin{equation}
+\label{interior:eq:barrier-derivatives}
+  \nabla F(x)=\sum_{i=1}^p\frac{g_i}{s_i(x)},\qquad
+  \nabla^2F(x)=\sum_{i=1}^p\frac{g_ig_i\tp}{s_i(x)^2},\qquad
+  v\tp\nabla^2F(x)\,v=\sum_{i=1}^p\frac{\inner{g_i}v^2}{s_i(x)^2}.
+\end{equation}
+The last formula shows that $v\tp\nabla^2F(x)v=0$ if and only if
+$Gv=0$: $F$ is non-degenerate if and only if the columns of $G$ are
+linearly independent.
+
+\emph{With numbers.} For the polygon $P$ of the production problem
+(\cref{linear:ex:production}), $p=5$, and at $x=\intdika$ the slacks
+are $8-2x_1-x_2$, $7-x_1-2x_2$, $3-x_2$, $x_1$, $x_2$, that is,
+$\intdikslack$. So $F(x)=-\log(3.8\cdot3.1\cdot1.8\cdot1.5\cdot1.2)
+=-\log38.1672\approx-3.642$, and
+\begin{align*}
+  \nabla^2F(x)&=\frac1{3.8^2}\begin{pmatrix}4&2\\2&1\end{pmatrix}
+  +\frac1{3.1^2}\begin{pmatrix}1&2\\2&4\end{pmatrix}
+  +\frac1{1.8^2}\begin{pmatrix}0&0\\0&1\end{pmatrix}
+  +\frac1{1.5^2}\begin{pmatrix}1&0\\0&0\end{pmatrix}
+  +\frac1{1.2^2}\begin{pmatrix}0&0\\0&1\end{pmatrix}\\
+  &\approx\intdikhess .
+\end{align*}
+\end{example}
+
+\subsection{Two lemmas}
+
+Everything that follows rests on two facts. The first one is about
+functions of one variable: the inequality
+\eqref{interior:eq:sc-line} is a differential inequality that can be
+integrated. The second one extends \eqref{interior:eq:sc} from three
+equal directions to two different ones.
+
+\begin{lemma}[Self-concordance in one variable]
+\label{interior:lem:one-variable}
+Let $I\subset\R$ be an open interval containing $0$ and
+$\varphi:I\to\R$ of class $C^3$ with $\varphi''\ge0$ and
+$\abs{\varphi'''(s)}\le2\varphi''(s)^{3/2}$ for every $s\in I$. Put
+$r=\sqrt{\varphi''(0)}$.
+\begin{enumerate}
+  \item If $r=0$, then $\varphi''(s)=0$ for every $s\in I$.
+  \item If $r>0$, then $\varphi''(s)>0$ for every $s\in I$, and
+        \begin{align*}
+          \varphi''(s)&\ge\frac{r^2}{(1+r\abs s)^2}
+          &&\text{for every }s\in I,\\
+          \varphi''(s)&\le\frac{r^2}{(1-r\abs s)^2}
+          &&\text{for every }s\in I\text{ with }r\abs s<1 .
+        \end{align*}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The idea: where $\varphi''>0$, the function
+$\psi=(\varphi'')^{-1/2}$ has a derivative between $-1$ and $1$.
+
+\emph{Step 1: the function $\psi$.} Let $J\subset I$ be an interval on
+which $\varphi''>0$. On $J$ the function $\psi=(\varphi'')^{-1/2}$ is
+of class $C^1$, and
+\[
+  \psi'(s)=-\tfrac12\varphi''(s)^{-3/2}\varphi'''(s),\qquad
+  \abs{\psi'(s)}\le\tfrac12\varphi''(s)^{-3/2}\cdot2\varphi''(s)^{3/2}
+  =1 .
+\]
+Therefore, by \realan{Corollary~7.12}(iii),
+\begin{equation}
+\label{interior:eq:psi}
+  \abs{\psi(s)-\psi(\tilde s)}\le\abs{s-\tilde s}\qquad
+  \text{for all }s,\tilde s\in J .
+\end{equation}
+
+\emph{Step 2: $\varphi''$ vanishes everywhere or nowhere.} Let
+$Z=\{s\in I:\varphi''(s)=0\}$. Suppose that $Z$ is neither empty nor
+equal to $I$: there are $z\in Z$ and $s_1\in I$ with
+$\varphi''(s_1)>0$. Assume first $z<s_1$, and let
+$e=\sup\{s\in Z:s<s_1\}$; then $z\le e\le s_1$, so $e\in I$. There are
+points of $Z$ that tend to $e$, and $\varphi''$ is continuous, so
+$\varphi''(e)=0$; in particular $e\ne s_1$, and $\varphi''>0$ on
+$J=(e,s_1]$ by the definition of $e$. By \eqref{interior:eq:psi}, for
+$s\in J$, $\psi(s)\le\psi(s_1)+(s_1-s)\le\psi(s_1)+(s_1-e)$: $\psi$ is
+bounded on $J$. But $\varphi''(s)\to\varphi''(e)=0$ as $s\to e$, so
+$\psi(s)=\varphi''(s)^{-1/2}\to+\infty$: a contradiction. If $z>s_1$,
+let $e=\inf\{s\in Z:s>s_1\}$; then $s_1\le e\le z$, $\varphi''(e)=0$,
+$e\ne s_1$, and $\varphi''>0$ on $J=[s_1,e)$. By
+\eqref{interior:eq:psi}, $\psi(s)\le\psi(s_1)+(e-s_1)$ on $J$, while
+$\psi(s)\to+\infty$ as $s\to e$: a contradiction again. So $Z=\varnothing$
+or $Z=I$.
+
+\emph{Step 3: conclusion.} If $r=0$, then $0\in Z$, so $Z=I$: this is
+(i). If $r>0$, then $0\notin Z$, so $Z=\varnothing$: $\varphi''>0$ on
+$I$, and \eqref{interior:eq:psi} holds on $J=I$ with
+$\psi(0)=\frac1r$. For $s\in I$,
+$0<\psi(s)\le\frac1r+\abs s$, so
+\[
+  \varphi''(s)=\frac1{\psi(s)^2}\ge\frac1{(\frac1r+\abs s)^2}
+  =\frac{r^2}{(1+r\abs s)^2}.
+\]
+If moreover $r\abs s<1$, then $\psi(s)\ge\frac1r-\abs s>0$, so
+$\varphi''(s)=\psi(s)^{-2}\le(\frac1r-\abs s)^{-2}
+=r^2/(1-r\abs s)^2$.
+\end{proof}
+
+\begin{example*}[The lemma on two functions]
+\pagelabel{interior:ex:one-variable}
+\emph{The logarithm.} For $\varphi(s)=-\log(1+s)$ on
+$I=(-1,+\infty)$, $\varphi''(s)=\frac1{(1+s)^2}$ and $r=1$. For
+$s\ge0$ the lower bound of (ii) is $\frac1{(1+s)^2}$: an equality. For
+$-1<s\le0$ the upper bound is $\frac1{(1-\abs s)^2}=\frac1{(1+s)^2}$:
+an equality. So the lemma cannot be improved. At $s=3$:
+$\varphi''(3)=\frac1{16}$; the second derivative has been divided by
+$16$, and the lemma says that no function satisfying its hypothesis
+with $r=1$ can lose more over this distance.
+
+\emph{A function that violates the hypothesis.} For
+$\varphi(s)=e^{-s}$ on $\R$, $\varphi''(0)=1$, so $r=1$, and
+$\varphi''(3)=e^{-3}\approx0.0498<\frac1{16}=0.0625$: the lower bound
+of (ii) fails. Indeed $\abs{\varphi'''(s)}=e^{-s}$ exceeds
+$2\varphi''(s)^{3/2}=2e^{-3s/2}$ as soon as $e^{s/2}>2$, that is,
+$s>2\log2\approx1.39$.
+\end{example*}
+
+\begin{lemma}[A symmetric trilinear form is largest on equal arguments]
+\label{interior:lem:trilinear}
+Let $T:\R^n\times\R^n\times\R^n\to\R$ be linear in each argument and
+unchanged by every permutation of its arguments. Let $Q$ be a
+symmetric positive semidefinite $n\times n$ matrix and $M\ge0$ such
+that
+\[
+  \abs{T[u,u,u]}\le M\,\bigl(u\tp Qu\bigr)^{3/2}\qquad
+  \text{for every }u\in\R^n .
+\]
+Then
+\[
+  \abs{T[u,v,v]}\le M\,\bigl(u\tp Qu\bigr)^{1/2}\,v\tp Qv\qquad
+  \text{for all }u,v\in\R^n .
+\]
+\end{lemma}
+
+\begin{proof}
+The idea, for $Q=I$: among the pairs of unit vectors $(u,v)$ at which
+$T[u,v,v]$ is largest, take one for which the angle between $u$ and $v$
+is smallest. If $u\ne\pm v$, the pair formed by $v$ and the bisector of
+$u$ and $v$ also gives the largest value, with a smaller angle.
+
+\emph{Step 1: the case $Q=I$; the maximum.} Let
+$\Sigma=\{z\in\R^n:\norm z=1\}$, a compact set
+(\acml{Corollary~4.23}), and let
+$\mu=\max\{T[u,v,v]:u,v\in\Sigma\}$, which exists because
+$(u,v)\mapsto T[u,v,v]$ is a polynomial in the coordinates, hence
+continuous, on the compact set $\Sigma\times\Sigma$
+(\acml{Theorem~4.15}). Since $T[-u,v,v]=-T[u,v,v]$, we have $\mu\ge0$
+and $\abs{T[u,v,v]}\le\mu$ for all $u,v\in\Sigma$. For arbitrary
+non-zero $u,v$, linearity in each argument gives
+$T[u,v,v]=\norm u\norm v^2\,T[u/\norm u,v/\norm v,v/\norm v]$, so
+\begin{equation}
+\label{interior:eq:mu}
+  \abs{T[u,v,v]}\le\mu\norm u\norm v^2\qquad
+  \text{for all }u,v\in\R^n
+\end{equation}
+(both sides are $0$ if $u=0$ or $v=0$). It is enough to prove
+$\mu\le M$. If $\mu=0$ this holds. Assume $\mu>0$.
+
+The set $\Pi=\{(u,v)\in\Sigma\times\Sigma:T[u,v,v]=\mu\}$ is not empty,
+closed and bounded, hence compact; so the continuous function
+$(u,v)\mapsto\inner uv$ has a maximum on $\Pi$. Fix $(u,v)\in\Pi$ at
+which this maximum is attained and put $c=\inner uv\in[-1,1]$.
+
+\emph{Step 2: $T[w,v,v]=\mu\inner uw$ for every $w$.} The map
+$w\mapsto T[w,v,v]$ is linear, so there is a vector $a\in\R^n$ with
+$T[w,v,v]=\inner aw$ for every $w$ (its coordinates are
+$a_i=T[e_i,v,v]$, with $e_i$ the vectors of the standard basis). By
+\eqref{interior:eq:mu} with $\norm v=1$,
+$\inner aw\le\mu\norm w$ for every $w$; with $w=a$ this gives
+$\norm a\le\mu$. Since $\inner au=T[u,v,v]=\mu$ and $\norm u=1$,
+\[
+  \norm{a-\mu u}^2=\norm a^2-2\mu\inner au+\mu^2
+  \le\mu^2-2\mu^2+\mu^2=0 .
+\]
+So $a=\mu u$, that is, $T[w,v,v]=\mu\inner uw$ for every $w$.
+
+\emph{Step 3: $T[u,v,w]=\mu\inner vw$ for every $w$.} Let
+$w\in\R^n$ and $\eps\in\R$. By \eqref{interior:eq:mu} with the vector
+$v+\eps w$ in the place of $v$,
+$T[u,v+\eps w,v+\eps w]\le\mu\norm{v+\eps w}^2$. Expanding both sides
+(with $T[u,w,v]=T[u,v,w]$, $T[u,v,v]=\mu$ and $\norm v=1$):
+\[
+  \mu+2\eps\,T[u,v,w]+\eps^2T[u,w,w]\le
+  \mu+2\eps\,\mu\inner vw+\eps^2\mu\norm w^2 ,
+\]
+that is,
+$2\eps\bigl(T[u,v,w]-\mu\inner vw\bigr)\le
+\eps^2\bigl(\mu\norm w^2-T[u,w,w]\bigr)$. Dividing by $2\eps>0$ and
+letting $\eps\to0$ gives $T[u,v,w]-\mu\inner vw\le0$; dividing by
+$2\eps<0$ (which reverses the inequality) and letting $\eps\to0$ gives
+$T[u,v,w]-\mu\inner vw\ge0$.
+
+\emph{Step 4: the cases $c=\pm1$.} If $c=1$, then
+$\norm{u-v}^2=2-2c=0$, so $u=v$ and $\mu=T[v,v,v]\le M\norm v^3=M$. If
+$c=-1$, then $\norm{u+v}^2=2+2c=0$, so $u=-v$ and
+$\mu=T[-v,v,v]=-T[v,v,v]\le M$.
+
+\emph{Step 5: the case $-1<c<1$ is impossible.} Then
+$\norm{u+v}^2=2+2c>0$; let $\tilde v=(u+v)/\norm{u+v}\in\Sigma$. By
+linearity and symmetry,
+\[
+  T[v,u+v,u+v]=T[v,u,u]+2\,T[v,u,v]+T[v,v,v]
+  =T[u,v,u]+2\,T[u,v,v]+T[v,v,v] .
+\]
+By Step~3 with $w=u$, $T[u,v,u]=\mu\inner vu=\mu c$; by the choice of
+the pair, $T[u,v,v]=\mu$; by Step~2 with $w=v$,
+$T[v,v,v]=\mu\inner uv=\mu c$. Hence $T[v,u+v,u+v]=2\mu(1+c)$ and
+\[
+  T[v,\tilde v,\tilde v]=\frac{2\mu(1+c)}{\norm{u+v}^2}
+  =\frac{2\mu(1+c)}{2+2c}=\mu :
+\]
+the pair $(v,\tilde v)$ is in $\Pi$. Its inner product is
+\[
+  \inner v{\tilde v}=\frac{\inner vu+\inner vv}{\norm{u+v}}
+  =\frac{c+1}{\sqrt{2+2c}}=\sqrt{\frac{1+c}2}.
+\]
+If $c\le0$, this number is positive, hence larger than $c$. If
+$0<c<1$, then $\frac{1+c}2-c^2=\frac{(1+2c)(1-c)}2>0$, so
+$\sqrt{\frac{1+c}2}>c$. In both cases
+$\inner v{\tilde v}>c$, which contradicts the choice of $(u,v)$ as a
+pair of $\Pi$ with the largest inner product. So $c=\pm1$, and
+$\mu\le M$ by Step~4. This proves the lemma for $Q=I$.
+
+\emph{Step 6: $Q$ positive definite.} Let $S$ be the symmetric
+positive definite square root of $Q$, as in Step~1 of the proof of
+\cref{interior:lem:forms}, and put
+$\tilde T[u,v,w]=T[S^{-1}u,S^{-1}v,S^{-1}w]$, again linear in each
+argument and symmetric. By the hypothesis and
+\eqref{interior:eq:root},
+$\abs{\tilde T[u,u,u]}\le M\norm{S^{-1}u}_Q^3=M\norm{SS^{-1}u}^3
+=M\norm u^3$. By the case $Q=I$,
+$\abs{\tilde T[u,v,v]}\le M\norm u\norm v^2$ for all $u,v$. Applying
+this to $Su$ and $Sv$:
+$\abs{T[u,v,v]}=\abs{\tilde T[Su,Sv,Sv]}\le M\norm{Su}\norm{Sv}^2
+=M(u\tp Qu)^{1/2}\,v\tp Qv$.
+
+\emph{Step 7: $Q$ positive semidefinite.} For $\eps>0$ the matrix
+$Q_\eps=Q+\eps I$ is positive definite, and
+$u\tp Qu\le u\tp Q_\eps u$, so the hypothesis holds for $Q_\eps$. By
+Step~6, $\abs{T[u,v,v]}\le M(u\tp Q_\eps u)^{1/2}\,v\tp Q_\eps v$ for
+every $\eps>0$. As $\eps\to0$, $u\tp Q_\eps u=u\tp Qu+\eps\norm u^2$
+tends to $u\tp Qu$, and the same for $v$; the inequality passes to the
+limit.
+\end{proof}
+
+\begin{example*}[The lemma on a form in the plane, and without
+symmetry]
+\pagelabel{interior:ex:trilinear}
+\emph{A symmetric form.} On $\R^2$ let
+$T[u,v,w]=u_1v_2w_2+u_2v_1w_2+u_2v_2w_1$, the form $D^3f(x)$ of the
+function $f(x)=\frac12x_1x_2^2$; it is unchanged when $u,v,w$ are
+permuted. Take $Q=I$. On unit vectors $u=(\cos a,\sin a)$,
+$T[u,u,u]=3u_1u_2^2=3\cos a\sin^2a$, whose largest absolute value is
+attained for $\cos^2a=\frac13$ and equals
+$3\cdot\frac1{\sqrt3}\cdot\frac23=\frac2{\sqrt3}\approx1.155$. So the
+hypothesis holds with $M=\frac2{\sqrt3}$, and the lemma says that
+$\abs{T[u,v,v]}=\abs{u_1v_2^2+2u_2v_1v_2}\le1.155$ for all unit
+vectors $u,v$. For $u=(1,0)$, $v=(0,1)$ the value is $1$; a search
+over a grid of pairs of unit vectors finds no value above $1.155$.
+
+\emph{Without symmetry the lemma fails.} Let
+$T[u,v,w]=u_1v_2w_2-u_2v_1w_2$, linear in each argument but changed
+by the exchange of $u$ and $v$. Then
+$T[u,u,u]=u_1u_2u_2-u_2u_1u_2=0$ for every $u$: the hypothesis holds
+with $M=0$. But $T[u,v,v]=1$ for $u=(1,0)$, $v=(0,1)$.
+\end{example*}
+
+Applied to $T=D^3f(x)$, $Q=\nabla^2f(x)$ and $M=2$,
+\cref{interior:lem:trilinear} turns \eqref{interior:eq:sc} into
+\begin{equation}
+\label{interior:eq:sc-two}
+  \bigl|D^3f(x)[u,v,v]\bigr|\le
+  2\,\bigl(u\tp\nabla^2f(x)\,u\bigr)^{1/2}\;v\tp\nabla^2f(x)\,v
+  \qquad\text{for all }x\in D,\ u,v\in\R^n ,
+\end{equation}
+for every self-concordant function $f$ on $D$. By
+\eqref{interior:eq:third}, the left side is the rate at which the
+number $v\tp\nabla^2f(x)v$ changes when $x$ moves in the direction
+$u$: the Hessian in \emph{every} direction $v$ changes slowly, at a
+rate controlled by the Hessian itself.
+
+\subsection{The local norm and the Dikin ellipsoid}
+
+\paragraph{Motivation.} For the logarithmic barrier of
+\cref{interior:ex:barriers},
+$v\tp\nabla^2F(x)v=\sum_i\inner{g_i}v^2/s_i(x)^2$: the displacement
+$v$ is measured, constraint by constraint, in units of the distance
+$s_i(x)$ to that constraint. A step which is short in this measure
+changes each slack by a small fraction of its value, and cannot leave
+the polyhedron. The definition and the theorem below say this for all
+self-concordant functions.
+
+\bookroom{12\baselineskip}
+\begin{definition}[Local norm, Dikin ellipsoid]
+\label{interior:def:local-norm}
+Let $f:D\to\R$ be self-concordant and $x\in D$. For $v,g\in\R^n$,
+\[
+  \norm v_x=\bigl(v\tp\nabla^2f(x)\,v\bigr)^{1/2}
+\]
+is the \emph{local norm} of $v$ at $x$ and, when $\nabla^2f(x)$ is
+positive definite,
+\[
+  \norm g_{x,*}=\bigl(g\tp\nabla^2f(x)^{-1}g\bigr)^{1/2}
+\]
+is the \emph{dual local norm} of $g$ at $x$. For $r>0$, the
+\emph{Dikin ellipsoid} of radius $r$ at $x$ is
+\[
+  W(x,r)=\{y\in\R^n:\ \norm{y-x}_x<r\}.
+\]
+\end{definition}
+
+These are the norms $\norm\cdot_Q$ and $\norm\cdot_{Q,*}$ of
+\cref{interior:lem:forms} for $Q=\nabla^2f(x)$; when $\nabla^2f(x)$ is
+only positive semidefinite, $\norm\cdot_x$ may vanish at non-zero
+vectors, and $W(x,r)$ is then unbounded. The index $x$ is a point, and
+which function $f$ is meant is clear from the context. By
+\eqref{interior:eq:decrement-norms}, the Newton decrement is
+$\delta(x)=\norm{\nabla f(x)}_{x,*}=\norm{d(x)}_x$: the length of the
+Newton step in the local norm.
+
+\begin{theorem}[Dikin ellipsoid and comparison of Hessians]
+\label{interior:thm:dikin}
+Let $f:D\to\R$ be self-concordant and $x\in D$.
+\begin{enumerate}
+  \item $W(x,1)\subset D$.
+  \item Let $y\in W(x,1)$ and $r=\norm{y-x}_x<1$. For every
+        $v\in\R^n$,
+        \[
+          (1-r)^2\,\norm v_x^2\le\norm v_y^2\le
+          \frac1{(1-r)^2}\,\norm v_x^2 .
+        \]
+\end{enumerate}
+\end{theorem}
+
+In words: the ellipsoid of the points at local distance less than $1$
+from $x$ lies inside the domain, however close $x$ is to the boundary;
+and inside this ellipsoid the Hessian is the Hessian at $x$ up to the
+factor $(1-r)^{\pm2}$.
+
+\begin{proof}
+The idea. Along the segment from $x$ to $y$ the second derivative of
+$f$ obeys the one-variable \cref{interior:lem:one-variable}, which
+keeps this derivative bounded as long as $s\norm{y-x}_x<1$; a closed
+function cannot stay bounded while approaching the boundary of its
+domain, so the segment does not reach the boundary. For (ii), the
+derivative of $s\mapsto v\tp\nabla^2f(x+s(y-x))v$ is bounded by
+\eqref{interior:eq:sc-two}.
+
+Let $y\in\R^n$ with $r=\norm{y-x}_x<1$, $u=y-x$, and
+$\varphi(s)=f(x+su)$ on $I=\{s\in\R:x+su\in D\}$. The set $I$ is open
+(a preimage of the open set $D$), convex (a preimage of the convex set
+$D$ by an affine map), and contains $0$: $I$ is an open interval
+containing $0$. By \eqref{interior:eq:sc-line}, $\varphi$ satisfies
+the hypotheses of \cref{interior:lem:one-variable}, and by
+\eqref{interior:eq:line}, $\varphi''(0)=u\tp\nabla^2f(x)u=r^2$.
+
+\emph{Step 1: $\varphi''$ is bounded on $I\cap[0,1]$.} If $r=0$,
+\cref{interior:lem:one-variable}(i) gives $\varphi''=0$ on $I$. If
+$r>0$, then for $s\in I\cap[0,1]$ we have $rs\le r<1$ and, by
+\cref{interior:lem:one-variable}(ii),
+\begin{equation}
+\label{interior:eq:along}
+  \varphi''(s)\le\frac{r^2}{(1-rs)^2}\le\frac{r^2}{(1-r)^2}.
+\end{equation}
+In both cases $0\le\varphi''(s)\le\beta_0$ on $I\cap[0,1]$, with
+$\beta_0=r^2/(1-r)^2$.
+
+\emph{Step 2: (i).} Suppose that $y\notin D$, that is, $1\notin I$.
+Then $I\cap[0,+\infty)=[0,\bar s)$ with $0<\bar s\le1$, and the point
+$\bar x=x+\bar su$ is not in $D$. By Step~1 and the comparison rule
+\eqref{interior:eq:comparison}, applied twice (to
+$\varphi'(s)-\varphi'(0)$ and $\beta_0s$, then to
+$\varphi(s)-\varphi(0)-s\varphi'(0)$ and $\frac12\beta_0s^2$), for
+$s\in[0,\bar s)$,
+\[
+  \varphi(s)\le\varphi(0)+s\,\varphi'(0)+\tfrac12\beta_0s^2
+  \le f(x)+\abs{\varphi'(0)}+\tfrac12\beta_0 .
+\]
+So $f$ is bounded above along the points $x+su$, $s\in[0,\bar s)$. But
+the points $x_k=x+(1-\frac1{k+1})\bar su$ are in $D$ and converge to
+$\bar x\notin D$; since $f$ is closed, $f(x_k)\to+\infty$
+(\cref{interior:lem:closed}). This is a contradiction. Therefore
+$y\in D$, which proves (i).
+
+\emph{Step 3: (ii), a differential inequality.} By (i), $y\in D$, and
+since $D$ is convex the segment $[x,y]$ is in $D$: $[0,1]\subset I$.
+Fix $v\in\R^n$ and let
+\[
+  \chi(s)=v\tp\nabla^2f(x+su)\,v=\norm v_{x+su}^2\ \ge0
+  \qquad(s\in[0,1]).
+\]
+By \eqref{interior:eq:third}, $\chi'(s)=D^3f(x+su)[u,v,v]$, and by
+\eqref{interior:eq:sc-two} at the point $x+su$,
+\[
+  \abs{\chi'(s)}\le2\,\bigl(u\tp\nabla^2f(x+su)\,u\bigr)^{1/2}\chi(s)
+  =2\sqrt{\varphi''(s)}\;\chi(s).
+\]
+If $r=0$, then $\varphi''=0$ on $I$, so $\chi'=0$ on $[0,1]$ and
+$\chi(1)=\chi(0)$: this is (ii) with $r=0$. Assume $r>0$. By
+\eqref{interior:eq:along},
+\begin{equation}
+\label{interior:eq:chi}
+  \abs{\chi'(s)}\le\frac{2r}{1-rs}\,\chi(s)\qquad(s\in[0,1]).
+\end{equation}
+
+\emph{Step 4: (ii), two monotone functions.} On $[0,1]$ let
+$\chi_1(s)=(1-rs)^2\chi(s)$ and $\chi_2(s)=(1-rs)^{-2}\chi(s)$. By
+\eqref{interior:eq:chi},
+\begin{align*}
+  \chi_1'(s)&=(1-rs)^2\chi'(s)-2r(1-rs)\chi(s)
+   \le(1-rs)^2\frac{2r}{1-rs}\chi(s)-2r(1-rs)\chi(s)=0,\\
+  \chi_2'(s)&=(1-rs)^{-2}\chi'(s)+2r(1-rs)^{-3}\chi(s)
+   \ge-(1-rs)^{-2}\frac{2r}{1-rs}\chi(s)+2r(1-rs)^{-3}\chi(s)=0 .
+\end{align*}
+So $\chi_1$ is decreasing and $\chi_2$ is increasing
+(\realan{Corollary~7.12}(ii)): $\chi_1(1)\le\chi_1(0)$ and
+$\chi_2(1)\ge\chi_2(0)$, that is,
+\[
+  (1-r)^2\chi(1)\le\chi(0),\qquad(1-r)^{-2}\chi(1)\ge\chi(0).
+\]
+Since $\chi(0)=\norm v_x^2$ and $\chi(1)=\norm v_y^2$, these are the
+two inequalities of (ii).
+\end{proof}
+
+\bookroom{10.5cm}
+\Cref{interior:fig:dikin} shows the Dikin ellipsoids of the
+logarithmic barrier of the production polygon at three points; the
+numbers are in \cref{interior:ex:dikin}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9.2cm, xmin=-0.45, xmax=4.7, ymin=-0.45, ymax=3.5,
+    axis equal image, axis lines=middle, xlabel={$x_1$},
+    ylabel={$x_2$}, xtick={1,2,3,4}, ytick={1,2,3},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[fill=bookaccent!12, draw=bookaccent, very thick] coordinates
+    {(0,0) (4,0) (3,2) (1,3) (0,3) (0,0)};
+  \foreach \j in {0,1,2} {
+    \addplot[bookpitfall, thick] table[x=x1, y=x2]
+      {figures/interior-dikin-\j.dat};
+    \addplot[bookdef, thick, densely dashed] table[x=h1, y=h2]
+      {figures/interior-dikin-\j.dat};}
+  \addplot[only marks, mark=*, mark size=1.5pt, black] coordinates
+    {\intdika \intdikb \intdikc};
+  \node[bookaccent] at (axis cs:2.75,1.7) {$P$};
+\end{axis}
+\end{tikzpicture}
+\caption{Dikin ellipsoids of the logarithmic barrier of the production
+polygon $P$ (blue), at the three black points $\intdika$,
+$\intdikb$ and $\intdikc$ (\cref{interior:ex:dikin}). Red: the
+boundary of $W(x,1)$, which stays
+inside $P$ (\cref{interior:thm:dikin}(i)). Dashed green: the boundary
+of $W(x,\frac12)$; inside the green ellipse the Hessian is between
+$\frac14$ and $4$ times the Hessian at the centre
+(\cref{interior:thm:dikin}(ii) with $r<\frac12$).}
+\label{interior:fig:dikin}
+\end{figure}
+
+\begin{example}[Dikin ellipses in the production polygon]
+\label{interior:ex:dikin}
+For the logarithmic barrier $F$ of the production polygon $P$
+(\cref{interior:ex:barriers}) and $x=\intdika$, the local norm of
+$v=(1,0)$ is $\norm v_x=\sqrt{0.8255}=\intdiknormone$, the square root
+of the first entry of the Hessian computed there. So the points
+$x+sv$ with $\abs s<1/\intdiknormone=\intdikreach$ are in $W(x,1)$,
+and \cref{interior:thm:dikin}(i) says that they are in the interior of
+$P$. Indeed, moving from $x$ to the right, the first constraint met is
+$2x_1+x_2\le8$, at $x_1=3.4$, at the distance $1.9$ from $x$; moving
+to the left, $x_1\ge0$, at the distance $1.5$.
+
+In local terms: by \eqref{interior:eq:barrier-derivatives},
+$\norm v_x^2=\sum_i(\inner{g_i}v/s_i(x))^2$. If $\norm v_x<1$, then
+each term is smaller than $1$, so
+$\abs{\inner{g_i}v}<s_i(x)$ and
+$s_i(x+v)=s_i(x)-\inner{g_i}v>0$ for every $i$: for this function the
+inclusion $W(x,1)\subset D$ can be read off the formula.
+
+\emph{The comparison (ii) with numbers.} Let $y=x+(0.5,0)=(2,1.2)$.
+Then $r=\norm{y-x}_x=0.5\cdot\intdiknormone=\intdikr<1$. For
+$v=(1,0)$, $\norm v_x^2=\intdikxx$, and at $y$ the slacks are
+$2.8$, $2.6$, $1.8$, $2$, $1.2$, so
+$\norm v_y^2=\frac4{2.8^2}+\frac1{2.6^2}+\frac1{2^2}=\intdikyy$.
+\Cref{interior:thm:dikin}(ii) says that this number lies between
+$(1-r)^2\cdot\intdikxx=\intdiklow$ and
+$\intdikxx/(1-r)^2=\intdikhigh$, which is the case.
+\Cref{interior:fig:dikin} shows the ellipses $W(x,1)$ at three points:
+they are large in the middle of $P$, small and flat near a side, and
+never cross a side.
+\end{example}
+
+\begin{example*}[Without closedness the Dikin ellipsoid can leave the
+domain]
+\pagelabel{interior:ex:not-closed}
+The function $f(x)=-\log x$ on $D=(0,1)$ satisfies (a) and (b) of
+\cref{interior:def:self-concordant} and not (c)
+(\cref{interior:ex:first}(v)). At $x=0.9$, $\norm v_x=\abs v/0.9$, so
+$W(x,1)=(0.9-0.9,\ 0.9+0.9)=(0,1.8)$, which is not contained in
+$(0,1)$. In the proof of \cref{interior:thm:dikin}, closedness is used
+in Step~2, and only there. On $D=(0,+\infty)$, where $-\log$ is closed,
+the same computation gives $W(x,1)=(0,2x)$ for every $x>0$: the Dikin
+ellipsoid touches the boundary point $0$, so the radius $1$ of
+\cref{interior:thm:dikin}(i) cannot be replaced by a larger one.
+\end{example*}
+
+\begin{corollary}[When the Hessian is positive definite]
+\label{interior:cor:nondegenerate}
+Let $f:D\to\R$ be self-concordant. If $D$ contains no line (no set
+$\{x+sv:s\in\R\}$ with $v\ne0$), in particular if $D$ is bounded, then
+$f$ is non-degenerate: $\nabla^2f(x)$ is positive definite for every
+$x\in D$.
+\end{corollary}
+
+\begin{proof}
+Let $x\in D$ and $v\in\R^n$ with $v\tp\nabla^2f(x)v=0$. For every
+$s\in\R$, $\norm{sv}_x=\abs s\norm v_x=0<1$, so $x+sv\in W(x,1)$;
+therefore, by \cref{interior:thm:dikin}(i), $x+sv\in D$ for every
+$s\in\R$. Since $D$ contains no line, $v=0$. So
+$v\tp\nabla^2f(x)v>0$ for every $v\ne0$.
+\end{proof}
+
+The hypothesis cannot be dropped: $f(x)=\frac12x_1^2$ on $D=\R^2$ is
+self-concordant (\cref{interior:ex:first}(i)), its Hessian
+$\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$ is not positive
+definite, and $D$ contains the line $\{(0,s):s\in\R\}$.
+
+\bookroom{12cm}
+\subsection{Bounds on the function}
+
+Integrating the bounds of \cref{interior:lem:one-variable} twice gives
+a lower and an upper bound of $f$ around a point, in place of the
+quadratic bounds \eqref{interior:eq:quadratic-bounds}. Two functions
+take the place of $\frac m2r^2$ and $\frac L2r^2$:
+\begin{equation}
+\label{interior:eq:omega}
+  \omega(r)=r-\log(1+r)\quad(r\ge0),\qquad
+  \Omega(r)=-r-\log(1-r)\quad(0\le r<1).
+\end{equation}
+Both vanish at $0$; $\omega'(r)=1-\frac1{1+r}=\frac r{1+r}$ and
+$\Omega'(r)=-1+\frac1{1-r}=\frac r{1-r}$ are $\ge0$, so both functions
+are increasing and $\ge0$. Since
+$\frac r{1+r}\le r\le\frac r{1-r}$, the comparison rule
+\eqref{interior:eq:comparison} gives
+$\omega(r)\le\frac12r^2\le\Omega(r)$. \Cref{interior:fig:omega} shows
+the three functions: for small $r$ both are close to $\frac12r^2$;
+$\omega$ grows like $r$ for large $r$, and $\Omega(r)\to+\infty$ as
+$r\to1$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9.5cm, height=5.6cm, xmin=0, xmax=2.05, ymin=0,
+    ymax=1.55, axis lines=left, xlabel={$r$}, xtick={0,0.25,0.5,1,1.5,2},
+    xticklabels={$0$,$\frac14$,$\frac12$,$1$,$1.5$,$2$},
+    ytick={0,0.5,1,1.5}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=101]
+  \addplot[bookaccent, very thick, domain=0:2.05] {x-ln(1+x)};
+  \addplot[black!55, thick, dashed, domain=0:1.76] {0.5*x^2};
+  \addplot[bookpitfall, very thick, domain=0:0.905] {-x-ln(1-x)};
+  \draw[black!40, thin, densely dotted] (axis cs:1,0) -- (axis cs:1,1.55);
+  \node[font=\scriptsize, bookaccent, anchor=north west] at
+    (axis cs:1.55,0.62) {$\omega(r)=r-\log(1+r)$};
+  \node[font=\scriptsize, black!70, anchor=west] at (axis cs:1.42,0.98)
+    {$\frac12r^2$};
+  \node[font=\scriptsize, bookpitfall, anchor=east] at
+    (axis cs:0.80,1.2) {$\Omega(r)=-r-\log(1-r)$};
+\end{axis}
+\end{tikzpicture}
+\caption{The functions $\omega$ (blue) and $\Omega$ (red) of
+\eqref{interior:eq:omega}, and $\frac12r^2$ (dashed grey), which lies
+between them. $\Omega$ is defined for $r<1$ only (dotted line) and
+tends to $+\infty$ at $1$.}
+\label{interior:fig:omega}
+\end{figure}
+
+\begin{proposition}[Lower and upper bounds]
+\label{interior:prop:bounds}
+Let $f:D\to\R$ be self-concordant, $x\in D$, $y\in\R^n$ and
+$r=\norm{y-x}_x$.
+\begin{enumerate}
+  \item If $y\in D$, then
+        \[
+          f(y)\ge f(x)+\inner{\nabla f(x)}{y-x}+\omega(r),\qquad
+          \inner{\nabla f(y)-\nabla f(x)}{y-x}\ge\frac{r^2}{1+r}.
+        \]
+  \item If $r<1$ (so that $y\in D$, by \cref{interior:thm:dikin}),
+        then
+        \[
+          f(y)\le f(x)+\inner{\nabla f(x)}{y-x}+\Omega(r).
+        \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $u=y-x$ and $\varphi(s)=f(x+su)$ on the open interval
+$I=\{s:x+su\in D\}$, as in the proof of \cref{interior:thm:dikin}; in
+both cases $y\in D$, so $[0,1]\subset I$. By \eqref{interior:eq:line},
+$\varphi(0)=f(x)$, $\varphi(1)=f(y)$,
+$\varphi'(0)=\inner{\nabla f(x)}u$,
+$\varphi'(1)=\inner{\nabla f(y)}u$ and $\varphi''(0)=r^2$. If $r=0$,
+then $\varphi''=0$ on $I$ (\cref{interior:lem:one-variable}(i)), so
+$\varphi'$ is constant and $\varphi(1)=\varphi(0)+\varphi'(0)$
+(\realan{Corollary~7.12}(i)); since $\omega(0)=\Omega(0)=0$, the three
+statements hold, with equality. Assume $r>0$.
+
+\emph{Step 1: (i).} By \cref{interior:lem:one-variable}(ii),
+$\varphi''(s)\ge r^2/(1+rs)^2$ for $s\in[0,1]$. The function
+$b(s)=r-\frac r{1+rs}$ vanishes at $0$ and has the derivative
+$r^2/(1+rs)^2$; by the comparison rule
+\eqref{interior:eq:comparison} (the form with $a'\le b'$, the function
+$b$ in the place of $a$ and $\varphi'-\varphi'(0)$ in the place of
+$b$),
+\[
+  \varphi'(s)-\varphi'(0)\ge r-\frac r{1+rs}\qquad(s\in[0,1]).
+\]
+At $s=1$ the right side is $r-\frac r{1+r}=\frac{r^2}{1+r}$: this is
+the second inequality of (i). The function $s\mapsto rs-\log(1+rs)$
+vanishes at $0$ and has the derivative $r-\frac r{1+rs}$; by the same
+rule,
+\[
+  \varphi(s)-\varphi(0)-s\varphi'(0)\ge rs-\log(1+rs)\qquad
+  (s\in[0,1]).
+\]
+At $s=1$: $f(y)-f(x)-\inner{\nabla f(x)}u\ge r-\log(1+r)=\omega(r)$.
+
+\emph{Step 2: (ii).} Let $r<1$. By
+\cref{interior:lem:one-variable}(ii),
+$\varphi''(s)\le r^2/(1-rs)^2$ for $s\in[0,1]$. The function
+$\frac r{1-rs}-r$ vanishes at $0$ and has this derivative; so
+$\varphi'(s)-\varphi'(0)\le\frac r{1-rs}-r$. The function
+$-\log(1-rs)-rs$ vanishes at $0$ and has the derivative
+$\frac r{1-rs}-r$; so
+$\varphi(s)-\varphi(0)-s\varphi'(0)\le-\log(1-rs)-rs$ for
+$s\in[0,1]$. At $s=1$ the right side is $\Omega(r)$.
+\end{proof}
+
+\begin{example*}[The two bounds on the logarithm]
+\pagelabel{interior:ex:bounds}
+For $f=-\log$ on $(0,+\infty)$ and $x=1$:
+$f(1)+f'(1)(y-1)=1-y$ and $r=\abs{y-1}$. For $y\ge1$,
+$1-y+\omega(y-1)=1-y+(y-1)-\log y=-\log y$: the lower bound of (i) is
+an equality. For $0<y\le1$,
+$1-y+\Omega(1-y)=1-y-(1-y)-\log y=-\log y$: the upper bound of (ii) is
+an equality. Neither bound can be improved. With numbers, at
+$y=1.5$, $r=0.5$: the lower bound is
+$1-1.5+\omega(0.5)=-0.5+0.0945=-0.4055=-\log1.5$, and the upper bound
+is $-0.5+\Omega(0.5)=-0.5+0.1931=-0.3069$, above $-\log1.5$. The
+quadratic bounds \eqref{interior:eq:quadratic-bounds} have no
+counterpart here: on $(0,+\infty)$ the second derivative
+$\frac1{y^2}$ of $-\log$ has no positive lower bound $m$ and no upper
+bound $L$.
+\end{example*}
+
+% =====================================================================
+\section{Newton's method for self-concordant functions}
+\label{interior:sec:newton-sc}
+% =====================================================================
+
+\paragraph{Motivation.} \Cref{interior:thm:damped} has two phases
+separated by a threshold on the Euclidean norm of the gradient. For a
+self-concordant function the natural size of the gradient is the
+Newton decrement $\delta(x)=\norm{\nabla f(x)}_{x,*}$, a number without
+unit, unchanged by affine changes of variable
+(\cref{interior:prop:affine-invariance}). The theorem below has the
+same two phases, with a threshold on $\delta$ that is an absolute
+number, and a damped step whose size is given by a formula: no line
+search is needed.
+
+\begin{theorem}[Newton's method for a self-concordant function]
+\label{interior:thm:newton}
+Let $f:D\to\R$ be self-concordant and non-degenerate. Let $x\in D$,
+$d=d(x)$ the Newton step and $\delta=\delta(x)$ the Newton decrement
+of $f$ at $x$.
+\begin{enumerate}
+  \item \emph{Damped step.} The point $x_+=x+\dfrac1{1+\delta}\,d$ is
+        in $D$, and
+        \[
+          f(x_+)\le f(x)-\omega(\delta),\qquad
+          \omega(\delta)=\delta-\log(1+\delta).
+        \]
+  \item \emph{Full step.} If $\delta<1$, the point $x_+=x+d$ is in
+        $D$, and
+        \[
+          \delta(x_+)\le\Bigl(\frac\delta{1-\delta}\Bigr)^2 .
+        \]
+  \item \emph{Distance to the minimum.} If $\delta<1$, then $f$ has
+        exactly one minimizer $\xs$ in $D$, and
+        \[
+          f(x)-f(\xs)\le\Omega(\delta)=-\delta-\log(1-\delta),\qquad
+          \norm{x-\xs}_x\le\frac\delta{1-\delta}.
+        \]
+\end{enumerate}
+\end{theorem}
+
+Part (iii) contains a statement of existence: \emph{one} point with a
+decrement smaller than $1$ is enough for a minimizer to exist. Part
+(ii) is the quadratic convergence: for $\delta\le\frac14$,
+$\delta(x_+)\le\frac{16}9\delta^2$. Part (i) is the damped phase: the
+function $\omega$ is increasing, so every damped step taken at a point
+with $\delta\ge\frac14$ decreases $f$ by at least
+$\omega(\frac14)=\intomegaquarter$.
+
+\begin{proof}
+Write $g=\nabla f(x)$ and $Q=\nabla^2f(x)$, a positive definite
+matrix; so $Qd=-g$, $\inner gd=-\delta^2$ and $\norm d_x=\delta$
+(\eqref{interior:eq:decrement}, \eqref{interior:eq:decrement-norms}).
+The idea: the bounds of \cref{interior:prop:bounds} play the role of
+\eqref{interior:eq:quadratic-bounds}, and the comparison of Hessians
+(\cref{interior:thm:dikin}) the role of the Lipschitz constant $H$.
+
+\emph{Step 1: (i).} Let $\eta=\frac1{1+\delta}$ and $y=x+\eta d$. Then
+$r=\norm{y-x}_x=\eta\norm d_x=\frac\delta{1+\delta}<1$; therefore, by
+\cref{interior:thm:dikin}(i), $y\in D$. By
+\cref{interior:prop:bounds}(ii),
+\[
+  f(y)\le f(x)+\eta\inner gd+\Omega(r)
+  =f(x)-\frac{\delta^2}{1+\delta}-\frac\delta{1+\delta}
+  -\log\Bigl(1-\frac\delta{1+\delta}\Bigr).
+\]
+Now $\frac{\delta^2}{1+\delta}+\frac\delta{1+\delta}
+=\frac{\delta(\delta+1)}{1+\delta}=\delta$ and
+$1-\frac\delta{1+\delta}=\frac1{1+\delta}$, so the right side is
+$f(x)-\delta+\log(1+\delta)=f(x)-\omega(\delta)$.
+
+\emph{Step 2: (ii), the new point and the new gradient in the old
+norm.} Let $\delta<1$ and $x_+=x+d$. Since $\norm d_x=\delta<1$,
+$x_+\in D$ and the segment $[x,x_+]$ is in $D$
+(\cref{interior:thm:dikin}(i) and the convexity of $D$). If
+$\delta=0$, then $g=0$, $d=0$, $x_+=x$ and (ii) reads $0\le0$. Assume
+$\delta>0$. For $s\in[0,1]$ let
+$A_s=\nabla^2f(x+sd)-\nabla^2f(x)$, a symmetric matrix. The point
+$x+sd$ is at the local distance $s\delta<1$ from $x$; by
+\cref{interior:thm:dikin}(ii), for every $v$,
+\[
+  \bigl((1-s\delta)^2-1\bigr)\norm v_x^2\le v\tp A_sv\le
+  \bigl((1-s\delta)^{-2}-1\bigr)\norm v_x^2 .
+\]
+Put $a_s=(1-s\delta)^{-2}-1\ge0$. For a real number $\tau>0$,
+$\tau+\frac1\tau\ge2$ (because $(\tau-1)^2\ge0$); with
+$\tau=(1-s\delta)^2$ this gives
+$1-(1-s\delta)^2\le(1-s\delta)^{-2}-1=a_s$. So the two inequalities
+above give $\abs{v\tp A_sv}\le a_s\norm v_x^2$ for every $v$;
+therefore, by \cref{interior:lem:forms}(ii),
+\begin{equation}
+\label{interior:eq:As}
+  \abs{w\tp A_sd}\le a_s\,\norm w_x\,\norm d_x=a_s\,\delta\,\norm w_x
+  \qquad\text{for all }w\in\R^n,\ s\in[0,1].
+\end{equation}
+Fix $w\in\R^n$ and let
+$a(s)=\inner{\nabla f(x+sd)}w-\inner gw-s\,w\tp Qd$ on $[0,1]$, as in
+Step~7 of the proof of \cref{interior:thm:damped}: $a(0)=0$,
+$a'(s)=w\tp A_sd$, and $a(1)=\inner{\nabla f(x_+)}w$ because
+$Qd=-g$. The function
+\[
+  b(s)=\delta\norm w_x\Bigl(\frac1{\delta(1-s\delta)}-\frac1\delta-s
+  \Bigr)
+\]
+vanishes at $0$ and has the derivative
+$\delta\norm w_x\bigl((1-s\delta)^{-2}-1\bigr)=a_s\delta\norm w_x$. By
+\eqref{interior:eq:As} and the comparison rule
+\eqref{interior:eq:comparison}, $\abs{a(1)}\le b(1)$, where
+\[
+  b(1)=\delta\norm w_x\Bigl(\frac1{\delta(1-\delta)}-\frac1\delta-1
+  \Bigr)
+  =\delta\norm w_x\,\frac{1-(1-\delta)-\delta(1-\delta)}
+  {\delta(1-\delta)}
+  =\norm w_x\,\frac{\delta^2}{1-\delta}.
+\]
+So $\inner{\nabla f(x_+)}w\le\frac{\delta^2}{1-\delta}\norm w_x$ for
+every $w$. Taking the maximum over the vectors $w$ with $\norm w_x=1$
+and using \cref{interior:lem:forms}(i),
+\begin{equation}
+\label{interior:eq:new-gradient}
+  \norm{\nabla f(x_+)}_{x,*}\le\frac{\delta^2}{1-\delta}.
+\end{equation}
+
+\emph{Step 3: (ii), from the old norm to the new one.} By
+\cref{interior:thm:dikin}(ii) with $y=x_+$ and $r=\delta$,
+$v\tp\nabla^2f(x_+)v\ge(1-\delta)^2\,v\tp Qv$ for every $v$. Therefore,
+by \cref{interior:lem:forms}(iii) with $R=\nabla^2f(x_+)$ and
+$\kappa=(1-\delta)^2$, and by \eqref{interior:eq:new-gradient},
+\[
+  \delta(x_+)=\norm{\nabla f(x_+)}_{x_+,*}\le
+  \frac1{1-\delta}\norm{\nabla f(x_+)}_{x,*}\le
+  \frac{\delta^2}{(1-\delta)^2}.
+\]
+
+\emph{Step 4: (iii), a minimizer exists.} Let $\delta<1$ and
+$S=\{y\in D:f(y)\le f(x)\}$. For $y\in S$ and $r=\norm{y-x}_x$,
+\cref{interior:prop:bounds}(i) and \cref{interior:lem:forms}(i) give
+\begin{equation}
+\label{interior:eq:lower}
+  f(y)\ge f(x)+\inner g{y-x}+\omega(r)\ge f(x)-\delta\,r+\omega(r),
+\end{equation}
+because $\inner{-g}{y-x}\le\norm g_{x,*}\norm{y-x}_x=\delta r$. Since
+$f(y)\le f(x)$, this gives $\omega(r)\le\delta r$, that is,
+$(1-\delta)r\le\log(1+r)$. Now $\log(1+r)\le\sqrt r$ for $r\ge0$ (both
+sides vanish at $0$, and the derivatives satisfy
+$\frac1{1+r}\le\frac1{2\sqrt r}$ because
+$1+r-2\sqrt r=(1-\sqrt r)^2\ge0$). Hence $(1-\delta)r\le\sqrt r$, so
+$r\le(1-\delta)^{-2}$. So $S$ is contained in the set
+$\{y:\norm{y-x}_x\le(1-\delta)^{-2}\}$, which is bounded for the norm
+$\norm\cdot_x$ (\cref{interior:lem:forms}(i)), hence bounded for the
+Euclidean norm, because all norms on $\R^n$ are equivalent
+(\acml{Theorem~4.21}): the set $S$ is bounded. $S$ is a sublevel
+set of the closed function equal to $f$ on $D$ and to $+\infty$
+outside, hence closed (\cref{functions:prop:closed}). So $S$ is
+compact (\acml{Corollary~4.23}) and not empty ($x\in S$), and the
+continuous function $f$ has a minimizer $\xs$ on $S$
+(\acml{Theorem~4.15}). For $y\in D\setminus S$,
+$f(y)>f(x)\ge f(\xs)$: $\xs$ minimizes $f$ on $D$. Since
+$\nabla^2f$ is positive definite on $D$, $f$ is strictly convex
+(\cref{functions:prop:differentiable}), and a strictly convex function
+has at most one minimizer: if $\xs\ne\tilde x$ were two minimizers,
+the midpoint would have a smaller value.
+
+\emph{Step 5: (iii), the two bounds.} Let $r_\star=\norm{\xs-x}_x$. By
+\eqref{interior:eq:lower} with $y=\xs$,
+$f(x)-f(\xs)\le\delta r_\star-\omega(r_\star)$. The function
+$\gamma(r)=\delta r-\omega(r)=(\delta-1)r+\log(1+r)$ has the
+derivative $\delta-1+\frac1{1+r}$, which is positive for
+$r<\hat r=\frac\delta{1-\delta}$ and negative for $r>\hat r$; so
+$\gamma(r)\le\gamma(\hat r)$ for every $r\ge0$, and
+\[
+  \gamma(\hat r)=(\delta-1)\frac\delta{1-\delta}
+  +\log\Bigl(1+\frac\delta{1-\delta}\Bigr)
+  =-\delta+\log\frac1{1-\delta}=\Omega(\delta).
+\]
+This is the first bound. For the second, $\xs$ is a minimizer of the
+differentiable function $f$ on the open set $D$, so
+$\nabla f(\xs)=0$, and the second inequality of
+\cref{interior:prop:bounds}(i) with $y=\xs$ reads
+$\inner{-g}{\xs-x}\ge\frac{r_\star^2}{1+r_\star}$. The left side is at
+most $\delta r_\star$, as above. If $r_\star>0$, dividing by
+$r_\star$ gives $\frac{r_\star}{1+r_\star}\le\delta$, that is,
+$r_\star(1-\delta)\le\delta$; this also holds if $r_\star=0$.
+\end{proof}
+
+\begin{example}[The three statements on $x-\log x$]
+\label{interior:ex:xlogx}
+Let $f(x)=x-\log x$ on $(0,+\infty)$, the sum of the self-concordant
+function $-\log$ and a linear function, hence self-concordant
+(\cref{interior:prop:operations}), with $f'(x)=1-\frac1x$,
+$f''(x)=\frac1{x^2}$ and minimizer $\xs=1$. The Newton step and
+decrement are
+\[
+  d(x)=-x^2\Bigl(1-\frac1x\Bigr)=x-x^2,\qquad
+  \delta(x)=\Bigl(\bigl(1-\tfrac1x\bigr)^2x^2\Bigr)^{1/2}=\abs{x-1} .
+\]
+\emph{Full step.} $x_+=2x-x^2$ and
+$\delta(x_+)=\abs{2x-x^2-1}=(x-1)^2=\delta(x)^2$, which is at most
+$(\delta/(1-\delta))^2$ when $\delta<1$, as (ii) says. When
+$x\ge2$, that is, $\delta(x)\ge1$, the full step gives
+$x_+=x(2-x)\le0$, outside the domain: the hypothesis $\delta<1$ of
+(ii) cannot be dropped. \emph{Damped step.} For $x\ge1$,
+$\delta=x-1$, $1+\delta=x$ and
+$x_+=x+\frac{x-x^2}x=1$: the damped step lands on the minimizer. For
+$x=\frac12$: $\delta=\frac12$,
+$x_+=\frac12+\frac{1/4}{3/2}=\intxlogdamped$, and
+$f(\frac12)-f(x_+)=\intxlogdecrease\ge\omega(\frac12)=\intomegahalf$,
+as (i) says. \emph{Distance.} At $x=\frac12$,
+$f(x)-f(\xs)=\frac12+\log2-1\approx0.1931$ and
+$\Omega(\frac12)=-\frac12+\log2\approx0.1931$: equality in (iii); and
+$\norm{x-\xs}_x=\frac{1/2}{1/2}=1=\frac\delta{1-\delta}$: equality
+again.
+\end{example}
+
+\begin{definition}[Newton's method for self-concordant functions]
+\label{interior:def:newton-sc}
+Let $f:D\to\R$ be self-concordant and non-degenerate, and $x_0\in D$.
+The method is:
+\begin{center}
+\begin{minipage}{0.92\linewidth}
+\textbf{for} $k=0,1,2,\dots$: compute $d_k=d(x_k)$ and
+$\delta_k=\delta(x_k)$; if $\delta_k=0$, stop;
+\begin{align*}
+  x_{k+1}&=x_k+\frac1{1+\delta_k}\,d_k
+  &&\text{if }\delta_k\ge\tfrac14\quad\text{(damped step)},\\
+  x_{k+1}&=x_k+d_k
+  &&\text{if }\delta_k<\tfrac14\quad\text{(full step)}.
+\end{align*}
+\end{minipage}
+\end{center}
+\end{definition}
+
+\begin{corollary}[Number of steps]
+\label{interior:cor:newton-steps}
+Let $f:D\to\R$ be self-concordant, non-degenerate and bounded below,
+with $\fs=\inf_Df$, and let $(x_k)$ be produced by the method of
+\cref{interior:def:newton-sc}. Then every $x_k$ is in $D$, and:
+\begin{enumerate}
+  \item the damped steps come first, and their number is at most
+        $\dfrac{f(x_0)-\fs}{\omega(1/4)}$, where
+        $\omega(\frac14)=\frac14-\log\frac54\ge0.0268$;
+  \item if $k_0$ is the first index with $\delta_{k_0}<\frac14$, then
+        $f$ has a unique minimizer $\xs$, and for every integer
+        $l\ge0$ (as long as the method has not stopped)
+        \[
+          \delta_{k_0+l}\le\frac9{16}\Bigl(\frac49\Bigr)^{2^l},\qquad
+          f(x_{k_0+l})-\fs\le\delta_{k_0+l}^2 .
+        \]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\emph{Step 1: full steps keep $\delta<\frac14$.} Let
+$\delta_k<\frac14$. By \cref{interior:thm:newton}(ii),
+$x_{k+1}\in D$ and, since $1-\delta_k>\frac34$,
+\begin{equation}
+\label{interior:eq:sixteen}
+  \delta_{k+1}\le\frac{\delta_k^2}{(1-\delta_k)^2}\le
+  \frac{16}9\delta_k^2\le\frac{16}9\cdot\frac14\,\delta_k
+  =\frac49\delta_k<\frac14 .
+\end{equation}
+By induction, all the steps after the index $k_0$ are full steps: the
+damped steps are the steps $k<k_0$.
+
+\emph{Step 2: (i).} A damped step is taken at a point with
+$\delta_k\ge\frac14$; by \cref{interior:thm:newton}(i) and since
+$\omega$ is increasing, $x_{k+1}\in D$ and
+$f(x_{k+1})\le f(x_k)-\omega(\delta_k)\le f(x_k)-\omega(\frac14)$. If
+$N$ damped steps have been taken, then
+$\fs\le f(x_N)\le f(x_0)-N\omega(\frac14)$, so
+$N\le(f(x_0)-\fs)/\omega(\frac14)$.
+
+\emph{Step 3: (ii).} Put $\gamma_l=\frac{16}9\delta_{k_0+l}$. Then
+$\gamma_0<\frac{16}9\cdot\frac14=\frac49$ and, by
+\eqref{interior:eq:sixteen}, $\gamma_{l+1}\le\gamma_l^2$. By induction
+$\gamma_l\le(\frac49)^{2^l}$, as in Step~9 of the proof of
+\cref{interior:thm:damped}. Since $\delta_{k_0}<1$,
+\cref{interior:thm:newton}(iii) gives the minimizer $\xs$, with
+$f(\xs)=\fs$, and $f(x_{k_0+l})-\fs\le\Omega(\delta_{k_0+l})$. It
+remains to see that $\Omega(r)\le r^2$ for $0\le r\le\frac14$. The
+function $\frac{r^2}{2(1-r)}-\Omega(r)$ vanishes at $0$, and its
+derivative is
+\[
+  \frac{2r(1-r)+r^2}{2(1-r)^2}-\frac r{1-r}
+  =\frac{2r-r^2-2r(1-r)}{2(1-r)^2}=\frac{r^2}{2(1-r)^2}\ge0 ;
+\]
+so $\Omega(r)\le\frac{r^2}{2(1-r)}$, which is at most
+$\frac{r^2}{2\cdot3/4}=\frac23r^2\le r^2$ for $r\le\frac14$.
+\end{proof}
+
+\begin{example}[The analytic centre of the production polygon]
+\label{interior:ex:centre}
+The logarithmic barrier $F$ of the production polygon $P$
+(\cref{interior:ex:barriers}) is self-concordant, and non-degenerate
+because $P$ is bounded (\cref{interior:cor:nondegenerate}). It is
+bounded below: on $P$ the five slacks are at most $8$, $7$, $3$, $4$
+and $3$ (\cref{linear:ex:production}), so each is at most $8$ and
+$F\ge-5\log8$. Its minimizer is the point of $P$ where the product
+of the five slacks is largest; it is called the \emph{analytic centre}
+of $P$ (\cref{interior:def:central-path}). The method of
+\cref{interior:def:newton-sc}, started at $x_0=(0.02,2.98)$, close to
+the corner $(0,3)$, where $F(x_0)-\fs=\intcengap$, takes
+$\intcenkfull$ damped steps and then full steps. The decrements of the
+full steps are
+\[
+  \delta_{14}=\intcendeco,\quad\delta_{15}=\intcendecp,\quad
+  \delta_{16}=\intcendecq,\quad\delta_{17}=\intcendecr ,
+\]
+each below the bound $\frac9{16}(\frac49)^{2^l}$ of
+\cref{interior:cor:newton-steps}(ii), which is $0.25$, $0.111$,
+$0.0219$, $0.00086$ for $l=0,1,2,3$. The limit is
+$\xs\approx\intcenx$, with the slacks $\intcenslack$ (a search on a
+fine grid around this point finds no larger product of slacks). The
+bound of (i) on the number of damped steps is
+$\intcengap/\intomegaquarter$, that is, $\intcendampedbound$ steps;
+the run needs $\intcenkfull$. \Cref{interior:fig:centre} shows the
+run: the guaranteed decrease $\omega(\frac14)$ per damped step is
+pessimistic, because the decrements of the damped phase are between
+$0.45$ and $1.52$, and $\omega(1.4)\approx0.52$.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.7cm, height=5.8cm, xmin=-0.5, xmax=17.5, ymin=0,
+    ymax=9.6, xlabel={$k$}, xtick={0,4,8,12,14,16},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title={\small $F(x_k)-\fs$}]
+  \addplot[bookaccent, very thick, mark=*, mark size=1.3pt]
+    table[x=k, y=gap] {figures/interior-centre.dat};
+  \addplot[bookpitfall, thick, dashed, restrict x to domain=0:14]
+    table[x=k, y=line] {figures/interior-centre.dat};
+  \draw[black!45, densely dotted] (axis cs:14,0) -- (axis cs:14,9.6);
+  \node[font=\scriptsize, bookpitfall, anchor=north west] at
+    (axis cs:5.2,8.35) {$F(x_0)-\fs-k\,\omega(\frac14)$};
+  \node[font=\scriptsize, anchor=west] at (axis cs:14.1,5.0) {$k_0$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=7.7cm, height=5.8cm, xmin=-0.5, xmax=17.5,
+    ymin=1e-9, ymax=5, xlabel={$k$}, xtick={0,4,8,12,14,16},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title={\small $\delta_k$}]
+  \addplot[bookaccent, very thick, mark=*, mark size=1.3pt,
+    restrict x to domain=0:17] table[x=k, y=dec]
+    {figures/interior-centre.dat};
+  \addplot[bookpitfall, thick, dashed, mark=o, mark size=1.8pt,
+    restrict x to domain=14:17] table[x=k, y=qbound]
+    {figures/interior-centre.dat};
+  \addplot[bookdef, thick, densely dotted] coordinates
+    {(-0.5,0.25) (17.5,0.25)};
+  \node[font=\scriptsize, bookdef, anchor=north west] at
+    (axis cs:0.2,0.2) {threshold $\frac14$};
+  \node[font=\scriptsize, bookpitfall, anchor=east] at
+    (axis cs:13.2,2e-3) {bound $\frac9{16}(\frac49)^{2^l}$};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Newton's method of \cref{interior:def:newton-sc} for the
+analytic centre of the production polygon
+(\cref{interior:ex:centre}). Left: the distance $F(x_k)-\fs$ to the
+minimum value (blue) and, dashed red, the line
+$F(x_0)-\fs-k\,\omega(\frac14)$ below which
+\cref{interior:cor:newton-steps} keeps the values during the damped
+phase, which ends at $k_0=\intcenkfull$ (dotted line). Right
+(logarithmic scale): the decrements $\delta_k$ (blue), the threshold
+$\frac14$ (dotted green) and, from $k_0$ on, the proved bound
+$\frac9{16}(\frac49)^{2^l}$, $l=k-k_0$ (dashed red).}
+\label{interior:fig:centre}
+\end{figure}
+
+% =====================================================================
+\section{Barriers}
+\label{interior:sec:barriers}
+% =====================================================================
+
+\paragraph{Motivation.} Consider the problem of minimizing a linear
+cost $\inner cx$ over a closed convex set $C$ with a non-empty
+interior. (A linear cost loses no generality: minimizing a convex
+function $f_0$ over $C$ is minimizing the new unknown $\tau$ over the
+pairs $(x,\tau)$ with $x\in C$ and $f_0(x)\le\tau$, as in
+\cref{conic:prop:epigraph}.) Newton's method minimizes functions on
+open sets, without constraints. The idea of the interior-point
+methods is to add to the cost a function $F$ that is finite in the
+interior of $C$ and tends to $+\infty$ at the boundary, and to minimize
+$t\inner cx+F(x)$, where the number $t>0$ sets the weight of the cost
+against $F$. A minimizer is automatically in the interior. For Newton's
+method to work well, $F$ should be self-concordant. One more number
+is needed: how fast $F$ is allowed to grow. The function $-\log x$ on
+$(0,+\infty)$ satisfies $F'(x)^2=\frac1{x^2}=F''(x)$; the definition
+asks for an inequality of this kind.
+
+\begin{definition}[Self-concordant barrier]
+\label{interior:def:barrier}
+Let $C\subset\R^n$ be a closed convex set with a non-empty interior and
+$\theta\ge1$ a real number. A \emph{$\theta$-self-concordant barrier}
+for $C$, or \emph{barrier with the parameter $\theta$}, is a function
+$F:\intr C\to\R$ such that
+\begin{enumerate}
+  \item $F$ is self-concordant on $D=\intr C$
+        (\cref{interior:def:self-concordant});
+  \item for every $x\in\intr C$ and every $v\in\R^n$,
+        \begin{equation}
+        \label{interior:eq:barrier}
+          \inner{\nabla F(x)}v^2\le\theta\;v\tp\nabla^2F(x)\,v .
+        \end{equation}
+\end{enumerate}
+\end{definition}
+
+The interior of $C$ is convex: here $\intr C=\ri C$
+(\cref{sets:cor:interior}), and a point of the segment between two
+points of $\ri C$ is in $\ri C$ (\cref{sets:prop:ri-segment}). So
+$D=\intr C$ is a non-empty open convex set, as
+\cref{interior:def:self-concordant} requires. By (a) and
+\cref{interior:lem:closed}, $F(x_k)\to+\infty$ when $x_k\in\intr C$
+tends to a point of the boundary of $C$: this is the word ``barrier''.
+A barrier with the parameter $\theta$ is also a barrier with any larger
+parameter. When $\nabla^2F(x)$ is positive definite, condition
+\eqref{interior:eq:barrier} at $x$ is a bound on the Newton decrement
+of $F$:
+\begin{equation}
+\label{interior:eq:barrier-decrement}
+  \eqref{interior:eq:barrier}\text{ holds at }x\text{ for every }v
+  \quad\Longleftrightarrow\quad
+  \norm{\nabla F(x)}_{x,*}^2\le\theta .
+\end{equation}
+Indeed, by \cref{interior:lem:forms}(i),
+$\norm{\nabla F(x)}_{x,*}$ is the largest value of
+$\inner{\nabla F(x)}v$ over the vectors with $\norm v_x=1$; and
+\eqref{interior:eq:barrier}, which is unchanged when $v$ is multiplied
+by a number, holds for every $v$ if and only if
+$\inner{\nabla F(x)}v^2\le\theta$ for every $v$ with $\norm v_x=1$.
+
+\begin{example*}[Barriers of a half-line, and a function that is none]
+\pagelabel{interior:ex:half-line}
+Let $C=[0,+\infty)$, so $\intr C=(0,+\infty)$. \emph{(1)}
+$F(x)=-\log x$ is self-concordant (\cref{interior:ex:first}(ii)), and
+$F'(x)^2v^2=\frac{v^2}{x^2}=F''(x)v^2$: condition
+\eqref{interior:eq:barrier} holds with $\theta=1$, with equality. So
+$-\log$ is a barrier with the parameter $1$ for $[0,+\infty)$.
+\emph{(2)} $F(x)=-3\log x$ is self-concordant
+(\cref{interior:prop:operations}(ii) with $a=3$), and
+$F'(x)^2=\frac9{x^2}=3F''(x)$: a barrier with the parameter $3$, and
+with no smaller one. The parameter belongs to the function, not to the
+set. \emph{(3)} $F(x)=x-\log x$ is self-concordant
+(\cref{interior:ex:xlogx}), with $F'(x)^2=(1-\frac1x)^2$ and
+$F''(x)=\frac1{x^2}$; the quotient $F'(x)^2/F''(x)=(x-1)^2$ is not
+bounded on $(0,+\infty)$. This function is not a barrier for
+$[0,+\infty)$, whatever $\theta$ is: a self-concordant function need
+not be a barrier.
+\end{example*}
+
+The three cones of \cref{ch:linear,ch:conic} have barriers given by
+formulas. In each case the restriction of $F$ to a line is a sum of
+logarithms, and one lemma does the computation.
+
+\begin{lemma}[Sums of logarithms along a line]
+\label{interior:lem:log-lines}
+Let $\eps>0$ and let $c_1,\dots,c_r$ be real numbers with
+$1+c_is>0$ for $\abs s<\eps$ and every $i$. Let
+\[
+  \varphi(s)=\varphi(0)-\sum_{i=1}^r\log(1+c_is)\qquad(\abs s<\eps).
+\]
+Then
+\[
+  \varphi'(0)=-\sum_{i=1}^rc_i,\qquad
+  \varphi''(0)=\sum_{i=1}^rc_i^2,\qquad
+  \varphi'''(0)=-2\sum_{i=1}^rc_i^3,
+\]
+and consequently
+\[
+  \abs{\varphi'''(0)}\le2\,\varphi''(0)^{3/2},\qquad
+  \varphi'(0)^2\le r\,\varphi''(0).
+\]
+\end{lemma}
+
+\begin{proof}
+The function $s\mapsto-\log(1+c_is)$ has the derivatives
+$-\frac{c_i}{1+c_is}$, $\frac{c_i^2}{(1+c_is)^2}$ and
+$-\frac{2c_i^3}{(1+c_is)^3}$; at $s=0$ they are $-c_i$, $c_i^2$ and
+$-2c_i^3$, and adding over $i$ gives the three formulas. Let
+$\beta_0=\max_i\abs{c_i}$. Then $\beta_0^2\le\sum_ic_i^2$, and
+\[
+  \Bigl|\sum_ic_i^3\Bigr|\le\sum_i\abs{c_i}\,c_i^2\le
+  \beta_0\sum_ic_i^2\le\Bigl(\sum_ic_i^2\Bigr)^{1/2}\sum_ic_i^2
+  =\varphi''(0)^{3/2},
+\]
+which is the first inequality. The second is the Cauchy--Schwarz
+inequality for the vectors $(1,\dots,1)$ and $(c_1,\dots,c_r)$ of
+$\R^r$: $(\sum_ic_i)^2\le r\sum_ic_i^2$.
+\end{proof}
+
+\bookroom{9\baselineskip}
+\begin{proposition}[Barriers of the three cones]
+\label{interior:prop:barriers}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Orthant.} $F(x)=-\sum_{i=1}^n\log x_i$ is an
+        $n$-self-concordant barrier for $\R^n_+$.
+  \item \emph{Second-order cone.} For $k\ge1$,
+        $F(z,\tau)=-\log\bigl(\tau^2-\norm z^2\bigr)$ is a
+        $2$-self-concordant barrier for the cone
+        $\mathcal Q_{k+1}=\{(z,\tau)\in\R^k\times\R:\norm z\le\tau\}$
+        of \cref{conic:def:soc}.
+  \item \emph{Positive semidefinite cone.} $F(X)=-\log\det X$ is an
+        $n$-self-concordant barrier for the cone $\Sym_n^+$ of positive
+        semidefinite matrices, in the space $\Sym_n$.
+\end{enumerate}
+\end{proposition}
+
+In (iii) the space is $\Sym_n$ with the inner product
+$\inner XY=\tr(XY)$, a Euclidean space of dimension
+$N=\frac{n(n+1)}2$: after the choice of an orthonormal basis it is
+$\R^N$, and all the notions of this chapter apply. Conditions
+\eqref{interior:eq:sc} and \eqref{interior:eq:barrier} are conditions
+on the restrictions of $F$ to lines (by \eqref{interior:eq:line} and
+\eqref{interior:eq:sc-line}): $\varphi(s)=F(x+sv)$ must satisfy
+$\abs{\varphi'''(0)}\le2\varphi''(0)^{3/2}$ and
+$\varphi'(0)^2\le\theta\varphi''(0)$ at every point $x$ and in every
+direction $v$, so no coordinates are needed to check them.
+
+\begin{proof}
+The plan is the same for the three functions. (1) The domain is the
+interior of the cone, and $F$ is of class $C^3$ there. (2) Along every
+line, $F$ has the form of \cref{interior:lem:log-lines} with $r=n$,
+$2$, $n$; the lemma gives $\varphi''(0)\ge0$, which is convexity
+(\cref{functions:prop:differentiable}(iv)), and the two inequalities
+\eqref{interior:eq:sc} and \eqref{interior:eq:barrier} with
+$\theta=r$. (3) $F$ tends to $+\infty$ at the boundary, which is
+closedness (\cref{interior:lem:closed}).
+
+\emph{Step 1: the orthant.} The interior of $\R^n_+$ is
+$\{x:x_i>0\text{ for every }i\}$, and $F$ is a sum of functions of
+class $C^3$. For $x$ in this set, $v\in\R^n$ and $\abs s$ small,
+\[
+  F(x+sv)=-\sum_{i=1}^n\log(x_i+sv_i)
+  =F(x)-\sum_{i=1}^n\log\Bigl(1+\frac{v_i}{x_i}s\Bigr):
+\]
+the form of \cref{interior:lem:log-lines} with $r=n$ and
+$c_i=v_i/x_i$. If $x^{(k)}$ are points with positive coordinates that
+converge to a point $\bar x$ outside the interior, then
+$\bar x\ge0$ and $\bar x_i=0$ for some $i$; so
+$-\log x^{(k)}_i\to+\infty$, while for $j\ne i$ the convergent sequence
+$(x^{(k)}_j)_k$ is bounded above by some $\beta_j>0$ and
+$-\log x^{(k)}_j\ge-\log\beta_j$. Hence $F(x^{(k)})\to+\infty$.
+
+\emph{Step 2: the second-order cone, a reversed Cauchy--Schwarz
+inequality.} By \cref{conic:prop:soc-selfdual}(ii), the interior of
+$\mathcal Q_{k+1}$ is $\{(z,\tau):\norm z<\tau\}$. Let
+$x=(z,\tau)$ be a point of it and $v=(w,a)\in\R^k\times\R$ a
+direction. Put
+\[
+  \pi(x)=\tau^2-\norm z^2>0,\qquad
+  \pi(x,v)=\tau a-\inner zw,\qquad\pi(v)=a^2-\norm w^2 .
+\]
+We claim that
+\begin{equation}
+\label{interior:eq:reversed}
+  \pi(x,v)^2\ge\pi(x)\,\pi(v) .
+\end{equation}
+If $\pi(v)\le0$, the right side is $\le0$ and the left side is
+$\ge0$. If $\pi(v)>0$, then $\abs a>\norm w$, and by the
+Cauchy--Schwarz inequality
+$\abs{\pi(x,v)}\ge\tau\abs a-\norm z\norm w>0$; so
+\begin{align*}
+  \pi(x,v)^2-\pi(x)\pi(v)
+  &\ge(\tau\abs a-\norm z\norm w)^2-(\tau^2-\norm z^2)(a^2-\norm w^2)\\
+  &=-2\tau\abs a\norm z\norm w+\tau^2\norm w^2+\norm z^2a^2
+   =(\tau\norm w-\norm z\abs a)^2\ge0 .
+\end{align*}
+
+\emph{Step 3: the second-order cone along a line.} For $s\in\R$,
+expanding the squares,
+\[
+  \pi(x+sv)=(\tau+sa)^2-\norm{z+sw}^2
+  =\pi(x)+2s\,\pi(x,v)+s^2\pi(v)
+  =\pi(x)\bigl(1+2\beta_1s+\beta_2s^2\bigr),
+\]
+with $\beta_1=\pi(x,v)/\pi(x)$ and $\beta_2=\pi(v)/\pi(x)$. By
+\eqref{interior:eq:reversed}, $\beta_1^2-\beta_2\ge0$; the real
+numbers $c_1=\beta_1+\sqrt{\beta_1^2-\beta_2}$ and
+$c_2=\beta_1-\sqrt{\beta_1^2-\beta_2}$ satisfy $c_1+c_2=2\beta_1$ and
+$c_1c_2=\beta_2$, so $1+2\beta_1s+\beta_2s^2=(1+c_1s)(1+c_2s)$. For
+$\abs s$ small both factors are positive and
+\[
+  F(x+sv)=-\log\pi(x+sv)=F(x)-\log(1+c_1s)-\log(1+c_2s):
+\]
+the form of \cref{interior:lem:log-lines} with $r=2$. The function
+$F$ is of class $C^3$ on the interior, as the composition of $-\log$
+with the polynomial $\pi$, which is positive there. If
+$(z_k,\tau_k)$ are points of the interior that converge to a point
+$(\bar z,\bar\tau)$ outside the interior, then
+$\norm{\bar z}\le\bar\tau$ (the cone is closed) and not
+$\norm{\bar z}<\bar\tau$, so $\norm{\bar z}=\bar\tau$ and
+$\tau_k^2-\norm{z_k}^2\to0$ with positive values:
+$F(z_k,\tau_k)\to+\infty$.
+
+\emph{Step 4: the positive semidefinite cone.} By
+\cref{sets:prop:psd-cone}(ii), the interior of $\Sym_n^+$ is the set
+$\Sym_n^{++}$ of positive definite matrices. The determinant is a
+polynomial in the entries, and is positive on $\Sym_n^{++}$ (it is the
+product of the eigenvalues, \linalg{Proposition~8.18}, which are
+positive); so $F$ is of class $C^3$ there. Let $X\in\Sym_n^{++}$ and
+$V\in\Sym_n$. Let $S$ be the symmetric positive definite square root
+of $X$ (\linalg{Theorem~10.11}) and $B=S^{-1}VS^{-1}$, a symmetric
+matrix. By the spectral theorem (\linalg{Theorem~10.8}),
+$B=U\Lambda U\tp$ with $U$ orthogonal and
+$\Lambda=\diag(c_1,\dots,c_n)$, the $c_i$ being the eigenvalues of
+$B$. Then
+\[
+  X+sV=S(I+sB)S=SU(I+s\Lambda)U\tp S ,
+\]
+and, the determinant being multiplicative
+(\linalg{Theorem~5.11}) with $\det(SU)\det(U\tp S)=\det(SUU\tp S)
+=\det X$,
+\[
+  \det(X+sV)=\det X\prod_{i=1}^n(1+c_is),\qquad
+  F(X+sV)=F(X)-\sum_{i=1}^n\log(1+c_is)\quad(\abs s\text{ small}):
+\]
+the form of \cref{interior:lem:log-lines} with $r=n$. If
+$X_k\in\Sym_n^{++}$ converge to $\bar X\notin\Sym_n^{++}$, then
+$\bar X$ is positive semidefinite (the cone is closed,
+\cref{sets:prop:psd-cone}(i)) and not positive definite, hence not
+invertible (\linalg{Chapter~10, paragraph ``Positive definite
+operators''}), so $\det\bar X=0$. The determinant is continuous, so
+$\det X_k\to0$ with positive values, and
+$F(X_k)=-\log\det X_k\to+\infty$.
+\end{proof}
+
+\begin{example}[The three barriers with numbers]
+\label{interior:ex:three-barriers}
+\emph{Orthant.} At $x=(1,2)$ and $v=(1,-2)$: $c_1=\frac11=1$,
+$c_2=\frac{-2}2=-1$. So $\varphi'(0)=-(1-1)=0$,
+$\varphi''(0)=1+1=2$, $\varphi'''(0)=-2(1-1)=0$; both inequalities of
+\cref{interior:lem:log-lines} hold with room. With $v=x=(1,2)$:
+$c_1=c_2=1$, $\varphi'(0)=-2$, $\varphi''(0)=2$, and
+$\varphi'(0)^2=4=2\cdot\varphi''(0)$: the parameter $n=2$ cannot be
+lowered for this function.
+
+\emph{Second-order cone.} At $x=(z,\tau)=(0,1)\in\R\times\R$ and
+$v=(w,a)=(1,0)$: $\pi(x)=1$, $\pi(x,v)=0$, $\pi(v)=-1$, so
+$\beta_1=0$, $\beta_2=-1$, $c_1=1$, $c_2=-1$, and indeed
+$\pi(x+sv)=1-s^2=(1+s)(1-s)$. With $v=x=(0,1)$: $\pi(x,v)=1$,
+$\pi(v)=1$, $c_1=c_2=1$, $\varphi'(0)^2=4=2\varphi''(0)$: the
+parameter $2$ is attained.
+
+\emph{Positive semidefinite cone.} At
+$X=\begin{psmallmatrix}2&0\\0&1\end{psmallmatrix}$ and
+$V=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$:
+$\det(X+sV)=2-s^2=2(1-\frac{s^2}2)=2(1+\frac s{\sqrt2})
+(1-\frac s{\sqrt2})$, so $c_{1,2}=\pm\frac1{\sqrt2}$, the eigenvalues
+of $S^{-1}VS^{-1}=\begin{psmallmatrix}0&1/\sqrt2\\1/\sqrt2&0
+\end{psmallmatrix}$.
+\end{example}
+
+\begin{pitfall}[A barrier that is not self-concordant]
+\pagelabel{interior:pit:inverse}
+The function $F(x)=\frac1x$ on $(0,+\infty)$ is convex, of class
+$C^3$, and tends to $+\infty$ at the boundary point $0$. It is not
+self-concordant: $F''(x)=\frac2{x^3}$, $\abs{F'''(x)}=\frac6{x^4}$ and
+$2F''(x)^{3/2}=\frac{2\cdot2^{3/2}}{x^{9/2}}$, so
+\eqref{interior:eq:sc} reads $6\sqrt x\le2^{5/2}\approx5.66$, which
+fails for $x>\frac{32}{36}$. Growing to $+\infty$ at the boundary is
+not enough for the theory of this chapter.
+\end{pitfall}
+
+New barriers are obtained from these by intersections and affine
+changes of variable.
+
+\bookroom{12\baselineskip}
+\begin{proposition}[Operations on barriers]
+\label{interior:prop:barrier-operations}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Intersections.} Let $F_1$ and $F_2$ be barriers with the
+        parameters $\theta_1$, $\theta_2$ for $C_1$, $C_2\subset\R^n$,
+        with $\intr C_1\cap\intr C_2\ne\varnothing$. Then $F_1+F_2$ is
+        a barrier with the parameter $\theta_1+\theta_2$ for
+        $C_1\cap C_2$.
+  \item \emph{Affine preimages.} Let $F$ be a barrier with the
+        parameter $\theta$ for $C\subset\R^p$, let $A$ be a
+        $p\times n$ matrix and $b\in\R^p$, and assume that
+        $A\hat y+b\in\intr C$ for some $\hat y\in\R^n$. Then
+        $y\mapsto F(Ay+b)$ is a barrier with the parameter $\theta$
+        for $\tilde C=\{y\in\R^n:Ay+b\in C\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: (i).} $C_1\cap C_2$ is closed and convex. A ball is
+contained in $C_1\cap C_2$ if and only if it is contained in both
+sets, so $\intr(C_1\cap C_2)=\intr C_1\cap\intr C_2$, which is not
+empty. By \cref{interior:prop:operations}(i), $F_1+F_2$ is
+self-concordant on this set. Let $x$ be a point of it, $v\in\R^n$,
+$\gamma_i=\inner{\nabla F_i(x)}v$ and
+$q_i=v\tp\nabla^2F_i(x)v\ge0$, so that $\gamma_i^2\le\theta_iq_i$.
+By the Cauchy--Schwarz inequality for the vectors
+$(\sqrt{\theta_1},\sqrt{\theta_2})$ and
+$(\gamma_1/\sqrt{\theta_1},\gamma_2/\sqrt{\theta_2})$ of $\R^2$,
+\[
+  (\gamma_1+\gamma_2)^2\le(\theta_1+\theta_2)
+  \Bigl(\frac{\gamma_1^2}{\theta_1}+\frac{\gamma_2^2}{\theta_2}\Bigr)
+  \le(\theta_1+\theta_2)(q_1+q_2),
+\]
+which is \eqref{interior:eq:barrier} for $F_1+F_2$ with the parameter
+$\theta_1+\theta_2$.
+
+\emph{Step 2: (ii), the interior of $\tilde C$.} $\tilde C$ is closed
+and convex, as the preimage of a closed convex set by an affine map.
+We show that $\intr\tilde C=\{y:Ay+b\in\intr C\}$. The set on the
+right is open (a preimage of an open set by a continuous map) and
+contained in $\tilde C$, hence contained in $\intr\tilde C$; it
+contains $\hat y$. Conversely let $y\in\intr\tilde C$. For a small
+$\eps>0$ the point $y_\eps=y+\eps(y-\hat y)$ is in $\tilde C$, so
+$Ay_\eps+b\in C$. Solving for $y$,
+$y=\frac1{1+\eps}y_\eps+\frac\eps{1+\eps}\hat y$, so
+\[
+  Ay+b=\tfrac1{1+\eps}(Ay_\eps+b)+\tfrac\eps{1+\eps}(A\hat y+b)
+\]
+is a point of the segment from the point $A\hat y+b$ of
+$\intr C=\ri C$ (\cref{sets:cor:interior}) to the point $Ay_\eps+b$ of
+$C$, different from the second end point; therefore, by
+\cref{sets:prop:ri-segment}, $Ay+b\in\intr C$.
+
+\emph{Step 3: (ii), the two conditions.} By Step~2 and
+\cref{interior:prop:operations}(iii), $\Phi(y)=F(Ay+b)$ is
+self-concordant on $\intr\tilde C$. For $y$ in this set and
+$v\in\R^n$, the function $s\mapsto\Phi(y+sv)=F((Ay+b)+s\,Av)$ is the
+restriction of $F$ to the line through $Ay+b$ with direction $Av$; by
+\eqref{interior:eq:line} its first two derivatives at $0$ are
+$\inner{\nabla\Phi(y)}v=\inner{\nabla F(Ay+b)}{Av}$ and
+$v\tp\nabla^2\Phi(y)v=(Av)\tp\nabla^2F(Ay+b)(Av)$. So
+\eqref{interior:eq:barrier} for $\Phi$ at $y$, $v$ is
+\eqref{interior:eq:barrier} for $F$ at $Ay+b$, $Av$.
+\end{proof}
+
+\begin{example}[Polyhedra, balls, matrix inequalities]
+\label{interior:ex:barrier-sets}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Polyhedra.} Let $P=\{x:Gx\le h\}$ with $p$ inequalities
+        and a point $\hat x$ with $G\hat x<h$. Then $P$ is the preimage
+        of $\R^p_+$ by the affine map $x\mapsto h-Gx$, and
+        $h-G\hat x\in\intr\R^p_+$. By
+        \cref{interior:prop:barriers}(i) and
+        \cref{interior:prop:barrier-operations}(ii), the logarithmic
+        barrier $F(x)=-\sum_{i=1}^p\log(h_i-\inner{g_i}x)$ of
+        \cref{interior:ex:barriers} is a barrier with the parameter
+        $p$, the number of inequalities, for $P$; and
+        $\intr P=\{x:Gx<h\}$, by Step~2 of the proof above.
+  \item \emph{The unit ball.} $\{x\in\R^n:\norm x\le1\}$ is the
+        preimage of $\mathcal Q_{n+1}$ by $x\mapsto(x,1)$, and $(0,1)$
+        is in the interior of the cone. So
+        $F(x)=-\log(1-\norm x^2)$ is a barrier with the parameter $2$
+        for the ball. A direct computation gives more. With
+        $\pi=1-\norm x^2$,
+        \begin{gather*}
+          \nabla F(x)=\frac{2x}\pi,\qquad
+          \nabla^2F(x)=\frac{2I}\pi+\frac{4xx\tp}{\pi^2},\\
+          \nabla^2F(x)\,x=\Bigl(\frac2\pi+\frac{4\norm x^2}{\pi^2}\Bigr)x
+          =\frac{2(1+\norm x^2)}{\pi^2}\,x .
+        \end{gather*}
+        So $\nabla^2F(x)^{-1}\nabla F(x)=\frac{\pi^2}{2(1+\norm x^2)}
+        \cdot\frac2\pi x=\frac{\pi}{1+\norm x^2}x$ and
+        \[
+          \norm{\nabla F(x)}_{x,*}^2
+          =\Bigl\langle\frac{2x}\pi,\frac{\pi x}{1+\norm x^2}
+          \Bigr\rangle=\frac{2\norm x^2}{1+\norm x^2}<1 .
+        \]
+        By \eqref{interior:eq:barrier-decrement}, $F$ is a barrier
+        with the parameter $1$ for the ball: the rules give a valid
+        parameter, not always the smallest one.
+  \item \emph{Linear matrix inequalities.} Let
+        $B_0,\dots,B_k\in\Sym_n$ and
+        $C=\{x\in\R^k:B_0+x_1B_1+\dots+x_kB_k\psd0\}$, with a point
+        $\hat x$ at which the matrix is positive definite. By
+        \cref{interior:prop:barriers}(iii) and
+        \cref{interior:prop:barrier-operations}(ii),
+        $F(x)=-\log\det(B_0+\sum_ix_iB_i)$ is a barrier with the
+        parameter $n$ for $C$. This is the barrier of the semidefinite
+        programs in inequality form of \cref{conic:def:sdp}.
+\end{enumerate}
+\end{example}
+
+The next inequality is the reason for condition
+\eqref{interior:eq:barrier}: it bounds the slope of a barrier in the
+direction of any other point of the set by the parameter, however
+close to the boundary the point $x$ is.
+
+\begin{proposition}[The slope of a barrier towards a point of the set]
+\label{interior:prop:barrier-gradient}
+Let $F$ be a barrier with the parameter $\theta$ for $C$. Then
+\[
+  \inner{\nabla F(x)}{y-x}<\theta\ \ \text{for all }x,y\in\intr C,
+  \qquad
+  \inner{\nabla F(x)}{y-x}\le\theta\ \ \text{for all }x\in\intr C,\
+  y\in C .
+\]
+\end{proposition}
+
+\begin{proof}
+The idea: along the segment from $x$ to $y$, the slope
+$\varphi'(s)$ of $F$ satisfies $\varphi''\ge\varphi'^2/\theta$; a
+positive function with this property blows up after the time
+$\theta/\varphi'(0)$, and the slope is finite on the whole segment.
+
+\emph{Step 1: $x,y\in\intr C$.} Let $u=y-x$ and
+$\varphi(s)=F(x+su)$ for $s\in[0,1]$; the segment is in $\intr C$,
+which is convex. By \eqref{interior:eq:line} and
+\eqref{interior:eq:barrier} at the point $x+su$ with $v=u$,
+\[
+  \varphi'(s)=\inner{\nabla F(x+su)}u,\qquad
+  \varphi''(s)=u\tp\nabla^2F(x+su)u\ge\frac{\varphi'(s)^2}\theta .
+\]
+If $\varphi'(0)\le0$, then $\inner{\nabla F(x)}{y-x}\le0<\theta$.
+Assume $\varphi'(0)>0$. Since $\varphi''\ge0$, the function
+$\varphi'$ is increasing, so $\varphi'(s)\ge\varphi'(0)>0$ on $[0,1]$,
+and the function $\chi(s)=-1/\varphi'(s)$ is differentiable with
+\[
+  \chi'(s)=\frac{\varphi''(s)}{\varphi'(s)^2}\ge\frac1\theta .
+\]
+By the comparison rule \eqref{interior:eq:comparison} (the form with
+$a'\le b'$, for $a(s)=\frac s\theta$ and $b(s)=\chi(s)-\chi(0)$),
+$\chi(1)-\chi(0)\ge\frac1\theta$, that is,
+\[
+  \frac1{\varphi'(0)}\ge\frac1\theta+\frac1{\varphi'(1)}>\frac1\theta .
+\]
+Hence $\varphi'(0)<\theta$.
+
+\emph{Step 2: $y\in C$.} For $\eps\in(0,1)$ the point
+$y_\eps=(1-\eps)y+\eps x$ is in $\intr C$
+(\cref{sets:prop:ri-segment,sets:cor:interior}). By Step~1,
+$\inner{\nabla F(x)}{y_\eps-x}<\theta$; as $\eps\to0$,
+$y_\eps\to y$ and the inequality becomes
+$\inner{\nabla F(x)}{y-x}\le\theta$.
+\end{proof}
+
+\begin{example*}[The slope on two barriers]
+\pagelabel{interior:ex:slope}
+For $F=-\log$ on $(0,+\infty)$ and $\theta=1$:
+$F'(x)(y-x)=-\frac{y-x}x=1-\frac yx$, which is $<1$ for $y>0$ and
+equal to $1$ at the boundary point $y=0$. Both statements are exact.
+For the barrier of the production polygon ($\theta=5$) at
+$x=\intdika$, where the slacks are $\intdikslack$, and the corner
+$y=(3,2)$, whose slacks are $0$, $0$, $1$, $3$, $2$: by
+\eqref{interior:eq:barrier-derivatives},
+\[
+  \inner{\nabla F(x)}{y-x}=\sum_{i=1}^5\frac{\inner{g_i}{y-x}}{s_i(x)}
+  =\sum_{i=1}^5\frac{s_i(x)-s_i(y)}{s_i(x)}
+  =5-\frac1{1.8}-\frac3{1.5}-\frac2{1.2}\approx0.778\le5 .
+\]
+For this barrier the proposition can be read off the formula: the sum
+is $p-\sum_is_i(y)/s_i(x)\le p$.
+\end{example*}
+
+% =====================================================================
+\section{The central path}
+\label{interior:sec:path}
+% =====================================================================
+
+In this section and the next, $C\subset\R^n$ is a \emph{compact} convex
+set with a non-empty interior, $F$ is a barrier with the parameter
+$\theta$ for $C$, and $c\in\R^n$. The problem is
+\begin{equation}
+\label{interior:eq:problem}
+  \text{minimize}\quad\inner cx\quad\text{subject to}\quad x\in C,
+  \qquad p_\star=\min_{x\in C}\inner cx .
+\end{equation}
+The minimum exists because $C$ is compact and not empty
+(\acml{Theorem~4.15}); a point of $C$ with $\inner cx=p_\star$ is a
+\emph{solution}. Since $\intr C$ is bounded, it contains no line;
+therefore, by \cref{interior:cor:nondegenerate}, $F$ is
+non-degenerate, and the dual local norm $\norm\cdot_{x,*}$ of $F$ is
+defined at every $x\in\intr C$.
+
+\begin{definition}[Central points, central path, analytic centre]
+\label{interior:def:central-path}
+For $t\ge0$ let
+\[
+  F_t(x)=t\inner cx+F(x)\qquad(x\in\intr C).
+\]
+A point $x\in\intr C$ is \emph{central for $t$} if $x$ minimizes $F_t$
+over $\intr C$. The set of the points that are central for some
+$t>0$ is the \emph{central path} of problem
+\eqref{interior:eq:problem} for the barrier $F$. A point that is
+central for $t=0$, that is, a minimizer of $F$, is an \emph{analytic
+centre} of $C$ for the barrier $F$. The \emph{decrement} of
+$x\in\intr C$ for $t$ is the Newton decrement of $F_t$ at $x$:
+\[
+  \delta_t(x)=\norm{tc+\nabla F(x)}_{x,*} .
+\]
+\end{definition}
+
+The function $F_t$ is the sum of $F$ and a linear function; so $F_t$
+is self-concordant (\cref{interior:prop:operations}), with
+$\nabla F_t(x)=tc+\nabla F(x)$ and the same Hessian
+$\nabla^2F_t(x)=\nabla^2F(x)$ as $F$: the local norms of $F_t$ are
+those of $F$, for every $t$, and $\delta_t(x)$ is the decrement of
+\cref{interior:def:newton-step} for $F_t$, by
+\eqref{interior:eq:decrement-norms}. Dividing by $t>0$, a central
+point for $t$ minimizes $\inner cx+\frac1tF(x)$: the cost plus a
+barrier term whose weight $\frac1t$ decreases as $t$ grows.
+
+\begin{example}[A segment]
+\label{interior:ex:segment}
+Let $C=[0,1]$, $c=1$ and $F(x)=-\log x-\log(1-x)$, a barrier with the
+parameter $2$ for $[0,1]$ (\cref{interior:ex:barrier-sets}(i), with
+the inequalities $-x\le0$ and $x\le1$). The solution is $x=0$ and
+$p_\star=0$. A point $x\in(0,1)$ is central for $t$ if and only if
+$F_t'(x)=t-\frac1x+\frac1{1-x}=0$ ($F_t$ is convex). Multiplying by
+$x(1-x)$: $tx(1-x)-(1-x)+x=0$, that is, $tx^2-(t+2)x+1=0$. For $t>0$
+the root in $(0,1)$ is
+\[
+  x(t)=\frac{t+2-\sqrt{t^2+4}}{2t}
+  =\frac2{t+2+\sqrt{t^2+4}}
+\]
+(the second form by multiplying with the conjugate expression:
+$(t+2)^2-(t^2+4)=4t$). For $t=2,8,40$: $x(t)=\intsegxa$, $\intsegxb$,
+$\intsegxc$, each smaller than $\frac2t=\intsegba$, $\intsegbb$,
+$\intsegbc$. As $t\to0$, $x(t)\to\frac2{2+2}=\frac12$, the analytic
+centre (the maximizer of $x(1-x)$); as $t\to+\infty$, $x(t)\to0$, the
+solution. \Cref{interior:fig:segment} shows the three functions
+$x+\frac1tF(x)$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.8cm, xmin=0, xmax=1, ymin=0,
+    ymax=1.9, axis lines=left, xlabel={$x$},
+    xtick={0,\intsegxc,\intsegxb,\intsegxa,0.5,1},
+    xticklabels={$0$,,,$x(2)$,$\frac12$,$1$}, ytick={0,0.5,1,1.5},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=201, clip=true]
+  \addplot[black!60, thick, dashed, domain=0:1] {x};
+  \addplot[bookaccent, very thick, domain=0.005:0.995]
+    {x-(ln(x)+ln(1-x))/2};
+  \addplot[bookdef, very thick, domain=0.002:0.998]
+    {x-(ln(x)+ln(1-x))/8};
+  \addplot[bookpitfall, very thick, domain=0.001:0.999]
+    {x-(ln(x)+ln(1-x))/40};
+  \addplot[only marks, mark=*, mark size=1.8pt] coordinates
+    {(\intsegxa,{\intsegxa-(ln(\intsegxa)+ln(1-\intsegxa))/2})
+     (\intsegxb,{\intsegxb-(ln(\intsegxb)+ln(1-\intsegxb))/8})
+     (\intsegxc,{\intsegxc-(ln(\intsegxc)+ln(1-\intsegxc))/40})};
+  \node[font=\scriptsize, bookaccent, anchor=south] at (axis cs:0.45,1.27)
+    {$t=2$};
+  \node[font=\scriptsize, bookdef, anchor=south] at (axis cs:0.55,0.88)
+    {$t=8$};
+  \node[font=\scriptsize, bookpitfall, anchor=north west] at
+    (axis cs:0.8,0.76) {$t=40$};
+  \node[font=\scriptsize, black!70, anchor=north west] at
+    (axis cs:0.3,0.27) {cost $x$};
+\end{axis}
+\end{tikzpicture}
+\caption{\Cref{interior:ex:segment}: the functions
+$x\mapsto x+\frac1tF(x)$ on $(0,1)$ for $t=2$ (blue), $t=8$ (green)
+and $t=40$ (red), with their minimizers $x(t)$ (black dots), and the
+cost $x$ (dashed grey). As $t$ grows the curve comes down to the cost,
+except near the two end points, and the minimizer moves to the
+solution $0$.}
+\label{interior:fig:segment}
+\end{figure}
+
+\begin{proposition}[The central path]
+\label{interior:prop:central-path}
+Let $C$, $F$, $\theta$, $c$ and $p_\star$ be as in
+\eqref{interior:eq:problem}.
+\begin{enumerate}
+  \item \emph{Existence and uniqueness.} For every $t\ge0$ there is
+        exactly one central point $x(t)$ for $t$. A point
+        $x\in\intr C$ is central for $t$ if and only if
+        \begin{equation}
+        \label{interior:eq:central}
+          tc+\nabla F(x)=0 ,
+        \end{equation}
+        that is, if and only if $\delta_t(x)=0$.
+  \item \emph{Distance to the optimal value.} For every $t>0$,
+        \[
+          0\le\inner c{x(t)}-p_\star\le\frac\theta t .
+        \]
+        Consequently $\inner c{x(t)}\to p_\star$ as $t\to+\infty$, and
+        every limit of a sequence $x(t_k)$ with $t_k\to+\infty$ is a
+        solution of \eqref{interior:eq:problem}.
+  \item \emph{A path.} The map $t\mapsto x(t)$ is of class $C^1$ on
+        $[0,+\infty)$, with
+        \[
+          x'(t)=-\nabla^2F(x(t))^{-1}c,\qquad
+          \frac{\dd}{\dd t}\inner c{x(t)}=-\norm c_{x(t),*}^2\le0 :
+        \]
+        the cost decreases along the central path, strictly if
+        $c\ne0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: (i), existence.} Fix $t\ge0$ and $\hat x\in\intr C$, and
+let $S=\{x\in\intr C:F_t(x)\le F_t(\hat x)\}$. The function $F_t$ is
+self-concordant, so the function equal to $F_t$ on $\intr C$ and to
+$+\infty$ outside is closed, and $S$, one of its sublevel sets, is
+closed (\cref{functions:prop:closed}). $S$ is contained in the bounded
+set $C$. Therefore, by \acml{Corollary~4.23}, $S$ is compact; $S$
+contains $\hat x$. The continuous function $F_t$ has a minimizer on
+$S$ (\acml{Theorem~4.15}), which minimizes $F_t$ over $\intr C$,
+because $F_t>F_t(\hat x)$ outside $S$.
+
+\emph{Step 2: (i), uniqueness and the equation.} The Hessian
+$\nabla^2F_t=\nabla^2F$ is positive definite on $\intr C$; therefore,
+by \cref{functions:prop:differentiable}, $F_t$ is strictly convex, and
+has at most one minimizer. If $x$ minimizes the differentiable
+function $F_t$ on the open set $\intr C$, then $\nabla F_t(x)=0$.
+Conversely, if $\nabla F_t(x)=0$, the gradient inequality
+(\cref{functions:prop:differentiable}(ii)) gives
+$F_t(y)\ge F_t(x)+\inner0{y-x}=F_t(x)$ for every $y\in\intr C$.
+Finally $\delta_t(x)=\norm{\nabla F_t(x)}_{x,*}$ vanishes if and only
+if $\nabla F_t(x)=0$, because $\norm\cdot_{x,*}$ is a norm
+(\cref{interior:lem:forms}(i)).
+
+\emph{Step 3: (ii).} Let $t>0$ and let $\xs\in C$ be a solution. The
+left inequality holds because $x(t)\in C$. By
+\eqref{interior:eq:central}, $tc=-\nabla F(x(t))$, so
+\[
+  t\bigl(\inner c{x(t)}-p_\star\bigr)=\inner{tc}{x(t)-\xs}
+  =\inner{\nabla F(x(t))}{\xs-x(t)}\le\theta ,
+\]
+by \cref{interior:prop:barrier-gradient} with $x=x(t)\in\intr C$ and
+$y=\xs\in C$. If $t_k\to+\infty$ and $x(t_k)\to\bar x$, then
+$\bar x\in C$ ($C$ is closed) and
+$\inner c{\bar x}=\lim\inner c{x(t_k)}=p_\star$.
+
+\emph{Step 4: (iii).} The map $\Gamma(t,x)=tc+\nabla F(x)$ is defined
+on $\R\times\intr C$ and of class $C^1$ (even $C^2$, since $F$ is of
+class $C^3$); its partial differential with respect to $x$ is
+$\nabla^2F(x)$, which is invertible. Fix $t_0\ge0$; then
+$\Gamma(t_0,x(t_0))=0$. By the implicit function theorem
+(\acml{Theorem~10.6}) there are an open interval $J\ni t_0$, an open
+set $W\subset\intr C$ containing $x(t_0)$ and a map $\xi:J\to W$ of
+class $C^1$ such that $\Gamma(t,\xi(t))=0$ for $t\in J$, with
+\[
+  \xi'(t)=-\nabla^2F(\xi(t))^{-1}\,\partial_t\Gamma(t,\xi(t))
+  =-\nabla^2F(\xi(t))^{-1}c .
+\]
+For $t\in J$ with $t\ge0$, the point $\xi(t)\in\intr C$ satisfies
+\eqref{interior:eq:central}; therefore, by (i), $\xi(t)=x(t)$. So
+$t\mapsto x(t)$ coincides near $t_0$ with a map of class $C^1$ and has
+the stated derivative. Then
+$\frac{\dd}{\dd t}\inner c{x(t)}=\inner c{x'(t)}
+=-c\tp\nabla^2F(x(t))^{-1}c=-\norm c_{x(t),*}^2$, which is negative if
+$c\ne0$.
+\end{proof}
+
+\begin{example*}[Without compactness there may be no central point]
+\pagelabel{interior:ex:no-centre}
+Let $C=[0,+\infty)$, a closed convex set that is not bounded, with the
+barrier $F(x)=-\log x$. For $c=0$, the function $F_t=F$ is decreasing
+and has no minimizer: there is no analytic centre. For $c=-1$,
+$F_t(x)=-tx-\log x\to-\infty$ as $x\to+\infty$: no central point for
+any $t$, and indeed the problem ``minimize $-x$ over $x\ge0$'' has the
+value $-\infty$. For $c=1$, $F_t'(x)=t-\frac1x$ vanishes at
+$x(t)=\frac1t$, which is central for $t>0$, and
+$\inner c{x(t)}-p_\star=\frac1t=\frac\theta t$ with $\theta=1$: the
+bound of \cref{interior:prop:central-path}(ii) is attained here.
+Compactness is used in Step~1 of the proof, and only there.
+\end{example*}
+
+\subsection{Linear programs: dual points on the path}
+
+For a linear program, the equation \eqref{interior:eq:central} of the
+central path can be read as a perturbation of the optimality
+conditions of \cref{ch:linear}, and every central point comes with a
+dual feasible point. This is the announcement made at the end of
+\cref{ch:linear}: interior-point methods produce a feasible $x$
+together with a dual feasible $\lambda$, and the duality gap
+\eqref{linear:eq:gap} of the pair measures how far $x$ is from
+optimal.
+
+\bookroom{24\baselineskip}
+\begin{proposition}[Central path of a linear program]
+\label{interior:prop:lp-path}
+Consider the linear program in inequality form
+\eqref{linear:eq:inequality}, ``minimize $\inner cx$ subject to
+$Gx\le h$'', with $p$ inequalities, and its dual
+\eqref{linear:eq:dual-inequality}, ``maximize $-\inner h\lambda$
+subject to $G\tp\lambda+c=0$, $\lambda\ge0$''. Assume that
+$P=\{x:Gx\le h\}$ is bounded and that $G\hat x<h$ for some $\hat x$.
+Let $F$ be the logarithmic barrier of \cref{interior:ex:barriers},
+with $\theta=p$, and $s_i(x)=h_i-\inner{g_i}x$ the slacks.
+\begin{enumerate}
+  \item A point $x$ is central for $t>0$ if and only if there is
+        $\lambda\in\R^p$ with
+        \begin{equation}
+        \label{interior:eq:lp-central}
+          Gx<h,\qquad G\tp\lambda+c=0,\qquad
+          \lambda_i\,s_i(x)=\frac1t\quad(i=1,\dots,p).
+        \end{equation}
+        This $\lambda$ is unique, $\lambda_i=\frac1{t\,s_i(x)}>0$; it
+        is written $\lambda(t)$ when $x=x(t)$.
+  \item $\lambda(t)$ is feasible for the dual, and the duality gap of
+        the pair $x(t)$, $\lambda(t)$ is
+        \[
+          \inner c{x(t)}-\bigl(-\inner h{\lambda(t)}\bigr)=\frac pt .
+        \]
+        Hence $\inner c{x(t)}-p_\star\le\frac pt$ and
+        $d_\star-(-\inner h{\lambda(t)})\le\frac pt$.
+  \item \emph{Near the path.} Let $t>0$ and $x$ with $Gx<h$ and
+        $\delta=\delta_t(x)<1$, and let
+        $d=-\nabla^2F(x)^{-1}(tc+\nabla F(x))$ be the Newton step of
+        $F_t$ at $x$. Then
+        \[
+          \lambda_i=\frac1{t\,s_i(x)}
+          \Bigl(1+\frac{\inner{g_i}d}{s_i(x)}\Bigr)
+          \qquad(i=1,\dots,p)
+        \]
+        is feasible for the dual, and the duality gap of the pair $x$,
+        $\lambda$ is at most $\dfrac{p+\sqrt p\,\delta}t$.
+\end{enumerate}
+\end{proposition}
+
+Compare \eqref{interior:eq:lp-central} with the optimality conditions
+of a linear program (\cref{linear:cor:optimality}, or the KKT
+conditions of \cref{lagrangian:thm:kkt}): $x$ feasible, $\lambda$ dual
+feasible, and complementary slackness $\lambda_is_i(x)=0$ for every
+$i$. On the central path the first two hold, with strict inequalities,
+and the products $\lambda_is_i(x)$ are all equal to $\frac1t$ instead
+of $0$. The central path is a path of approximate KKT points, exact in
+the limit $t\to+\infty$; this is the sentence of the machine-learning
+box of \cref{ch:lagrangian}.
+
+\begin{proof}
+By \cref{interior:ex:barrier-sets}(i), $F$ is a barrier with the
+parameter $p$ for $P$ and $\intr P=\{x:Gx<h\}$; $P$ is compact
+(closed, as a polyhedron, and bounded). So the setting is that of
+\eqref{interior:eq:problem}.
+
+\emph{Step 1: (i).} By \cref{interior:prop:central-path}(i) and
+\eqref{interior:eq:barrier-derivatives}, a point $x$ with $Gx<h$ is
+central for $t$ if and only if
+\[
+  0=tc+\nabla F(x)=tc+\sum_{i=1}^p\frac{g_i}{s_i(x)}
+  =t\Bigl(c+\sum_{i=1}^p\frac1{t\,s_i(x)}\,g_i\Bigr).
+\]
+If $x$ is central, $\lambda_i=\frac1{t\,s_i(x)}$ satisfies
+$\lambda_is_i(x)=\frac1t$ and
+$G\tp\lambda+c=\sum_i\lambda_ig_i+c=0$. Conversely, if
+\eqref{interior:eq:lp-central} holds, the third condition forces
+$\lambda_i=\frac1{t\,s_i(x)}$, and the second one is the displayed
+equation.
+
+\emph{Step 2: (ii).} $\lambda(t)$ has positive coordinates and
+satisfies $G\tp\lambda(t)+c=0$: it is feasible for the dual. By
+\eqref{linear:eq:gap}, the duality gap of a feasible $x$ and a dual
+feasible $\lambda$ is $\sum_i\lambda_is_i(x)$; here each of the $p$
+terms is $\frac1t$. By weak duality (\cref{linear:thm:weak}),
+$-\inner h{\lambda(t)}\le d_\star\le p_\star\le\inner c{x(t)}$, and the
+two numbers at the ends differ by $\frac pt$.
+
+\emph{Step 3: (iii).} Write $s_i=s_i(x)$ and
+$\gamma_i=\inner{g_i}d/s_i$. By
+\eqref{interior:eq:barrier-derivatives} and
+\eqref{interior:eq:decrement-norms} for $F_t$,
+\[
+  \sum_{i=1}^p\gamma_i^2=d\tp\nabla^2F(x)\,d=\norm d_x^2=\delta^2<1 .
+\]
+So $\abs{\gamma_i}<1$ and $\lambda_i=\frac{1+\gamma_i}{ts_i}>0$ for
+every $i$. Next, by \eqref{interior:eq:barrier-derivatives} and the
+definition of $d$,
+\[
+  t\,G\tp\lambda=\sum_{i=1}^p\frac{g_i}{s_i}
+  +\sum_{i=1}^p\frac{g_i\inner{g_i}d}{s_i^2}
+  =\nabla F(x)+\nabla^2F(x)\,d=\nabla F(x)-\bigl(tc+\nabla F(x)\bigr)
+  =-tc ,
+\]
+so $G\tp\lambda+c=0$: $\lambda$ is feasible for the dual. By
+\eqref{linear:eq:gap} the duality gap is
+\[
+  \sum_{i=1}^p\lambda_is_i=\frac1t\sum_{i=1}^p(1+\gamma_i)
+  \le\frac1t\Bigl(p+\sqrt p\,\Bigl(\sum_{i=1}^p\gamma_i^2\Bigr)^{1/2}
+  \Bigr)=\frac{p+\sqrt p\,\delta}t ,
+\]
+by the Cauchy--Schwarz inequality for $(1,\dots,1)$ and
+$(\gamma_1,\dots,\gamma_p)$.
+\end{proof}
+
+\begin{example}[The central path of the production problem]
+\label{interior:ex:production-path}
+For the production problem in inequality form
+(\cref{linear:ex:production}): $c=(-5,-4)$, $p=5$, the polygon $P$ is
+compact and contains $(1,1)$ with all inequalities strict. Its optimal
+solution is the corner $(3,2)$, with $p_\star=-23$, and the dual
+solution is $\bar\lambda=(2,1,0,0,0)$
+(\cref{linear:ex:production-dual,linear:ex:certificate}).
+
+\emph{The analytic centre} is $x(0)\approx\intcenx$
+(\cref{interior:ex:centre}). \emph{The path.} For four values of $t$,
+Newton's method applied to $F_t$ gives:
+\begin{center}
+\small
+\begin{tabular}{rccccc}
+\toprule
+$t$ & $x(t)$ & $\inner c{x(t)}$ & $\inner c{x(t)}-p_\star$ &
+$\frac pt$ & $\lambda(t)$\\
+\midrule
+\intpathtable\\
+\bottomrule
+\end{tabular}
+\end{center}
+The distance to the optimal value is below $\frac pt$ in each row
+(\cref{interior:prop:lp-path}(ii)). The dual points $\lambda(t)$ tend
+to $\bar\lambda=(2,1,0,0,0)$: the multipliers of the three
+constraints that are not active at $(3,2)$ tend to $0$, as
+complementary slackness requires in the limit
+(\cref{linear:thm:slackness}). For the three larger values of $t$ the
+distance is close to $\frac2t$, not $\frac5t$. The reason: by
+\eqref{linear:eq:gap} for the pair $x(t)$, $\bar\lambda$, whose dual
+value is $-23=p_\star$,
+\[
+  \inner c{x(t)}-p_\star=\sum_{i=1}^5\bar\lambda_is_i(x(t))
+  =2s_1(x(t))+s_2(x(t))
+  =\frac1t\Bigl(\frac2{\lambda_1(t)}+\frac1{\lambda_2(t)}\Bigr),
+\]
+and the bracket tends to $\frac22+\frac11=2$.
+
+\emph{Check of one row.} For $t=1$ and $x=(3.0553,1.4346)$ the slacks
+are $8-2x_1-x_2=0.4548$, $7-x_1-2x_2=1.0755$, $3-x_2=1.5654$,
+$x_1=3.0553$, $x_2=1.4346$, and their inverses are the $\lambda_i$ of
+the table, up to the rounding: $2.199$, $0.930$, $0.639$, $0.327$,
+$0.697$. The first coordinate of $G\tp\lambda+c$ is
+$2\cdot2.199+0.930-0.327-5=0.001$ and the second is
+$2.199+2\cdot0.930+0.639-0.697-4=0.001$: zero up to the rounding of
+the table.
+
+\end{example}
+
+\begin{example}[A disc: a second-order cone constraint]
+\label{interior:ex:disc}
+Minimize $\inner cx$ over the unit disc $C=\{x\in\R^2:\norm x\le1\}$,
+with $c\ne0$. The solution is $\xs=-c/\norm c$, and
+$p_\star=-\norm c$. With the barrier $F(x)=-\log(1-\norm x^2)$ of
+\cref{interior:ex:barrier-sets}(ii), equation
+\eqref{interior:eq:central} reads
+$tc+\frac{2x}{1-\norm x^2}=0$. So $x(t)$ is a multiple of $-c$:
+$x(t)=-r\,c/\norm c$ with $r\in[0,1)$ and
+$\frac{2r}{1-r^2}=t\norm c$, that is,
+$t\norm c\,r^2+2r-t\norm c=0$. The root in $[0,1)$ is
+\begin{gather*}
+  r(t)=\frac{\sqrt{1+t^2\norm c^2}-1}{t\norm c}\quad(t>0),\\
+  \inner c{x(t)}-p_\star=\norm c\,(1-r(t))
+  =\frac{1+t\norm c-\sqrt{1+t^2\norm c^2}}t\le\frac1t ,
+\end{gather*}
+since $\sqrt{1+t^2\norm c^2}\ge t\norm c$. The central path is the
+segment from the centre $0$ of the disc (the analytic centre, $t=0$)
+towards the solution. For $c=(3,4)$, $\norm c=5$: at $t=0.2$, $1$, $5$
+the radius is $r=\intdiscra$, $\intdiscrb$, $\intdiscrc$ and the
+distance to the optimal value is $\intdiscgapa$, $\intdiscgapb$,
+$\intdiscgapc$, below $\frac1t=5$, $1$, $0.2$. The bound $\frac1t$ is
+the bound $\frac\theta t$ of \cref{interior:prop:central-path}(ii)
+with the parameter $\theta=1$ found in
+\cref{interior:ex:barrier-sets}(ii); with the parameter $2$ given by
+the rules, the proposition gives $\frac2t$.
+\end{example}
+
+\bookroom{14.5cm}
+\pagelabel{interior:par:simplex}\emph{Comparison with the simplex
+method, for the production problem of
+\cref{interior:ex:production-path}.} The simplex method of
+\cref{linear:ex:simplex} goes from the corner $(0,0)$ to $(4,0)$ and
+to $(3,2)$ along two sides of $P$, and stops with the exact solution
+after two changes of basis. The central path starts in the middle of
+$P$ and reaches $(3,2)$ through the inside, without ever being at a
+corner; its points are never exact solutions, and each comes with the
+certificate $\frac pt$ of its quality.
+\Cref{interior:fig:path} shows both.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=8.8cm, xmin=-0.45, xmax=4.6,
+    ymin=-0.45, ymax=3.5, axis equal image, axis lines=middle,
+    xlabel={$x_1$}, ylabel={$x_2$}, xtick={1,2,3,4}, ytick={1,2,3},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[fill=bookaccent!12, draw=bookaccent, very thick] coordinates
+    {(0,0) (4,0) (3,2) (1,3) (0,3) (0,0)};
+  \addplot[bookpitfall, very thick, -{Stealth[length=2.2mm]}]
+    coordinates {(0,0) (4,0)};
+  \addplot[bookpitfall, very thick, -{Stealth[length=2.2mm]}]
+    coordinates {(4,0) (3,2)};
+  \addplot[bookdef, very thick] table[x=x1, y=x2]
+    {figures/interior-path.dat};
+  \addplot[only marks, mark=*, mark size=1.7pt, black] coordinates
+    {\intcenx \intpathpta \intpathptb \intpathptc};
+  \node[font=\scriptsize, anchor=north east] at (axis cs:1.42,0.83)
+    {$t=0$};
+  \node[font=\scriptsize, anchor=north west] at (axis cs:2.0,0.92)
+    {$t=0.1$};
+  \node[font=\scriptsize, anchor=east] at (axis cs:3.02,1.45)
+    {$t=1$};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:3.03,1.96)
+    {$(3,2)$};
+  \node[font=\scriptsize, bookpitfall, anchor=south] at
+    (axis cs:2.0,0.05) {simplex};
+  \node[font=\scriptsize, bookdef, anchor=south east] at
+    (axis cs:2.45,1.2) {central path};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=6.9cm, height=6.6cm, xmin=2.93, xmax=3.07,
+    ymin=1.86, ymax=2.02, xlabel={$x_1$}, ylabel={$x_2$},
+    xtick={2.95,3,3.05}, ytick={1.9,1.95,2},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ylabel style={yshift=-4pt}, title={\small zoom at the corner}]
+  \addplot[fill=bookaccent!12, draw=bookaccent, very thick] coordinates
+    {(3.5,1) (3,2) (2,2.5) (2,1) (3.5,1)};
+  \addplot[bookaccent, very thick] coordinates {(3.5,1) (3,2) (2,2.5)};
+  \addplot[bookdef, very thick] table[x=x1, y=x2]
+    {figures/interior-path.dat};
+  \addplot[only marks, mark=o, mark size=1.5pt, bookkey,
+    each nth point=6, filter discard warning=false] table[x=x1,
+    y=x2] {figures/interior-short.dat};
+  \addplot[only marks, mark=*, mark size=1.7pt, black] coordinates
+    {\intpathptc \intpathptd};
+  \node[font=\scriptsize, anchor=east] at (axis cs:3.0,1.9469)
+    {$t=10$};
+  \node[font=\scriptsize, anchor=east] at (axis cs:2.998,1.992)
+    {$t=100$};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:3.003,2.0)
+    {$(3,2)$};
+\end{axis}
+\end{tikzpicture}
+\caption{The production problem (\cref{interior:ex:production-path}).
+Left: the polygon $P$ (blue), the two steps of the simplex method (red
+arrows, from $(0,0)$ to $(4,0)$ and to $(3,2)$) and the central path
+(green), from the analytic centre ($t=0$) to the corner $(3,2)$; the
+black dots are the central points for $t=0$, $0.1$, $1$ and $10$ (the
+last one next to the corner). Right: zoom at the corner $(3,2)$; the
+green curve is the central path, with the central points for $t=10$
+and $t=100$ (black dots), and the purple circles are points of the
+short-step method of \cref{interior:ex:production-run} (one step out
+of six is drawn), which stay close to the path.}
+\label{interior:fig:path}
+\end{figure}
+
+
+% =====================================================================
+\section{The barrier method}
+\label{interior:sec:method}
+% =====================================================================
+
+\paragraph{Motivation.} By \cref{interior:prop:central-path}(ii), a
+central point for $t=\theta/\eps$ solves the problem to the precision
+$\eps$. Minimizing $F_t$ for such a large $t$ from an arbitrary point
+is slow: the bound of \cref{interior:cor:newton-steps}(i) on the
+damped phase grows with $t$. The barrier method reaches a large $t$
+through a sequence of small increases. If $x$ is almost central for
+$t$, then $x$ is still close to central for a slightly larger
+$t_+$, close enough to be in the region where \emph{one full Newton
+step} squares the decrement; this step repairs what the increase of
+$t$ damaged. The question is how large the increase may be. The
+answer, a factor $1+\frac1{8\sqrt\theta}$, gives the count of steps
+of the method.
+
+As in \cref{interior:sec:path}, $C$ is a compact convex set with a
+non-empty interior, $F$ a barrier with the parameter $\theta$ for $C$,
+and $\delta_t(x)=\norm{tc+\nabla F(x)}_{x,*}$.
+
+\begin{definition}[Short-step barrier method]
+\label{interior:def:short-step}
+Let $t_0>0$ and $x_0\in\intr C$ with $\delta_{t_0}(x_0)\le\frac19$.
+The \emph{short-step barrier method} is:
+\begin{center}
+\begin{minipage}{0.92\linewidth}
+\textbf{for} $k=0,1,2,\dots$:
+\[
+  t_{k+1}=\Bigl(1+\frac1{8\sqrt\theta}\Bigr)t_k,\qquad
+  x_{k+1}=x_k-\nabla^2F(x_k)^{-1}\bigl(t_{k+1}c+\nabla F(x_k)\bigr).
+\]
+\end{minipage}
+\end{center}
+The point $x_{k+1}$ is the result of one full Newton step for the
+function $F_{t_{k+1}}$, taken at $x_k$.
+\end{definition}
+
+That the method is well defined (every $x_k$ is in $\intr C$) is part
+of the theorem. How to find $x_0$ and $t_0$ is the subject of
+\cref{interior:prop:start}.
+
+\bookroom{12\baselineskip}
+\begin{theorem}[Complexity of the short-step barrier method]
+\label{interior:thm:barrier-method}
+Let $C\subset\R^n$ be a compact convex set with a non-empty interior,
+$F$ a barrier with the parameter $\theta$ for $C$, $c\in\R^n$ and
+$p_\star=\min_C\inner c\cdot$. Let $(x_k,t_k)$ be produced by the
+short-step barrier method (\cref{interior:def:short-step}). Then, for
+every $k\ge0$:
+\begin{enumerate}
+  \item $x_k\in\intr C$ and $\delta_{t_k}(x_k)\le\frac19$;
+  \item $t_k=t_0\bigl(1+\frac1{8\sqrt\theta}\bigr)^k$ and
+        \[
+          0\le\inner c{x_k}-p_\star\le
+          \frac1{t_k}\Bigl(\theta+\frac{1+9\sqrt\theta}{72}\Bigr)
+          \le\frac{41}{36}\cdot\frac\theta{t_k} ;
+        \]
+  \item for $\eps>0$, the inequality
+        $\inner c{x_k}-p_\star\le\eps$ holds for every integer $k$
+        with
+        \[
+          k\ge\bigl(8\sqrt\theta+1\bigr)\,
+          \log\frac{41\,\theta}{36\,t_0\,\eps} .
+        \]
+\end{enumerate}
+\end{theorem}
+
+Each step costs one Newton step, that is, the solution of one linear
+system with the matrix $\nabla^2F(x_k)$. The number of steps grows
+like $\sqrt\theta$ times the logarithm of the gain in precision
+$\frac\theta{t_0\eps}$: for a linear program with $p$ inequalities,
+like $\sqrt p\,\log\frac p{t_0\eps}$. The stopping rule is the one
+announced in \cref{ch:lagrangian}: the method stops when a proved
+bound on $\inner c{x_k}-p_\star$, here $\frac{41}{36}\theta/t_k$, is
+below $\eps$; for a linear program, \cref{interior:prop:lp-path}(iii)
+gives at each step a dual feasible point and its duality gap.
+
+\begin{proof}
+The idea was given in the motivation; the two computations are (1)
+how much the decrement grows when $t$ is replaced by $t_+$, and (2) how
+far a point with a small decrement is from the central point, in
+cost.
+
+\emph{Step 1: one step keeps the decrement below $\frac19$.} Let
+$t>0$ and $x\in\intr C$ with $\delta_t(x)\le\frac19$, and put
+$t_+=(1+\frac1{8\sqrt\theta})t$. Since
+\[
+  t_+c+\nabla F(x)=\frac{t_+}t\bigl(tc+\nabla F(x)\bigr)
+  -\Bigl(\frac{t_+}t-1\Bigr)\nabla F(x),
+\]
+the triangle inequality for the norm $\norm\cdot_{x,*}$
+(\cref{interior:lem:forms}(i)) and the bound
+$\norm{\nabla F(x)}_{x,*}\le\sqrt\theta$
+(\eqref{interior:eq:barrier-decrement}) give
+\[
+  \delta_{t_+}(x)\le\frac{t_+}t\,\delta_t(x)
+  +\Bigl(\frac{t_+}t-1\Bigr)\sqrt\theta
+  \le\Bigl(1+\frac1{8\sqrt\theta}\Bigr)\frac19+\frac1{8\sqrt\theta}
+  \sqrt\theta\le\frac98\cdot\frac19+\frac18=\frac14 ,
+\]
+where $\theta\ge1$ was used for $1+\frac1{8\sqrt\theta}\le\frac98$.
+The function $F_{t_+}$ is self-concordant and non-degenerate, and its
+decrement at $x$ is $\delta_{t_+}(x)\le\frac14<1$. Let
+$x_+=x-\nabla^2F(x)^{-1}(t_+c+\nabla F(x))$, the full Newton step for
+$F_{t_+}$. By \cref{interior:thm:newton}(ii), $x_+\in\intr C$ and
+\[
+  \delta_{t_+}(x_+)\le
+  \Bigl(\frac{\delta_{t_+}(x)}{1-\delta_{t_+}(x)}\Bigr)^2
+  \le\Bigl(\frac{1/4}{3/4}\Bigr)^2=\frac19 ,
+\]
+because $r\mapsto\frac r{1-r}$ is increasing on $[0,1)$.
+
+\emph{Step 2: (i).} For $k=0$ this is the hypothesis on
+$(x_0,t_0)$. If (i) holds for $k$, Step~1 with $t=t_k$, $x=x_k$ gives
+(i) for $k+1$.
+
+\emph{Step 3: the cost of a point with a small decrement.} Let $t>0$
+and $x\in\intr C$ with $\delta=\delta_t(x)<1$. The function $F_t$ is
+self-concordant and non-degenerate, and its minimizer is $x(t)$;
+therefore, by \cref{interior:thm:newton}(iii),
+$\norm{x-x(t)}_x\le\frac\delta{1-\delta}$. By the triangle inequality
+and \eqref{interior:eq:barrier-decrement},
+\[
+  t\norm c_{x,*}=\norm{tc}_{x,*}\le\norm{tc+\nabla F(x)}_{x,*}
+  +\norm{\nabla F(x)}_{x,*}\le\delta+\sqrt\theta .
+\]
+By \cref{interior:lem:forms}(i),
+$\inner c{x-x(t)}\le\norm c_{x,*}\norm{x-x(t)}_x$. With
+\cref{interior:prop:central-path}(ii),
+\begin{equation}
+\label{interior:eq:near-path}
+  \inner cx-p_\star=\bigl(\inner c{x(t)}-p_\star\bigr)
+  +\inner c{x-x(t)}\le\frac\theta t+\frac{\delta+\sqrt\theta}t\cdot
+  \frac\delta{1-\delta} .
+\end{equation}
+
+\emph{Step 4: (ii).} The formula for $t_k$ is the definition of the
+method. By (i), \eqref{interior:eq:near-path} applies to $x_k$, $t_k$
+with $\delta\le\frac19$; the right side of
+\eqref{interior:eq:near-path} increases with $\delta$, and for
+$\delta=\frac19$ we have $\frac\delta{1-\delta}=\frac18$ and
+$(\frac19+\sqrt\theta)\frac18=\frac{1+9\sqrt\theta}{72}$. Since
+$\theta\ge1$, $1\le\theta$ and $\sqrt\theta\le\theta$, so
+$\frac{1+9\sqrt\theta}{72}\le\frac{10\,\theta}{72}=\frac5{36}\theta$,
+and $\theta+\frac5{36}\theta=\frac{41}{36}\theta$. The inequality
+$\inner c{x_k}\ge p_\star$ holds because $x_k\in C$.
+
+\emph{Step 5: (iii).} Put $\beta_0=\frac1{8\sqrt\theta}$ and
+$\Lambda=\log\frac{41\theta}{36t_0\eps}$. By (ii),
+$\inner c{x_k}-p_\star\le\eps$ as soon as
+$t_0(1+\beta_0)^k\ge\frac{41\theta}{36\eps}$, that is,
+$k\log(1+\beta_0)\ge\Lambda$. For $r\in[0,1)$,
+$-\log(1-r)\ge r$ (this is $\Omega(r)\ge0$); with
+$r=\frac{\beta_0}{1+\beta_0}$, for which $1-r=\frac1{1+\beta_0}$, this
+reads $\log(1+\beta_0)\ge\frac{\beta_0}{1+\beta_0}$. So, if
+$k\ge(8\sqrt\theta+1)\Lambda=\frac{1+\beta_0}{\beta_0}\Lambda$, then
+either $\Lambda\le0$, and $k\log(1+\beta_0)\ge0\ge\Lambda$, or
+$\Lambda>0$, and
+$k\log(1+\beta_0)\ge\frac{1+\beta_0}{\beta_0}\Lambda\cdot
+\frac{\beta_0}{1+\beta_0}=\Lambda$.
+\end{proof}
+
+\begin{proposition}[A starting pair]
+\label{interior:prop:start}
+In the setting of \cref{interior:thm:barrier-method}, assume $c\ne0$.
+\begin{enumerate}
+  \item If $x_0\in\intr C$ satisfies
+        $\norm{\nabla F(x_0)}_{x_0,*}\le\frac1{18}$, then
+        $t_0=\dfrac1{18\,\norm c_{x_0,*}}$ gives
+        $\delta_{t_0}(x_0)\le\frac19$.
+  \item From any $\hat x\in\intr C$, Newton's method of
+        \cref{interior:def:newton-sc}, applied to $F$, reaches a point
+        $x_0$ with $\norm{\nabla F(x_0)}_{x_0,*}\le\frac1{18}$ after
+        at most
+        \[
+          \frac{F(\hat x)-F(x(0))}{\omega(1/4)}+2
+        \]
+        steps, where $x(0)$ is the analytic centre.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) By the triangle inequality,
+$\delta_{t_0}(x_0)\le t_0\norm c_{x_0,*}+\norm{\nabla F(x_0)}_{x_0,*}
+\le\frac1{18}+\frac1{18}$. (The number $\norm c_{x_0,*}$ is positive
+because $c\ne0$ and $\norm\cdot_{x_0,*}$ is a norm.)
+
+(ii) $F=F_0$ is self-concordant and non-degenerate, and bounded below
+with the minimum value $F(x(0))$
+(\cref{interior:prop:central-path}(i) for $t=0$); its decrement is
+$\norm{\nabla F(x)}_{x,*}$. By
+\cref{interior:cor:newton-steps}, the method takes at most
+$(F(\hat x)-F(x(0)))/\omega(\frac14)$ damped steps, and after $l$
+further full steps the decrement is at most
+$\frac9{16}(\frac49)^{2^l}$. For $l=2$ this is
+$\frac9{16}\cdot\frac{256}{6561}=\frac{16}{729}<\frac1{18}$. (If the
+decrement is below $\frac1{18}$ earlier, the method is stopped
+earlier.)
+\end{proof}
+
+So the complete method has two parts: first Newton's method on $F$
+alone, towards the analytic centre; then the short-step method. The
+number of steps of the first part is bounded by a quantity that
+depends on how far from central the first point $\hat x$ is, through
+$F(\hat x)-F(x(0))$. Nesterov (\S5.3.5 of the book cited below)
+replaces this part by a second path-following scheme, whose number of
+steps is again proportional to $\sqrt\theta$ times a logarithm; we do
+not prove this here.
+
+\Cref{interior:fig:gap} shows two runs of the barrier method on the
+production problem, described in \cref{interior:ex:production-run}
+and in \cref{interior:rem:long}.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=7.7cm, height=6.0cm, xmin=0, xmax=380,
+    ymin=1e-7, ymax=2e3, xlabel={step $k$}, xtick={0,100,200,300},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title={\small short steps}]
+  \addplot[bookaccent, very thick] table[x=k, y=gap]
+    {figures/interior-short.dat};
+  \addplot[bookpitfall, thick, dashed] table[x=k, y=bound]
+    {figures/interior-short.dat};
+  \addplot[black!50, densely dotted] coordinates {(0,1e-6) (380,1e-6)};
+  \node[font=\scriptsize, bookaccent, anchor=north east] at
+    (axis cs:150,2e-2) {$\inner c{x_k}-p_\star$};
+  \node[font=\scriptsize, bookpitfall, anchor=south west] at
+    (axis cs:150,3e-1) {$\frac{41}{36}\,\theta/t_k$};
+  \node[font=\scriptsize, black!70, anchor=south west] at
+    (axis cs:5,1.2e-6) {$\eps=10^{-6}$};
+\end{semilogyaxis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=7.7cm, height=6.0cm, xmin=0, xmax=58,
+    ymin=1e-7, ymax=2e3, xlabel={Newton steps},
+    xtick={0,10,20,30,40,50}, tick label style={font=\scriptsize},
+    label style={font=\small}, title={\small long steps, factor $10$}]
+  \addplot[bookaccent, very thick, mark=*, mark size=1.4pt]
+    table[x=n, y=gap] {figures/interior-long.dat};
+  \addplot[bookpitfall, thick, dashed, mark=o, mark size=1.7pt]
+    table[x=n, y=bound] {figures/interior-long.dat};
+  \addplot[black!50, densely dotted] coordinates {(0,1e-6) (58,1e-6)};
+  \node[font=\scriptsize, bookaccent, anchor=north east] at
+    (axis cs:22,5e-2) {$\inner c{x}-p_\star$};
+  \node[font=\scriptsize, bookpitfall, anchor=south west] at
+    (axis cs:24,2e-1) {$\theta/t$};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{The barrier method on the production problem, logarithmic
+vertical scale; the dotted line is the precision $\eps=10^{-6}$. Left
+(\cref{interior:ex:production-run}): the short-step method, one
+Newton step per increase of $t$; blue, the distance to the optimal
+value; dashed red, the bound of
+\cref{interior:thm:barrier-method}(ii). Right
+(\cref{interior:rem:long}): $t$ is multiplied by $10$ and the new
+central point is
+computed by Newton's method; each mark is a central point, placed at
+the total number of Newton steps used so far; blue, its distance to
+the optimal value; dashed red, the bound $\theta/t$ of
+\cref{interior:prop:central-path}(ii).}
+\label{interior:fig:gap}
+\end{figure}
+
+\begin{example}[The short-step method on the production problem]
+\label{interior:ex:production-run}
+For the production problem, $\theta=p=5$ and the factor is
+$1+\frac1{8\sqrt5}=\intshortfactor$. \emph{Start.} Take for $x_0$ the
+analytic centre computed in \cref{interior:ex:centre},
+$x_0\approx\intcenx$, where $\norm{\nabla F(x_0)}_{x_0,*}$ is below
+$10^{-10}$. With $c=(-5,-4)$, the Hessian of $F$ at $x_0$ gives
+$\norm c_{x_0,*}=\intshortcnorm$, so
+$t_0=\frac1{18\cdot\intshortcnorm}=\intshortt$, and
+$\delta_{t_0}(x_0)=\intshortdecz\le\frac19$.
+
+\emph{Run, to the precision $\eps=10^{-6}$.} The method is stopped at
+the first $k$ with $\frac{41}{36}\theta/t_k\le\eps$. This happens
+at $k=\intshortsteps$; the bound of
+\cref{interior:thm:barrier-method}(iii) is
+$(8\sqrt5+1)\log\frac{41\cdot5}{36\,t_0\,\eps}$, that is,
+$\intshortbound$ steps. The last point is
+$x_k\approx\intshortfinalx$, with
+$\inner c{x_k}-p_\star=\intshortfinalgap$, where $p_\star=-23$ is the
+value found by hand in \cref{ch:linear}. At every step the decrement
+$\delta_{t_k}(x_k)$ is at most $\frac19$, the point is inside $P$,
+and the dual point of \cref{interior:prop:lp-path}(iii) is dual
+feasible. \Cref{interior:fig:gap} (left) shows the distance to the
+optimal value and the proved bound: two parallel lines in logarithmic
+scale, because both are proportional to $\frac1{t_k}$; the distance is
+about $\frac2{t_k}$, the bound $\frac{41}{36}\cdot\frac5{t_k}$.
+
+\emph{A dual certificate along the way.} At $k=100$:
+$t_k=\intcertt$, $x_k\approx\intcertx$,
+$\delta_{t_k}(x_k)=\intcertdec$, and the vector of
+\cref{interior:prop:lp-path}(iii) is
+$\lambda\approx(\intcertlam)$, with positive coordinates and
+$G\tp\lambda+c=0$. Its duality gap with $x_k$ is $\intcertgap$, below
+the bound $(p+\sqrt p\,\delta)/t_k=\intcertbound$; so, without knowing
+$p_\star$, the method knows at this step that
+$\inner c{x_k}-p_\star\le\intcertgap$ (the true distance is
+$\intcerttrue$).
+\end{example}
+
+
+\begin{example*}[A factor that is too large]
+\pagelabel{interior:ex:big-factor}
+On the same problem, from the same pair $(x_0,t_0)$, multiply $t$ by
+$3$ instead of $\intshortfactor$ at each step, still with one full
+Newton step. At the step number $\intbigfactork$ the decrement of the
+current point for the new $t$ is $\intbigfactordec\ge1$, outside the
+range of \cref{interior:thm:newton}(ii), and the full Newton step
+leads to $\intbigfactorx$, where the smallest slack is
+$\intbigfactorslack<0$: the point has left the polygon, and the
+barrier is not defined there. The size of the factor in
+\cref{interior:def:short-step} is what keeps one Newton step
+sufficient.
+\end{example*}
+
+\begin{remark}[Comparison with the simplex method: the cubes of Klee
+and Minty]
+\label{interior:rem:klee-minty}
+\Cref{linear:rem:steps} quotes linear programs on which the simplex
+method, with the rule of the most negative reduced cost, takes a
+number of steps that doubles with each new unknown. The sentence there
+about the present chapter means the following, and no more. For a
+linear program ``minimize $\inner cx$ subject to $Gx\le h$'' with $p$
+inequalities, a bounded feasible set and a point with $Gx<h$,
+\cref{interior:thm:barrier-method} with $\theta=p$ bounds the number
+of Newton steps of the short-step method by
+$(8\sqrt p+1)\log\frac{41p}{36t_0\eps}$, to which
+\cref{interior:prop:start} adds the steps needed to reach a starting
+pair. This bound grows like $\sqrt p$, not like a power of $2$. Three
+things must be kept in mind when the two methods are compared. The
+barrier method returns a point whose cost is within $\eps$ of the
+optimal value, not an exact solution, and the bound contains
+$\log\frac1\eps$. The bound also contains $t_0$ and the quantity
+$F(\hat x)-F(x(0))$ of \cref{interior:prop:start}, which depend on
+the data and on the first point. And one Newton step, the solution of
+a linear system with $n$ unknowns, costs more than one change of
+basis.
+
+As an illustration, take the deformed cubes of $\R^N$
+\[
+  \text{maximize }x_N\quad\text{subject to}\quad
+  0\le x_1\le1,\qquad
+  0.3\,x_{j-1}\le x_j\le1-0.3\,x_{j-1}\quad(j=2,\dots,N),
+\]
+which have $p=2N$ inequalities, and are of the kind used by Klee and
+Minty. The optimal value is $1$, attained at $(0,\dots,0,1)$. The table
+gives, for the start $\hat x=(\frac12,\dots,\frac12)$ and
+$\eps=10^{-6}$: the number of Newton steps to the analytic centre, the
+number of steps of the short-step method, the bound of
+\cref{interior:thm:barrier-method}(iii), and the number $2^N-1$ of
+\cref{linear:rem:steps}.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$N$ & $p$ & centre & short steps & bound & $2^N-1$\\
+\midrule
+\intkmtable\\
+\bottomrule
+\end{tabular}
+\end{center}
+The simplex method was not run on these cubes; the last column is the
+count quoted in \cref{linear:rem:steps} for the programs of Klee and
+Minty, given for comparison of the growth.
+\end{remark}
+
+\begin{remark}[Long steps]
+\label{interior:rem:long}
+The factor $1+\frac1{8\sqrt\theta}$ is the largest for which the proof
+above keeps one Newton step per increase. In practice $t$ is
+multiplied by a larger factor $\kappa$, such as $10$, and the next
+central point is computed by several Newton steps (damped, then full),
+started at the previous one; this computation is called a
+\emph{centring}. This is the barrier method of
+Boyd--Vandenberghe, \S11.3. On the production problem, with
+$\kappa=10$, the same $t_0$ and each centring stopped when the
+decrement is below $10^{-6}$, the precision $\theta/t\le10^{-6}$ is
+reached after $\intlongouter$ multiplications of $t$ and
+$\intlongtotal$ Newton steps in all (at most $\intlongworst$ per
+centring), instead of $\intshortsteps$ steps
+(\cref{interior:fig:gap}, right). The theory is less favourable to
+long steps than the practice: \cref{interior:exr:long-step} shows that,
+for a linear program, the value of $F_{\kappa t}$ at the central point
+for $t$ exceeds its minimum by at most $p(\kappa-1-\log\kappa)$, here
+$\intlongvalue$, so that
+\cref{interior:cor:newton-steps} bounds the damped steps of one
+centring by $\intlongvalue/\omega(\frac14)$, that is, by
+$\intlongdamped$. The total is then of the order of $p$, not
+$\sqrt p$, times a logarithm; this is the analysis of
+Boyd--Vandenberghe, \S11.5.3.
+\end{remark}
+
+\begin{pitfall}[The barrier method needs an interior point]
+\pagelabel{interior:pit:interior}
+Everything in \cref{interior:sec:path,interior:sec:method} assumes
+that $C$ has a non-empty interior. A set described by inequalities and
+an equality, such as $\{x\in\R^2:x\ge0,\ x_1+x_2=1\}$, has an empty
+interior in $\R^2$, and the function $-\log x_1-\log x_2$ is a barrier
+for the quadrant, not for this segment. The remedy is to describe the
+set with fewer unknowns ($x_2=1-x_1$, which gives the segment $[0,1]$
+of \cref{interior:ex:segment}); \cref{interior:exr:standard} does this
+for a linear program in standard form. A set with an empty relative
+interior for its inequalities, such as $\{x\in\R:x\le0,\ -x\le0\}$,
+has no barrier of the form of \cref{interior:ex:barriers} at all: the
+set $\{Gx<h\}$ is empty.
+\end{pitfall}
+
+\begin{mlthread}[Second-order methods and interior points in machine
+learning]
+\textbf{Newton's method for logistic regression.} For the logistic
+loss of \cref{interior:ex:logistic}, a Newton step solves a weighted
+least-squares problem, with the weights $\ell''(\inner{b_i}x)$ that
+appear in the Hessian; the method is known in statistics as
+iteratively reweighted least squares. \Cref{interior:ex:logistic}
+shows what it buys, $\intlognsteps$ steps where gradient descent with
+the step $\frac1L$ needs $\intloggdsteps$ to bring the gradient to
+the same size, and what it costs: a linear system with an $n\times n$
+matrix at each step. For models with millions of parameters the system
+cannot be formed, and first-order methods
+(\cref{ch:descent,ch:stochastic}) are used instead.
+
+\textbf{Invariance.} The affine invariance of
+\cref{interior:prop:affine-invariance} is the reason why Newton's
+method does not need the features to be rescaled, while gradient
+descent does (\cref{interior:ex:invariance}). The natural gradient
+of \acml{Chapter~15} is built on the same idea, with the Fisher
+matrix in the place of the Hessian.
+
+\textbf{Solvers.} Linear, quadratic, second-order cone and
+semidefinite programs of moderate size, such as the support vector
+machines of \cref{ch:models} written as quadratic programs, or the
+semidefinite relaxations of \cref{ch:conic}, are solved to high
+precision by interior-point methods built on the three barriers of
+\cref{interior:prop:barriers}. The count
+$\sqrt\theta\,\log\frac1\eps$ of
+\cref{interior:thm:barrier-method} explains their behaviour: the
+number of steps hardly depends on the data, and all the work is in
+the linear system of each step.
+
+\textbf{The logarithm as a barrier elsewhere.} The entropy used in
+mirror descent on the simplex (\cref{ch:mirror}) and in entropic
+optimal transport (\cref{ch:transport}) plays a role similar to the
+logarithmic barrier: it keeps the iterates in the interior of the
+simplex. These functions are not barriers in the sense of
+\cref{interior:def:barrier}, and those chapters do not use this one.
+\end{mlthread}
+
+\begin{sources}
+\emph{Boyd--Vandenberghe.} \S9.5: the Newton step and decrement
+(\S9.5.1), Newton's method with backtracking (\S9.5.2) and its
+analysis in two phases (\S9.5.3), which
+\cref{interior:thm:damped} follows, with the same constants;
+\S9.6: self-concordant functions (\S9.6.1 definition and examples,
+\S9.6.2 calculus, \S9.6.3 bounds obtained from the one-variable
+inequality, \S9.6.4 Newton's method with backtracking for
+self-concordant functions; the result quoted there without proof is
+\cref{interior:thm:newton}(ii) in a weaker form). \S11.2: logarithmic
+barrier and central path, with the dual points of
+\cref{interior:prop:lp-path}(i)--(ii) (\S11.2.2); \S11.3: the barrier
+method with long steps; \S11.5: its complexity through
+self-concordance; \S11.6: problems with generalized inequalities,
+with the barriers of \cref{interior:prop:barriers}.
+
+\emph{Nesterov}, Chapter~5 (second edition): Definition~5.1.1
+(self-concordant functions, with a constant $M_f$; ours is $M_f=1$),
+Theorems~5.1.1 and~5.1.2 (sums and affine maps), Theorem~5.1.5 (Dikin
+ellipsoid), Theorem~5.1.6 (\cref{interior:cor:nondegenerate}),
+Theorem~5.1.7 (comparison of Hessians), Theorems~5.1.8 and~5.1.9
+(\cref{interior:prop:bounds}), Theorem~5.1.13 and Theorem~5.2.1
+(\cref{interior:thm:newton}(iii)), Theorem~5.2.2
+(\cref{interior:thm:newton}(i)--(ii)); Definition~5.3.2 (barriers,
+written with a supremum), Theorems~5.3.2 and~5.3.3
+(\cref{interior:prop:barrier-operations}), Theorem~5.3.7
+(\cref{interior:prop:barrier-gradient}), Theorem~5.3.10
+(\eqref{interior:eq:near-path}), Theorem~5.3.11 (complexity of a
+path-following scheme in which $t$ is increased by adding
+$\gamma/\norm c_{x,*}$), \S5.3.5 (finding the analytic centre);
+Lemma~5.4.4 and Theorem~5.4.3 (the barriers of the second-order cone
+and of the positive semidefinite cone). The extension of
+\eqref{interior:eq:sc} to different directions is Lemma~5.1.2 there;
+the proof of \cref{interior:lem:trilinear} given here is direct.
+
+\emph{Bubeck}, \S5.3: a short account of the whole subject;
+\S5.3.5 has the scheme of \cref{interior:def:short-step}, with the
+factor $1+\frac1{13\sqrt\theta}$.
+
+In the series: \acml{Sections~8.6 and~9.3} (the Newton step, its
+invariance, local quadratic convergence, Kantorovich's theorem).
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item The Newton step $d(x)=-\nabla^2f(x)^{-1}\nabla f(x)$ minimizes
+        the second-order model; the decrement
+        $\delta(x)=\norm{\nabla f(x)}_{x,*}=\norm{d(x)}_x$ measures the
+        predicted decrease $\frac12\delta^2$. Both are unchanged by
+        affine changes of variable
+        (\cref{interior:prop:affine-invariance}); gradient descent is
+        not.
+  \item For $m\norm v^2\le v\tp\nabla^2f\,v\le L\norm v^2$ and an
+        $H$-Lipschitz Hessian, Newton's method with backtracking
+        decreases $f$ by a constant while
+        $\norm{\nabla f}\ge\rho$, then squares
+        $\frac H{2m^2}\norm{\nabla f}$ at each full step
+        (\cref{interior:thm:damped}).
+  \item $f$ is self-concordant if
+        $\abs{D^3f(x)[v,v,v]}\le2(v\tp\nabla^2f(x)v)^{3/2}$ and $f$ is
+        closed (\cref{interior:def:self-concordant}); sums, multiples
+        by $a\ge1$ and affine changes of variable keep the property
+        (\cref{interior:prop:operations}).
+  \item The Dikin ellipsoid $W(x,1)=\{\norm{y-x}_x<1\}$ is inside the
+        domain, and
+        $(1-r)^2\nabla^2f(x)\preceq\nabla^2f(y)\preceq
+        (1-r)^{-2}\nabla^2f(x)$ for $r=\norm{y-x}_x<1$
+        (\cref{interior:thm:dikin}).
+  \item For self-concordant $f$: the damped step
+        $x+\frac1{1+\delta}d$ decreases $f$ by
+        $\omega(\delta)=\delta-\log(1+\delta)$; if $\delta<1$ the full
+        step gives $\delta(x_+)\le(\frac\delta{1-\delta})^2$, a
+        minimizer exists and $f(x)-\fs\le-\delta-\log(1-\delta)$
+        (\cref{interior:thm:newton}). At most
+        $(f(x_0)-\fs)/\omega(\frac14)$ damped steps, then quadratic
+        convergence (\cref{interior:cor:newton-steps}).
+  \item A barrier with the parameter $\theta$ satisfies
+        $\inner{\nabla F}v^2\le\theta\,v\tp\nabla^2Fv$. The orthant,
+        the second-order cone and the positive semidefinite cone have
+        the barriers $-\sum\log x_i$, $-\log(\tau^2-\norm z^2)$,
+        $-\log\det X$ with $\theta=n,2,n$
+        (\cref{interior:prop:barriers}); a polyhedron with $p$
+        inequalities has $\theta=p$.
+  \item The central point $x(t)$ minimizes $t\inner cx+F(x)$; it
+        exists, is unique, and
+        $\inner c{x(t)}-p_\star\le\theta/t$
+        (\cref{interior:prop:central-path}). For a linear program,
+        $\lambda_i(t)=1/(t\,s_i(x(t)))$ is dual feasible with gap
+        $p/t$: the KKT conditions with $\lambda_is_i=\frac1t$
+        (\cref{interior:prop:lp-path}).
+  \item Short-step method: multiply $t$ by $1+\frac1{8\sqrt\theta}$,
+        take one Newton step; the decrement stays $\le\frac19$, and
+        $(8\sqrt\theta+1)\log\frac{41\theta}{36t_0\eps}$ steps give
+        the precision $\eps$ (\cref{interior:thm:barrier-method}).
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[One Newton step]
+\label{interior:exr:step}
+Let $f(x)=x_1^2+x_1x_2+x_2^2-3x_1$ on $\R^2$.
+\begin{enumerate}
+  \item Compute the Newton step $d(x)$ and the decrement $\delta(x)$
+        at $x=(0,0)$, and check that $x+d(x)$ is the minimizer of
+        $f$.
+  \item Check that $f(x)-\fs=\frac12\delta(x)^2$ at $x=(0,0)$.
+  \item Let $f(x)=\frac12x\tp Ax+\inner bx$ with $A$ symmetric
+        positive definite. Prove that $x+d(x)$ is the minimizer of $f$
+        and that $f(x)-\fs=\frac12\delta(x)^2$, for every $x\in\R^n$.
+\end{enumerate}
+\hint{For (iii), the second-order model $q_x$ of a quadratic function
+is the function itself.}
+\end{exercise}
+
+\begin{exercise}[The Newton direction is a steepest descent direction]
+\label{interior:exr:steepest}
+Let $f$ be of class $C^2$ near $x$ with $Q=\nabla^2f(x)$ positive
+definite and $\nabla f(x)\ne0$.
+\begin{enumerate}
+  \item Prove that the minimum of $\inner{\nabla f(x)}v$ over the
+        vectors $v$ with $\norm v_Q\le1$ is $-\delta(x)$, attained
+        exactly at $v=d(x)/\delta(x)$.
+  \item What is the minimizer of $\inner{\nabla f(x)}v$ over the
+        vectors with $\norm v\le1$ (Euclidean norm)?
+  \item For $f(x)=\frac12x_1^2+50x_2^2$ and $x=(10,1)$, compute both
+        directions and the angle between them.
+\end{enumerate}
+\hint{Use \cref{interior:lem:forms}(i) for $-\nabla f(x)$, and look at
+the case of equality in the Cauchy--Schwarz inequality.}
+\end{exercise}
+
+\begin{exercise}[Which functions are self-concordant?]
+\label{interior:exr:which}
+For each function, decide whether it is self-concordant on the given
+set.
+\begin{enumerate}
+  \item $f(x)=x\log x$ on $(0,+\infty)$.
+  \item $f(x)=x\log x-\log x$ on $(0,+\infty)$.
+  \item $f(x)=x^4$ on $\R$.
+  \item $f(x)=-\log x-\log(1-x)$ on $(0,1)$.
+  \item $f(x)=-\log(1-x^2)$ on $(-1,1)$.
+\end{enumerate}
+\hint{For (ii), reduce \eqref{interior:eq:sc} to
+$x+2\le2(1+x)^{3/2}$. For (v), factor $1-x^2$.}
+\end{exercise}
+
+\begin{exercise}[Self-concordance with another constant]
+\label{interior:exr:scaling}
+Let $D\subset\R^n$ be non-empty, open and convex, and let $f:D\to\R$
+satisfy (a) and (c) of \cref{interior:def:self-concordant} and, for
+some $\kappa>0$,
+$\abs{D^3f(x)[v,v,v]}\le2\kappa\,(v\tp\nabla^2f(x)v)^{3/2}$ for all
+$x\in D$, $v\in\R^n$. Assume that $\nabla^2f(x)$ is positive definite
+on $D$.
+\begin{enumerate}
+  \item Prove that $\kappa^2f$ is self-concordant.
+  \item Prove that $f$ and $\kappa^2f$ have the same Newton step at
+        every point, and that
+        $\delta_{\kappa^2f}(x)=\kappa\,\delta_f(x)$.
+  \item Deduce that, if $\delta_f(x)<\frac1\kappa$, the full Newton
+        step $x_+=x+d_f(x)$ is in $D$ and
+        $\kappa\,\delta_f(x_+)\le
+        \bigl(\frac{\kappa\delta_f(x)}{1-\kappa\delta_f(x)}\bigr)^2$.
+  \item For $f(x)=x-\frac14\log x$ on $(0,+\infty)$, find $\kappa$ and
+        the set of the points where (iii) applies.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[The comparison of Hessians for a logarithmic barrier]
+\label{interior:exr:dikin-log}
+Let $F$ be the logarithmic barrier of \cref{interior:ex:barriers},
+$x,y\in D$ and $r=\norm{y-x}_x<1$. Prove directly from
+\eqref{interior:eq:barrier-derivatives}, without
+\cref{interior:thm:dikin}, that
+$1-r\le s_i(y)/s_i(x)\le1+r$ for every $i$, and deduce that
+\[
+  \frac1{(1+r)^2}\,\norm v_x^2\le\norm v_y^2\le
+  \frac1{(1-r)^2}\,\norm v_x^2\qquad\text{for every }v\in\R^n .
+\]
+Compare the lower bound with the one of \cref{interior:thm:dikin}(ii).
+\hint{$s_i(y)=s_i(x)-\inner{g_i}{y-x}$, and each term of
+$\norm{y-x}_x^2$ is at most $r^2$.}
+\end{exercise}
+
+\begin{exercise}[The barrier of a segment]
+\label{interior:exr:segment}
+Let $F(x)=-\log x-\log(1-x)$ on $(0,1)$, as in
+\cref{interior:ex:segment}.
+\begin{enumerate}
+  \item Compute $F'(x)^2/F''(x)$, show that its supremum over $(0,1)$
+        is $1$, and deduce that $F$ is a barrier with the parameter $1$
+        for $[0,1]$.
+  \item For the problem ``minimize $x$ over $[0,1]$'', check on the
+        formula for $x(t)$ of \cref{interior:ex:segment} that
+        $x(t)-p_\star\le\frac1t$ for every $t>0$.
+  \item Compute the decrement $\delta_t(x)$ at $x=\frac12$ for
+        $t>0$. For which $t$ does the short-step theory
+        (\cref{interior:def:short-step}) allow the pair
+        $(x_0,t_0)=(\frac12,t)$ as a start?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Monotonicity along the central path]
+\label{interior:exr:monotone}
+In the setting of \cref{interior:prop:central-path}, let
+$0\le t_1<t_2$. Without using derivatives with respect to $t$, prove
+that $\inner c{x(t_2)}\le\inner c{x(t_1)}$ and
+$F(x(t_2))\ge F(x(t_1))$.
+\hint{Write that $x(t_1)$ minimizes $F_{t_1}$ and that $x(t_2)$
+minimizes $F_{t_2}$, and add the two inequalities.}
+\end{exercise}
+
+\begin{exercise}[The central path of a linear program in standard form]
+\label{interior:exr:standard}
+Consider the linear program in standard form
+\eqref{linear:eq:standard}, ``minimize $\inner cx$ subject to $Ax=b$,
+$x\ge0$'', where $A$ is a $q\times n$ matrix of rank $q<n$, and its
+dual \eqref{linear:eq:dual-standard}, ``maximize $-\inner b\nu$
+subject to $A\tp\nu+c\ge0$''. Assume that the feasible set is bounded
+and contains a point $\hat x$ with $\hat x_i>0$ for every $i$. Let $Z$
+be an $n\times(n-q)$ matrix whose columns form a basis of $\Ker A$,
+$\tilde C=\{y\in\R^{n-q}:\hat x+Zy\ge0\}$ and
+$\Phi(y)=-\sum_{i=1}^n\log(\hat x+Zy)_i$.
+\begin{enumerate}
+  \item Show that $y\mapsto\hat x+Zy$ is a bijection from $\tilde C$
+        onto the feasible set, that $\tilde C$ is compact with a
+        non-empty interior, and that $\Phi$ is a barrier with the
+        parameter $n$ for $\tilde C$.
+  \item The cost in the unknown $y$ is
+        $\inner c{\hat x+Zy}=\inner c{\hat x}+\inner{Z\tp c}y$. Show
+        that $y$ is central for $t>0$ (for the cost vector $Z\tp c$)
+        if and only if $x=\hat x+Zy$ satisfies: $x>0$, and there is
+        $\nu\in\R^q$ such that the vector $\varsigma=A\tp\nu+c$ has
+        $x_i\varsigma_i=\frac1t$ for every $i$.
+  \item Show that this $\nu$ is feasible for the dual and that the
+        duality gap $\inner cx-(-\inner b\nu)$ is $\frac nt$.
+\end{enumerate}
+\hint{For (ii): a vector $w$ satisfies $Z\tp w=0$ if and only if $w$
+is orthogonal to $\Ker A$, that is, $w\in\Img A\tp$.}
+\end{exercise}
+
+\begin{exercise}[Long steps for a linear program]
+\label{interior:exr:long-step}
+In the setting of \cref{interior:prop:lp-path}, let $t>0$,
+$\kappa>1$, $x=x(t)$ and $x_+=x(\kappa t)$.
+\begin{enumerate}
+  \item With $r_i=s_i(x_+)/s_i(x)$, prove that
+        \[
+          F_{\kappa t}(x)-F_{\kappa t}(x_+)
+          =\sum_{i=1}^p\bigl(\kappa(1-r_i)+\log r_i\bigr) .
+        \]
+  \item Deduce that
+        $F_{\kappa t}(x)-\min F_{\kappa t}\le
+        p\,(\kappa-1-\log\kappa)$.
+  \item Deduce a bound on the number of steps that Newton's method of
+        \cref{interior:def:newton-sc}, applied to $F_{\kappa t}$ and
+        started at $x(t)$, needs to reach a point with
+        $\delta_{\kappa t}\le10^{-6}$. Evaluate the bound for $p=5$
+        and $\kappa=10$.
+\end{enumerate}
+\hint{For (i), use $tc=-\sum_ig_i/s_i(x)$ and
+$\inner{g_i}{x_+-x}=s_i(x)-s_i(x_+)$. For (ii), maximize
+$r\mapsto\kappa(1-r)+\log r$ over $r>0$.}
+\end{exercise}

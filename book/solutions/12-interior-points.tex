@@ -1,0 +1,419 @@
+% Solutions to the exercises of Chapter 12: Newton's Method and Interior
+% Points
+\solchapter{ch:interior}{Newton's Method and Interior Points}
+
+% ---------------------------------------------------------------------
+\solution{interior:exr:step}
+\emph{(i).} The gradient and the Hessian are
+\[
+  \nabla f(x)=\begin{pmatrix}2x_1+x_2-3\\x_1+2x_2\end{pmatrix},\qquad
+  \nabla^2f(x)=Q=\begin{pmatrix}2&1\\1&2\end{pmatrix},\qquad
+  Q^{-1}=\frac13\begin{pmatrix}2&-1\\-1&2\end{pmatrix}
+\]
+(the product of the last two matrices is
+$\frac13\begin{psmallmatrix}4-1&-2+2\\2-2&-1+4\end{psmallmatrix}=I$).
+The matrix $Q$ is positive definite:
+$v\tp Qv=2v_1^2+2v_1v_2+2v_2^2=v_1^2+v_2^2+(v_1+v_2)^2>0$ for
+$v\ne0$. At $x=(0,0)$, $g=\nabla f(x)=(-3,0)$, so
+\[
+  d(x)=-Q^{-1}g=-\frac13\begin{pmatrix}2\cdot(-3)\\-1\cdot(-3)
+  \end{pmatrix}=\begin{pmatrix}2\\-1\end{pmatrix},\qquad
+  \delta(x)^2=-\inner g{d(x)}=-(-3)\cdot2=6,
+\]
+by~(\ref*{book-interior:eq:decrement}); so $\delta(x)=\sqrt6$. At
+$x+d(x)=(2,-1)$ the gradient is $(4-1-3,\ 2-2)=(0,0)$. The Hessian
+is positive definite at every point, so $f$ is convex
+(Proposition~\ref*{book-functions:prop:differentiable}(iv)), and by the
+gradient inequality
+(Proposition~\ref*{book-functions:prop:differentiable}(ii)) a point
+where the gradient vanishes is a minimizer: $\xs=(2,-1)$.
+
+\emph{(ii).} $f(0,0)=0$ and $\fs=f(2,-1)=4-2+1-6=-3$, so
+$f(0,0)-\fs=3=\frac12\cdot6=\frac12\delta(x)^2$.
+
+\emph{(iii).} Here $\nabla f(x)=Ax+b$ and $\nabla^2f(x)=A$, so
+$d(x)=-A^{-1}(Ax+b)=-x-A^{-1}b$ and $x+d(x)=-A^{-1}b$, a point
+$\xs$ that does not depend on $x$. At this point
+$\nabla f(\xs)=A(-A^{-1}b)+b=0$; $f$ is convex because $A$ is positive
+semidefinite, so $\xs$ is a minimizer, as in (i). For $u\in\R^n$,
+expanding the quadratic function,
+\begin{align*}
+  f(\xs+u)&=\tfrac12(\xs+u)\tp A(\xs+u)+\inner b{\xs+u}\\
+  &=f(\xs)+\inner{A\xs+b}u+\tfrac12u\tp Au=f(\xs)+\tfrac12u\tp Au .
+\end{align*}
+With $u=x-\xs=-d(x)$:
+$f(x)-\fs=\frac12d(x)\tp A\,d(x)=\frac12\delta(x)^2$, by
+(\ref*{book-interior:eq:decrement}).
+
+% ---------------------------------------------------------------------
+\solution{interior:exr:steepest}
+Write $g=\nabla f(x)\ne0$, $d=d(x)$ and $\delta=\delta(x)
+=\norm g_{Q,*}>0$.
+
+\emph{(i).} Let $\norm v_Q\le1$. By
+Lemma~\ref*{book-interior:lem:forms}(i) for the vector $-g$,
+$\inner{-g}v\le\norm{-g}_{Q,*}\norm v_Q\le\delta$, that is,
+$\inner gv\ge-\delta$. The vector $\hat v=d/\delta$ satisfies
+$\norm{\hat v}_Q=\norm d_Q/\delta=1$
+(by~(\ref*{book-interior:eq:decrement-norms})) and
+$\inner g{\hat v}=\inner gd/\delta=-\delta^2/\delta=-\delta$
+(by~(\ref*{book-interior:eq:decrement})). So the minimum is $-\delta$,
+attained at $\hat v$.
+
+It is attained only there. Let $S$ be the symmetric positive definite
+square root of $Q$, as in the proof of
+Lemma~\ref*{book-interior:lem:forms}, and let $\norm v_Q\le1$ with
+$\inner gv=-\delta$. Put $a=-S^{-1}g$ and $b=Sv$, so that
+$\norm a=\delta$, $\norm b=\norm v_Q\le1$ and
+$\inner ab=\inner{-g}v=\delta$. Then
+\[
+  \norm{b-a/\delta}^2=\norm b^2-\frac2\delta\inner ab
+  +\frac{\norm a^2}{\delta^2}=\norm b^2-2+1\le0 ,
+\]
+so $b=a/\delta$, that is, $Sv=-S^{-1}g/\delta$ and
+$v=-S^{-1}S^{-1}g/\delta=-Q^{-1}g/\delta=d/\delta$.
+
+\emph{(ii).} This is (i) for $Q=I$, where $\norm\cdot_Q$ and
+$\norm\cdot_{Q,*}$ are the Euclidean norm and $-Q^{-1}g=-g$: the
+minimizer is $-g/\norm g$, the direction of the gradient step, and the
+minimum is $-\norm g$.
+
+\emph{(iii).} By Example~\ref*{book-interior:ex:step}, $g=(10,100)$,
+$d=(-10,-1)$ and $\delta=\sqrt{200}$. The Newton direction is
+$d/\delta=(-10,-1)/\sqrt{200}\approx(-0.707,-0.071)$; the Euclidean
+steepest descent direction is
+$-g/\norm g=(-10,-100)/\sqrt{10100}\approx(-0.100,-0.995)$. The cosine
+of their angle is
+\[
+  \frac{\inner d{-g}}{\norm d\,\norm g}
+  =\frac{100+100}{\sqrt{101}\,\sqrt{10100}}=\frac{200}{1010}
+  \approx0.198 ,
+\]
+so the angle is about $78.6$ degrees: the two directions are almost
+orthogonal. The Newton direction points at the minimizer $(0,0)$; the
+gradient direction points almost along the second axis.
+
+% ---------------------------------------------------------------------
+\solution{interior:exr:which}
+In one variable, with $v=1$, condition~(\ref*{book-interior:eq:sc})
+reads $\abs{f'''(x)}\le2f''(x)^{3/2}$; for another $v$ both sides are
+multiplied by $\abs v^3$.
+
+\emph{(i) No.} $f'(x)=\log x+1$, $f''(x)=\frac1x$,
+$f'''(x)=-\frac1{x^2}$. The condition reads
+$\frac1{x^2}\le\frac2{x^{3/2}}$, that is, $1\le2\sqrt x$, that is,
+$x\ge\frac14$. It fails for $0<x<\frac14$; for instance at $x=0.01$
+the left side is $10^4$ and the right side is $2\cdot10^3$.
+
+\emph{(ii) Yes.} $f''(x)=\frac1x+\frac1{x^2}=\frac{x+1}{x^2}>0$, so
+$f$ is convex, and $f$ is of class $C^3$;
+$f'''(x)=-\frac1{x^2}-\frac2{x^3}=-\frac{x+2}{x^3}$. The condition
+reads $\frac{x+2}{x^3}\le\frac{2(x+1)^{3/2}}{x^3}$, that is,
+$x+2\le2(1+x)^{3/2}$. Since $1+x\ge1$, $(1+x)^{1/2}\ge1$ and
+$(1+x)^{3/2}\ge1+x$; so $2(1+x)^{3/2}\ge2+2x\ge x+2$. Closedness
+(Lemma~\ref*{book-interior:lem:closed}): a sequence of $(0,+\infty)$
+that converges to a point outside converges to $0$. On $(0,1]$ the
+function $x\log x$ is bounded (it is continuous on $(0,1]$ and tends
+to $0$ at $0$), and $-\log x_k\to+\infty$; so $f(x_k)\to+\infty$.
+
+\emph{(iii) No.} $f''(x)=12x^2$, $f'''(x)=24x$. At $x=0.1$:
+$\abs{f'''}=2.4$ and $2f''^{3/2}=2\cdot0.12^{3/2}\approx0.083$.
+
+\emph{(iv) Yes.} The function $-\log x$ is self-concordant on
+$(0,+\infty)$ (Example~\ref*{book-interior:ex:first}(ii)); composed
+with $x\mapsto1-x$ it gives $-\log(1-x)$, self-concordant on
+$(-\infty,1)$ (Proposition~\ref*{book-interior:prop:operations}(iii)).
+The sum is self-concordant on $(0,+\infty)\cap(-\infty,1)=(0,1)$
+(Proposition~\ref*{book-interior:prop:operations}(i)).
+
+\emph{(v) Yes.} $1-x^2=(1-x)(1+x)$ with both factors positive on
+$(-1,1)$, so $f(x)=-\log(1-x)-\log(1+x)$: the sum of $-\log$ composed
+with $x\mapsto1-x$ (self-concordant on $(-\infty,1)$) and with
+$x\mapsto1+x$ (self-concordant on $(-1,+\infty)$), hence
+self-concordant on $(-1,1)$, as in (iv).
+
+% ---------------------------------------------------------------------
+\solution{interior:exr:scaling}
+\emph{(i).} Let $h=\kappa^2f$. It is of class $C^3$ and convex, and
+$D^3h=\kappa^2D^3f$, $\nabla^2h=\kappa^2\nabla^2f$. For $x\in D$ and
+$v\in\R^n$, with $q=v\tp\nabla^2f(x)v\ge0$,
+\[
+  \abs{D^3h(x)[v,v,v]}=\kappa^2\abs{D^3f(x)[v,v,v]}
+  \le2\kappa^3q^{3/2}=2(\kappa^2q)^{3/2}
+  =2\bigl(v\tp\nabla^2h(x)v\bigr)^{3/2}.
+\]
+If $x_k\in D$ converges to a point outside $D$, then
+$f(x_k)\to+\infty$ (Lemma~\ref*{book-interior:lem:closed}), so
+$\kappa^2f(x_k)\to+\infty$: $h$ is closed. So $h$ is self-concordant,
+and non-degenerate because $\nabla^2h=\kappa^2\nabla^2f$ is positive
+definite.
+
+\emph{(ii).} $d_h(x)=-(\kappa^2\nabla^2f(x))^{-1}\kappa^2\nabla f(x)
+=-\nabla^2f(x)^{-1}\nabla f(x)=d_f(x)$, and
+\[
+  \delta_h(x)^2=\kappa^2\nabla f(x)\tp
+  \bigl(\kappa^2\nabla^2f(x)\bigr)^{-1}\kappa^2\nabla f(x)
+  =\kappa^2\,\delta_f(x)^2 ,
+\]
+so $\delta_h(x)=\kappa\,\delta_f(x)$.
+
+\emph{(iii).} If $\delta_f(x)<\frac1\kappa$, then $\delta_h(x)<1$. By
+Theorem~\ref*{book-interior:thm:newton}(ii) for $h$, the point
+$x_+=x+d_h(x)=x+d_f(x)$ is in $D$ and
+$\delta_h(x_+)\le(\delta_h(x)/(1-\delta_h(x)))^2$; replacing
+$\delta_h$ by $\kappa\delta_f$ gives the statement.
+
+\emph{(iv).} $f'(x)=1-\frac1{4x}$, $f''(x)=\frac1{4x^2}>0$,
+$f'''(x)=-\frac1{2x^3}$. So $\abs{f'''(x)}=\frac1{2x^3}$ and
+$2\kappa f''(x)^{3/2}=\frac{2\kappa}{8x^3}=\frac\kappa{4x^3}$: the
+inequality holds, with equality, for $\kappa=2$ (and fails for a
+smaller $\kappa$). $f$ is convex, of class $C^3$, and closed, because
+$-\frac14\log x_k\to+\infty$ when $x_k\to0$. So $4f=4x-\log x$ is
+self-concordant. The decrement is
+$\delta_f(x)=\abs{f'(x)}/\sqrt{f''(x)}
+=\abs{1-\frac1{4x}}\cdot2x=\abs{2x-\frac12}$, and
+$\delta_f(x)<\frac1\kappa=\frac12$ if and only if $0<2x<1$: (iii)
+applies on $(0,\frac12)$. Check: $d_f(x)=-f'(x)/f''(x)
+=-(1-\frac1{4x})4x^2=x-4x^2$, so $x_+=2x-4x^2=2x(1-2x)$, which is
+positive exactly for $0<x<\frac12$; and
+$\kappa\delta_f(x_+)=\abs{4x_+-1}=\abs{8x-16x^2-1}=(4x-1)^2
+=(\kappa\delta_f(x))^2$, which is at most
+$(\kappa\delta_f/(1-\kappa\delta_f))^2$.
+
+% ---------------------------------------------------------------------
+\solution{interior:exr:dikin-log}
+Let $u=y-x$ and $\gamma_i=\inner{g_i}u/s_i(x)$. By
+(\ref*{book-interior:eq:barrier-derivatives}),
+\[
+  r^2=\norm u_x^2=\sum_{i=1}^p\frac{\inner{g_i}u^2}{s_i(x)^2}
+  =\sum_{i=1}^p\gamma_i^2 ,
+\]
+so $\gamma_i^2\le r^2$ and $\abs{\gamma_i}\le r$ for every $i$. Since
+$s_i(y)=h_i-\inner{g_i}x-\inner{g_i}u=s_i(x)-\inner{g_i}u$,
+\[
+  \frac{s_i(y)}{s_i(x)}=1-\gamma_i\in[1-r,\,1+r] .
+\]
+Both $s_i(x)$ and $s_i(y)$ are positive and $1-r>0$, so
+\[
+  \frac1{(1+r)^2}\le\frac{s_i(x)^2}{s_i(y)^2}\le\frac1{(1-r)^2}.
+\]
+Multiply by $\inner{g_i}v^2/s_i(x)^2\ge0$ and add over $i$: by
+(\ref*{book-interior:eq:barrier-derivatives}) at $x$ and at $y$,
+\[
+  \frac1{(1+r)^2}\norm v_x^2\le\sum_{i=1}^p
+  \frac{\inner{g_i}v^2}{s_i(y)^2}=\norm v_y^2\le
+  \frac1{(1-r)^2}\norm v_x^2 .
+\]
+The upper bound is the one of
+Theorem~\ref*{book-interior:thm:dikin}(ii). The lower bound is better:
+$(1-r)(1+r)=1-r^2\le1$ gives $(1-r)^2\le(1+r)^{-2}$. For instance, for
+$r=\frac12$ the theorem gives the factor $\frac14$ and this
+computation $\frac49$. (The theorem holds for every self-concordant
+function; the improvement uses the formula of the logarithmic
+barrier.)
+
+% ---------------------------------------------------------------------
+\solution{interior:exr:segment}
+\emph{(i).}
+\[
+  F'(x)=-\frac1x+\frac1{1-x}=\frac{2x-1}{x(1-x)},\qquad
+  F''(x)=\frac1{x^2}+\frac1{(1-x)^2}
+  =\frac{(1-x)^2+x^2}{x^2(1-x)^2},
+\]
+so
+\[
+  \frac{F'(x)^2}{F''(x)}=\frac{(2x-1)^2}{(1-x)^2+x^2}
+  =\frac{4x^2-4x+1}{2x^2-2x+1}.
+\]
+The denominator is positive, and the quotient is at most $1$ if and
+only if $4x^2-4x+1\le2x^2-2x+1$, that is, $2x(x-1)\le0$, which holds
+on $(0,1)$. As $x\to0$ the quotient tends to $\frac11=1$: the supremum
+is $1$. $F$ is self-concordant on $(0,1)$
+(Example~\ref*{book-interior:ex:barrier-sets}(i), or
+Exercise~\ref*{book-interior:exr:which}(iv)), and for $v\in\R$,
+$(F'(x)v)^2\le1\cdot F''(x)v^2$: this is
+(\ref*{book-interior:eq:barrier}) with $\theta=1$. So $F$ is a barrier
+with the parameter $1$ for $[0,1]$; the rules of
+Proposition~\ref*{book-interior:prop:barrier-operations} only gave the
+parameter $2$.
+
+\emph{(ii).} Here $p_\star=0$. By
+Example~\ref*{book-interior:ex:segment},
+$x(t)=\frac2{t+2+\sqrt{t^2+4}}$. Since $\sqrt{t^2+4}\ge t$, the
+denominator is at least $2t+2$, so
+$x(t)\le\frac1{t+1}<\frac1t$. This is the bound $\frac\theta t$ of
+Proposition~\ref*{book-interior:prop:central-path}(ii) with the
+parameter $\theta=1$ of (i).
+
+\emph{(iii).} $F'(\frac12)=0$ and $F''(\frac12)=4+4=8$. With $c=1$,
+\[
+  \delta_t\bigl(\tfrac12\bigr)
+  =\frac{\abs{t+F'(\frac12)}}{\sqrt{F''(\frac12)}}=\frac t{\sqrt8}.
+\]
+Definition~\ref*{book-interior:def:short-step} asks for
+$\delta_{t_0}(x_0)\le\frac19$, that is, $t\le\frac{\sqrt8}9
+\approx0.314$. (This agrees with
+Proposition~\ref*{book-interior:prop:start}(i): here
+$\norm{\nabla F(x_0)}_{x_0,*}=0$ and $\norm c_{x_0,*}=1/\sqrt8$, and
+the proposition proposes $t_0=\frac{\sqrt8}{18}$.)
+
+% ---------------------------------------------------------------------
+\solution{interior:exr:monotone}
+Write $x_1=x(t_1)$ and $x_2=x(t_2)$. Since $x_1$ minimizes $F_{t_1}$
+and $x_2$ minimizes $F_{t_2}$ over $\intr C$,
+\begin{align*}
+  t_1\inner c{x_1}+F(x_1)&\le t_1\inner c{x_2}+F(x_2),\\
+  t_2\inner c{x_2}+F(x_2)&\le t_2\inner c{x_1}+F(x_1).
+\end{align*}
+Adding the two inequalities, the values of $F$ cancel:
+\[
+  t_1\inner c{x_1}+t_2\inner c{x_2}\le t_1\inner c{x_2}
+  +t_2\inner c{x_1},\qquad\text{that is,}\qquad
+  (t_2-t_1)\bigl(\inner c{x_2}-\inner c{x_1}\bigr)\le0 .
+\]
+Since $t_2-t_1>0$, this gives $\inner c{x_2}\le\inner c{x_1}$. Then
+the first inequality gives
+\[
+  F(x_1)\le F(x_2)+t_1\bigl(\inner c{x_2}-\inner c{x_1}\bigr)
+  \le F(x_2),
+\]
+because $t_1\ge0$ and the bracket is $\le0$. In words: as $t$ grows,
+the central point trades a lower cost for a higher value of the
+barrier, that is, for a position closer to the boundary.
+
+% ---------------------------------------------------------------------
+\solution{interior:exr:standard}
+Let $\mathcal F=\{x\in\R^n:Ax=b,\ x\ge0\}$ be the feasible set.
+
+\emph{(i).} \emph{Bijection.} Since $A\hat x=b$ and $AZ=0$ (the
+columns of $Z$ are in $\Ker A$), $A(\hat x+Zy)=b$ for every $y$; so
+$\hat x+Zy\in\mathcal F$ if and only if $\hat x+Zy\ge0$, that is,
+$y\in\tilde C$. If $x\in\mathcal F$, then $A(x-\hat x)=0$, so
+$x-\hat x$ is a combination of the columns of $Z$: $x=\hat x+Zy$ for
+some $y$, which is in $\tilde C$. The columns of $Z$ are linearly
+independent, so $y\mapsto Zy$ is injective. Hence
+$y\mapsto\hat x+Zy$ is a bijection from $\tilde C$ onto $\mathcal F$.
+
+\emph{Compactness.} $\tilde C$ is closed, as the preimage of the
+closed set $\R^n_+$ by a continuous map. The continuous function
+$y\mapsto\norm{Zy}$ is positive on the unit sphere, which is compact;
+so it has a positive minimum $\sigma$ there
+(\emph{Advanced Calculus for Machine Learning}, Theorem~4.15), and
+$\norm{Zy}\ge\sigma\norm y$ for every $y$. If $\norm x\le R$ on
+$\mathcal F$, then for $y\in\tilde C$,
+$\sigma\norm y\le\norm{Zy}\le\norm{\hat x+Zy}+\norm{\hat x}
+\le R+\norm{\hat x}$: $\tilde C$ is bounded.
+
+\emph{Interior and barrier.} $\tilde C$ is the preimage of $\R^n_+$ by
+the affine map $y\mapsto Zy+\hat x$, and the image
+$\hat x$ of $y=0$ is in the interior of $\R^n_+$. By
+Proposition~\ref*{book-interior:prop:barriers}(i) and
+Proposition~\ref*{book-interior:prop:barrier-operations}(ii), $\Phi$
+is a barrier with the parameter $n$ for $\tilde C$; and by Step~2 of
+the proof of that proposition,
+$\intr\tilde C=\{y:\hat x+Zy>0\}$, which contains $0$.
+
+\emph{(ii).} \emph{The hint.} $Z\tp w=0$ means that $w$ is orthogonal
+to every column of $Z$, that is, to $\Ker A$. Every vector $A\tp\nu$
+is orthogonal to $\Ker A$: for $u\in\Ker A$,
+$\inner{A\tp\nu}u=\inner\nu{Au}=0$. So
+$\Img A\tp\subset(\Ker A)^\perp$. The dimensions agree:
+$\dim\Ker A=n-q$ (rank--nullity, \emph{Linear and Multilinear
+Algebra}, Theorem~3.10), so $\dim(\Ker A)^\perp=q$ (Theorem~9.17
+there), and $\dim\Img A\tp$ is the rank of $A\tp$, which is the rank
+$q$ of $A$ (Theorem~3.34 there). A subspace of $(\Ker A)^\perp$ of the
+same dimension is the whole of it (Proposition~2.19 there):
+$\Img A\tp=(\Ker A)^\perp$.
+
+\emph{The gradient.} Let $z_1,\dots,z_n\in\R^{n-q}$ be the rows of
+$Z$, so that $(\hat x+Zy)_i=\hat x_i+\inner{z_i}y$ and
+$\Phi(y)=-\sum_i\log(\hat x_i+\inner{z_i}y)$. As in
+(\ref*{book-interior:eq:barrier-derivatives}), for
+$y\in\intr\tilde C$ and $x=\hat x+Zy$,
+\[
+  \nabla\Phi(y)=-\sum_{i=1}^n\frac{z_i}{x_i}=-Z\tp\xi,\qquad
+  \xi=\Bigl(\frac1{x_1},\dots,\frac1{x_n}\Bigr).
+\]
+\emph{The condition.} By
+Proposition~\ref*{book-interior:prop:central-path}(i), with the cost
+vector $Z\tp c$, a point $y$ is central for $t$ if and only if
+$y\in\intr\tilde C$, that is, $x>0$, and
+\[
+  0=tZ\tp c+\nabla\Phi(y)=Z\tp(tc-\xi).
+\]
+By the hint this holds if and only if $tc-\xi\in\Img A\tp$, that is,
+if and only if there is $\nu\in\R^q$ with $tc-\xi=-tA\tp\nu$ (every
+element of $\Img A\tp$ can be written $-tA\tp\nu$, since $t\ne0$).
+This equation reads $t(c+A\tp\nu)=\xi$, that is,
+$\varsigma_i=\frac1{t\,x_i}$, or $x_i\varsigma_i=\frac1t$, for every
+$i$.
+
+\emph{(iii).} Since $x_i>0$ and $x_i\varsigma_i=\frac1t>0$, every
+$\varsigma_i$ is positive: $A\tp\nu+c=\varsigma\ge0$, and $\nu$ is
+feasible for the dual (\ref*{book-linear:eq:dual-standard}). Using
+$b=Ax$,
+\[
+  \inner cx-\bigl(-\inner b\nu\bigr)=\inner cx+\inner{Ax}\nu
+  =\inner{c+A\tp\nu}x=\sum_{i=1}^nx_i\varsigma_i=\frac nt .
+\]
+So on the central path of a standard-form program the products
+$x_i\varsigma_i$ of each unknown with the multiplier of its sign
+constraint are all equal to $\frac1t$, in the place of the
+complementary slackness $x_i\varsigma_i=0$.
+
+% ---------------------------------------------------------------------
+\solution{interior:exr:long-step}
+\emph{(i).} By definition,
+\[
+  F_{\kappa t}(x)-F_{\kappa t}(x_+)=\kappa t\inner c{x-x_+}
+  +F(x)-F(x_+).
+\]
+For the second part,
+$F(x)-F(x_+)=-\sum_i\log s_i(x)+\sum_i\log s_i(x_+)
+=\sum_i\log r_i$. For the first part, $x=x(t)$ is central for $t$, so
+by Proposition~\ref*{book-interior:prop:central-path}(i) and
+(\ref*{book-interior:eq:barrier-derivatives}),
+$tc=-\nabla F(x)=-\sum_ig_i/s_i(x)$. Since
+$\inner{g_i}{x_+-x}=(h_i-\inner{g_i}x)-(h_i-\inner{g_i}{x_+})
+=s_i(x)-s_i(x_+)$,
+\[
+  \kappa t\inner c{x-x_+}
+  =\kappa\sum_{i=1}^p\frac{\inner{g_i}{x_+-x}}{s_i(x)}
+  =\kappa\sum_{i=1}^p\frac{s_i(x)-s_i(x_+)}{s_i(x)}
+  =\kappa\sum_{i=1}^p(1-r_i).
+\]
+Adding the two parts gives the formula.
+
+\emph{(ii).} For $r>0$ let $\gamma(r)=\kappa(1-r)+\log r$. Its
+derivative $-\kappa+\frac1r$ is positive for $r<\frac1\kappa$ and
+negative for $r>\frac1\kappa$, so
+$\gamma(r)\le\gamma(\frac1\kappa)=\kappa-1-\log\kappa$ for every
+$r>0$. The point $x_+=x(\kappa t)$ is the minimizer of
+$F_{\kappa t}$; so by (i), with $r_i>0$,
+\[
+  F_{\kappa t}(x)-\min F_{\kappa t}=\sum_{i=1}^p\gamma(r_i)\le
+  p\,(\kappa-1-\log\kappa).
+\]
+
+\emph{(iii).} The function $F_{\kappa t}$ is self-concordant,
+non-degenerate and bounded below. By
+Corollary~\ref*{book-interior:cor:newton-steps}(i) and (ii), the
+method started at $x(t)$ takes at most
+$p(\kappa-1-\log\kappa)/\omega(\frac14)$ damped steps, and after $l$
+further full steps the decrement is at most
+$\frac9{16}(\frac49)^{2^l}$. For $l=4$ this is
+$\frac9{16}(\frac49)^{16}\approx1.3\cdot10^{-6}$, not yet enough; for
+$l=5$ it is $\frac9{16}(\frac49)^{32}\approx3.0\cdot10^{-12}
+\le10^{-6}$. So at most
+\[
+  \frac{p\,(\kappa-1-\log\kappa)}{\omega(1/4)}+5
+\]
+steps are needed. For $p=5$ and $\kappa=10$:
+$\kappa-1-\log\kappa=9-2.3026=6.6974$,
+$p(\kappa-1-\log\kappa)=33.487$, and
+$\omega(\frac14)=0.25-\log1.25=0.026856$; the quotient is $1246.9$, so
+the bound is $1247+5=1252$ steps. In the run of
+Remark~\ref*{book-interior:rem:long} no centring needs more than $6$
+steps: the bound is valid and very pessimistic, for the reason seen in
+Example~\ref*{book-interior:ex:centre} (the damped steps decrease the
+function by much more than $\omega(\frac14)$).
