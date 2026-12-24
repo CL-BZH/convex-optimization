@@ -1,6 +1,3288 @@
+% Chapter 10: Subgradient Methods and Mirror Descent
 \chapter{Subgradient Methods and Mirror Descent}
 \label{ch:mirror}
+\chaptersubtitle{Minimizing without a gradient, and choosing the geometry}
 
-\begin{chapterplan}
-See \texttt{PLAN.md} for the planned contents.
-\end{chapterplan}
+\begin{chapterintro}
+The absolute value of the lasso, the hinge loss, a maximum of losses:
+many convex functions of machine learning have \emph{kinks}, points
+where they are not differentiable, and at a kink there is no gradient.
+\Cref{ch:subgradients} replaced the gradient by a \emph{subgradient}
+of $f$ at $x$: a vector $g$ with $f(y)\ge f(x)+\inner g{y-x}$ for all
+$y$ (\cref{subgradients:def:subgradient}). This chapter does the same
+in gradient descent: \emph{move against a subgradient}. The price is a slower method. A
+subgradient step can increase the function, the step sizes must go to
+zero, and after $k$ steps the guaranteed error is of the order of
+$1/\sqrt k$ instead of the $1/k$ of gradient descent for smooth
+functions. This rate is not a weakness of the analysis: no method whose
+points are linear combinations of the subgradients received so far (a
+\emph{span method}) does better on all convex functions, as an
+explicit hard function shows.
+
+What can be improved is the constant in front of $1/\sqrt k$. The
+analysis of the subgradient method measures points with the Euclidean
+norm and subgradients with the Euclidean norm. \emph{Mirror descent}
+replaces the squared Euclidean distance by a \emph{Bregman divergence}:
+the gap between a convex function $\Phi$, chosen to fit the constraint
+set, and one of its tangent planes. On the probability simplex of
+$\R^n$, the set $\simplex n$ of the vectors with non-negative
+coordinates of sum $1$ (\cref{sets:def:weights}), the function
+$\Phi(x)=\sum_jx_j\log x_j$ (the negative of the entropy) gives the
+\emph{exponentiated gradient} method, whose guaranteed error grows
+like $\sqrt{\log n}$ with the dimension where the Euclidean guarantee
+grows like $\sqrt n$.
+
+You will learn:
+\begin{itemize}
+  \item the projected subgradient method and the inequality on which
+        all its rates rest;
+  \item the rate $1/\sqrt k$ after $k$ steps, for the best and for the
+        averaged iterate, with a constant and with a decreasing step;
+  \item Polyak's step, for a known minimum value, and the rate $1/k$
+        for strongly convex functions (\cref{functions:def:strong});
+  \item a lower bound of the order of $1/\sqrt k$ for all span methods
+        in dimension larger than $k$;
+  \item Bregman divergences, the three-point identity, and what strong
+        convexity for a norm gives;
+  \item mirror descent: when each step is well defined, three ways of
+        writing a step, and its rate;
+  \item the exponentiated gradient method on the simplex, and the
+        comparison of $\sqrt{2\log n}$ with $\sqrt{n-1}$ announced in
+        \cref{ch:conjugates}.
+\end{itemize}
+\prerequisites{Subgradients and dual norms (\cref{ch:subgradients});
+strong convexity (\cref{ch:functions}); the negative entropy and
+Pinsker's inequality (\cref{ch:conjugates}); the projection on a
+closed convex set (\acml{Proposition~11.11}). The definition of mirror
+descent in \acml{Chapter~15} is recalled, not assumed.}
+\end{chapterintro}
+
+\input{figures/mirror-data}%
+
+Throughout the chapter, $\inner xy$ is the inner product of $\R^n$ and
+$\norm x$ is the Euclidean norm unless another norm is named; for a
+norm $\norm\cdot$, the dual norm is $\dnorm\cdot$
+(\cref{subgradients:def:dual-norm}). The letters $x_0,x_1,x_2,\dots$
+denote the successive points of a method (the \emph{iterates}): they
+are vectors of $\R^n$, not coordinates. The coordinates of a vector
+$y$ are $y_1,\dots,y_n$, and coordinate $j$ of the iterate $x_i$ is
+written $(x_i)_j$. The index $i$ counts the steps already made, and
+$k$ is the total number of steps.
+
+% =====================================================================
+\section{The projected subgradient method}
+\label{mirror:sec:method}
+% =====================================================================
+
+\paragraph{The problem.} We want to minimize a convex function $f$ over
+a closed convex set $X$. The method may ask, at any point $x\in X$, for
+the value $f(x)$ and for \emph{one} subgradient $g\in\subd f(x)$; it
+does not choose which one. The following hypotheses are in force in the
+whole chapter.
+
+\begin{definition}[Standing hypotheses]
+\label{mirror:def:setting}
+The pair $(f,X)$ satisfies the \emph{standing hypotheses} if
+\begin{enumerate}
+  \item $f:\R^n\to\Rx$ is a proper convex function and $X\subset\R^n$
+        is a non-empty closed convex set with $X\subset\dom f$;
+  \item $\subd f(x)\ne\varnothing$ for every $x\in X$;
+  \item $f$ has a minimizer over $X$: a point $\xs\in X$ with
+        $f(\xs)\le f(x)$ for all $x\in X$.
+\end{enumerate}
+We then write $\fs=f(\xs)=\min_{x\in X}f(x)$; this is a real number,
+because $\xs\in X\subset\dom f$.
+\end{definition}
+
+Hypothesis (ii) holds as soon as $X\subset\intr\dom f$, by
+\cref{subgradients:thm:existence}(ii); in particular it holds for every
+$X$ when $f$ is finite on $\R^n$. The minimizer need not be unique;
+$\xs$ denotes any one of them, and $\fs$ does not depend on the choice.
+
+\begin{example}[Checking the standing hypotheses]
+\label{mirror:ex:setting}
+(a) \emph{A pair that satisfies them.} Let $f(y)=\abs{y_1}+3\abs{y_2}$
+on $\R^2$ and $X=\R^2$. (i): $f$ is finite and convex (a sum of convex
+functions), and $X$ is closed, convex and not empty. (ii): $f$ is
+finite on $\R^2$, so it has a subgradient at every point; for instance
+$(1,3)$ at the point $(3,1)$, where $f$ is differentiable. (iii):
+$f\ge0=f(0,0)$, so $\xs=(0,0)$ and $\fs=0$.
+
+(b) \emph{No subgradient at a point of $X$.} Let $f(y)=-\sqrt y$ for
+$y\ge0$, $f(y)=+\infty$ for $y<0$, and $X=[0,1]$. Then (i) holds, but
+$\subd f(0)=\varnothing$ (example ``A convex function with no
+subgradient at a point'', p.~\pageref{subgradients:ex:sqrt}): (ii)
+fails, and a method that arrives at $0$ cannot continue.
+
+(c) \emph{No minimizer.} Let $f(y)=e^y$ and $X=\R$. Then (i) and (ii)
+hold ($f$ is differentiable), but $e^y>0$ for all $y$ and
+$e^y\to0$ as $y\to-\infty$: the infimum $0$ is not attained, and (iii)
+fails. With $X=[0,+\infty)$ the three hypotheses hold, with $\xs=0$ and
+$\fs=1$.
+\end{example}
+
+\paragraph{The idea of the method.} Gradient descent
+(\cref{ch:descent}) repeats $x_{i+1}=x_i-\eta\nabla f(x_i)$. Two
+changes adapt this step. The gradient, which may not exist, is replaced
+by the subgradient that we are given. And the new point, which may
+leave $X$, is brought back by the projection $\proj X$, which sends
+$z\in\R^n$ to the point of $X$ closest to $z$ for the Euclidean norm;
+this point exists and is unique because $X$ is non-empty, closed and
+convex (\acml{Proposition~11.11}(i)).
+
+\bookroom{7cm}
+\begin{definition}[Projected subgradient method]
+\label{mirror:def:subgradient-method}
+Let $(f,X)$ satisfy the standing hypotheses
+(\cref{mirror:def:setting}). Given a starting point $x_0\in X$ and
+step sizes $\eta_0,\eta_1,\dots>0$, the \emph{projected subgradient
+method} computes, for $i=0,1,2,\dots$,
+\begin{equation}
+\label{mirror:eq:method}
+  g_i\in\subd f(x_i),\qquad
+  x_{i+1}=\proj X\bigl(x_i-\eta_ig_i\bigr).
+\end{equation}
+For $X=\R^n$ the projection is the identity, and the method is called
+the \emph{subgradient method}. After $k\ge1$ steps we write
+\[
+  f^{\mathrm{best}}_k=\min_{0\le i\le k-1}f(x_i),\qquad
+  \bar x_k=\frac1k\sum_{i=0}^{k-1}x_i,\qquad
+  \hat x_k=\frac{\sum_{i=0}^{k-1}\eta_ix_i}{\sum_{i=0}^{k-1}\eta_i}
+\]
+for the \emph{best value} among the first $k$ iterates, their
+\emph{average}, and their \emph{weighted average} with the step sizes
+as weights.
+\end{definition}
+
+Every iterate is in $X$, because $x_0\in X$ and $x_{i+1}$ is a
+projection on $X$; hence $g_i$ exists by hypothesis (ii). The points
+$\bar x_k$ and $\hat x_k$ are convex combinations of points of the
+convex set $X$, so they are in $X$ (\cref{sets:lem:combinations}); they
+coincide when the step sizes are all equal.
+
+\begin{example}[Four steps by hand]
+\label{mirror:ex:planar}
+Let $f(y)=\abs{y_1}+3\abs{y_2}$ on $\R^2$ and $X=\R^2$, so that
+$\xs=(0,0)$ and $\fs=0$. At a point $y$ with $y_1>0$, the vector
+$g=(1,3)$ is the gradient if $y_2>0$, and $g=(1,-3)$ is the gradient
+if $y_2<0$. Start from
+$x_0=(3,1)$ with the constant step $\eta_i=\frac12$:
+\begin{align*}
+  f(x_0)&=3+3=6, & g_0&=(1,3), & x_1&=(3,1)-\tfrac12(1,3)=(2.5,-0.5),\\
+  f(x_1)&=2.5+1.5=4, & g_1&=(1,-3), &
+    x_2&=(2.5,-0.5)-\tfrac12(1,-3)=(2,1),\\
+  f(x_2)&=2+3=5, & g_2&=(1,3), & x_3&=(2,1)-\tfrac12(1,3)=(1.5,-0.5),\\
+  f(x_3)&=1.5+1.5=3, & g_3&=(1,-3), &
+    x_4&=(1.5,-0.5)-\tfrac12(1,-3)=(1,1),
+\end{align*}
+and $f(x_4)=1+3=4$.
+After $k=4$ steps, $f^{\mathrm{best}}_4=\min\{6,4,5,3\}=3$ and
+$\bar x_4=\frac14\bigl((3,1)+(2.5,-0.5)+(2,1)+(1.5,-0.5)\bigr)
+=\frac14(9,1)=(2.25,0.25)$, with $f(\bar x_4)=2.25+0.75=3$. The path
+is drawn in \cref{mirror:fig:planar}.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.5]
+  % level sets |y1| + 3|y2| = c
+  \begin{scope}
+  \clip (-0.45,-1.0) rectangle (3.45,1.22);
+  \foreach \c in {3,4,5,6}
+    \draw[black!35, thin] (\c,0) -- (0,\c/3) -- (-\c,0) -- (0,-\c/3)
+      -- cycle;
+  \end{scope}
+  \draw[->, black!60] (-0.45,0) -- (3.6,0) node[below, font=\scriptsize]
+    {$y_1$};
+  \draw[->, black!60] (0,-1.0) -- (0,1.32) node[left, font=\scriptsize]
+    {$y_2$};
+  \draw[bookaccent, thick, -{Stealth[length=4pt]}] (3,1) -- (2.5,-0.5);
+  \draw[bookaccent, thick, -{Stealth[length=4pt]}] (2.5,-0.5) -- (2,1);
+  \draw[bookaccent, thick, -{Stealth[length=4pt]}] (2,1) -- (1.5,-0.5);
+  \draw[bookaccent, thick, -{Stealth[length=4pt]}] (1.5,-0.5) -- (1,1);
+  \foreach \p in {(3,1),(2.5,-0.5),(2,1),(1.5,-0.5),(1,1)}
+    \fill[bookaccent] \p circle (0.025);
+  \fill[bookpitfall] (0,0) circle (0.03);
+  \fill[bookexample] (2.25,0.25) circle (0.03);
+  \node[font=\scriptsize, bookpitfall, anchor=north east] at (-0.02,-0.03)
+    {$\xs$};
+  \node[font=\scriptsize, bookaccent, anchor=south] at (3,1.03) {$x_0$};
+  \node[font=\scriptsize, bookaccent, anchor=north] at (2.5,-0.54)
+    {$x_1$};
+  \node[font=\scriptsize, bookaccent, anchor=south] at (2,1.03) {$x_2$};
+  \node[font=\scriptsize, bookaccent, anchor=north] at (1.5,-0.54)
+    {$x_3$};
+  \node[font=\scriptsize, bookaccent, anchor=south] at (1,1.03) {$x_4$};
+  \node[font=\scriptsize, bookexample, anchor=west] at (2.3,0.2)
+    {$\bar x_4$};
+\end{tikzpicture}
+\caption{The four steps of \cref{mirror:ex:planar} (blue arrows),
+the level sets $f=3,4,5,6$ (grey, from the innermost to the
+outermost), the minimizer $\xs$ (red) and the average $\bar x_4$
+(orange).}
+\label{mirror:fig:planar}
+\end{figure}
+
+\begin{pitfall}[A subgradient step can increase $f$]
+\pagelabel{mirror:pit:increase}
+In \cref{mirror:ex:planar} the value goes from $f(x_1)=4$ up to
+$f(x_2)=5$, and from $f(x_3)=3$ up to $f(x_4)=4$: the subgradient
+method is \emph{not} a descent method. The reason was seen in the
+pitfall ``A negative subgradient need not be a descent direction''
+(p.~\pageref{subgradients:pit:descent}). Two consequences follow.
+First, the last iterate is not the natural output of the method: after
+four steps the last point $x_4$ has the value $4$, while the best
+value met is $3$. This is why the theorems below speak of
+$f^{\mathrm{best}}_k$ and of the averages $\bar x_k$, $\hat x_k$.
+Second, one cannot choose the step by asking that $f$ decrease, as a
+line search does for a differentiable function
+(\cref{descent:prop:backtracking}): the step sizes of this chapter are
+fixed in advance, or computed from known constants.
+\end{pitfall}
+
+\subsection*{The basic inequality}
+
+What decreases, when the step is small enough, is not the value of
+$f$ but the distance to a minimizer. Here is the reason
+(\cref{mirror:fig:step}). The subgradient inequality
+$f(y)\ge f(x_i)+\inner{g_i}{y-x_i}$ says that every point $y$ with
+$f(y)\le f(x_i)$ satisfies $\inner{g_i}{y-x_i}\le0$: all the points
+that are at least as good as $x_i$, and among them every minimizer,
+lie in the half-space behind $x_i$ when one looks in the direction
+$g_i$. Moving from $x_i$ in the direction $-g_i$ is moving towards
+this half-space, so for a short step the distance to each of these
+points decreases. The next lemma makes this quantitative; all the
+rates of the Euclidean part of the chapter come from it.
+
+\begin{lemma}[Basic inequality]
+\label{mirror:lem:step}
+Let $(f,X)$ satisfy the standing hypotheses, let $x_i\in X$,
+$g_i\in\subd f(x_i)$, $\eta_i>0$ and
+$x_{i+1}=\proj X(x_i-\eta_ig_i)$. Then, for every $y\in X$,
+\begin{equation}
+\label{mirror:eq:step}
+  \norm{x_{i+1}-y}^2\le\norm{x_i-y}^2-2\eta_i\bigl(f(x_i)-f(y)\bigr)
+  +\eta_i^2\norm{g_i}^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The idea is to expand the square of the distance after the step, and
+to bound the cross term with the subgradient inequality.
+
+\emph{Step 1: the projection does not increase the distance to $y$.}
+Since $y\in X$, we have $\proj X(y)=y$. The projection is $1$-Lipschitz
+(\acml{Proposition~11.11}(iii)), so
+\[
+  \norm{x_{i+1}-y}=\norm{\proj X(x_i-\eta_ig_i)-\proj X(y)}
+  \le\norm{x_i-\eta_ig_i-y} .
+\]
+
+\emph{Step 2: expansion.} Squaring and expanding the square of the
+norm of $(x_i-y)-\eta_ig_i$,
+\[
+  \norm{x_{i+1}-y}^2\le\norm{x_i-y}^2-2\eta_i\inner{g_i}{x_i-y}
+  +\eta_i^2\norm{g_i}^2 .
+\]
+
+\emph{Step 3: the subgradient inequality.} By
+\cref{subgradients:def:subgradient} applied at the point $y$,
+$f(y)\ge f(x_i)+\inner{g_i}{y-x_i}$, that is,
+$\inner{g_i}{x_i-y}\ge f(x_i)-f(y)$; both values are finite because
+$x_i,y\in X\subset\dom f$. Since $-2\eta_i<0$, multiplying by
+$-2\eta_i$ reverses the inequality:
+$-2\eta_i\inner{g_i}{x_i-y}\le-2\eta_i(f(x_i)-f(y))$. Inserting this
+in Step~2 gives~\eqref{mirror:eq:step}.
+\end{proof}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.74]
+  \begin{scope}
+  \clip (-1.6,-3.35) rectangle (6.4,2.7);
+  % half-space <g, y - x_i> <= 0 with g = (1,3), through (3,1)
+  \fill[bookdef!10] (6.6,-0.2) -- (-3,3) -- (-3,-3.6) -- (6.6,-3.6)
+    -- cycle;
+  \draw[bookdef, thick] (6.6,-0.2) -- (-1.8,2.6);
+  \draw[black!55] (0,0) circle (3.1623);
+  \end{scope}
+  \draw[bookaccent, thick, -{Stealth[length=5pt]}] (3,1) -- (2.5,-0.5);
+  \draw[bookaccent, thin, densely dashed] (2.5,-0.5) -- (1.8,-2.6);
+  \draw[bookexample, thick, -{Stealth[length=5pt]}] (3,1) -- (3.5,2.5);
+  \draw[black!55, thin] (0,0) -- (3,1);
+  \fill (3,1) circle (0.06);
+  \fill[bookaccent] (2.5,-0.5) circle (0.06);
+  \fill[bookaccent] (1.8,-2.6) circle (0.05);
+  \fill[bookpitfall] (0,0) circle (0.07);
+  \node[font=\small] at (3.55,1.22) {$x_i$};
+  \node[font=\small, bookexample, anchor=west] at (3.55,2.35) {$g_i$};
+  \node[font=\small, bookaccent, anchor=east] at (2.3,-0.55)
+    {$x_i-\frac12g_i$};
+  \node[font=\small, bookaccent, anchor=west] at (2.0,-2.85)
+    {$x_i-\frac65g_i$};
+  \node[font=\small, bookpitfall, anchor=east] at (-0.12,0) {$\xs$};
+  \node[font=\small, bookdef!80!black] at (0.1,-1.6)
+    {$\inner{g_i}{y-x_i}\le0$};
+  \node[font=\small, black!70, anchor=south, rotate=18.43] at (1.4,0.52)
+    {$\norm{x_i-\xs}$};
+\end{tikzpicture}
+\caption{One step of \cref{mirror:ex:planar}, from $x_i=(3,1)$ with
+$g_i=(1,3)$ (orange arrow). The shaded half-plane
+$\inner{g_i}{y-x_i}\le0$, bounded by the green line, contains every
+$y$ with $f(y)\le f(x_i)$, in particular $\xs$ (red). The grey circle
+has the centre $\xs$ and passes through $x_i$. The step
+$\eta=\frac12$ (blue arrow) ends inside the circle; the dashed
+segment reaches the circle at $\eta=\frac65$, and a longer step moves
+away from $\xs$.}
+\label{mirror:fig:step}
+\end{figure}
+
+\begin{example}[The basic inequality on the first step]
+\label{mirror:ex:step}
+In \cref{mirror:ex:planar}, take $i=0$ and $y=\xs=(0,0)$:
+$\norm{x_0-\xs}^2=9+1=10$, $f(x_0)-\fs=6$, $\norm{g_0}^2=1+9=10$ and
+$\eta_0=\frac12$. The right side of~\eqref{mirror:eq:step} is
+$10-2\cdot\frac12\cdot6+\frac14\cdot10=10-6+2.5=6.5$, and the left side
+is $\norm{x_1-\xs}^2=2.5^2+0.5^2=6.25+0.25=6.5$: equality, because
+there is no projection and $f$ is linear on the segment from $x_0$ to
+$\xs$, which makes the subgradient inequality of Step~3 an equality.
+For a general step $\eta$ from $x_0$, the right side is
+$10-12\eta+10\eta^2$, which is smaller than $10$ exactly when
+$0<\eta<\frac65$: this is the dashed segment of
+\cref{mirror:fig:step}.
+\end{example}
+
+Inequality~\eqref{mirror:eq:step} has a good term,
+$-2\eta_i(f(x_i)-f(y))$, proportional to the step and to the error,
+and a bad term, $\eta_i^2\norm{g_i}^2$, proportional to the square of
+the step. Summing over the steps, the squared distances cancel in
+pairs:
+
+\begin{proposition}[Weighted sum of the errors]
+\label{mirror:prop:master}
+Let $(f,X)$ satisfy the standing hypotheses, and let $(x_i)$ be
+produced by the projected subgradient
+method~\eqref{mirror:eq:method}. Then, for every $y\in X$ and every
+$k\ge1$,
+\begin{equation}
+\label{mirror:eq:master}
+  \sum_{i=0}^{k-1}\eta_i\bigl(f(x_i)-f(y)\bigr)
+  \le\frac12\norm{x_0-y}^2-\frac12\norm{x_k-y}^2
+  +\frac12\sum_{i=0}^{k-1}\eta_i^2\norm{g_i}^2 .
+\end{equation}
+Consequently, with $S_k=\sum_{i=0}^{k-1}\eta_i$,
+\begin{equation}
+\label{mirror:eq:master-bound}
+  \max\bigl\{f^{\mathrm{best}}_k,\ f(\hat x_k)\bigr\}-f(y)
+  \le\frac{\norm{x_0-y}^2
+  +\sum_{i=0}^{k-1}\eta_i^2\norm{g_i}^2}{2S_k} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: the sum.} By \cref{mirror:lem:step}, for each
+$i\in\{0,\dots,k-1\}$,
+\[
+  2\eta_i\bigl(f(x_i)-f(y)\bigr)\le\norm{x_i-y}^2-\norm{x_{i+1}-y}^2
+  +\eta_i^2\norm{g_i}^2 .
+\]
+Add these $k$ inequalities. On the right, the term
+$-\norm{x_{i+1}-y}^2$ of the inequality number $i$ cancels the term
+$+\norm{x_{i+1}-y}^2$ of the inequality number $i+1$; what remains is
+$\norm{x_0-y}^2-\norm{x_k-y}^2$. Dividing by $2$
+gives~\eqref{mirror:eq:master}.
+
+\emph{Step 2: the best value.} For every $i\le k-1$,
+$f(x_i)\ge f^{\mathrm{best}}_k$, and $\eta_i>0$; hence
+\[
+  \sum_{i=0}^{k-1}\eta_i\bigl(f(x_i)-f(y)\bigr)
+  \ge\sum_{i=0}^{k-1}\eta_i\bigl(f^{\mathrm{best}}_k-f(y)\bigr)
+  =S_k\bigl(f^{\mathrm{best}}_k-f(y)\bigr).
+\]
+Together with~\eqref{mirror:eq:master}, in which we drop the term
+$-\frac12\norm{x_k-y}^2\le0$, and after division by $S_k>0$, this is
+the bound~\eqref{mirror:eq:master-bound} for $f^{\mathrm{best}}_k$.
+
+\emph{Step 3: the weighted average.} The numbers $\eta_i/S_k$ are
+non-negative and their sum is $1$; therefore, by Jensen's inequality
+(\cref{functions:prop:jensen}),
+\[
+  f(\hat x_k)=f\Bigl(\sum_{i=0}^{k-1}\frac{\eta_i}{S_k}x_i\Bigr)
+  \le\sum_{i=0}^{k-1}\frac{\eta_i}{S_k}f(x_i),
+  \qquad\text{so}\qquad
+  S_k\bigl(f(\hat x_k)-f(y)\bigr)
+  \le\sum_{i=0}^{k-1}\eta_i\bigl(f(x_i)-f(y)\bigr).
+\]
+The bound~\eqref{mirror:eq:master-bound} for $f(\hat x_k)$ follows:
+in~\eqref{mirror:eq:master}, drop the term
+$-\frac12\norm{x_k-y}^2\le0$ and divide by $S_k>0$.
+\end{proof}
+
+\begin{example}[The weighted sum on the four steps]
+\label{mirror:ex:master}
+In \cref{mirror:ex:planar}, take $y=\xs=(0,0)$ and $k=4$, with
+$\eta_i=\frac12$, $f(y)=0$ and $\norm{g_i}^2=10$ for every $i$. The
+left side of~\eqref{mirror:eq:master} is
+$\frac12(6+4+5+3)=9$. On the right, $\norm{x_0-y}^2=10$ and
+$\norm{x_4-y}^2=1+1=2$, so the right side is
+$\frac12\cdot10-\frac12\cdot2+\frac12\cdot4\cdot\frac14\cdot10=5-1+5=9$:
+equality here, because each of the four steps gave an equality in the
+basic inequality (\cref{mirror:ex:step}). With $S_4=4\cdot\frac12=2$,
+the bound~\eqref{mirror:eq:master-bound} is
+$\frac{10+4\cdot\frac14\cdot10}{2\cdot2}=\frac{20}4=5$, and indeed
+$f^{\mathrm{best}}_4=3\le5$ and $f(\hat x_4)=f(\bar x_4)=3\le5$.
+\end{example}
+
+\subsection*{The rate $RG/\sqrt k$}
+
+Take $y=\xs$ in~\eqref{mirror:eq:master-bound}, and assume that
+$\norm{x_0-\xs}\le R$ and $\norm{g_i}\le G$ for all $i$. The bound
+becomes
+\begin{equation}
+\label{mirror:eq:two-terms}
+  \frac{R^2+G^2\sum_{i=0}^{k-1}\eta_i^2}{2\sum_{i=0}^{k-1}\eta_i} .
+\end{equation}
+For a constant step $\eta$ this is
+$\frac{R^2}{2k\eta}+\frac{G^2\eta}2$: the first term asks for a large
+step and decreases with $k$, the second one asks for a small step and
+does not depend on $k$. The best compromise for a given $k$ makes the
+two terms equal.
+
+\bookroom{8.8cm}
+\begin{theorem}[Rate of the projected subgradient method]
+\label{mirror:thm:subgradient}
+Let $(f,X)$ satisfy the standing hypotheses
+(\cref{mirror:def:setting}), with a minimizer $\xs$ of $f$ over $X$.
+Let $(x_i)$ be produced by the projected subgradient
+method~\eqref{mirror:eq:method} from $x_0\in X$, and let $R>0$ and
+$G>0$ be such that
+\[
+  \norm{x_0-\xs}\le R\qquad\text{and}\qquad\norm{g_i}\le G
+  \ \text{ for all the subgradients $g_i$ used.}
+\]
+\begin{enumerate}
+  \item \emph{Constant step for a known number of steps.} Let
+        $k\ge1$ and $\eta_i=\dfrac R{G\sqrt k}$ for
+        $i=0,\dots,k-1$. Then
+        \[
+          f^{\mathrm{best}}_k-\fs\le\frac{RG}{\sqrt k}
+          \qquad\text{and}\qquad
+          f(\bar x_k)-\fs\le\frac{RG}{\sqrt k} .
+        \]
+  \item \emph{Decreasing step.} Let
+        $\eta_i=\dfrac R{G\sqrt{i+1}}$ for all $i\ge0$. Then, for
+        every $k\ge1$,
+        \[
+          f^{\mathrm{best}}_k-\fs
+          \le\frac{RG\,(2+\log k)}{4\bigl(\sqrt{k+1}-1\bigr)}
+          \qquad\text{and}\qquad
+          f(\hat x_k)-\fs
+          \le\frac{RG\,(2+\log k)}{4\bigl(\sqrt{k+1}-1\bigr)} .
+        \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Both parts insert the step sizes in the
+bound~\eqref{mirror:eq:two-terms}.
+
+\emph{Step 0: the bound.} By \cref{mirror:prop:master} with $y=\xs$,
+and since $\norm{x_0-\xs}^2\le R^2$ and $\norm{g_i}^2\le G^2$, both
+$f^{\mathrm{best}}_k-\fs$ and $f(\hat x_k)-\fs$ are at
+most~\eqref{mirror:eq:two-terms}.
+
+\emph{Step 1: part (i).} With $\eta_i=\eta=R/(G\sqrt k)$ for all
+$i\le k-1$: $\sum_{i=0}^{k-1}\eta_i^2=k\eta^2=R^2/G^2$ and
+$\sum_{i=0}^{k-1}\eta_i=k\eta=R\sqrt k/G$.
+So~\eqref{mirror:eq:two-terms} equals
+\[
+  \frac{R^2+G^2\cdot R^2/G^2}{2R\sqrt k/G}=\frac{2R^2G}{2R\sqrt k}
+  =\frac{RG}{\sqrt k} .
+\]
+Since the steps are equal, $\hat x_k=\bar x_k$. This proves (i).
+
+\emph{Step 2: two sums.} For (ii) we need an upper bound of
+$\sum_{j=1}^k\frac1j$ and a lower bound of
+$\sum_{j=1}^k\frac1{\sqrt j}$. The function $t\mapsto\frac1t$ is
+decreasing on $(0,+\infty)$, so $\frac1j\le\int_{j-1}^j\frac{\dd t}t$
+for $j\ge2$, and
+\[
+  \sum_{j=1}^k\frac1j\le1+\sum_{j=2}^k\int_{j-1}^j\frac{\dd t}t
+  =1+\int_1^k\frac{\dd t}t=1+\log k .
+\]
+The function $t\mapsto\frac1{\sqrt t}$ is decreasing too, so
+$\frac1{\sqrt j}\ge\int_j^{j+1}\frac{\dd t}{\sqrt t}$ for $j\ge1$, and
+\[
+  \sum_{j=1}^k\frac1{\sqrt j}\ge\int_1^{k+1}\frac{\dd t}{\sqrt t}
+  =\bigl[2\sqrt t\,\bigr]_1^{k+1}=2\bigl(\sqrt{k+1}-1\bigr) .
+\]
+
+\emph{Step 3: part (ii).} With $\eta_i=R/(G\sqrt{i+1})$ and the change
+of index $j=i+1$,
+\[
+  G^2\sum_{i=0}^{k-1}\eta_i^2=R^2\sum_{j=1}^k\frac1j\le R^2(1+\log k),
+  \qquad
+  \sum_{i=0}^{k-1}\eta_i=\frac RG\sum_{j=1}^k\frac1{\sqrt j}
+  \ge\frac{2R}G\bigl(\sqrt{k+1}-1\bigr) .
+\]
+The numerator of~\eqref{mirror:eq:two-terms} is at most
+$R^2+R^2(1+\log k)=R^2(2+\log k)$, and its denominator is at least
+$\frac{4R}G(\sqrt{k+1}-1)>0$. Hence~\eqref{mirror:eq:two-terms} is at
+most $\dfrac{R^2(2+\log k)\,G}{4R(\sqrt{k+1}-1)}
+=\dfrac{RG(2+\log k)}{4(\sqrt{k+1}-1)}$.
+\end{proof}
+
+\begin{intuition}
+With the right constant step, $k$ steps guarantee an error at most
+$RG/\sqrt k$: to divide the guaranteed error by $10$, one needs $100$
+times more steps. The bound has only two constants: $R$, how far the
+start is from a minimizer, and $G$, how large the subgradients are.
+The dimension $n$ does not appear. Part (i) needs the number of steps
+$k$ in advance, because the step depends on $k$; part (ii) does not,
+and pays for this with the factor $(2+\log k)/4$ approximately (for
+large $k$, $\sqrt{k+1}-1$ is close to $\sqrt k$). In both parts the
+step needs $R$ and $G$, or estimates of them.
+\end{intuition}
+
+\begin{example}[The bound on the planar example]
+\label{mirror:ex:planar-bound}
+In \cref{mirror:ex:planar}, $R=\norm{x_0-\xs}=\sqrt{10}$. For
+$y,z\in\R^2$, the triangle inequality and then the Cauchy--Schwarz
+inequality for the vectors $(1,3)$ and
+$(\abs{y_1-z_1},\abs{y_2-z_2})$ give
+\[
+  \abs{f(y)-f(z)}\le\abs{y_1-z_1}+3\abs{y_2-z_2}
+  \le\sqrt{1+9}\,\norm{y-z} ,
+\]
+so $f$ is $\sqrt{10}$-Lipschitz on $\R^2$; therefore, by
+\cref{subgradients:prop:lipschitz}, every subgradient of $f$ has norm
+at most $\sqrt{10}$, and we take $G=\sqrt{10}$. The step of part (i) is
+$R/(G\sqrt k)=1/\sqrt k$, which is $\frac12$ for $k=4$: the step of
+\cref{mirror:ex:planar}. The theorem gives
+\[
+  f^{\mathrm{best}}_4-\fs\le\frac{\sqrt{10}\cdot\sqrt{10}}{\sqrt4}=5
+  \qquad\text{and}\qquad f(\bar x_4)-\fs\le5,
+\]
+and the example found $f^{\mathrm{best}}_4=3$ and $f(\bar x_4)=3$.
+For $k=\mirPlanarK$ steps (\cref{mirror:fig:planar-values}), the bound
+is $10/\sqrt{\mirPlanarK}\approx\mirPlanarBound$, and the run gives
+$f^{\mathrm{best}}_{\mirPlanarK}\approx\mirPlanarBest$ and
+$f(\bar x_{\mirPlanarK})\approx\mirPlanarAvg$; the value $f(x_i)$
+increases at $\mirPlanarUps$ of the $\mirPlanarK$ steps.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=5cm, xmin=0, xmax=30.5, ymin=0,
+    ymax=6.4, xlabel={$i$}, xtick={0,5,10,15,20,25,30},
+    ytick={0,2,4,6}, tick label style={font=\scriptsize},
+    label style={font=\small}]
+  \addplot[black!45, thin, mark=*, mark size=1.1pt,
+    mark options={black!70}] table[x=i, y=f]
+    {figures/mirror-planar.dat};
+  \addplot[bookaccent, very thick, const plot] table[x=i, y=best]
+    {figures/mirror-planar.dat};
+  \addplot[bookpitfall, dashed, thick, domain=0:30.5, samples=2]
+    {\mirPlanarBound};
+  \node[font=\scriptsize, anchor=west] at (axis cs:6.2,4.1)
+    {$f(x_i)$};
+  \node[font=\scriptsize, bookaccent, anchor=west]
+    at (axis cs:0.8,0.8) {best value so far};
+  \node[font=\scriptsize, bookpitfall, anchor=south east]
+    at (axis cs:30,1.9) {$RG/\sqrt k$};
+\end{axis}
+\end{tikzpicture}
+\caption{The subgradient method of \cref{mirror:ex:planar-bound} with
+the constant step $1/\sqrt k$ for $k=\mirPlanarK$ steps: the values
+$f(x_i)$ (black dots, joined by a grey line), the best value so far
+(blue) and the bound $RG/\sqrt k\approx\mirPlanarBound$ of
+\cref{mirror:thm:subgradient}(i) (dashed red).}
+\label{mirror:fig:planar-values}
+\end{figure}
+
+\bookroom{9.5cm}
+\begin{pitfall}[A constant step that does not depend on $k$ does not
+converge]
+\pagelabel{mirror:pit:constant}
+Let $f(y)=\abs y$ on $X=\R$, with $\xs=0$, and use the same step
+$\eta>0$ at every iteration, from $x_0=\frac\eta2$. Then
+$g_0=1$ and $x_1=\frac\eta2-\eta=-\frac\eta2$; then $g_1=-1$ and
+$x_2=-\frac\eta2+\eta=\frac\eta2=x_0$. The iterates jump for ever
+between $\frac\eta2$ and $-\frac\eta2$ (\cref{mirror:fig:constant}),
+and $f(x_i)=\frac\eta2$ for all $i$: the method does not converge,
+however many steps are made. This agrees
+with~\eqref{mirror:eq:two-terms}: here $R=\frac\eta2$, $G=1$, and the
+bound $\frac{R^2}{2k\eta}+\frac{G^2\eta}2=\frac\eta{8k}+\frac\eta2$
+tends to $\frac\eta2$, not to $0$. The term $\frac{G^2\eta}2$ can only
+be made small by a small step: in \cref{mirror:thm:subgradient}(i) the
+step $R/(G\sqrt k)$ is small because $k$ is large, and in (ii) the
+steps tend to $0$. For a smooth function a constant step $\frac1L$
+works (\cref{descent:thm:convex}), because the gradient itself becomes
+small near a minimizer; the subgradients $\pm1$ of $\abs y$ do not.
+\end{pitfall}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=8.6cm, height=4.2cm, xmin=-1.3, xmax=1.3, ymin=-0.12,
+    ymax=1.0, axis lines=middle, xlabel={$y$},
+    xtick={-0.5,0.5}, xticklabels={$-\frac\eta2$,$\frac\eta2$},
+    ytick={0.5}, yticklabels={$\frac\eta2$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=3]
+  \addplot[black, very thick, domain=-1.3:0] {-x};
+  \addplot[black, very thick, domain=0:1.3] {x};
+  \addplot[only marks, mark=*, mark size=1.8pt, bookaccent]
+    coordinates {(0.5,0.5) (-0.5,0.5)};
+  \draw[bookaccent, thick, -{Stealth[length=4pt]}]
+    (axis cs:0.45,0.56) to[bend right=25] (axis cs:-0.45,0.56);
+  \draw[bookaccent, thick, -{Stealth[length=4pt]}]
+    (axis cs:-0.45,0.44) to[bend right=25] (axis cs:0.45,0.44);
+  \node[font=\scriptsize, bookaccent, anchor=west]
+    at (axis cs:0.55,0.45) {$x_0=x_2=\dots$};
+  \node[font=\scriptsize, bookaccent, anchor=east]
+    at (axis cs:-0.55,0.45) {$x_1=x_3=\dots$};
+  \node[font=\scriptsize, anchor=west] at (axis cs:0.95,0.85)
+    {$\abs y$};
+\end{axis}
+\end{tikzpicture}
+\caption{The subgradient method on $\abs y$ (black) with a constant
+step $\eta$, started at $\frac\eta2$: the iterates (blue dots)
+alternate between $\frac\eta2$ and $-\frac\eta2$, as the two blue
+arrows show, and the value stays equal to $\frac\eta2$.}
+\label{mirror:fig:constant}
+\end{figure}
+
+\begin{example}[The three bounds against a run]
+\label{mirror:ex:rates}
+Let $A$ be a matrix with $\mirRatesM$ rows $a_1,\dots,a_{\mirRatesM}$
+and $n=\mirRatesN$ columns, with independent standard normal entries
+drawn by the script \texttt{tools/mirror\_data.py}, let
+$\tilde x\in\R^n$ be drawn in the same way, $b=A\tilde x$, and
+\[
+  f(x)=\frac1{\mirRatesM}\sum_{j=1}^{\mirRatesM}
+  \abs{\inner{a_j}x-b_j},\qquad X=\R^n .
+\]
+Then $f\ge0=f(\tilde x)$, so $\fs=0$ and $\xs=\tilde x$ is a minimizer
+(the only one, because $A$ has rank $n$: $f(x)=0$ forces
+$A(x-\tilde x)=0$). Let $s_j=\sign(\inner{a_j}x-b_j)$, with
+$\sign(0)=0$. For every $y$,
+$\abs{\inner{a_j}y-b_j}\ge s_j(\inner{a_j}y-b_j)
+=\abs{\inner{a_j}x-b_j}+\inner{s_ja_j}{y-x}$, so $s_ja_j$ is a
+subgradient at $x$ of the term number $j$. Adding these
+$\mirRatesM$ inequalities and dividing by $\mirRatesM$ gives
+$f(y)\ge f(x)+\inner{\frac1{\mirRatesM}\sum_js_ja_j}{y-x}$: the
+vector $\frac1{\mirRatesM}\sum_js_ja_j$ is a subgradient of $f$ at
+$x$. By the triangle inequality and $\abs{s_j}\le1$, its norm is at
+most
+$G=\frac1{\mirRatesM}\sum_j\norm{a_j}\approx\mirRatesG$. With $x_0=0$,
+$R=\norm{\tilde x}\approx\mirRatesR$. \Cref{mirror:fig:rates} shows
+three runs of $k=\mirRatesK$ steps. With the constant step of
+\cref{mirror:thm:subgradient}(i) for this $k$, the bound is
+$RG/\sqrt k\approx\mirRatesBoundA$, and the run gives
+$f^{\mathrm{best}}_k\approx\mirRatesBestA$ and
+$f(\bar x_k)\approx\mirRatesAvgA$. With the decreasing step of (ii),
+the bound is $\mirRatesBoundB$, and the run gives
+$f^{\mathrm{best}}_k\approx\mirRatesBestB$ and
+$f(\hat x_k)\approx\mirRatesAvgB$. The third run uses the step of
+\cref{mirror:prop:polyak} below.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=10cm, height=6.6cm, xmin=1, xmax=3000,
+    ymin=1e-4, ymax=400, xlabel={number of steps $j$},
+    ylabel={error}, tick label style={font=\scriptsize},
+    label style={font=\small}, clip=true,
+    legend pos=outer north east, legend cell align=left,
+    legend style={font=\scriptsize, draw=none}]
+  \addplot[bookaccent, very thick] table[x=k, y=avga]
+    {figures/mirror-rates.dat};
+  \addlegendentry{constant step: $f(\bar x_j)$}
+  \addplot[bookaccent, thick, dashed] table[x=k, y=bounda]
+    {figures/mirror-rates.dat};
+  \addlegendentry{its bound}
+  \addplot[bookexample, very thick] table[x=k, y=avgb]
+    {figures/mirror-rates.dat};
+  \addlegendentry{decreasing step: $f(\hat x_j)$}
+  \addplot[bookexample, thick, dashed] table[x=k, y=boundb]
+    {figures/mirror-rates.dat};
+  \addlegendentry{its bound}
+  \addplot[bookdef, very thick] table[x=k, y=bestc]
+    {figures/mirror-rates.dat};
+  \addlegendentry{Polyak's step: $f^{\mathrm{best}}_j$}
+  \addplot[bookdef, thick, dashed] table[x=k, y=boundc]
+    {figures/mirror-rates.dat};
+  \addlegendentry{its bound}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{The problem of \cref{mirror:ex:rates}, both axes
+logarithmic; $\fs=0$, so the error is the value of $f$. Solid: errors
+measured on the runs; dashed, in the same colour: the proved bound.
+Blue: constant step $R/(G\sqrt k)$ for $k=\mirRatesK$; after $j\le k$
+steps the bound~\eqref{mirror:eq:two-terms} is
+$\frac{RG}2\bigl(\frac{\sqrt k}j+\frac1{\sqrt k}\bigr)$, which equals
+$RG/\sqrt k$ at $j=k$. Orange: decreasing step, with the bound of
+\cref{mirror:thm:subgradient}(ii). Green: Polyak's step with its bound
+$RG/\sqrt j$ (\cref{mirror:prop:polyak}); the solid green curve leaves
+the picture at $j=\mirRatesPolyakOut$ (its value is then below
+$10^{-4}$) and is below $10^{-8}$ from
+$j=\mirRatesPolyakK$ on.}
+\label{mirror:fig:rates}
+\end{figure}
+
+\bookroom{5.5cm}
+The two step rules of \cref{mirror:thm:subgradient} are particular
+choices. The bound~\eqref{mirror:eq:two-terms} tends to $0$ for many
+others:
+
+\begin{corollary}[Steps that tend to zero and whose sum diverges]
+\label{mirror:cor:convergence}
+Under the hypotheses of \cref{mirror:thm:subgradient} on $f$, $X$,
+$R$ and $G$, assume that the step sizes satisfy
+\[
+  \eta_i\to0\ \text{ as }i\to\infty\qquad\text{and}\qquad
+  \sum_{i=0}^\infty\eta_i=+\infty .
+\]
+Then $f^{\mathrm{best}}_k\to\fs$ and $f(\hat x_k)\to\fs$ as
+$k\to\infty$.
+\end{corollary}
+
+\begin{proof}
+Let $S_k=\sum_{i=0}^{k-1}\eta_i$, so that $S_k\to+\infty$, and let
+$\eps>0$. Since $\eta_i\to0$, there is an index $N$ with
+$\eta_i\le\eps/G^2$ for all $i\ge N$; for these $i$,
+$G^2\eta_i^2\le\eps\,\eta_i$. Let $C=G^2\sum_{i=0}^{N-1}\eta_i^2$, a
+number that does not depend on $k$. For $k>N$,
+\[
+  G^2\sum_{i=0}^{k-1}\eta_i^2=C+\sum_{i=N}^{k-1}G^2\eta_i^2
+  \le C+\eps\sum_{i=N}^{k-1}\eta_i\le C+\eps S_k .
+\]
+By Step~0 of the proof of \cref{mirror:thm:subgradient}, both
+$f^{\mathrm{best}}_k-\fs$ and $f(\hat x_k)-\fs$ are at
+most~\eqref{mirror:eq:two-terms}, which is therefore at most
+\[
+  \frac{R^2+C+\eps S_k}{2S_k}=\frac{R^2+C}{2S_k}+\frac\eps2 .
+\]
+Since $S_k\to+\infty$, the first term is smaller than $\frac\eps2$ for
+$k$ large enough. Both errors are non-negative, because
+$f(x)\ge\fs$ for every $x\in X$. So for $k$ large enough both errors
+are in $[0,\eps]$; since $\eps>0$ was arbitrary, both tend to $0$.
+\end{proof}
+
+For instance $\eta_i=c/(i+1)^a$ with $c>0$ and $0<a\le1$ satisfies the
+two conditions. The corollary gives no rate; the choice $a=\frac12$ of
+\cref{mirror:thm:subgradient}(ii) is the one that balances the two
+terms of~\eqref{mirror:eq:two-terms}.
+
+\begin{example}[Two sequences of steps on the absolute value]
+\label{mirror:ex:convergence}
+Let $f(y)=\abs y$ on $X=\R$ and $x_0=3$, so that $R=3$ and $G=1$.
+
+(a) \emph{Steps $\eta_i=\frac1{i+1}$.} They tend to $0$ and their sum
+diverges. The iterates are $x_1=3-1=2$, $x_2=2-\frac12=1.5$,
+$x_3=1.5-\frac13\approx1.167$, and they go on decreasing until
+$x_{10}\approx\mirAbsHarmTen$; then
+$x_{11}=x_{10}-\frac1{11}\approx\mirAbsHarmEleven$ is negative, the
+subgradient becomes $-1$, and $x_{12}=x_{11}+\frac1{12}
+\approx\mirAbsHarmTwelve$. From there on the iterates cross $0$ again
+and again with shorter and shorter steps, and the corollary guarantees
+$f^{\mathrm{best}}_k\to0$. For $R=G=1$ the
+bound~\eqref{mirror:eq:two-terms} with these steps is
+$\mirHarmTen$ for $k=10$, $\mirHarmHundred$ for $k=100$ and
+$\mirHarmThousand$ for $k=1000$: it tends to $0$, but slowly, like
+$1/\log k$.
+
+(b) \emph{Steps $\eta_i=2^{-i}$.} They tend to $0$, but their sum is
+$2$: the second hypothesis fails. From $x_0=3$ the subgradient is $1$
+as long as the iterate is positive, and
+$x_i=3-(1+\frac12+\dots+2^{-(i-1)})=3-(2-2^{1-i})=1+2^{1-i}$, which is
+positive for every $i$. So $x_i\to1$ and $f(x_i)\to1\ne\fs=0$: the
+total length of the steps is $2$, and the method cannot travel the
+distance $3$ to the minimizer.
+\end{example}
+
+% =====================================================================
+\section{Two better situations}
+\label{mirror:sec:better}
+% =====================================================================
+
+The step sizes of \cref{mirror:thm:subgradient} are fixed before the
+method starts. Two additional pieces of information allow better
+steps: the minimum value $\fs$, and a strong-convexity constant.
+
+\subsection*{When the minimum value is known: Polyak's step}
+
+\paragraph{Motivation.} In some problems $\fs$ is known although no
+minimizer is: finding a point in the intersection of convex sets by
+minimizing the largest distance to the sets ($\fs=0$ when the
+intersection is not empty), or solving a system that is known to be
+consistent, as in \cref{mirror:ex:rates}. The basic
+inequality~\eqref{mirror:eq:step} with $y=\xs$ reads
+\[
+  \norm{x_{i+1}-\xs}^2\le\norm{x_i-\xs}^2
+  -2\eta_i\bigl(f(x_i)-\fs\bigr)+\eta_i^2\norm{g_i}^2 .
+\]
+The right side is a polynomial of degree two in $\eta_i$, and when
+$\fs$ is known all its coefficients except the constant term are
+known. So we can choose the step that minimizes it: the derivative
+$-2(f(x_i)-\fs)+2\eta_i\norm{g_i}^2$ vanishes at
+$\eta_i=(f(x_i)-\fs)/\norm{g_i}^2$.
+
+\begin{proposition}[Polyak's step]
+\label{mirror:prop:polyak}
+Let $(f,X)$ satisfy the standing hypotheses, and let $(x_i)$ be
+produced by the projected subgradient
+method~\eqref{mirror:eq:method} with the rule: if $f(x_i)=\fs$, stop;
+otherwise
+\[
+  \eta_i=\frac{f(x_i)-\fs}{\norm{g_i}^2} .
+\]
+\begin{enumerate}
+  \item The rule is well defined: if $f(x_i)>\fs$, then $g_i\ne0$,
+        and $\eta_i>0$.
+  \item For every minimizer $\xs$ of $f$ over $X$ and every step made,
+        \[
+          \norm{x_{i+1}-\xs}^2\le\norm{x_i-\xs}^2
+          -\frac{\bigl(f(x_i)-\fs\bigr)^2}{\norm{g_i}^2} .
+        \]
+        In particular the distance to every minimizer does not
+        increase.
+  \item Let $k\ge1$. If the method has stopped at a point $x_i$ with
+        $i\le k-1$, this point is a minimizer of $f$ over $X$.
+        Otherwise, if $G>0$ is such that $\norm{g_i}\le G$ for
+        $i=0,\dots,k-1$, then, for every minimizer $\xs$ of $f$ over
+        $X$,
+        \[
+          f^{\mathrm{best}}_k-\fs\le\frac{G\,\norm{x_0-\xs}}{\sqrt k} .
+        \]
+  \item Assume moreover that $f$ is closed, that the method never
+        stops and that $\norm{g_i}\le G$ for all $i$. Then the
+        sequence $(x_i)$ converges to a minimizer of $f$ over $X$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: (i).} If $g_i=0$, then $0\in\subd f(x_i)$, and by
+Fermat's rule (\cref{subgradients:prop:optimality}) $x_i$ minimizes
+$f$ over $\R^n$; since $x_i\in X$, this gives $f(x_i)=\fs$. So
+$f(x_i)>\fs$ implies $g_i\ne0$, and then $\eta_i$ is a quotient of two
+positive numbers.
+
+\emph{Step 2: (ii).} Insert $\eta_i=(f(x_i)-\fs)/\norm{g_i}^2$ in the
+basic inequality~\eqref{mirror:eq:step} with $y=\xs$. The last two
+terms become
+\[
+  -2\,\frac{f(x_i)-\fs}{\norm{g_i}^2}\bigl(f(x_i)-\fs\bigr)
+  +\frac{\bigl(f(x_i)-\fs\bigr)^2}{\norm{g_i}^4}\norm{g_i}^2
+  =-\frac{\bigl(f(x_i)-\fs\bigr)^2}{\norm{g_i}^2} ,
+\]
+which is the inequality of (ii). The subtracted term is non-negative;
+therefore $\norm{x_{i+1}-\xs}\le\norm{x_i-\xs}$.
+
+\emph{Step 3: (iii).} If the method stops at $x_i$, then
+$f(x_i)=\fs$ by the stopping rule, and $x_i\in X$: this point is a
+minimizer of $f$ over $X$. Otherwise the steps number $0,\dots,k-1$
+are all made. For $i\le k-1$, since $\norm{g_i}\le G$, (ii) gives
+$(f(x_i)-\fs)^2/G^2\le\norm{x_i-\xs}^2-\norm{x_{i+1}-\xs}^2$. Adding
+these inequalities for $i=0,\dots,k-1$, the right sides cancel in
+pairs as in the proof of \cref{mirror:prop:master}:
+\[
+  \frac1{G^2}\sum_{i=0}^{k-1}\bigl(f(x_i)-\fs\bigr)^2
+  \le\norm{x_0-\xs}^2-\norm{x_k-\xs}^2\le\norm{x_0-\xs}^2 .
+\]
+Each term of the sum is at least
+$(f^{\mathrm{best}}_k-\fs)^2$, because
+$f(x_i)-\fs\ge f^{\mathrm{best}}_k-\fs\ge0$. Hence
+$k\,(f^{\mathrm{best}}_k-\fs)^2\le G^2\norm{x_0-\xs}^2$, and taking
+square roots gives (iii).
+
+\emph{Step 4: (iv), the values converge.} The inequality displayed in
+Step~3 holds for every $k$, so the series of non-negative terms
+$\sum_i(f(x_i)-\fs)^2$ has bounded partial sums; therefore it
+converges, and its general term tends to $0$: $f(x_i)\to\fs$.
+
+\emph{Step 5: (iv), a limit point is a minimizer.} Fix a minimizer
+$\xs$. By (ii), $\norm{x_i-\xs}\le\norm{x_0-\xs}$ for all $i$: the
+sequence is bounded. By the Bolzano--Weierstrass theorem
+(\acml{Theorem~4.17}), a subsequence $(x_{i_j})_j$ converges to a point
+$\bar x$, and $\bar x\in X$ because $X$ is closed. Since $f$ is closed,
+$f$ is lower semicontinuous (\cref{functions:prop:closed}); therefore,
+by \cref{functions:lem:liminf} and Step~4,
+$f(\bar x)\le\liminf_jf(x_{i_j})=\fs$. So $\bar x$ is a minimizer of
+$f$ over $X$.
+
+\emph{Step 6: (iv), the whole sequence converges.} Apply (ii) to the
+minimizer $\bar x$: the sequence of numbers $\norm{x_i-\bar x}$ is
+non-increasing. A non-increasing sequence of non-negative numbers
+converges, and its limit is the limit of its subsequence
+$\norm{x_{i_j}-\bar x}$, which is $0$ by Step~5. Therefore
+$x_i\to\bar x$.
+\end{proof}
+
+Polyak's step needs neither $R$ nor $G$, only $\fs$, and its bound has
+the exact distance $\norm{x_0-\xs}$ in the place of $R$; the bound is
+the same $RG/\sqrt k$ as in \cref{mirror:thm:subgradient}(i), without
+fixing $k$ in advance.
+
+\begin{example}[Polyak's step on the planar example]
+\label{mirror:ex:polyak}
+For $f(y)=\abs{y_1}+3\abs{y_2}$ and $x_0=(3,1)$
+(\cref{mirror:ex:planar}), with $\fs=0$: $f(x_0)=6$, $g_0=(1,3)$,
+$\norm{g_0}^2=10$, so $\eta_0=\frac6{10}=0.6$ and
+\[
+  x_1=(3,1)-0.6\,(1,3)=(2.4,-0.8),\qquad f(x_1)=2.4+2.4=4.8 .
+\]
+Then $g_1=(1,-3)$, $\eta_1=\frac{4.8}{10}=0.48$ and
+$x_2=(2.4,-0.8)-0.48\,(1,-3)=(1.92,0.64)$, with
+$f(x_2)=1.92+1.92=3.84$. The values $6$, $4.8$, $3.84$ are multiplied
+by $0.8$ at each step, and this goes on: if $x_i=(a,b)$ with $a>0$ and
+$a=3\abs b$, then $f(x_i)=2a$, the step is $\eta_i=\frac{2a}{10}$, and
+$x_{i+1}=(a-\frac a5,\ b-\frac{3a}5\sign b)
+=(\frac45a,\,-\frac45b)$, because $\frac{3a}5=\frac95\abs b$ and
+$b-\frac95b=-\frac45b$. So $f(x_i)=6\cdot0.8^i$: here the error
+decreases geometrically, much faster than the bound of (iii), which
+for $k=4$ is $\sqrt{10}\sqrt{10}/\sqrt4=5$ while
+$f^{\mathrm{best}}_4=f(x_3)=6\cdot0.512=3.072$. The same happens in
+\cref{mirror:fig:rates} (green curve). A bound that holds for all
+convex functions cannot see that these two functions are
+\emph{sharp}: they grow at least linearly with the distance to the
+minimizer.
+\end{example}
+
+\begin{pitfall}[Polyak's step with a wrong value of the minimum]
+\pagelabel{mirror:pit:polyak}
+The proof of (ii) uses the exact value $\fs$. If the method is run
+with a number $\tilde f<\fs$ in its place, the step
+$(f(x_i)-\tilde f)/\norm{g_i}^2$ no longer tends to $0$ near the
+minimizer. For $f(y)=\abs y$ on $\R$ with $\tilde f=-1$ (instead of
+$\fs=0$), the step at $x_i\ne0$ is $\abs{x_i}+1$ and
+$x_{i+1}=x_i-(\abs{x_i}+1)\sign(x_i)=-\sign(x_i)$: from $x_0=\frac12$
+the iterates are $-1,1,-1,\dots$, and the error stays equal to $1$.
+\end{pitfall}
+
+\subsection*{Strongly convex functions: the rate $1/k$}
+
+\paragraph{Motivation.} For an $m$-strongly convex function
+(\cref{functions:def:strong}), the subgradient inequality has an
+additional quadratic term (\cref{subgradients:prop:strong}(i)):
+\[
+  f(\xs)\ge f(x_i)+\inner{g_i}{\xs-x_i}+\frac m2\norm{\xs-x_i}^2 .
+\]
+In the proof of the basic inequality, this term makes the distance to
+$\xs$ contract at each step, by the factor $1-m\eta_i$. The steps can
+then be taken larger, of the order of $\frac1{mi}$ instead of
+$\frac1{\sqrt i}$, and the error is of the order of $\frac1k$.
+
+\bookroom{9cm}
+\begin{theorem}[Strongly convex case]
+\label{mirror:thm:subgradient-strong}
+Let $(f,X)$ satisfy the standing hypotheses
+(\cref{mirror:def:setting}), and assume that $f$ is $m$-strongly
+convex for the Euclidean norm, with $m>0$. Then $f$ has exactly one
+minimizer $\xs$ over $X$. Let $(x_i)$ be produced by the projected
+subgradient method~\eqref{mirror:eq:method} with the steps
+\[
+  \eta_i=\frac2{m(i+1)}\qquad(i=0,1,2,\dots),
+\]
+let $k\ge1$, and let $G>0$ be such that $\norm{g_i}\le G$ for
+$i=1,\dots,k$. Then, with the weighted average
+\[
+  \tilde x_k=\sum_{i=1}^k\frac{2i}{k(k+1)}\,x_i ,
+\]
+\begin{enumerate}
+  \item $f(\tilde x_k)-\fs\le\dfrac{2G^2}{m(k+1)}$\quad and\quad
+        $\displaystyle\min_{1\le i\le k}f(x_i)-\fs\le
+        \frac{2G^2}{m(k+1)}$;
+  \item $\norm{x_{k+1}-\xs}^2\le\dfrac{4G^2}{m^2(k+1)}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The plan: a basic inequality with the factor $1-m\eta_i$; then a
+multiplication by $i$ that makes the squared distances cancel in
+pairs. We write $a_i=\norm{x_i-\xs}^2$.
+
+\emph{Step 0: uniqueness.} Let $x,y\in X$ be two minimizers of $f$
+over $X$. The point $\frac12(x+y)$ is in $X$, which is convex, and by
+\cref{functions:def:strong} with $t=\frac12$,
+\[
+  \fs\le f\bigl(\tfrac12(x+y)\bigr)\le\tfrac12f(x)+\tfrac12f(y)
+  -\frac m2\cdot\frac14\norm{x-y}^2=\fs-\frac m8\norm{x-y}^2 .
+\]
+Hence $\norm{x-y}^2\le0$ and $x=y$.
+
+\emph{Step 1: one step.} As in Steps~1 and~2 of the proof of
+\cref{mirror:lem:step}, with $y=\xs$ and $\norm{g_i}\le G$,
+\[
+  a_{i+1}\le a_i-2\eta_i\inner{g_i}{x_i-\xs}+\eta_i^2G^2
+  \qquad(1\le i\le k) .
+\]
+By \cref{subgradients:prop:strong}(i) at the point $y=\xs$,
+$\fs\ge f(x_i)+\inner{g_i}{\xs-x_i}+\frac m2a_i$, that is,
+$\inner{g_i}{x_i-\xs}\ge f(x_i)-\fs+\frac m2a_i$. Multiplying by
+$-2\eta_i<0$ and inserting,
+\[
+  a_{i+1}\le(1-m\eta_i)\,a_i-2\eta_i\bigl(f(x_i)-\fs\bigr)
+  +\eta_i^2G^2 .
+\]
+
+\emph{Step 2: the error of one iterate.} Move the error to the left
+and divide by $2\eta_i>0$:
+\[
+  f(x_i)-\fs\le\Bigl(\frac1{2\eta_i}-\frac m2\Bigr)a_i
+  -\frac1{2\eta_i}\,a_{i+1}+\frac{\eta_i}2G^2 .
+\]
+With $\eta_i=\frac2{m(i+1)}$: $\frac1{2\eta_i}=\frac{m(i+1)}4$, then
+$\frac1{2\eta_i}-\frac m2=\frac{m(i+1)}4-\frac{2m}4=\frac{m(i-1)}4$,
+and $\frac{\eta_i}2=\frac1{m(i+1)}$. So
+\[
+  f(x_i)-\fs\le\frac m4\bigl((i-1)\,a_i-(i+1)\,a_{i+1}\bigr)
+  +\frac{G^2}{m(i+1)}\qquad(1\le i\le k) .
+\]
+The first step, $i=0$, is not needed: whatever $x_0$ and $x_1$ are,
+the argument starts at $x_1$.
+
+\emph{Step 3: weights.} Multiply by $i\ge1$, and use
+$\frac i{i+1}\le1$:
+\[
+  i\bigl(f(x_i)-\fs\bigr)\le\frac m4\bigl((i-1)i\,a_i-i(i+1)\,a_{i+1}
+  \bigr)+\frac{G^2}m\qquad(1\le i\le k) .
+\]
+Put $b_i=(i-1)i\,a_i$, so that the bracket is $b_i-b_{i+1}$. Adding
+for $i=1,\dots,k$, the brackets cancel in pairs and leave
+$b_1-b_{k+1}=0-k(k+1)\,a_{k+1}$:
+\begin{equation}
+\label{mirror:eq:strong-sum}
+  \sum_{i=1}^ki\bigl(f(x_i)-\fs\bigr)+\frac m4\,k(k+1)\,a_{k+1}
+  \le\frac{kG^2}m .
+\end{equation}
+
+\emph{Step 4: (i).} Drop the term with $a_{k+1}\ge0$
+in~\eqref{mirror:eq:strong-sum} and divide by
+$\sum_{i=1}^ki=\frac{k(k+1)}2$:
+\[
+  \sum_{i=1}^k\frac{2i}{k(k+1)}\bigl(f(x_i)-\fs\bigr)
+  \le\frac{kG^2}m\cdot\frac2{k(k+1)}=\frac{2G^2}{m(k+1)} .
+\]
+The weights $\frac{2i}{k(k+1)}$ are non-negative with sum $1$. So the
+left side is at least $\min_{1\le i\le k}f(x_i)-\fs$, and, by Jensen's
+inequality (\cref{functions:prop:jensen}), at least
+$f(\tilde x_k)-\fs$. This proves (i); note that $\tilde x_k\in X$ by
+\cref{sets:lem:combinations}.
+
+\emph{Step 5: (ii).} In~\eqref{mirror:eq:strong-sum} the sum is
+non-negative, because $f(x_i)\ge\fs$. Dropping the sum,
+$\frac m4k(k+1)\,a_{k+1}\le\frac{kG^2}m$, that is,
+$a_{k+1}\le\frac{4G^2}{m^2(k+1)}$.
+\end{proof}
+
+\begin{example}[A strongly convex function with a kink]
+\label{mirror:ex:strong}
+Let $f(y)=\frac12y^2+\abs{y-1}$ on $\R$ and
+$X=[-2,2]$. The function $y\mapsto\frac12y^2$ is $1$-strongly convex
+(\cref{functions:prop:strong}: $\frac12y^2-\frac12y^2=0$ is convex) and
+adding the convex function $\abs{y-1}$ keeps
+inequality~\eqref{functions:eq:strong}; so $m=1$. At $y=1$ the
+subdifferential is $1+[-1,1]=[0,2]$, which contains $0$: $\xs=1$ and
+$\fs=\frac12$. For $y\ne1$ the derivative is $y+\sign(y-1)$, so on $X$
+all subgradients satisfy $\abs g\le2+1=3=G$. The projection on $X$
+replaces a point above $2$ by $2$ and a point below $-2$ by $-2$. With
+$\eta_i=\frac2{i+1}$ and $x_0=-2$:
+\begin{align*}
+  g_0&=-2-1=-3, & \eta_0&=2, & x_1&=\proj X(-2+6)=\proj X(4)=2,\\
+  g_1&=2+1=3, & \eta_1&=1, & x_2&=\proj X(2-3)=-1,\\
+  g_2&=-1-1=-2, & \eta_2&=\tfrac23, & x_3&=-1+\tfrac43=\tfrac13,\\
+  g_3&=\tfrac13-1=-\tfrac23, & \eta_3&=\tfrac12, &
+  x_4&=\tfrac13+\tfrac13=\tfrac23 .
+\end{align*}
+For $k=3$: $\norm{x_4-\xs}^2=\frac19\approx0.111$, and the bound (ii)
+is $\frac{4\cdot9}{1\cdot4}=9$. The weighted average is
+$\tilde x_3=\frac16(1\cdot2+2\cdot(-1)+3\cdot\frac13)=\frac16$, with
+$f(\tilde x_3)=\frac1{72}+\frac56=\frac{61}{72}$ and
+$f(\tilde x_3)-\fs=\frac{61}{72}-\frac{36}{72}=\frac{25}{72}
+\approx0.347$; the bound (i) is $\frac{2\cdot9}{1\cdot4}=4.5$.
+\end{example}
+
+\begin{example}[A run in dimension $\mirStrongN$]
+\label{mirror:ex:strong-run}
+Let $f(x)=\frac12\norm x^2+\norm{x-a}_1$ on $\R^{\mirStrongN}$, with a
+vector $a$ drawn by the script, and let $X$ be the closed ball of
+centre $0$ and radius $\rho=\norm a\approx\mirStrongRho$. As in
+\cref{mirror:ex:strong}, $m=1$. The function $f$ is a sum of functions of one coordinate each,
+$\frac12x_j^2+\abs{x_j-a_j}$, so a point that minimizes each of them
+minimizes $f$ over $\R^{\mirStrongN}$. By the computation of
+\cref{mirror:ex:strong} with $a_j$ in the place of $1$, $(\xs)_j=a_j$
+if $\abs{a_j}\le1$ (then $0\in a_j+[-1,1]$), and $(\xs)_j=\sign(a_j)$
+if $\abs{a_j}>1$ (then the derivative
+$(\xs)_j+\sign((\xs)_j-a_j)=\sign(a_j)-\sign(a_j)$ vanishes); the
+script checks that this point is in $X$, so it is the minimizer over
+$X$. The run starts at the point $x_0$ of $X$ whose coordinates are
+all equal to $\rho/\sqrt{\mirStrongN}$. A subgradient at $x$ is
+$x+s$ with $s_j=\sign(x_j-a_j)$, of norm at most
+$G=\rho+\sqrt{\mirStrongN}\approx\mirStrongG$ on $X$.
+\Cref{mirror:fig:strong} compares the run with the two bounds: after
+$k=\mirStrongK$ steps, $f(\tilde x_k)-\fs\approx\mirStrongErr$ and the
+bound (i) is $\mirStrongBound$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=9.6cm, height=5.8cm, xmin=1, xmax=2000,
+    ymin=1e-6, ymax=400, xlabel={number of steps $k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend pos=outer north east, legend cell align=left,
+    legend style={font=\scriptsize, draw=none}]
+  \addplot[bookaccent, very thick] table[x=k, y=avg]
+    {figures/mirror-strong.dat};
+  \addlegendentry{$f(\tilde x_k)-\fs$}
+  \addplot[bookaccent, thick, dashed] table[x=k, y=boundv]
+    {figures/mirror-strong.dat};
+  \addlegendentry{$2G^2/(m(k+1))$}
+  \addplot[bookexample, very thick] table[x=k, y=dist]
+    {figures/mirror-strong.dat};
+  \addlegendentry{$\norm{x_{k+1}-\xs}^2$}
+  \addplot[bookexample, thick, dashed] table[x=k, y=boundd]
+    {figures/mirror-strong.dat};
+  \addlegendentry{$4G^2/(m^2(k+1))$}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{The run of \cref{mirror:ex:strong-run}, both axes
+logarithmic. Blue: the error of the
+weighted average $\tilde x_k$ (solid) and the bound (i) of
+\cref{mirror:thm:subgradient-strong} (dashed). Orange: the squared
+distance of $x_{k+1}$ to the minimizer (solid) and the bound (ii)
+(dashed). The two dashed lines have the slope $-1$ of a rate $1/k$.}
+\label{mirror:fig:strong}
+\end{figure}
+
+\begin{remark}[Strong convexity and bounded subgradients]
+\label{mirror:rem:strong-bounded}
+The hypothesis of \cref{mirror:thm:subgradient-strong} bounds only the
+subgradients that the method uses. A bound on \emph{all} the
+subgradients at the points of $X$ forces $X$ to be bounded: if
+$x,y\in X$, $g_x\in\subd f(x)$ and $g_y\in\subd f(y)$ have norms at
+most $G$, then by \cref{subgradients:prop:strong}(ii) and the
+Cauchy--Schwarz inequality,
+\[
+  m\norm{x-y}^2\le\inner{g_x-g_y}{x-y}\le\norm{g_x-g_y}\norm{x-y}
+  \le2G\norm{x-y},
+\]
+so $\norm{x-y}\le\frac{2G}m$. A strongly convex function is never
+$G$-Lipschitz on all of $\R^n$. In practice $X$ is a ball or a box, as
+in \cref{mirror:ex:strong,mirror:ex:strong-run}, and $G$ is a bound on
+the subgradients over $X$: in \cref{mirror:ex:strong}, $X=[-2,2]$ has
+the diameter $4\le\frac{2G}m=6$.
+\end{remark}
+
+% =====================================================================
+\section{Why the rate cannot be improved}
+\label{mirror:sec:lower}
+% =====================================================================
+
+\paragraph{The question.} Is $RG/\sqrt k$ the truth, or only what our
+proof can reach? For smooth functions, \cref{ch:descent} shows that
+gradient descent is not the best method: an accelerated method reaches
+$1/k^2$ instead of $1/k$. For non-smooth functions there is no such
+gain. To state this, we must say which methods are allowed.
+
+The subgradient method started at $x_0=0$ produces points that are
+linear combinations of the subgradients received: without projection,
+$x_i=-\eta_0g_0-\dots-\eta_{i-1}g_{i-1}$. We allow every method with
+this property, whatever its coefficients, and whatever point of the
+span it outputs at the end; this is the analogue of the first-order
+methods of \cref{descent:def:first-order}.
+
+\begin{definition}[Span methods and oracles]
+\label{mirror:def:span}
+Let $f:\R^n\to\R$ be convex. A \emph{subgradient oracle} for $f$ is a
+map $\gamma:\R^n\to\R^n$ with $\gamma(x)\in\subd f(x)$ for every $x$:
+the oracle decides which subgradient is returned at each point. A
+sequence $x_0,x_1,\dots,x_k$ is produced by a \emph{span method} with
+the oracle $\gamma$ if
+\[
+  x_0=0\qquad\text{and}\qquad
+  x_i\in\spn\{\gamma(x_0),\dots,\gamma(x_{i-1})\}
+  \quad\text{for }i=1,\dots,k .
+\]
+\end{definition}
+
+The subgradient method with $X=\R^n$, $x_0=0$ and any step sizes,
+Polyak's included, is a span method. So is the projected subgradient
+method on a closed ball $X=\{x:\norm x\le R\}$ from $x_0=0$: the
+projection of a point $z$ on this ball is $z$ itself if $\norm z\le R$
+and $\frac R{\norm z}z$ otherwise (the closest point of the ball lies
+on the segment from $0$ to $z$), a multiple of $z$ in both cases, so
+the projection does not leave the span. The averages $\bar x_k$ and
+$\hat x_k$ of points of the span are again in the span.
+
+\begin{example}[A span method, and a method that is not one]
+\label{mirror:ex:span}
+In $\R^3$ let $f(x)=\max\{x_1,x_2,x_3\}$, with the oracle that returns
+$e_j$ for the smallest index $j$ at which the maximum is attained
+(this is a subgradient: $f(y)\ge y_j=f(x)+\inner{e_j}{y-x}$). At
+$x_0=0$ the three coordinates tie and the oracle returns $e_1$. The
+point $x_1=-\frac12e_1=(-\frac12,0,0)$ is allowed, because it is a
+multiple of $e_1$. At $x_1$ the maximum is $0$, attained first at the
+index $2$: the oracle returns $e_2$, and $x_2=(-\frac12,-\frac3{10},0)$
+is allowed, as a combination of $e_1$ and $e_2$. So
+$0,\ (-\frac12,0,0),\ (-\frac12,-\frac3{10},0)$ is produced by a span
+method. A method that goes from $x_0=0$ to $x_1=(-1,-1,-1)$ is
+\emph{not} a span method with this oracle: $(-1,-1,-1)$ is not a
+multiple of $e_1$.
+\end{example}
+
+\bookroom{10.5cm}
+\paragraph{The idea of the hard function.} Take $f(x)=G\max_jx_j$,
+a maximum of coordinates. At $x_0=0$ all the coordinates tie, and the
+oracle may answer with the subgradient $Ge_1$, which says nothing
+about the other coordinates. The method can then only move along
+$e_1$. If it lowers the first coordinate, the maximum is attained by
+the other coordinates, which are still $0$, and the oracle answers
+$Ge_2$. And so on: each call to the oracle reveals one new coordinate.
+After $k$ calls the method has only moved in the first $k$
+coordinates; if there is a coordinate number $k+1$, this coordinate is
+still $0$ and $f\ge0$, while the minimum of $f$ over the ball is
+negative (\cref{mirror:fig:lower}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.25]
+  \fill[bookdef!12] (0,0) -- (-1.5,0) arc (180:270:1.5) -- cycle;
+  \draw[black!70, thick] (0,0) circle (1.5);
+  \begin{scope}
+  \clip (0,0) circle (1.5);
+  \foreach \c in {-0.9,-0.45,0.9}
+    \draw[black!35, thin] (-2,\c) -- (\c,\c) -- (\c,-2);
+  \draw[black!55] (-2,0) -- (0,0) -- (0,-2);
+  \end{scope}
+  \draw[->, black!60] (-1.8,0) -- (1.9,0) node[below, font=\scriptsize]
+    {$x_1$};
+  \draw[->, black!60] (0,-1.8) -- (0,1.8) node[left, font=\scriptsize]
+    {$x_2$};
+  \draw[bookaccent, very thick] (-1.5,0) -- (1.5,0);
+  \draw[bookexample, very thick, -{Stealth[length=4pt]}] (0,0)
+    -- (0.6,0);
+  \fill (0,0) circle (0.035);
+  \fill[bookpitfall] (-1.0607,-1.0607) circle (0.04);
+  \node[font=\scriptsize, anchor=south east] at (-0.02,0.02) {$x_0$};
+  \node[font=\scriptsize, bookexample, anchor=north] at (0.42,-0.05)
+    {$\gamma(x_0)$};
+  \node[font=\scriptsize, bookpitfall, anchor=north east]
+    at (-1.07,-1.07) {$\xs$};
+  \node[font=\scriptsize, bookaccent, anchor=south] at (1.2,0.03)
+    {$E_1$};
+  \node[font=\scriptsize, bookdef!70!black] at (-0.85,-0.22) {$f<0$};
+  \node[font=\scriptsize, anchor=west] at (1.1,1.2) {$X$};
+\end{tikzpicture}
+\caption{The hard function for $k=1$ in the plane:
+$f(x)=G\max\{x_1,x_2\}$ on the disc $X$ of radius $R$. The grey
+corners are level sets of $f$ (the level set $f=0$ is the union of
+the two negative half-axes), and $f<0$ in the green quarter of the
+disc, which has the minimizer $\xs$ (red) on
+its boundary. At $x_0=0$ the oracle returns $\gamma(x_0)=Ge_1$ (orange
+arrow), so $x_1$ is on the line $E_1$ (blue), where $f\ge0$.}
+\label{mirror:fig:lower}
+\end{figure}
+
+\begin{theorem}[Lower bound for span methods]
+\label{mirror:thm:lower}
+Let $k\ge1$, $n\ge k+1$, $R>0$ and $G>0$. Let
+\[
+  X=\{x\in\R^n:\norm x\le R\},\qquad
+  f(x)=G\max_{1\le j\le k+1}x_j ,
+\]
+and let $\gamma(x)=Ge_{j(x)}$, where $j(x)$ is the smallest index
+$j\in\{1,\dots,k+1\}$ with $x_j=\max_{1\le l\le k+1}x_l$.
+\begin{enumerate}
+  \item $f$ is convex and finite on $\R^n$; every subgradient of $f$
+        at every point has Euclidean norm at most $G$; and $\gamma$
+        is a subgradient oracle for $f$.
+  \item The minimum of $f$ over $X$ is
+        $\fs=-\dfrac{RG}{\sqrt{k+1}}$, attained at
+        $\xs=-\dfrac R{\sqrt{k+1}}(e_1+\dots+e_{k+1})$, and
+        $\norm{x_0-\xs}=R$ for $x_0=0$. So $(f,X)$ satisfies the
+        standing hypotheses and the hypotheses of
+        \cref{mirror:thm:subgradient} with these $R$ and $G$.
+  \item For every sequence $x_0,\dots,x_k$ produced by a span method
+        with the oracle $\gamma$, and every point
+        $x\in\spn\{\gamma(x_0),\dots,\gamma(x_{k-1})\}$,
+        \[
+          f(x)-\fs\ge\frac{RG}{\sqrt{k+1}} .
+        \]
+        This holds in particular for $x=x_0,\dots,x_k$, for the
+        averages $\bar x_k$ and $\hat x_k$, and for
+        $f^{\mathrm{best}}_k$ in the place of $f(x)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: (i).} Each function $x\mapsto Gx_j$ is linear, so $f$,
+a maximum of finitely many convex functions, is convex
+(\cref{functions:prop:operations}(iii)) and finite. For $x,y\in\R^n$
+and every $j$, $x_j\le y_j+\abs{x_j-y_j}\le\max_ly_l+\norm{x-y}$,
+because $\abs{x_j-y_j}\le\norm{x-y}$; taking the maximum over $j$,
+$\max_jx_j-\max_ly_l\le\norm{x-y}$, and by symmetry
+$\abs{f(x)-f(y)}\le G\norm{x-y}$. So $f$ is $G$-Lipschitz on the open
+convex set $\R^n$; therefore, by \cref{subgradients:prop:lipschitz},
+every subgradient of $f$ has Euclidean norm at most $G$. Finally let
+$x\in\R^n$ and $j=j(x)$, so that $f(x)=Gx_j$. For every $y$,
+\[
+  f(y)\ge Gy_j=Gx_j+G(y_j-x_j)=f(x)+\inner{Ge_j}{y-x},
+\]
+so $\gamma(x)=Ge_j\in\subd f(x)$.
+
+\emph{Step 2: (ii).} Let $x\in X$. The largest of the numbers
+$x_1,\dots,x_{k+1}$ is at least their mean, and by the Cauchy--Schwarz
+inequality applied to the vectors $(1,\dots,1)$ and
+$(x_1,\dots,x_{k+1})$ of $\R^{k+1}$,
+\[
+  \max_{1\le j\le k+1}x_j\ge\frac1{k+1}\sum_{j=1}^{k+1}x_j
+  \ge-\frac1{k+1}\sqrt{k+1}\,\Bigl(\sum_{j=1}^{k+1}x_j^2\Bigr)^{1/2}
+  \ge-\frac{\norm x}{\sqrt{k+1}}\ge-\frac R{\sqrt{k+1}} .
+\]
+Hence $f(x)\ge-RG/\sqrt{k+1}$ on $X$. The point $\xs$ of the statement
+has its first $k+1$ coordinates equal to $-R/\sqrt{k+1}$ and the others
+equal to $0$: $\norm{\xs}^2=(k+1)\frac{R^2}{k+1}=R^2$, so $\xs\in X$
+and $\norm{0-\xs}=R$, and $f(\xs)=-RG/\sqrt{k+1}$. So $\xs$ is a
+minimizer and $\fs=-RG/\sqrt{k+1}$. The standing hypotheses hold: $f$
+is finite and convex, $X$ is a non-empty closed convex set, $\subd
+f(x)\ne\varnothing$ everywhere by (i), and a minimizer exists.
+
+\emph{Step 3: each call reveals at most one coordinate.} Let
+$E_0=\{0\}$ and $E_i=\spn\{e_1,\dots,e_i\}$ for $1\le i\le k+1$, so
+that $E_0\subset E_1\subset\dots\subset E_{k+1}$.
+
+\emph{Claim A: if $0\le i\le k$ and $x\in E_i$, then
+$\gamma(x)\in E_{i+1}$.} The coordinates of $x$ with index
+$i+1,\dots,k+1$ are $0$, and there is at least one such index because
+$i+1\le k+1$. If the maximum of the first $k+1$ coordinates of $x$ is
+attained at an index $j\le i$, then $j(x)\le i$. Otherwise this maximum
+is attained only among the coordinates $i+1,\dots,k+1$, which are all
+equal, and the smallest such index is $j(x)=i+1$. In both cases
+$j(x)\le i+1$, that is, $\gamma(x)=Ge_{j(x)}\in E_{i+1}$.
+
+\emph{Claim B: $x_i\in E_i$ for $0\le i\le k$.} By induction on $i$.
+For $i=0$, $x_0=0\in E_0$. Let $1\le i\le k$ and assume
+$x_l\in E_l$ for all $l\le i-1$. By Claim~A,
+$\gamma(x_l)\in E_{l+1}\subset E_i$ for all $l\le i-1$. The point $x_i$
+is a linear combination of $\gamma(x_0),\dots,\gamma(x_{i-1})$;
+therefore $x_i\in E_i$.
+
+\emph{Step 4: (iii).} By Claims~B and~A,
+$\gamma(x_l)\in E_{l+1}\subset E_k$ for $l=0,\dots,k-1$. Let $x$ be in
+the span of these $k$ vectors: $x\in E_k$, so the coordinate number
+$k+1$ of $x$ is $0$, and $f(x)\ge G\cdot0=0$, because $f(x)$ is $G$
+times the largest of the first $k+1$ coordinates. With (ii),
+$f(x)-\fs\ge0+RG/\sqrt{k+1}$. Each of the points $x_0,\dots,x_k$ is in
+this span ($x_0=0$, and $x_i$ is a combination of
+$\gamma(x_0),\dots,\gamma(x_{i-1})$), and $\bar x_k$, $\hat x_k$ are
+linear combinations of $x_0,\dots,x_{k-1}$; so the bound applies to
+all of them, and to
+$f^{\mathrm{best}}_k=\min_{i\le k-1}f(x_i)$.
+\end{proof}
+
+\begin{example}[The subgradient method on the hard function]
+\label{mirror:ex:lower}
+Let us run the method of \cref{mirror:thm:subgradient}(i) on the
+function of \cref{mirror:thm:lower}, with $x_0=0$ and the step
+$\eta=R/(G\sqrt k)$. The oracle gives $\gamma(x_0)=Ge_1$, so
+$x_1=-\eta Ge_1=-\frac R{\sqrt k}e_1$. The largest of the first $k+1$
+coordinates of $x_1$ is $0$, attained first at the index $2$:
+$\gamma(x_1)=Ge_2$ and $x_2=-\frac R{\sqrt k}(e_1+e_2)$. In the same
+way
+\[
+  x_i=-\frac R{\sqrt k}(e_1+\dots+e_i)\qquad(0\le i\le k),
+\]
+with $\norm{x_i}=R\sqrt{i/k}\le R$, so that the projection never acts.
+For $i\le k$ the coordinate $k+1$ of $x_i$ is $0$ and the others are
+non-positive: $f(x_i)=0$, and $f(x_i)-\fs=RG/\sqrt{k+1}$ for every
+$i\le k$, exactly the lower bound. For $k=3$, $R=G=1$: the error after
+three steps is $\frac1{\sqrt4}=0.5$, and the upper bound is
+$\frac1{\sqrt3}\approx0.577$. One more step would give
+$x_{k+1}=\xs\sqrt{(k+1)/k}$ before projection, and the projection of
+this point is $\xs$: the method needs $k+1$ steps, one for each
+coordinate, and then it is at the minimizer.
+\Cref{mirror:fig:lower-run} shows the error for $k=1,\dots,100$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=8.5cm, height=4.6cm, xmin=1, xmax=100,
+    ymin=0.08, ymax=1.3, xlabel={$k$},
+    ytick={0.1,0.2,0.5,1}, yticklabels={$0.1$,$0.2$,$0.5$,$1$},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[bookpitfall, thick, dashed] table[x=k, y=upper]
+    {figures/mirror-lower.dat};
+  \addplot[bookdef, thick] table[x=k, y=lower]
+    {figures/mirror-lower.dat};
+  \addplot[only marks, mark=*, mark size=0.9pt, bookaccent]
+    table[x=k, y=err] {figures/mirror-lower.dat};
+  \node[font=\scriptsize, bookpitfall, anchor=south west]
+    at (axis cs:6,0.42) {$RG/\sqrt k$};
+  \node[font=\scriptsize, bookdef, anchor=north east]
+    at (axis cs:9,0.3) {$RG/\sqrt{k+1}$};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{\Cref{mirror:ex:lower} for $R=G=1$, both axes logarithmic:
+the error $f^{\mathrm{best}}_k-\fs$ of the projected subgradient method
+after $k$ steps on the hard function of \cref{mirror:thm:lower} for
+the same $k$ (blue dots, one function for each $k$), the lower bound
+$RG/\sqrt{k+1}$ (green) and the upper bound $RG/\sqrt k$ (dashed red).
+The dots are on the green curve.}
+\label{mirror:fig:lower-run}
+\end{figure}
+
+\begin{intuition}
+For every number of steps $k$ there is a problem, in dimension $k+1$,
+on which every span method has an error at least $RG/\sqrt{k+1}$ after
+$k$ steps, while \cref{mirror:thm:subgradient}(i) guarantees an error
+at most $RG/\sqrt k$ on every problem. The ratio of the two bounds is
+$\sqrt{k/(k+1)}$, between $0.7$ and $1$. So no span method has a
+guarantee of the form $c\,RG/\sqrt k$ for all problems and all $k$
+with a constant $c<1$, and none has a guarantee that decreases faster
+than $1/\sqrt k$: averaging differently, changing the step sizes or
+adding momentum cannot help in general. Faster rates need more
+hypotheses (strong convexity, \cref{mirror:thm:subgradient-strong};
+smoothness, \cref{ch:descent}; a structure $f=$ smooth $+$ simple,
+\cref{ch:proximal}).
+\end{intuition}
+
+\begin{pitfall}[What the lower bound does not say]
+\pagelabel{mirror:pit:lower}
+Three hypotheses of \cref{mirror:thm:lower} matter.
+
+\emph{The dimension.} The theorem needs $n\ge k+1$: the hard function
+uses one new coordinate per step. In a fixed dimension $n$, methods
+that are not span methods converge much faster once $k$ is larger than
+$n$. In dimension $1$, bisection divides the error bound by $2$ at each
+step (\cref{mirror:exr:bisection}). In dimension $n$, Bubeck,
+Theorem~2.1, proves that the centre of gravity method has an error at
+most $2B(1-\frac1e)^{k/n}$ after $k$ steps, for a continuous convex
+function with values in $[-B,B]$ on a compact convex set with
+non-empty interior; each step of that method computes the centre of
+gravity of a convex set, which is expensive. The bound $RG/\sqrt k$ is
+the right one when the dimension is large compared with the number of
+steps, the usual situation in machine learning.
+
+\emph{The oracle.} The theorem is about one function \emph{and one
+oracle}, which returns the least informative subgradient at each tie.
+With another oracle the same function can be easy: the vector
+$\frac G{k+1}(e_1+\dots+e_{k+1})$ is also a subgradient of $f$ at
+$0$ (it is the mean of the subgradients $Ge_j$, and $\subd f(0)$ is
+convex by \cref{subgradients:prop:closed-convex}), and it points
+exactly from $\xs$ to $0$. A guarantee for a method must hold for
+every subgradient that may be returned, so the lower bound applies.
+
+\emph{The class of functions.} The hard function is neither smooth
+nor strongly convex, and the bound says nothing about these classes.
+\end{pitfall}
+
+% =====================================================================
+\section{Bregman divergences}
+\label{mirror:sec:bregman}
+% =====================================================================
+
+\paragraph{Motivation: the Euclidean step is a choice.} The lower bound
+closes the question of the rate; what remains is the constant $RG$.
+Both $R$ and $G$ are measured with the Euclidean norm, and for some
+problems this is a poor choice. Let $f$ be convex on the simplex
+$\simplex n$ with subgradients whose coordinates are all between $-1$
+and $1$ (losses between $-1$ and $1$, say). Such a subgradient can be
+the vector $(1,\dots,1)$, whose Euclidean norm is $\sqrt n$: the best
+Euclidean constant is $G=\sqrt n$, although $\norm g_\infty\le1$
+(\cref{subgradients:ex:lipschitz} met the same factor). To use the
+bound $\norm g_\infty\le1$ we need a method whose analysis measures the
+subgradients with $\norm\cdot_\infty$, and therefore the points with
+the norm $\norm\cdot_1$, of which $\norm\cdot_\infty$ is the dual
+(\cref{subgradients:ex:dual-norms}(b)).
+
+The place where the Euclidean norm enters the method is seen by
+writing the step as a minimization.
+
+\bookroom{4.5cm}
+\begin{lemma}[The projected subgradient step as a minimization]
+\label{mirror:lem:prox-form}
+Let $X\subset\R^n$ be a non-empty closed convex set, $x_i\in X$,
+$g_i\in\R^n$ and $\eta_i>0$. The point $\proj X(x_i-\eta_ig_i)$ is the
+unique minimizer over $X$ of
+\[
+  z\longmapsto\eta_i\inner{g_i}z+\frac12\norm{z-x_i}^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Expanding the square of the norm of $(z-x_i)+\eta_ig_i$,
+\[
+  \frac12\norm{z-(x_i-\eta_ig_i)}^2
+  =\frac12\norm{z-x_i}^2+\eta_i\inner{g_i}{z-x_i}
+  +\frac{\eta_i^2}2\norm{g_i}^2
+  =\Bigl(\eta_i\inner{g_i}z+\frac12\norm{z-x_i}^2\Bigr)+c ,
+\]
+where $c=-\eta_i\inner{g_i}{x_i}+\frac{\eta_i^2}2\norm{g_i}^2$ does not
+depend on $z$. So the function of the statement and
+$z\mapsto\frac12\norm{z-(x_i-\eta_ig_i)}^2$ have the same minimizers
+over $X$. The second one has exactly one minimizer over $X$, the
+projection of $x_i-\eta_ig_i$ on $X$, by the definition of the
+projection (\acml{Proposition~11.11}(i)).
+\end{proof}
+
+\begin{example}[The lemma on an interval]
+\label{mirror:ex:prox-form}
+Let $X=[0,1]\subset\R$, $x_i=\frac12$ and $\eta_i=\frac12$. For
+$g_i=2$ the function of the lemma is
+$q(z)=z+\frac12(z-\frac12)^2$, with $q'(z)=z+\frac12>0$ on $[0,1]$: it
+is increasing, its minimizer over $X$ is $0$, and indeed
+$\proj X(\frac12-\frac12\cdot2)=\proj X(-\frac12)=0$. For
+$g_i=-\frac25$ the function is $q(z)=-\frac15z+\frac12(z-\frac12)^2$,
+with $q'(z)=z-\frac7{10}$, which vanishes at $z=\frac7{10}\in X$; and
+$\proj X(\frac12+\frac15)=\frac7{10}$: no projection is needed.
+\end{example}
+
+\begin{intuition}
+The step minimizes a compromise. The term $\eta_i\inner{g_i}z$ is,
+up to a constant and the factor $\eta_i$, the affine minorant
+$f(x_i)+\inner{g_i}{z-x_i}$ of $f$: it asks to go far in the direction
+$-g_i$. The term $\frac12\norm{z-x_i}^2$ asks to stay near $x_i$,
+where the minorant is a good description of $f$. The Euclidean norm is
+in this second term only. Mirror descent keeps the first term and
+replaces $\frac12\norm{z-x_i}^2$ by another measure of how far $z$ is
+from $x_i$.
+\end{intuition}
+
+Which measures can be used? The squared distance
+$\frac12\norm{z-y}^2$ is what remains of the function
+$\Phi=\frac12\norm\cdot^2$ at $z$ when its tangent at $y$ is
+subtracted: $\frac12\norm z^2-\frac12\norm y^2-\inner y{z-y}
+=\frac12\norm z^2-\inner yz+\frac12\norm y^2=\frac12\norm{z-y}^2$. The
+same construction makes sense for any differentiable convex function.
+
+\begin{definition}[Bregman divergence]
+\label{mirror:def:bregman}
+Let $\Phi:\R^n\to\Rx$ be a proper convex function such that the
+interior $U=\intr\dom\Phi$ of its domain is not empty, and assume that
+$\Phi$ is differentiable on $U$. The \emph{Bregman divergence} of
+$\Phi$ is the function
+\[
+  D_\Phi(x,y)=\Phi(x)-\Phi(y)-\inner{\nabla\Phi(y)}{x-y},
+  \qquad x\in\dom\Phi,\ y\in U .
+\]
+\end{definition}
+
+\bookroom{10.8cm}
+So $D_\Phi(x,y)$ is the vertical gap at $x$ between the graph of
+$\Phi$ and its tangent plane at $y$ (\cref{mirror:fig:bregman}). The
+two arguments play different roles: the gradient is taken at the
+second one, which must be in the open set $U$; the first one may be
+any point of the domain, on its boundary too.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=6.9cm, height=5.6cm, xmin=0, xmax=4.4, ymin=-1.1,
+    ymax=6.3, xlabel={$t$}, xtick={1,2,4}, ytick={0,2,4,6},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=121]
+  \addplot[black, very thick, domain=0.001:4.4] {x*ln(x)};
+  \addplot[bookaccent, thick, domain=0:4.4] {1.3863+1.6931*(x-2)};
+  \draw[bookpitfall, very thick] (axis cs:4,4.7726) -- (axis cs:4,5.5452);
+  \draw[bookexample, very thick] (axis cs:1,-0.3069) -- (axis cs:1,0);
+  \addplot[only marks, mark=*, mark size=1.5pt] coordinates
+    {(2,1.3863)};
+  \node[font=\scriptsize, anchor=east] at (axis cs:3.0,5.3)
+    {$t\log t$};
+  \node[font=\scriptsize, bookaccent, anchor=north west]
+    at (axis cs:2.3,1.75) {tangent at $2$};
+  \node[font=\scriptsize, bookpitfall, anchor=east]
+    at (axis cs:4.35,2.6) {$D_\Phi(4,2)$};
+  \draw[bookpitfall, thin] (axis cs:4,2.95) -- (axis cs:4,4.7);
+  \node[font=\scriptsize, bookexample, anchor=south]
+    at (axis cs:0.95,0.75) {$D_\Phi(1,2)$};
+  \draw[bookexample, thin] (axis cs:0.95,0.8) -- (axis cs:0.99,-0.1);
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=6.9cm, height=5.6cm, xmin=0, xmax=4.4, ymin=-1.1,
+    ymax=6.3, xlabel={$t$}, xtick={1,2,4}, ytick={0,2,4,6},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=121]
+  \addplot[black, very thick, domain=0.001:4.4] {x*ln(x)};
+  \addplot[bookdef, thick, domain=0:4.4] {x-1};
+  \draw[bookpitfall, very thick] (axis cs:4,3) -- (axis cs:4,5.5452);
+  \draw[bookexample, very thick] (axis cs:2,1) -- (axis cs:2,1.3863);
+  \addplot[only marks, mark=*, mark size=1.5pt] coordinates {(1,0)};
+  \node[font=\scriptsize, anchor=east] at (axis cs:3.0,5.3)
+    {$t\log t$};
+  \node[font=\scriptsize, bookdef, anchor=north west]
+    at (axis cs:2.2,0.6) {tangent at $1$};
+  \node[font=\scriptsize, bookpitfall, anchor=east]
+    at (axis cs:4.35,1.75) {$D_\Phi(4,1)$};
+  \draw[bookpitfall, thin] (axis cs:4,2.1) -- (axis cs:4,2.95);
+  \node[font=\scriptsize, bookexample, anchor=south east]
+    at (axis cs:1.75,2.1) {$D_\Phi(2,1)$};
+  \draw[bookexample, thin] (axis cs:1.6,2.15) -- (axis cs:1.98,1.2);
+\end{axis}
+\end{tikzpicture}
+\caption{The Bregman divergence of $\Phi(t)=t\log t$ on $[0,+\infty)$
+is the gap between the graph (black) and a tangent. Left: tangent at
+$y=2$ (blue); the gaps at $x=1$ (orange segment) and $x=4$ (red
+segment, with a thin leader to its label) are
+$D_\Phi(1,2)\approx\mirAsymA$ and $D_\Phi(4,2)\approx\mirTriB$. Right: tangent at $y=1$ (green); the gaps
+at $x=2$ (orange) and $x=4$ (red) are $D_\Phi(2,1)\approx\mirAsymB$ and
+$D_\Phi(4,1)\approx\mirTriA$.}
+\label{mirror:fig:bregman}
+\end{figure}
+
+\begin{example}[Three Bregman divergences]
+\label{mirror:ex:bregman}
+(a) \emph{Squared Euclidean norm.} For $\Phi=\frac12\norm\cdot^2$,
+$\dom\Phi=U=\R^n$ and $\nabla\Phi(y)=y$; by the computation made before
+\cref{mirror:def:bregman}, $D_\Phi(x,y)=\frac12\norm{x-y}^2$.
+
+(b) \emph{A quadratic form.} Let $Q$ be a symmetric positive definite
+matrix and $\Phi(x)=\frac12\inner x{Qx}$, convex by
+\cref{functions:prop:differentiable}, with $\nabla\Phi(y)=Qy$. Then
+\begin{align*}
+  D_\Phi(x,y)&=\tfrac12\inner x{Qx}-\tfrac12\inner y{Qy}
+   -\inner{Qy}{x-y}\\
+  &=\tfrac12\inner x{Qx}-\inner{Qy}x+\tfrac12\inner y{Qy}
+  =\tfrac12\inner{x-y}{Q(x-y)} ,
+\end{align*}
+where the last equality expands $\inner{x-y}{Q(x-y)}$ and uses
+$\inner x{Qy}=\inner{Qx}y=\inner{Qy}x$ (symmetry of $Q$).
+
+(c) \emph{Entropy.} Let $\varphi(t)=t\log t$ for $t>0$ and
+$\varphi(0)=0$, and
+\begin{equation}
+\label{mirror:eq:entropy}
+  \Phi(x)=\sum_{j=1}^n\varphi(x_j)\ \text{ if all }x_j\ge0,\qquad
+  \Phi(x)=+\infty\ \text{ otherwise.}
+\end{equation}
+Here $\dom\Phi$ is the closed orthant $\{x:x_j\ge0\text{ for all
+}j\}$, $U$ is the open orthant $\{x:x_j>0\text{ for all }j\}$, and for
+$y\in U$, $\frac{\partial\Phi}{\partial y_j}(y)=\log y_j+1$. That
+$\Phi$ is convex is checked in \cref{mirror:prop:entropy-step}. For
+$x\in\dom\Phi$ and $y\in U$, with the convention $0\log0=0$,
+\begin{align*}
+  D_\Phi(x,y)&=\sum_jx_j\log x_j-\sum_jy_j\log y_j
+   -\sum_j(\log y_j+1)(x_j-y_j)\\
+  &=\sum_jx_j\log x_j-\sum_jx_j\log y_j-\sum_jx_j+\sum_jy_j
+  =\sum_jx_j\log\frac{x_j}{y_j}-\sum_jx_j+\sum_jy_j ,
+\end{align*}
+where the terms $\mp y_j\log y_j$ cancelled. When $x$ and $y$ are both
+in the simplex, $\sum_jx_j=\sum_jy_j=1$ and
+\[
+  D_\Phi(x,y)=\sum_jx_j\log\frac{x_j}{y_j}=\KL xy ,
+\]
+the Kullback--Leibler divergence (\cref{conjugates:ex:pinsker}). For
+$n=1$: $D_\Phi(x,y)=x\log\frac xy-x+y$, the gaps of
+\cref{mirror:fig:bregman}; for instance
+$D_\Phi(1,2)=\log\frac12-1+2=1-\log2\approx\mirAsymA$.
+\end{example}
+
+\begin{proposition}[First properties]
+\label{mirror:prop:bregman-basic}
+Let $\Phi$, $U$ and $D_\Phi$ be as in \cref{mirror:def:bregman}, and
+let $y\in U$.
+\begin{enumerate}
+  \item $D_\Phi(x,y)\ge0$ for every $x\in\dom\Phi$, and
+        $D_\Phi(y,y)=0$.
+  \item The function $x\mapsto D_\Phi(x,y)$, extended by $+\infty$
+        outside $\dom\Phi$, is convex; it is differentiable on $U$,
+        with gradient $\nabla\Phi(x)-\nabla\Phi(y)$ at $x\in U$.
+  \item If $\ell(x)=\inner wx+c$ is an affine function, then
+        $D_{\Phi+\ell}=D_\Phi$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(i)} Since $\Phi$ is convex and differentiable at the interior
+point $y$ of its domain, $\nabla\Phi(y)\in\subd\Phi(y)$
+(\cref{subgradients:prop:differentiable}(i)). By
+\cref{subgradients:def:subgradient},
+$\Phi(x)\ge\Phi(y)+\inner{\nabla\Phi(y)}{x-y}$ for all $x$, which is
+$D_\Phi(x,y)\ge0$. And $D_\Phi(y,y)=\Phi(y)-\Phi(y)-0=0$.
+
+\emph{(ii)} For fixed $y$,
+$D_\Phi(x,y)=\Phi(x)-\inner{\nabla\Phi(y)}x+c_y$ with
+$c_y=-\Phi(y)+\inner{\nabla\Phi(y)}y$: the sum of the convex function
+$\Phi$ and of an affine function of $x$. So this function is convex
+(\cref{functions:prop:operations}(i)), and on $U$ its gradient is
+$\nabla\Phi(x)-\nabla\Phi(y)$.
+
+\emph{(iii)} The function $\Phi+\ell$ has the same domain as $\Phi$,
+is convex and differentiable on $U$ with
+$\nabla(\Phi+\ell)(y)=\nabla\Phi(y)+w$. Hence
+\[
+  D_{\Phi+\ell}(x,y)=D_\Phi(x,y)+\bigl(\inner wx+c\bigr)
+  -\bigl(\inner wy+c\bigr)-\inner w{x-y}=D_\Phi(x,y) .
+  \qedhere
+\]
+\end{proof}
+
+\begin{example}[The three properties for $t\log t$]
+\label{mirror:ex:bregman-basic}
+Let $\Phi(t)=t\log t$ on $[0,+\infty)$, with
+$D_\Phi(x,y)=x\log\frac xy-x+y$ (\cref{mirror:ex:bregman}(c)).
+(i) The four gaps of \cref{mirror:fig:bregman} are positive, and
+$D_\Phi(2,2)=2\log1-2+2=0$. (ii) For $y=2$, the function
+$x\mapsto x\log\frac x2-x+2$ has the derivative
+$\log\frac x2=\Phi'(x)-\Phi'(2)$ and the second derivative
+$\frac1x>0$: it is convex, with its minimum $0$ at $x=2$. (iii) Let
+$\ell(t)=5t-3$ and $\tilde\Phi=\Phi+\ell$. Then $\tilde\Phi(1)=2$,
+$\tilde\Phi(2)=2\log2+7$ and $\tilde\Phi'(2)=\log2+1+5$, so
+\[
+  D_{\tilde\Phi}(1,2)=2-(2\log2+7)-(\log2+6)(1-2)=1-\log2
+  =D_\Phi(1,2) .
+\]
+\end{example}
+
+\begin{pitfall}[A Bregman divergence is not a distance]
+\pagelabel{mirror:pit:distance}
+$D_\Phi$ is non-negative and vanishes when its two arguments are
+equal, but two properties of a distance fail in general. Take
+$\Phi(t)=t\log t$ in dimension $1$ (\cref{mirror:ex:bregman}(c),
+\cref{mirror:fig:bregman}), for which
+$D_\Phi(x,y)=x\log\frac xy-x+y$.
+
+\emph{No symmetry.} $D_\Phi(1,2)=1-\log2\approx\mirAsymA$, while
+$D_\Phi(2,1)=2\log2-2+1=2\log2-1\approx\mirAsymB$.
+
+\emph{No triangle inequality.}
+$D_\Phi(4,1)=4\log4-3\approx\mirTriA$ is larger than
+$D_\Phi(4,2)+D_\Phi(2,1)\approx\mirTriB+\mirTriC=\mirTriSum$.
+
+The Euclidean case $\frac12\norm{x-y}^2$ is symmetric, but it does not
+satisfy the triangle inequality either: on $\R$,
+$\frac12(2-0)^2=2>\frac12+\frac12$. What replaces the triangle
+inequality in the proofs is an identity.
+\end{pitfall}
+
+\begin{proposition}[Three-point identity]
+\label{mirror:prop:three-points}
+Let $\Phi$, $U$ and $D_\Phi$ be as in \cref{mirror:def:bregman}. For
+all $x\in\dom\Phi$ and all $y,z\in U$,
+\[
+  D_\Phi(x,y)+D_\Phi(y,z)-D_\Phi(x,z)
+  =\inner{\nabla\Phi(z)-\nabla\Phi(y)}{x-y} .
+\]
+\end{proposition}
+
+\begin{proof}
+All the terms are finite, since $x,y,z\in\dom\Phi$ and the gradients
+are taken at $y,z\in U$. By \cref{mirror:def:bregman},
+\begin{align*}
+  D_\Phi(x,y)&=\Phi(x)-\Phi(y)-\inner{\nabla\Phi(y)}{x-y},\\
+  D_\Phi(y,z)&=\Phi(y)-\Phi(z)-\inner{\nabla\Phi(z)}{y-z},\\
+  -D_\Phi(x,z)&=-\Phi(x)+\Phi(z)+\inner{\nabla\Phi(z)}{x-z} .
+\end{align*}
+Add the three lines. The values $\Phi(x)$, $\Phi(y)$, $\Phi(z)$ cancel.
+The two terms with $\nabla\Phi(z)$ add up to
+$\inner{\nabla\Phi(z)}{(x-z)-(y-z)}=\inner{\nabla\Phi(z)}{x-y}$. So the
+sum is $\inner{\nabla\Phi(z)}{x-y}-\inner{\nabla\Phi(y)}{x-y}$, which
+is the right side of the statement.
+\end{proof}
+
+\begin{example}[The identity in two cases]
+\label{mirror:ex:three-points}
+\emph{Euclidean.} For $\Phi=\frac12\norm\cdot^2$ the identity reads
+\[
+  \tfrac12\norm{x-y}^2+\tfrac12\norm{y-z}^2-\tfrac12\norm{x-z}^2
+  =\inner{z-y}{x-y} ,
+\]
+the law of cosines in the triangle $x,y,z$
+(\cref{mirror:fig:three-points}): the right side is
+$\norm{z-y}\norm{x-y}\cos\theta$, where $\theta$ is the angle at $y$.
+With $x=(2,0)$, $y=(0,0)$, $z=(1,2)$: the left side is
+$\frac12\cdot4+\frac12\cdot5-\frac12\cdot5=2$ and the right side is
+$\inner{(1,2)}{(2,0)}=2$.
+
+\emph{Entropy.} For the function~\eqref{mirror:eq:entropy} with $n=2$
+and the points $x=(0.5,0.5)$, $y=(0.8,0.2)$, $z=(0.2,0.8)$ of the
+simplex, where $D_\Phi$ is the Kullback--Leibler divergence:
+\begin{align*}
+  D_\Phi(x,y)&=0.5\log\tfrac{0.5}{0.8}+0.5\log\tfrac{0.5}{0.2}
+    \approx\mirTpXY,\\
+  D_\Phi(y,z)&=0.8\log\tfrac{0.8}{0.2}+0.2\log\tfrac{0.2}{0.8}
+    =0.8\log4-0.2\log4=0.6\log4\approx\mirTpYZ,\\
+  D_\Phi(x,z)&=0.5\log\tfrac{0.5}{0.2}+0.5\log\tfrac{0.5}{0.8}
+    \approx\mirTpXZ ,
+\end{align*}
+so the left side is $\mirTpXY+\mirTpYZ-\mirTpXZ=\mirTpLhs$. On the
+right, $\nabla\Phi(z)-\nabla\Phi(y)
+=(\log\frac{0.2}{0.8},\log\frac{0.8}{0.2})=(-\log4,\log4)$ and
+$x-y=(-0.3,0.3)$, with inner product $0.6\log4\approx\mirTpYZ$. Note
+also $D_\Phi(y,x)\approx\mirTpYX\ne D_\Phi(x,y)$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.5]
+  \coordinate (y) at (0,0);
+  \coordinate (x) at (2,0);
+  \coordinate (z) at (1,2);
+  \draw[bookaccent, very thick] (y) -- (x);
+  \draw[bookdef, very thick] (y) -- (z);
+  \draw[bookpitfall, very thick] (x) -- (z);
+  \draw[black!70] (0.45,0) arc (0:63.43:0.45);
+  \node[font=\small] at (0.6,0.3) {$\theta$};
+  \fill (y) circle (0.04) (x) circle (0.04) (z) circle (0.04);
+  \node[font=\small, anchor=north east] at (y) {$y$};
+  \node[font=\small, anchor=north west] at (x) {$x$};
+  \node[font=\small, anchor=south] at (z) {$z$};
+  \node[font=\scriptsize, bookaccent, anchor=north] at (1.1,-0.05)
+    {$\norm{x-y}=2$};
+  \node[font=\scriptsize, bookdef, anchor=east] at (0.42,1.15)
+    {$\norm{y-z}=\sqrt5$};
+  \node[font=\scriptsize, bookpitfall, anchor=west] at (1.58,1.15)
+    {$\norm{x-z}=\sqrt5$};
+\end{tikzpicture}
+\caption{The three points of \cref{mirror:ex:three-points} in the
+Euclidean case. The identity
+$\frac12\norm{x-y}^2+\frac12\norm{y-z}^2-\frac12\norm{x-z}^2
+=\norm{z-y}\norm{x-y}\cos\theta$ involves the blue side $[y,x]$, the
+green side $[y,z]$, the red side $[x,z]$ and the angle $\theta$ at
+$y$: here $2+2.5-2.5=\sqrt5\cdot2\cdot\frac1{\sqrt5}$.}
+\label{mirror:fig:three-points}
+\end{figure}
+
+The last property is the one that brings a norm into the picture. In
+the Euclidean analysis, the bad term $\eta_i^2\norm{g_i}^2$ was paid
+for by a squared distance. A Bregman divergence can play this role if
+it dominates the square of a norm, and this is what strong convexity
+gives. The strong convexity is only needed on the constraint set $X$,
+and for the entropy this restriction is essential (see the pitfall
+below).
+
+\begin{proposition}[Strong convexity bounds the divergence from below]
+\label{mirror:prop:bregman-strong}
+Let $\Phi$, $U$ and $D_\Phi$ be as in \cref{mirror:def:bregman}, let
+$X\subset\dom\Phi$ be a convex set, $\norm\cdot$ a norm on $\R^n$ and
+$m>0$. Assume that $\Phi+\chf X$ is $m$-strongly convex for the norm
+$\norm\cdot$ (\cref{functions:def:strong}), that is, for all
+$x,y\in X$ and $t\in[0,1]$,
+\begin{equation}
+\label{mirror:eq:strong-on-X}
+  \Phi\bigl((1-t)y+tx\bigr)\le(1-t)\Phi(y)+t\Phi(x)
+  -\frac m2\,t(1-t)\norm{x-y}^2 .
+\end{equation}
+Then
+\[
+  D_\Phi(x,y)\ge\frac m2\norm{x-y}^2\qquad
+  \text{for all }x\in X\text{ and }y\in X\cap U .
+\]
+In particular, for such $x$ and $y$, $D_\Phi(x,y)=0$ only if $x=y$.
+\end{proposition}
+
+\begin{proof}
+The inequality~\eqref{mirror:eq:strong-on-X} is
+inequality~\eqref{functions:eq:strong} for the function $\Phi+\chf X$
+at two points of $X$, where $\chf X=0$ (the point $(1-t)y+tx$ is in
+$X$ because $X$ is convex); at the other pairs of points the right
+side of~\eqref{functions:eq:strong} is $+\infty$ and nothing is
+required. The idea of the proof is to let $t\to0$
+in~\eqref{mirror:eq:strong-on-X}.
+
+Let $x\in X$, $y\in X\cap U$ and $t\in(0,1)$. Subtract $\Phi(y)$ from
+both sides of~\eqref{mirror:eq:strong-on-X} and divide by $t>0$; since
+$(1-t)y+tx=y+t(x-y)$,
+\[
+  \frac{\Phi\bigl(y+t(x-y)\bigr)-\Phi(y)}t
+  \le\Phi(x)-\Phi(y)-\frac m2\,(1-t)\norm{x-y}^2 .
+\]
+As $t\to0^+$, the left side tends to $\inner{\nabla\Phi(y)}{x-y}$,
+because $\Phi$ is differentiable at $y$, and the right side tends to
+$\Phi(x)-\Phi(y)-\frac m2\norm{x-y}^2$. Therefore
+\[
+  \inner{\nabla\Phi(y)}{x-y}\le\Phi(x)-\Phi(y)-\frac m2\norm{x-y}^2,
+  \qquad\text{that is,}\qquad D_\Phi(x,y)\ge\frac m2\norm{x-y}^2 .
+\]
+If $D_\Phi(x,y)=0$, then $\norm{x-y}^2\le0$, so $x=y$.
+\end{proof}
+
+\begin{example}[Strong convexity of the three examples]
+\label{mirror:ex:bregman-strong}
+(a) For $\Phi=\frac12\norm\cdot^2$ and any convex $X$: $m=1$ for the
+Euclidean norm (\cref{functions:prop:strong}), and
+$D_\Phi(x,y)=\frac12\norm{x-y}^2$ is the bound itself.
+
+(b) For $\Phi(x)=\frac12\inner x{Qx}$ with $Q$ symmetric positive
+definite, $N(x)=\sqrt{\inner x{Qx}}$ is a norm (the Euclidean norm of
+the inner product $(x,y)\mapsto\inner x{Qy}$), and
+$D_\Phi(x,y)=\frac12N(x-y)^2$: the bound holds with $m=1$ for the norm
+$N$, with equality (\cref{mirror:exr:quadratic} studies this case).
+
+(c) For the entropy~\eqref{mirror:eq:entropy} and $X=\simplex n$: the
+function $\Phi+\chf{\simplex n}$ is the negative entropy $\psi$ of
+\cref{conjugates:sec:entropy}, which is $1$-strongly convex for the
+norm $\norm\cdot_1$ by \cref{conjugates:ex:pinsker}. The proposition
+gives $\KL xy\ge\frac12\norm{x-y}_1^2$ for $x,y\in\simplex n$ with all
+$y_j>0$: Pinsker's inequality. In \cref{mirror:ex:three-points},
+$D_\Phi(x,y)\approx\mirTpXY$ and
+$\frac12\norm{x-y}_1^2=\frac12(0.3+0.3)^2=0.18$.
+\end{example}
+
+\begin{pitfall}[The entropy is strongly convex on the simplex, not on
+the orthant]
+\pagelabel{mirror:pit:orthant}
+For the entropy~\eqref{mirror:eq:entropy} in dimension $n=1$, take
+$x=11$ and $y=10$ in the orthant $[0,+\infty)$:
+\[
+  D_\Phi(11,10)=11\log\tfrac{11}{10}-11+10\approx\mirOrthD,
+  \qquad\text{while}\qquad\tfrac12\abs{11-10}^2=\mirOrthHalf .
+\]
+So $D_\Phi(x,y)\ge\frac12\norm{x-y}_1^2$ fails on the orthant, and by
+\cref{mirror:prop:bregman-strong} the entropy is not $1$-strongly
+convex there for $\norm\cdot_1$. It is not $m$-strongly convex for any
+$m>0$ either: $\varphi''(t)=\frac1t$ tends to $0$ as $t\to+\infty$, and
+with $x=y+1$ one finds $D_\Phi(y+1,y)\to0$ as $y\to+\infty$. The
+constant $m$ of a mirror map belongs to the pair $(\Phi,X)$, with its
+norm; changing the set changes the constant.
+\end{pitfall}
+
+\bookroom{11cm}
+\Cref{mirror:fig:balls} compares, in the simplex of $\R^3$, the sets of
+the points that are close to a point $y$ for the Kullback--Leibler
+divergence and for the squared Euclidean distance. The first ones are
+not round: near a face of the simplex, where a coordinate of $y$ is
+small, they are flattened in the direction of this face. Moving a
+small coordinate is expensive for the entropy, moving a large one is
+cheap.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[scale=6.3]
+  \draw[black!70, thick] (0,0) -- (1,0) -- (0.5,0.866) -- cycle;
+  \foreach \j/\col in {0/bookaccent,1/bookexample,2/bookpitfall}
+    \draw[\col, thick] plot file {figures/mirror-kl-\j.dat};
+  \fill (\mirCentreX,\mirCentreY) circle (0.011);
+  \node[font=\scriptsize, anchor=north] at (0,-0.01) {$e_1$};
+  \node[font=\scriptsize, anchor=north] at (1,-0.01) {$e_2$};
+  \node[font=\scriptsize, anchor=south] at (0.5,0.875) {$e_3$};
+  \draw[black!60, thin] (\mirCentreX,\mirCentreY) -- (0.6,0.3);
+  \node[font=\scriptsize, anchor=west] at (0.6,0.31) {$y$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=6.3]
+  \draw[black!70, thick] (0,0) -- (1,0) -- (0.5,0.866) -- cycle;
+  \foreach \j/\col in {0/bookaccent,1/bookexample,2/bookpitfall}
+    \draw[\col, thick] plot file {figures/mirror-eu-\j.dat};
+  \fill (\mirCentreX,\mirCentreY) circle (0.011);
+  \node[font=\scriptsize, anchor=north] at (0,-0.01) {$e_1$};
+  \node[font=\scriptsize, anchor=north] at (1,-0.01) {$e_2$};
+  \node[font=\scriptsize, anchor=south] at (0.5,0.875) {$e_3$};
+  \node[font=\scriptsize, anchor=south] at (0.25,0.1) {$y$};
+\end{tikzpicture}
+\caption{The simplex $\simplex3$, drawn as a triangle with the vertices
+$e_1,e_2,e_3$, and the point $y=(0.7,0.2,0.1)$ (black dot). Left: the
+boundaries of the sets $\{p\in\simplex3:\KL py\le c\}$ for
+$c=\mirLevelA$ (blue), $c=\mirLevelB$ (orange) and $c=\mirLevelC$
+(red). Right: the boundaries of the sets
+$\{p\in\simplex3:\frac12\norm{p-y}^2\le c\}$ for the same three values
+of $c$ and the same colours; they are discs cut by the triangle. Where
+a curve follows an edge of the triangle, the set reaches this edge.}
+\label{mirror:fig:balls}
+\end{figure}
+
+% =====================================================================
+\section{Mirror descent}
+\label{mirror:sec:mirror}
+% =====================================================================
+
+We now replace $\frac12\norm{z-x_i}^2$ by $D_\Phi(z,x_i)$ in the
+minimization of \cref{mirror:lem:prox-form}. For the new step to make
+sense, the minimum must be attained at exactly one point, and this
+point must be in the open set $U$, where the next gradient of $\Phi$
+is taken. The first requirement follows from strong convexity; the
+second one is a hypothesis on the pair $(\Phi,X)$.
+
+\begin{definition}[Mirror map]
+\label{mirror:def:mirror-map}
+Let $X\subset\R^n$ be a non-empty closed convex set, $\norm\cdot$ a
+norm on $\R^n$ and $m>0$. A function $\Phi:\R^n\to\Rx$ is a
+\emph{mirror map for $X$, $m$-strongly convex for $\norm\cdot$ on
+$X$}, if
+\begin{enumerate}[label=(M\arabic*)]
+  \item $\Phi$ is proper, closed and convex, the set
+        $U=\intr\dom\Phi$ is not empty, and $\Phi$ is differentiable
+        on $U$;
+  \item $X\subset\dom\Phi$ and $X\cap U\ne\varnothing$;
+  \item $\Phi+\chf X$ is $m$-strongly convex for the norm
+        $\norm\cdot$, that is, \eqref{mirror:eq:strong-on-X} holds for
+        all $x,y\in X$ and $t\in[0,1]$.
+\end{enumerate}
+\end{definition}
+
+\begin{example}[Two mirror maps, and a function that is not one]
+\label{mirror:ex:mirror-map}
+(a) \emph{Euclidean.} Let $\Phi=\frac12\norm\cdot^2$ and let $X$ be
+any non-empty closed convex set. (M1): $\Phi$ is finite, continuous
+(hence closed), convex and differentiable, with $U=\R^n$. (M2):
+$X\subset\R^n=U$. (M3): $\Phi$ is $1$-strongly convex for the
+Euclidean norm (\cref{functions:prop:strong}),
+and~\eqref{functions:eq:strong} for $\Phi$ at two points of $X$
+is~\eqref{mirror:eq:strong-on-X}. So $\Phi$ is a mirror map for $X$,
+$1$-strongly convex for the Euclidean norm.
+
+(b) \emph{Entropy.} The function~\eqref{mirror:eq:entropy} is a mirror
+map for the simplex $\simplex n$, $1$-strongly convex for
+$\norm\cdot_1$; this is proved in \cref{mirror:prop:entropy-step}. Here
+$U$ is the open orthant, and the simplex has points outside $U$ (those
+with a coordinate equal to $0$).
+
+(c) \emph{Not a mirror map.} Let $\Phi(t)=t^4$ on $\R$ and $X=[-1,1]$.
+(M1) and (M2) hold, with $U=\R$. But
+$D_\Phi(x,0)=x^4-0-0=x^4$, and $x^4\ge\frac m2x^2$ fails for
+$0<\abs x<\sqrt{m/2}$, whatever $m>0$: by
+\cref{mirror:prop:bregman-strong}, (M3) fails for every $m$ and the
+norm $\abs\cdot$. The function is too flat at $0$.
+\end{example}
+
+\begin{lemma}[The minimization that defines a step]
+\label{mirror:lem:prox}
+Let $\Phi$ be a mirror map for $X$, $m$-strongly convex for
+$\norm\cdot$ on $X$ (\cref{mirror:def:mirror-map}). For every
+$a\in X\cap U$ and every $v\in\R^n$, the function
+\[
+  h(z)=\inner vz+D_\Phi(z,a)\quad(z\in X)
+\]
+has exactly one minimizer over $X$.
+\end{lemma}
+
+\begin{proof}
+The idea is to recognize in $h$ a closed strongly convex function and
+to apply \cref{functions:thm:strong-min}. Extend $h$ by $+\infty$
+outside $X$. By \cref{mirror:def:bregman}, for all $z\in\R^n$,
+\[
+  h(z)=\bigl(\Phi+\chf X\bigr)(z)+\ell(z),\qquad
+  \ell(z)=\inner{v-\nabla\Phi(a)}z-\Phi(a)+\inner{\nabla\Phi(a)}a ,
+\]
+where $\ell$ is an affine function.
+
+\emph{Proper.} The domain of $\Phi+\chf X$ is $X\cap\dom\Phi=X$, by
+(M2), and $X\ne\varnothing$; $\ell$ is finite. So $h$ is proper.
+
+\emph{Closed.} $\Phi$ is closed and convex by (M1). The indicator
+$\chf X$ is convex and closed, because $X$ is convex and closed
+(\cref{functions:ex:indicator-closed}). The affine function $\ell$ is
+convex and continuous, hence lower semicontinuous, hence closed
+(\cref{functions:prop:closed}). A sum of closed convex functions is
+closed (\cref{functions:prop:operations}(i)); therefore $h$ is closed.
+
+\emph{Strongly convex.} By (M3), $\Phi+\chf X$
+satisfies~\eqref{functions:eq:strong} for the norm $\norm\cdot$. The
+affine function $\ell$ satisfies
+$\ell((1-t)x+ty)=(1-t)\ell(x)+t\ell(y)$. Adding this equality
+to~\eqref{functions:eq:strong} shows that $h$
+satisfies~\eqref{functions:eq:strong}: $h$ is $m$-strongly convex for
+$\norm\cdot$.
+
+By \cref{functions:thm:strong-min}, $h$ has exactly one minimizer over
+$\R^n$. This minimizer is in $\dom h=X$, so it is the unique minimizer
+of $h$ over $X$.
+\end{proof}
+
+\begin{example}[The minimizer in two cases]
+\label{mirror:ex:prox}
+\emph{Euclidean.} For $\Phi(t)=\frac12t^2$, $X=[0,1]$, $a=\frac12$ and
+$v=1$: $h(z)=z+\frac12(z-\frac12)^2$, the first function of
+\cref{mirror:ex:prox-form}, whose unique minimizer over $[0,1]$ is $0$.
+
+\emph{Entropy.} For the entropy~\eqref{mirror:eq:entropy} with $n=2$,
+$X=\simplex2$, $a=(\frac12,\frac12)$ and $v=(1,0)$, a point of the
+simplex is $z=(z_1,1-z_1)$ and, by \cref{mirror:ex:bregman}(c),
+\[
+  h(z)=z_1+z_1\log(2z_1)+(1-z_1)\log\bigl(2(1-z_1)\bigr) .
+\]
+At the vertex $(0,1)$ this is $\log2\approx\mirProxValE$; at $a$ it is
+$\frac12$; and the minimum over the simplex, located by the script on
+a fine grid, is $\mirProxVal$, at
+$z\approx(\mirProxQ,\mirProxQc)$. \Cref{mirror:prop:entropy-step}
+gives this point in closed form: $z_1=e^{-1}/(e^{-1}+1)$.
+\end{example}
+
+\bookroom{7.5cm}
+\begin{definition}[Mirror descent]
+\label{mirror:def:mirror-descent}
+Let $(f,X)$ satisfy the standing hypotheses
+(\cref{mirror:def:setting}), and let $\Phi$ be a mirror map for $X$
+(\cref{mirror:def:mirror-map}) that satisfies moreover
+\begin{enumerate}[label=(M\arabic*), start=4]
+  \item for every $a\in X\cap U$ and every $v\in\R^n$, the minimizer
+        over $X$ of $z\mapsto\inner vz+D_\Phi(z,a)$, given by
+        \cref{mirror:lem:prox}, belongs to $U$.
+\end{enumerate}
+Given a starting point $x_0\in X\cap U$ and step sizes
+$\eta_0,\eta_1,\dots>0$, \emph{mirror descent} computes, for
+$i=0,1,2,\dots$,
+\begin{equation}
+\label{mirror:eq:mirror}
+  g_i\in\subd f(x_i),\qquad
+  x_{i+1}=\text{the minimizer over $X$ of }\
+  z\longmapsto\eta_i\inner{g_i}z+D_\Phi(z,x_i) .
+\end{equation}
+The best value $f^{\mathrm{best}}_k$ and the averages $\bar x_k$,
+$\hat x_k$ are defined as in
+\cref{mirror:def:subgradient-method}.
+\end{definition}
+
+Each step is well defined: if $x_i\in X\cap U$, then $D_\Phi(z,x_i)$
+makes sense for $z\in X$ (\cref{mirror:def:bregman}, with
+$X\subset\dom\Phi$), the minimizer $x_{i+1}$ exists and is unique by
+\cref{mirror:lem:prox} with $a=x_i$ and $v=\eta_ig_i$, and
+$x_{i+1}\in X\cap U$ by (M4), so the next step can be made.
+
+When is (M4) satisfied? Trivially when $X\subset U$, in particular
+when $\Phi$ is finite on $\R^n$. Otherwise $X$ has points on the
+boundary of $\dom\Phi$, and (M4) says that the minimization never
+selects them. This happens when $\Phi$ becomes infinitely steep at
+these points:
+
+\begin{lemma}[Two sufficient conditions for (M4)]
+\label{mirror:lem:steep}
+Let $\Phi$ be a mirror map for $X$ (\cref{mirror:def:mirror-map}).
+Condition (M4) holds in each of the following cases:
+\begin{enumerate}
+  \item $X\subset U$;
+  \item for every $b\in X$ with $b\notin U$ and every $c\in X\cap U$,
+        \[
+          \lim_{t\to0^+}\frac{\Phi\bigl(b+t(c-b)\bigr)-\Phi(b)}t
+          =-\infty .
+        \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(i)} The minimizer of \cref{mirror:lem:prox} is in $X$, hence in
+$U$.
+
+\emph{(ii)} The limit exists in $[-\infty,+\infty]$ by
+\cref{subgradients:prop:directional}(i): it is the directional
+derivative $\Phi'(b;c-b)$. Let $a\in X\cap U$, $v\in\R^n$, and let
+$b$ be the minimizer over $X$ of $h(z)=\inner vz+D_\Phi(z,a)$. Suppose
+that $b\notin U$, and choose a point $c\in X\cap U$, which exists by
+(M2). For $t\in(0,1]$ the point $b+t(c-b)=(1-t)b+tc$ is in the convex
+set $X$, and by the expression of $h$ in the proof of
+\cref{mirror:lem:prox}, with $w=v-\nabla\Phi(a)$,
+\[
+  \frac{h\bigl(b+t(c-b)\bigr)-h(b)}t
+  =\frac{\Phi\bigl(b+t(c-b)\bigr)-\Phi(b)}t+\inner w{c-b} .
+\]
+By hypothesis the right side tends to $-\infty$ as $t\to0^+$, so it is
+negative for some $t\in(0,1]$: then $h(b+t(c-b))<h(b)$ at a point of
+$X$, which contradicts the minimality of $b$. Hence $b\in U$.
+\end{proof}
+
+\begin{example}[The steepness condition, satisfied and violated]
+\label{mirror:ex:steep}
+(a) \emph{Entropy on $\simplex2$.} Take the boundary point $b=(0,1)$
+and $c=(\frac12,\frac12)\in\simplex2\cap U$. Then
+$b+t(c-b)=(\frac t2,1-\frac t2)$, $\Phi(b)=0\log0+1\log1=0$, and
+\[
+  \frac{\Phi\bigl(b+t(c-b)\bigr)-\Phi(b)}t
+  =\frac12\log\frac t2+\frac{(1-\frac t2)\log(1-\frac t2)}t .
+\]
+As $t\to0^+$ the first term tends to $-\infty$ and the second one to
+$-\frac12$ (since $\log(1-s)/s\to-1$ as $s\to0$): the limit is
+$-\infty$, as (ii) asks. Near a face of the simplex the entropy is
+infinitely steep, and a minimizer never sits on a face.
+
+(b) \emph{A flat boundary.} Let $\Phi(t)=\frac12t^2$ for $t\ge0$,
+$\Phi(t)=+\infty$ for $t<0$, and $X=[0,1]$. Then $U=(0,+\infty)$, and
+(M1), (M2), (M3) hold with $m=1$, as for the Euclidean mirror map. But
+for $a=\frac12$ and $v=1$ the minimizer of
+$h(z)=z+\frac12(z-\frac12)^2$ over $[0,1]$ is $0$
+(\cref{mirror:ex:prox}), and $0\notin U$: (M4) fails. Condition (ii)
+fails too: at $b=0$, with $c=1$, the quotient is
+$\frac{t^2/2}t=\frac t2\to0$, not $-\infty$. The remedy here is to
+use $\frac12t^2$ on all of $\R$, for which $U=\R$ and (i) applies.
+\end{example}
+
+The next proposition gives the three ways of writing a step that are
+used in practice and in the proofs. \Cref{mirror:fig:diagram} shows
+the third one.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \draw[thick, rounded corners=6pt] (0,0) rectangle (4.6,3.0);
+  \draw[thick, rounded corners=6pt] (7.4,0) rectangle (12.0,3.0);
+  \node[above, font=\small] at (2.3,3.0) {points: $U\subset\R^n$};
+  \node[above, font=\small] at (9.7,3.0) {slopes: $\R^n$};
+  % the set X
+  \fill[bookdef!12] (0.5,1.1) -- (3.1,1.1) -- (3.1,2.7) -- (0.5,2.7)
+    -- cycle;
+  \draw[bookdef, thick] (0.5,1.1) -- (3.1,1.1) -- (3.1,2.7) -- (0.5,2.7)
+    -- cycle;
+  \node[bookdef, font=\small] at (0.85,1.4) {$X$};
+  \node[circle, fill, inner sep=1.4pt] (a) at (1.3,2.2) {};
+  \node[circle, fill, inner sep=1.4pt] (w) at (3.9,0.6) {};
+  \node[circle, fill=bookpitfall, inner sep=1.4pt] (b) at (3.1,1.25) {};
+  \node[circle, fill, inner sep=1.4pt] (m) at (8.5,2.2) {};
+  \node[circle, fill, inner sep=1.4pt] (n) at (10.9,0.6) {};
+  \node[left, font=\small] at (a) {$x_i$};
+  \node[below, font=\small] at (3.9,0.55) {$w_{i+1}$};
+  \node[left, font=\small, bookpitfall] at (3.05,1.4) {$x_{i+1}$};
+  \node[above, font=\small] at (8.5,2.25) {$\nabla\Phi(x_i)$};
+  \node[below, font=\small] at (10.15,0.5) {$\nabla\Phi(x_i)-\eta_ig_i$};
+  \draw[->, thick, bookaccent] (1.45,2.25) to[bend left=10] (8.35,2.25);
+  \node[bookaccent, above, font=\small] at (5.9,2.55) {$\nabla\Phi$};
+  \draw[->, very thick, bookexample] (m) -- (n);
+  \node[bookexample, right, font=\small] at (9.75,1.5) {$-\eta_ig_i$};
+  \draw[->, thick, bookaccent] (10.75,0.6) to[bend left=6] (4.05,0.6);
+  \node[bookaccent, below, font=\small] at (6.0,0.4)
+    {$(\nabla\Phi)^{-1}$};
+  \draw[->, thick, bookpitfall] (w) -- (3.17,1.2);
+\end{tikzpicture}
+\caption{The two-step form of a step of mirror descent
+(\cref{mirror:prop:step}(iii)). The point $x_i$ is sent to its slope
+$\nabla\Phi(x_i)$ (upper blue arrow); the step $-\eta_ig_i$ is made
+among the slopes (orange); the result is brought back to a point
+$w_{i+1}$ with this slope (lower blue arrow), which may be outside the
+set $X$ (green); the red arrow is the last operation, the minimization
+of $D_\Phi(\,\cdot\,,w_{i+1})$ over $X$, which gives $x_{i+1}$ (red).
+The dual form (ii) goes from the slope $\nabla\Phi(x_i)-\eta_ig_i$ to
+$x_{i+1}$ in one move.}
+\label{mirror:fig:diagram}
+\end{figure}
+
+\begin{proposition}[Three forms of the step]
+\label{mirror:prop:step}
+Let $\Phi$ be a mirror map for $X$, $m$-strongly convex for
+$\norm\cdot$ on $X$, satisfying (M4). Let $x_i\in X\cap U$,
+$g_i\in\R^n$, $\eta_i>0$, and let $x_{i+1}$ be the minimizer over $X$
+of $z\mapsto\eta_i\inner{g_i}z+D_\Phi(z,x_i)$.
+\begin{enumerate}
+  \item \emph{Optimality condition.} A point $p\in X\cap U$ is equal to
+        $x_{i+1}$ if and only if
+        \[
+          \inner{\eta_ig_i+\nabla\Phi(p)-\nabla\Phi(x_i)}{z-p}\ge0
+          \qquad\text{for all }z\in X .
+        \]
+        If $x_{i+1}$ is an interior point of $X$, this means
+        $\nabla\Phi(x_{i+1})=\nabla\Phi(x_i)-\eta_ig_i$.
+  \item \emph{Dual form.} The conjugate $\cj{(\Phi+\chf X)}$ is finite
+        and differentiable on $\R^n$, and
+        \[
+          x_{i+1}=\nabla\cj{(\Phi+\chf X)}
+          \bigl(\nabla\Phi(x_i)-\eta_ig_i\bigr) .
+        \]
+  \item \emph{Two-step form.} If there is a point $w_{i+1}\in U$ with
+        $\nabla\Phi(w_{i+1})=\nabla\Phi(x_i)-\eta_ig_i$, then
+        $x_{i+1}$ is the unique minimizer over $X$ of
+        $z\mapsto D_\Phi(z,w_{i+1})$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $h(z)=\eta_i\inner{g_i}z+D_\Phi(z,x_i)$ for $z\in\dom\Phi$ and
+$h(z)=+\infty$ otherwise. By \cref{mirror:prop:bregman-basic}(ii), $h$
+is convex, and differentiable on $U$ with
+$\nabla h(p)=\eta_ig_i+\nabla\Phi(p)-\nabla\Phi(x_i)$.
+
+\emph{Step 1: (i), necessity.} Let $p=x_{i+1}$, which is in $X\cap U$
+by (M4), and let $z\in X$. For $t\in(0,1]$ the point $p+t(z-p)$ is in
+the convex set $X$, so $h(p+t(z-p))\ge h(p)$ by minimality, and
+\[
+  \frac{h\bigl(p+t(z-p)\bigr)-h(p)}t\ge0 .
+\]
+As $t\to0^+$ the quotient tends to $\inner{\nabla h(p)}{z-p}$, because
+$h$ is differentiable at $p$. Hence $\inner{\nabla h(p)}{z-p}\ge0$.
+
+\emph{Step 2: (i), sufficiency.} Let $p\in X\cap U$ satisfy the
+inequality. Since $h$ is convex and differentiable at the interior
+point $p$ of its domain, $\nabla h(p)\in\subd h(p)$
+(\cref{subgradients:prop:differentiable}(i)); so for every $z\in X$,
+$h(z)\ge h(p)+\inner{\nabla h(p)}{z-p}\ge h(p)$. Thus $p$ minimizes
+$h$ over $X$, and by the uniqueness in \cref{mirror:lem:prox},
+$p=x_{i+1}$.
+
+\emph{Step 3: (i), interior points.} Let $u=\nabla h(x_{i+1})$ and
+assume that $x_{i+1}$ is an interior point of $X$: there is $r>0$ such
+that $x_{i+1}+d\in X$ whenever $\norm d_2<r$. If $u\ne0$, take
+$d=-\frac r{2\norm u_2}u$ and $z=x_{i+1}+d$ in the inequality of (i):
+$\inner ud=-\frac r2\norm u_2\ge0$, which is impossible. Hence $u=0$,
+that is, $\nabla\Phi(x_{i+1})=\nabla\Phi(x_i)-\eta_ig_i$.
+
+\emph{Step 4: (ii).} Put $\theta=\nabla\Phi(x_i)-\eta_ig_i$. By
+\cref{mirror:def:bregman}, for $z\in X$,
+\[
+  h(z)=\Phi(z)-\inner\theta z+c,\qquad
+  c=-\Phi(x_i)+\inner{\nabla\Phi(x_i)}{x_i} ,
+\]
+so minimizing $h$ over $X$ is maximizing
+$z\mapsto\inner\theta z-(\Phi+\chf X)(z)$ over $\R^n$. The function
+$\Phi+\chf X$ is proper, closed and convex (proof of
+\cref{mirror:lem:prox}) and $m$-strongly convex for $\norm\cdot$ by
+(M3); therefore, by \cref{conjugates:thm:strong-smooth}(i), its
+conjugate is finite and differentiable on $\R^n$ and
+$\nabla\cj{(\Phi+\chf X)}(\theta)$ is the unique maximizer of
+$z\mapsto\inner\theta z-(\Phi+\chf X)(z)$, which is $x_{i+1}$.
+
+\emph{Step 5: (iii).} With $\nabla\Phi(w_{i+1})=\theta$, for $z\in X$,
+\[
+  D_\Phi(z,w_{i+1})=\Phi(z)-\Phi(w_{i+1})-\inner\theta{z-w_{i+1}}
+  =\bigl(\Phi(z)-\inner\theta z\bigr)-\Phi(w_{i+1})
+  +\inner\theta{w_{i+1}} .
+\]
+By Step~4, $h(z)=\Phi(z)-\inner\theta z+c$. So
+$z\mapsto D_\Phi(z,w_{i+1})$ and $h$ differ on $X$ by a constant, and
+have the same unique minimizer over $X$.
+\end{proof}
+
+\begin{example}[The Euclidean mirror map]
+\label{mirror:ex:euclidean}
+Let $\Phi=\frac12\norm\cdot^2$ and let $X$ be any non-empty closed
+convex set. By \cref{mirror:ex:mirror-map}(a), $\Phi$ is a mirror map
+for $X$, $1$-strongly convex for the Euclidean norm, whose dual norm
+is the Euclidean norm (\cref{subgradients:ex:dual-norms}(a)); and (M4)
+holds by \cref{mirror:lem:steep}(i), since $X\subset U=\R^n$. Since
+$D_\Phi(z,x_i)=\frac12\norm{z-x_i}^2$, the step~\eqref{mirror:eq:mirror}
+is the minimization of \cref{mirror:lem:prox-form}:
+\[
+  x_{i+1}=\proj X(x_i-\eta_ig_i) .
+\]
+\emph{Mirror descent with $\Phi=\frac12\norm\cdot^2$ is the projected
+subgradient method.} In the two-step form, $\nabla\Phi$ is the
+identity, $w_{i+1}=x_i-\eta_ig_i$, and the last operation is the
+Euclidean projection; in the dual form, $\nabla\cj{(\Phi+\chf X)}$ is
+the projection $\proj X$ (\cref{conjugates:exr:projection}).
+
+\emph{With numbers.} Let $X=[0,1]^2$, $x_i=(\frac12,\frac12)$ and
+$\eta_ig_i=(1,-1)$. Then $w_{i+1}=x_i-\eta_ig_i=(-\frac12,\frac32)$,
+and its projection on the square is $x_{i+1}=(0,1)$ (each coordinate
+is brought back to $[0,1]$, \cref{subgradients:exr:box}). The vector
+of the optimality condition (i) is
+$\eta_ig_i+x_{i+1}-x_i=(1,-1)+(0,1)-(\frac12,\frac12)
+=(\frac12,-\frac12)$, and for $z\in X$,
+\[
+  \inner{(\tfrac12,-\tfrac12)}{z-(0,1)}=\tfrac12z_1+\tfrac12(1-z_2)
+  \ge0 ,
+\]
+because $z_1\ge0$ and $z_2\le1$. The vector is not $0$: the point
+$x_{i+1}$ is a corner of $X$, not an interior point, and the equation
+$\nabla\Phi(x_{i+1})=\nabla\Phi(x_i)-\eta_ig_i$ of the interior case,
+which would read $(0,1)=(-\frac12,\frac32)$, is false.
+\end{example}
+
+\begin{remark}[Relation with \emph{Advanced Calculus}]
+\label{mirror:rem:acml}
+\acml{Definition~15.23} defines a step of mirror descent on an
+\emph{open} convex set $U$, for a smooth potential with positive
+definite second differential and a differentiable function $L$, as a
+minimizer over $U$ of $a\mapsto\dd L(a_k)(a-a_k)+\frac1\eta
+D_\psi(a,a_k)$; multiplying by $\eta$, this is the function
+of~\eqref{mirror:eq:mirror} with $X$ replaced by $U$ and $g_i$ by the
+gradient. There a minimizer need not exist, and
+\acml{Proposition~15.24} characterizes it by
+$\dd\psi(a_{k+1})=\dd\psi(a_k)-\eta\,\dd L(a_k)$: the interior case of
+\cref{mirror:prop:step}(i). The present chapter adds what an algorithm
+with a guarantee needs: a closed constraint set $X$, subgradients in
+the place of gradients, hypotheses (M1) to (M4) under which every step
+exists, and a rate. \acml{Theorem~15.26} reads the same step as a
+gradient step for the Riemannian metric defined by the second
+differential of the potential; we do not use this point of view here.
+\end{remark}
+
+\subsection*{The rate of mirror descent}
+
+The proof follows the Euclidean one step by step: the optimality
+condition replaces the properties of the projection, the three-point
+identity replaces the expansion of a square, and
+\cref{mirror:prop:bregman-strong} pays for the term in $\eta_i^2$.
+
+\begin{theorem}[Rate of mirror descent]
+\label{mirror:thm:rate}
+Let $(f,X)$ satisfy the standing hypotheses
+(\cref{mirror:def:setting}), with a minimizer $\xs$ of $f$ over $X$.
+Let $\norm\cdot$ be a norm on $\R^n$, with dual norm $\dnorm\cdot$,
+and let $\Phi$ be a mirror map for $X$, $m$-strongly convex for
+$\norm\cdot$ on $X$, satisfying (M4). Let $(x_i)$ be produced by
+mirror descent~\eqref{mirror:eq:mirror} from $x_0\in X\cap U$.
+\begin{enumerate}
+  \item For every $y\in X$ and every $k\ge1$,
+        \begin{equation}
+        \label{mirror:eq:mirror-master}
+          \sum_{i=0}^{k-1}\eta_i\bigl(f(x_i)-f(y)\bigr)
+          \le D_\Phi(y,x_0)-D_\Phi(y,x_k)
+          +\frac1{2m}\sum_{i=0}^{k-1}\eta_i^2\dnorm{g_i}^2 .
+        \end{equation}
+  \item Let $k\ge1$, and let $B>0$ and $G>0$ be such that
+        \[
+          D_\Phi(\xs,x_0)\le B\qquad\text{and}\qquad
+          \dnorm{g_i}\le G\ \text{ for }i=0,\dots,k-1 .
+        \]
+        With the constant step
+        $\eta_i=\dfrac1G\sqrt{\dfrac{2mB}k}$ for $i=0,\dots,k-1$,
+        \[
+          f^{\mathrm{best}}_k-\fs\le G\sqrt{\frac{2B}{mk}}
+          \qquad\text{and}\qquad
+          f(\bar x_k)-\fs\le G\sqrt{\frac{2B}{mk}} .
+        \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix $y\in X$ and $i\ge0$. Recall that $x_i,x_{i+1}\in X\cap U$ and that
+$y\in X\subset\dom\Phi$, so that the divergences below are defined.
+
+\emph{Step 1: the subgradient inequality, split in two.} By
+\cref{subgradients:def:subgradient},
+$f(y)\ge f(x_i)+\inner{g_i}{y-x_i}$. Multiplying by $\eta_i>0$ and
+inserting $x_{i+1}$,
+\begin{equation}
+\label{mirror:eq:split}
+  \eta_i\bigl(f(x_i)-f(y)\bigr)\le\eta_i\inner{g_i}{x_i-y}
+  =\eta_i\inner{g_i}{x_i-x_{i+1}}+\eta_i\inner{g_i}{x_{i+1}-y} .
+\end{equation}
+
+\emph{Step 2: the second term, by the optimality condition.} By
+\cref{mirror:prop:step}(i) with $p=x_{i+1}$ and $z=y$,
+$\inner{\eta_ig_i+\nabla\Phi(x_{i+1})-\nabla\Phi(x_i)}{y-x_{i+1}}
+\ge0$, that is,
+\[
+  \eta_i\inner{g_i}{x_{i+1}-y}
+  \le\inner{\nabla\Phi(x_{i+1})-\nabla\Phi(x_i)}{y-x_{i+1}} .
+\]
+The three-point identity (\cref{mirror:prop:three-points}) for the
+points $y$, $x_{i+1}$, $x_i$, in this order, reads
+$D_\Phi(y,x_{i+1})+D_\Phi(x_{i+1},x_i)-D_\Phi(y,x_i)
+=\inner{\nabla\Phi(x_i)-\nabla\Phi(x_{i+1})}{y-x_{i+1}}$. Changing the
+signs,
+\[
+  \eta_i\inner{g_i}{x_{i+1}-y}
+  \le D_\Phi(y,x_i)-D_\Phi(y,x_{i+1})-D_\Phi(x_{i+1},x_i) .
+\]
+
+\emph{Step 3: the first term, by the dual norm and strong convexity.}
+By \cref{subgradients:lem:dual-norm}(ii),
+$\eta_i\inner{g_i}{x_i-x_{i+1}}\le\eta_i\dnorm{g_i}\norm{x_i-x_{i+1}}$.
+For real numbers $\alpha,\beta\ge0$,
+$\alpha\beta\le\frac{\alpha^2}{2m}+\frac m2\beta^2$, because the
+difference of the two sides is
+$\frac1{2m}(\alpha-m\beta)^2\ge0$. With $\alpha=\eta_i\dnorm{g_i}$ and
+$\beta=\norm{x_i-x_{i+1}}$, and then
+\cref{mirror:prop:bregman-strong} for $x_{i+1}\in X$ and
+$x_i\in X\cap U$,
+\[
+  \eta_i\inner{g_i}{x_i-x_{i+1}}
+  \le\frac{\eta_i^2\dnorm{g_i}^2}{2m}+\frac m2\norm{x_{i+1}-x_i}^2
+  \le\frac{\eta_i^2\dnorm{g_i}^2}{2m}+D_\Phi(x_{i+1},x_i) .
+\]
+
+\emph{Step 4: one step.} Insert Steps~2 and~3
+in~\eqref{mirror:eq:split}. The terms $\pm D_\Phi(x_{i+1},x_i)$
+cancel:
+\begin{equation}
+\label{mirror:eq:mirror-step}
+  \eta_i\bigl(f(x_i)-f(y)\bigr)\le D_\Phi(y,x_i)-D_\Phi(y,x_{i+1})
+  +\frac{\eta_i^2\dnorm{g_i}^2}{2m} .
+\end{equation}
+
+\emph{Step 5: (i).} Add~\eqref{mirror:eq:mirror-step} for
+$i=0,\dots,k-1$. The term $-D_\Phi(y,x_{i+1})$ of the inequality
+number $i$ cancels the term $+D_\Phi(y,x_{i+1})$ of the inequality
+number $i+1$, and what remains of the divergences is
+$D_\Phi(y,x_0)-D_\Phi(y,x_k)$. This
+is~\eqref{mirror:eq:mirror-master}.
+
+\emph{Step 6: (ii).} Take $y=\xs$ in (i), drop
+$-D_\Phi(\xs,x_k)\le0$ (\cref{mirror:prop:bregman-basic}(i)), and use
+$D_\Phi(\xs,x_0)\le B$ and $\dnorm{g_i}\le G$. With the constant step
+$\eta$,
+\[
+  \eta\sum_{i=0}^{k-1}\bigl(f(x_i)-\fs\bigr)\le B+\frac{k\eta^2G^2}{2m},
+  \qquad\text{so}\qquad
+  \frac1k\sum_{i=0}^{k-1}\bigl(f(x_i)-\fs\bigr)
+  \le\frac B{k\eta}+\frac{\eta G^2}{2m} .
+\]
+For $\eta=\frac1G\sqrt{2mB/k}$:
+$\frac B{k\eta}=\frac{BG}{k}\sqrt{\frac k{2mB}}=G\sqrt{\frac B{2mk}}$
+and $\frac{\eta G^2}{2m}=\frac G{2m}\sqrt{\frac{2mB}k}
+=G\sqrt{\frac B{2mk}}$; the sum of the two is
+$2G\sqrt{\frac B{2mk}}=G\sqrt{\frac{2B}{mk}}$. Finally the mean of the
+numbers $f(x_i)-\fs$ is at least their minimum
+$f^{\mathrm{best}}_k-\fs$, and, by Jensen's inequality
+(\cref{functions:prop:jensen}), at least $f(\bar x_k)-\fs$, where
+$\bar x_k\in X$ by \cref{sets:lem:combinations}.
+\end{proof}
+
+\begin{example}[The Euclidean case of the theorem]
+\label{mirror:ex:rate-euclidean}
+For $\Phi=\frac12\norm\cdot^2$ (\cref{mirror:ex:euclidean}): $m=1$,
+the dual norm is the Euclidean norm, and
+$D_\Phi(\xs,x_0)=\frac12\norm{x_0-\xs}^2\le\frac12R^2=B$ when
+$\norm{x_0-\xs}\le R$. The step of (ii) is
+$\frac1G\sqrt{2\cdot\frac12R^2/k}=\frac R{G\sqrt k}$ and the bound is
+$G\sqrt{2\cdot\frac12R^2/k}=\frac{RG}{\sqrt k}$:
+\cref{mirror:thm:subgradient}(i) is the Euclidean case of
+\cref{mirror:thm:rate}(ii), and
+inequality~\eqref{mirror:eq:mirror-master} is
+then~\eqref{mirror:eq:master}. On the planar example
+(\cref{mirror:ex:planar}), $B=\frac12\cdot10=5$, $G=\sqrt{10}$, $k=4$:
+the bound is $\sqrt{10}\sqrt{2\cdot5/4}=\sqrt{25}=5$, as in
+\cref{mirror:ex:planar-bound}.
+\end{example}
+
+\begin{remark}[Changing the function at every step]
+\label{mirror:rem:online}
+The proof of \cref{mirror:thm:rate}(i) uses the function $f$ only in
+Step~1, through $g_i\in\subd f(x_i)$. So it proves more: if
+$f_0,f_1,\dots$ are convex functions, each satisfying (i) and (ii) of
+\cref{mirror:def:setting} with $X$, and if the step number $i$ uses a
+subgradient $g_i\in\subd f_i(x_i)$, then for every $y\in X$,
+\[
+  \sum_{i=0}^{k-1}\eta_i\bigl(f_i(x_i)-f_i(y)\bigr)
+  \le D_\Phi(y,x_0)+\frac1{2m}\sum_{i=0}^{k-1}\eta_i^2\dnorm{g_i}^2 .
+\]
+With the constant step of (ii), where now $B\ge D_\Phi(y,x_0)$, this
+gives $\sum_{i=0}^{k-1}(f_i(x_i)-f_i(y))\le G\sqrt{2Bk/m}$: the total
+loss of the method exceeds the total loss of any fixed point $y$ by at
+most a multiple of $\sqrt k$, although the functions $f_i$ may be
+chosen after $x_i$ is known. This is the setting of \emph{online
+learning}; see the box on machine learning at the end of the chapter.
+\end{remark}
+
+% =====================================================================
+\section{The simplex: exponentiated gradient}
+\label{mirror:sec:simplex}
+% =====================================================================
+
+We come back to the problem that motivated the change of geometry:
+minimizing over the simplex
+$\simplex n=\{x\in\R^n:x_j\ge0,\ \sum_jx_j=1\}$ a convex function
+whose subgradients are bounded in the norm $\norm\cdot_\infty$. The
+mirror map is the entropy~\eqref{mirror:eq:entropy}. Its step has a
+closed form, with no projection to compute.
+
+\begin{proposition}[The entropy on the simplex]
+\label{mirror:prop:entropy-step}
+Let $n\ge1$, let $\Phi$ be the entropy~\eqref{mirror:eq:entropy}, with
+$U=\{x\in\R^n:x_j>0\text{ for all }j\}$, and let $X=\simplex n$.
+\begin{enumerate}
+  \item $\Phi$ is a mirror map for $\simplex n$, $1$-strongly convex
+        for the norm $\norm\cdot_1$ on $\simplex n$
+        (\cref{mirror:def:mirror-map}), and $\Phi$ satisfies (M4).
+  \item For $x\in\simplex n$ and $y\in\simplex n\cap U$,\quad
+        $D_\Phi(x,y)=\KL xy$.
+  \item For $x_i\in\simplex n\cap U$, $g_i\in\R^n$ and $\eta_i>0$, the
+        step~\eqref{mirror:eq:mirror} of mirror descent is
+        \begin{equation}
+        \label{mirror:eq:eg}
+          (x_{i+1})_j=\frac{(x_i)_j\,e^{-\eta_i(g_i)_j}}
+          {\sum_{l=1}^n(x_i)_l\,e^{-\eta_i(g_i)_l}}
+          \qquad(j=1,\dots,n) .
+        \end{equation}
+\end{enumerate}
+\end{proposition}
+
+Mirror descent with this step is the \emph{exponentiated gradient}
+method: each coordinate is multiplied by a factor that is smaller when
+its partial slope $(g_i)_j$ is larger, and the result is divided by
+its sum to come back to the simplex.
+
+\begin{proof}
+\emph{Step 1: (M1).} Let $\varphi(t)=t\log t$ for $t>0$ and
+$\varphi(0)=0$. Step~1 of the proof of
+\cref{conjugates:lem:entropy-closed} shows that $\varphi$ is convex and
+continuous on $[0,+\infty)$. The domain of $\Phi$ is the closed
+orthant $O=\{x:x_j\ge0\text{ for all }j\}$, a non-empty convex set, so
+$\Phi$ is proper. For $x,y\in O$ and $t\in(0,1)$, the convexity of
+$\varphi$ applied to each coordinate gives
+\[
+  \Phi\bigl((1-t)x+ty\bigr)=\sum_j\varphi\bigl((1-t)x_j+ty_j\bigr)
+  \le\sum_j\bigl((1-t)\varphi(x_j)+t\varphi(y_j)\bigr)
+  =(1-t)\Phi(x)+t\Phi(y);
+\]
+therefore, by \cref{functions:prop:domain}, $\Phi$ is convex. For
+$c\in\R$, the sublevel set $\{\Phi\le c\}=\{x\in O:\sum_j\varphi(x_j)
+\le c\}$ is closed, because $O$ is closed and
+$x\mapsto\sum_j\varphi(x_j)$ is continuous on $O$; therefore, by
+\cref{functions:prop:closed}, $\Phi$ is closed. The interior of $O$ is
+$U$: a point with all coordinates positive has a ball around it in
+$O$, and a point with a coordinate equal to $0$ has not. On $U$ the
+partial derivatives $\log x_j+1$ of $\Phi$ exist and are continuous, so
+$\Phi$ is differentiable on $U$.
+
+\emph{Step 2: (M2) and (M3).} The simplex is contained in $O$, and the
+uniform vector $(\frac1n,\dots,\frac1n)$ is in $\simplex n\cap U$. The
+function $\Phi+\chf{\simplex n}$ is equal to $\sum_jx_j\log x_j$ on
+the simplex and to $+\infty$ elsewhere: this is the negative entropy
+$\psi$ of \cref{conjugates:sec:entropy}, which is $1$-strongly convex
+for $\norm\cdot_1$ by \cref{conjugates:ex:pinsker}.
+
+\emph{Step 3: (ii).} This was computed in
+\cref{mirror:ex:bregman}(c).
+
+\emph{Step 4: an identity.} Let $a\in\simplex n\cap U$ and $v\in\R^n$.
+Put
+\[
+  Z=\sum_{l=1}^na_l\,e^{-v_l}>0,\qquad
+  q_j=\frac{a_j\,e^{-v_j}}Z\quad(j=1,\dots,n) .
+\]
+Then $q_j>0$ and $\sum_jq_j=1$: $q\in\simplex n\cap U$. Let
+$z\in\simplex n$. Since $\log q_j=\log a_j-v_j-\log Z$ and
+$\sum_jz_j=1$,
+\begin{align*}
+  \KL zq&=\sum_jz_j\log z_j-\sum_jz_j\log q_j
+  =\sum_jz_j\log z_j-\sum_jz_j\log a_j+\sum_jz_jv_j+\log Z\\
+  &=\KL za+\inner vz+\log Z
+\end{align*}
+(the terms with $z_j=0$ vanish in every sum, by the convention
+$0\log0=0$). With (ii),
+\begin{equation}
+\label{mirror:eq:kl-identity}
+  \inner vz+D_\Phi(z,a)=\KL zq-\log Z\qquad
+  \text{for all }z\in\simplex n .
+\end{equation}
+
+\emph{Step 5: (M4) and (iii).} By Gibbs' inequality
+(\proba{Theorem~8.4}; proved for this case in Step~2 of
+\cref{conjugates:ex:entropy}), $\KL zq\ge0$ for all $z\in\simplex n$,
+with equality only for $z=q$. By~\eqref{mirror:eq:kl-identity}, the
+minimizer over $\simplex n$ of $z\mapsto\inner vz+D_\Phi(z,a)$ is
+therefore $q$, and $q\in U$: this is (M4). With $a=x_i$ and
+$v=\eta_ig_i$, the point $q$ is~\eqref{mirror:eq:eg}.
+\end{proof}
+
+\begin{example}[One step, in the two geometries]
+\label{mirror:ex:onestep}
+In $\simplex3$ let $x_i=(0.5,0.3,0.2)$, $g_i=(1,0,-1)$ and
+$\eta_i=1$.
+
+\emph{Entropy.} The numerators of~\eqref{mirror:eq:eg} are
+$0.5\,e^{-1}\approx\mirStepWA$, $0.3\,e^0=\mirStepWB$ and
+$0.2\,e^{1}\approx\mirStepWC$, with sum $\mirStepWsum$. Dividing,
+\[
+  x_{i+1}\approx(\mirStepEgA,\ \mirStepEgB,\ \mirStepEgC) .
+\]
+All the coordinates are positive, as for every step
+of~\eqref{mirror:eq:eg}.
+
+\emph{Euclidean.} The point $x_i-\eta_ig_i=(-0.5,0.3,1.2)$ is not in
+the simplex. Its projection is computed with
+\cref{lagrangian:prop:simplex}: the coordinates in non-increasing
+order are $1.2,\ 0.3,\ -0.5$, with $t_1=1.2-1=0.2$,
+$t_2=\frac12(1.5-1)=0.25$ and $t_3=\frac13(1-1)=0$. Since $1.2>t_1$,
+$0.3>t_2$ and $-0.5\le t_3$, the threshold is $t_2=0.25$ and
+\[
+  x_{i+1}=(\max\{-0.75,0\},\ \max\{0.05,0\},\ \max\{0.95,0\})
+  =(\mirStepPsA,\ \mirStepPsB,\ \mirStepPsC) :
+\]
+the first coordinate is exactly $0$. \Cref{mirror:fig:onestep} shows
+the two new points, and how they move when the step size changes.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=5.4]
+  \draw[black!70, thick] (0,0) -- (1,0) -- (0.5,0.866) -- cycle;
+  \draw[bookexample, very thick] plot file {figures/mirror-step-ps.dat};
+  \draw[bookaccent, very thick] plot file {figures/mirror-step-eg.dat};
+  \draw[bookexample, thin, densely dashed]
+    (\mirStepXx,\mirStepXy) -- (\mirStepRawTx,\mirStepRawTy);
+  \draw[bookexample, thin, -{Stealth[length=4pt]}]
+    (\mirStepRawTx,\mirStepRawTy) -- (\mirStepPsTx,\mirStepPsTy);
+  \fill (\mirStepXx,\mirStepXy) circle (0.011);
+  \fill[bookaccent] (\mirStepEgTx,\mirStepEgTy) circle (0.011);
+  \fill[bookexample] (\mirStepPsTx,\mirStepPsTy) circle (0.011);
+  \draw[bookexample] (\mirStepRawTx,\mirStepRawTy) circle (0.011);
+  \node[font=\scriptsize, anchor=north] at (0,-0.01) {$e_1$};
+  \node[font=\scriptsize, anchor=north] at (1,-0.01) {$e_2$};
+  \node[font=\scriptsize, anchor=south] at (0.5,0.875) {$e_3$};
+  \node[font=\scriptsize, anchor=north] at (\mirStepXx,0.155) {$x_i$};
+  \node[font=\scriptsize, bookaccent, anchor=east] at (0.515,0.49)
+    {entropy};
+  \node[font=\scriptsize, bookexample, anchor=east] at (0.4,0.86)
+    {Euclidean};
+  \node[font=\scriptsize, bookexample, anchor=west] at (0.92,1.04)
+    {$x_i-g_i$};
+\end{tikzpicture}
+\caption{\Cref{mirror:ex:onestep} in the triangle $\simplex3$. From
+the point $x_i=(0.5,0.3,0.2)$ (black dot) with $g_i=(1,0,-1)$, the
+curves show the point $x_{i+1}$ for all the step sizes
+$0\le\eta_i\le4$. Blue: exponentiated gradient~\eqref{mirror:eq:eg};
+the curve stays inside the triangle and approaches the vertex $e_3$.
+Orange: projected subgradient; the path is straight until it meets the
+edge $[e_2,e_3]$ at $\eta_i=0.5$, follows this edge, and stops at the
+vertex $e_3$, which it reaches at $\eta_i=1.1$. The blue dot
+(``entropy'') and the orange dot (``Euclidean'') are the two points
+for $\eta_i=1$; the orange circle outside the triangle is $x_i-g_i$,
+and the arrow is its projection.}
+\label{mirror:fig:onestep}
+\end{figure}
+
+\begin{remark}[The three forms of the step for the entropy]
+\label{mirror:rem:softmax}
+Formula~\eqref{mirror:eq:eg} can be read with
+\cref{mirror:prop:step}. \emph{Two-step form:} the equation
+$\nabla\Phi(w_{i+1})=\nabla\Phi(x_i)-\eta_ig_i$ reads
+$\log(w_{i+1})_j+1=\log(x_i)_j+1-\eta_i(g_i)_j$, that is,
+$(w_{i+1})_j=(x_i)_je^{-\eta_i(g_i)_j}$: the numerator
+of~\eqref{mirror:eq:eg}. The point $w_{i+1}$ is in $U$ but in general
+not in the simplex, and the minimization of $D_\Phi(\,\cdot\,,w_{i+1})$
+over the simplex is the division by the sum. \emph{Dual form:}
+$\Phi+\chf{\simplex n}=\psi$ has the conjugate $\cj\psi=\lse$, with
+$\nabla\lse=\softmax$ (\cref{conjugates:ex:entropy}), so
+\[
+  x_{i+1}=\softmax\bigl(\nabla\Phi(x_i)-\eta_ig_i\bigr)
+  =\softmax\bigl((\log(x_i)_j-\eta_i(g_i)_j)_{j=1,\dots,n}\bigr) ,
+\]
+where the constant $1$ of $\nabla\Phi(x_i)_j=\log(x_i)_j+1$ was dropped
+because adding the same number to all the coordinates does not change
+the softmax. This is the sentence of the box on machine learning of
+\cref{ch:conjugates}: the way back from the slopes to the points is
+the softmax. The same formula is found in
+\acml{Example~15.25}(ii) with a Lagrange multiplier.
+\end{remark}
+
+\begin{corollary}[Entropy against Euclidean on the simplex]
+\label{mirror:cor:simplex}
+Let $n\ge2$, let $(f,\simplex n)$ satisfy the standing hypotheses
+(\cref{mirror:def:setting}), and let $G>0$ be such that
+$\norm{g_i}_\infty\le G$ for all the subgradients $g_i$ used below.
+Start from the uniform vector $x_0=(\frac1n,\dots,\frac1n)$, and let
+$k\ge1$.
+\begin{enumerate}
+  \item \emph{Entropy.} The exponentiated gradient
+        method~\eqref{mirror:eq:eg} with the constant step
+        $\eta_i=\dfrac1G\sqrt{\dfrac{2\log n}k}$ satisfies
+        \[
+          f^{\mathrm{best}}_k-\fs\le G\sqrt{\frac{2\log n}k}
+          \qquad\text{and}\qquad
+          f(\bar x_k)-\fs\le G\sqrt{\frac{2\log n}k} .
+        \]
+  \item \emph{Euclidean.} The projected subgradient method on
+        $\simplex n$ with the constant step
+        $\eta_i=\dfrac1{nG}\sqrt{\dfrac{n-1}k}$ satisfies
+        \[
+          f^{\mathrm{best}}_k-\fs\le G\sqrt{\frac{n-1}k}
+          \qquad\text{and}\qquad
+          f(\bar x_k)-\fs\le G\sqrt{\frac{n-1}k} .
+        \]
+  \item The bound of (i) is smaller than the bound of (ii) if and only
+        if $n\ge4$, and the ratio of the two bounds,
+        $\sqrt{(n-1)/(2\log n)}$, tends to $+\infty$ with $n$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\emph{Step 1: (i).} By \cref{mirror:prop:entropy-step}, the entropy is
+a mirror map for $\simplex n$, $1$-strongly convex for $\norm\cdot_1$,
+satisfying (M4), and $x_0\in\simplex n\cap U$. The dual norm of
+$\norm\cdot_1$ is $\norm\cdot_\infty$
+(\cref{subgradients:ex:dual-norms}(b)), so the hypothesis on the
+subgradients is $\dnorm{g_i}\le G$. Let $\xs$ be a minimizer. By
+\cref{mirror:prop:entropy-step}(ii) and $\sum_j(\xs)_j=1$,
+\[
+  D_\Phi(\xs,x_0)=\sum_j(\xs)_j\log\frac{(\xs)_j}{1/n}
+  =\log n+\sum_j(\xs)_j\log(\xs)_j=\log n+\psi(\xs)\le\log n ,
+\]
+because $\psi\le0$ on the simplex
+(\cref{conjugates:lem:entropy-closed}). So we may take $B=\log n$,
+which is positive since $n\ge2$. \Cref{mirror:thm:rate}(ii) with $m=1$
+and $B=\log n$ gives the step $\frac1G\sqrt{2\log n/k}$ and the bound
+$G\sqrt{2\log n/k}$.
+
+\emph{Step 2: (ii).} For every $g\in\R^n$,
+$\norm g_2^2=\sum_jg_j^2\le n\norm g_\infty^2$, so
+$\norm{g_i}_2\le\sqrt n\,G$. For the distance to a minimizer $\xs$,
+using $\sum_j(\xs)_j=1$ and then $(\xs)_j^2\le(\xs)_j$ (because
+$0\le(\xs)_j\le1$),
+\[
+  \norm{x_0-\xs}_2^2=\sum_j\Bigl((\xs)_j-\frac1n\Bigr)^2
+  =\sum_j(\xs)_j^2-\frac2n+\frac1n\le1-\frac1n=\frac{n-1}n .
+\]
+\Cref{mirror:thm:subgradient}(i) with $R=\sqrt{(n-1)/n}$ and the
+constant $\sqrt n\,G$ in the place of $G$ gives the step
+$\frac R{\sqrt n\,G\sqrt k}=\frac1{nG}\sqrt{\frac{n-1}k}$ and the bound
+$\sqrt{\frac{n-1}n}\cdot\sqrt n\,G\cdot\frac1{\sqrt k}
+=G\sqrt{\frac{n-1}k}$.
+
+\emph{Step 3: (iii).} The bound of (i) is the smaller one if and only
+if $2\log n<n-1$. Let $\chi(t)=t-1-2\log t$ for $t>0$. Then
+$\chi'(t)=1-\frac2t>0$ for $t>2$, so $\chi$ is increasing on
+$[2,+\infty)$. Now $\chi(3)=2-2\log3\approx2-\mirTwoLogThree<0$ and
+$\chi(4)=3-2\log4\approx3-\mirTwoLogFour>0$. Hence $\chi(n)<0$ for $n=2,3$ and
+$\chi(n)>0$ for all $n\ge4$. The square of the ratio is
+$\frac{n-1}{2\log n}$, which tends to $+\infty$ because
+$\frac{\log n}n\to0$.
+\end{proof}
+
+\begin{intuition}
+This is the comparison announced in the box on machine learning of
+\cref{ch:conjugates}: for the same information on the problem
+(subgradients bounded by $G$ in the norm $\norm\cdot_\infty$, uniform
+start), the guaranteed error after $k$ steps is $G\sqrt{2\log n/k}$
+with the entropy and $G\sqrt{(n-1)/k}$, less than $G\sqrt{n/k}$, with
+the Euclidean norm. The constants $\sqrt{2\log n}$ and $\sqrt{n-1}$
+are $\mirCmpEntTwo$ and $\mirCmpEuTwo$ for $n=2$, $\mirCmpEntThree$
+and $\mirCmpEuThree$ for $n=3$, $\mirCmpEntFour$ and $\mirCmpEuFour$
+for $n=4$, $\mirCmpEntHundred$ and $\mirCmpEuHundred$ for $n=100$,
+$\mirCmpEntMyriad$ and $\mirCmpEuMyriad$ for $n=10\,000$. In a small
+dimension the Euclidean guarantee is as good or better; in a large
+one the entropy wins by a factor that grows almost like $\sqrt n$. The
+gain comes from two places: the entropy is strongly convex for
+$\norm\cdot_1$, the norm that fits bounds on the largest coordinate of
+a subgradient, and its divergence from the uniform vector to any point
+of the simplex is at most $\log n$.
+\end{intuition}
+
+\begin{pitfall}[Both statements are upper bounds]
+\pagelabel{mirror:pit:upper}
+\Cref{mirror:cor:simplex} compares two guarantees, not two errors. It
+does not say that the exponentiated gradient method is faster on every
+function, nor that the projected subgradient method really has an
+error of the order of $G\sqrt{n/k}$ on some function with
+$\norm g_\infty\le G$: the lower bound of \cref{mirror:thm:lower} is
+for a ball and for subgradients bounded in the Euclidean norm, and we
+prove no lower bound for the simplex. On a given problem either method
+may be far below its bound, as in the next example, where the measured
+errors differ by a smaller factor than the bounds do. The two steps
+also assume that $G$ is known, and that the number of steps is fixed
+in advance.
+\end{pitfall}
+
+\begin{example}[A matrix game in dimension $\mirSimplexN$]
+\label{mirror:ex:game}
+Let $n=\mirSimplexN$ and let $A$ be a real $n\times n$ matrix with
+$A\tp=-A$, whose entries above the diagonal are $+1$ or $-1$ (drawn at
+random by the script) and whose diagonal is $0$. Let
+\[
+  f(x)=\max_{1\le j\le n}(Ax)_j,\qquad X=\simplex n .
+\]
+In the language of \cref{linear:thm:minimax}, $x$ is a mixed strategy
+of one player, and $f(x)$ is what the other player can gain against
+$x$ by choosing a row $j$.
+
+\emph{The minimum is $0$.} For $x\in\simplex n$, $\inner x{Ax}
+=\inner{A\tp x}x=-\inner{Ax}x$, so $\inner x{Ax}=0$; and
+$\inner x{Ax}=\sum_jx_j(Ax)_j\le\max_j(Ax)_j$ because the $x_j$ are
+non-negative with sum $1$. Hence $f\ge0$ on the simplex. Conversely,
+apply \cref{linear:thm:minimax} to the matrix $M=A\tp$: there are
+$\bar x,\bar y\in\simplex n$ and a number $\theta$ with
+$\inner{\bar x}{A\tp y}\le\theta\le\inner x{A\tp\bar y}$ for all
+$x,y\in\simplex n$. Taking $x=\bar y$ gives
+$\theta\le\inner{\bar y}{A\tp\bar y}=0$, and taking $y=\bar x$ gives
+$0=\inner{\bar x}{A\tp\bar x}\le\theta$; so $\theta=0$, and
+$\inner{A\bar x}y=\inner{\bar x}{A\tp y}\le0$ for all $y\in\simplex n$.
+With $y=e_j$: $(A\bar x)_j\le0$ for every $j$, that is,
+$f(\bar x)\le0$. Therefore $\fs=0$ and $\bar x$ is a minimizer, and
+the standing hypotheses hold ($f$ is finite and convex on $\R^n$, as a
+maximum of linear functions).
+
+\emph{Subgradients.} If $j$ is an index with $(Ax)_j=f(x)$, the row
+number $j$ of $A$, written $a_j$, is a subgradient of $f$ at $x$: for
+every $y$, $f(y)\ge\inner{a_j}y=f(x)+\inner{a_j}{y-x}$. Its entries
+are $0$ or $\pm1$, so $\norm{a_j}_\infty=1=G$, while
+$\norm{a_j}_2=\sqrt{n-1}$: the Euclidean norm of these subgradients is
+almost the largest value $\sqrt n\,G$ allowed by
+$\norm g_\infty\le G$.
+
+\emph{The runs.} For $k=\mirSimplexK$ steps
+(\cref{mirror:fig:simplex}), the bound of
+\cref{mirror:cor:simplex}(i) is
+$\sqrt{2\log n/k}\approx\mirSimplexEntBound$ and the exponentiated
+gradient method gives $f(\bar x_k)\approx\mirSimplexEntAvg$ and
+$f^{\mathrm{best}}_k\approx\mirSimplexEntBest$. The bound of (ii) is
+$\sqrt{(n-1)/k}\approx\mirSimplexEuBound$ and the projected
+subgradient method gives $f(\bar x_k)\approx\mirSimplexEuAvg$ and
+$f^{\mathrm{best}}_k\approx\mirSimplexEuBest$. The ratio of the two
+bounds is $\mirSimplexRatioBounds$; the ratio of the two measured
+errors of the averages is $\mirSimplexRatioRuns$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=9.8cm, height=6.2cm, xmin=1, xmax=3000,
+    ymin=3e-3, ymax=60, xlabel={number of steps $j$},
+    ylabel={$f(\bar x_j)-\fs$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend pos=outer north east, legend cell align=left,
+    legend style={font=\scriptsize, draw=none}]
+  \addplot[bookaccent, very thick] table[x=k, y=entavg]
+    {figures/mirror-simplex.dat};
+  \addlegendentry{entropy: run}
+  \addplot[bookaccent, thick, dashed] table[x=k, y=entbound]
+    {figures/mirror-simplex.dat};
+  \addlegendentry{entropy: bound}
+  \addplot[bookexample, very thick] table[x=k, y=euavg]
+    {figures/mirror-simplex.dat};
+  \addlegendentry{Euclidean: run}
+  \addplot[bookexample, thick, dashed] table[x=k, y=eubound]
+    {figures/mirror-simplex.dat};
+  \addlegendentry{Euclidean: bound}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{The matrix game of \cref{mirror:ex:game}
+($n=\mirSimplexN$, $G=1$, $\fs=0$), both axes logarithmic: error of
+the average $\bar x_j$ after $j$ steps, for the constant steps of
+\cref{mirror:cor:simplex} with $k=\mirSimplexK$. Blue: exponentiated
+gradient (solid) and the bound
+$\frac{\log n}{j\eta}+\frac{\eta G^2}2$
+of~\eqref{mirror:eq:mirror-master} for its step $\eta$ (dashed), equal
+to $G\sqrt{2\log n/k}$ at $j=k$. Orange: projected subgradient method
+(solid) and the bound~\eqref{mirror:eq:two-terms} for its step
+(dashed), equal to $G\sqrt{(n-1)/k}$ at $j=k$.}
+\label{mirror:fig:simplex}
+\end{figure}
+
+\begin{pitfall}[Starting on the boundary of the simplex]
+\pagelabel{mirror:pit:boundary}
+Mirror descent starts at a point of $X\cap U$. For the entropy this
+means that all the coordinates of $x_0$ are positive, and this
+hypothesis cannot be dropped. Formula~\eqref{mirror:eq:eg} still makes
+sense when $(x_0)_j=0$, but it then gives $(x_i)_j=0$ for all $i$: a
+coordinate that starts at $0$ stays at $0$. On $\simplex2$ with
+$f(x)=x_1$, whose minimum $\fs=0$ is attained at $e_2=(0,1)$, the
+start $x_0=e_1=(1,0)$ gives $x_i=e_1$ for all $i$, whatever the step
+sizes, and the error stays equal to $1$. The theorem is not
+contradicted: $x_0\notin U$, and the quantity that should be bounded
+by $B$ is $\sum_j(\xs)_j\log\frac{(\xs)_j}{(x_0)_j}$, which has the
+term $1\cdot\log\frac10=+\infty$. Starting near the boundary is
+allowed but costly: for $x_0=(1-\eps,\eps)$,
+$D_\Phi(e_2,x_0)=\log\frac1\eps$.
+\end{pitfall}
+
+\begin{mlthread}[Subgradient methods and mirror descent in machine
+learning]
+\textbf{Losses with kinks.} The hinge loss of support vector machines,
+the absolute loss of robust regression, the $\ell^1$ penalty and the
+ReLU have subgradients and no gradient at some points
+(\cref{ch:subgradients}). When the model is convex in its parameters,
+a training method that follows the ``gradient'' returned by a library
+is a subgradient method, and
+\cref{mirror:thm:subgradient,mirror:thm:lower} say what can be
+expected of it: an error of the order of $1/\sqrt k$, values that go
+up and down, and an answer that is the best or the averaged iterate
+rather than the last one. Adding the penalty $\frac m2\norm x^2$ makes
+the objective $m$-strongly convex, and
+\cref{mirror:thm:subgradient-strong} then gives the rate $1/k$ with
+steps proportional to $1/i$ (\cref{ch:models}).
+
+\textbf{Stochastic gradients.} The proof of the basic inequality uses
+$g_i$ only through $\inner{g_i}{x_i-y}\ge f(x_i)-f(y)$. If $g_i$ is a
+random vector whose conditional expectation is a subgradient, the same
+computation holds in expectation, with $\E[\norm{g_i}^2]$ in the place
+of $G^2$. This is how \cref{ch:stochastic} obtains the rate
+$1/\sqrt k$ of stochastic gradient descent from one data point per
+step.
+
+\textbf{Learning with experts.} There are $n$ experts; at round $i$
+the learner chooses weights $x_i\in\simplex n$, then the losses
+$\ell_i\in[0,1]^n$ of the experts are revealed and the learner suffers
+$\inner{\ell_i}{x_i}$. The update~\eqref{mirror:eq:eg} with
+$g_i=\ell_i$ multiplies the weight of each expert by
+$e^{-\eta(\ell_i)_j}$: it is the \emph{multiplicative weights} or
+\emph{Hedge} update. By \cref{mirror:rem:online} with
+$f_i=\inner{\ell_i}\cdot$, $G=1$, $m=1$ and $B=\log n$, after $k$
+rounds the total loss of the learner exceeds the total loss of the
+best expert by at most $\sqrt{2k\log n}$: with a thousand experts the
+constant $\sqrt{2\log n}$ is about $\mirCmpEntThousand$, where the
+Euclidean constant $\sqrt{n-1}$ of \cref{mirror:cor:simplex}(ii) is
+about $\mirCmpEuThousand$.
+
+\textbf{Geometry of the parameters.} The mirror map is a way of saying
+which changes of the parameters are small. For probability vectors the
+Kullback--Leibler divergence is the natural one, and the step is a
+softmax of the accumulated slopes (\cref{mirror:rem:softmax}). The
+same divergence regularizes the transport problem of
+\cref{ch:transport}. \acml{Theorem~15.26} shows that a step of mirror
+descent in the interior is a gradient step for the Riemannian metric
+given by the second differential of $\Phi$, and the text that follows
+that theorem relates the exponentiated gradient update to natural
+gradient descent for the categorical family.
+\end{mlthread}
+
+\begin{sources}
+\emph{Beck}, Chapter~8, for the projected subgradient method: the
+basic inequality is Lemma~8.11, Polyak's step is Theorem~8.13, with
+the convergence of the iterates in Theorem~8.17; decreasing steps are
+Theorems~8.25 and~8.28 (with a logarithm, as here) and Theorem~8.30
+(without logarithm on a compact set, as in
+\cref{mirror:exr:bounded}); the strongly convex case is Theorem~8.31,
+with the same steps and weights as
+\cref{mirror:thm:subgradient-strong}. Chapter~9 for mirror descent:
+Assumption~9.3 and Lemma~9.4 (Bregman distances and strong convexity
+of $\omega+\delta_C$, our (M3)), Theorem~9.8 (the step is well
+defined; Beck asks $\omega$ to be differentiable on the domain of its
+subdifferential, where we ask (M4)), Lemma~9.11 (three points),
+Theorem~9.16 (fixed number of steps) and Example~9.17 (the simplex,
+with the two bounds compared). \emph{Bubeck}, Section~3.1
+(Theorem~3.2, the rate $RL/\sqrt t$ for the average), Section~3.4.1
+(Theorem~3.9, strongly convex case), Section~3.5 (Theorem~3.13, lower
+bounds $RL/(2(1+\sqrt t))$ and $L^2/(8\alpha t)$, from which
+\cref{mirror:exr:strong-lower} is taken), Sections~4.1 to~4.3 (mirror
+maps defined by the divergence of $\nabla\Phi$ at the boundary,
+Theorem~4.2, and the simplex set-up). \emph{Nesterov}, Section~3.2.1
+(Theorem~3.2.1, lower bound $MR/(2(2+\sqrt{k+1}))$) and Section~3.2.3
+(Theorem~3.2.2, the bound~\eqref{mirror:eq:two-terms} for normalized
+steps). Bubeck and Nesterov obtain their lower bounds with the
+function $\gamma\max_jx_j+\frac\alpha2\norm x^2$ and no constraint in
+the method; the function of \cref{mirror:thm:lower} has no quadratic
+term and uses the ball as constraint set, which gives the constant
+$1$ and a shorter proof. \emph{Boyd--Vandenberghe} does not cover
+subgradient methods: the bibliography of its Chapter~1 lists them
+among the methods left out of that book. The proof of the closed form~\eqref{mirror:eq:eg}
+by the identity~\eqref{mirror:eq:kl-identity} avoids the Lagrange
+multiplier used in \acml{Example~15.25}.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item \emph{Setting.} $f$ proper convex, $X$ non-empty closed
+        convex, a subgradient at every point of $X$, a minimizer
+        $\xs$ over $X$ (\cref{mirror:def:setting}).
+  \item \emph{Projected subgradient method.}
+        $x_{i+1}=\proj X(x_i-\eta_ig_i)$ with $g_i\in\subd f(x_i)$.
+        A step can increase $f$; the basic inequality
+        $\norm{x_{i+1}-y}^2\le\norm{x_i-y}^2-2\eta_i(f(x_i)-f(y))
+        +\eta_i^2\norm{g_i}^2$ holds for every $y\in X$
+        (\cref{mirror:def:subgradient-method,mirror:lem:step}).
+  \item \emph{Rate.} If $\norm{x_0-\xs}\le R$ and $\norm{g_i}\le G$:
+        with $\eta_i=R/(G\sqrt k)$, the best of the first $k$ iterates
+        and their average have an error at most $RG/\sqrt k$; with
+        $\eta_i=R/(G\sqrt{i+1})$, at most
+        $RG(2+\log k)/(4(\sqrt{k+1}-1))$; steps that tend to $0$ with
+        a divergent sum give convergence
+        (\cref{mirror:thm:subgradient,mirror:cor:convergence}).
+  \item \emph{Polyak's step} $(f(x_i)-\fs)/\norm{g_i}^2$, when $\fs$
+        is known: the distances to the minimizers do not increase, and
+        the best error is at most $G\norm{x_0-\xs}/\sqrt k$
+        (\cref{mirror:prop:polyak}).
+  \item \emph{Strongly convex case.} With $\eta_i=2/(m(i+1))$, the
+        weighted average $\tilde x_k$ has an error at most
+        $2G^2/(m(k+1))$, and
+        $\norm{x_{k+1}-\xs}^2\le4G^2/(m^2(k+1))$
+        (\cref{mirror:thm:subgradient-strong}).
+  \item \emph{Lower bound.} In dimension $n\ge k+1$, for
+        $f(x)=G\max_{j\le k+1}x_j$ on the ball of radius $R$ and an
+        oracle that returns the first active coordinate, every span
+        method has an error at least $RG/\sqrt{k+1}$ after $k$ steps
+        (\cref{mirror:thm:lower}).
+  \item \emph{Bregman divergence.}
+        $D_\Phi(x,y)=\Phi(x)-\Phi(y)-\inner{\nabla\Phi(y)}{x-y}\ge0$;
+        three-point identity; $D_\Phi(x,y)\ge\frac m2\norm{x-y}^2$ on
+        $X$ when $\Phi+\chf X$ is $m$-strongly convex for
+        $\norm\cdot$
+        (\cref{mirror:def:bregman,mirror:prop:three-points,%
+mirror:prop:bregman-strong}).
+  \item \emph{Mirror descent.} For a mirror map $\Phi$ satisfying
+        (M1) to (M4), $x_{i+1}$ minimizes
+        $\eta_i\inner{g_i}z+D_\Phi(z,x_i)$ over $X$; equivalently
+        $x_{i+1}=\nabla\cj{(\Phi+\chf X)}(\nabla\Phi(x_i)-\eta_ig_i)$.
+        If $D_\Phi(\xs,x_0)\le B$ and $\dnorm{g_i}\le G$, the step
+        $\frac1G\sqrt{2mB/k}$ gives an error at most
+        $G\sqrt{2B/(mk)}$ for the best and the averaged iterate
+        (\cref{mirror:def:mirror-descent,mirror:prop:step,%
+mirror:thm:rate}).
+  \item \emph{Simplex.} The entropy gives the exponentiated gradient
+        step $(x_{i+1})_j\propto(x_i)_je^{-\eta_i(g_i)_j}$. From the
+        uniform vector, with $\norm{g_i}_\infty\le G$: error at most
+        $G\sqrt{2\log n/k}$, against $G\sqrt{(n-1)/k}$ for the
+        projected subgradient method; both are upper bounds
+        (\cref{mirror:prop:entropy-step,mirror:cor:simplex}).
+\end{itemize}
+\end{chaptersummary}
+
+% =====================================================================
+\section*{Exercises}
+% =====================================================================
+
+\begin{exercise}[Four steps, two oracles]
+\label{mirror:exr:hand}
+Let $f(y)=2\abs{y_1}+\abs{y_2}$ on $X=\R^2$, and $x_0=(1,2)$.
+\begin{enumerate}
+  \item Find $\xs$, $\fs$, $R=\norm{x_0-\xs}$, and the smallest $G$
+        such that every subgradient of $f$ has norm at most $G$.
+  \item Run $k=4$ steps of the subgradient method with the step of
+        \cref{mirror:thm:subgradient}(i), using at the points with
+        $y_1=0$ and $y_2>0$ the subgradient $(0,1)$. Compute
+        $f^{\mathrm{best}}_4$ and $f(\bar x_4)$ and compare with the
+        bound.
+  \item Same question when the oracle returns $(2,1)$ at the points
+        with $y_1=0$ and $y_2>0$. Is $(2,1)$ a subgradient there? Does
+        $f$ decrease at each step?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[A constant step and a target accuracy]
+\label{mirror:exr:constant}
+Under the hypotheses of \cref{mirror:thm:subgradient}, use the same
+step $\eta>0$ at every iteration.
+\begin{enumerate}
+  \item Show that $f^{\mathrm{best}}_k-\fs\le\dfrac{R^2}{2k\eta}
+        +\dfrac{\eta G^2}2$ for every $k\ge1$.
+  \item Let $\eps>0$. Show that the step $\eta=\eps/G^2$ gives
+        $f^{\mathrm{best}}_k-\fs\le\eps$ as soon as
+        $k\ge R^2G^2/\eps^2$.
+  \item For $R=G=1$, how many steps does (ii) ask for
+        $\eps=10^{-1}$, $10^{-2}$, $10^{-3}$?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Steps of constant length]
+\label{mirror:exr:normalized}
+Under the hypotheses of \cref{mirror:thm:subgradient}, let $c>0$ and
+use the steps $\eta_i=c/\norm{g_i}$ as long as $g_i\ne0$, so that the
+displacement $-\eta_ig_i$ has the length $c$ at every step.
+\begin{enumerate}
+  \item What can be said of $x_i$ if $g_i=0$?
+  \item Assume $g_i\ne0$ for $i=0,\dots,k-1$. Show that
+        $f^{\mathrm{best}}_k-\fs\le\dfrac{G(R^2+kc^2)}{2kc}$.
+  \item Which $c$ minimizes this bound for a given $k$, and what is
+        then the bound?
+\end{enumerate}
+\hint{In the basic inequality, $\eta_i^2\norm{g_i}^2=c^2$ and
+$\eta_i\ge c/G$.}
+\end{exercise}
+
+\begin{exercise}[No logarithm on a bounded set]
+\label{mirror:exr:bounded}
+Let $(f,X)$ satisfy the standing hypotheses, and assume that
+$\norm{x-y}\le d$ for all $x,y\in X$, with $d>0$, and that
+$\norm{g_i}\le G$ for all $i$, with $G>0$. Use the steps
+$\eta_i=\dfrac d{G\sqrt{i+1}}$, and write $a_i=\norm{x_i-\xs}^2$.
+\begin{enumerate}
+  \item Show that $f(x_i)-\fs\le\dfrac{a_i-a_{i+1}}{2\eta_i}
+        +\dfrac{\eta_iG^2}2$.
+  \item Show that
+        $\displaystyle\sum_{i=0}^{k-1}\frac{a_i-a_{i+1}}{2\eta_i}
+        \le\frac{d^2}{2\eta_{k-1}}$.
+  \item Show that $\sum_{j=1}^k\frac1{\sqrt j}\le2\sqrt k$.
+  \item Deduce that $f^{\mathrm{best}}_k-\fs\le\dfrac{3dG}{2\sqrt k}$
+        and $f(\bar x_k)-\fs\le\dfrac{3dG}{2\sqrt k}$ for every
+        $k\ge1$.
+\end{enumerate}
+\hint{For (ii), write the sum as $\frac{a_0}{2\eta_0}
++\sum_{i=1}^{k-1}a_i\bigl(\frac1{2\eta_i}-\frac1{2\eta_{i-1}}\bigr)
+-\frac{a_k}{2\eta_{k-1}}$ and use $0\le a_i\le d^2$. For (iii),
+$\frac1{\sqrt j}\le2(\sqrt j-\sqrt{j-1})$.}
+\end{exercise}
+
+\begin{exercise}[Bisection in dimension one]
+\label{mirror:exr:bisection}
+Let $f:\R\to\R$ be convex, $X=[a,b]$ with $a<b$, and $G>0$ such that
+$\abs g\le G$ for every subgradient $g$ of $f$ at a point of $[a,b]$.
+Define intervals $I_i=[a_i,b_i]$ by $I_0=[a,b]$ and, with the midpoint
+$c_i=\frac12(a_i+b_i)$ and a subgradient $g_i\in\subd f(c_i)$:
+$I_{i+1}=[a_i,c_i]$ if $g_i>0$, $I_{i+1}=[c_i,b_i]$ if $g_i<0$, and
+stop if $g_i=0$.
+\begin{enumerate}
+  \item Show that $f$ has a minimizer over $[a,b]$, and that every
+        $I_i$ contains a minimizer of $f$ over $[a,b]$.
+  \item Show that $f(c_k)-\fs\le G\,(b-a)\,2^{-(k+1)}$ for every $k$
+        for which $c_k$ is defined.
+  \item For $[a,b]=[-1,1]$ and $G=1$, compare this bound for $k=20$
+        with the lower bound of \cref{mirror:thm:lower} for $R=G=1$
+        and $k=20$. Why is there no contradiction?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Computing Bregman divergences]
+\label{mirror:exr:bregman}
+\begin{enumerate}
+  \item Let $\Phi(x)=-\sum_{j=1}^n\log x_j$ if all $x_j>0$ and
+        $\Phi(x)=+\infty$ otherwise. Show that $\Phi$ is convex and
+        compute $D_\Phi(x,y)$ for $x,y$ with positive coordinates.
+  \item Let $\Phi(t)=t\log t+(1-t)\log(1-t)$ for $t\in[0,1]$ (with
+        $0\log0=0$) and $\Phi(t)=+\infty$ otherwise. Compute
+        $D_\Phi(x,y)$ for $x\in[0,1]$ and $y\in(0,1)$, and recognize
+        a Kullback--Leibler divergence.
+  \item Let $\Phi(t)=t^3$ for $t\ge0$ and $\Phi(t)=+\infty$ for $t<0$.
+        Compute $D_\Phi(x,y)$ for $x\ge0$, $y>0$, and show that
+        $y\mapsto D_\Phi(4,y)$ is not convex on $(0,+\infty)$.
+        Compare with \cref{mirror:prop:bregman-basic}(ii).
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Bregman projection and a Pythagorean inequality]
+\label{mirror:exr:pythagoras}
+Let $\Phi$, $U$ and $D_\Phi$ be as in \cref{mirror:def:bregman}, let
+$X\subset\dom\Phi$ be a convex set and $w\in U$. Assume that
+$p\in X\cap U$ minimizes $z\mapsto D_\Phi(z,w)$ over $X$.
+\begin{enumerate}
+  \item Show that $\inner{\nabla\Phi(p)-\nabla\Phi(w)}{z-p}\ge0$ for
+        all $z\in X$.
+  \item Deduce that $D_\Phi(z,w)\ge D_\Phi(z,p)+D_\Phi(p,w)$ for all
+        $z\in X$.
+  \item Write (ii) for $\Phi=\frac12\norm\cdot^2$. What does it say
+        about the angle at $p$ of the triangle $z,p,w$? Check it for
+        $X=[0,1]^2$, $w=(2,3)$ and $z=(0,0)$.
+  \item For the entropy~\eqref{mirror:eq:entropy}, $X=\simplex n$ and
+        $w\in U$, show that $p=w/\sum_jw_j$, and check (ii) for $n=2$,
+        $w=(1,3)$ and $z=(\frac12,\frac12)$.
+\end{enumerate}
+\hint{For (i), argue as in Step~1 of the proof of
+\cref{mirror:prop:step}. For (ii), use the three-point identity. For
+(iv), compute $D_\Phi(z,w)-D_\Phi(z,p)$ for $z\in\simplex n$.}
+\end{exercise}
+
+\begin{exercise}[A quadratic mirror map]
+\label{mirror:exr:quadratic}
+Let $Q$ be a symmetric positive definite matrix,
+$\Phi(x)=\frac12\inner x{Qx}$, $N(x)=\sqrt{\inner x{Qx}}$ and
+$X=\R^n$.
+\begin{enumerate}
+  \item Show that the dual norm of $N$ is
+        $N_*(g)=\sqrt{\inner g{Q^{-1}g}}$.
+  \item Show that $\Phi$ is a mirror map for $\R^n$, $1$-strongly
+        convex for $N$, satisfying (M4), and that the step of mirror
+        descent is $x_{i+1}=x_i-\eta_iQ^{-1}g_i$.
+  \item State the bound of \cref{mirror:thm:rate}(ii) in this case.
+  \item For $f(y)=\abs{y_1}+3\abs{y_2}$, $x_0=(3,1)$ and
+        $Q=\begin{pmatrix}1&0\\0&9\end{pmatrix}$, compute this bound
+        and compare with the bound $10/\sqrt k$ of
+        \cref{mirror:ex:planar-bound}. Make the first step for
+        $k=9$.
+\end{enumerate}
+\hint{For (i), $\inner gx=\inner{Q^{-1}g}{Qx}$, and
+$(x,y)\mapsto\inner x{Qy}$ is an inner product.}
+\end{exercise}
+
+\begin{exercise}[Exponentiated gradient on a linear function]
+\label{mirror:exr:linear}
+Let $c\in\R^n$ with $c_1<c_2\le c_3\le\dots\le c_n$, $n\ge2$, and
+$f(x)=\inner cx$ on $\simplex n$. Run the exponentiated gradient
+method~\eqref{mirror:eq:eg} from the uniform vector with a constant
+step $\eta>0$.
+\begin{enumerate}
+  \item Find $\xs$ and $\fs$.
+  \item Show that $(x_k)_j=\dfrac{e^{-k\eta c_j}}{\sum_le^{-k\eta c_l}}$
+        for all $k\ge0$.
+  \item Let $\delta=c_2-c_1>0$. Show that
+        $f(x_k)-\fs\le(n-1)(c_n-c_1)\,e^{-k\eta\delta}$.
+  \item Is $x_k$ ever equal to $\xs$? Compare the rate of (iii) with
+        the bound of \cref{mirror:cor:simplex}(i), and explain why
+        there is no contradiction with \cref{mirror:thm:lower}.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[A lower bound for strongly convex functions]
+\label{mirror:exr:strong-lower}
+Let $k\ge1$, $n\ge k+1$, $\gamma>0$, $m>0$,
+$\rho=\dfrac\gamma{m\sqrt{k+1}}$, $X=\{x\in\R^n:\norm x\le\rho\}$ and
+\[
+  f(x)=\gamma\max_{1\le j\le k+1}x_j+\frac m2\norm x^2 .
+\]
+\begin{enumerate}
+  \item Show that $f$ is $m$-strongly convex, and that for $x\in X$
+        the vector $\gamma(x)=\gamma e_{j(x)}+mx$, with $j(x)$ as in
+        \cref{mirror:thm:lower}, is a subgradient of $f$ at $x$ with
+        $\norm{\gamma(x)}\le G$, where $G=\gamma+m\rho\le2\gamma$.
+  \item Show that the minimum of $f$ over $\R^n$ is
+        $\fs=-\dfrac{\gamma^2}{2m(k+1)}$, attained at
+        $\xs=-\dfrac\gamma{m(k+1)}(e_1+\dots+e_{k+1})\in X$.
+  \item Show that every sequence $x_0,\dots,x_k$ produced by a span
+        method with the oracle $\gamma$ satisfies
+        $f(x_i)-\fs\ge\dfrac{G^2}{8m(k+1)}$ for $i=0,\dots,k$.
+  \item Compare with \cref{mirror:thm:subgradient-strong}.
+\end{enumerate}
+\hint{For (ii), check that $0\in\subd f(\xs)$. For (iii), the vectors
+$\gamma(x)$ and $x$ have their non-zero coordinates in the same
+places as in the proof of \cref{mirror:thm:lower}.}
+\end{exercise}
