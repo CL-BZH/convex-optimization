@@ -77,7 +77,7 @@ listed in Appendix A with its statement.
 | `intuition` | what a definition or result says, in words |
 | `pitfall` | common mistakes |
 | `mlthread` | where the mathematics shows up in machine learning |
-| `keyidea` | an idea that organises a whole section |
+| `keyidea` | an idea that organizes a whole section |
 | `sources` | matching sections of the textbooks |
 | `chapterintro`, `chaptersummary`, `chapterplan` | chapter frame |
 | `exercise` (+ `\hint`) | exercises of the book, numbered per chapter |
@@ -101,7 +101,7 @@ In the solutions and in the Essentials the same label is read through
 Worked examples with numbers are `example` or `example*` boxes, not
 `intuition` boxes or run-in paragraphs.
 
-An Essentials box that summarises a section of the book carries the
+An Essentials box that summarizes a section of the book carries the
 label of the section (`prefix:sec:name`); its corner then reads
 "Section 7.1, p. 86" (`\bkp` in `tex/essentials.tex`, the series
 template, does this), and in the text a section is cited as
@@ -144,6 +144,8 @@ left margin and the right one to the right margin
 - Multipliers are `\lambda` (inequalities, `\lambda\ge0`) and `\nu`
   (equalities); the numbers of constraints are `p` and `q`. `\mu` is a
   measure or a barrier parameter, never a constant of `f`.
+- Spelling: -ize (minimize, regularize), British otherwise (neighbourhood,
+  behaviour, colour, centre; analyse).
 - `\log` is the natural logarithm; expectations are written `\E[X]`.
 - Primes are derivatives only; a second point is y or `\tilde x`.
 
@@ -166,7 +168,7 @@ left margin and the right one to the right margin
 
 ## Writing
 
-- Explain before formalising: motivation, then definition, then result
+- Explain before formalizing: motivation, then definition, then result
   and proof, then an example.
 - A definition only defines. When a definition relies on a fact, the
   fact gets its own statement and proof.

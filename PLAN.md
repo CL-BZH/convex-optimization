@@ -26,7 +26,7 @@ matching lower bounds, and the algorithms built on them.
 | Lagrange multipliers; KKT for a regular point; the convex case | Advanced Calculus, Theorems 11.3, 11.9, 11.10 |
 | Projection on a closed convex set; projected gradient descent | Advanced Calculus, Prop. 11.11, Theorem 11.15 |
 | Separation theorems in normed spaces (Hahn-Banach) | Functional Analysis, Theorem 5.2 |
-| Minimisation over a convex set in a Hilbert space | Functional Analysis, Prop. 15.3 |
+| Minimization over a convex set in a Hilbert space | Functional Analysis, Prop. 15.3 |
 | Jensen's inequality | Measure Theory, Theorem 14.8 |
 | Log-partition function; Wasserstein distance W1 | Probability, Prop. 9.4, Def. 16.14 |
 
@@ -116,7 +116,7 @@ support vector machines and their dual, kernel form.
 
 **16. Optimal transport.** The Kantorovich problem as a linear program, its
 dual, Wasserstein distances between discrete measures, entropic
-regularisation, Sinkhorn's algorithm and its linear convergence.
+regularization, Sinkhorn's algorithm and its linear convergence.
 
 **Appendix A.** Results quoted from the other books, with exact numbers.
 
@@ -160,9 +160,9 @@ Statements, proofs, examples and exercises are our own.
 | Convex Functions | written | written | done | - |
 | Subgradients | written | written | done | - |
 | Conjugate Functions | written | written | done | - |
-| Linear Programs | planned | - | - | - |
-| Lagrangian Duality | planned | - | - | - |
-| Fenchel Duality and Conic Programs | planned | - | - | - |
+| Linear Programs | written | written | done | - |
+| Lagrangian Duality | written | written | done | - |
+| Fenchel Duality and Conic Programs | written | written | in progress | - |
 | Gradient Descent, Lower Bounds, Acceleration | planned | - | - | - |
 | Subgradient Methods and Mirror Descent | planned | - | - | - |
 | Proximal Methods | planned | - | - | - |
