@@ -99,8 +99,8 @@ $x_{\star,2}=0$.
   \fill[bookpitfall] (1.5,-0.5) circle (1.6pt);
   \node[bookpitfall, anchor=north east] at (1.45,-0.5) {$y_\star$};
   \node[bookaccent] at (-0.8,0.45) {$Y_1$};
-  \path (0,1) -- (2,-1) node[bookaccent, font=\scriptsize, pos=0.36,
-    sloped, above] {side $y_1+y_2=1$};
+  \node[bookaccent, font=\small, anchor=south west] at (0.42,0.66)
+    {side $y_1+y_2=1$};
   \node[bookaccent, font=\small, anchor=north] at (1.0,-1.05)
     {side $y_2=-1$};
 \end{tikzpicture}
@@ -299,15 +299,17 @@ minimizer for these separable data, but the minimizer escapes to
 infinity when the penalty is removed.
 
 \emph{(iii)} Let $0<\lambda\le e^{-1}$ and
-$\rho=\log\frac1\lambda\ge1$, so that $e^\rho=\frac1\lambda$. Then
+$\bar x=\log\frac1\lambda\ge1$, so that $e^{\bar x}=\frac1\lambda$.
+Then
 \[
-  J_\lambda'(\rho)=\lambda\rho-\frac1{1+\frac1\lambda}
-  =\lambda\rho-\frac\lambda{1+\lambda}
-  =\lambda\Bigl(\rho-\frac1{1+\lambda}\Bigr)>0 ,
+  J_\lambda'(\bar x)=\lambda\bar x-\frac1{1+\frac1\lambda}
+  =\lambda\bar x-\frac\lambda{1+\lambda}
+  =\lambda\Bigl(\bar x-\frac1{1+\lambda}\Bigr)>0 ,
 \]
-because $\rho\ge1>\frac1{1+\lambda}$. The derivative $J_\lambda'$ is
+because $\bar x\ge1>\frac1{1+\lambda}$. The derivative $J_\lambda'$ is
 strictly increasing ($J_\lambda''>0$) and vanishes at $x(\lambda)$;
-since it is positive at $\rho$, $x(\lambda)<\rho=\log\frac1\lambda$.
+since $J_\lambda'$ is positive at $\bar x$,
+$x(\lambda)<\bar x=\log\frac1\lambda$.
 The minimizer goes to infinity, but only logarithmically.
 
 % ---------------------------------------------------------------------
@@ -470,10 +472,12 @@ $0$ and $C$ require. By
 Proposition~\ref*{book-models:prop:kernel-svm}(iii), $(f,\beta)$ is a
 solution of the kernel support vector machine and $\alpha$ a solution
 of its dual. By part~(ii) of the proposition every solution has
-$f_\star(t)=2t^2$, and $\beta_\star=b_1-f_\star(a_1)=1-2=-1$ for every
-solution, because $0<\alpha_1<C$
-(Theorem~\ref*{book-models:thm:support-vectors}(iii), through the
-proposition). The decision function is $2t^2-1$: the classifier labels
+$f_\star(t)=2t^2$. For every solution $(f_\star,\beta_\star)$, the
+implication ``$0<\alpha_1<C$ implies $t_1=1$'' of
+Theorem~\ref*{book-models:thm:support-vectors}(i), which holds here by
+part~(iii) of the proposition, reads
+$b_1(f_\star(a_1)+\beta_\star)=1$, that is, $2+\beta_\star=1$: so
+$\beta_\star=-1$. The decision function is $2t^2-1$: the classifier labels
 $-1$ the points with $2t^2<1$, the interval
 $\bigl(-\frac1{\sqrt2},\frac1{\sqrt2}\bigr)$, and $1$ the points
 outside its closure. All three points are support vectors, and the

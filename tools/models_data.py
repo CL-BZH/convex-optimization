@@ -11,7 +11,9 @@ optimality conditions, which do not depend on the method that produced
 it.  NumPy only; the only random numbers come from seeded generators.
 """
 import itertools
+import math
 import os
+from fractions import Fraction
 
 import numpy as np
 
@@ -77,7 +79,7 @@ def dual_value(b, y):
 
 
 def dual_point(A, b, lam, x):
-    """The dual feasible point of Theorem models:thm:screening(iii)."""
+    """The dual feasible point of Theorem models:thm:screening(iv)."""
     r = b - A @ x
     t = np.max(np.abs(A.T @ r))
     theta = 1.0 if t <= lam else lam / t
@@ -273,9 +275,21 @@ def test_lasso(seed):
         test = np.abs(A.T @ y) \
             + np.linalg.norm(A, axis=0) * np.sqrt(2 * max(gap, 0))
         assert np.all(xs[test < lam] == 0.0)
+    # the pitfall models:pit:rounding: at the solution and very close to
+    # it the computed gap is rounding noise; with the gap replaced by
+    # gap + EPS_GAP (|F(x)| + |D(y)|) the rule stays safe
+    for e in [None, -16, -14, -12, -10, -9, -8, -7]:
+        x = xs if e is None else xs + 10.0 ** e * rng.standard_normal(n)
+        y = dual_point(A, b, lam, x)
+        Fx, Dy = lasso_value(A, b, lam, x), dual_value(b, y)
+        gap = max(Fx - Dy, 0.0) + EPS_GAP * (abs(Fx) + abs(Dy))
+        test = np.abs(A.T @ y) + np.linalg.norm(A, axis=0) * np.sqrt(2 * gap)
+        assert np.all(xs[test < lam] == 0.0)
 
 
-for seed in range(300):
+EPS_GAP = 1e-12
+N_ROUND = 300
+for seed in range(N_ROUND):
     test_lasso(seed)
 
 # orthonormal design (Proposition models:prop:path(i))
@@ -429,6 +443,9 @@ kept = [r[4] for r in rows_r]
 first_all = next(k for k, v in enumerate(kept, start=1) if v == support_r)
 last_more = max(k for k, v in enumerate(kept, start=1) if v != support_r)
 assert last_more < 200 and min(kept) == support_r
+gap_min_r = min(r[2] for r in rows_r)
+assert gap_min_r > 1e-9          # far above the rounding level of F
+macro_text("RunGapMin", sci(gap_min_r))
 macro_text("RunN", str(Nr))
 macro_text("RunDim", str(nr))
 macro("RunLamMax", lam_max_r, 2)
@@ -462,6 +479,35 @@ x_red = lasso_solve(Ar[:, keep], br, lam_r, iters=40000)
 assert close(x_red, xs_r[keep], 1e-8)
 macro("RunLReduced", np.linalg.eigvalsh(Ar[:, keep].T @ Ar[:, keep])[-1],
       1)
+
+
+# ---- rounding errors and the safe rule (pitfall models:pit:rounding) --
+# N = n = 1, A = (1), b = 2, lambda = 0.9, x = 1.1, in double precision.
+# Only Python floats are used: the four operations and the square root
+# are correctly rounded, so the result does not depend on the machine.
+b_1, lam_1, x_1 = 2.0, 0.9, 1.1
+r_1 = b_1 - x_1
+assert repr(r_1) == "0.8999999999999999" and r_1 < lam_1
+y_1 = r_1                                  # theta = 1, because |r| <= lambda
+F_1 = 0.5 * r_1 * r_1 + lam_1 * abs(x_1)
+D_1 = b_1 * y_1 - 0.5 * y_1 * y_1
+assert repr(F_1) == "1.395" and F_1 == D_1            # computed gap: 0
+assert abs(y_1) + math.sqrt(2 * (F_1 - D_1)) < lam_1  # wrongly eliminated
+# the same pair in exact arithmetic, on the stored numbers
+fb, fl, fx = Fraction(b_1), Fraction(lam_1), Fraction(x_1)
+fr = fb - fx
+assert fr == Fraction(r_1)                 # the subtraction was exact
+gap_exact = (fr * fr / 2 + fl * fx) - (fb * fr - fr * fr / 2)
+assert gap_exact == (fl - fr) * fx > 0     # identity (i): the bracket
+assert 2 * gap_exact > (fl - fr) ** 2      # r + sqrt(2G) > lambda: kept
+gap_safe = (F_1 - D_1) + EPS_GAP * (abs(F_1) + abs(D_1))
+assert abs(y_1) + math.sqrt(2 * gap_safe) > lam_1     # kept
+macro_text("RoundResidual", repr(r_1))
+macro_text("RoundSlack", sci(float(fl - fr)))
+macro_text("RoundGapExact", sci(float(gap_exact)))
+macro_text("RoundRadiusExact", sci(math.sqrt(2 * float(gap_exact))))
+macro_text("RoundRadiusSafe", sci(math.sqrt(2 * gap_safe)))
+macro_text("RoundTests", str(N_ROUND))
 
 
 # =====================================================================
@@ -1001,6 +1047,15 @@ for C in [0.125, 0.25, 0.4]:
     assert close((aC * lE) @ PE, [2 * C], 1e-6)
 aC = svm_admm(PE @ PE.T, lE, 0.8, 1.0, 20000)
 assert close(aC, [0.5, 0.5, 0.0], 1e-6)
+# the example "Deleting a support vector changes the solution": the four
+# points of the hard-margin example without a_1 = (2, 0)
+PD = np.array([[0.0, 2.0], [3.0, 2.0], [0.0, 0.0]])
+lD = np.array([1.0, 1.0, -1.0])
+aD = svm_admm(PD @ PD.T, lD, 100.0, 1.0, 50000)
+assert close(aD, [0.5, 0.0, 0.5], 1e-6)
+assert close((aD * lD) @ PD, [0.0, 1.0], 1e-6)
+assert close(lD * (PD @ np.array([0.0, 1.0]) - 1.0), [1.0, 1.0, 1.0])
+assert close(svm_dual_value(PD @ PD.T, lD, np.array([0.5, 0.0, 0.5])), 0.5)
 # Exercise models:exr:logistic-hand(iii)
 for lam in [np.exp(-1.0), 0.1, 1e-3]:
     t = 1.0
