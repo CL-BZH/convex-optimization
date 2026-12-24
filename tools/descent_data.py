@@ -540,6 +540,12 @@ write("descent-ridge.dat", "k vgd vacc bvgd bvacc",
       [ks, cut(vg), cut(va), bvg, bva])
 klast = int(np.max(np.where(va >= 1e-10)[0]))
 mac["descentRidgeLast"] = "%d" % klast
+# the accelerated gap is not monotone: it dips below the floor of the
+# picture once before leaving it for good
+dip = np.where(va[:klast] < 1e-10)[0]
+assert len(dip) >= 1 and np.all(np.diff(dip) == 1)
+mac["descentRidgeDipFirst"] = "%d" % dip[0]
+mac["descentRidgeDipLast"] = "%d" % dip[-1]
 mac["descentRidgeLam"] = "%.2f" % lam
 mac["descentRidgeL"] = "%.3f" % L1
 mac["descentRidgeKappa"] = "%.1f" % (L1 / m1)
@@ -552,6 +558,25 @@ mac["descentRidgeBoundGdHundred"] = "%.3f" % bvg[100]
 mac["descentRidgeBoundAccHundred"] = sci(bva[100], 1)
 ev = np.linalg.eigvalsh(h1(ws1))
 mac["descentRidgeLocalKappa"] = "%.1f" % (ev[-1] / ev[0])
+
+# the example "For c < 1/2 the term with f(x_0) - f_star is needed":
+# f(x) = x^2/2, x_0 = 1, c = 1/10, beta = 9/10, s = 9/5, in exact fractions
+from fractions import Fraction as Fr
+c_e, beta_e, s_e, x_e = Fr(1, 10), Fr(9, 10), Fr(9, 5), Fr(1)
+f_e = lambda x: x * x / 2
+vals_e = [f_e(x_e)]
+for _ in range(2):
+    eta_e = s_e
+    while f_e(x_e - eta_e * x_e) > f_e(x_e) - c_e * eta_e * x_e * x_e:
+        eta_e *= beta_e
+    assert eta_e == s_e                 # the first trial step is accepted
+    x_e = x_e - eta_e * x_e
+    vals_e.append(f_e(x_e))
+etamin_e = min(s_e, 2 * beta_e * (1 - c_e))
+assert etamin_e == Fr(81, 50) and vals_e[2] == Fr(128, 625)
+assert 1 / (2 * etamin_e * 2) == Fr(25, 162) < vals_e[2]
+bound_e = (1 + s_e * (1 - 2 * c_e) / c_e * vals_e[0]) / (2 * etamin_e * 2)
+assert bound_e == Fr(205, 162) and vals_e[2] <= bound_e
 
 # ---- 5. Nesterov's quadratic ---------------------------------------------------
 
@@ -719,6 +744,13 @@ for kp, name in ((100, "Hundred"), (10000, "TenThousand")):
     k_ac = int(np.ceil(np.log(1 / eps) / -np.log(1 - 1 / np.sqrt(kp))))
     mac["descentStepsGd" + name] = "%d" % k_gd
     mac["descentStepsAcc" + name] = "%d" % k_ac
+    # conjugate gradient, bound 4 rho^(2k) on the gap: smallest k by search
+    rho_k = (np.sqrt(kp) - 1) / (np.sqrt(kp) + 1)
+    k_cg = next(k for k in range(1, 10 ** 6)
+                if 4 * rho_k ** (2 * k) <= eps)
+    assert 4 * rho_k ** (2 * (k_cg - 1)) > eps * (1 + 1e-6)
+    assert 4 * rho_k ** (2 * k_cg) < eps * (1 - 1e-6)
+    mac["descentStepsCg" + name] = "%d" % k_cg
 
 # ---- 7. conjugate gradient -------------------------------------------------------
 # Two diagonal matrices (a positive definite matrix written in a basis of

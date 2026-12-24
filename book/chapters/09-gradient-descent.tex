@@ -25,9 +25,9 @@ the minimum for a smooth convex function, and the distance to the
 minimizer is multiplied by $1-\frac mL$ at each step when the function
 is also strongly convex. Can a method that only uses gradients do
 better? There is a limit, and the limit is proved: on some functions
-of the form $\frac12x\tp Qx-\inner bx$ (quadratic functions) no
-such method beats a constant times
-$\frac{L\norm{x_0-\xs}^2}{k^2}$ during the first $k$ steps. Is the
+of the form $\frac12x\tp Qx-\inner bx$ (quadratic functions), in a
+space of dimension at least $2k+1$, no such method beats a constant
+times $\frac{L\norm{x_0-\xs}^2}{k^2}$ after $k$ steps. Is the
 limit reached? Yes: a method due to Nesterov, which adds to each
 gradient step a multiple of the previous displacement, reaches it up
 to a constant factor; and for quadratic functions another method, the
@@ -1217,8 +1217,9 @@ $f'(x)=H'(x)+x$ is the sum of two functions that are Lipschitz with
 the constant $1$; but $f'$ has no derivative at $\pm1$.
 \end{remark}
 
-\emph{How many steps.} To divide the distance to the minimizer by
-$\frac1\eps$, where $0<\eps<1$, it is enough that
+\emph{How many steps.} Let $0<\eps<1$. By
+\cref{descent:thm:strong}(i), the distance to the minimizer after $k$
+steps is at most $\eps$ times the initial distance $R$ as soon as
 $r(\eta)^k\le\eps$. For $\eta=\frac1L$, where
 $r(\eta)=1-\frac1\kappa$: since $\log(1-u)\le-u$ for $0\le u<1$, we
 have $(1-\frac1\kappa)^k=e^{k\log(1-1/\kappa)}\le e^{-k/\kappa}$, and
@@ -1500,14 +1501,16 @@ $s>0$ and $c,\beta\in(0,1)$. Let
         loop ends after finitely many trials, and
         $\eta_{\min}\le\eta_k\le s$.
   \item \emph{Convex functions.} If $f$ is convex and has a minimizer
-        $\xs$, then, with $R=\norm{x_0-\xs}$, for every $k\ge1$,
+        $\xs$, then, with $\fs=f(\xs)$ and $R=\norm{x_0-\xs}$, for
+        every $k\ge1$,
         \[
           f(x_k)-\fs\le\frac{R^2+s\,\max\bigl\{0,\frac{1-2c}c\bigr\}
           \bigl(f(x_0)-\fs\bigr)}{2\,\eta_{\min}\,k} .
         \]
         For $c\ge\frac12$ the bound is $\dfrac{R^2}{2\eta_{\min}k}$.
   \item \emph{Strongly convex functions.} If $f$ is $m$-strongly
-        convex, then for every $k\ge0$,
+        convex, with the minimizer $\xs$ and $\fs=f(\xs)$, then for
+        every $k\ge0$,
         \[
           f(x_k)-\fs\le\bigl(1-2mc\,\eta_{\min}\bigr)^k
           \bigl(f(x_0)-\fs\bigr),\qquad\text{with}\quad
@@ -1619,7 +1622,9 @@ bound of (ii). For $c\ge\frac12$, $a=0$.
 \emph{Step 6: (iii).} Let $f$ be $m$-strongly convex. A function that
 is both $m$-strongly convex and $L$-smooth has $m\le L$
 (\cref{functions:sec:smooth}, after \eqref{functions:eq:sandwich}),
-and $f$ has a minimizer $\xs$. By \eqref{descent:eq:armijo}, by
+and $f$ has exactly one minimizer $\xs$
+(\cref{functions:thm:strong-min}; $f$ is continuous, hence closed and
+proper). By \eqref{descent:eq:armijo}, by
 $\eta_i\ge\eta_{\min}$, and by
 \cref{descent:lem:gradient-bounds}(iii),
 \[
@@ -1635,7 +1640,44 @@ Applying the inequality $\delta_{i+1}\le(1-2mc\,\eta_{\min})\delta_i$
 for $i=0,\dots,k-1$ gives (iii).
 \end{proof}
 
-\bookroom{32\baselineskip}
+\bookroom{17\baselineskip}
+\begin{example*}[For $c<\frac12$ the term with $f(x_0)-\fs$ is needed]
+\pagelabel{descent:ex:backtracking-small}
+Let $f(x)=\frac12x^2$ on $\R$, which is convex and $1$-smooth, with
+$\xs=0$ and $\fs=0$. Take $x_0=1$, so that $R=1$ and
+$f(x_0)-\fs=\frac12$, and the parameters $c=\frac1{10}$,
+$\beta=\frac9{10}$ and $s=\frac95$. Since $f'(x)=x$, a step of size
+$\eta$ from $x$ leads to $(1-\eta)x$, and for $x\ne0$ the Armijo
+condition $\frac12(1-\eta)^2x^2\le\frac12x^2-c\,\eta x^2$ reads,
+after division by $\frac12x^2$,
+\[
+  (1-\eta)^2\le1-2c\eta,\qquad\text{that is,}\qquad
+  \eta^2\le2(1-c)\eta,\qquad\text{that is,}\qquad
+  \eta\le2(1-c)=\tfrac95 .
+\]
+So the first trial step $s=\frac95$ is accepted at every iteration:
+$\eta_k=\frac95$, $x_{k+1}=(1-\frac95)x_k=-\frac45x_k$, and
+$f(x_k)=\frac12\bigl(\frac{16}{25}\bigr)^k$. Here
+$\eta_{\min}=\min\{\frac95,\ 2\cdot\frac9{10}\cdot\frac9{10}\}=
+\frac{81}{50}$.
+\begin{itemize}
+  \item The expression $\frac{R^2}{2\eta_{\min}k}=\frac{25}{81k}$,
+        which is the bound of (ii) for $c\ge\frac12$, is \emph{not} a
+        bound here: for $k=2$ it is $\frac{25}{162}\approx0.154$,
+        while $f(x_2)-\fs=\frac12\cdot\frac{256}{625}=
+        \frac{128}{625}\approx0.205$.
+  \item The bound of (ii) has $\frac{1-2c}c=8$ and the numerator
+        $R^2+s\cdot8\cdot\frac12=1+\frac{36}5=\frac{41}5$: it is
+        $\frac{41/5}{81k/25}=\frac{205}{81k}$, that is,
+        $\frac{205}{162}\approx1.265$ for $k=2$, and
+        $0.205\le1.265$.
+\end{itemize}
+A small $c$ accepts steps close to $\frac2L$, which jump far over the
+minimizer and gain little; the second term of the bound pays for
+them.
+\end{example*}
+
+\bookroom{29\baselineskip}
 \begin{example}[Backtracking on the logistic regression]
 \label{descent:ex:logistic-bt}
 For the problem of \cref{descent:ex:logistic}, run backtracking from
@@ -1712,48 +1754,65 @@ the gradients computed so far. Backtracking does the same, with other
 multiples. A method may also keep in memory all the past gradients
 and combine them freely, and it may compute gradients at auxiliary
 points that are not the points it returns. The next definition allows
-all of this.
+all of this. Some methods need more than a differentiable function
+(the constant $L$, or a quadratic function), so the definition names
+the set of functions on which the method runs.
 
-\bookroom{8\baselineskip}
+\bookroom{11\baselineskip}
 \begin{definition}[First-order method]
 \label{descent:def:first-order}
-A \emph{first-order method} is a rule that, for every differentiable
-function $f:\R^n\to\R$ and every starting point $x_0\in\R^n$, produces
-\emph{query points} $z_0,z_1,z_2,\dots$ and \emph{iterates}
-$x_1,x_2,\dots$ in $\R^n$ such that $z_0=x_0$ and, for every $k\ge1$,
+Let $\mathcal F$ be a set of differentiable functions from $\R^n$ to
+$\R$. A \emph{first-order method} on $\mathcal F$ is a rule that, for
+every function $f\in\mathcal F$ and every starting point
+$x_0\in\R^n$, produces \emph{query points} $z_0,z_1,z_2,\dots$ and
+\emph{iterates} $x_1,x_2,\dots$ in $\R^n$ such that $z_0=x_0$ and, for
+every $k\ge1$,
 \[
   z_k\ \text{ and }\ x_k\ \text{ belong to }\
   x_0+\spn\{\nabla f(z_0),\dots,\nabla f(z_{k-1})\} .
 \]
+A sentence of the form ``every first-order method satisfies \dots\ on
+the function $f$'' is about all the first-order methods on all the sets
+$\mathcal F$ that contain $f$.
 \end{definition}
 
 So the iterate $x_k$ is the answer of the method after $k$ gradients
 have been computed, at the points $z_0,\dots,z_{k-1}$. The definition
 does not restrict how the coefficients of the combinations are chosen:
 they may depend on the values of $f$, on $L$, or on anything else.
+The larger the class of methods, the stronger a lower bound that
+holds for all of them.
 
-\bookroom{13\baselineskip}
+\bookroom{19\baselineskip}
 \begin{example}[Methods that are, or are not, of first order]
 \label{descent:ex:first-order}
 \leavevmode
 \begin{enumerate}
   \item \emph{The gradient method}, with any step sizes, is a
-        first-order method with $z_k=x_k$: by induction,
+        first-order method on the set of all differentiable functions,
+        with $z_k=x_k$: by induction,
         $x_{k+1}=x_k-\eta_k\nabla f(x_k)$ belongs to
         $x_0+\spn\{\nabla f(x_0),\dots,\nabla f(x_k)\}$ if $x_k$
         belongs to $x_0+\spn\{\nabla f(x_0),\dots,\nabla f(x_{k-1})\}$.
-        This covers backtracking.
+        This covers backtracking, whose trial points are used to
+        compute values of $f$, not gradients. In
+        \cref{descent:ex:hand}, $x_0=(0,0)$,
+        $\nabla f(x_0)=(-1,0)$, $\nabla f(x_1)=(-\frac13,\frac13)$ and
+        $x_2=(\frac49,-\frac19)=x_0-\frac13(-1,0)-\frac13
+        (-\frac13,\frac13)$.
   \item \emph{The methods of \cref{descent:sec:acceleration}}, which
-        compute gradients at auxiliary points, and \emph{the conjugate
-        gradient method} of \cref{descent:sec:cg} are first-order
-        methods; this is checked where they are defined.
+        compute gradients at auxiliary points, are first-order methods
+        on the set of $L$-smooth functions, and \emph{the conjugate
+        gradient method} of \cref{descent:sec:cg} is a first-order
+        method on the set of quadratic functions with a positive
+        definite matrix; this is checked where they are defined.
   \item \emph{Newton's method} $x_{k+1}=x_k-\nabla^2f(x_k)^{-1}
         \nabla f(x_k)$ (\acml{Corollary~9.16}) is not: it multiplies
         the gradient by a matrix. For $f(x)=\frac12x_1^2+\frac92x_2^2$
         and $x_0=(9,1)$, $\nabla f(x_0)=(9,9)$, and Newton's step
         gives $x_1=(0,0)$, which is not on the line
-        $x_0+\spn\{(9,9)\}$: the points $(9+9t,1+9t)$ of this line
-        have coordinates that differ by $8$.
+        $x_0+\spn\{(9,9)\}$, whose points $(9+9t,1+9t)$ have
+        coordinates that differ by $8$.
 \end{enumerate}
 \end{example}
 
@@ -1812,6 +1871,7 @@ Let $1\le j\le n$ and $L>0$, and let $\psi_j$ be the function
 \end{enumerate}
 \end{lemma}
 
+\bookroom{24\baselineskip}
 Statement (iii) is the heart of the matter: the gradient at a point
 whose coordinates beyond the $i$-th are zero has at most one more
 non-zero coordinate. A first-order method started at $0$ discovers the
@@ -1992,9 +2052,12 @@ constant times $\frac{LR^2}{k^2}$, nor any reduction of the distance
 to the minimizer beyond the factor $\frac1{\sqrt8}$. The function
 and the argument are those of Nesterov (see the box on the
 textbooks); lower bounds of this kind go back to Nemirovski and Yudin
-(1983). The hypothesis $n\ge2k+1$ cannot be dropped: for
-$k\ge n$ the conjugate gradient method finds the exact minimizer of
-this function (\cref{descent:thm:cg-finite}).
+(1983). The proof needs $n\ge2k+1$, the number of coordinates of the
+chain. Some condition on the dimension cannot be avoided: a quadratic
+function with a positive definite matrix on $\R^n$ is minimized
+exactly by the conjugate gradient method, a first-order method, in at
+most $n$ steps (\cref{descent:thm:cg-finite}), so no lower bound of
+this kind can hold on such a function for $k\ge n$.
 
 \begin{proof}
 The idea: after $k$ gradients the iterate lies in $x_0+E_k$
@@ -2084,34 +2147,6 @@ first-order method started at $0$ satisfies
 \end{equation}
 \Cref{descent:ex:lower-run} compares it with three methods.
 
-\bookroom{16\baselineskip}
-\begin{example}[The lower bound for one gradient]
-\label{descent:ex:lower}
-Let $k=1$, $n=3$, $L=1$ and $x_0=0$. The function is
-\[
-  f(u)=\psi_3(u)=\tfrac18\bigl(u_1^2+(u_1-u_2)^2+(u_2-u_3)^2+u_3^2
-  \bigr)-\tfrac14u_1 ,
-\]
-with the minimizer $\xs=\bar u^{[3]}=(\frac34,\frac12,\frac14)$, the
-minimum value $\fs=-\frac18(1-\frac14)=-\frac3{32}$, and
-$\norm{x_0-\xs}^2=\frac{9+4+1}{16}=\frac78$
-(\cref{descent:lem:chain}(ii)). The gradient at $x_0=0$ is
-$\nabla f(0)=\frac14(A_3\cdot0-e_1)=(-\frac14,0,0)$. So the iterate
-$x_1$ of any first-order method is $(t,0,0)$ for some $t\in\R$, and
-\[
-  f(t,0,0)=\tfrac18(t^2+t^2)-\tfrac14t=\tfrac14(t^2-t)\ge-\tfrac1{16} ,
-\]
-with equality for $t=\frac12$. Whatever the method,
-$f(x_1)-\fs\ge-\frac1{16}+\frac3{32}=\frac1{32}\approx0.031$, which is
-\eqref{descent:eq:lower-gap} for $k=1$. The bound of the theorem is
-$\frac{3\cdot7/8}{32\cdot4}=\frac{21}{1024}\approx0.021$. For the
-distance: $\norm{x_1-\xs}^2\ge(\frac12)^2+(\frac14)^2=\frac5{16}$, and
-$\frac18\norm{x_0-\xs}^2=\frac7{64}$. The gradient method with
-$\eta=\frac1L=1$ takes $t=\frac14$, and
-$f(x_1)-\fs=\frac14(\frac1{16}-\frac14)+\frac3{32}=\frac3{64}
-\approx0.047$.
-\end{example}
-
 \bookroom{37\baselineskip}
 \begin{example}[The lower bound against three methods]
 \label{descent:ex:lower-run}
@@ -2184,6 +2219,34 @@ dotted vertical line marks $k=\frac{n-1}2=\descentWorstK$.}
 \label{descent:fig:worst}
 \end{figure}
 
+\bookroom{16\baselineskip}
+\begin{example}[The lower bound for one gradient]
+\label{descent:ex:lower}
+Let $k=1$, $n=3$, $L=1$ and $x_0=0$. The function is
+\[
+  f(u)=\psi_3(u)=\tfrac18\bigl(u_1^2+(u_1-u_2)^2+(u_2-u_3)^2+u_3^2
+  \bigr)-\tfrac14u_1 ,
+\]
+with the minimizer $\xs=\bar u^{[3]}=(\frac34,\frac12,\frac14)$, the
+minimum value $\fs=-\frac18(1-\frac14)=-\frac3{32}$, and
+$\norm{x_0-\xs}^2=\frac{9+4+1}{16}=\frac78$
+(\cref{descent:lem:chain}(ii)). The gradient at $x_0=0$ is
+$\nabla f(0)=\frac14(A_3\cdot0-e_1)=(-\frac14,0,0)$. So the iterate
+$x_1$ of any first-order method is $(t,0,0)$ for some $t\in\R$, and
+\[
+  f(t,0,0)=\tfrac18(t^2+t^2)-\tfrac14t=\tfrac14(t^2-t)\ge-\tfrac1{16} ,
+\]
+with equality for $t=\frac12$. Whatever the method,
+$f(x_1)-\fs\ge-\frac1{16}+\frac3{32}=\frac1{32}\approx0.031$, which is
+\eqref{descent:eq:lower-gap} for $k=1$. The bound of the theorem is
+$\frac{3\cdot7/8}{32\cdot4}=\frac{21}{1024}\approx0.021$. For the
+distance: $\norm{x_1-\xs}^2\ge(\frac12)^2+(\frac14)^2=\frac5{16}$, and
+$\frac18\norm{x_0-\xs}^2=\frac7{64}$. The gradient method with
+$\eta=\frac1L=1$ takes $t=\frac14$, and
+$f(x_1)-\fs=\frac14(\frac1{16}-\frac14)+\frac3{32}=\frac3{64}
+\approx0.047$.
+\end{example}
+
 \subsection{The lower bound for strongly convex functions}
 
 For strongly convex functions the gradient method gains the factor
@@ -2228,8 +2291,9 @@ $\ell^2$ of square-summable sequences
 (\funcan{Chapter~1}). There the bound is
 $\norm{x_k-\xs}^2\ge\varrho^{2k}\norm{x_0-\xs}^2$ for every $k$,
 without the factor $\frac12$ and without a limit on $k$. In $\R^n$ a
-limit on $k$ is unavoidable, since the conjugate gradient method
-reaches the minimizer of a quadratic function in at most $n$ steps
+limit on $k$ is unavoidable for a quadratic function, since the
+conjugate gradient method reaches the minimizer of a quadratic
+function with a positive definite matrix in at most $n$ steps
 (\cref{descent:thm:cg-finite}). The theorem above is the
 finite-dimensional statement that the same chain gives once its last
 link is corrected; its proof is complete in $\R^n$.
@@ -2356,23 +2420,8 @@ the theorem gives $\varrho^4\frac{1-\varrho^4}{1-\varrho^8}=
 \frac1{16}\cdot\frac{15/16}{255/256}=\frac1{17}$.
 \end{example}
 
-\emph{How many steps.} By \cref{descent:thm:lower-strong}, a
-first-order method cannot guarantee
-$\norm{x_k-\xs}^2\le\eps\norm{x_0-\xs}^2$ on all $m$-strongly convex
-$L$-smooth functions of $\R^n$ unless $\frac12\varrho^{2k}\le\eps$ or
-$k>\frac n2$. Now $\log\frac1\varrho=\log\frac{\sqrt\kappa+1}
-{\sqrt\kappa-1}=\log\bigl(1+\frac2{\sqrt\kappa-1}\bigr)\le
-\frac2{\sqrt\kappa-1}$, because $\log(1+u)\le u$ for $u\ge0$. So
-$\frac12\varrho^{2k}\le\eps$, that is,
-$2k\log\frac1\varrho\ge\log\frac1{2\eps}$, requires
-\begin{equation}
-\label{descent:eq:steps-lower}
-  k\ge\frac{\sqrt\kappa-1}4\,\log\frac1{2\eps} .
-\end{equation}
-The number of gradients must grow like $\sqrt\kappa$, against the
-$\kappa$ of the gradient method in \eqref{descent:eq:steps-gd}.
 \Cref{descent:fig:chain-strong} compares three methods with the lower
-bound on this function.
+bound on the function of the theorem, for a larger condition number.
 
 \begin{figure}[H]
 \centering
@@ -2417,6 +2466,23 @@ line); no first-order method can go below it.}
 \label{descent:fig:chain-strong}
 \end{figure}
 
+\emph{How many steps.} By \cref{descent:thm:lower-strong}, a
+first-order method cannot guarantee
+$\norm{x_k-\xs}^2\le\eps\norm{x_0-\xs}^2$ on all $m$-strongly convex
+$L$-smooth functions of $\R^n$ unless $\frac12\varrho^{2k}\le\eps$ or
+$k>\frac n2$. Now $\log\frac1\varrho=\log\frac{\sqrt\kappa+1}
+{\sqrt\kappa-1}=\log\bigl(1+\frac2{\sqrt\kappa-1}\bigr)\le
+\frac2{\sqrt\kappa-1}$, because $\log(1+u)\le u$ for $u\ge0$. So
+$\frac12\varrho^{2k}\le\eps$, that is,
+$2k\log\frac1\varrho\ge\log\frac1{2\eps}$, requires
+\begin{equation}
+\label{descent:eq:steps-lower}
+  k\ge\frac{\sqrt\kappa-1}4\,\log\frac1{2\eps} .
+\end{equation}
+The number of gradients must grow like $\sqrt\kappa$, against the
+$\kappa$ of the gradient method in \eqref{descent:eq:steps-gd}.
+
+
 % =====================================================================
 \section{Acceleration}
 \label{descent:sec:acceleration}
@@ -2424,7 +2490,9 @@ line); no first-order method can go below it.}
 
 For smooth convex functions the gradient method guarantees
 $\frac{LR^2}{2k}$, and no first-order method can guarantee better than
-$\frac{3LR^2}{32(k+1)^2}$. Between the two there is a factor of order
+$\frac{3LR^2}{32(k+1)^2}$ in dimension at least $2k+1$
+(\cref{descent:thm:lower-convex}). Between the two there is a factor
+of order
 $k$. In 1983 Nesterov found a first-order method whose guarantee is of
 order $\frac{LR^2}{k^2}$: the lower bound is the truth, and the
 gradient method is not the best first-order method.
@@ -2468,8 +2536,9 @@ For $k=1$ the coefficient $\frac{t_1-1}{t_2}$ is $0$, so $y_2=x_1$:
 the first two steps are gradient steps, and the point $x_0$ plays no
 role in the formula for $y_2$. The method computes one gradient per
 iteration, at the point $y_k$, not at the iterate $x_k$. It is a
-first-order method in the sense of \cref{descent:def:first-order},
-with the query points $z_{k-1}=y_k$ ($k\ge1$): by induction on $k$,
+first-order method on the set of $L$-smooth functions
+(\cref{descent:def:first-order}), with the query points
+$z_{k-1}=y_k$ ($k\ge1$): by induction on $k$,
 the points $y_k$ and $x_{k-1}$ belong to
 $S_{k-1}=x_0+\spn\{\nabla f(y_1),\dots,\nabla f(y_{k-1})\}$ (for
 $k=1$: $y_1=x_0\in S_0=\{x_0\}$); then $x_k=y_k-\frac1L\nabla f(y_k)$
@@ -2800,8 +2869,9 @@ constant momentum} is the iteration
 \]
 \end{definition}
 
-It is a first-order method with the query points $z_k=y_k$, by the
-argument given after \cref{descent:def:accelerated}. Unlike the
+It is a first-order method on the set of $L$-smooth, $m$-strongly
+convex functions, with the query points $z_k=y_k$, by the argument
+given after \cref{descent:def:accelerated}. Unlike the
 gradient method with $\eta=\frac1L$, it needs the constant $m$.
 
 \bookroom{13\baselineskip}
@@ -3026,7 +3096,7 @@ constants $m$ and $L$ describe the worst case over the whole space.
 \centering
 \begin{tikzpicture}
 \begin{semilogyaxis}[width=11.5cm, height=6.2cm, xmin=0, xmax=300,
-    ymin=1e-11, ymax=1e5, xlabel={$k$},
+    ymin=1e-10, ymax=1e5, xlabel={$k$},
     tick label style={font=\scriptsize}, label style={font=\small},
     ytick={1e-9,1e-6,1e-3,1},
     legend pos=north east, legend cell align=left, legend columns=2,
@@ -3038,7 +3108,7 @@ constants $m$ and $L$ describe the worst case over the whole space.
   \addplot[bookaccent, thick, dashed]
     table[x=k, y=bvgd] {figures/descent-ridge.dat};
   \addlegendentry{its bound}
-  \addplot[bookexample, very thick]
+  \addplot[bookexample, very thick, unbounded coords=jump]
     table[x=k, y=vacc] {figures/descent-ridge.dat};
   \addlegendentry{accelerated method}
   \addplot[bookexample, thick, dashed]
@@ -3051,9 +3121,11 @@ the gap $F(x_k)-\fs$ for the gradient method with $\eta=\frac1L$
 (blue) and for the accelerated method with constant momentum
 (orange), with the bounds of \cref{descent:thm:strong}(iii) (blue,
 dashed) and of \cref{descent:thm:accelerated-strong} (orange,
-dashed). The accelerated run is drawn up to $k=\descentRidgeLast$;
-after that its gap is below $10^{-10}$, the level of the rounding
-errors of the computation.}
+dashed). Gaps below $10^{-10}$, the lower edge of the picture, are
+not drawn: the gap of the accelerated run, which is not monotone, is
+below this level from $k=\descentRidgeDipFirst$ to
+$k=\descentRidgeDipLast$, comes back above it, and stays below it
+after $k=\descentRidgeLast$.}
 \label{descent:fig:ridge}
 \end{figure}
 
@@ -3228,11 +3300,11 @@ $d_0\tp Qd_1=(1,0)\cdot(0,-\frac34)=0$
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=6.6, >=Stealth]
+\begin{tikzpicture}[scale=6.0, >=Stealth]
   \coordinate (xs) at (0.66667,-0.33333);
   \begin{scope}
     \clip (-0.14,-0.62) rectangle (1.06,0.2);
-    \foreach \c in {0.33333,0.08333,0.02}
+    \foreach \c in {0.33333,0.08333}
       \draw[bookaccent!55, rotate around={-45:(xs)}] (xs)
         ellipse ({sqrt(2*\c)} and {sqrt(2*\c/3)});
   \end{scope}
@@ -3249,7 +3321,7 @@ $d_0\tp Qd_1=(1,0)\cdot(0,-\frac34)=0$
   \fill (0.5,-0.012) circle (0.22pt);
   \fill[bookdef] (xs) circle (0.25pt);
   \node[below left, font=\small] at (-0.005,-0.005) {$x_0$};
-  \node[below, font=\small, bookdef] at (0.46,-0.02) {$x_1$};
+  \node[above right, font=\small, bookdef] at (0.505,0.0) {$x_1$};
   \node[below right, font=\small, bookdef] at (0.67,-0.335)
     {$x_2=\xs$};
   \node[font=\small, bookdef, anchor=west] at (0.61,-0.15) {$d_1$};
@@ -3260,14 +3332,14 @@ $d_0\tp Qd_1=(1,0)\cdot(0,-\frac34)=0$
 \caption{\Cref{descent:ex:cg-hand}: the conjugate gradient method
 (green) reaches the minimizer in two steps; the gradient method with
 $\eta=\frac1L$ (red, the run of \cref{descent:fig:hand}) does not.
-The blue ellipses are the level sets of $f$ through $x_0$ and $x_1$,
-and a smaller one. At $x_1$ the direction $-g_1$ of steepest descent
+The two blue ellipses are the level sets of $f$ through $x_0$ and
+through $x_1$. At $x_1$ the direction $-g_1$ of steepest descent
 (orange) does not point to the minimizer; the conjugate direction
 $d_1=-g_1+\frac14d_0$ does.}
 \label{descent:fig:cg-hand}
 \end{figure}
 
-\bookroom{15\baselineskip}
+\bookroom{16\baselineskip}
 \subsection{Finite termination}
 
 \begin{theorem}[Conjugate gradient: structure and finite termination]
@@ -3283,7 +3355,7 @@ method stops at an index $K\le n$, and:
         $d_i\tp Qd_k=0$ for $0\le i<k\le K-1$;
   \item for $1\le k\le K$:
         $\spn\{g_0,\dots,g_{k-1}\}=\spn\{d_0,\dots,d_{k-1}\}=
-        \mathcal K_k$, and this subspace has dimension $k$;
+        \mathcal K_k$, of dimension $k$;
   \item for $0\le k\le K$, the iterate $x_k$ is the unique minimizer
         of $f$ over $x_0+\mathcal K_k$;
   \item $x_K=\xs$.
@@ -3298,14 +3370,14 @@ minimizer of $f$ over this axis found in \cref{descent:ex:krylov}.
 
 By (iv) and (v), $x_k-x_0\in\mathcal K_k=\spn\{\nabla f(x_0),\dots,
 \nabla f(x_{k-1})\}$: the conjugate gradient method is a first-order
-method (\cref{descent:def:first-order}), with the query points
-$z_k=x_k$. By (v) and \cref{descent:lem:krylov}, no first-order method
-started at
-$x_0$ has a smaller value $f(x_k)$ than the conjugate gradient
-method: on each quadratic function with a positive definite matrix,
-the method is the best first-order method for the values. By (vi), it
-solves the linear system $Qx=b$ exactly in at most $n$ steps, in exact
-arithmetic.
+method on the set of quadratic functions with a positive definite
+matrix (\cref{descent:def:first-order}), with the query points
+$z_k=x_k$ (and $z_k=x_k=x_K$ for $k>K$). By (v) and
+\cref{descent:lem:krylov}, no first-order method started at $x_0$ has
+a smaller value $f(x_k)$ than the conjugate gradient method: on each
+quadratic function with a positive definite matrix, the method is the
+best first-order method for the values. By (vi), it solves the linear
+system $Qx=b$ exactly in at most $n$ steps, in exact arithmetic.
 
 \begin{proof}
 The idea: prove by induction that each new gradient is orthogonal to
@@ -3415,7 +3487,8 @@ gradient inequality for the convex function $f$
   f(x)\ge f(x_k)+\inner{g_k}{x-x_k}=f(x_k) .
 \]
 So $x_k$ minimizes $f$ over $x_0+\mathcal K_k$. The function $f$ is
-strictly convex, being strongly convex, so two different minimizers
+strictly convex, because its Hessian matrix $Q$ is positive definite
+(\cref{functions:prop:differentiable}), so two different minimizers
 $x,\tilde x$ over the convex set $x_0+\mathcal K_k$ would give
 $f(\frac12x+\frac12\tilde x)<f(x)$ at a point of that set: the
 minimizer is unique. Finally $\nabla f(x_K)=g_K=0$, so $x_K$ is the
@@ -3661,8 +3734,9 @@ the dashed levels $\pm\frac1{T_3(5/4)}\approx\pm0.246$. Right, on a
 logarithmic scale: the ratio $\norm{x_k-\xs}_Q/\norm{x_0-\xs}_Q$ for
 the conjugate gradient method on the two matrices of
 \cref{descent:ex:cg-run}, with eigenvalues spread over $[1,100]$
-(green) or equal to $1$, $10$ or $100$ (orange, three dots: after
-the third step the ratio is below $10^{-10}$, off the picture), the
+(green) or equal to $1$, $10$ or $100$ (orange, three dots, for
+$k=0,1,2$: after the third step the ratio is below $10^{-10}$, off
+the picture), the
 bound $2\varrho^k$ of \cref{descent:thm:cg-rate}(ii) (red, dashed), and
 the gradient method with $\eta=\frac2{m+L}$ on the first matrix
 (blue).}
@@ -3692,8 +3766,9 @@ $\frac{\kappa-1}{\kappa+1}=\frac{99}{101}$.
 
 \emph{Three distinct eigenvalues.} The second matrix has the
 eigenvalues $1$, $10$ and $100$, each $20$ times. After two steps
-the ratio is $\descentCgThreeTwo$; after three steps it is below
-$10^{-10}$, the level of the rounding errors of the computation: the
+the ratio is $\descentCgThreeTwo$; after three steps the computed
+ratio is below $10^{-10}$, and what is left is only the rounding
+error of the computation (in exact arithmetic the ratio is $0$): the
 method has stopped at $K=3$, as \cref{descent:thm:cg-rate}(iii) says,
 in a space of dimension $\descentCgN$.
 \end{example}
@@ -3709,6 +3784,17 @@ $\norm{x_k-\xs}_Q\le\eps\norm{x_0-\xs}_Q$ as soon as
 \label{descent:eq:steps-cg}
   k\ge\frac{\sqrt\kappa}2\,\log\frac2\eps .
 \end{equation}
+In numbers, for the gap: by \cref{descent:thm:cg-rate}(ii) the gap
+after $k$ steps is at most $4\varrho^{2k}$ times the initial gap, and
+the smallest $k$ with $4\varrho^{2k}\le10^{-6}$ is
+$\descentStepsCgHundred$ for $\kappa=100$ and
+$\descentStepsCgTenThousand$ for $\kappa=10^4$. The table at the end
+of \cref{descent:sec:acceleration} gives $\descentStepsAccHundred$ and
+$\descentStepsAccTenThousand$ for the factor
+$(1-\frac1{\sqrt\kappa})^k$ of the accelerated method, and
+$\descentStepsGdHundred$ and $\descentStepsGdTenThousand$ for the
+factor $(1-\frac1\kappa)^k$ of the gradient method; these two methods
+are not limited to quadratic functions.
 
 The bound $4\varrho^{2k}(f(x_0)-\fs)$ has the factor $\varrho^2$ per
 step, the same as in the lower bound of
@@ -3719,6 +3805,7 @@ for the chain functions, \cref{descent:fig:worst,%
 descent:fig:chain-strong} show it on, or next to, the lower bound.
 
 % =====================================================================
+\bookroom{41\baselineskip}
 \begin{mlthread}[Learning rates, conditioning and momentum]
 \emph{The learning rate.} In machine learning the step size $\eta$ is
 called the learning rate. The pitfall ``Step sizes above $\frac2L$''
@@ -3768,18 +3855,23 @@ semidefinite matrix $G$ of size $N$, the number of data points, and
 $\lambda>0$; the matrix $G+\lambda I$ is positive definite. The
 conjugate gradient method needs only products of this matrix with
 vectors, and by \eqref{descent:eq:steps-cg} at most
-$\frac{\sqrt\kappa}2\log\frac2\eps$ of them, rounded up, to divide
-the error $\norm{x_k-\xs}_Q$ by $\frac1\eps$, where $\kappa$ is the
+$\frac{\sqrt\kappa}2\log\frac2\eps$ of them, rounded up, to bring
+the error $\norm{x_k-\xs}_Q$ below $\eps$ times the initial error
+$\norm{x_0-\xs}_Q$, where $\kappa$ is the
 ratio of the largest to the smallest eigenvalue of $G+\lambda I$.
 \end{mlthread}
 
+\bookroom{36\baselineskip}
 \begin{sources}
 \begin{itemize}
   \item Nesterov, Section~1.2.3 (the gradient method for smooth
         functions without convexity, and the Armijo rule);
-        Section~2.1.2 (first-order methods, his Assumption~2.1.4, and
-        the lower bound, Theorem~2.1.7, whose function and proof are
-        followed in \cref{descent:thm:lower-convex});
+        Section~2.1.2 (first-order methods, his Assumption~2.1.4,
+        where the gradients are computed at the points of the method
+        themselves; \cref{descent:def:first-order} also allows
+        auxiliary points; and the lower bound, Theorem~2.1.7, whose
+        function and proof are followed in
+        \cref{descent:thm:lower-convex});
         Section~2.1.4 (Theorem~2.1.13, the lower bound for strongly
         convex functions on the infinite chain);
         Section~2.1.5 (Theorems~2.1.14 and~2.1.15: the gradient
@@ -3799,7 +3891,7 @@ ratio of the largest to the smallest eigenvalue of $G+\lambda I$.
         (conjugate gradient).
   \item Beck, Chapter~10, which treats the gradient method as the
         proximal gradient method without the non-smooth term:
-        Section~10.3.3 (backtracking), Theorem~10.21 (rate
+        Sections~10.3.3 and~10.4.2 (backtracking), Theorem~10.21 (rate
         $\frac1k$, with constant step or backtracking),
         Theorems~10.23 and~10.24 (the distances to the minimizers do
         not increase; convergence of the iterates),
@@ -3825,6 +3917,7 @@ $V_k$ are worked out here; the proof of \cref{descent:thm:cg-rate} by
 Chebyshev polynomials is classical.
 \end{sources}
 
+\bookroom{41\baselineskip}
 \begin{chaptersummary}
 \begin{itemize}
   \item The gradient step $x-\frac1L\nabla f(x)$ minimizes the
