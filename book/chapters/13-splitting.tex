@@ -450,27 +450,35 @@ $\frac{\norm A^2}m$-smooth, the accelerated gradient method can be applied
 to $-\varphi$ instead of the gradient method: it uses the same minimizers
 $x(\nu)$, one per iteration, and by \cref{descent:thm:accelerated} the
 dual error after $k$ iterations is at most
-$\frac{2\norm A^2\norm{\nu_0-\nu_\star}^2}{m(k+1)^2}$. And the cost of one
-iteration is one minimization of $f$ plus a linear function, one product
-by $A$ and one by $A\tp$.
+$\frac{2\norm A^2\norm{\nu_0-\nu_\star}^2}{m(k+1)^2}$. One iteration costs
+one minimization of $f$ plus a linear function, and products by $A$ and
+$A\tp$.
 
 \begin{example*}[When to stop dual ascent]
 \pagelabel{splitting:ex:stop-dual}
 In the setting of \cref{splitting:thm:dual-ascent}, let
 $r_{k+1}=Ax_{k+1}-b$ be the residual computed at the iteration
-$k\ge0$. This vector is known, and its norm bounds the two errors.
+$k\ge0$. Its norm, a known number, controls $f(x_{k+1})-p_\star$, which can
+be negative because $x_{k+1}$ need not be feasible, and
+$\norm{x_{k+1}-\xs}$.
 
-\emph{The value.} By \cref{splitting:prop:dual-gradient}(i),
+\emph{The value.} The point $x_{k+1}$ minimizes
+$\Lag(\,\cdot\,,\nu_k)$, so
 $\varphi(\nu_k)=\Lag(x_{k+1},\nu_k)=f(x_{k+1})+\inner{\nu_k}{r_{k+1}}$,
 and $\varphi(\nu_k)\le p_\star$ by weak duality
-(\cref{lagrangian:thm:weak}). In the other direction,
-$p_\star=\varphi(\nu_\star)\le\Lag(x_{k+1},\nu_\star)
-=f(x_{k+1})+\inner{\nu_\star}{r_{k+1}}$. Hence
+(\cref{lagrangian:thm:weak}). Therefore
+$f(x_{k+1})-p_\star\le-\inner{\nu_k}{r_{k+1}}$. In the other direction,
+$p_\star=\varphi(\nu_\star)$ by \cref{splitting:thm:dual-ascent}(i), and
+$\varphi(\nu_\star)$ is the infimum of $\Lag(\,\cdot\,,\nu_\star)$, so
+$p_\star\le\Lag(x_{k+1},\nu_\star)
+=f(x_{k+1})+\inner{\nu_\star}{r_{k+1}}$. By the Cauchy--Schwarz
+inequality,
 \[
   -\norm{\nu_\star}\norm{r_{k+1}}\le-\inner{\nu_\star}{r_{k+1}}\le
   f(x_{k+1})-p_\star\le-\inner{\nu_k}{r_{k+1}}\le
   \norm{\nu_k}\norm{r_{k+1}} .
 \]
+
 \emph{The point.} The function $-\varphi$ is convex and its gradient at
 $\nu_k$ is $-r_{k+1}$; the gradient inequality
 (\cref{functions:prop:differentiable}(ii)) gives
@@ -484,14 +492,22 @@ therefore, by \cref{splitting:thm:dual-ascent}(iii),
   \norm{x_{k+1}-\xs}^2\le\frac2m\,\norm{\nu_0-\nu_\star}\,
   \norm{r_{k+1}} .
 \]
-So one stops when $\norm{r_{k+1}}\le\eps$ for a chosen tolerance $\eps$.
+
+\emph{The test.} Choose a tolerance $\eps>0$ and stop at the first $k$
+with $\norm{r_{k+1}}\le\eps$. Such a $k$ exists: since $A\xs=b$,
+$\norm{r_{k+1}}=\norm{A(x_{k+1}-\xs)}\le\norm A\norm{x_{k+1}-\xs}\to0$, by
+\cref{splitting:thm:dual-ascent}(iii). At this $k$ the value is above
+$p_\star$ by at most $\norm{\nu_k}\eps$, a known number. The two other
+bounds contain the unknown $\nu_\star$: they only show that the errors are
+small when $\eps$ is small.
 
 \emph{With numbers.} In the example ``Two steps of dual ascent''
 (p.~\pageref{splitting:ex:two-steps}), at the iteration $k=1$,
 $\nu_1=-0.6$, $x_2=(0.3,\,1.2)$ and $r_2=-0.3$. The value is
 $f(x_2)=0.09+0.72=0.81$, so $f(x_2)-p_\star=-0.19$, which is between
-$-\nu_\star r_2=-\frac23\cdot0.3=-0.2$ and $-\nu_1r_2=-0.18$. The squared
-distance $\norm{x_2-\xs}^2=0.0189$ (rounded) is below
+$-\nu_\star r_2=\frac23\cdot(-0.3)=-0.2$ and
+$-\nu_1r_2=0.6\cdot(-0.3)=-0.18$. The squared distance
+$\norm{x_2-\xs}^2=0.0189$ (rounded) is below
 $2\cdot\frac23\cdot0.3=0.4$.
 \end{example*}
 
@@ -562,12 +578,12 @@ $\eta=\frac m{\norm A^2}=\frac13$. Start from the price $\nu_0=0$.
   \item $x_3=x(\nu_2)=(\splitDaXTwoA,\,\splitDaXTwoB,\,0)$; the
         residual is $\splitDaResTwo$, and $\nu_3=\splitDaNuThree$.
 \end{itemize}
-\emph{The limit.} For $0.3\le\nu\le0.6$ the demand is
+\emph{The limit.} For $0.3\le\nu\le0.6$,
 $x(\nu)=(1.2-\nu,\,0.6-\nu,\,0)$, with residual
 $1.8-2\nu-1=2(0.4-\nu)$. So the residual vanishes at $\nu_\star=0.4$:
 $\nabla\varphi(0.4)=0$, and $\nu_\star$ maximizes the concave function
 $\varphi$ (\cref{functions:thm:local-global}(iv) for $-\varphi$). By
-\cref{splitting:thm:dual-ascent}(i), the solution is
+\cref{splitting:thm:dual-ascent}(i),
 \[
   \xs=x(0.4)=(0.8,\,0.2,\,0),\qquad
   p_\star=d_\star=\tfrac12\bigl(0.4^2+0.4^2+0.3^2\bigr)
@@ -586,15 +602,15 @@ $d_\star-\varphi(\nu_1)=0.205-0.195=0.010$, while the bound of
 \cref{splitting:thm:dual-ascent}(ii) for $k=1$ is
 $\frac{3\cdot0.4^2}{2}=0.24$. The bound holds with a wide margin: it
 covers every problem with the same constants, and this problem is an
-easy one. \Cref{splitting:fig:dual-ascent} shows the dual function with
-the first prices, and the same comparison for a larger problem.
+easy one. \Cref{splitting:fig:dual-ascent} shows the first prices, and
+the same comparison for a larger problem.
 \end{example}
 
 \begin{figure}[H]
 \noindent
 \begin{tikzpicture}
-\begin{axis}[name=dualmain, width=7.4cm, height=6.2cm, xmin=-0.25,
-    xmax=0.95, ymin=-0.14, ymax=0.26, xlabel={$\nu$}, xtick={0,0.4,0.8},
+\begin{axis}[name=dualmain, width=7.4cm, height=5.6cm, xmin=-0.25,
+    xmax=0.95, ymin=-0.14, ymax=0.275, xlabel={$\nu$}, xtick={0,0.4,0.8},
     ytick={0,0.1,0.205}, yticklabels={$0$,$0.1$,$0.205$},
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[bookpitfall, thick, dashed] coordinates
@@ -638,7 +654,7 @@ the first prices, and the same comparison for a larger problem.
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
-\begin{axis}[width=7.4cm, height=6.2cm, xmode=log, ymode=log,
+\begin{axis}[width=7.4cm, height=5.6cm, xmode=log, ymode=log,
     xmin=1, xmax=60, ymin=1e-10, ymax=1e4, xlabel={iteration $k$},
     tick label style={font=\scriptsize}, label style={font=\small},
     xtick={1,2,5,10,20,50}, xticklabels={$1$,$2$,$5$,$10$,$20$,$50$},
@@ -786,24 +802,22 @@ $Ax-b=0$; so the problem \eqref{splitting:eq:equality} and the problem
   \text{minimize } f(x)+\frac\rho2\norm{Ax-b}^2
   \quad\text{subject to}\quad Ax=b ,
 \]
-with a number $\rho>0$, have the same feasible points, the same values
-at these points, hence the same solutions and the same optimal value
-$p_\star$. But their Lagrangians differ: the second one has an
-additional term, which grows quadratically when $x$ leaves the set
-$\{Ax=b\}$.
+with $\rho>0$, have the same feasible points and the same values at these
+points, hence the same solutions and the same $p_\star$. But the second
+Lagrangian has one more term, quadratic in $Ax-b$.
 
 \begin{definition}[Augmented Lagrangian, method of multipliers]
 \label{splitting:def:augmented}
 Let $f:\R^n\to\Rx$ be a proper convex function, $A$ a real
 $q\times n$ matrix, $b\in\R^q$ and $\rho>0$. The \emph{augmented
-Lagrangian} of the problem \eqref{splitting:eq:equality} with the
+Lagrangian} of \eqref{splitting:eq:equality} with the
 \emph{penalty parameter} $\rho$ is the function
 $\Lag_\rho:\dom f\times\R^q\to\R$,
 \[
   \Lag_\rho(x,\nu)=f(x)+\inner\nu{Ax-b}+\frac\rho2\norm{Ax-b}^2 .
 \]
-The \emph{method of multipliers} with the parameter $\rho$ and the
-starting point $\nu_0\in\R^q$ computes, for $k=0,1,2,\dots$,
+The \emph{method of multipliers} with the parameter $\rho$, started at
+$\nu_0\in\R^q$, computes, for $k=0,1,\dots$,
 \begin{equation}
 \label{splitting:eq:multipliers}
 \begin{aligned}
@@ -812,16 +826,14 @@ starting point $\nu_0\in\R^q$ computes, for $k=0,1,2,\dots$,
   \nu_{k+1}&=\nu_k+\rho\,(Ax_{k+1}-b) .
 \end{aligned}
 \end{equation}
-The method is \emph{well defined} if, at every iteration, the function
-$\Lag_\rho(\,\cdot\,,\nu_k)$ has at least one minimizer over $\dom f$.
+The method is \emph{well defined} if such a minimizer exists at every
+iteration.
 \end{definition}
 
 \begin{example}[One step of the method of multipliers]
 \label{splitting:ex:augmented-first}
-Take the problem on which dual ascent failed
-(p.~\pageref{splitting:ex:not-strong}): $f(x)=\abs x$ on $\R$ and the
-constraint $x=1$, with the solution $\xs=1$. For $\rho=\frac12$ the
-augmented Lagrangian is
+Take $f(x)=\abs x$ on $\R$ and the constraint $x=1$, for which dual ascent
+failed (p.~\pageref{splitting:ex:not-strong}). For $\rho=\frac12$,
 \[
   \Lag_\rho(x,\nu)=\abs x+\nu(x-1)+\tfrac14(x-1)^2 .
 \]
@@ -835,18 +847,16 @@ $\nu_1=0+\frac12\cdot(-1)=-\frac12$. The run is continued in
 \cref{splitting:ex:multipliers}.
 \end{example}
 
-For $\rho=0$ the augmented Lagrangian would be the Lagrangian $\Lag$ of
-\cref{splitting:sec:dual-ascent}; we keep the notation
-$\Lag(x,\nu)=f(x)+\inner\nu{Ax-b}$ and
-$\varphi(\nu)=\inf_{x\in\dom f}\Lag(x,\nu)$ for the Lagrangian and the
+We keep the notation $\Lag(x,\nu)=f(x)+\inner\nu{Ax-b}$ (the case $\rho=0$)
+and $\varphi(\nu)=\inf_{x\in\dom f}\Lag(x,\nu)$ for the Lagrangian and the
 dual function of the problem \eqref{splitting:eq:equality} itself. The
 method of multipliers is dual ascent for the modified problem, with one
 choice that matters: \emph{the step of the multiplier is the penalty
-parameter $\rho$}. The next lemma shows what this choice achieves: the
-point $x_{k+1}$, which was computed with the old multiplier $\nu_k$ and
-the penalty, minimizes the Lagrangian \emph{without penalty} for the
-new multiplier $\nu_{k+1}$.
+parameter $\rho$}. By the next lemma, $x_{k+1}$, computed with
+the old multiplier $\nu_k$ and the penalty, then minimizes the Lagrangian
+\emph{without penalty} for the new multiplier $\nu_{k+1}$.
 
+\bookroom{9\baselineskip}
 \begin{lemma}[One step of the method of multipliers]
 \label{splitting:lem:multiplier-step}
 Let $f$, $A$, $b$, $\rho$ be as in \cref{splitting:def:augmented}, and
@@ -857,7 +867,7 @@ $\nu_{k+1}=\nu_k+\rho(Ax_{k+1}-b)$. Then:
   \item $-A\tp\nu_{k+1}\in\subd f(x_{k+1})$;
   \item $x_{k+1}$ is a minimizer of $\Lag(\,\cdot\,,\nu_{k+1})$ over
         $\dom f$; consequently
-        $\varphi(\nu_{k+1})=\Lag(x_{k+1},\nu_{k+1})$ is a real number;
+        $\varphi(\nu_{k+1})=\Lag(x_{k+1},\nu_{k+1})\in\R$;
   \item for every $\nu\in\R^q$,\quad
         $\varphi(\nu)\le\varphi(\nu_{k+1})
         +\inner{Ax_{k+1}-b}{\nu-\nu_{k+1}}$.
@@ -907,8 +917,7 @@ $x\in\dom f$,
   =\Lag(x_{k+1},\nu_{k+1}) .
 \]
 So $x_{k+1}$ minimizes $\Lag(\,\cdot\,,\nu_{k+1})$ over $\dom f$, and
-the infimum $\varphi(\nu_{k+1})$ is the real number
-$\Lag(x_{k+1},\nu_{k+1})$.
+$\varphi(\nu_{k+1})=\Lag(x_{k+1},\nu_{k+1})\in\R$.
 
 \emph{Step 3: (iii).} Let $\nu\in\R^q$. Since $\varphi(\nu)$ is an
 infimum over $\dom f$ and $x_{k+1}\in\dom f$,
@@ -931,15 +940,12 @@ is $\frac12x+\frac12$ for $x\ge0$ and $-\frac32x+\frac12$ for $x\le0$:
 its minimizer is $x=0=x_1$, and $\varphi(-\frac12)=\frac12$.
 \emph{(iii)} The dual function is $\varphi(\nu)=-\nu$ on $[-1,1]$
 (p.~\pageref{splitting:ex:not-strong}), and the right side of (iii) is
-$\frac12+(0-1)(\nu+\frac12)=-\nu$: the inequality holds, with equality
-on $[-1,1]$.
+$\frac12+(0-1)(\nu+\frac12)=-\nu$: an equality on $[-1,1]$.
 \end{example*}
 
-Part (ii) also gives a certificate at no cost: the number
-$\varphi(\nu_{k+1})=f(x_{k+1})+\inner{\nu_{k+1}}{Ax_{k+1}-b}$ is known at
-the end of the iteration, and by weak duality
-(\cref{lagrangian:thm:weak}) this number is a lower bound of the unknown
-$p_\star$.
+Part (ii) also gives a certificate at no cost: the known number
+$\varphi(\nu_{k+1})=f(x_{k+1})+\inner{\nu_{k+1}}{Ax_{k+1}-b}$ is a lower
+bound of $p_\star$, by weak duality (\cref{lagrangian:thm:weak}).
 
 Part (iii) says that the vector $-(Ax_{k+1}-b)$ is a subgradient of
 the convex function $-\varphi$ at $\nu_{k+1}$. The update of the
@@ -1148,7 +1154,7 @@ is closed, $f$ is lower semicontinuous (\cref{functions:prop:closed});
 therefore, by \cref{functions:lem:liminf},
 $f(\bar x)\le\liminf_jf(x_{k_j})=p_\star$. So $\bar x\in\dom f$,
 $A\bar x=b$ and $f(\bar x)\le p_\star$: the point $\bar x$ is feasible,
-hence $f(\bar x)\ge p_\star$, and $\bar x$ is a solution.
+so $f(\bar x)\ge p_\star$: $\bar x$ is a solution.
 \end{proof}
 
 \begin{intuition}
@@ -1196,9 +1202,7 @@ multiplier $\nu_\star=-1$, and stays there. On the dual side, by
 $-\nu-\frac1{2\rho}(\nu-\nu_k)^2=-\nu-(\nu-\nu_k)^2$ over $[-1,1]$; the
 derivative $-1-2(\nu-\nu_k)$ vanishes at $\nu_k-\frac12$, so
 $\nu_{k+1}=\max\{\nu_k-\frac12,\,-1\}$: the same values $-\frac12$,
-$-1$, $-1$. \Cref{splitting:fig:multipliers} shows why the penalty
-helps: it turns a Lagrangian that is flat or unbounded into a function
-with one minimizer.
+$-1$, $-1$.
 
 \emph{The bounds.} Here $\norm{\nu_0-\nu_\star}=1$ and $\rho=\frac12$.
 For $k=1$: $p_\star-\varphi(\nu_1)=1-\frac12=\frac12$, and the bound of
@@ -1208,10 +1212,14 @@ $k=2$: $p_\star-\varphi(\nu_2)=0\le\frac12$, and
 $\abs{x_2-1}=1\le\frac2{\sqrt2}=1.414$ (rounded).
 \end{example}
 
+\bookroom{14\baselineskip}
+\Cref{splitting:fig:multipliers} shows why the penalty helps: a flat
+Lagrangian becomes a function with one minimizer.
+
 \begin{figure}[H]
 \noindent
 \begin{tikzpicture}
-\begin{axis}[width=7.4cm, height=5.8cm, xmin=-1.5, xmax=2.5, ymin=-0.3,
+\begin{axis}[width=7.4cm, height=4.8cm, xmin=-1.5, xmax=2.5, ymin=-0.3,
     ymax=3.2, xlabel={$x$}, xtick={-1,0,1,2}, ytick={0,0.5,1,2,3},
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[bookaccent, very thick] table[x=x, y=lag]
@@ -1227,7 +1235,7 @@ $\abs{x_2-1}=1\le\frac2{\sqrt2}=1.414$ (rounded).
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
-\begin{axis}[width=7.4cm, height=5.8cm, xmin=-1.5, xmax=2.5, ymin=-0.3,
+\begin{axis}[width=7.4cm, height=4.8cm, xmin=-1.5, xmax=2.5, ymin=-0.3,
     ymax=3.2, xlabel={$x$}, xtick={-1,0,1,2}, ytick={0,1,2,3},
     tick label style={font=\scriptsize}, label style={font=\small},
     samples=3]
@@ -3354,18 +3362,24 @@ at each iteration.
 
 \begin{example*}[When to stop the primal--dual method]
 \pagelabel{splitting:ex:stop-pd}
+Let $(x_k)$, $(y_k)$, $(\bar x_k)$ be computed by
+\eqref{splitting:eq:primal-dual} for the problem
+\eqref{splitting:eq:composite}.
+
 \emph{Two residuals.} For $k\ge0$ let
 \[
   g_{k+1}=\tfrac1\tau(x_k-x_{k+1})\in\R^n,\qquad
   e_{k+1}=\tfrac1\sigma(y_k-y_{k+1})+M(\bar x_k-x_{k+1})\in\R^d .
 \]
 By the characterization \eqref{splitting:eq:prox} of the proximal
-operator, the second and the first line of
-\eqref{splitting:eq:primal-dual} say that
-\[
-  g_{k+1}-M\tp y_{k+1}\in\subd f(x_{k+1})\qquad\text{and}\qquad
-  e_{k+1}+Mx_{k+1}\in\subd\cj h(y_{k+1}) .
-\]
+operator, the line of \eqref{splitting:eq:primal-dual} that gives
+$x_{k+1}$ and the line that gives $y_{k+1}$ say that
+\begin{align*}
+  \frac{(x_k-\tau M\tp y_{k+1})-x_{k+1}}\tau
+  &=g_{k+1}-M\tp y_{k+1}\in\subd f(x_{k+1}),\\
+  \frac{(y_k+\sigma M\bar x_k)-y_{k+1}}\sigma
+  &=e_{k+1}+Mx_{k+1}\in\subd\cj h(y_{k+1}) .
+\end{align*}
 If $g_{k+1}=0$ and $e_{k+1}=0$, then $(x_{k+1},y_{k+1})$ is a saddle
 point, by \cref{splitting:lem:saddle-function}(ii). If the two vectors
 are only small, write the two subgradient inequalities at the points
@@ -3385,36 +3399,58 @@ $\Phi(x_{k+1},y)-\Phi(x,y_{k+1})$:
 \]
 Let $\xs$ be a solution, and suppose that $\dom\cj h$ is bounded, with
 $R=\sup\{\norm{y-y_0}:y\in\dom\cj h\}$ as in
-\cref{splitting:cor:primal-dual}. Then $\norm{y_{k+1}-y}\le2R$ by the
-triangle inequality. Take $x=\xs$, use $\Phi(\xs,y_{k+1})\le p_\star$ and
-take the supremum over $y$; by \cref{splitting:lem:saddle-function}(i),
+\cref{splitting:cor:primal-dual}. For $y\in\dom\cj h$, the points $y$ and
+$y_{k+1}$ are both in $\dom\cj h$, so
+$\norm{y_{k+1}-y}\le\norm{y_{k+1}-y_0}+\norm{y_0-y}\le2R$. Take $x=\xs$ in
+the last inequality. By \cref{splitting:lem:saddle-function}(i),
+$\Phi(\xs,y_{k+1})\le f(\xs)+h(M\xs)=p_\star$; with the Cauchy--Schwarz
+inequality,
+\[
+  \Phi(x_{k+1},y)-p_\star\le\norm{g_{k+1}}\norm{x_{k+1}-\xs}
+  +2R\,\norm{e_{k+1}}\qquad\text{for every }y\in\dom\cj h .
+\]
+The right side does not depend on $y$. Take the supremum over $y$ on the
+left and use \cref{splitting:lem:saddle-function}(i) at $x_{k+1}$:
 \[
   f(x_{k+1})+h(Mx_{k+1})-p_\star\le\norm{g_{k+1}}\norm{x_{k+1}-\xs}
   +2R\,\norm{e_{k+1}} .
 \]
-Under the hypotheses of \cref{splitting:thm:primal-dual-iterates},
-$g_k\to0$ and $e_k\to0$, because $(x_k)$ and $(y_k)$ converge. So one
-stops when $\norm{g_{k+1}}\le\eps_1$ and $\norm{e_{k+1}}\le\eps_2$.
+So one chooses two tolerances $\eps_1,\eps_2>0$ and stops when
+$\norm{g_{k+1}}\le\eps_1$ and $\norm{e_{k+1}}\le\eps_2$. Under the
+hypotheses of \cref{splitting:thm:primal-dual-iterates} this happens:
+$(x_k)$ and $(y_k)$ converge, so $x_k-x_{k+1}\to0$, $y_k-y_{k+1}\to0$ and
+$\bar x_k-x_{k+1}=(x_k-x_{k-1})-(x_{k+1}-x_k)\to0$; hence $g_k\to0$ and
+$e_k\to0$. The factor $\norm{x_{k+1}-\xs}$ is unknown, but it stays
+bounded.
 
 \emph{The duality gap.} When $\cj f$ and $\cj h$ have formulas, there is
 a test without unknown numbers. By weak duality
-(\cref{conic:thm:fenchel}(i), at the dual point $-y$), for all
-$x\in\R^n$ and $y\in\R^d$,
+(\cref{conic:thm:fenchel}(i), at the dual point $-y$),
+$-\cj f(-M\tp y)-\cj h(y)\le p_\star$ for every $y\in\R^d$; hence, for all
+$x\in\R^n$ and $y\in\R^d$ for which the right side is finite,
 \[
   f(x)+h(Mx)-p_\star\le f(x)+h(Mx)+\cj f(-M\tp y)+\cj h(y) .
 \]
+The right side is the \emph{duality gap} at $(x,y)$. Stop when the gap at
+$(x_{k+1},y_{k+1})$ is at most a tolerance $\eps>0$: the error of the
+value is then at most $\eps$. This test is of no use when the gap is
+$+\infty$ at every iteration, for example when $h=\chf{\{0\}}$ and
+$Mx_{k+1}\ne0$ for every $k$; the two residuals remain.
+
 \emph{With numbers.} In the example ``Three iterations of the
 primal--dual method'' (p.~\pageref{splitting:ex:pd-three}), $x_2=\frac43$,
-$\bar x_2=\frac53$, $x_3=\frac{14}9$ and $y_2=y_3=1$. So
+$\bar x_2=\frac53$, $x_3=\frac{14}9$, $y_2=y_3=1$ and $\tau=\frac12$. So
 $g_3=2(\frac43-\frac{14}9)=-\frac49$ and
 $e_3=0+\frac53-\frac{14}9=\frac19$, and $R=1$ for $\dom\cj h=[-1,1]$ and
-$y_0=0$.
-The bound is $\frac49\cdot\frac49+2\cdot\frac19=\frac{34}{81}=0.420$
-(rounded). For the gap, $\cj f(s)=3s+\frac12s^2$, so
-$\cj f(-1)+\cj h(1)=-\frac52$, and
+$y_0=0$. With $\xs=2$, the bound on the error of the value is
+$\frac49\cdot\abs{\frac{14}9-2}+2\cdot\frac19
+=\frac{16}{81}+\frac{18}{81}=\frac{34}{81}=0.420$ (rounded). For the gap,
+$sx-\frac12(x-3)^2$ is largest at $x=3+s$, so $\cj f(s)=3s+\frac12s^2$ and
+$\cj f(-1)+\cj h(1)=(-3+\frac12)+0=-\frac52$; and
 $f(x_3)+\abs{x_3}=\frac{169}{162}+\frac{14}9=\frac{421}{162}$: the gap is
 $\frac{421}{162}-\frac52=\frac8{81}=0.099$ (rounded). Since
-$p_\star=\frac52$, the gap is here the exact error.
+$p_\star=\frac52$, the gap is here the exact error: $y_3=1$ is already the
+dual solution.
 \end{example*}
 
 \begin{pitfall}[Without the extrapolation]
@@ -3844,7 +3880,13 @@ verification by the trace is ours.
         point when both vanish, and
         $F_{k+1}-p_\star\le\norm{\nu_{k+1}}\norm{r_{k+1}}
         +\norm{s_{k+1}}\norm{x_{k+1}-\xs}$
-        (\cref{splitting:prop:admm-stopping}).
+        (\cref{splitting:prop:admm-stopping}). Dual ascent stops when
+        the residual $r_{k+1}=Ax_{k+1}-b$ is small, since
+        $f(x_{k+1})-p_\star\le\norm{\nu_k}\norm{r_{k+1}}$
+        (p.~\pageref{splitting:ex:stop-dual}); the primal--dual method,
+        when two residuals are small or when the duality gap
+        $f(x)+h(Mx)+\cj f(-M\tp y)+\cj h(y)$ is
+        (p.~\pageref{splitting:ex:stop-pd}).
   \item With three blocks, the same scheme can diverge
         (p.~\pageref{splitting:pit:three-blocks}).
   \item The primal--dual method for $f(x)+h(Mx)$ uses
