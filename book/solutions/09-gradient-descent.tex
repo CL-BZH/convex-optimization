@@ -1,0 +1,493 @@
+% Solutions to the exercises of Chapter 9: Gradient Descent, Lower
+% Bounds, Acceleration
+\solchapter{ch:descent}{Gradient Descent, Lower Bounds, Acceleration}
+
+% ---------------------------------------------------------------------
+\solution{descent:exr:small-steps}
+\emph{The idea.} For $\eta\le\frac1L$ a step still decreases $f$ by at
+least $\frac\eta2\norm{\nabla f(y)}^2$; with this decrease the proofs
+of Lemma~\ref*{book-descent:lem:three-point} and of
+Theorem~\ref*{book-descent:thm:convex} go through with $\frac1\eta$
+in the place of $L$.
+
+\emph{(i)} Let $g=\nabla f(y)$. By
+Lemma~\ref*{book-descent:lem:step},
+$f(y^+)\le f(y)-\eta(1-\frac{L\eta}2)\norm g^2$. Since $L\eta\le1$,
+$1-\frac{L\eta}2\ge\frac12$, so
+\[
+  f(y^+)\le f(y)-\frac\eta2\norm g^2 .
+\]
+By the gradient inequality
+(Proposition~\ref*{book-functions:prop:differentiable}(ii)) at the
+points $y$ and $z$, $f(y)\le f(z)+\inner g{y-z}$. Hence
+\[
+  f(y^+)\le f(z)+\inner g{y-z}-\frac\eta2\norm g^2 .
+\]
+Since $y^+-z=(y-z)-\eta g$,
+$\norm{y^+-z}^2=\norm{y-z}^2-2\eta\inner g{y-z}+\eta^2\norm g^2$, so
+\[
+  \frac1{2\eta}\Bigl(\norm{y-z}^2-\norm{y^+-z}^2\Bigr)=\inner g{y-z}-
+  \frac\eta2\norm g^2 .
+\]
+The two displays give the claim.
+
+\emph{(ii)} Apply (i) with $y=z=x_i$, for which $y^+=x_{i+1}$:
+$f(x_{i+1})\le f(x_i)-\frac1{2\eta}\norm{x_{i+1}-x_i}^2\le f(x_i)$. So
+the values $f(x_i)$ are non-increasing. Apply (i) with $y=x_i$ and
+$z=\xs$:
+\[
+  f(x_{i+1})-\fs\le\frac1{2\eta}\Bigl(\norm{x_i-\xs}^2-
+  \norm{x_{i+1}-\xs}^2\Bigr) .
+\]
+Add these inequalities for $i=0,\dots,k-1$. The right-hand sides
+telescope to $\frac1{2\eta}(\norm{x_0-\xs}^2-\norm{x_k-\xs}^2)\le
+\frac{R^2}{2\eta}$. On the left, each of the $k$ terms is at least
+$f(x_k)-\fs$, because the values are non-increasing. Hence
+$k(f(x_k)-\fs)\le\frac{R^2}{2\eta}$, that is,
+$f(x_k)-\fs\le\frac{R^2}{2\eta k}$. For $\eta=\frac1L$ this is
+Theorem~\ref*{book-descent:thm:convex}(iii); a smaller step gives a
+weaker guarantee.
+
+% ---------------------------------------------------------------------
+\solution{descent:exr:quadratic}
+\emph{(i)} The Hessian matrix is $\diag(1,4)$, so $m=1$, $L=4$ and
+$\kappa=4$. The gradient $\nabla f(x)=(x_1,4x_2)$ vanishes only at
+$\xs=(0,0)$, with $\fs=0$, and $R=\norm{x_0}=\sqrt{16+1}=\sqrt{17}
+\approx4.123$. Also $f(x_0)=8+2=10$.
+
+\emph{(ii)} A step with the step size $\eta$ gives
+$x_{k+1}=(x_{k,1}-\eta x_{k,1},\ x_{k,2}-4\eta x_{k,2})=
+((1-\eta)x_{k,1},\ (1-4\eta)x_{k,2})$. For $\eta=\frac14$ the factors
+are $\frac34$ and $0$:
+\[
+  x_1=(3,0),\qquad x_2=(\tfrac94,0),\qquad
+  x_k=\bigl(4\cdot(\tfrac34)^k,\ 0\bigr)\quad(k\ge1) .
+\]
+Then $f(x_2)=\frac12\cdot\frac{81}{16}=\frac{81}{32}\approx2.531$. The
+bound of Theorem~\ref*{book-descent:thm:convex}(iii) for $k=2$ is
+$\frac{LR^2}{2k}=\frac{4\cdot17}4=17$. The second bound of
+Theorem~\ref*{book-descent:thm:strong}(iii) is
+$(1-\frac14)^2f(x_0)=\frac9{16}\cdot10=5.625$. Both hold; the second
+one is closer.
+
+\emph{(iii)} For $\eta=\frac2{m+L}=\frac25$ the factors are
+$1-\frac25=\frac35$ and $1-\frac85=-\frac35$:
+\[
+  x_k=\bigl(4\cdot(\tfrac35)^k,\ (-\tfrac35)^k\bigr),\qquad
+  \norm{x_k}=(\tfrac35)^k\sqrt{16+1}=(\tfrac35)^k\norm{x_0} .
+\]
+The factor $\frac35$ is $\frac{\kappa-1}{\kappa+1}$, as in
+Theorem~\ref*{book-descent:thm:strong}(iv).
+
+\emph{(iv)} For $\eta=\frac14$ and $k\ge1$,
+$\norm{x_k}=4(\frac34)^k$, and the condition
+$4(\frac34)^k\le10^{-3}\sqrt{17}$ reads
+$(\frac43)^k\ge\frac{4000}{\sqrt{17}}\approx970.1$, that is,
+$k\ge\frac{\log970.1}{\log(4/3)}\approx\frac{6.877}{0.2877}\approx
+23.9$: the smallest $k$ is $24$. For $\eta=\frac25$ the condition is
+$(\frac35)^k\le10^{-3}$, that is,
+$k\ge\frac{\log1000}{\log(5/3)}\approx\frac{6.908}{0.5108}\approx
+13.5$: the smallest $k$ is $14$.
+
+\emph{(v)} Here $\eta=0.55>\frac2L=0.5$. The factors are
+$1-0.55=0.45$ and $1-2.2=-1.2$, so
+$x_k=(4\cdot0.45^k,\ (-1.2)^k)$. The first coordinate tends to $0$,
+but the second one has the absolute value $1.2^k\to\infty$, and
+$f(x_k)\ge2\cdot1.2^{2k}=2\cdot1.44^k\to\infty$: the method diverges,
+as in the pitfall ``Step sizes above $\frac2L$''
+(p.~\pageref*{book-descent:pit:large-step} of the book).
+
+% ---------------------------------------------------------------------
+\solution{descent:exr:gradient-norm}
+Write $g_k=\nabla f(x_k)$, so that $x_{k+1}-x_k=-\frac1Lg_k$.
+
+\emph{(i)} By cocoercivity
+(Theorem~\ref*{book-functions:thm:smooth}(iv)) for the points $x_k$
+and $x_{k+1}$,
+\[
+  \inner{g_{k+1}-g_k}{x_{k+1}-x_k}\ge\frac1L\norm{g_{k+1}-g_k}^2 .
+\]
+The left-hand side is $-\frac1L\inner{g_{k+1}-g_k}{g_k}$. Multiplying
+by $-L<0$ reverses the inequality:
+\[
+  \inner{g_{k+1}-g_k}{g_k}\le-\norm{g_{k+1}-g_k}^2 .
+\]
+Now write $g_{k+1}=g_k+(g_{k+1}-g_k)$ and expand the square:
+\[
+  \norm{g_{k+1}}^2=\norm{g_k}^2+2\inner{g_{k+1}-g_k}{g_k}+
+  \norm{g_{k+1}-g_k}^2\le\norm{g_k}^2-\norm{g_{k+1}-g_k}^2\le
+  \norm{g_k}^2 .
+\]
+
+\emph{(ii)} Statement (iii) of
+Theorem~\ref*{book-functions:thm:smooth}, with the point $\xs$ in the
+place of $x$ and the point $x$ in the place of $y$, reads
+\[
+  f(x)\ge f(\xs)+\inner{\nabla f(\xs)}{x-\xs}+\frac1{2L}
+  \norm{\nabla f(x)-\nabla f(\xs)}^2 .
+\]
+Since $\nabla f(\xs)=0$
+(Theorem~\ref*{book-functions:thm:local-global}(iv)), this is
+$f(x)-\fs\ge\frac1{2L}\norm{\nabla f(x)}^2$.
+
+\emph{(iii)} By (ii) at $x=x_k$ and
+Theorem~\ref*{book-descent:thm:convex}(iii),
+\[
+  \norm{g_k}^2\le2L\bigl(f(x_k)-\fs\bigr)\le2L\cdot\frac{LR^2}{2k}=
+  \frac{L^2R^2}k ,
+\]
+and taking square roots gives $\norm{g_k}\le\frac{LR}{\sqrt k}$.
+
+\emph{(iv)} The idea: between the steps $k$ and $2k$ the function
+can only decrease by $f(x_k)-\fs$, which is already small, and this
+decrease pays for $k$ squared gradients, each at least as large as
+the last one. By Lemma~\ref*{book-descent:lem:step} with
+$\eta=\frac1L$, $\frac1{2L}\norm{g_i}^2\le f(x_i)-f(x_{i+1})$. Add
+these inequalities for $i=k,\dots,2k-1$; the right-hand sides
+telescope:
+\[
+  \frac1{2L}\sum_{i=k}^{2k-1}\norm{g_i}^2\le f(x_k)-f(x_{2k})\le
+  f(x_k)-\fs\le\frac{LR^2}{2k} ,
+\]
+by Theorem~\ref*{book-descent:thm:convex}(iii). By (i), each of the
+$k$ terms of the sum is at least $\norm{g_{2k-1}}^2$. Hence
+$\frac k{2L}\norm{g_{2k-1}}^2\le\frac{LR^2}{2k}$, that is,
+$\norm{g_{2k-1}}^2\le\frac{L^2R^2}{k^2}$. By (i) again,
+$\norm{g_{2k}}\le\norm{g_{2k-1}}\le\frac{LR}k$. For large $k$ this is
+better than (iii) at the index $2k$, which gives
+$\frac{LR}{\sqrt{2k}}$.
+
+% ---------------------------------------------------------------------
+\solution{descent:exr:pl}
+Write $g_k=\nabla f(x_k)$.
+
+\emph{(i)} By Lemma~\ref*{book-descent:lem:step} with $\eta=\frac1L$,
+then the hypothesis at $x=x_k$,
+\[
+  \delta_{k+1}\le\delta_k-\frac1{2L}\norm{g_k}^2\le\delta_k-
+  \frac{2m}{2L}\,\delta_k=\Bigl(1-\frac mL\Bigr)\delta_k .
+\]
+Applying this $k$ times from $x_0$ gives
+$\delta_k\le(1-\frac mL)^k\delta_0$. If $f$ is not constant, there is
+a point $x$ with $f(x)>f_{\inf}$. Start the method at $x_0=x$: then
+$\delta_0>0$ and $0\le\delta_1\le(1-\frac mL)\delta_0$, so
+$1-\frac mL\ge0$, that is, $m\le L$.
+
+\emph{(ii)} If $f$ is constant, all gradients vanish, $x_k=x_0$ for
+all $k$, and every point is a minimizer. Suppose that $f$ is not
+constant, so that $0\le1-\frac mL<1$ by (i). Since
+$x_{k+1}-x_k=-\frac1Lg_k$, and
+$\frac1{2L}\norm{g_k}^2\le\delta_k-\delta_{k+1}\le\delta_k$ by
+Lemma~\ref*{book-descent:lem:step},
+\[
+  \norm{x_{k+1}-x_k}=\frac1L\norm{g_k}\le\frac1L\sqrt{2L\delta_k}=
+  \sqrt{\frac{2\delta_k}L}\le\sqrt{\frac{2\delta_0}L}\;q^k ,\qquad
+  q=\sqrt{1-\frac mL}\in[0,1) ,
+\]
+by (i). The geometric series $\sum_kq^k$ converges, so
+$\sum_k\norm{x_{k+1}-x_k}<\infty$. For $p<p'$, by the triangle
+inequality, $\norm{x_{p'}-x_p}\le\sum_{k=p}^{p'-1}\norm{x_{k+1}-x_k}
+\le\sum_{k\ge p}\norm{x_{k+1}-x_k}$, which tends to $0$ as
+$p\to\infty$, being the tail of a convergent series. So $(x_k)$ is a
+Cauchy sequence; since $\R^n$ is complete (\acml{Corollary~4.23}(1)), it
+converges to some $\bar x\in\R^n$. The function $f$ is continuous, so
+$f(\bar x)=\lim_kf(x_k)$, and $f(x_k)-f_{\inf}=\delta_k\to0$ by (i).
+Hence $f(\bar x)=f_{\inf}$: the limit $\bar x$ is a minimizer of $f$.
+
+\emph{(iii)} Here $\nabla f(x)=(x_1,0)$, which is Lipschitz with the
+constant $1$, so $L=1$; $f\ge0$ with $f(0,0)=0$, so $f_{\inf}=0$; and
+$\norm{\nabla f(x)}^2=x_1^2=2\cdot1\cdot\bigl(f(x)-0\bigr)$: the
+hypothesis holds with $m=1$, with equality. The function is not
+strongly convex: it vanishes on the whole second axis, so it has
+infinitely many minimizers, while a closed, proper, strongly convex
+function has exactly one
+(Theorem~\ref*{book-functions:thm:strong-min}). From $x_0=(3,2)$,
+with $\eta=1$: $x_1=(3,2)-(3,0)=(0,2)$, where the gradient is $0$. So
+$x_k=(0,2)$ for $k\ge1$, and the limit is the minimizer $(0,2)$; here
+$\delta_1=0=(1-\frac mL)\delta_0$.
+
+% ---------------------------------------------------------------------
+\solution{descent:exr:momentum}
+Here $f'(y)=my$, so a gradient step from $y$ with the step $\frac1L$
+gives $y-\frac mLy=(1-\theta^2)y$, because $\frac mL=\theta^2$.
+
+\emph{(i)} Since $y_0=x_0$, $x_1=(1-\theta^2)x_0$. For $k\ge1$,
+$x_{k+1}=(1-\theta^2)y_k$ and
+$y_k=x_k+\frac{1-\theta}{1+\theta}(x_k-x_{k-1})$, so
+\[
+  x_{k+1}=(1-\theta^2)\Bigl(1+\frac{1-\theta}{1+\theta}\Bigr)x_k-
+  (1-\theta^2)\,\frac{1-\theta}{1+\theta}\,x_{k-1} .
+\]
+With $1-\theta^2=(1-\theta)(1+\theta)$ and
+$1+\frac{1-\theta}{1+\theta}=\frac2{1+\theta}$, the first coefficient
+is $(1-\theta)(1+\theta)\cdot\frac2{1+\theta}=2(1-\theta)$, and the
+second one is
+$(1-\theta)(1+\theta)\cdot\frac{1-\theta}{1+\theta}=(1-\theta)^2$.
+
+\emph{(ii)} Let $c=1-\theta$ and $a_k=c^k(1+k\theta)x_0$. Then
+$a_0=x_0$ and $a_1=(1-\theta)(1+\theta)x_0=(1-\theta^2)x_0=x_1$. If
+$x_{k-1}=a_{k-1}$ and $x_k=a_k$ for some $k\ge1$, then by (i)
+\begin{align*}
+  x_{k+1}&=2c\cdot c^k(1+k\theta)x_0-c^2\cdot c^{k-1}
+  \bigl(1+(k-1)\theta\bigr)x_0\\
+  &=c^{k+1}\bigl(2+2k\theta-1-k\theta+\theta\bigr)x_0
+  =c^{k+1}\bigl(1+(k+1)\theta\bigr)x_0=a_{k+1} .
+\end{align*}
+By induction, $x_k=(1-\theta)^k(1+k\theta)x_0$ for every $k\ge0$.
+
+\emph{(iii)} For $\kappa=100$, $\theta=0.1$. After $50$ steps the
+accelerated method has
+$\frac{x_{50}}{x_0}=0.9^{50}\cdot(1+5)\approx0.00515\cdot6\approx
+0.0309$, and the gradient method has
+$\frac{x_{50}}{x_0}=0.99^{50}\approx0.605$: the first has gained a
+factor $32$, the second less than a factor $2$.
+
+\emph{(iv)} Here $\xs=0$ and $R=\abs{x_0}$. The bound of
+Theorem~\ref*{book-descent:thm:accelerated-strong} is
+$(1-\theta)^k(\kappa+1)x_0^2$, and by (ii)
+$x_k^2=(1-\theta)^{2k}(1+k\theta)^2x_0^2$. The ratio of the true
+value to the bound is $\frac{(1-\theta)^k(1+k\theta)^2}{\kappa+1}$,
+which tends to $0$ as $k\to\infty$: on this function the squared
+distance is multiplied by about $(1-\theta)^2$ per step, not by
+$1-\theta$ as the bound says. For $\kappa=100$ and $k=50$: the true
+ratio $\frac{x_k^2}{x_0^2}$ is $0.0309^2\approx9.6\cdot10^{-4}$, and
+the bound is $0.9^{50}\cdot101\approx0.52$. The bound holds for all
+$k$: since $1-\theta\le e^{-\theta}$,
+$(1-\theta)^k(1+k\theta)^2\le\bigl(e^{-u/2}(1+u)\bigr)^2$ with
+$u=k\theta\ge0$; the function $u\mapsto e^{-u/2}(1+u)$ has the
+derivative $e^{-u/2}\cdot\frac{1-u}2$, so it is largest at $u=1$,
+where it equals $2e^{-1/2}\approx1.213$; and
+$1.213^2\approx1.47<2<\kappa+1$.
+
+% ---------------------------------------------------------------------
+\solution{descent:exr:lower-two}
+\emph{(i)} By Lemma~\ref*{book-descent:lem:chain}(ii) with $j=n=5$,
+the minimizer is unique, $\xs=\bar u^{[5]}=
+(\frac56,\frac46,\frac36,\frac26,\frac16)$, with
+\[
+  \fs=-\frac18\Bigl(1-\frac16\Bigr)=-\frac5{48},\qquad
+  \norm{\xs}^2=\frac{25+16+9+4+1}{36}=\frac{55}{36} ,
+\]
+which agrees with the formula
+$\frac{j(2j+1)}{6(j+1)}=\frac{5\cdot11}{36}$.
+
+\emph{(ii)} By Lemma~\ref*{book-descent:lem:chain}(iii), as in Step~1
+of the proof of Theorem~\ref*{book-descent:thm:lower-convex}, the
+iterate $x_2$ of a first-order method started at $0$ belongs to
+$E_2$. For $u=(u_1,u_2,0,0,0)\in E_2$, the bracket of
+(\ref*{book-descent:eq:chain}) for $\psi_5$ is
+$u_1^2+(u_1-u_2)^2+(u_2-0)^2$, the other terms being $0$, so
+\[
+  f(u)=\tfrac18\bigl(u_1^2+(u_1-u_2)^2+u_2^2\bigr)-\tfrac14u_1 .
+\]
+This is a convex function of $(u_1,u_2)$; its partial derivatives
+are $\frac18(2u_1+2(u_1-u_2))-\frac14=\frac14(2u_1-u_2-1)$ and
+$\frac18(-2(u_1-u_2)+2u_2)=\frac14(2u_2-u_1)$. They vanish when
+$2u_1-u_2=1$ and $u_1=2u_2$, that is, $3u_2=1$: $u_2=\frac13$,
+$u_1=\frac23$. The minimum over $E_2$ is
+\[
+  f(\tfrac23,\tfrac13,0,0,0)=\tfrac18\bigl(\tfrac49+\tfrac19+\tfrac19
+  \bigr)-\tfrac16=\tfrac1{12}-\tfrac16=-\tfrac1{12} .
+\]
+Hence $f(x_2)-\fs\ge-\frac1{12}+\frac5{48}=\frac{-4+5}{48}=
+\frac1{48}\approx0.0208$. The bound of
+Theorem~\ref*{book-descent:thm:lower-convex} for $k=2$ is
+$\frac{3\cdot55/36}{32\cdot9}=\frac{55}{3456}\approx0.0159$, smaller
+than $\frac1{48}$ because its proof replaces $\norm{\xs}^2=
+\frac{55}{36}\approx1.53$ by the larger number $\frac{2k+2}3=2$.
+
+\emph{(iii)} By (\ref*{book-descent:eq:chain-matrix}),
+$\nabla f(u)=\frac14(A_5u-e_1)$. At $x_0=0$:
+$\nabla f(x_0)=(-\frac14,0,0,0,0)$, so $x_1=(\frac14,0,0,0,0)$. The
+first two coordinates of $A_5x_1$ are $2\cdot\frac14=\frac12$ and
+$-\frac14$, the others are $0$, so
+$\nabla f(x_1)=\frac14(\frac12-1,-\frac14,0,0,0)=
+(-\frac18,-\frac1{16},0,0,0)$ and
+\[
+  x_2=(\tfrac14+\tfrac18,\ \tfrac1{16},\ 0,0,0)=
+  (\tfrac38,\tfrac1{16},0,0,0) .
+\]
+With the formula of (ii):
+$u_1^2+(u_1-u_2)^2+u_2^2=\frac9{64}+\frac{25}{256}+\frac1{256}=
+\frac{36+25+1}{256}=\frac{62}{256}$, so
+$f(x_2)=\frac{62}{2048}-\frac3{32}=\frac{31-96}{1024}=
+-\frac{65}{1024}$, and
+\[
+  f(x_2)-\fs=-\frac{65}{1024}+\frac5{48}=\frac{-195+320}{3072}=
+  \frac{125}{3072}\approx0.0407 ,
+\]
+about twice the lower bound $\frac1{48}$ of (ii).
+
+% ---------------------------------------------------------------------
+\solution{descent:exr:sequence}
+\emph{(i)} $t_1=\frac22=1$, and $t_{k+1}=\frac{k+2}2\ge\frac32\ge1$
+for $k\ge1$. Next
+\[
+  t_{k+1}^2-t_{k+1}=\frac{(k+2)^2}4-\frac{k+2}2=\frac{(k+2)(k+2-2)}4=
+  \frac{k^2+2k}4\le\frac{k^2+2k+1}4=t_k^2 .
+\]
+Finally $t_k-1=\frac{k-1}2$, so
+$\frac{t_k-1}{t_{k+1}}=\frac{(k-1)/2}{(k+2)/2}=\frac{k-1}{k+2}$.
+
+\emph{(ii)} We go through the steps of the proof of
+Theorem~\ref*{book-descent:thm:accelerated}, with $W_k$ and $v_k$
+defined by the same formulas.
+\begin{itemize}
+  \item Step~1 uses only $t_1=1$ and $y_1=x_0$: it is unchanged, and
+        $W_1\le\frac L2R^2$.
+  \item Step~2 does not involve the numbers $t_k$.
+  \item Step~3 multiplies an inequality by $t-1$ and by $t$, where
+        $t=t_{k+1}$: this needs $t-1\ge0$ and $t>0$, which hold
+        because $t_{k+1}\ge1$. Inequality
+        (\ref*{book-descent:eq:acc-c}) follows.
+  \item Step~4 is an identity between vectors.
+  \item Step~5: the identities $u=v_k$ and $u-\frac tLg=v_{k+1}$ use
+        only the formula
+        $y_{k+1}=x_k+\frac{t_k-1}{t_{k+1}}(x_k-x_{k-1})$, which is
+        kept. So (\ref*{book-descent:eq:acc-d}) reads
+        $t_{k+1}^2\delta_{k+1}-(t_{k+1}^2-t_{k+1})\delta_k\le\frac L2
+        (\norm{v_k}^2-\norm{v_{k+1}}^2)$. Since
+        $t_{k+1}^2-t_{k+1}\le t_k^2$ and $\delta_k\ge0$,
+        $(t_{k+1}^2-t_{k+1})\delta_k\le t_k^2\delta_k$, hence
+        \[
+          t_{k+1}^2\delta_{k+1}-t_k^2\delta_k\le t_{k+1}^2\delta_{k+1}
+          -(t_{k+1}^2-t_{k+1})\delta_k\le\frac L2\Bigl(\norm{v_k}^2-
+          \norm{v_{k+1}}^2\Bigr) ,
+        \]
+        that is, $W_{k+1}\le W_k$.
+  \item Step~6 then gives $t_k^2\delta_k\le W_k\le W_1\le\frac L2R^2$,
+        that is, $f(x_k)-\fs\le\frac{LR^2}{2t_k^2}$.
+\end{itemize}
+For $t_k=\frac{k+1}2$, $\frac{LR^2}{2t_k^2}=\frac{4LR^2}{2(k+1)^2}=
+\frac{2LR^2}{(k+1)^2}$.
+
+\emph{(iii)} For $t\ge0$, $1+4t^2\le1+4t+4t^2=(1+2t)^2$, so
+$\sqrt{1+4t_k^2}\le1+2t_k$ and
+$t_{k+1}\le\frac{1+1+2t_k}2=t_k+1$. Since $t_1=1$, induction gives
+$t_k\le k$. The ratio of the two bounds is
+\[
+  \frac{2LR^2}{(k+1)^2}\Big/\frac{LR^2}{2t_k^2}=\frac{4t_k^2}{(k+1)^2}
+  \le\frac{4k^2}{(k+1)^2}<4 ,
+\]
+and it is at least $1$ by Lemma~\ref*{book-descent:lem:sequence}: the
+bound $\frac{LR^2}{2t_k^2}$ is better by a factor smaller than $4$.
+
+% ---------------------------------------------------------------------
+\solution{descent:exr:cg-hand}
+\emph{(i)} With $Q=\diag(1,2,3)$, $Qv=(v_1,2v_2,3v_3)$.
+\begin{itemize}
+  \item \emph{Start.} $g_0=-b=(-1,-1,-1)$, $d_0=(1,1,1)$,
+        $\norm{g_0}^2=3$.
+  \item \emph{$k=0$.} $Qd_0=(1,2,3)$, $d_0\tp Qd_0=6$,
+        $\tau_0=\frac36=\frac12$, $x_1=(\frac12,\frac12,\frac12)$,
+        $g_1=(-1,-1,-1)+\frac12(1,2,3)=(-\frac12,0,\frac12)$,
+        $\norm{g_1}^2=\frac12$, $\omega_0=\frac{1/2}3=\frac16$,
+        $d_1=(\frac12,0,-\frac12)+\frac16(1,1,1)=
+        (\frac23,\frac16,-\frac13)$.
+  \item \emph{$k=1$.} $Qd_1=(\frac23,\frac13,-1)$,
+        $d_1\tp Qd_1=\frac49+\frac1{18}+\frac13=\frac{8+1+6}{18}=
+        \frac56$, $\tau_1=\frac{1/2}{5/6}=\frac35$,
+        $x_2=(\frac12,\frac12,\frac12)+\frac35(\frac23,\frac16,
+        -\frac13)=(\frac9{10},\frac35,\frac3{10})$,
+        $g_2=(-\frac12,0,\frac12)+\frac35(\frac23,\frac13,-1)=
+        (-\frac1{10},\frac15,-\frac1{10})$,
+        $\norm{g_2}^2=\frac1{100}+\frac4{100}+\frac1{100}=
+        \frac3{50}$, $\omega_1=\frac{3/50}{1/2}=\frac3{25}$,
+        $d_2=(\frac1{10},-\frac15,\frac1{10})+\frac3{25}
+        (\frac23,\frac16,-\frac13)=
+        (\frac9{50},-\frac9{50},\frac3{50})$.
+  \item \emph{$k=2$.} $Qd_2=(\frac9{50},-\frac{18}{50},
+        \frac9{50})$, $d_2\tp Qd_2=\frac{81+162+27}{2500}=
+        \frac{27}{250}$, $\tau_2=\frac{3/50}{27/250}=\frac59$,
+        $x_3=(\frac9{10},\frac35,\frac3{10})+\frac59
+        (\frac9{50},-\frac9{50},\frac3{50})=(1,\frac12,\frac13)$,
+        $g_3=(-\frac1{10},\frac15,-\frac1{10})+\frac59
+        (\frac9{50},-\frac{18}{50},\frac9{50})=(0,0,0)$.
+\end{itemize}
+The method stops at $K=3$ with $x_3=(1,\frac12,\frac13)$, which is
+the solution of $Qx=b$. The gradients are pairwise orthogonal:
+$\inner{g_0}{g_1}=\frac12+0-\frac12=0$,
+$\inner{g_0}{g_2}=\frac1{10}-\frac15+\frac1{10}=0$,
+$\inner{g_1}{g_2}=\frac1{20}+0-\frac1{20}=0$. The directions are
+pairwise conjugate: $d_0\tp Qd_1=\frac23+\frac13-1=0$,
+$d_0\tp Qd_2=\frac9{50}-\frac{18}{50}+\frac9{50}=0$, and
+$d_1\tp Qd_2=\frac23\cdot\frac9{50}-\frac16\cdot\frac{18}{50}-
+\frac13\cdot\frac9{50}=\frac{6-3-3}{50}=0$.
+
+\emph{(ii)} The matrix $\diag(1,2,2)$ has two distinct eigenvalues,
+so Theorem~\ref*{book-descent:thm:cg-rate}(iii) predicts $K\le2$. Now
+$Qv=(v_1,2v_2,2v_3)$.
+\begin{itemize}
+  \item \emph{$k=0$.} $g_0=(-1,-1,-1)$, $d_0=(1,1,1)$,
+        $Qd_0=(1,2,2)$, $d_0\tp Qd_0=5$, $\tau_0=\frac35$,
+        $x_1=(\frac35,\frac35,\frac35)$,
+        $g_1=(-1,-1,-1)+\frac35(1,2,2)=(-\frac25,\frac15,\frac15)$,
+        $\norm{g_1}^2=\frac6{25}$, $\omega_0=\frac{6/25}3=\frac2{25}$,
+        $d_1=(\frac25,-\frac15,-\frac15)+\frac2{25}(1,1,1)=
+        (\frac{12}{25},-\frac3{25},-\frac3{25})$.
+  \item \emph{$k=1$.} $Qd_1=(\frac{12}{25},-\frac6{25},
+        -\frac6{25})$, $d_1\tp Qd_1=\frac{144+18+18}{625}=
+        \frac{36}{125}$, $\tau_1=\frac{6/25}{36/125}=\frac56$,
+        $x_2=(\frac35,\frac35,\frac35)+\frac56
+        (\frac{12}{25},-\frac3{25},-\frac3{25})=
+        (1,\frac12,\frac12)$,
+        $g_2=(-\frac25,\frac15,\frac15)+\frac56
+        (\frac{12}{25},-\frac6{25},-\frac6{25})=(0,0,0)$.
+\end{itemize}
+The method stops at $K=2$ with $x_2=(1,\frac12,\frac12)$, the
+solution of $Qx=b$, in a space of dimension $3$. Here
+$\inner{g_0}{g_1}=\frac25-\frac15-\frac15=0$ and
+$d_0\tp Qd_1=\frac{12}{25}-\frac6{25}-\frac6{25}=0$.
+
+% ---------------------------------------------------------------------
+\solution{descent:exr:chebyshev}
+Write $\varphi_k(\lambda)=c_k\,T_k\bigl(u(\lambda)\bigr)$ with
+$u(\lambda)=\frac{L+m-2\lambda}{L-m}$, a decreasing affine function
+of $\lambda$ with $u(m)=1$ and $u(L)=-1$.
+
+\emph{(i)} For $j=0,\dots,k$ let
+\[
+  \xi_j=\frac{L+m-(L-m)\cos\frac{j\pi}k}2 ,\qquad\text{so that}\qquad
+  u(\xi_j)=\cos\frac{j\pi}k .
+\]
+The numbers $\cos\frac{j\pi}k$ decrease from $1$ ($j=0$) to $-1$
+($j=k$), because $\cos$ is decreasing on $[0,\pi]$; so
+$m=\xi_0<\xi_1<\dots<\xi_k=L$. By
+Lemma~\ref*{book-descent:lem:chebyshev}(i),
+$T_k(\cos\frac{j\pi}k)=\cos(j\pi)=(-1)^j$, hence
+$\varphi_k(\xi_j)=(-1)^jc_k$. (For $m=1$, $L=9$ and $k=3$ the points
+are $1,3,7,9$.)
+
+\emph{(ii)} Let $\varphi$ be as in the statement, and
+$D=\varphi_k-\varphi$, a polynomial of degree at most $k$. Recall that
+$c_k>0$ (Step~5 of the proof of
+Theorem~\ref*{book-descent:thm:cg-rate}). At $\xi_j$ with $j$ even,
+$D(\xi_j)=c_k-\varphi(\xi_j)>0$, because $\varphi(\xi_j)<c_k$. At
+$\xi_j$ with $j$ odd, $D(\xi_j)=-c_k-\varphi(\xi_j)<0$, because
+$\varphi(\xi_j)>-c_k$. So $D$ takes values of opposite signs at the
+two ends of each of the $k$ intervals $[\xi_{j-1},\xi_j]$,
+$j=1,\dots,k$; by the intermediate value theorem
+(\realan{Theorem~6.21}), $D$ has a zero in each open interval
+$(\xi_{j-1},\xi_j)$. These $k$ zeros are distinct, and they lie in
+$(m,L)$. Moreover $D(0)=\varphi_k(0)-\varphi(0)=1-1=0$, and $0<m$ is
+not one of them. So $D$ has at least $k+1$ distinct zeros. A
+polynomial of degree at most $k$ with $k+1$ distinct zeros is the
+zero polynomial; hence $\varphi=\varphi_k$. But then
+$\abs{\varphi(\xi_0)}=c_k$, which contradicts
+$\abs{\varphi(\lambda)}<c_k$ on $[m,L]$.
+
+\emph{(iii)} By (ii), every polynomial $\varphi$ of degree at most
+$k$ with $\varphi(0)=1$ has
+$\max_{[m,L]}\abs\varphi\ge c_k$. The polynomial $\varphi_k$ has
+$\max_{[m,L]}\abs{\varphi_k}\le c_k$ (Step~5 of the proof of
+Theorem~\ref*{book-descent:thm:cg-rate}), with equality by (i). So
+the minimum is attained by $\varphi_k$ and equals $c_k$. By the same
+Step~5, $T_k(u_0)=\frac12(\varrho^{-k}+\varrho^k)$, so
+$c_k=\frac2{\varrho^k+\varrho^{-k}}$. Since
+$0<\varrho^k<\varrho^{-k}$:
+$\varrho^k+\varrho^{-k}>\varrho^{-k}$ gives $c_k<2\varrho^k$, and
+$\varrho^k+\varrho^{-k}\le2\varrho^{-k}$ gives $c_k\ge\varrho^k$. A
+bound obtained from the values of one polynomial on the whole
+interval $[m,L]$ can therefore not be better than $\varrho^k$, half
+the bound $2\varrho^k$ of
+Theorem~\ref*{book-descent:thm:cg-rate}(ii).
