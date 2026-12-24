@@ -1,0 +1,617 @@
+% Solutions to the exercises of Chapter 13: Splitting Methods
+\solchapter{ch:splitting}{Splitting Methods}
+
+As in the chapter, the coordinate $i$ of a vector $x$ is written
+$[x]_i$, and the index of an iteration is a subscript.
+
+% ---------------------------------------------------------------------
+\solution{splitting:exr:least-norm}
+\emph{(i) The data.} Here $f(x)=\frac12\norm x^2$, $A=(1\ \ 1)$ and
+$b=2$. The function $f-\frac12\norm\cdot^2=0$ is convex, so $f$ is
+$1$-strongly convex (Proposition~\ref*{book-functions:prop:strong}):
+$m=1$. By the Cauchy--Schwarz inequality,
+$\abs{Ax}=\abs{[x]_1+[x]_2}\le\sqrt2\,\norm x$, with equality for
+$x=(1,1)$; so $\norm A^2=2$. The Lagrangian
+$\Lag(x,\nu)=\frac12\norm x^2+\nu([x]_1+[x]_2-2)$ is convex and
+differentiable in $x$, with gradient $x+\nu(1,1)$, which vanishes at
+$x(\nu)=(-\nu,-\nu)$ only; by
+Theorem~\ref*{book-functions:thm:local-global}(iv) this is the
+minimizer. Then
+\[
+  \varphi(\nu)=\tfrac12\bigl(\nu^2+\nu^2\bigr)+\nu(-2\nu-2)
+  =\nu^2-2\nu^2-2\nu=-\nu^2-2\nu,\qquad
+  \varphi'(\nu)=-2\nu-2 ,
+\]
+and $Ax(\nu)-b=-\nu-\nu-2=-2\nu-2=\varphi'(\nu)$, as
+Proposition~\ref*{book-splitting:prop:dual-gradient}(iii) says.
+
+\emph{(ii) One step.} The step is $\eta=\frac m{\norm A^2}=\frac12$,
+and $x_1=x(\nu_0)$, so
+\[
+  \nu_1=\nu_0+\tfrac12\bigl(Ax(\nu_0)-b\bigr)
+  =\nu_0+\tfrac12(-2\nu_0-2)=-1 .
+\]
+Since $\varphi(\nu)=1-(\nu+1)^2$, the maximum of $\varphi$ is attained
+at $\nu_\star=-1$ only, and $d_\star=\varphi(-1)=1$. By
+Theorem~\ref*{book-splitting:thm:dual-ascent}(i),
+$\xs=x(-1)=(1,1)$ and $p_\star=\frac12(1+1)=1=d_\star$. So
+$\nu_1=\nu_\star$ whatever $\nu_0$ is, and $x_2=x(\nu_1)=\xs$.
+
+\emph{(iii) A general step.} For $\eta>0$,
+$\nu_{k+1}=\nu_k+\eta(-2\nu_k-2)$, so
+\[
+  \nu_{k+1}-\nu_\star=\nu_{k+1}+1=\nu_k+1-2\eta(\nu_k+1)
+  =(1-2\eta)(\nu_k-\nu_\star),
+\]
+and $\nu_k-\nu_\star=(1-2\eta)^k(\nu_0-\nu_\star)$. If
+$\abs{1-2\eta}<1$, that is, if $0<\eta<1$, then $\nu_k\to\nu_\star$
+for every $\nu_0$. If $\eta=1$,
+$\nu_k-\nu_\star=(-1)^k(\nu_0-\nu_\star)$ does not converge unless
+$\nu_0=\nu_\star$; if $\eta>1$, $\abs{1-2\eta}>1$ and
+$\abs{\nu_k-\nu_\star}\to\infty$ unless $\nu_0=\nu_\star$. So the
+method converges exactly for $0<\eta<1$. The bound $1$ is
+$\frac{2m}{\norm A^2}$, twice the step of
+Theorem~\ref*{book-splitting:thm:dual-ascent}: the function
+$-\varphi$ is $L$-smooth with $L=\frac{\norm A^2}m=2$, and the steps
+that work are those below $\frac2L$.
+
+% ---------------------------------------------------------------------
+\solution{splitting:exr:no-dual-solution}
+\emph{(i) The function and the problem.} The domain of $f$ is
+$[0,+\infty)$, which is not empty: $f$ is proper. This domain is
+closed and $f$ is continuous on it, so $f$ is closed
+(Lemma~\ref*{book-functions:lem:closed-continuous}). The function
+$f-\frac12\norm\cdot^2$ is $-\sqrt x$ for $x\ge0$ and $+\infty$ for
+$x<0$, which is convex (the example ``A convex function with no
+subgradient at a point'',
+p.~\pageref*{book-subgradients:ex:sqrt} of the book); therefore, by
+Proposition~\ref*{book-functions:prop:strong}, $f$ is $1$-strongly
+convex. The only point with $x=0$ is $0$, and $0\in\dom f$ with
+$f(0)=0$: the problem has the solution $\xs=0$ and $p_\star=0$.
+
+\emph{(ii) The dual function.} The Lagrangian is
+$\Lag(x,\nu)=\frac12x^2-\sqrt x+\nu x$ for $x\ge0$. Let $\nu>0$.
+
+\emph{Lower bound.} For $x\ge0$, $\frac12x^2\ge0$, so, with
+$s=\sqrt x$,
+\[
+  \Lag(x,\nu)\ge\nu x-\sqrt x=\nu s^2-s
+  =\nu\Bigl(s-\frac1{2\nu}\Bigr)^2-\frac1{4\nu}\ge-\frac1{4\nu} .
+\]
+Taking the infimum over $x\ge0$: $\varphi(\nu)\ge-\frac1{4\nu}$.
+
+\emph{Upper bound.} At the point $x=\frac1{4\nu^2}$,
+$\sqrt x=\frac1{2\nu}$ and
+\[
+  \Lag(x,\nu)=\frac12\cdot\frac1{16\nu^4}-\frac1{2\nu}
+  +\frac\nu{4\nu^2}=\frac1{32\nu^4}-\frac1{4\nu} ;
+\]
+so $\varphi(\nu)\le-\frac1{4\nu}+\frac1{32\nu^4}$.
+
+\emph{$\varphi<0$ everywhere.} At $x=\frac14$,
+$\Lag(\frac14,\nu)=\frac1{32}-\frac12+\frac\nu4
+=\frac\nu4-\frac{15}{32}$, which is negative for every
+$\nu<\frac{15}8$; so $\varphi(\nu)<0$ for $\nu<\frac{15}8$. For
+$\nu\ge\frac{15}8$, $8\nu^3>1$, so
+$-\frac1{4\nu}+\frac1{32\nu^4}
+=\frac1{4\nu}\bigl(\frac1{8\nu^3}-1\bigr)<0$, and
+$\varphi(\nu)<0$ by the upper bound.
+
+\emph{Conclusion.} Since $\varphi(\nu)<0$ for every $\nu$,
+$d_\star=\sup\varphi\le0$. Since $\varphi(\nu)\ge-\frac1{4\nu}$ for
+$\nu>0$ and $-\frac1{4\nu}\to0$ as $\nu\to+\infty$, $d_\star\ge0$.
+Hence $d_\star=0=p_\star$: there is no duality gap. But no $\nu$ has
+$\varphi(\nu)=0$: the dual function has no maximizer.
+
+\emph{(iii) The hypothesis that fails.}
+Remark~\ref*{book-splitting:rem:dual-solution} asks for a point of
+$\ri\dom f=(0,+\infty)$ that satisfies the constraint $x=0$. There is
+none: the only feasible point is the end point of the domain.
+
+\emph{(iv) Dual ascent.} \emph{$x(\nu)>0$.} By
+Proposition~\ref*{book-splitting:prop:dual-gradient}(i),
+$\varphi(\nu)=\Lag(x(\nu),\nu)$. Since $\Lag(0,\nu)=0$ and
+$\varphi(\nu)<0$ by (ii), $x(\nu)\ne0$; and $x(\nu)\in\dom f$, so
+$x(\nu)>0$.
+
+\emph{The prices increase.} Here $A=1$ and $b=0$, so
+$\nu_{k+1}=\nu_k+\eta\,x_{k+1}$ with $x_{k+1}=x(\nu_k)>0$: the sequence
+$(\nu_k)$ is increasing.
+
+\emph{The prices tend to $+\infty$.} Assume that $(\nu_k)$ is bounded
+above. An increasing sequence that is bounded above converges
+(\realan{Theorem~3.15}): $\nu_k\to\bar\nu$. Then
+$x(\nu_k)=\frac1\eta(\nu_{k+1}-\nu_k)\to0$. By
+Proposition~\ref*{book-splitting:prop:dual-gradient}(iv),
+$\abs{x(\nu_k)-x(\bar\nu)}\le\frac{\norm A}m\abs{\nu_k-\bar\nu}\to0$,
+so $x(\nu_k)\to x(\bar\nu)$. Hence $x(\bar\nu)=0$, which contradicts
+$x(\bar\nu)>0$. So $(\nu_k)$ is increasing and not bounded above:
+$\nu_k\to+\infty$ (\realan{Theorem~3.15}).
+
+\emph{The points converge.} Let $\nu>0$. The point $x(\nu)>0$ is in
+the interior of $\dom f$, where $\Lag(\,\cdot\,,\nu)$ is
+differentiable; by Theorem~\ref*{book-functions:thm:local-global}(iv)
+its derivative vanishes at $x=x(\nu)$:
+$x-\frac1{2\sqrt x}+\nu=0$. Hence $\frac1{2\sqrt x}=x+\nu>\nu$, so
+$\sqrt x<\frac1{2\nu}$ and
+\[
+  0<x(\nu)<\frac1{4\nu^2} .
+\]
+Since $\nu_k\to+\infty$, $\nu_k>0$ for $k$ large and
+$x_{k+1}=x(\nu_k)<\frac1{4\nu_k^2}\to0$: $x_k\to0=\xs$. The method
+finds the solution, although
+Theorem~\ref*{book-splitting:thm:dual-ascent} does not apply and the
+prices do not converge.
+
+% ---------------------------------------------------------------------
+\solution{splitting:exr:multipliers-abs}
+\emph{(i) The minimizer.} Let
+$G(x)=\abs x+\nu(x-1)+\frac\rho2(x-1)^2$, with $-1\le\nu\le1$. The
+function $G-\frac\rho2x^2=\abs x+\nu(x-1)-\rho x+\frac\rho2$ is the sum
+of the convex function $\abs x$ and of an affine function, hence
+convex; so $G$ is $\rho$-strongly convex
+(Proposition~\ref*{book-functions:prop:strong}), and $G$ has exactly
+one minimizer (Theorem~\ref*{book-functions:thm:strong-min}). By
+Fermat's rule (Proposition~\ref*{book-subgradients:prop:optimality})
+and the sum rule (Theorem~\ref*{book-subgradients:thm:sum}(ii)), $x$
+is the minimizer if and only if
+$0\in\subd\abs\cdot(x)+\nu+\rho(x-1)$.
+
+\emph{Case $1+\nu<\rho$.} Let $x=1-\frac{1+\nu}\rho$; then $x>0$,
+$\subd\abs\cdot(x)=\{1\}$
+(Example~\ref*{book-subgradients:ex:abs}), and
+$1+\nu+\rho(x-1)=1+\nu-(1+\nu)=0$. So this $x$ is the minimizer, and
+$x=\max\{0,1-\frac{1+\nu}\rho\}$.
+
+\emph{Case $1+\nu\ge\rho$.} At $x=0$,
+$\subd\abs\cdot(0)+\nu-\rho=[\nu-\rho-1,\ \nu-\rho+1]$. The left end
+is negative, because $\nu\le1<1+\rho$; the right end is $\ge0$, because
+$1+\nu\ge\rho$. So $0$ is in this interval and $x=0$ is the minimizer;
+and $1-\frac{1+\nu}\rho\le0$, so again
+$x=\max\{0,1-\frac{1+\nu}\rho\}$.
+
+\emph{(ii) The multipliers.} Let $\nu_k\in[-1,1]$. If $1+\nu_k<\rho$,
+then $x_{k+1}-1=-\frac{1+\nu_k}\rho$ and
+$\nu_{k+1}=\nu_k+\rho(x_{k+1}-1)=\nu_k-(1+\nu_k)=-1$; in this case
+$\nu_k-\rho<-1$, so $-1=\max\{\nu_k-\rho,-1\}$. If $1+\nu_k\ge\rho$,
+then $x_{k+1}=0$ and $\nu_{k+1}=\nu_k-\rho\ge-1$, so
+$\nu_{k+1}=\max\{\nu_k-\rho,-1\}$. In both cases
+$\nu_{k+1}\in[-1,1]$, and the argument can be repeated.
+
+\emph{From the theorem.} By
+Theorem~\ref*{book-splitting:thm:multipliers}(i), $\nu_{k+1}$
+maximizes $\nu\mapsto\varphi(\nu)-\frac1{2\rho}(\nu-\nu_k)^2$. The dual
+function is $\varphi(\nu)=-\nu$ on $[-1,1]$ and $-\infty$ outside
+(p.~\pageref*{book-splitting:ex:not-strong} of the book). So
+$\nu_{k+1}$ maximizes
+$\psi(\nu)=-\nu-\frac1{2\rho}(\nu-\nu_k)^2$ over $[-1,1]$. The
+derivative $\psi'(\nu)=-1-\frac1\rho(\nu-\nu_k)$ is positive for
+$\nu<\nu_k-\rho$ and negative for $\nu>\nu_k-\rho$. Since
+$\nu_k-\rho<\nu_k\le1$: if $\nu_k-\rho\ge-1$, the maximizer over
+$[-1,1]$ is $\nu_k-\rho$; if $\nu_k-\rho<-1$, $\psi$ is decreasing on
+$[-1,1]$ and the maximizer is $-1$. This is
+$\nu_{k+1}=\max\{\nu_k-\rho,-1\}$ again.
+
+\emph{(iii) Numbers.} For $\rho=2$ and $\nu_0=0$: $1+\nu_0=1<2$, so
+$x_1=1-\frac12=\frac12$ and $\nu_1=-1$. Then $1+\nu_1=0<2$, so
+$x_2=1-0=1$ and $\nu_2=-1+2(1-1)=-1$.
+
+\emph{In general.} From $\nu_0=0$, (ii) gives
+$\nu_k=\max\{-k\rho,-1\}$. Let $j$ be the smallest integer with
+$j\rho\ge1$. Then $\nu_k>-1$ for $k<j$ and $\nu_k=-1$ for $k\ge j$. By
+(i), $x_k=\max\{0,1-\frac{1+\nu_{k-1}}\rho\}$ equals $1$ exactly when
+$\nu_{k-1}=-1$. So $x_k<1$ for $k\le j$ and $x_k=1$ for $k\ge j+1$:
+the solution is reached after $j+1$ iterations, where $j$ is
+$\frac1\rho$ rounded up. For $\rho=\frac12$ this is $3$ iterations
+(Example~\ref*{book-splitting:ex:multipliers}), and for $\rho\ge1$ it
+is $2$.
+
+% ---------------------------------------------------------------------
+\solution{splitting:exr:one-block}
+\emph{(i) The iterations.} With $B=0$ and $h=0$, the first line of
+(\ref*{book-splitting:eq:admm}) minimizes over $\dom f$
+\[
+  x\mapsto f(x)+\inner{\nu_k}{Ax}+\frac\rho2\norm{Ax-c}^2
+  =\Lag_\rho(x,\nu_k)+\inner{\nu_k}c ,
+\]
+where $\Lag_\rho(x,\nu)=f(x)+\inner\nu{Ax-c}+\frac\rho2\norm{Ax-c}^2$
+is the augmented Lagrangian of the problem: minimize $f(x)$ subject to
+$Ax=c$. The two functions differ by a constant, so they have the same
+minimizers: $x_{k+1}$ is a minimizer of $\Lag_\rho(\,\cdot\,,\nu_k)$.
+The second line minimizes over $z\in\R^d$ the function
+$z\mapsto0+0+\frac\rho2\norm{Ax_{k+1}-c}^2$, which does not depend on
+$z$: every $z_{k+1}$ is a minimizer, and $z_{k+1}$ plays no role. The
+third line is $\nu_{k+1}=\nu_k+\rho(Ax_{k+1}-c)$. These are the two
+lines of (\ref*{book-splitting:eq:multipliers}) with $b=c$.
+
+\emph{(ii) The statements.} Since $B=0$, the dual residual is
+$s_{k+1}=\rho A\tp B(z_{k+1}-z_k)=0$, and
+Lemma~\ref*{book-splitting:lem:admm-step} gives
+$-A\tp\nu_{k+1}\in\subd f(x_{k+1})$, which is
+Lemma~\ref*{book-splitting:lem:multiplier-step}(i); its second
+inclusion, $-B\tp\nu_{k+1}=0\in\subd h(z_{k+1})$, only says that
+$z_{k+1}$ minimizes the zero function $h$, which every point does. In
+Theorem~\ref*{book-splitting:thm:admm},
+$V_k=\frac1\rho\norm{\nu_k-\nu_\star}^2$ and
+$B(z_{k+1}-z_k)=0$, so both inequalities of (i) read
+$\frac1\rho\norm{\nu_{k+1}-\nu_\star}^2
+\le\frac1\rho\norm{\nu_k-\nu_\star}^2-\rho\norm{r_{k+1}}^2$, that is,
+after multiplication by $\rho$,
+\[
+  \norm{\nu_{k+1}-\nu_\star}^2\le\norm{\nu_k-\nu_\star}^2
+  -\rho^2\norm{r_{k+1}}^2 .
+\]
+Theorem~\ref*{book-splitting:thm:multipliers}(ii) is the same
+inequality with the additional term
+$-2\rho\bigl(p_\star-\varphi(\nu_{k+1})\bigr)\le0$ on the right: for
+one block, the theorem on the method of multipliers is stronger, since
+it also controls the dual values.
+
+% ---------------------------------------------------------------------
+\solution{splitting:exr:two-sets}
+\emph{(i) The scaled form.} Here $A=I$, $B=-I$, $c=0$, so the first
+line of (\ref*{book-splitting:eq:admm-scaled}) minimizes
+$\chf C(x)+\frac\rho2\norm{x-(z_k-u_k)}^2$: its minimizer is the point
+of $C$ closest to $z_k-u_k$, that is, $\proj C(z_k-u_k)$ (the
+projection exists and is unique because $C$ is closed, convex and
+non-empty, \acml{Proposition~11.11}). The second line minimizes
+$\chf D(z)+\frac\rho2\norm{x_{k+1}-z+u_k}^2
+=\chf D(z)+\frac\rho2\norm{z-(x_{k+1}+u_k)}^2$, whose minimizer is
+$\proj D(x_{k+1}+u_k)$. The third line is
+$u_{k+1}=u_k+x_{k+1}-z_{k+1}$.
+
+\emph{(ii) The projections.} For $w\in C$, $w=([w]_1,0)$ and
+$\norm{v-w}^2=([v]_1-[w]_1)^2+[v]_2^2\ge[v]_2^2$, with equality only
+for $[w]_1=[v]_1$: so $\proj C(v)=([v]_1,0)$. Let
+$t=\frac{2-[v]_1-[v]_2}2$ and $\hat v=v+t(1,1)$. The sum of the
+coordinates of $\hat v$ is $[v]_1+[v]_2+2t=2$, so $\hat v\in D$. For
+$w\in D$, the coordinates of $w-\hat v$ add up to $2-2=0$, so
+$\inner{w-\hat v}{(1,1)}=0$; since $v-\hat v=-t(1,1)$,
+\[
+  \norm{v-w}^2=\norm{(v-\hat v)-(w-\hat v)}^2
+  =\norm{v-\hat v}^2+\norm{w-\hat v}^2\ge\norm{v-\hat v}^2,
+\]
+with equality only for $w=\hat v$. So $\proj D(v)=\hat v$.
+
+\emph{Four iterations}, from $z_0=(0,2)$ and $u_0=(0,0)$:
+\begin{itemize}
+  \item $x_1=\proj C(0,2)=(0,0)$; $z_1=\proj D(0,0)=(1,1)$;
+        $u_1=(0,0)+(0,0)-(1,1)=(-1,-1)$; $r_1=(-1,-1)$;
+        $s_1=-(z_1-z_0)=-(1,-1)=(-1,1)$.
+  \item $x_2=\proj C\bigl((1,1)-(-1,-1)\bigr)=\proj C(2,2)=(2,0)$;
+        $z_2=\proj D\bigl((2,0)+(-1,-1)\bigr)=\proj D(1,-1)
+        =(1,-1)+\frac{2-0}2(1,1)=(2,0)$; $u_2=(-1,-1)+(2,0)-(2,0)
+        =(-1,-1)$; $r_2=(0,0)$; $s_2=-(z_2-z_1)=-(1,-1)=(-1,1)$.
+  \item $x_3=\proj C\bigl((2,0)-(-1,-1)\bigr)=\proj C(3,1)=(3,0)$;
+        $z_3=\proj D\bigl((3,0)+(-1,-1)\bigr)=\proj D(2,-1)
+        =(2,-1)+\frac{2-1}2(1,1)=(2.5,-0.5)$;
+        $u_3=(-1,-1)+(3,0)-(2.5,-0.5)=(-0.5,-0.5)$;
+        $r_3=(0.5,0.5)$; $s_3=-(0.5,-0.5)=(-0.5,0.5)$.
+  \item $x_4=\proj C\bigl((2.5,-0.5)-(-0.5,-0.5)\bigr)=\proj C(3,0)
+        =(3,0)$;
+        $z_4=\proj D\bigl((3,0)+(-0.5,-0.5)\bigr)=\proj D(2.5,-0.5)
+        =(2.5,-0.5)$ (this point is in $D$);
+        $u_4=(-0.5,-0.5)+(3,0)-(2.5,-0.5)=(0,0)$; $r_4=(0.5,0.5)$;
+        $s_4=-(z_4-z_3)=(0,0)$.
+\end{itemize}
+
+\emph{(iii) The two residuals.} The primal residual vanishes at the
+iteration $2$: $x_2=z_2=(2,0)$, the point of $C\cap D$. But the dual
+residual does not, $s_2=(-1,1)$, and the method leaves this point:
+$x_3=(3,0)$. The reason is the multiplier: $u_2=(-1,-1)$ is not a
+Lagrange multiplier (by (iv) the only one is $0$), so
+$(x_2,z_2,u_2)$ is not a saddle point, and
+Proposition~\ref*{book-splitting:prop:admm-stopping}(i) does not
+apply, since it needs $r_{k+1}=0$ \emph{and} $s_{k+1}=0$. At the
+iteration $4$ the dual residual vanishes, $s_4=0$, but the primal
+residual does not: $x_4=(3,0)\ne z_4=(2.5,-0.5)$, and neither point is
+in $C\cap D$. A stopping test must look at both residuals.
+
+\emph{(iv) Saddle points and convergence.} \emph{Existence.} The
+problem has the solution $x=z=(2,0)$, with $p_\star=0$. The sets $C$
+and $D$ are affine subspaces, and an affine subspace is its own
+relative interior: $\ri C=C$ and $\ri D=D$. The points
+$\tilde x=\tilde z=(2,0)$ satisfy $\tilde x\in\ri\dom f$,
+$\tilde z\in\ri\dom h$ and $\tilde x-\tilde z=0$. By
+Remark~\ref*{book-splitting:rem:saddle-exists}, the Lagrangian has a
+saddle point $((2,0),(2,0),\nu_\star)$.
+
+\emph{The multiplier.} For $x\in C$ and $z\in D$,
+$\Lag(x,z,\nu)=\inner\nu{x-z}$, and $\Lag((2,0),(2,0),\nu_\star)=0$.
+The right inequality of the saddle point
+(\ref*{book-splitting:eq:saddle}) is
+$0\le\inner{\nu_\star}{x-z}$ for all $x\in C$, $z\in D$. With
+$x=(2+t,0)$ and $z=(2,0)$, $t\in\R$: $t[\nu_\star]_1\ge0$ for every
+real $t$, hence $[\nu_\star]_1=0$. With $x=(2,0)$ and $z=(2+t,-t)$:
+$-t[\nu_\star]_1+t[\nu_\star]_2\ge0$ for every real $t$, hence
+$[\nu_\star]_2=[\nu_\star]_1=0$. So $\nu_\star=0$ is the only Lagrange
+multiplier.
+
+\emph{Convergence.} The functions $\chf C$ and $\chf D$ are proper,
+closed and convex (the sets are non-empty, closed and convex), the
+method is well defined (the projections exist), a saddle point
+exists, and $\Ker A=\Ker B=\{0\}$. By
+Corollary~\ref*{book-splitting:cor:admm-iterates}(ii),
+$(x_k,z_k,\nu_k)$ converges to a saddle point
+$(\bar x,\bar z,\bar\nu)$. Then $(\bar x,\bar z)$ is a solution:
+$\bar x=\bar z\in C\cap D=\{(2,0)\}$; and $\bar\nu=0$ by the previous
+paragraph. Since $\rho=1$, $u_k=\nu_k$: the sequence $(x_k,z_k,u_k)$
+converges to $((2,0),(2,0),(0,0))$.
+
+% ---------------------------------------------------------------------
+\solution{splitting:exr:consensus-rho}
+\emph{(i) The copies.} By
+Example~\ref*{book-splitting:ex:consensus}, $x^{(i)}_{k+1}$ minimizes
+$x\mapsto\frac12(x-t_i)^2+\nu^{(i)}_kx+\frac\rho2(x-z_k)^2$, a convex
+differentiable function with derivative
+$(x-t_i)+\nu^{(i)}_k+\rho(x-z_k)
+=(1+\rho)x-(t_i+\rho z_k-\nu^{(i)}_k)$. By
+Theorem~\ref*{book-functions:thm:local-global}(iv),
+\[
+  x^{(i)}_{k+1}=\frac{t_i+\rho z_k-\nu^{(i)}_k}{1+\rho} .
+\]
+
+\emph{(ii) The common point.} For $k=0$, $\sum_i\nu^{(i)}_0=0$ by the
+choice of the starting point; for $k\ge1$,
+$\sum_i\nu^{(i)}_k=0$ by the computation of
+Example~\ref*{book-splitting:ex:consensus}. So, for every $k\ge0$, the
+formula $z_{k+1}=\frac1N\sum_i\bigl(x^{(i)}_{k+1}
++\frac1\rho\nu^{(i)}_k\bigr)$ of that example and (i) give
+\[
+  z_{k+1}=\frac1N\sum_{i=1}^Nx^{(i)}_{k+1}
+  =\frac1{1+\rho}\Bigl(\frac1N\sum_it_i+\rho z_k
+  -\frac1N\sum_i\nu^{(i)}_k\Bigr)
+  =\frac{\bar t+\rho z_k}{1+\rho} .
+\]
+Hence
+$\bar t-z_{k+1}=\frac{(1+\rho)\bar t-\bar t-\rho z_k}{1+\rho}
+=\frac\rho{1+\rho}(\bar t-z_k)$.
+
+\emph{(iii) The prices.} Subtracting the formula for $z_{k+1}$ from
+(i),
+\[
+  x^{(i)}_{k+1}-z_{k+1}
+  =\frac{t_i+\rho z_k-\nu^{(i)}_k-\bar t-\rho z_k}{1+\rho}
+  =\frac{t_i-\bar t-\nu^{(i)}_k}{1+\rho} .
+\]
+With $\nu^{(i)}_{k+1}=\nu^{(i)}_k+\rho(x^{(i)}_{k+1}-z_{k+1})$,
+\[
+  \nu^{(i)}_{k+1}-(t_i-\bar t)
+  =\nu^{(i)}_k-(t_i-\bar t)
+  -\frac\rho{1+\rho}\bigl(\nu^{(i)}_k-(t_i-\bar t)\bigr)
+  =\frac1{1+\rho}\bigl(\nu^{(i)}_k-(t_i-\bar t)\bigr).
+\]
+So $\nu^{(i)}_k\to t_i-\bar t$, which is $-f_i'(\bar t)$, with the
+factor $\frac1{1+\rho}$ per iteration.
+
+\emph{(iv) The choice of $\rho$.} When $\rho$ is very small, the
+factor $\frac\rho{1+\rho}$ of the common point is close to $0$: $z_k$
+is almost equal to $\bar t$ after one iteration. But the factor
+$\frac1{1+\rho}$ of the prices is close to $1$: the prices move very
+slowly, and so do the copies, since by (i)
+$x^{(i)}_{k+1}-\bar t=\frac1{1+\rho}\bigl((t_i-\bar t-\nu^{(i)}_k)
++\rho(z_k-\bar t)\bigr)$ contains the error of the price. When $\rho$
+is very large, it is the opposite: the prices are almost right after
+one iteration, and $z_k$ moves very slowly. The larger of the two
+factors is $\frac1{1+\rho}$ for $\rho\le1$, which decreases with
+$\rho$, and $\frac\rho{1+\rho}=1-\frac1{1+\rho}$ for $\rho\ge1$, which
+increases with $\rho$; so the larger factor is smallest at $\rho=1$,
+where both factors are $\frac12$. This is the value used in
+Example~\ref*{book-splitting:ex:consensus}, where all the errors were
+halved at each iteration.
+
+% ---------------------------------------------------------------------
+\solution{splitting:exr:moreau}
+\emph{(i) The absolute value.} As in
+Example~\ref*{book-splitting:ex:tv} (with one coordinate), $\cj h$ is
+the indicator function of the interval $[-\lambda,\lambda]$.
+
+\emph{Directly.} $\prox_{\sigma\cj h}(v)$ minimizes
+$\frac1{2\sigma}(y-v)^2$ over $y\in[-\lambda,\lambda]$: it is the point
+of the interval closest to $v$, that is, $v$ if $\abs v\le\lambda$,
+$\lambda$ if $v>\lambda$, and $-\lambda$ if $v<-\lambda$.
+
+\emph{By the formula.} $\prox_{h/\sigma}(w)$ is the proximal operator
+of $h$ with $\gamma=\frac1\sigma$: the minimizer of
+$x\mapsto\lambda\abs x+\frac\sigma2(x-w)^2
+=\sigma\bigl(\frac12(x-w)^2+\frac\lambda\sigma\abs x\bigr)$, which is
+$S_{\lambda/\sigma}(w)$ by
+Example~\ref*{book-splitting:ex:scalar-lasso}. With $w=\frac v\sigma$:
+\begin{itemize}
+  \item if $v>\lambda$, then $w>\frac\lambda\sigma$,
+        $S_{\lambda/\sigma}(w)=\frac v\sigma-\frac\lambda\sigma$, and
+        $v-\sigma S_{\lambda/\sigma}(w)=v-(v-\lambda)=\lambda$;
+  \item if $\abs v\le\lambda$, then $\abs w\le\frac\lambda\sigma$,
+        $S_{\lambda/\sigma}(w)=0$, and $v-\sigma\cdot0=v$;
+  \item if $v<-\lambda$, then
+        $S_{\lambda/\sigma}(w)=\frac v\sigma+\frac\lambda\sigma$, and
+        $v-(v+\lambda)=-\lambda$.
+\end{itemize}
+The two computations agree.
+
+\emph{(ii) An equality constraint.} For $h=\chf{\{b\}}$,
+$\cj h(y)=\sup_w\bigl(\inner wy-\chf{\{b\}}(w)\bigr)=\inner by$, a
+linear function, finite on $\R^d$. The function
+$y\mapsto\inner by+\frac1{2\sigma}\norm{y-v}^2$ is convex and
+differentiable with gradient $b+\frac1\sigma(y-v)$, which vanishes at
+$y=v-\sigma b$: $\prox_{\sigma\cj h}(v)=v-\sigma b$. The method
+(\ref*{book-splitting:eq:primal-dual}) becomes
+\[
+  y_{k+1}=y_k+\sigma\,(M\bar x_k-b),\qquad
+  x_{k+1}=\prox_{\tau f}\bigl(x_k-\tau M\tp y_{k+1}\bigr),\qquad
+  \bar x_{k+1}=2x_{k+1}-x_k .
+\]
+The dual step has the form of the dual step of dual ascent,
+$\nu_{k+1}=\nu_k+\eta(Ax_{k+1}-b)$, with the price $y$, the step
+$\sigma$ and the matrix $M$: the price moves along the residual of
+the constraint. The differences are in the point where the residual
+is evaluated. In dual ascent this point is the exact minimizer of the
+Lagrangian $x\mapsto f(x)+\inner{\nu_k}{Ax-b}$, which requires a
+strongly convex $f$. Here the residual is taken at the extrapolated
+point $\bar x_k$, and the point $x_{k+1}$ only minimizes
+$x\mapsto f(x)+\inner{y_{k+1}}{Mx}+\frac1{2\tau}\norm{x-x_k}^2$ (this
+is the definition of $\prox_{\tau f}(x_k-\tau M\tp y_{k+1})$, after
+expanding the square $\frac1{2\tau}\norm{x-x_k+\tau M\tp y_{k+1}}^2$
+and dropping the term that does not depend on $x$): the Lagrangian
+plus a term that keeps $x$ close to $x_k$. No strong convexity is
+needed.
+
+\emph{(iii) The saddle points.} By
+Lemma~\ref*{book-splitting:lem:saddle-function}(ii), $(\xs,y_\star)$
+is a saddle point if and only if $-M\tp y_\star\in\subd f(\xs)$ and
+$M\xs\in\subd\cj h(y_\star)$. The function $\cj h(y)=\inner by$ is
+convex and differentiable on $\R^d$ with gradient $b$, so
+$\subd\cj h(y_\star)=\{b\}$
+(Proposition~\ref*{book-subgradients:prop:differentiable}(i)), and the
+second condition is $M\xs=b$. These are the conditions that make
+$\xs$ a solution and $y_\star$ a Lagrange multiplier of the problem:
+minimize $f(x)$ subject to $Mx=b$
+(Theorem~\ref*{book-lagrangian:thm:kkt}, with no inequality
+constraint).
+
+% ---------------------------------------------------------------------
+\solution{splitting:exr:game}
+\emph{(i) Without extrapolation.} Write $(x,y)=(x_k,y_k)$ and
+$(\tilde x,\tilde y)=(x_{k+1},y_{k+1})$: $\tilde y=y+sx$ and
+$\tilde x=x-s\tilde y$. Then
+\begin{align*}
+  Q(\tilde x,\tilde y)
+  &=(x-s\tilde y)^2+s(x-s\tilde y)\tilde y+\tilde y^2
+  =x^2-2sx\tilde y+s^2\tilde y^2+sx\tilde y-s^2\tilde y^2+\tilde y^2\\
+  &=x^2-sx\tilde y+\tilde y^2
+  =x^2-sx(y+sx)+(y+sx)^2\\
+  &=x^2-sxy-s^2x^2+y^2+2sxy+s^2x^2
+  =x^2+sxy+y^2=Q(x,y).
+\end{align*}
+Since $(\abs x-\abs y)^2\ge0$, $\abs{xy}\le\frac12(x^2+y^2)$, so
+$sxy\ge-\frac s2(x^2+y^2)$ and
+$Q(x,y)\ge(1-\frac s2)(x^2+y^2)$; in the same way
+$Q(x,y)\le(1+\frac s2)(x^2+y^2)$. Assume $(x_k,y_k)\to(0,0)$. Then
+$Q(x_k,y_k)\le(1+\frac s2)(x_k^2+y_k^2)\to0$. But
+$Q(x_k,y_k)=Q(x_0,y_0)$ for every $k$; so $Q(x_0,y_0)=0$, and
+$(1-\frac s2)(x_0^2+y_0^2)\le Q(x_0,y_0)=0$ with $1-\frac s2>0$ gives
+$(x_0,y_0)=(0,0)$.
+
+\emph{(ii) With extrapolation.} Here $f=0$ and $\cj h=0$, whose
+proximal operators are the identity, and $M=1$. With $\tau=\sigma=1$,
+the method is $y_{k+1}=y_k+\bar x_k$, $x_{k+1}=x_k-y_{k+1}$,
+$\bar x_{k+1}=2x_{k+1}-x_k$. Let $(x_0,y_0)=(\alpha,\beta)$, so
+$\bar x_0=\alpha$.
+\begin{itemize}
+  \item $y_1=\beta+\alpha$,\quad
+        $x_1=\alpha-(\alpha+\beta)=-\beta$,\quad
+        $\bar x_1=-2\beta-\alpha$.
+  \item $y_2=(\alpha+\beta)+(-2\beta-\alpha)=-\beta$,\quad
+        $x_2=-\beta-(-\beta)=0$,\quad $\bar x_2=0-(-\beta)=\beta$.
+  \item $y_3=-\beta+\beta=0$,\quad $x_3=0-0=0$,\quad
+        $\bar x_3=0-0=0$.
+\end{itemize}
+So $(x_3,y_3)=(0,0)$ and $\bar x_3=0$; then $y_4=0+0=0$, $x_4=0-0=0$,
+$\bar x_4=0$, and the method stays at $(0,0)$. (If $\beta=0$, the
+point $(0,0)$ is already reached at the second iteration, as in the
+pitfall.)
+
+\emph{(iii) The theorems.} Here $\norm M=1$ and
+$\tau\sigma\norm M^2=1$. The condition $\tau\sigma\norm M^2\le1$ of
+Theorem~\ref*{book-splitting:thm:primal-dual} holds, so the bound on
+the averages applies. The strict condition of
+Theorem~\ref*{book-splitting:thm:primal-dual-iterates} does not hold:
+that theorem says nothing here, although the iterates do converge.
+
+% ---------------------------------------------------------------------
+\solution{splitting:exr:tv-two}
+\emph{(i) The saddle points.} By
+Lemma~\ref*{book-splitting:lem:saddle-function}(ii), $(x,y)$ is a
+saddle point if and only if $-D\tp y\in\subd f(x)$ and
+$Dx\in\subd\cj h(y)$. The function $f(x)=\frac12\norm{x-a}^2$ is
+differentiable with gradient $x-a$, so the first condition is
+$x-a=-D\tp y$. Since $D\tp y=(-y,y)$, this is
+$x=([a]_1+y,\,[a]_2-y)$. As in
+Example~\ref*{book-splitting:ex:tv}, $\cj h$ is the indicator function
+of $[-\lambda,\lambda]$; so $y\in\dom\cj h$ means $\abs y\le\lambda$,
+and by Proposition~\ref*{book-subgradients:prop:indicator},
+$\subd\cj h(y)$ is the normal cone of $[-\lambda,\lambda]$ at $y$: the
+set of the numbers $g$ with $g(w-y)\le0$ for all
+$w\in[-\lambda,\lambda]$
+(Definition~\ref*{book-separation:def:normal-cone}). If
+$\abs y<\lambda$, $w-y$ takes positive and negative values, so $g=0$.
+If $y=\lambda$, $w-y\le0$ for every $w$, and $w-y<0$ for some $w$: the
+condition is $g\ge0$. If $y=-\lambda$, it is $g\le0$. With $g=Dx$
+these are the conditions of the statement.
+
+\emph{(ii) Solving.} For $x=([a]_1+y,[a]_2-y)$,
+$Dx=[x]_2-[x]_1=\delta-2y$.
+\begin{itemize}
+  \item If $\abs\delta\le2\lambda$: take $y=\frac\delta2$. Then
+        $\abs y\le\lambda$ and $Dx=0$, which is allowed in each of the
+        three cases of (i). So $(x,y)$ is a saddle point, with
+        $x=([a]_1+\frac\delta2,[a]_2-\frac\delta2)=(\bar a,\bar a)$.
+  \item If $\delta>2\lambda$: take $y=\lambda$. Then
+        $Dx=\delta-2\lambda>0$, allowed for $y=\lambda$. So
+        $x=([a]_1+\lambda,[a]_2-\lambda)$.
+  \item If $\delta<-2\lambda$: take $y=-\lambda$. Then
+        $Dx=\delta+2\lambda<0$, allowed for $y=-\lambda$. So
+        $x=([a]_1-\lambda,[a]_2+\lambda)$.
+\end{itemize}
+By Lemma~\ref*{book-splitting:lem:saddle-function}(iii), in each case
+this $x$ is a solution $\xs$ of the problem; the solution is unique,
+because the cost is strongly convex
+(Theorem~\ref*{book-functions:thm:strong-min}). In words: if the two
+samples differ by at most $2\lambda$ they are replaced by their mean;
+otherwise each moves by $\lambda$ towards the other.
+
+\emph{(iii) Numbers.} For $a=(0,4)$ and $\lambda=1$: $\delta=4>2$, so
+$y_\star=1$, $\xs=(1,3)$, and
+$p_\star=\frac12\bigl((1-0)^2+(3-4)^2\bigr)+1\cdot\abs{3-1}=1+2=3$.
+With $\tau=\sigma=\frac12$ the formulas of
+Example~\ref*{book-splitting:ex:tv} are
+\[
+  y_{k+1}=\min\bigl\{\max\{y_k+\tfrac12D\bar x_k,-1\},1\bigr\},\qquad
+  x_{k+1}=\tfrac23\Bigl(x_k+\tfrac12(y_{k+1},-y_{k+1})+(0,2)\Bigr),
+\]
+because $-\frac12D\tp y=\frac12(y,-y)$, $\frac12a=(0,2)$ and
+$1+\tau=\frac32$.
+\begin{itemize}
+  \item $k=0$: $\bar x_0=(0,0)$, $D\bar x_0=0$, so $y_1=0$ and
+        $x_1=\frac23(0,2)=(0,\frac43)$; then
+        $\bar x_1=2x_1-x_0=(0,\frac83)$.
+  \item $k=1$: $D\bar x_1=\frac83$, so
+        $y_1+\frac12D\bar x_1=\frac43>1$ and $y_2=1$;
+        $x_2=\frac23\bigl((0,\frac43)+(\frac12,-\frac12)+(0,2)\bigr)
+        =\frac23(\frac12,\frac{17}6)=(\frac13,\frac{17}9)$.
+\end{itemize}
+
+\emph{(iv) The following iterations.} \emph{The contraction.} If
+$y_{k+1}=1$, then $x_{k+1}=\frac23\bigl(x_k+(\frac12,\frac32)\bigr)$.
+The point $\xs=(1,3)$ satisfies
+$\frac23\bigl(\xs+(\frac12,\frac32)\bigr)=\frac23(\frac32,\frac92)
+=(1,3)=\xs$. Subtracting: if $y_{k+1}=1$, then
+\[
+  x_{k+1}-\xs=\tfrac23(x_k-\xs).\tag{$*$}
+\]
+\emph{Induction.} We prove, for every $k\ge2$: $y_j=1$ for
+$2\le j\le k$, and $D\bar x_k>0$. For $k=2$: $y_2=1$ by (iii), and
+$\bar x_2=2x_2-x_1=(\frac23,\frac{34}9-\frac{12}9)
+=(\frac23,\frac{22}9)$, so
+$D\bar x_2=\frac{22}9-\frac69=\frac{16}9>0$. Assume the statement for
+some $k\ge2$. Then $y_k+\frac12D\bar x_k=1+\frac12D\bar x_k>1$, so
+$y_{k+1}=1$. By $(*)$, applied at the indices $2,\dots,k$ (for which
+$y_3=\dots=y_{k+1}=1$),
+\[
+  x_j-\xs=\bigl(\tfrac23\bigr)^{j-2}(x_2-\xs)
+  \qquad\text{for }2\le j\le k+1 .
+\]
+Now $x_2-\xs=(\frac13-1,\frac{17}9-3)=(-\frac23,-\frac{10}9)$, so
+$D(x_2-\xs)=-\frac{10}9+\frac23=-\frac49$, and $D\xs=2$. Hence
+$Dx_j=2-\frac49(\frac23)^{j-2}$ for $2\le j\le k+1$, and
+\[
+  D\bar x_{k+1}=2Dx_{k+1}-Dx_k
+  =2-\tfrac49\bigl(\tfrac23\bigr)^{k-2}\bigl(2\cdot\tfrac23-1\bigr)
+  =2-\tfrac4{27}\bigl(\tfrac23\bigr)^{k-2}>0 .
+\]
+This is the statement for $k+1$.
+
+\emph{Conclusion.} So $y_k=1$ for every $k\ge2$, and by $(*)$,
+$x_{k+1}-\xs=\frac23(x_k-\xs)$ for every $k\ge2$: the dual variable is
+exact from the second iteration on, and the error of $x_k$ is
+multiplied by $\frac23$ at each iteration.

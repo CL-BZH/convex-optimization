@@ -1,6 +1,3609 @@
+% Chapter 13: Splitting Methods
 \chapter{Splitting Methods}
 \label{ch:splitting}
+\chaptersubtitle{Solving a hard problem by alternating between easy ones}
 
-\begin{chapterplan}
-See \texttt{PLAN.md} for the planned contents.
-\end{chapterplan}
+\begin{chapterintro}
+Many problems of machine learning minimize a sum of two functions of
+very different kinds: a loss that measures the fit to the data and a
+penalty that enforces a structure, or a cost that is a sum over many
+machines and a constraint that ties the machines together. Each
+function alone is easy to minimize; their sum is not. A
+\emph{splitting method} never minimizes the sum. It gives each function
+its own copy of the variable, asks the copies to agree through a linear
+constraint, and lets a vector of prices enforce the agreement little by
+little. Duality (\cref{ch:lagrangian}) is the tool. Recall its
+vocabulary: the \emph{Lagrangian} is the cost plus the prices times the
+violation of the constraint; the \emph{dual function} gives, for each
+vector of prices, the smallest value of the Lagrangian; prices at which
+the dual function is equal to the optimal value of the problem form a
+\emph{Lagrange multiplier}; and a \emph{saddle point} of the Lagrangian
+is a pair made of a point and of prices such that the Lagrangian is
+smallest at the point for these prices, and largest at these prices for
+this point. All the methods of this chapter maximize a dual function,
+or look for a saddle point.
+
+You will learn:
+\begin{itemize}
+  \item \emph{dual ascent}: when the cost is strongly convex (curved
+        at least like a parabola, \cref{functions:def:strong}), the
+        dual function is differentiable, its gradient does not vary
+        faster than a fixed multiple of the distance, and gradient
+        ascent on the prices solves the problem, with an error of
+        order $1/k$ after $k$ iterations;
+  \item the \emph{augmented Lagrangian}, which is the Lagrangian plus
+        a multiple of the squared violation of the constraint, and the
+        \emph{method of multipliers}, which need no strong convexity:
+        the method is the proximal point method of \cref{ch:proximal}
+        applied to the dual problem;
+  \item the \emph{alternating direction method of multipliers} (ADMM),
+        with a complete proof that the constraint is satisfied in the
+        limit and that the values converge to the optimal value, what
+        this proof does \emph{not} say about the iterates, and a
+        stopping criterion;
+  \item the \emph{primal--dual method} of Chambolle and Pock, which
+        uses only the proximal operators of the two functions (the
+        proximal operator of a function sends a point $w$ to the
+        minimizer of the function plus a multiple of the squared
+        distance to $w$, \cref{ch:proximal}) and multiplications by
+        one matrix, with an error of order $1/k$;
+  \item these methods at work on the \emph{lasso} (least squares with
+        a penalty on the sum of the absolute values of the unknowns),
+        on a \emph{consensus} problem (several machines must agree on
+        one vector) and on the denoising of a signal, and an example
+        where ADMM with three blocks diverges.
+\end{itemize}
+\prerequisites{Lagrangian duality: dual function, weak duality,
+Lagrange multipliers, saddle points (\cref{ch:lagrangian}); Fenchel
+duality for the last section (\cref{ch:conic}); subgradients and their
+sum rule (\cref{ch:subgradients}); conjugate functions, in particular
+the link between strong convexity and smoothness
+(\cref{ch:conjugates}); the rate of gradient descent
+(\cref{ch:descent}); the proximal operator (\cref{ch:proximal}).}
+\end{chapterintro}
+
+\input{figures/splitting-data}%
+
+Throughout the chapter, $\inner xy$ is the inner product of $\R^n$ and
+$\norm x$ the Euclidean norm. The index $k$ of an iteration is written
+as a subscript: $x_k$, $z_k$, $\nu_k$ are the points computed at the
+iteration $k$. To keep the two kinds of indices apart, \emph{in this
+chapter the coordinate $i$ of a vector $x$ is written $[x]_i$}. For a
+real $q\times n$ matrix $A$, the number $\norm A$ is the operator norm
+of $A$ for the Euclidean norms (\linalg{Definition~11.5}):
+$\norm A=\max\{\norm{Ax}:\norm x=1\}$ for $n\ge1$. We use three facts
+about this number.
+\begin{itemize}
+  \item $\norm{Ax}\le\norm A\norm x$ for every $x\in\R^n$, and
+        $\norm A^2$ is the largest eigenvalue of $A\tp A$
+        (\linalg{Definition~11.1 and Theorem~11.6}).
+  \item $\norm{A\tp\nu}\le\norm A\norm\nu$ for every $\nu\in\R^q$.
+        Indeed
+        $\norm{A\tp\nu}^2=\inner{A\tp\nu}{A\tp\nu}=\inner{A(A\tp\nu)}\nu
+        \le\norm{A(A\tp\nu)}\norm\nu\le\norm A\norm{A\tp\nu}\norm\nu$,
+        by the Cauchy--Schwarz inequality and the first fact; if
+        $A\tp\nu\ne0$, dividing by $\norm{A\tp\nu}$ gives the claim,
+        and if $A\tp\nu=0$ the claim is $0\le\norm A\norm\nu$.
+  \item If $A\ne0$, then $\norm A>0$: some $x$ has $Ax\ne0$, and
+        $0<\norm{Ax}\le\norm A\norm x$.
+\end{itemize}
+The symbols $p_\star$ and $d_\star$ are the primal and dual values of
+the problem at hand, as in \cref{ch:lagrangian,ch:conic}. A sequence
+$(a_k)$ of real numbers is \emph{non-increasing} if $a_{k+1}\le a_k$ for
+every $k$, and \emph{non-decreasing} if $a_{k+1}\ge a_k$ for every $k$.
+
+% =====================================================================
+\section{Dual ascent}
+\label{splitting:sec:dual-ascent}
+% =====================================================================
+
+We start with one function and a linear constraint:
+\begin{equation}
+\label{splitting:eq:equality}
+  \text{minimize } f(x)\quad\text{subject to}\quad Ax=b ,
+\end{equation}
+where $f:\R^n\to\Rx$ is a proper convex function, $A$ is a real
+$q\times n$ matrix and $b\in\R^q$. This is the convex problem
+\eqref{lagrangian:eq:problem} of \cref{lagrangian:def:problem} with
+$f_0=f$, no inequality constraint ($p=0$) and $q$ equality
+constraints. Its Lagrangian and its dual function
+(\cref{lagrangian:def:dual}) are
+\[
+  \Lag(x,\nu)=f(x)+\inner\nu{Ax-b}\quad(x\in\dom f,\ \nu\in\R^q),\qquad
+  \varphi(\nu)=\inf_{x\in\dom f}\Lag(x,\nu) .
+\]
+Think of the coordinate $j$ of $Ax$ as the amount of a resource $j$
+used by the decision $x$, of $[b]_j$ as the amount that must be used,
+and of $[\nu]_j$ as the price of the resource. For given prices $\nu$,
+minimizing $\Lag(\,\cdot\,,\nu)$ is a problem \emph{without
+constraint}: the decision $x$ pays its cost $f(x)$ plus the price of
+what it uses beyond $b$. If the minimizer uses too much of the resource
+$j$, that is, if $[Ax-b]_j>0$, the price of $j$ was too low: raise it.
+If it uses too little, lower it. The update
+$\nu\leftarrow\nu+\eta(Ax-b)$, with a step $\eta>0$, does exactly this.
+
+This rule is not a heuristic. When the minimizer of the Lagrangian is
+unique, the vector $Ax-b$ is the gradient of the dual function, and the
+rule is gradient ascent on the dual problem. The hypothesis that makes
+everything work is strong convexity (\cref{functions:def:strong}).
+
+\begin{proposition}[The dual function of a strongly convex problem]
+\label{splitting:prop:dual-gradient}
+Let $f:\R^n\to\Rx$ be proper, closed and $m$-strongly convex, with
+$m>0$, let $A$ be a real $q\times n$ matrix and $b\in\R^q$. Consider
+the problem \eqref{splitting:eq:equality}, its Lagrangian $\Lag$ and
+its dual function $\varphi$.
+\begin{enumerate}
+  \item For every $\nu\in\R^q$, the function $\Lag(\,\cdot\,,\nu)$ has
+        exactly one minimizer over $\dom f$, written $x(\nu)$, and
+        $\varphi(\nu)=\Lag(x(\nu),\nu)$ is a real number.
+  \item For every $\nu\in\R^q$,\quad
+        $\varphi(\nu)=-\cj f(-A\tp\nu)-\inner b\nu$\quad and\quad
+        $x(\nu)=\nabla\cj f(-A\tp\nu)$.
+  \item The function $\varphi$ is differentiable on $\R^q$, and its
+        gradient is the residual of the constraint at $x(\nu)$:
+        \[
+          \nabla\varphi(\nu)=Ax(\nu)-b .
+        \]
+  \item For all $\nu,\tilde\nu\in\R^q$,
+        \[
+          \norm{x(\nu)-x(\tilde\nu)}\le\frac{\norm A}m
+          \norm{\nu-\tilde\nu},\qquad
+          \norm{\nabla\varphi(\nu)-\nabla\varphi(\tilde\nu)}
+          \le\frac{\norm A^2}m\norm{\nu-\tilde\nu} .
+        \]
+        Consequently the function $-\varphi:\R^q\to\R$ is convex and
+        $\frac{\norm A^2}m$-smooth (\cref{functions:def:smooth}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The idea: the dual function is, up to signs and a linear term, the
+conjugate of $f$ composed with a linear map, and the conjugate of a
+strongly convex function is smooth
+(\cref{conjugates:thm:strong-smooth}).
+
+\emph{Step 1: (i).} Fix $\nu\in\R^q$ and let
+$\ell(x)=\inner\nu{Ax-b}=\inner{A\tp\nu}x-\inner\nu b$, an affine
+function of $x$ with real values. Extend $\Lag(\,\cdot\,,\nu)$ to
+$\R^n$ by the value $+\infty$ outside $\dom f$: this is the function
+$f+\ell$. The function $f+\ell$ is proper, because $f$ is proper and
+$\ell$ is finite. The function $\ell$ is convex
+(\cref{functions:ex:first}(i)) and continuous, hence closed
+(\cref{functions:lem:closed-continuous}); therefore, by
+\cref{functions:prop:operations}(i), $f+\ell$ is closed. By
+\cref{functions:prop:strong}, the function $f-\frac m2\norm\cdot^2$ is
+convex; therefore, by \cref{functions:prop:operations}(i),
+$(f+\ell)-\frac m2\norm\cdot^2=(f-\frac m2\norm\cdot^2)+\ell$ is
+convex, and, by \cref{functions:prop:strong} again, $f+\ell$ is
+$m$-strongly convex. So $f+\ell$ is proper, closed and $m$-strongly
+convex; therefore, by \cref{functions:thm:strong-min}, $f+\ell$ has
+exactly one minimizer $x(\nu)$, and its minimum value is a real number.
+This minimum value is $\varphi(\nu)$.
+
+\emph{Step 2: (ii).} By the definition of the conjugate
+(\cref{conjugates:def:conjugate}),
+\begin{align*}
+  \varphi(\nu)&=\inf_{x\in\dom f}\bigl(f(x)+\inner{A\tp\nu}x\bigr)
+  -\inner\nu b
+  =-\sup_{x\in\R^n}\bigl(\inner{-A\tp\nu}x-f(x)\bigr)-\inner b\nu\\
+  &=-\cj f(-A\tp\nu)-\inner b\nu .
+\end{align*}
+The point $x(\nu)$ minimizes $x\mapsto f(x)+\inner{A\tp\nu}x$, so
+$x(\nu)$ is the maximizer of $x\mapsto\inner{-A\tp\nu}x-f(x)$. By
+\cref{conjugates:thm:strong-smooth}(i), applied with the Euclidean
+norm and $g=-A\tp\nu$, the function $\cj f$ is finite and
+differentiable on $\R^n$ and this maximizer is $\nabla\cj f(-A\tp\nu)$.
+
+\emph{Step 3: (iii).} The map $\nu\mapsto-A\tp\nu$ is linear, and
+$\cj f$ is differentiable on $\R^n$. By the chain rule
+(\acml{Theorem~7.1}), $\nu\mapsto\cj f(-A\tp\nu)$ is differentiable on
+$\R^q$, and its gradient at $\nu$ is $-A\,\nabla\cj f(-A\tp\nu)$. The
+gradient of $\nu\mapsto\inner b\nu$ is $b$. Hence, by (ii),
+\[
+  \nabla\varphi(\nu)=A\,\nabla\cj f(-A\tp\nu)-b=Ax(\nu)-b .
+\]
+
+\emph{Step 4: (iv).} By \cref{conjugates:thm:strong-smooth}(iii), the
+function $\cj f$ is $\frac1m$-smooth:
+$\norm{\nabla\cj f(g)-\nabla\cj f(u)}\le\frac1m\norm{g-u}$ for all
+$g,u\in\R^n$. With $g=-A\tp\nu$ and $u=-A\tp\tilde\nu$, and (ii),
+\[
+  \norm{x(\nu)-x(\tilde\nu)}\le\frac1m\norm{A\tp(\nu-\tilde\nu)}
+  \le\frac{\norm A}m\norm{\nu-\tilde\nu},
+\]
+where the last inequality is the second fact on the operator norm
+recalled at the beginning of the chapter. By (iii) and the first fact,
+\[
+  \norm{\nabla\varphi(\nu)-\nabla\varphi(\tilde\nu)}
+  =\norm{A\bigl(x(\nu)-x(\tilde\nu)\bigr)}
+  \le\norm A\norm{x(\nu)-x(\tilde\nu)}
+  \le\frac{\norm A^2}m\norm{\nu-\tilde\nu} .
+\]
+The function $-\varphi$ has real values by (i) and is convex by
+\cref{lagrangian:prop:concave}(ii); its gradient $-\nabla\varphi$ is
+Lipschitz with the constant $\frac{\norm A^2}m$ by the last display.
+\end{proof}
+
+\begin{example}[A dual function, with numbers]
+\label{splitting:ex:dual-function}
+On $\R^2$ let $f(x)=[x]_1^2+\frac12[x]_2^2$, and take the constraint
+$[x]_1+2[x]_2=3$: $A=(1\ \ 2)$, $b=3$. The function
+$f(x)-\frac12\norm x^2=\frac12[x]_1^2$ is convex, so $f$ is
+$1$-strongly convex (\cref{functions:prop:strong}): $m=1$. By the
+Cauchy--Schwarz inequality $\abs{Ax}\le\sqrt5\norm x$, with equality
+for $x=(1,2)$: $\norm A^2=5$.
+
+\emph{(i) and (ii).} For a price $\nu\in\R$, the Lagrangian
+$[x]_1^2+\frac12[x]_2^2+\nu([x]_1+2[x]_2-3)$ has the gradient
+$(2[x]_1+\nu,\ [x]_2+2\nu)$ in $x$, which vanishes at one point:
+\[
+  x(\nu)=\bigl(-\tfrac\nu2,\,-2\nu\bigr),\qquad
+  \varphi(\nu)=\tfrac{\nu^2}4+2\nu^2
+  +\nu\bigl(-\tfrac\nu2-4\nu-3\bigr)=-\tfrac94\nu^2-3\nu .
+\]
+\emph{(iii).} The derivative is $\varphi'(\nu)=-\frac92\nu-3$, and the
+residual is $Ax(\nu)-b=-\frac\nu2-4\nu-3=-\frac92\nu-3$: the same
+number. For $\nu=0$ the minimizer is $x(0)=(0,0)$, which uses $0$
+instead of $3$: the residual $-3$ is negative, and so is the slope of
+$\varphi$ at $0$; the price must go down.
+
+\emph{(iv).} Here
+$\norm{x(\nu)-x(\tilde\nu)}=\sqrt{\frac14+4}\,\abs{\nu-\tilde\nu}
+=2.062\,\abs{\nu-\tilde\nu}$ (rounded), below the bound
+$\frac{\norm A}m\abs{\nu-\tilde\nu}=\sqrt5\,\abs{\nu-\tilde\nu}
+=2.236\,\abs{\nu-\tilde\nu}$; and
+$\abs{\varphi'(\nu)-\varphi'(\tilde\nu)}=4.5\,\abs{\nu-\tilde\nu}$,
+below the bound $\frac{\norm A^2}m\abs{\nu-\tilde\nu}
+=5\,\abs{\nu-\tilde\nu}$. For a cost that is not strongly convex, each
+of the four claims can fail: see the example ``Without strong
+convexity, dual ascent can fail''
+(p.~\pageref{splitting:ex:not-strong}).
+\end{example}
+
+\begin{intuition}
+Strong convexity of the cost makes the response $x(\nu)$ to the prices
+unique and \emph{stable}: a small change of the prices moves the
+decision by at most $\frac{\norm A}m$ times as much. The more curved
+the cost ($m$ large), the less the decision reacts, and the flatter
+the gradient of the dual function varies.
+\end{intuition}
+
+\begin{definition}[Dual ascent]
+\label{splitting:def:dual-ascent}
+Let $f$, $A$, $b$ be as in \cref{splitting:prop:dual-gradient}, with
+$A\ne0$. The \emph{dual ascent method} with the step $\eta>0$ and the
+starting point $\nu_0\in\R^q$ computes, for $k=0,1,2,\dots$,
+\begin{equation}
+\label{splitting:eq:dual-ascent}
+\begin{aligned}
+  x_{k+1}&=\text{the minimizer of }x\mapsto f(x)+\inner{\nu_k}{Ax-b}
+  \text{ over }\dom f,\\
+  \nu_{k+1}&=\nu_k+\eta\,(Ax_{k+1}-b) .
+\end{aligned}
+\end{equation}
+\end{definition}
+
+By \cref{splitting:prop:dual-gradient}(i) and (iii), $x_{k+1}=x(\nu_k)$
+exists and is unique, and $Ax_{k+1}-b=\nabla\varphi(\nu_k)$. So
+$\nu_{k+1}=\nu_k+\eta\nabla\varphi(\nu_k)
+=\nu_k-\eta\nabla(-\varphi)(\nu_k)$: dual ascent is the gradient method
+of \cref{descent:def:gradient-method} applied to the convex function
+$-\varphi$. Its rate follows from \cref{ch:descent}, and strong
+convexity transfers the rate from the prices to the decisions.
+
+\begin{example*}[Two steps of dual ascent]
+\pagelabel{splitting:ex:two-steps}
+In \cref{splitting:ex:dual-function}, take the step
+$\eta=\frac m{\norm A^2}=\frac15$ and start from $\nu_0=0$.
+\begin{itemize}
+  \item $x_1=x(0)=(0,0)$; the residual is $Ax_1-b=-3$, and
+        $\nu_1=0+\frac15\cdot(-3)=-0.6$.
+  \item $x_2=x(-0.6)=(0.3,\,1.2)$; the residual is
+        $0.3+2.4-3=-0.3$, and $\nu_2=-0.6+\frac15\cdot(-0.3)=-0.66$.
+\end{itemize}
+The residual has been divided by $10$, and $x_3=x(-0.66)=(0.33,\,1.32)$
+nearly satisfies the constraint: $0.33+2.64=2.97$.
+\end{example*}
+
+\bookroom{14\baselineskip}
+\begin{theorem}[Convergence of dual ascent]
+\label{splitting:thm:dual-ascent}
+Let $f:\R^n\to\Rx$ be proper, closed and $m$-strongly convex, let
+$A\ne0$ be a real $q\times n$ matrix and $b\in\R^q$. Assume that the
+dual function $\varphi$ of the problem \eqref{splitting:eq:equality}
+has a maximizer $\nu_\star\in\R^q$.
+\begin{enumerate}
+  \item The point $\xs=x(\nu_\star)$ is the unique solution of the
+        problem \eqref{splitting:eq:equality}, and there is no duality
+        gap: $p_\star=d_\star=f(\xs)=\varphi(\nu_\star)$.
+  \item Let $(x_k)$ and $(\nu_k)$ be computed by dual ascent
+        \eqref{splitting:eq:dual-ascent} with the step
+        $\eta=\dfrac m{\norm A^2}$. Then, for every $k\ge1$,
+        \[
+          d_\star-\varphi(\nu_k)\le
+          \frac{\norm A^2\,\norm{\nu_0-\nu_\star}^2}{2mk} .
+        \]
+  \item For every $k\ge0$,\quad
+        $\norm{x_{k+1}-\xs}^2\le\dfrac2m\bigl(d_\star-\varphi(\nu_k)
+        \bigr)$.\quad Consequently, for every $k\ge1$,
+        \[
+          \norm{x_{k+1}-\xs}^2\le
+          \frac{\norm A^2\,\norm{\nu_0-\nu_\star}^2}{m^2k} .
+        \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The idea: at a maximizer of the dual function the gradient $Ax-b$
+vanishes, so the minimizer of the Lagrangian is feasible; the rate is
+the rate of gradient descent; and the Lagrangian grows quadratically
+around its minimizer, which turns a small dual error into a small
+distance.
+
+\emph{Step 1: $\xs$ is feasible.} The function $-\varphi$ is convex and
+differentiable on $\R^q$ (\cref{splitting:prop:dual-gradient}), and
+$\nu_\star$ is a minimizer of $-\varphi$; therefore, by
+\cref{functions:thm:local-global}(iv), $\nabla\varphi(\nu_\star)=0$.
+By \cref{splitting:prop:dual-gradient}(iii) this reads $A\xs-b=0$. The
+point $\xs$ is in $\dom f$, so $\xs$ is feasible.
+
+\emph{Step 2: no gap.} Since $A\xs-b=0$,
+\[
+  f(\xs)=f(\xs)+\inner{\nu_\star}{A\xs-b}=\Lag(\xs,\nu_\star)
+  =\varphi(\nu_\star)=d_\star ,
+\]
+where the third equality is \cref{splitting:prop:dual-gradient}(i) and
+the fourth holds because $\nu_\star$ maximizes $\varphi$. By weak
+duality (\cref{lagrangian:thm:weak}) and the definition of $p_\star$,
+$d_\star\le p_\star\le f(\xs)=d_\star$. Hence
+$p_\star=d_\star=f(\xs)$: the point $\xs$ is a solution.
+
+\emph{Step 3: uniqueness.} Let $y$ be a solution: $y\in\dom f$, $Ay=b$
+and $f(y)=p_\star$. Then
+$\Lag(y,\nu_\star)=f(y)+\inner{\nu_\star}{Ay-b}=p_\star
+=\varphi(\nu_\star)$, so $y$ is a minimizer of
+$\Lag(\,\cdot\,,\nu_\star)$ over $\dom f$. By
+\cref{splitting:prop:dual-gradient}(i) this minimizer is unique; hence
+$y=x(\nu_\star)=\xs$. This proves (i).
+
+\emph{Step 4: (ii).} Let $g=-\varphi$ and $L=\frac{\norm A^2}m$; then
+$L>0$ because $A\ne0$. By \cref{splitting:prop:dual-gradient}(iv), $g$
+is convex and $L$-smooth, and $\nu_\star$ is a minimizer of $g$. As
+noted after \cref{splitting:def:dual-ascent},
+$\nu_{k+1}=\nu_k-\eta\nabla g(\nu_k)$ with $\eta=\frac1L$. Therefore,
+by \cref{descent:thm:convex}, for every $k\ge1$,
+\[
+  g(\nu_k)-g(\nu_\star)\le\frac{L\norm{\nu_0-\nu_\star}^2}{2k},
+  \qquad\text{that is,}\qquad
+  d_\star-\varphi(\nu_k)\le\frac{\norm A^2\norm{\nu_0-\nu_\star}^2}{2mk}.
+\]
+
+\emph{Step 5: (iii).} Fix $k\ge0$. By Step~1 of the proof of
+\cref{splitting:prop:dual-gradient}, the function
+$F=\Lag(\,\cdot\,,\nu_k)$, extended by $+\infty$ outside $\dom f$, is
+proper, closed and $m$-strongly convex; its minimizer is
+$x(\nu_k)=x_{k+1}$ and its minimum value is $\varphi(\nu_k)$.
+Therefore, by \cref{functions:thm:strong-min},
+\[
+  F(x)-\varphi(\nu_k)\ge\frac m2\norm{x-x_{k+1}}^2
+  \qquad\text{for all }x\in\R^n .
+\]
+At $x=\xs$: $F(\xs)=f(\xs)+\inner{\nu_k}{A\xs-b}=f(\xs)=d_\star$, by
+Steps~1 and~2. Hence
+$d_\star-\varphi(\nu_k)\ge\frac m2\norm{\xs-x_{k+1}}^2$, which is the
+first inequality of (iii). For $k\ge1$, (ii) then gives
+\[
+  \norm{x_{k+1}-\xs}^2\le\frac2m\cdot
+  \frac{\norm A^2\norm{\nu_0-\nu_\star}^2}{2mk}
+  =\frac{\norm A^2\norm{\nu_0-\nu_\star}^2}{m^2k} .
+  \qedhere
+\]
+\end{proof}
+
+\begin{example*}[The theorem on the two steps]
+\pagelabel{splitting:ex:two-steps-bounds}
+In \cref{splitting:ex:dual-function}, $\varphi'(\nu)=-\frac92\nu-3$
+vanishes at $\nu_\star=-\frac23$, the maximizer of the concave function
+$\varphi$. \emph{(i)} $\xs=x(-\frac23)=(\frac13,\frac43)$, which
+satisfies $\frac13+\frac83=3$, and
+$p_\star=f(\xs)=\frac19+\frac12\cdot\frac{16}9=1$,
+$d_\star=\varphi(-\frac23)=-\frac94\cdot\frac49+2=1$: no gap.
+\emph{(ii)} After one step, $\varphi(\nu_1)=\varphi(-0.6)
+=-\frac94\cdot0.36+1.8=0.99$, so $d_\star-\varphi(\nu_1)=0.01$; the
+bound is
+$\frac{\norm A^2\norm{\nu_0-\nu_\star}^2}{2m}=\frac{5\cdot(2/3)^2}2
+=1.111$ (rounded). \emph{(iii)} For $k=1$:
+$\norm{x_2-\xs}^2=(0.3-\frac13)^2+(1.2-\frac43)^2
+=\frac1{900}+\frac{16}{900}=0.0189$ (rounded), below
+$\frac2m\bigl(d_\star-\varphi(\nu_1)\bigr)=0.02$. The first bound is
+far from the truth here, the second one is nearly attained.
+\end{example*}
+
+\begin{remark}[When the dual function has a maximizer]
+\label{splitting:rem:dual-solution}
+The theorem assumes a maximizer of $\varphi$. One exists as soon as
+some point $\tilde x\in\ri\dom f$ satisfies $A\tilde x=b$. Indeed
+$\tilde x$ is then a Slater point (\cref{lagrangian:def:slater}; there
+is no inequality constraint), and $p_\star$ is finite: $p_\star\le
+f(\tilde x)<+\infty$, and $p_\star\ge\inf f>-\infty$ because a proper,
+closed, strongly convex function has a minimum
+(\cref{functions:thm:strong-min}). Therefore, by
+\cref{lagrangian:thm:slater}(i), there is $\nu_\star$ with
+$\varphi(\nu_\star)=p_\star=d_\star$: a maximizer of $\varphi$. Without
+such a point the dual function may have no maximizer even though the
+problem has a solution (\cref{splitting:exr:no-dual-solution}).
+\end{remark}
+
+\begin{example}[Sharing one unit between three users]
+\label{splitting:ex:dual-ascent}
+Three users want the amounts $t=(1.2,\,0.6,\,0.3)$ of a resource; each
+can receive between $0$ and $1$, and exactly one unit is shared:
+\[
+  \text{minimize }\tfrac12\norm{x-t}^2\quad\text{subject to}\quad
+  [x]_1+[x]_2+[x]_3=1,\qquad 0\le[x]_i\le1\ \ (i=1,2,3).
+\]
+\emph{The form \eqref{splitting:eq:equality}.} Let $X=[0,1]^3$ and
+$f(x)=\frac12\norm{x-t}^2+\chf X(x)$; the constraint is $Ax=b$ with the
+$1\times3$ matrix $A=(1\ \ 1\ \ 1)$ and $b=1$. The function
+$f(x)-\frac12\norm x^2=-\inner tx+\frac12\norm t^2+\chf X(x)$ is the
+sum of an affine function and of the indicator function of a convex
+set, hence convex; therefore, by \cref{functions:prop:strong}, $f$ is
+$1$-strongly convex: $m=1$. The function $f$ is closed, as the sum of a
+continuous function and of the indicator function of a closed set
+(\cref{functions:ex:indicator-closed}, \cref{functions:prop:operations}(i)).
+By the Cauchy--Schwarz inequality,
+$\abs{Ax}=\abs{[x]_1+[x]_2+[x]_3}\le\sqrt3\,\norm x$, with equality for
+$x=(1,1,1)$; so $\norm A^2=3$.
+
+\emph{The minimizer of the Lagrangian.} For a price $\nu\in\R$,
+\[
+  \Lag(x,\nu)=\sum_{i=1}^3\Bigl(\tfrac12([x]_i-t_i)^2+\nu[x]_i\Bigr)
+  -\nu\qquad(x\in X),
+\]
+a sum of three functions of one coordinate each: the three users
+decide \emph{separately}. The function
+$s\mapsto\frac12(s-t_i)^2+\nu s=\frac12\bigl(s-(t_i-\nu)\bigr)^2
++\nu t_i-\frac12\nu^2$ is a parabola with vertex $t_i-\nu$; on $[0,1]$
+its minimizer is the point of $[0,1]$ closest to the vertex. With the
+notation $\operatorname{clip}(s)=\min\{\max\{s,0\},1\}$ for
+$s\in\R$,
+\[
+  [x(\nu)]_i=\operatorname{clip}(t_i-\nu)\qquad(i=1,2,3).
+\]
+Each user asks for the wanted amount minus the price, within the
+limits.
+
+\emph{Three steps.} The step of \cref{splitting:thm:dual-ascent} is
+$\eta=\frac m{\norm A^2}=\frac13$. Start from the price $\nu_0=0$.
+\begin{itemize}
+  \item $x_1=x(0)=(1,\,0.6,\,0.3)$ (the first user is limited to $1$);
+        the residual is $Ax_1-b=1.9-1=0.9$: too much is asked, and
+        $\nu_1=0+\frac13\cdot0.9=0.3$.
+  \item $x_2=x(0.3)=(0.9,\,0.3,\,0)$; the residual is $1.2-1=0.2$, and
+        $\nu_2=0.3+\frac13\cdot0.2=\splitDaNuTwo$ (rounded).
+  \item $x_3=x(\nu_2)=(\splitDaXTwoA,\,\splitDaXTwoB,\,0)$; the
+        residual is $\splitDaResTwo$, and $\nu_3=\splitDaNuThree$.
+\end{itemize}
+\emph{The limit.} For $0.3\le\nu\le0.6$ the demand is
+$x(\nu)=(1.2-\nu,\,0.6-\nu,\,0)$, with residual
+$1.8-2\nu-1=2(0.4-\nu)$. So the residual vanishes at $\nu_\star=0.4$:
+$\nabla\varphi(0.4)=0$, and $\nu_\star$ maximizes the concave function
+$\varphi$ (\cref{functions:thm:local-global}(iv) for $-\varphi$). By
+\cref{splitting:thm:dual-ascent}(i), the solution is
+\[
+  \xs=x(0.4)=(0.8,\,0.2,\,0),\qquad
+  p_\star=d_\star=\tfrac12\bigl(0.4^2+0.4^2+0.3^2\bigr)
+  =\tfrac12\cdot0.41=0.205 .
+\]
+The third user receives nothing, and the two others are each $0.4$
+short. As long as $0.3\le\nu_k\le0.6$, the update is
+$\nu_{k+1}=\nu_k+\frac23(0.4-\nu_k)$, so
+$0.4-\nu_{k+1}=\frac13(0.4-\nu_k)$: the error of the price is divided
+by $3$ at each step ($0.1$, then $0.0333$, then $0.0111$).
+
+\emph{The bound.} The values of the dual function are
+$\varphi(0)=\frac12\cdot0.2^2=0.02$ and
+$\varphi(0.3)=\frac12\cdot3\cdot0.3^2+0.3\cdot0.2=0.135+0.06=0.195$. So
+$d_\star-\varphi(\nu_1)=0.205-0.195=0.010$, while the bound of
+\cref{splitting:thm:dual-ascent}(ii) for $k=1$ is
+$\frac{3\cdot0.4^2}{2}=0.24$. The bound holds with a wide margin: it
+covers every problem with the same constants, and this problem is an
+easy one. \Cref{splitting:fig:dual-ascent} shows the dual function with
+the first prices, and the same comparison for a larger problem.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=6.2cm, xmin=-0.25, xmax=0.95,
+    ymin=-0.14, ymax=0.26, xlabel={$\nu$}, xtick={0,0.4,0.8},
+    ytick={0,0.1,0.205}, yticklabels={$0$,$0.1$,$0.205$},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[bookpitfall, thick, dashed] coordinates
+    {(-0.25,0.205) (0.95,0.205)};
+  \addplot[bookaccent, very thick] table[x=nu, y=phi]
+    {figures/splitting-da-phi.dat};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookexample]
+    table[x=nu, y=phi] {figures/splitting-da-iter.dat};
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates
+    {(0.4,0.205)};
+  \node[font=\scriptsize, bookpitfall, anchor=south east]
+    at (axis cs:0.95,0.205) {$p_\star=0.205$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:0.72,0.05)
+    {$\varphi$};
+  \node[font=\scriptsize, bookexample, anchor=north west]
+    at (axis cs:0.0,0.015) {$\nu_0$};
+  \node[font=\scriptsize, bookexample, anchor=north]
+    at (axis cs:0.29,0.18) {$\nu_1$};
+  \node[font=\scriptsize, anchor=north] at (axis cs:0.44,0.19)
+    {$\nu_\star$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=6.2cm, xmode=log, ymode=log,
+    xmin=1, xmax=60, ymin=1e-10, ymax=1e4, xlabel={iteration $k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    xtick={1,2,5,10,20,50}, xticklabels={$1$,$2$,$5$,$10$,$20$,$50$},
+    ytick={1e-9,1e-6,1e-3,1,1e3}]
+  \addplot[bookpitfall, thick, dashed] table[x=k, y=bound]
+    {figures/splitting-da-rate.dat};
+  \addplot[bookaccent, very thick] table[x=k, y=gap]
+    {figures/splitting-da-rate.dat};
+  \node[font=\scriptsize, bookpitfall, anchor=south west]
+    at (axis cs:1.3,12) {bound $\frac{\norm A^2\norm{\nu_0-\nu_\star}^2}
+    {2mk}$};
+  \node[font=\scriptsize, bookaccent, anchor=west]
+    at (axis cs:1.3,1e-7) {$d_\star-\varphi(\nu_k)$};
+\end{axis}
+\end{tikzpicture}
+\caption{Dual ascent. Left: the dual function $\varphi$ of
+\cref{splitting:ex:dual-ascent} (blue) stays below $p_\star=0.205$
+(dashed red) and reaches this value at $\nu_\star=0.4$ (black dot); the
+orange dots are the points $(\nu_k,\varphi(\nu_k))$ for $k=0,1,2,3$,
+which climb towards the maximum. Right, with logarithmic scales: a
+problem of the same kind with $60$ users and a constraint
+$\sum_ia_i[x]_i=b$ with random weights $a_i$ (here
+$\norm A^2=\splitDaLargeNormSq$, $m=1$, $\nu_0=0$ and
+$\nu_\star=\splitDaLargeNu$, computed by bisection). The error
+$d_\star-\varphi(\nu_k)$ of dual ascent (blue, drawn as long as it is
+above $10^{-9}$) stays below the bound of
+\cref{splitting:thm:dual-ascent}(ii) (dashed red).}
+\label{splitting:fig:dual-ascent}
+\end{figure}
+
+\begin{remark}[Decomposition]
+\label{splitting:rem:decomposition}
+In \cref{splitting:ex:dual-ascent} the cost is a sum of functions of
+one coordinate each, $f(x)=\sum_if_i([x]_i)$. Then the Lagrangian is
+also such a sum,
+$\Lag(x,\nu)=\sum_i\bigl(f_i([x]_i)+[A\tp\nu]_i[x]_i\bigr)
+-\inner\nu b$, and the first line of \eqref{splitting:eq:dual-ascent}
+is $n$ independent minimizations in one variable, which can be done in
+parallel. The constraint $Ax=b$, which couples the coordinates, acts
+only through the prices. This is the first reason to work on the dual
+problem; the same holds when $f$ is a sum of functions of separate
+blocks of coordinates.
+\end{remark}
+
+\bookroom{12\baselineskip}
+\begin{example*}[Without strong convexity, dual ascent can fail]
+\pagelabel{splitting:ex:not-strong}
+On $\R$, take $f(x)=\abs x$, which is convex and closed but not
+strongly convex, and the constraint $x=1$ ($A=1$, $b=1$). The only
+feasible point is $x=1$: $\xs=1$ and $p_\star=1$. The Lagrangian is
+$\Lag(x,\nu)=\abs x+\nu(x-1)$.
+\begin{itemize}
+  \item If $\abs\nu<1$: for $x\ge0$, $\abs x+\nu x=(1+\nu)x\ge0$, and
+        for $x\le0$, $\abs x+\nu x=-(1-\nu)x\ge0$, with equality only
+        at $x=0$. So the minimizer is $x(\nu)=0$ and
+        $\varphi(\nu)=-\nu$.
+  \item If $\nu=-1$: $\abs x-x$ is $0$ for every $x\ge0$ and positive
+        for $x<0$. So \emph{every} $x\ge0$ is a minimizer, and
+        $\varphi(-1)=1$. Likewise $\varphi(1)=-1$, with the minimizers
+        $x\le0$.
+  \item If $\nu<-1$: for $x>0$, $\Lag(x,\nu)=(1+\nu)x-\nu\to-\infty$ as
+        $x\to+\infty$. So $\varphi(\nu)=-\infty$, and there is no
+        minimizer. Likewise for $\nu>1$.
+\end{itemize}
+Hence $\varphi(\nu)=-\nu$ on $[-1,1]$ and $-\infty$ elsewhere
+(\cref{splitting:fig:not-strong}, right): $d_\star=\varphi(-1)=1
+=p_\star$, and $\nu_\star=-1$ is the dual solution. But dual ascent
+cannot find it. From $\nu_0=0$ with a step $\eta>0$, the minimizer is
+$x_{k+1}=0$ as long as $\abs{\nu_k}<1$, the residual is $0-1=-1$, and
+$\nu_{k+1}=\nu_k-\eta$. If $\frac1\eta$ is not an integer, some
+$\nu_k$ jumps below $-1$, where the Lagrangian has no minimizer: the
+method stops. If $\frac1\eta$ is an integer, some $\nu_k$ is exactly
+$-1$; there the minimizers are all the points $x\ge0$, and nothing in
+the method selects the feasible one, $x=1$. Each claim of
+\cref{splitting:prop:dual-gradient} fails here: no unique minimizer,
+a dual function that is not finite everywhere, and no gradient at the
+maximizer.
+\end{example*}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5.6cm, xmin=-2.1, xmax=3.1, ymin=-1.3,
+    ymax=3.2, xlabel={$x$}, xtick={-2,-1,0,1,2,3}, ytick={-1,0,1,2,3},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=3]
+  \addplot[bookaccent, very thick, domain=-2.1:0] {-1.5*x+0.5};
+  \addplot[bookaccent, very thick, domain=0:3.1] {0.5*x+0.5};
+  \addplot[black, very thick, domain=-1.05:0] {-2*x+1};
+  \addplot[black, very thick, domain=0:3.1] {1};
+  \addplot[bookpitfall, very thick, domain=-0.68:0] {-2.5*x+1.5};
+  \addplot[bookpitfall, very thick, domain=0:3.1] {-0.5*x+1.5};
+  \node[font=\scriptsize, bookaccent, anchor=south east]
+    at (axis cs:3.05,2.05) {$\nu=-\frac12$};
+  \node[font=\scriptsize, anchor=south east] at (axis cs:3.05,1.02)
+    {$\nu=-1$};
+  \node[font=\scriptsize, bookpitfall, anchor=north east]
+    at (axis cs:3.05,-0.1) {$\nu=-\frac32$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5.6cm, xmin=-1.9, xmax=1.9, ymin=-1.5,
+    ymax=1.5, xlabel={$\nu$}, xtick={-1,0,1}, ytick={-1,0,1},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=3]
+  \addplot[bookpitfall, thick, dashed, domain=-1.9:1.9] {1};
+  \addplot[bookaccent, very thick, domain=-1:1] {-x};
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates {(-1,1)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookaccent] coordinates
+    {(1,-1)};
+  \node[font=\scriptsize, bookpitfall, anchor=south east]
+    at (axis cs:1.85,1) {$p_\star=1$};
+  \node[font=\scriptsize, bookaccent, anchor=south west]
+    at (axis cs:0.1,-0.1) {$\varphi(\nu)=-\nu$};
+  \node[font=\scriptsize, anchor=north east] at (axis cs:-1.06,0.95)
+    {$\nu_\star=-1$};
+  \node[font=\scriptsize, black!60] at (axis cs:-1.45,-0.8)
+    {$\varphi=-\infty$};
+  \node[font=\scriptsize, black!60] at (axis cs:1.45,0.4)
+    {$\varphi=-\infty$};
+\end{axis}
+\end{tikzpicture}
+\caption{The example ``Without strong convexity, dual ascent can fail''
+(p.~\pageref{splitting:ex:not-strong}): $f(x)=\abs x$ and the
+constraint $x=1$. Left: the Lagrangian $x\mapsto\abs x+\nu(x-1)$ for
+three prices. For $\nu=-\frac12$ (blue) the minimizer is $x=0$, which
+is not feasible; for $\nu=-1$ (black) every $x\ge0$ is a minimizer;
+for $\nu=-\frac32$ (red) the function is unbounded below. Right: the
+dual function (blue) is $-\nu$ on $[-1,1]$ and $-\infty$ outside; its
+maximum $p_\star=1$ (dashed red) is attained at the end point
+$\nu_\star=-1$ (black dot), where $\varphi$ has no gradient.}
+\label{splitting:fig:not-strong}
+\end{figure}
+
+% =====================================================================
+\section{The augmented Lagrangian and the method of multipliers}
+\label{splitting:sec:multipliers}
+% =====================================================================
+
+Dual ascent needs a strongly convex cost. For a cost that is only
+convex, such as a norm or a linear function, the remedy is to add the
+missing curvature without changing the problem. On the feasible points,
+$Ax-b=0$; so the problem \eqref{splitting:eq:equality} and the problem
+\[
+  \text{minimize } f(x)+\frac\rho2\norm{Ax-b}^2
+  \quad\text{subject to}\quad Ax=b ,
+\]
+with a number $\rho>0$, have the same feasible points, the same values
+at these points, hence the same solutions and the same optimal value
+$p_\star$. But their Lagrangians differ: the second one has an
+additional term, which grows quadratically when $x$ leaves the set
+$\{Ax=b\}$.
+
+\begin{definition}[Augmented Lagrangian, method of multipliers]
+\label{splitting:def:augmented}
+Let $f:\R^n\to\Rx$ be a proper convex function, $A$ a real
+$q\times n$ matrix, $b\in\R^q$ and $\rho>0$. The \emph{augmented
+Lagrangian} of the problem \eqref{splitting:eq:equality} with the
+\emph{penalty parameter} $\rho$ is the function
+$\Lag_\rho:\dom f\times\R^q\to\R$,
+\[
+  \Lag_\rho(x,\nu)=f(x)+\inner\nu{Ax-b}+\frac\rho2\norm{Ax-b}^2 .
+\]
+The \emph{method of multipliers} with the parameter $\rho$ and the
+starting point $\nu_0\in\R^q$ computes, for $k=0,1,2,\dots$,
+\begin{equation}
+\label{splitting:eq:multipliers}
+\begin{aligned}
+  x_{k+1}&=\text{a minimizer of }x\mapsto\Lag_\rho(x,\nu_k)
+  \text{ over }\dom f,\\
+  \nu_{k+1}&=\nu_k+\rho\,(Ax_{k+1}-b) .
+\end{aligned}
+\end{equation}
+The method is \emph{well defined} if, at every iteration, the function
+$\Lag_\rho(\,\cdot\,,\nu_k)$ has at least one minimizer over $\dom f$.
+\end{definition}
+
+\begin{example}[One step of the method of multipliers]
+\label{splitting:ex:augmented-first}
+Take the problem on which dual ascent failed
+(p.~\pageref{splitting:ex:not-strong}): $f(x)=\abs x$ on $\R$ and the
+constraint $x=1$, with the solution $\xs=1$. For $\rho=\frac12$ the
+augmented Lagrangian is
+\[
+  \Lag_\rho(x,\nu)=\abs x+\nu(x-1)+\tfrac14(x-1)^2 .
+\]
+Start from $\nu_0=0$. The function
+$x\mapsto\Lag_\rho(x,0)=\abs x+\frac14(x-1)^2$ is convex, and its
+subdifferential at $x=0$ is $[-1,1]+\frac12(0-1)=[-\frac32,\frac12]$
+(\cref{subgradients:ex:abs}, \cref{subgradients:thm:sum}(ii)), which
+contains $0$; by Fermat's rule (\cref{subgradients:prop:optimality}),
+$x_1=0$. The residual is $x_1-1=-1$, and
+$\nu_1=0+\frac12\cdot(-1)=-\frac12$. The run is continued in
+\cref{splitting:ex:multipliers}.
+\end{example}
+
+For $\rho=0$ the augmented Lagrangian would be the Lagrangian $\Lag$ of
+\cref{splitting:sec:dual-ascent}; we keep the notation
+$\Lag(x,\nu)=f(x)+\inner\nu{Ax-b}$ and
+$\varphi(\nu)=\inf_{x\in\dom f}\Lag(x,\nu)$ for the Lagrangian and the
+dual function of the problem \eqref{splitting:eq:equality} itself. The
+method of multipliers is dual ascent for the modified problem, with one
+choice that matters: \emph{the step of the multiplier is the penalty
+parameter $\rho$}. The next lemma shows what this choice achieves: the
+point $x_{k+1}$, which was computed with the old multiplier $\nu_k$ and
+the penalty, minimizes the Lagrangian \emph{without penalty} for the
+new multiplier $\nu_{k+1}$.
+
+\begin{lemma}[One step of the method of multipliers]
+\label{splitting:lem:multiplier-step}
+Let $f$, $A$, $b$, $\rho$ be as in \cref{splitting:def:augmented}, and
+let $\nu_k\in\R^q$. Assume that $x_{k+1}\in\dom f$ is a minimizer of
+$\Lag_\rho(\,\cdot\,,\nu_k)$ over $\dom f$, and let
+$\nu_{k+1}=\nu_k+\rho(Ax_{k+1}-b)$. Then:
+\begin{enumerate}
+  \item $-A\tp\nu_{k+1}\in\subd f(x_{k+1})$;
+  \item $x_{k+1}$ is a minimizer of $\Lag(\,\cdot\,,\nu_{k+1})$ over
+        $\dom f$; consequently
+        $\varphi(\nu_{k+1})=\Lag(x_{k+1},\nu_{k+1})$ is a real number;
+  \item for every $\nu\in\R^q$,\quad
+        $\varphi(\nu)\le\varphi(\nu_{k+1})
+        +\inner{Ax_{k+1}-b}{\nu-\nu_{k+1}}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: (i).} Let
+$g(x)=\inner{\nu_k}{Ax-b}+\frac\rho2\norm{Ax-b}^2$ for $x\in\R^n$. The
+function $g$ has real values. The function $w\mapsto\inner{\nu_k}w
++\frac\rho2\norm w^2$ is convex on $\R^q$ (a sum of a linear function
+and of a non-negative multiple of the convex function
+$\norm\cdot^2$, \cref{functions:prop:operations}(i)), and $g$ is this
+function composed with the affine map $x\mapsto Ax-b$; therefore, by
+\cref{functions:prop:operations}(ii), $g$ is convex. The function $g$
+is differentiable, with
+\[
+  \nabla g(x)=A\tp\nu_k+\rho A\tp(Ax-b)
+  =A\tp\bigl(\nu_k+\rho(Ax-b)\bigr) ,
+\]
+so $\subd g(x)=\{\nabla g(x)\}$ for every $x$
+(\cref{subgradients:prop:differentiable}(i)). The function $f+g$ is
+$\Lag_\rho(\,\cdot\,,\nu_k)$ on $\dom f$ and $+\infty$ outside; so
+$x_{k+1}$ is a minimizer of $f+g$ over $\R^n$, and by Fermat's rule
+(\cref{subgradients:prop:optimality}), $0\in\subd(f+g)(x_{k+1})$. Since
+$\dom g=\R^n$, the set $\ri\dom f\cap\ri\dom g=\ri\dom f$ is not empty
+(\cref{sets:thm:ri-nonempty}); therefore, by
+\cref{subgradients:thm:sum}(ii),
+$\subd(f+g)(x_{k+1})=\subd f(x_{k+1})+\{\nabla g(x_{k+1})\}$. Hence
+there is $u\in\subd f(x_{k+1})$ with
+\[
+  0=u+A\tp\bigl(\nu_k+\rho(Ax_{k+1}-b)\bigr)=u+A\tp\nu_{k+1},
+\]
+that is, $-A\tp\nu_{k+1}=u\in\subd f(x_{k+1})$.
+
+\emph{Step 2: (ii).} By (i) and the definition of a subgradient
+(\cref{subgradients:def:subgradient}), for every $x\in\R^n$,
+\[
+  f(x)\ge f(x_{k+1})+\inner{-A\tp\nu_{k+1}}{x-x_{k+1}}
+  =f(x_{k+1})-\inner{\nu_{k+1}}{Ax}+\inner{\nu_{k+1}}{Ax_{k+1}} .
+\]
+Adding $\inner{\nu_{k+1}}{Ax-b}$ to both sides gives, for
+$x\in\dom f$,
+\[
+  \Lag(x,\nu_{k+1})=f(x)+\inner{\nu_{k+1}}{Ax-b}
+  \ge f(x_{k+1})+\inner{\nu_{k+1}}{Ax_{k+1}-b}
+  =\Lag(x_{k+1},\nu_{k+1}) .
+\]
+So $x_{k+1}$ minimizes $\Lag(\,\cdot\,,\nu_{k+1})$ over $\dom f$, and
+the infimum $\varphi(\nu_{k+1})$ is the real number
+$\Lag(x_{k+1},\nu_{k+1})$.
+
+\emph{Step 3: (iii).} Let $\nu\in\R^q$. Since $\varphi(\nu)$ is an
+infimum over $\dom f$ and $x_{k+1}\in\dom f$,
+\begin{align*}
+  \varphi(\nu)\le\Lag(x_{k+1},\nu)
+  &=f(x_{k+1})+\inner{\nu_{k+1}}{Ax_{k+1}-b}
+   +\inner{\nu-\nu_{k+1}}{Ax_{k+1}-b}\\
+  &=\varphi(\nu_{k+1})+\inner{Ax_{k+1}-b}{\nu-\nu_{k+1}},
+\end{align*}
+where the last equality is (ii).
+\end{proof}
+
+\begin{example*}[The lemma on one step]
+\pagelabel{splitting:ex:lemma-step}
+In \cref{splitting:ex:augmented-first}, $x_1=0$ and
+$\nu_1=-\frac12$. \emph{(i)} $-A\tp\nu_1=\frac12$ is in
+$\subd\abs\cdot(0)=[-1,1]$. \emph{(ii)} The Lagrangian without penalty
+for the new multiplier is $\Lag(x,-\frac12)=\abs x-\frac12(x-1)$, which
+is $\frac12x+\frac12$ for $x\ge0$ and $-\frac32x+\frac12$ for $x\le0$:
+its minimizer is $x=0=x_1$, and $\varphi(-\frac12)=\frac12$.
+\emph{(iii)} The dual function is $\varphi(\nu)=-\nu$ on $[-1,1]$
+(p.~\pageref{splitting:ex:not-strong}), and the right side of (iii) is
+$\frac12+(0-1)(\nu+\frac12)=-\nu$: the inequality holds, with equality
+on $[-1,1]$.
+\end{example*}
+
+Part (iii) says that the vector $-(Ax_{k+1}-b)$ is a subgradient of
+the convex function $-\varphi$ at $\nu_{k+1}$. The update of the
+multiplier, $\nu_{k+1}=\nu_k+\rho(Ax_{k+1}-b)$, thus moves $\nu_k$
+along a subgradient taken \emph{at the point of arrival}: this is the
+characterization of the proximal operator. Recall
+(\cref{proximal:def:prox,proximal:thm:prox}) that, for a proper closed
+convex function $F:\R^q\to\Rx$ and $\gamma>0$, the point
+$\prox_{\gamma F}(w)$ is the unique minimizer of
+$\nu\mapsto F(\nu)+\frac1{2\gamma}\norm{\nu-w}^2$, and that
+\begin{equation}
+\label{splitting:eq:prox}
+  \nu=\prox_{\gamma F}(w)\quad\Longleftrightarrow\quad
+  \frac{w-\nu}\gamma\in\subd F(\nu) .
+\end{equation}
+The proximal point method (\cref{proximal:thm:proximal-point})
+minimizes $F$ by the iteration $w_{k+1}=\prox_{\gamma F}(w_k)$.
+
+\bookroom{16\baselineskip}
+\begin{theorem}[The method of multipliers]
+\label{splitting:thm:multipliers}
+Let $f:\R^n\to\Rx$ be a proper convex function, $A$ a real
+$q\times n$ matrix, $b\in\R^q$ and $\rho>0$. Assume that the problem
+\eqref{splitting:eq:equality} has a Lagrange multiplier $\nu_\star$
+(\cref{lagrangian:def:gap}: $\varphi(\nu_\star)=p_\star$, a real
+number), and that the method of multipliers
+\eqref{splitting:eq:multipliers}, started at $\nu_0\in\R^q$, is well
+defined. Let $r_k=Ax_k-b$ for $k\ge1$. Then:
+\begin{enumerate}
+  \item \emph{Proximal point method on the dual.} For every $k\ge0$,
+        \[
+          \nu_{k+1}=\prox_{\rho(-\varphi)}(\nu_k):\qquad
+          \nu_{k+1}\text{ is the unique maximizer of }
+          \nu\mapsto\varphi(\nu)-\frac1{2\rho}\norm{\nu-\nu_k}^2 .
+        \]
+  \item \emph{Monotone quantities.} For every $k\ge1$:
+        $\varphi(\nu_{k+1})\ge\varphi(\nu_k)+\rho\norm{r_{k+1}}^2$ and
+        $\norm{r_{k+1}}\le\norm{r_k}$. For every $k\ge0$,
+        \[
+          \norm{\nu_{k+1}-\nu_\star}^2\le\norm{\nu_k-\nu_\star}^2
+          -\rho^2\norm{r_{k+1}}^2
+          -2\rho\bigl(p_\star-\varphi(\nu_{k+1})\bigr) .
+        \]
+  \item \emph{Rates.} For every $k\ge1$,
+        \[
+          0\le p_\star-\varphi(\nu_k)\le
+          \frac{\norm{\nu_0-\nu_\star}^2}{2\rho k},\qquad
+          \norm{Ax_k-b}\le\frac{\norm{\nu_0-\nu_\star}}{\rho\sqrt k},
+        \]
+        \[
+          -\norm{\nu_\star}\norm{r_k}\le f(x_k)-p_\star
+          \le\norm{\nu_k}\norm{r_k},\qquad
+          \norm{\nu_k}\le\norm{\nu_\star}+\norm{\nu_0-\nu_\star} .
+        \]
+        In particular $Ax_k-b\to0$ and $f(x_k)\to p_\star$.
+  \item \emph{The multipliers converge.} The sequence $(\nu_k)$
+        converges to a Lagrange multiplier of the problem.
+  \item \emph{Cluster points.} If $f$ is closed, the limit of every
+        convergent subsequence of $(x_k)$ is a solution of the problem
+        \eqref{splitting:eq:equality}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The idea: by \cref{splitting:lem:multiplier-step}, each multiplier
+$\nu_{k+1}$ comes with a subgradient of $-\varphi$ at $\nu_{k+1}$. The
+subgradient inequality at $\nu_\star$ shows that the distance to
+$\nu_\star$ decreases, by an amount that controls both the residual and
+the dual error; summing these amounts gives the rates.
+
+\emph{Step 1: the function $-\varphi$.} By
+\cref{lagrangian:prop:concave}, $-\varphi:\R^q\to\Rx$ is convex and
+closed; it is proper because $\varphi(\nu_\star)=p_\star$ is a real
+number. By weak duality (\cref{lagrangian:thm:weak}),
+$\varphi(\nu)\le p_\star$ for every $\nu\in\R^q$; so $\nu_\star$ is a
+maximizer of $\varphi$ and $d_\star=p_\star$. For $k\ge0$,
+\cref{splitting:lem:multiplier-step}(iii) reads, with
+$r_{k+1}=Ax_{k+1}-b$,
+\begin{equation}
+\label{splitting:eq:dual-subgradient}
+  -\varphi(\nu)\ge-\varphi(\nu_{k+1})+\inner{-r_{k+1}}{\nu-\nu_{k+1}}
+  \quad\text{for all }\nu\in\R^q:\qquad
+  -r_{k+1}\in\subd(-\varphi)(\nu_{k+1}) .
+\end{equation}
+
+\emph{Step 2: (i).} By the update of the multiplier,
+$-r_{k+1}=\frac{\nu_k-\nu_{k+1}}\rho$. So
+\eqref{splitting:eq:dual-subgradient} says
+$\frac{\nu_k-\nu_{k+1}}\rho\in\subd(-\varphi)(\nu_{k+1})$; therefore,
+by \eqref{splitting:eq:prox} with $F=-\varphi$, $\gamma=\rho$ and
+$w=\nu_k$, $\nu_{k+1}=\prox_{\rho(-\varphi)}(\nu_k)$. The minimizer of
+$\nu\mapsto-\varphi(\nu)+\frac1{2\rho}\norm{\nu-\nu_k}^2$ is the
+maximizer of the opposite function.
+
+\emph{Step 3: the distance to $\nu_\star$.} Let $k\ge0$. Since
+$\nu_k=\nu_{k+1}-\rho r_{k+1}$,
+\[
+  \norm{\nu_k-\nu_\star}^2
+  =\norm{(\nu_{k+1}-\nu_\star)-\rho r_{k+1}}^2
+  =\norm{\nu_{k+1}-\nu_\star}^2
+  -2\rho\inner{r_{k+1}}{\nu_{k+1}-\nu_\star}+\rho^2\norm{r_{k+1}}^2 .
+\]
+The inequality \eqref{splitting:eq:dual-subgradient} at $\nu=\nu_\star$
+is $-p_\star\ge-\varphi(\nu_{k+1})
+-\inner{r_{k+1}}{\nu_\star-\nu_{k+1}}$, that is,
+\[
+  -\inner{r_{k+1}}{\nu_{k+1}-\nu_\star}\ge
+  p_\star-\varphi(\nu_{k+1}) .
+\]
+Multiplying by $2\rho>0$ and inserting in the first display,
+\[
+  \norm{\nu_k-\nu_\star}^2\ge\norm{\nu_{k+1}-\nu_\star}^2
+  +2\rho\bigl(p_\star-\varphi(\nu_{k+1})\bigr)+\rho^2\norm{r_{k+1}}^2 ,
+\]
+which is the last inequality of (ii). By Step~1,
+$p_\star-\varphi(\nu_{k+1})\ge0$.
+
+\emph{Step 4: the dual values increase.} Let $k\ge1$. Then
+$\varphi(\nu_k)$ is a real number
+(\cref{splitting:lem:multiplier-step}(ii), for the step that produced
+$\nu_k$). The inequality \eqref{splitting:eq:dual-subgradient} at
+$\nu=\nu_k$ is
+$-\varphi(\nu_k)\ge-\varphi(\nu_{k+1})
+-\inner{r_{k+1}}{\nu_k-\nu_{k+1}}$. Since
+$\nu_k-\nu_{k+1}=-\rho r_{k+1}$, this is
+$-\varphi(\nu_k)\ge-\varphi(\nu_{k+1})+\rho\norm{r_{k+1}}^2$, that is,
+$\varphi(\nu_{k+1})\ge\varphi(\nu_k)+\rho\norm{r_{k+1}}^2$.
+
+\emph{Step 5: the residuals decrease.} Let $k\ge1$. By
+\eqref{splitting:eq:dual-subgradient}, written for the indices $k+1$
+and $k$, $-r_{k+1}\in\subd(-\varphi)(\nu_{k+1})$ and
+$-r_k\in\subd(-\varphi)(\nu_k)$. The subdifferential is monotone
+(\cref{subgradients:prop:monotone}):
+\[
+  0\le\inner{-r_{k+1}-(-r_k)}{\nu_{k+1}-\nu_k}
+  =\inner{r_k-r_{k+1}}{\rho\,r_{k+1}}
+  =\rho\bigl(\inner{r_k}{r_{k+1}}-\norm{r_{k+1}}^2\bigr) .
+\]
+Hence $\norm{r_{k+1}}^2\le\inner{r_k}{r_{k+1}}
+\le\norm{r_k}\norm{r_{k+1}}$ (Cauchy--Schwarz). If $r_{k+1}\ne0$,
+dividing by $\norm{r_{k+1}}$ gives $\norm{r_{k+1}}\le\norm{r_k}$; if
+$r_{k+1}=0$ this inequality is clear. This completes (ii).
+
+\emph{Step 6: the rates of (iii).} Let $K\ge1$. Summing the last
+inequality of (ii) for $k=0,\dots,K-1$, the distances telescope:
+\[
+  \rho^2\sum_{k=1}^K\norm{r_k}^2
+  +2\rho\sum_{k=1}^K\bigl(p_\star-\varphi(\nu_k)\bigr)
+  \le\norm{\nu_0-\nu_\star}^2-\norm{\nu_K-\nu_\star}^2
+  \le\norm{\nu_0-\nu_\star}^2 .
+\]
+All the terms of the two sums are non-negative. By Step~4, the numbers
+$p_\star-\varphi(\nu_k)$, $k\ge1$, are non-increasing, so each of the
+$K$ terms of the second sum is at least $p_\star-\varphi(\nu_K)$:
+$2\rho K\bigl(p_\star-\varphi(\nu_K)\bigr)\le\norm{\nu_0-\nu_\star}^2$.
+By Step~5, each of the $K$ terms of the first sum is at least
+$\norm{r_K}^2$: $\rho^2K\norm{r_K}^2\le\norm{\nu_0-\nu_\star}^2$.
+Dividing by $2\rho K$ and by $\rho^2K$ (and taking a square root) gives
+the first line of (iii).
+
+\emph{Step 7: the values $f(x_k)$.} Let $k\ge1$. By
+\cref{splitting:lem:multiplier-step}(ii),
+$\varphi(\nu_k)=f(x_k)+\inner{\nu_k}{r_k}$. Hence, using
+$\varphi(\nu_k)\le p_\star$ and the Cauchy--Schwarz inequality,
+\[
+  f(x_k)=\varphi(\nu_k)-\inner{\nu_k}{r_k}
+  \le p_\star+\norm{\nu_k}\norm{r_k} .
+\]
+In the other direction, $p_\star=\varphi(\nu_\star)
+\le\Lag(x_k,\nu_\star)=f(x_k)+\inner{\nu_\star}{r_k}
+\le f(x_k)+\norm{\nu_\star}\norm{r_k}$. By (ii), the numbers
+$\norm{\nu_k-\nu_\star}$ are non-increasing, so
+$\norm{\nu_k}\le\norm{\nu_\star}+\norm{\nu_k-\nu_\star}
+\le\norm{\nu_\star}+\norm{\nu_0-\nu_\star}$. Since $\norm{r_k}\to0$ by
+the first line of (iii), the two bounds give $f(x_k)\to p_\star$.
+
+\emph{Step 8: (iv).} The sequence $(\nu_k)$ is bounded (Step~7);
+therefore, by the Bolzano--Weierstrass theorem
+(\acml{Theorem~4.17}), a subsequence $(\nu_{k_j})$ converges to a point
+$\bar\nu\in\R^q$. By (iii), $\varphi(\nu_{k_j})\to p_\star$. The
+function $-\varphi$ is closed, hence lower semicontinuous
+(\cref{functions:prop:closed}); therefore, by
+\cref{functions:lem:liminf},
+\[
+  -\varphi(\bar\nu)\le\liminf_{j\to\infty}\bigl(-\varphi(\nu_{k_j})
+  \bigr)=-p_\star .
+\]
+So $\varphi(\bar\nu)\ge p_\star$, and $\varphi(\bar\nu)\le p_\star$ by
+weak duality: $\varphi(\bar\nu)=p_\star$, and $\bar\nu$ is a Lagrange
+multiplier. Steps~1 to~3 used nothing about $\nu_\star$ except that
+$\nu_\star$ is a Lagrange multiplier; so (ii) holds with $\bar\nu$ in
+the place of $\nu_\star$: the sequence $(\norm{\nu_k-\bar\nu})$ is
+non-increasing. A non-increasing sequence of non-negative numbers
+converges (\realan{Theorem~3.15}), and its subsequence
+$(\norm{\nu_{k_j}-\bar\nu})$ tends to $0$; hence
+$\norm{\nu_k-\bar\nu}\to0$.
+
+\emph{Step 9: (v).} Let $x_{k_j}\to\bar x$. By (iii),
+$A\bar x-b=\lim_j(Ax_{k_j}-b)=0$ and $f(x_{k_j})\to p_\star$. Since $f$
+is closed, $f$ is lower semicontinuous (\cref{functions:prop:closed});
+therefore, by \cref{functions:lem:liminf},
+$f(\bar x)\le\liminf_jf(x_{k_j})=p_\star$. So $\bar x\in\dom f$,
+$A\bar x=b$ and $f(\bar x)\le p_\star$: the point $\bar x$ is feasible,
+hence $f(\bar x)\ge p_\star$, and $\bar x$ is a solution.
+\end{proof}
+
+\begin{intuition}
+Dual ascent climbs the dual function with gradient steps, which
+requires a gradient. The method of multipliers climbs the same function
+with proximal steps, which require nothing: a proximal step of a closed
+convex function is always defined, and it can be as long as one likes.
+The price is paid in the first line of
+\eqref{splitting:eq:multipliers}: the proximal step on the dual is
+computed by minimizing the augmented Lagrangian, and the quadratic term
+couples all the coordinates of $x$, so the decomposition of
+\cref{splitting:rem:decomposition} is lost. Note also what the theorem
+does not ask: no strong convexity, no differentiability, no condition
+on $\rho>0$.
+\end{intuition}
+
+\begin{example}[The method of multipliers for $\abs x$ subject to
+$x=1$]
+\label{splitting:ex:multipliers}
+We return to the example where dual ascent failed
+(p.~\pageref{splitting:ex:not-strong}): $f(x)=\abs x$ on $\R$, $A=1$,
+$b=1$, with $\xs=1$, $p_\star=1$, and the dual function
+$\varphi(\nu)=-\nu$ on $[-1,1]$, with the Lagrange multiplier
+$\nu_\star=-1$. Take $\rho=\frac12$ and $\nu_0=0$. The augmented
+Lagrangian is $\Lag_\rho(x,\nu)=\abs x+\nu(x-1)+\frac14(x-1)^2$. For
+$x>0$ its derivative in $x$ is $1+\nu+\frac12(x-1)$, which vanishes at
+$x=-1-2\nu$; and at $x=0$ the subdifferential in $x$ is
+$[-1,1]+\nu-\frac12$ (\cref{subgradients:ex:abs},
+\cref{subgradients:thm:sum}(ii)).
+\begin{itemize}
+  \item $k=0$, $\nu_0=0$: by \cref{splitting:ex:augmented-first},
+        $x_1=0$ and $\nu_1=-\frac12$.
+  \item $k=1$, $\nu_1=-\frac12$: at $x=0$ the subdifferential is
+        $[-1,1]-\frac12-\frac12=[-2,0]$, which contains $0$; by
+        Fermat's rule (\cref{subgradients:prop:optimality}), $x_2=0$,
+        and $\nu_2=-\frac12-\frac12=-1$.
+  \item $k=2$, $\nu_2=-1$: the derivative for $x>0$ is
+        $\frac12(x-1)$, which vanishes at $x=1$; by
+        \cref{functions:thm:local-global}(iv), $x_3=1$. The residual
+        is $0$ and $\nu_3=\nu_2=-1$.
+\end{itemize}
+After three steps the method has found the solution $\xs=1$ and the
+multiplier $\nu_\star=-1$, and stays there. On the dual side, by
+\cref{splitting:thm:multipliers}(i), $\nu_{k+1}$ maximizes
+$-\nu-\frac1{2\rho}(\nu-\nu_k)^2=-\nu-(\nu-\nu_k)^2$ over $[-1,1]$; the
+derivative $-1-2(\nu-\nu_k)$ vanishes at $\nu_k-\frac12$, so
+$\nu_{k+1}=\max\{\nu_k-\frac12,\,-1\}$: the same values $-\frac12$,
+$-1$, $-1$. \Cref{splitting:fig:multipliers} shows why the penalty
+helps: it turns a Lagrangian that is flat or unbounded into a function
+with one minimizer.
+
+\emph{The bounds.} Here $\norm{\nu_0-\nu_\star}=1$ and $\rho=\frac12$.
+For $k=1$: $p_\star-\varphi(\nu_1)=1-\frac12=\frac12$, and the bound of
+\cref{splitting:thm:multipliers}(iii) is $\frac1{2\rho}=1$; the
+residual is $\abs{x_1-1}=1$, and the bound is $\frac1\rho=2$. For
+$k=2$: $p_\star-\varphi(\nu_2)=0\le\frac12$, and
+$\abs{x_2-1}=1\le\frac2{\sqrt2}=1.414$ (rounded).
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5.8cm, xmin=-1.5, xmax=2.5, ymin=-0.3,
+    ymax=3.2, xlabel={$x$}, xtick={-1,0,1,2}, ytick={0,0.5,1,2,3},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[bookaccent, very thick] table[x=x, y=lag]
+    {figures/splitting-mm-lag.dat};
+  \addplot[bookexample, very thick] table[x=x, y=aug]
+    {figures/splitting-mm-lag.dat};
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates
+    {(0,0.5) (0,0.75)};
+  \node[font=\scriptsize, bookaccent, anchor=north west]
+    at (axis cs:1.2,1.05) {$\Lag(\,\cdot\,,-\frac12)$};
+  \node[font=\scriptsize, bookexample, anchor=south east]
+    at (axis cs:2.2,1.9) {$\Lag_\rho(\,\cdot\,,-\frac12)$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5.8cm, xmin=-1.5, xmax=2.5, ymin=-0.3,
+    ymax=3.2, xlabel={$x$}, xtick={-1,0,1,2}, ytick={0,1,2,3},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=3]
+  \addplot[bookaccent, very thick, domain=-1.1:0] {-2*x+1};
+  \addplot[bookaccent, very thick, domain=0:2.5] {1};
+  \addplot[bookexample, very thick, domain=-0.7:0, samples=40]
+    {-2*x+1+0.25*(x-1)^2};
+  \addplot[bookexample, very thick, domain=0:2.5, samples=60]
+    {1+0.25*(x-1)^2};
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates {(1,1)};
+  \node[font=\scriptsize, bookaccent, anchor=north west]
+    at (axis cs:1.45,0.95) {$\Lag(\,\cdot\,,-1)$};
+  \node[font=\scriptsize, bookexample, anchor=south east]
+    at (axis cs:2.2,1.5) {$\Lag_\rho(\,\cdot\,,-1)$};
+\end{axis}
+\end{tikzpicture}
+\caption{The Lagrangian (blue) and the augmented Lagrangian with
+$\rho=\frac12$ (orange) of \cref{splitting:ex:multipliers}, as
+functions of $x$. Left, for $\nu=-\frac12$: both have their minimizer
+at $x=0$ (black dots). Right, for $\nu=\nu_\star=-1$: the Lagrangian is
+constant on $x\ge0$ and does not single out the solution; the augmented
+Lagrangian has the single minimizer $x=1$ (black dot), the solution.}
+\label{splitting:fig:multipliers}
+\end{figure}
+
+\begin{pitfall}[The points $x_k$ need not converge]
+\pagelabel{splitting:pit:multipliers}
+\Cref{splitting:thm:multipliers} proves that the residuals and the
+values converge, and that the multipliers converge. It does not say
+that the points $x_k$ converge, and they may not. On $\R^2$, take
+$f=0$ and the constraint $[x]_1=1$: every point $(1,s)$ is a solution.
+For a multiplier $\nu_k$, the augmented Lagrangian
+$\nu_k([x]_1-1)+\frac\rho2([x]_1-1)^2$ does not depend on $[x]_2$: its
+minimizers are the points $(1-\frac{\nu_k}\rho,\,s)$, $s\in\R$. A
+method that returns the minimizer with $s=k$ at the iteration $k$
+satisfies every hypothesis of the theorem, and its points $x_k$ go to
+infinity. When the minimizer of the augmented Lagrangian is not
+unique, the theorem controls only what the constraint and the cost
+see.
+\end{pitfall}
+
+% =====================================================================
+\section{The alternating direction method of multipliers}
+\label{splitting:sec:admm}
+% =====================================================================
+
+The method of multipliers has lost what made dual ascent attractive:
+its first step minimizes a function in which everything is coupled.
+The alternating direction method of multipliers, ADMM for short, gets
+the decomposition back for a cost with \emph{two} parts. The problem is
+\begin{equation}
+\label{splitting:eq:two-blocks}
+  \text{minimize } f(x)+h(z)\quad\text{over }(x,z)\in\R^n\times\R^d
+  \quad\text{subject to}\quad Ax+Bz=c ,
+\end{equation}
+where $f:\R^n\to\Rx$ and $h:\R^d\to\Rx$ are proper convex functions,
+$A$ is a real $q\times n$ matrix, $B$ a real $q\times d$ matrix and
+$c\in\R^q$. Three situations lead to this form.
+\begin{itemize}
+  \item \emph{A sum of two functions of the same variable.} To
+        minimize $f(x)+h(x)$, give $h$ a copy $z$ of the variable and
+        ask that $x-z=0$: $A=I$, $B=-I$, $c=0$.
+  \item \emph{A function of $Mx$.} To minimize $f(x)+h(Mx)$ with a
+        matrix $M$, the problem of \cref{conic:def:fenchel}, put
+        $z=Mx$: $A=M$, $B=-I$, $c=0$.
+  \item \emph{A constraint.} To minimize $f$ over a closed convex set
+        $X$, take $h=\chf X$ and $x-z=0$.
+\end{itemize}
+The problem \eqref{splitting:eq:two-blocks} is a convex problem in the
+sense of \cref{lagrangian:def:problem}: the variable is the pair
+$(x,z)\in\R^{n+d}$, the cost $(x,z)\mapsto f(x)+h(z)$ is proper and
+convex with the domain $\dom f\times\dom h$, there is no inequality
+constraint, and the $q$ equality constraints have the matrix
+$(A\ \ B)$. Its Lagrangian and, for $\rho>0$, its augmented Lagrangian
+(\cref{splitting:def:augmented}) are, for
+$(x,z)\in\dom f\times\dom h$ and $\nu\in\R^q$,
+\begin{align*}
+  \Lag(x,z,\nu)&=f(x)+h(z)+\inner\nu{Ax+Bz-c},\\
+  \Lag_\rho(x,z,\nu)&=f(x)+h(z)+\inner\nu{Ax+Bz-c}
+  +\frac\rho2\norm{Ax+Bz-c}^2 .
+\end{align*}
+The method of multipliers would minimize $\Lag_\rho(x,z,\nu_k)$ over
+the pair $(x,z)$. ADMM replaces this joint minimization by \emph{one}
+sweep of alternating minimization: first in $x$ with $z$ fixed, then
+in $z$ with the new $x$ fixed. In each of the two minimizations only
+one of the functions $f$, $h$ appears.
+
+\bookroom{15\baselineskip}
+\begin{definition}[ADMM]
+\label{splitting:def:admm}
+Let $f$, $h$, $A$, $B$, $c$ be as in \eqref{splitting:eq:two-blocks}
+and let $\rho>0$. The \emph{alternating direction method of
+multipliers} with the penalty parameter $\rho$ and the starting points
+$z_0\in\R^d$ and $\nu_0\in\R^q$ computes, for $k=0,1,2,\dots$,
+\begin{equation}
+\label{splitting:eq:admm}
+\begin{aligned}
+  x_{k+1}&=\text{a minimizer over $\dom f$ of }
+  x\mapsto f(x)+\inner{\nu_k}{Ax}+\frac\rho2\norm{Ax+Bz_k-c}^2,\\
+  z_{k+1}&=\text{a minimizer over $\dom h$ of }
+  z\mapsto h(z)+\inner{\nu_k}{Bz}+\frac\rho2\norm{Ax_{k+1}+Bz-c}^2,\\
+  \nu_{k+1}&=\nu_k+\rho\,(Ax_{k+1}+Bz_{k+1}-c) .
+\end{aligned}
+\end{equation}
+The method is \emph{well defined} if each of the two functions has at
+least one minimizer at every iteration. The vector
+$r_k=Ax_k+Bz_k-c$, $k\ge1$, is the \emph{primal residual}.
+\end{definition}
+
+The function minimized in the first line is
+$x\mapsto\Lag_\rho(x,z_k,\nu_k)$ without the terms that do not depend
+on $x$, and the function of the second line is
+$z\mapsto\Lag_\rho(x_{k+1},z,\nu_k)$ without the terms that do not
+depend on $z$.
+
+\begin{example}[One iteration, with two real variables]
+\label{splitting:ex:admm-first}
+Minimize $\frac12(x-3)^2+\frac12(z+1)^2$ subject to $x-z=0$: here
+$n=d=q=1$, $f(x)=\frac12(x-3)^2$, $h(z)=\frac12(z+1)^2$, $A=1$, $B=-1$,
+$c=0$. On the line $x=z$ the cost is $\frac12(x-3)^2+\frac12(x+1)^2$,
+with derivative $2x-2$: the solution is $\xs=z_\star=1$, and
+$p_\star=2+2=4$. Take $\rho=1$, $z_0=-1$, $\nu_0=0$.
+\begin{itemize}
+  \item \emph{Step in $x$.} The function
+        $\frac12(x-3)^2+\nu_0x+\frac12(x-z_0)^2$ has the derivative
+        $(x-3)+0+(x+1)=2x-2$: $x_1=1$.
+  \item \emph{Step in $z$.} The function
+        $\frac12(z+1)^2-\nu_0z+\frac12(x_1-z)^2$ has the derivative
+        $(z+1)-0-(1-z)=2z$: $z_1=0$.
+  \item \emph{Multiplier.} $\nu_1=\nu_0+\rho(x_1-z_1)=0+1=1$.
+\end{itemize}
+\Cref{splitting:fig:alternating} shows this iteration in the plane of
+$(x,z)$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.3]
+  \clip (-0.75,-1.55) rectangle (4.3,2.15);
+  \draw[->, black!60] (-0.6,0) -- (4.1,0) node[above left, font=\small]
+    {$x$};
+  \draw[->, black!60] (0,-1.5) -- (0,2.05) node[below right,
+    font=\small] {$z$};
+  \foreach \t in {2,3} \draw[black!60] (\t,0.04) -- (\t,-0.04)
+    node[below, font=\scriptsize] {$\t$};
+  \draw[black!60] (1,0.04) -- (1,-0.04);
+  \foreach \t in {-1,1} \draw[black!60] (0.04,\t) -- (-0.04,\t)
+    node[left, font=\scriptsize] {$\t$};
+  \draw[black!45, dashed] (-0.7,-0.7) -- (2.1,2.1);
+  \node[black!55, font=\scriptsize, anchor=east] at (1.8,1.93)
+    {$x=z$};
+  \begin{scope}[rotate around={45:(1.6667,0.3333)}]
+    \draw[black!40] (1.6667,0.3333) ellipse (1.633 and 0.9428);
+    \draw[black!40] (1.6667,0.3333) ellipse (0.8165 and 0.4714);
+  \end{scope}
+  \draw[bookaccent, very thick, -{Stealth[length=2mm]}] (2.6,-1)
+    -- (1.05,-1);
+  \draw[bookaccent, very thick, -{Stealth[length=2mm]}] (1,-1)
+    -- (1,-0.05);
+  \fill[bookaccent] (2.6,-1) circle (1.2pt);
+  \fill[bookaccent] (1,-1) circle (1.2pt);
+  \fill[bookaccent] (1,0) circle (1.2pt);
+  \fill[bookexample] (1.6667,0.3333) circle (1.4pt);
+  \fill (1,1) circle (1.4pt);
+  \node[font=\scriptsize, bookaccent, anchor=north] at (2.75,-1.05)
+    {start, $z=z_0$};
+  \node[font=\scriptsize, bookaccent, anchor=north east] at (1,-1.05)
+    {$(x_1,z_0)$};
+  \node[font=\scriptsize, bookaccent, anchor=south west, inner sep=1pt]
+    at (1.04,0.02) {$(x_1,z_1)$};
+\end{tikzpicture}
+\caption{The iteration of ADMM of \cref{splitting:ex:admm-first}. The
+grey ellipses are level sets of $(x,z)\mapsto\Lag_\rho(x,z,0)$, whose
+minimizer over the pair $(x,z)$ is the orange dot
+$(\frac53,\frac13)$: the method of multipliers would go there. ADMM
+minimizes first in $x$ along the horizontal line $z=z_0$ (first blue
+arrow, to $x_1=1$), then in $z$ along the vertical line $x=x_1$
+(second blue arrow, to $z_1=0$). The solution of the constrained
+problem is the black dot $(1,1)$ on the dashed line $x=z$, which
+touches the larger ellipse there.}
+\label{splitting:fig:alternating}
+\end{figure}
+
+\begin{remark}[The scaled form]
+\label{splitting:rem:scaled}
+For $w,\nu\in\R^q$,
+$\frac\rho2\norm{w+\frac\nu\rho}^2
+=\frac\rho2\norm w^2+\inner\nu w+\frac1{2\rho}\norm\nu^2$. So, with
+$u_k=\frac1\rho\nu_k$, the functions minimized in
+\eqref{splitting:eq:admm} differ only by constants from the functions
+below, and ADMM reads
+\begin{equation}
+\label{splitting:eq:admm-scaled}
+\begin{aligned}
+  x_{k+1}&=\text{a minimizer of }
+  x\mapsto f(x)+\frac\rho2\norm{Ax+Bz_k-c+u_k}^2,\\
+  z_{k+1}&=\text{a minimizer of }
+  z\mapsto h(z)+\frac\rho2\norm{Ax_{k+1}+Bz-c+u_k}^2,\\
+  u_{k+1}&=u_k+Ax_{k+1}+Bz_{k+1}-c .
+\end{aligned}
+\end{equation}
+When $A=I$, the first line is
+$x_{k+1}=\prox_{\gamma f}(c-Bz_k-u_k)$ with $\gamma=\frac1\rho$, by the
+definition of the proximal operator recalled before
+\cref{splitting:thm:multipliers}; when $B=-I$, the second line is
+$z_{k+1}=\prox_{\gamma h}(Ax_{k+1}-c+u_k)$. So for the first situation
+above, $x-z=0$, ADMM needs only the proximal operators of $f$ and of
+$h$, never of their sum. The vector $u_k$ is the running sum of the
+residuals: $u_k=u_0+r_1+\dots+r_k$.
+\end{remark}
+
+\paragraph{When the two steps can be carried out.} The theorem below
+assumes that the method is well defined. This is not automatic, even
+for closed functions and a problem with a solution (see the example
+after the lemma). The next lemma covers most uses.
+
+\begin{lemma}[Existence and uniqueness in one step]
+\label{splitting:lem:subproblem}
+Let $F:\R^n\to\Rx$ be proper, closed and convex, $A$ a real
+$q\times n$ matrix, $w\in\R^q$, $\nu\in\R^q$ and $\rho>0$. Assume that
+$\Ker A=\{0\}$, or that $F$ is strongly convex. Then the function
+\[
+  G(x)=F(x)+\inner\nu{Ax}+\frac\rho2\norm{Ax-w}^2
+\]
+has exactly one minimizer over $\R^n$.
+\end{lemma}
+
+\begin{proof}
+The idea: in both cases $G$ is proper, closed and strongly convex, and
+\cref{functions:thm:strong-min} applies.
+
+\emph{Step 1: the quadratic part.} Let
+$g(x)=\inner\nu{Ax}+\frac\rho2\norm{Ax-w}^2$. As in Step~1 of the
+proof of \cref{splitting:lem:multiplier-step}, $g$ is convex, with
+real values and continuous; so $g$ is closed
+(\cref{functions:lem:closed-continuous}), and $G=F+g$ is proper (its
+domain is $\dom F$), convex and closed
+(\cref{functions:prop:operations}(i)).
+
+\emph{Step 2: if $F$ is $m$-strongly convex.} By
+\cref{functions:prop:strong}, $F-\frac m2\norm\cdot^2$ is convex;
+therefore $G-\frac m2\norm\cdot^2=(F-\frac m2\norm\cdot^2)+g$ is
+convex (\cref{functions:prop:operations}(i)), and $G$ is $m$-strongly
+convex (\cref{functions:prop:strong}).
+
+\emph{Step 3: if $\Ker A=\{0\}$.} The function $x\mapsto\norm{Ax}$ is
+continuous on the unit sphere $\{x:\norm x=1\}$, which is compact;
+therefore, by \acml{Theorem~4.15}, this function has a minimum
+$\alpha$ on the sphere, attained at some $x_1$ with $\norm{x_1}=1$.
+Since $x_1\ne0$ and $\Ker A=\{0\}$, $\alpha=\norm{Ax_1}>0$. For
+$x\ne0$, $\norm{Ax}=\norm x\,\norm{A\frac x{\norm x}}\ge\alpha\norm x$;
+so $\norm{Ax}^2\ge\alpha^2\norm x^2$ for every $x\in\R^n$. Expanding
+the square,
+\[
+  g(x)-\frac{\rho\alpha^2}2\norm x^2
+  =\frac\rho2\,x\tp\bigl(A\tp A-\alpha^2I\bigr)x
+  +\inner{A\tp\nu-\rho A\tp w}x+\frac\rho2\norm w^2 .
+\]
+The symmetric matrix $A\tp A-\alpha^2I$ is positive semidefinite,
+because $x\tp(A\tp A-\alpha^2I)x=\norm{Ax}^2-\alpha^2\norm x^2\ge0$;
+therefore, by \cref{functions:ex:hessians}(i), the function
+$g-\frac{\rho\alpha^2}2\norm\cdot^2$ is convex. Hence
+$G-\frac{\rho\alpha^2}2\norm\cdot^2=F+(g-\frac{\rho\alpha^2}2
+\norm\cdot^2)$ is convex, and $G$ is $\rho\alpha^2$-strongly convex
+(\cref{functions:prop:strong}).
+
+\emph{Step 4: conclusion.} In both cases $G$ is proper, closed and
+strongly convex; therefore, by \cref{functions:thm:strong-min}, $G$
+has exactly one minimizer.
+\end{proof}
+
+\begin{example*}[The lemma with numbers]
+\pagelabel{splitting:ex:subproblem}
+On $\R$ take $F(x)=\abs x$, which is not strongly convex, and $A=1$,
+so that $\Ker A=\{0\}$; let $\rho=1$, $\nu=1$ and $w=3$. Then
+$G(x)=\abs x+x+\frac12(x-3)^2=\abs x+\frac12(x-2)^2+\frac52$, because
+$x+\frac12(x-3)^2=\frac12x^2-2x+\frac92=\frac12(x-2)^2+\frac52$. By
+\cref{subgradients:ex:soft}, the minimizer of
+$\abs x+\frac12(x-2)^2$ exists, is unique, and is the
+soft-thresholding $S_1(2)=1$. In the proof, $\alpha=1$ and $G$ is
+$1$-strongly convex.
+\end{example*}
+
+So ADMM is well defined, with unique iterates, when $f$ and $h$ are
+closed and each of the two pairs $(f,A)$, $(h,B)$ satisfies the
+hypothesis of the lemma: apply the lemma to $F=f$ with $w=c-Bz_k$, and
+to $F=h$ with the matrix $B$ and $w=c-Ax_{k+1}$. For the constraint
+$x-z=0$ both kernels are $\{0\}$.
+
+\bookroom{10\baselineskip}
+\begin{example*}[A step of ADMM without minimizer]
+\pagelabel{splitting:ex:no-minimizer}
+On $\R^2$ let $f(x)=\norm x-[x]_2$, and on $\R$ let
+$h(z)=\frac12z^2$; the constraint is $[x]_1-z=0$, that is,
+$A=(1\ \ 0)$, $B=-1$, $c=0$. The function $f$ is convex and
+continuous (a norm plus a linear function), hence closed, and
+$f(x)\ge0$ because $[x]_2\le\abs{[x]_2}\le\norm x$; moreover $f(x)=0$
+exactly when $[x]_1=0$ and $[x]_2\ge0$. So $f(x)+h(z)\ge0$ everywhere,
+with the value $0$ at the feasible point $x=(0,0)$, $z=0$: the problem
+has a solution and $p_\star=0$. Now run ADMM from $z_0=1$ and
+$\nu_0=0$. The first step minimizes
+\[
+  x\mapsto f(x)+\frac\rho2\bigl([x]_1-1\bigr)^2 .
+\]
+This function is positive at every point: the value $0$ would require
+$[x]_1=1$ and $f(x)=0$, hence $[x]_1=0$. But its infimum is $0$: at
+the points $x=(1,s)$,
+$f(1,s)=\sqrt{1+s^2}-s=\frac1{\sqrt{1+s^2}+s}$, which tends to $0$ as
+$s\to+\infty$. The infimum is not attained, and ADMM cannot make its
+first step. Here $\Ker A$ is the line $\{(0,s):s\in\R\}$ and $f$ is
+not strongly convex: neither hypothesis of
+\cref{splitting:lem:subproblem} holds.
+\end{example*}
+
+\paragraph{Saddle points.} The convergence theorem is stated with a
+saddle point of the Lagrangian (\cref{lagrangian:def:saddle}): a
+triple $(\xs,z_\star,\nu_\star)\in\dom f\times\dom h\times\R^q$ with
+\begin{equation}
+\label{splitting:eq:saddle}
+  \Lag(\xs,z_\star,\nu)\le\Lag(\xs,z_\star,\nu_\star)
+  \le\Lag(x,z,\nu_\star)\qquad
+  \text{for all }(x,z)\in\dom f\times\dom h,\ \nu\in\R^q .
+\end{equation}
+By \cref{lagrangian:thm:saddle}, $(\xs,z_\star,\nu_\star)$ is a saddle
+point if and only if $(\xs,z_\star)$ is a solution of
+\eqref{splitting:eq:two-blocks} and $\nu_\star$ is a Lagrange
+multiplier; in this case
+\begin{equation}
+\label{splitting:eq:saddle-facts}
+  A\xs+Bz_\star=c\qquad\text{and}\qquad
+  \Lag(\xs,z_\star,\nu_\star)=f(\xs)+h(z_\star)=p_\star .
+\end{equation}
+
+\begin{remark}[When a saddle point exists]
+\label{splitting:rem:saddle-exists}
+A saddle point exists if the problem \eqref{splitting:eq:two-blocks}
+has a solution and if there are $\tilde x\in\ri\dom f$ and
+$\tilde z\in\ri\dom h$ with $A\tilde x+B\tilde z=c$. Indeed
+$\ri(\dom f\times\dom h)=\ri\dom f\times\ri\dom h$
+(\cref{sets:prop:ri-operations}), so $(\tilde x,\tilde z)$ is a Slater
+point (\cref{lagrangian:def:slater}); the value $p_\star$ is finite
+because the problem has a solution; therefore, by
+\cref{lagrangian:thm:slater}(i), the problem has a Lagrange
+multiplier $\nu_\star$, and by \cref{lagrangian:thm:saddle} any
+solution $(\xs,z_\star)$ gives the saddle point
+$(\xs,z_\star,\nu_\star)$. When $f$ and $h$ are finite everywhere, the
+second condition only asks that $Ax+Bz=c$ has a solution.
+\end{remark}
+
+\bookroom{10\baselineskip}
+\begin{lemma}[Optimality conditions of one iteration]
+\label{splitting:lem:admm-step}
+Let $f$, $h$ be proper convex functions, and let $x_{k+1}$, $z_{k+1}$,
+$\nu_{k+1}$ be computed from $z_k$, $\nu_k$ by one iteration of
+\eqref{splitting:eq:admm}, $k\ge0$. Put $r_{k+1}=Ax_{k+1}+Bz_{k+1}-c$
+and
+\[
+  s_{k+1}=\rho\,A\tp B\,(z_{k+1}-z_k)\in\R^n .
+\]
+Then
+\[
+  -A\tp\nu_{k+1}+s_{k+1}\in\subd f(x_{k+1})\qquad\text{and}\qquad
+  -B\tp\nu_{k+1}\in\subd h(z_{k+1}) .
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: the step in $z$.} Let
+$g(z)=\inner{\nu_k}{Bz}+\frac\rho2\norm{Ax_{k+1}+Bz-c}^2$; as in
+Step~1 of the proof of \cref{splitting:lem:multiplier-step}, $g$ is
+convex, with real values, differentiable, and
+$\nabla g(z)=B\tp\nu_k+\rho B\tp(Ax_{k+1}+Bz-c)$. The point $z_{k+1}$
+minimizes $h+g$ over $\R^d$; therefore, by Fermat's rule
+(\cref{subgradients:prop:optimality}) and the sum rule
+(\cref{subgradients:thm:sum}(ii), which applies because
+$\dom g=\R^d$ and $\ri\dom h\ne\varnothing$,
+\cref{sets:thm:ri-nonempty}), with
+$\subd g(z_{k+1})=\{\nabla g(z_{k+1})\}$
+(\cref{subgradients:prop:differentiable}(i)),
+\[
+  0\in\subd h(z_{k+1})+B\tp\nu_k+\rho B\tp r_{k+1}
+  =\subd h(z_{k+1})+B\tp(\nu_k+\rho r_{k+1})
+  =\subd h(z_{k+1})+B\tp\nu_{k+1} .
+\]
+\emph{Step 2: the step in $x$.} In the same way, with
+$g(x)=\inner{\nu_k}{Ax}+\frac\rho2\norm{Ax+Bz_k-c}^2$ and
+$\nabla g(x)=A\tp\nu_k+\rho A\tp(Ax+Bz_k-c)$,
+\[
+  0\in\subd f(x_{k+1})+A\tp\bigl(\nu_k+\rho(Ax_{k+1}+Bz_k-c)\bigr).
+\]
+Here the residual is taken with the old point $z_k$. Since
+$Ax_{k+1}+Bz_k-c=r_{k+1}-B(z_{k+1}-z_k)$ and
+$\nu_k+\rho r_{k+1}=\nu_{k+1}$,
+\[
+  \nu_k+\rho(Ax_{k+1}+Bz_k-c)=\nu_{k+1}-\rho B(z_{k+1}-z_k),
+\]
+so $0\in\subd f(x_{k+1})+A\tp\nu_{k+1}-s_{k+1}$.
+\end{proof}
+
+\begin{example*}[The lemma on one iteration]
+\pagelabel{splitting:ex:admm-step}
+In \cref{splitting:ex:admm-first}: $x_1=1$, $z_1=0$, $\nu_1=1$,
+$z_0=-1$, and $A\tp B=-1$, so
+$s_1=\rho A\tp B(z_1-z_0)=-(0-(-1))=-1$. The functions are
+differentiable, with $\subd f(x_1)=\{x_1-3\}=\{-2\}$ and
+$\subd h(z_1)=\{z_1+1\}=\{1\}$. Indeed
+$-A\tp\nu_1+s_1=-1-1=-2$ and $-B\tp\nu_1=1$. Without the vector $s_1$
+the first inclusion would be false: $-A\tp\nu_1=-1\ne-2$.
+\end{example*}
+
+Compare with \cref{splitting:lem:multiplier-step}(i): for the method
+of multipliers both inclusions would hold without the vector
+$s_{k+1}$. This vector measures what is lost by minimizing in $x$
+before $z$ is updated; it is called the \emph{dual residual}, and it
+vanishes when $z$ stops moving.
+
+\bookroom{18\baselineskip}
+\begin{theorem}[Convergence of ADMM]
+\label{splitting:thm:admm}
+Let $f:\R^n\to\Rx$ and $h:\R^d\to\Rx$ be proper, closed and convex,
+$A$ a real $q\times n$ matrix, $B$ a real $q\times d$ matrix,
+$c\in\R^q$ and $\rho>0$. Assume that the Lagrangian of the problem
+\eqref{splitting:eq:two-blocks} has a saddle point
+$(\xs,z_\star,\nu_\star)$, and that ADMM
+\eqref{splitting:eq:admm}, started at $z_0\in\R^d$ and
+$\nu_0\in\R^q$, is well defined. For $k\ge0$ let
+\[
+  V_k=\frac1\rho\norm{\nu_k-\nu_\star}^2
+  +\rho\,\norm{B(z_k-z_\star)}^2,
+\]
+and for $k\ge1$ let $r_k=Ax_k+Bz_k-c$ and $F_k=f(x_k)+h(z_k)$.
+\begin{enumerate}
+  \item \emph{A decreasing quantity.} For every $k\ge0$,
+        $V_{k+1}\le V_k-\rho\norm{Ax_{k+1}+Bz_k-c}^2$, and for every
+        $k\ge1$,
+        \[
+          V_{k+1}\le V_k-\rho\norm{r_{k+1}}^2
+          -\rho\norm{B(z_{k+1}-z_k)}^2 .
+        \]
+  \item \emph{Residuals.} For every $K\ge1$,
+        \[
+          \sum_{k=1}^K\Bigl(\norm{r_{k+1}}^2
+          +\norm{B(z_{k+1}-z_k)}^2\Bigr)\le\frac{V_0}\rho,
+          \qquad
+          \min_{1\le k\le K}\Bigl(\norm{r_{k+1}}^2
+          +\norm{B(z_{k+1}-z_k)}^2\Bigr)\le\frac{V_0}{\rho K} .
+        \]
+        Consequently $r_k\to0$ and $B(z_{k+1}-z_k)\to0$ as
+        $k\to\infty$.
+  \item \emph{Values.} For every $k\ge0$,
+        \begin{align*}
+          F_{k+1}-p_\star&\ge-\norm{\nu_\star}\norm{r_{k+1}},\\
+          F_{k+1}-p_\star&\le
+          \norm{\nu_{k+1}}\norm{r_{k+1}}
+          +\rho\norm{B(z_{k+1}-z_k)}\Bigl(\norm{r_{k+1}}
+          +\norm{B(z_{k+1}-z_\star)}\Bigr),
+        \end{align*}
+        with $\norm{\nu_{k+1}}\le\norm{\nu_\star}+\sqrt{\rho V_0}$ and
+        $\norm{B(z_{k+1}-z_\star)}\le\sqrt{V_0/\rho}$. Consequently
+        $F_k\to p_\star$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The idea: the saddle point gives a lower bound of the values $F_{k+1}$
+and the optimality conditions of the two steps give an upper bound.
+Adding the two bounds, the values cancel and an inequality between
+inner products remains; written with squares, this inequality says that
+$V_k$ decreases, by an amount that controls the residuals. Throughout,
+$k\ge0$ and $\Delta_{k+1}=B(z_{k+1}-z_k)\in\R^q$.
+
+\emph{Step 1: a lower bound of the value.} The points $x_{k+1}$ and
+$z_{k+1}$ are in $\dom f$ and $\dom h$. By the right inequality of
+\eqref{splitting:eq:saddle} at $(x,z)=(x_{k+1},z_{k+1})$ and by
+\eqref{splitting:eq:saddle-facts},
+\begin{equation}
+\label{splitting:eq:admm-lower}
+  p_\star=\Lag(\xs,z_\star,\nu_\star)
+  \le\Lag(x_{k+1},z_{k+1},\nu_\star)
+  =F_{k+1}+\inner{\nu_\star}{r_{k+1}} .
+\end{equation}
+
+\emph{Step 2: an upper bound of the value.} By
+\cref{splitting:lem:admm-step} and the definition of a subgradient,
+applied at the points $\xs$ and $z_\star$,
+\begin{align*}
+  f(\xs)&\ge f(x_{k+1})+\inner{-A\tp\nu_{k+1}+s_{k+1}}{\xs-x_{k+1}},\\
+  h(z_\star)&\ge h(z_{k+1})+\inner{-B\tp\nu_{k+1}}{z_\star-z_{k+1}} .
+\end{align*}
+Add the two lines. The left sides add up to $p_\star$, by
+\eqref{splitting:eq:saddle-facts}, and
+$\inner{A\tp\nu}{x}=\inner\nu{Ax}$,
+$\inner{B\tp\nu}{z}=\inner\nu{Bz}$:
+\[
+  p_\star\ge F_{k+1}
+  -\inner{\nu_{k+1}}{A(\xs-x_{k+1})+B(z_\star-z_{k+1})}
+  +\inner{s_{k+1}}{\xs-x_{k+1}} .
+\]
+Since $A\xs+Bz_\star=c$ and $Ax_{k+1}+Bz_{k+1}=c+r_{k+1}$, the first
+inner product is $\inner{\nu_{k+1}}{-r_{k+1}}$. For the second one,
+$\inner{s_{k+1}}{\xs-x_{k+1}}
+=\rho\inner{\Delta_{k+1}}{A(\xs-x_{k+1})}$, and
+\[
+  A(\xs-x_{k+1})=(c-Bz_\star)-(c+r_{k+1}-Bz_{k+1})
+  =-r_{k+1}+B(z_{k+1}-z_\star).
+\]
+Hence
+$p_\star\ge F_{k+1}+\inner{\nu_{k+1}}{r_{k+1}}
+-\rho\inner{\Delta_{k+1}}{r_{k+1}}
++\rho\inner{\Delta_{k+1}}{B(z_{k+1}-z_\star)}$, that is,
+\begin{equation}
+\label{splitting:eq:admm-upper}
+  F_{k+1}-p_\star\le-\inner{\nu_{k+1}}{r_{k+1}}
+  +\rho\inner{\Delta_{k+1}}{r_{k+1}}
+  -\rho\inner{\Delta_{k+1}}{B(z_{k+1}-z_\star)} .
+\end{equation}
+
+\emph{Step 3: the values cancel.} By \eqref{splitting:eq:admm-lower},
+$0\le F_{k+1}-p_\star+\inner{\nu_\star}{r_{k+1}}$. Replacing
+$F_{k+1}-p_\star$ by the larger right side of
+\eqref{splitting:eq:admm-upper} and multiplying by $2$,
+\begin{equation}
+\label{splitting:eq:admm-inner}
+  2\inner{\nu_{k+1}-\nu_\star}{r_{k+1}}
+  -2\rho\inner{\Delta_{k+1}}{r_{k+1}}
+  +2\rho\inner{\Delta_{k+1}}{B(z_{k+1}-z_\star)}\le0 .
+\end{equation}
+
+\emph{Step 4: from inner products to squares.} We use the identity,
+valid for vectors $a$, $\tilde a$, $e$ of the same space,
+\begin{equation}
+\label{splitting:eq:three-points}
+  2\inner{a-\tilde a}{a-e}
+  =\norm{a-e}^2-\norm{\tilde a-e}^2+\norm{a-\tilde a}^2 ,
+\end{equation}
+which follows from
+$\norm{\tilde a-e}^2=\norm{(a-e)-(a-\tilde a)}^2
+=\norm{a-e}^2-2\inner{a-e}{a-\tilde a}+\norm{a-\tilde a}^2$.
+
+\emph{First term of \eqref{splitting:eq:admm-inner}.} Since
+$r_{k+1}=\frac1\rho(\nu_{k+1}-\nu_k)$, the identity with
+$a=\nu_{k+1}$, $\tilde a=\nu_k$, $e=\nu_\star$ gives
+\[
+  2\inner{\nu_{k+1}-\nu_\star}{r_{k+1}}
+  =\frac1\rho\Bigl(\norm{\nu_{k+1}-\nu_\star}^2
+  -\norm{\nu_k-\nu_\star}^2\Bigr)+\rho\norm{r_{k+1}}^2 ,
+\]
+because
+$\frac1\rho\norm{\nu_{k+1}-\nu_k}^2=\frac1\rho\norm{\rho r_{k+1}}^2
+=\rho\norm{r_{k+1}}^2$.
+
+\emph{Third term.} The identity with $a=Bz_{k+1}$, $\tilde a=Bz_k$,
+$e=Bz_\star$, for which $a-\tilde a=\Delta_{k+1}$, gives
+\[
+  2\rho\inner{\Delta_{k+1}}{B(z_{k+1}-z_\star)}
+  =\rho\Bigl(\norm{B(z_{k+1}-z_\star)}^2
+  -\norm{B(z_k-z_\star)}^2\Bigr)+\rho\norm{\Delta_{k+1}}^2 .
+\]
+Inserting both in \eqref{splitting:eq:admm-inner} and recognizing
+$V_{k+1}$ and $V_k$,
+\[
+  V_{k+1}-V_k+\rho\Bigl(\norm{r_{k+1}}^2
+  -2\inner{\Delta_{k+1}}{r_{k+1}}+\norm{\Delta_{k+1}}^2\Bigr)\le0 .
+\]
+The bracket is $\norm{r_{k+1}-\Delta_{k+1}}^2$, so
+$V_{k+1}\le V_k-\rho\norm{r_{k+1}-\Delta_{k+1}}^2$.
+Since $r_{k+1}-\Delta_{k+1}=Ax_{k+1}+Bz_k-c$, this is the first
+inequality of (i).
+
+\emph{Step 5: the cross term has a sign, for $k\ge1$.} Let $k\ge1$. By
+\cref{splitting:lem:admm-step}, applied to the iterations that
+produced $z_{k+1}$ and $z_k$,
+$-B\tp\nu_{k+1}\in\subd h(z_{k+1})$ and
+$-B\tp\nu_k\in\subd h(z_k)$. The subdifferential is monotone
+(\cref{subgradients:prop:monotone}):
+\[
+  0\le\inner{-B\tp\nu_{k+1}+B\tp\nu_k}{z_{k+1}-z_k}
+  =-\inner{\nu_{k+1}-\nu_k}{B(z_{k+1}-z_k)}
+  =-\rho\inner{r_{k+1}}{\Delta_{k+1}} .
+\]
+So $\inner{r_{k+1}}{\Delta_{k+1}}\le0$, and
+$\norm{r_{k+1}-\Delta_{k+1}}^2
+=\norm{r_{k+1}}^2-2\inner{r_{k+1}}{\Delta_{k+1}}
++\norm{\Delta_{k+1}}^2\ge\norm{r_{k+1}}^2+\norm{\Delta_{k+1}}^2$. With
+Step~4 this gives the second inequality of (i). (For $k=0$ the point
+$z_0$ is arbitrary and satisfies no optimality condition; this is why
+the second inequality starts at $k=1$.)
+
+\emph{Step 6: (ii).} Summing the second inequality of (i) for
+$k=1,\dots,K$, the terms $V_k$ telescope:
+\[
+  \rho\sum_{k=1}^K\Bigl(\norm{r_{k+1}}^2+\norm{\Delta_{k+1}}^2\Bigr)
+  \le V_1-V_{K+1}\le V_1\le V_0,
+\]
+where $V_{K+1}\ge0$, and $V_1\le V_0$ by the first inequality of (i).
+The smallest of the $K$ terms of the sum is at most their average,
+which is at most $\frac{V_0}{\rho K}$. The partial sums of the series
+$\sum_k(\norm{r_{k+1}}^2+\norm{\Delta_{k+1}}^2)$ of non-negative terms
+are bounded by $\frac{V_0}\rho$, so the series converges
+(\realan{Theorem~3.15}) and its terms tend to $0$
+(\realan{Theorem~4.4}): $r_k\to0$ and $\Delta_k\to0$.
+
+\emph{Step 7: (iii).} The lower bound is
+\eqref{splitting:eq:admm-lower} with the Cauchy--Schwarz inequality:
+$F_{k+1}-p_\star\ge-\inner{\nu_\star}{r_{k+1}}
+\ge-\norm{\nu_\star}\norm{r_{k+1}}$. The upper bound is
+\eqref{splitting:eq:admm-upper} with the Cauchy--Schwarz inequality
+applied to each of the three inner products. By (i), $V_{k+1}\le V_0$;
+each of the two terms of $V_{k+1}$ is non-negative, so
+$\frac1\rho\norm{\nu_{k+1}-\nu_\star}^2\le V_0$ and
+$\rho\norm{B(z_{k+1}-z_\star)}^2\le V_0$, which gives
+$\norm{\nu_{k+1}}\le\norm{\nu_\star}+\norm{\nu_{k+1}-\nu_\star}
+\le\norm{\nu_\star}+\sqrt{\rho V_0}$ and
+$\norm{B(z_{k+1}-z_\star)}\le\sqrt{V_0/\rho}$. In the two bounds of
+$F_{k+1}-p_\star$, the factors $\norm{r_{k+1}}$ and
+$\norm{\Delta_{k+1}}$ tend to $0$ by (ii) and the other factors are
+bounded; hence $F_k\to p_\star$.
+\end{proof}
+
+\begin{example*}[The theorem on two iterations]
+\pagelabel{splitting:ex:admm-two}
+In \cref{splitting:ex:admm-first}, the solution is $\xs=z_\star=1$;
+with $\nu_\star=2$, the function
+$\Lag(x,z,2)=\frac12(x-3)^2+\frac12(z+1)^2+2(x-z)$ has the partial
+derivatives $(x-3)+2$ and $(z+1)-2$, which vanish at $(1,1)$: so
+$(1,1)$ minimizes the convex function $\Lag(\,\cdot\,,\cdot\,,2)$
+(\cref{functions:thm:local-global}(iv)); and
+$\Lag(1,1,\nu)=4$ for every $\nu$, because $1-1=0$. Hence $(1,1,2)$ is
+a saddle point. The second iteration gives, by the same computations as
+the first, $x_2=\frac12(3+z_1-\nu_1)=1$,
+$z_2=\frac12(-1+\nu_1+x_2)=\frac12$ and
+$\nu_2=1+(1-\frac12)=\frac32$. Here $B=-1$ and $\rho=1$, so
+$V_k=(\nu_k-2)^2+(z_k-1)^2$:
+\[
+  V_0=4+4=8,\qquad V_1=1+1=2,\qquad V_2=\tfrac14+\tfrac14=\tfrac12 .
+\]
+\emph{(i)} For $k=0$: $V_0-\rho(x_1-z_0)^2=8-4=4\ge V_1$. For $k=1$:
+$r_2=x_2-z_2=\frac12$ and $z_2-z_1=\frac12$, so
+$V_1-\rho r_2^2-\rho(z_2-z_1)^2=2-\frac14-\frac14=\frac32\ge V_2$.
+\emph{(ii)} For $K=1$: $r_2^2+(z_2-z_1)^2=\frac12\le\frac{V_0}\rho=8$.
+\emph{(iii)} The values are
+$F_1=\frac12\cdot4+\frac12\cdot1=2.5$ and
+$F_2=\frac12\cdot4+\frac12\cdot\frac94=3.125$, both below $p_\star=4$;
+the lower bound for $k=1$ is
+$F_2-p_\star=-0.875\ge-\abs{\nu_\star}\abs{r_2}=-1$, and the upper
+bound is
+$\abs{\nu_2}\abs{r_2}+\rho\abs{z_2-z_1}\bigl(\abs{r_2}
++\abs{z_2-z_\star}\bigr)=\frac34+\frac12\cdot1=1.25$.
+\end{example*}
+
+\begin{pitfall}[What the theorem does not say]
+\pagelabel{splitting:pit:admm}
+\emph{The values are not above $p_\star$.} The points $(x_k,z_k)$ are
+in general not feasible, so $F_k$ can be smaller than $p_\star$; only
+$F_k+\norm{\nu_\star}\norm{r_k}\ge p_\star$ holds. In
+\cref{splitting:ex:scalar-lasso} below, $F_1=1.625<p_\star=2.5$. A
+small value $F_k$ means nothing as long as the residual $r_k$ is not
+small.
+
+\emph{No rate for the last iterate.} Part (ii) bounds the
+\emph{smallest} of the first $K$ residual terms by $\frac{V_0}{\rho
+K}$, not the term of index $K$.
+
+\emph{No convergence of the points.} The theorem bounds
+$\norm{\nu_k-\nu_\star}$ and $\norm{B(z_k-z_\star)}$ by constants, and
+proves that $r_k$ and $B(z_{k+1}-z_k)$ tend to $0$. Nothing in it says
+that $(x_k)$, $(z_k)$ or $(\nu_k)$ converge, and $(x_k)$ may not. Take
+$f=0$ on $\R^2$, $h(z)=\frac12(z-1)^2$ on $\R$ and the constraint
+$[x]_1-z=0$. The first line of \eqref{splitting:eq:admm} minimizes
+$\nu_k[x]_1+\frac\rho2([x]_1-z_k)^2$, which does not depend on
+$[x]_2$; a method that returns the minimizer with $[x]_2=k$ at the
+iteration $k$ satisfies every hypothesis, and $\norm{x_k}\to\infty$.
+The next corollary gives conditions under which the points do
+converge.
+\end{pitfall}
+
+\begin{corollary}[Convergence of the iterates]
+\label{splitting:cor:admm-iterates}
+Under the hypotheses of \cref{splitting:thm:admm}:
+\begin{enumerate}
+  \item if the sequences $(x_k)$ and $(z_k)$ are bounded, then
+        $(\nu_k)$ converges to a Lagrange multiplier $\bar\nu$ of the
+        problem \eqref{splitting:eq:two-blocks}, and the limit of
+        every convergent subsequence of $((x_k,z_k))$ is a solution of
+        this problem;
+  \item if $\Ker A=\{0\}$ and $\Ker B=\{0\}$, then the sequences
+        $(x_k)$ and $(z_k)$ are bounded, and
+        $(x_k,z_k,\nu_k)$ converges to a saddle point of the
+        Lagrangian.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+The idea: a limit of a subsequence satisfies the optimality conditions
+of \cref{splitting:lem:admm-step} with a zero residual, so this limit
+is a saddle point; and the quantity $V_k$ built with \emph{this}
+saddle point decreases and has a subsequence that tends to $0$.
+
+\emph{Step 1: a convergent subsequence, under (i).} By
+\cref{splitting:thm:admm}(i), $\frac1\rho\norm{\nu_k-\nu_\star}^2\le
+V_k\le V_0$, so $(\nu_k)$ is bounded. If $(x_k)$ and $(z_k)$ are
+bounded, the sequence $((x_k,z_k,\nu_k))$ is bounded in
+$\R^n\times\R^d\times\R^q$; therefore, by the Bolzano--Weierstrass
+theorem (\acml{Theorem~4.17}), a subsequence
+$((x_{k_j},z_{k_j},\nu_{k_j}))$, with $k_j\ge1$, converges to a point
+$(\bar x,\bar z,\bar\nu)$.
+
+\emph{Step 2: the limit is a saddle point.} By
+\cref{splitting:thm:admm}(ii),
+$A\bar x+B\bar z-c=\lim_jr_{k_j}=0$. By
+\cref{splitting:lem:admm-step}, for every $j$,
+\[
+  -A\tp\nu_{k_j}+s_{k_j}\in\subd f(x_{k_j}),\qquad
+  -B\tp\nu_{k_j}\in\subd h(z_{k_j}),
+\]
+and $s_{k_j}=\rho A\tp B(z_{k_j}-z_{k_j-1})\to0$ by
+\cref{splitting:thm:admm}(ii). So
+$-A\tp\nu_{k_j}+s_{k_j}\to-A\tp\bar\nu$ and
+$-B\tp\nu_{k_j}\to-B\tp\bar\nu$. The functions $f$ and $h$ are closed;
+therefore, by \cref{subgradients:prop:closed-graph},
+\[
+  \bar x\in\dom f,\quad -A\tp\bar\nu\in\subd f(\bar x),\qquad
+  \bar z\in\dom h,\quad -B\tp\bar\nu\in\subd h(\bar z) .
+\]
+By the definition of a subgradient, for all
+$(x,z)\in\dom f\times\dom h$,
+\begin{align*}
+  \Lag(x,z,\bar\nu)&=f(x)+h(z)+\inner{\bar\nu}{Ax+Bz-c}\\
+  &\ge f(\bar x)-\inner{\bar\nu}{A(x-\bar x)}
+   +h(\bar z)-\inner{\bar\nu}{B(z-\bar z)}
+   +\inner{\bar\nu}{Ax+Bz-c}\\
+  &=f(\bar x)+h(\bar z)+\inner{\bar\nu}{A\bar x+B\bar z-c}
+  =\Lag(\bar x,\bar z,\bar\nu).
+\end{align*}
+And for every $\nu\in\R^q$,
+$\Lag(\bar x,\bar z,\nu)=f(\bar x)+h(\bar z)+\inner\nu0
+=\Lag(\bar x,\bar z,\bar\nu)$. The two inequalities of
+\eqref{splitting:eq:saddle} hold: $(\bar x,\bar z,\bar\nu)$ is a
+saddle point. By \cref{lagrangian:thm:saddle}, $(\bar x,\bar z)$ is a
+solution and $\bar\nu$ a Lagrange multiplier.
+
+\emph{Step 3: the multipliers converge.} \Cref{splitting:thm:admm}
+holds for every saddle point; apply it with
+$(\bar x,\bar z,\bar\nu)$: the numbers
+\[
+  \bar V_k=\frac1\rho\norm{\nu_k-\bar\nu}^2
+  +\rho\,\norm{B(z_k-\bar z)}^2
+\]
+form a non-increasing sequence. Along the subsequence,
+$\nu_{k_j}\to\bar\nu$ and $z_{k_j}\to\bar z$, so $\bar V_{k_j}\to0$. A
+non-increasing sequence of non-negative numbers converges
+(\realan{Theorem~3.15}), and its limit is the limit of its
+subsequence; hence $\bar V_k\to0$. Consequently
+\[
+  \nu_k\to\bar\nu\qquad\text{and}\qquad B(z_k-\bar z)\to0 .
+\]
+\emph{Step 4: end of the proof of (i).} Let
+$((x_{l_j},z_{l_j}))$ be any convergent subsequence of
+$((x_k,z_k))$, with limit $(\hat x,\hat z)$. By Step~3,
+$\nu_{l_j}\to\bar\nu$. Step~2, applied to the subsequence
+$((x_{l_j},z_{l_j},\nu_{l_j}))$, shows that
+$(\hat x,\hat z,\bar\nu)$ is a saddle point; so $(\hat x,\hat z)$ is a
+solution.
+
+\emph{Step 5: (ii).} Assume $\Ker A=\{0\}$ and $\Ker B=\{0\}$. As in
+Step~3 of the proof of \cref{splitting:lem:subproblem}, there are
+$\alpha>0$ and $\beta>0$ with $\norm{Ax}\ge\alpha\norm x$ for all
+$x\in\R^n$ and $\norm{Bz}\ge\beta\norm z$ for all $z\in\R^d$. By
+\cref{splitting:thm:admm}(iii),
+$\beta\norm{z_k-z_\star}\le\norm{B(z_k-z_\star)}\le\sqrt{V_0/\rho}$
+for $k\ge1$: the sequence $(z_k)$ is bounded. Since
+$A(x_k-\xs)=r_k-B(z_k-z_\star)$ (subtract $A\xs+Bz_\star=c$ from
+$Ax_k+Bz_k=c+r_k$) and $(r_k)$ converges,
+$\alpha\norm{x_k-\xs}\le\norm{r_k}+\norm{B(z_k-z_\star)}$ is bounded:
+the sequence $(x_k)$ is bounded. So Steps~1 to~3 apply. By Step~3,
+$\beta\norm{z_k-\bar z}\le\norm{B(z_k-\bar z)}\to0$, so
+$z_k\to\bar z$; and $A(x_k-\bar x)=r_k-B(z_k-\bar z)\to0$, so
+$\alpha\norm{x_k-\bar x}\le\norm{A(x_k-\bar x)}\to0$ and
+$x_k\to\bar x$. With $\nu_k\to\bar\nu$: the whole sequence converges
+to the saddle point $(\bar x,\bar z,\bar\nu)$.
+\end{proof}
+
+\begin{example*}[Convergence of the iterates, with numbers]
+\pagelabel{splitting:ex:admm-iterates}
+In \cref{splitting:ex:admm-first}, $\Ker A=\Ker B=\{0\}$, so (ii)
+applies. The iterates can be written down. For $k\ge1$,
+\[
+  x_k=1,\qquad z_k=1-2^{-(k-1)},\qquad \nu_k=2-2^{-(k-1)} .
+\]
+This holds for $k=1$ ($x_1=1$, $z_1=0$, $\nu_1=1$). If it holds for
+$k$, then $z_k-\nu_k=-1$ and
+$x_{k+1}=\frac12(3+z_k-\nu_k)=1$;
+$z_{k+1}=\frac12(-1+\nu_k+x_{k+1})=\frac12\nu_k=1-2^{-k}$; and
+$\nu_{k+1}=\nu_k+x_{k+1}-z_{k+1}=2-2^{-(k-1)}+2^{-k}=2-2^{-k}$. So
+$(x_k,z_k,\nu_k)\to(1,1,2)$, the saddle point, and the errors are
+halved at each iteration. The pitfall above gives a problem with
+$\Ker A\ne\{0\}$ where the points $x_k$ do not converge.
+\end{example*}
+
+\paragraph{When to stop.} The theorem gives no computable test: its
+bounds involve the unknown saddle point. But
+\cref{splitting:lem:admm-step} shows that an iterate satisfies the
+optimality conditions of a saddle point up to two vectors that can be
+computed, $r_{k+1}$ and $s_{k+1}$.
+
+\begin{proposition}[Residuals and optimality]
+\label{splitting:prop:admm-stopping}
+Let $f$, $h$ be proper convex functions and consider an iteration
+$k\ge0$ of ADMM \eqref{splitting:eq:admm}, with the primal residual
+$r_{k+1}=Ax_{k+1}+Bz_{k+1}-c$ and the dual residual
+$s_{k+1}=\rho A\tp B(z_{k+1}-z_k)$.
+\begin{enumerate}
+  \item If $r_{k+1}=0$ and $s_{k+1}=0$, then
+        $(x_{k+1},z_{k+1},\nu_{k+1})$ is a saddle point of the
+        Lagrangian: $(x_{k+1},z_{k+1})$ is a solution of
+        \eqref{splitting:eq:two-blocks} and $\nu_{k+1}$ is a Lagrange
+        multiplier.
+  \item Let $(\xs,z_\star)$ be a solution of
+        \eqref{splitting:eq:two-blocks}. Then
+        \[
+          f(x_{k+1})+h(z_{k+1})-p_\star\le
+          \norm{\nu_{k+1}}\,\norm{r_{k+1}}
+          +\norm{s_{k+1}}\,\norm{x_{k+1}-\xs} .
+        \]
+  \item Under the hypotheses of \cref{splitting:thm:admm},
+        $\norm{s_{k+1}}\le\rho\norm A\norm{B(z_{k+1}-z_k)}$, so
+        $s_k\to0$; and
+        $f(x_{k+1})+h(z_{k+1})-p_\star\ge
+        -\norm{\nu_\star}\norm{r_{k+1}}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: (i).} With $r_{k+1}=0$ and $s_{k+1}=0$,
+\cref{splitting:lem:admm-step} gives
+$-A\tp\nu_{k+1}\in\subd f(x_{k+1})$,
+$-B\tp\nu_{k+1}\in\subd h(z_{k+1})$ and $Ax_{k+1}+Bz_{k+1}=c$. These
+are the three facts from which Step~2 of the proof of
+\cref{splitting:cor:admm-iterates} deduced that
+$(\bar x,\bar z,\bar\nu)$ is a saddle point; the same computation,
+with $(x_{k+1},z_{k+1},\nu_{k+1})$ in the place of
+$(\bar x,\bar z,\bar\nu)$, proves (i).
+
+\emph{Step 2: (ii).} By \cref{splitting:lem:admm-step} and the
+definition of a subgradient,
+\begin{align*}
+  f(\xs)&\ge f(x_{k+1})+\inner{-A\tp\nu_{k+1}+s_{k+1}}{\xs-x_{k+1}},\\
+  h(z_\star)&\ge h(z_{k+1})+\inner{-B\tp\nu_{k+1}}{z_\star-z_{k+1}} .
+\end{align*}
+Adding the two lines, with $f(\xs)+h(z_\star)=p_\star$ and
+$A(\xs-x_{k+1})+B(z_\star-z_{k+1})=c-(c+r_{k+1})=-r_{k+1}$,
+\[
+  p_\star\ge f(x_{k+1})+h(z_{k+1})+\inner{\nu_{k+1}}{r_{k+1}}
+  +\inner{s_{k+1}}{\xs-x_{k+1}} .
+\]
+Hence $f(x_{k+1})+h(z_{k+1})-p_\star\le-\inner{\nu_{k+1}}{r_{k+1}}
++\inner{s_{k+1}}{x_{k+1}-\xs}$, and the Cauchy--Schwarz inequality
+gives (ii).
+
+\emph{Step 3: (iii).} By the facts on the operator norm recalled at
+the beginning of the chapter,
+$\norm{s_{k+1}}=\rho\norm{A\tp B(z_{k+1}-z_k)}
+\le\rho\norm A\norm{B(z_{k+1}-z_k)}$, which tends to $0$ by
+\cref{splitting:thm:admm}(ii). The lower bound is
+\cref{splitting:thm:admm}(iii).
+\end{proof}
+
+In practice one stops when $\norm{r_{k+1}}\le\eps_1$ and
+$\norm{s_{k+1}}\le\eps_2$ for two chosen tolerances. If a number $D$
+with $\norm{x_{k+1}-\xs}\le D$ is known (for instance the diameter of
+a bounded set that contains $\dom f$), then (ii) bounds the error of
+the value by $\norm{\nu_{k+1}}\eps_1+D\eps_2$, a number that the method
+can compute.
+
+\begin{example}[The lasso in one variable, by hand]
+\label{splitting:ex:scalar-lasso}
+On $\R$, minimize $\frac12(x-3)^2+\abs x$. By
+\cref{subgradients:ex:soft}, the solution is the soft-thresholding
+$S_1(3)=2$, where, for $\kappa\ge0$ and $s\in\R$,
+\[
+  S_\kappa(s)=s-\kappa\ \text{ if }s>\kappa,\qquad
+  S_\kappa(s)=0\ \text{ if }\abs s\le\kappa,\qquad
+  S_\kappa(s)=s+\kappa\ \text{ if }s<-\kappa
+\]
+is the minimizer of $x\mapsto\frac12(x-s)^2+\kappa\abs x$. The optimal
+value is $p_\star=\frac12(2-3)^2+2=2.5$. Split the cost:
+$f(x)=\frac12(x-3)^2$, $h(z)=\abs z$, with the constraint $x-z=0$.
+
+\emph{The steps, for $\rho=1$.} The first line of
+\eqref{splitting:eq:admm} minimizes
+$\frac12(x-3)^2+\nu_kx+\frac12(x-z_k)^2$; its derivative
+$(x-3)+\nu_k+(x-z_k)$ vanishes at $x_{k+1}=\frac12(3+z_k-\nu_k)$. The
+second line minimizes
+$\abs z-\nu_kz+\frac12(x_{k+1}-z)^2
+=\abs z+\frac12\bigl(z-(x_{k+1}+\nu_k)\bigr)^2+{}$constant, so
+$z_{k+1}=S_1(x_{k+1}+\nu_k)$. Then $\nu_{k+1}=\nu_k+x_{k+1}-z_{k+1}$.
+
+\emph{Three iterations from $z_0=0$, $\nu_0=0$.}
+\begin{itemize}
+  \item $x_1=\frac12(3+0-0)=1.5$,\quad $z_1=S_1(1.5)=0.5$,\quad
+        $\nu_1=0+1.5-0.5=1$.
+  \item $x_2=\frac12(3+0.5-1)=1.25$,\quad $z_2=S_1(2.25)=1.25$,\quad
+        $\nu_2=1+0=1$.
+  \item $x_3=\frac12(3+1.25-1)=1.625$,\quad $z_3=S_1(2.625)=1.625$,\quad
+        $\nu_3=1$.
+\end{itemize}
+From the second iteration on, $\nu_k=1$ and $z_k=x_k$, so
+$x_{k+1}=\frac12(2+x_k)$, that is, $2-x_{k+1}=\frac12(2-x_k)$: the
+error is halved at each iteration, and $x_k\to2$, $z_k\to2$,
+$\nu_k\to1$.
+
+\emph{The saddle point.} Here $A=1$ and $B=-1$. The triple
+$(\xs,z_\star,\nu_\star)=(2,2,1)$ satisfies
+$-A\tp\nu_\star=-1=f'(2)$ and $-B\tp\nu_\star=1\in\subd\abs\cdot(2)
+=\{1\}$, and $\xs-z_\star=0$; as in Step~2 of the proof of
+\cref{splitting:cor:admm-iterates}, these three facts make
+$(2,2,1)$ a saddle point.
+
+\emph{The theorem on these numbers.}
+$V_0=(0-1)^2+(0-2)^2=5$, $V_1=(1-1)^2+(0.5-2)^2=2.25$ and
+$V_2=0+(1.25-2)^2=0.5625$. For $k=0$:
+$V_0-\rho(x_1-z_0)^2=5-1.5^2=2.75\ge V_1$. For $k=1$: $r_2=0$,
+$z_2-z_1=0.75$, and $V_1-0-0.75^2=1.6875\ge V_2$. The values are
+$F_1=\frac12\cdot1.5^2+0.5=1.625$, below $p_\star=2.5$ because
+$(x_1,z_1)$ is not feasible ($r_1=1$), and
+$F_2=\frac12\cdot1.75^2+1.25=2.78125$. The dual residuals are
+$s_1=-(z_1-z_0)=-0.5$ and $s_2=-(z_2-z_1)=-0.75$, and the bound of
+\cref{splitting:prop:admm-stopping}(ii) reads, for $k=1$,
+$F_2-p_\star=0.28125\le\abs{\nu_2}\cdot0+0.75\cdot\abs{1.25-2}=0.5625$.
+\end{example}
+
+\begin{example}[The lasso by ADMM]
+\label{splitting:ex:lasso}
+Let $M$ be a real $N\times n$ matrix, $a\in\R^N$ and $\lambda>0$. The
+\emph{lasso} (studied in \cref{ch:models}) is the problem
+\[
+  \text{minimize }\tfrac12\norm{Mx-a}^2+\lambda\norm x_1
+  \quad\text{over }x\in\R^n,
+\]
+where $\norm x_1=\sum_i\abs{[x]_i}$. Split:
+$f(x)=\frac12\norm{Mx-a}^2$, $h(z)=\lambda\norm z_1$, and $x-z=0$
+($A=I$, $B=-I$, $c=0$).
+
+\emph{The step in $x$.} The function
+$x\mapsto\frac12\norm{Mx-a}^2+\inner{\nu_k}x+\frac\rho2\norm{x-z_k}^2$
+is convex and differentiable, with the gradient
+$M\tp(Mx-a)+\nu_k+\rho(x-z_k)$. The matrix $M\tp M+\rho I$ is
+positive definite, because
+$x\tp(M\tp M+\rho I)x=\norm{Mx}^2+\rho\norm x^2>0$ for $x\ne0$; so
+this matrix is invertible, the gradient vanishes at exactly one point,
+and by \cref{functions:thm:local-global}(iv)
+\[
+  x_{k+1}=(M\tp M+\rho I)^{-1}\bigl(M\tp a+\rho z_k-\nu_k\bigr).
+\]
+\emph{The step in $z$.} Completing the square,
+$\lambda\norm z_1-\inner{\nu_k}z+\frac\rho2\norm{x_{k+1}-z}^2
+=\lambda\norm z_1+\frac\rho2\norm{z-v}^2+{}$constant, with
+$v=x_{k+1}+\frac1\rho\nu_k$. This is a sum over the coordinates of the
+functions
+$\rho\bigl(\frac12([z]_i-[v]_i)^2+\frac\lambda\rho\abs{[z]_i}\bigr)$,
+each minimized by the soft-thresholding of
+\cref{splitting:ex:scalar-lasso} (it is the proximal operator of a
+multiple of $\norm\cdot_1$, \cref{proximal:tab:prox}):
+\[
+  [z_{k+1}]_i=S_{\lambda/\rho}\bigl([x_{k+1}]_i+\tfrac1\rho[\nu_k]_i
+  \bigr)\quad(i=1,\dots,n),\qquad
+  \nu_{k+1}=\nu_k+\rho\,(x_{k+1}-z_{k+1}) .
+\]
+Each iteration solves one linear system, always with the same matrix
+$M\tp M+\rho I$ (which can be factorized once), and thresholds a
+vector. The smooth part and the part with kinks never meet.
+
+\emph{Convergence.} The lasso has a solution: its cost is continuous
+and at least $\lambda\norm x_1$, hence coercive
+(\cref{functions:thm:existence}). Both functions are finite
+everywhere, so a saddle point exists
+(\cref{splitting:rem:saddle-exists}), and $\Ker A=\Ker B=\{0\}$.
+Therefore, by \cref{splitting:lem:subproblem,splitting:thm:admm,%
+splitting:cor:admm-iterates}(ii), ADMM is well defined and
+$(x_k,z_k,\nu_k)$ converges to a saddle point, for every $\rho>0$.
+
+\emph{A run.} \Cref{splitting:fig:lasso} shows ADMM on a problem with
+$N=30$ observations and $n=60$ unknowns, $\lambda=0.1$; the entries of
+$M$ are independent Gaussian numbers, and $a$ is $M$ times a vector
+with five non-zero coordinates, plus a small noise. The reference
+solution, computed by the accelerated proximal gradient method of
+\cref{proximal:thm:fista}, has $\splitLassoNonzero$ non-zero
+coordinates and the value $p_\star=\splitLassoValue$.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=6.2cm, xmode=log, ymode=log,
+    xmin=1, xmax=200, ymin=1e-10, ymax=1e5, xlabel={$K$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={1e-9,1e-6,1e-3,1,1e3}]
+  \addplot[bookpitfall, thick, dashed] table[x=k, y=bound]
+    {figures/splitting-lasso-admm.dat};
+  \addplot[bookaccent, very thick] table[x=k, y=best]
+    {figures/splitting-lasso-admm.dat};
+  \node[font=\scriptsize, bookpitfall, anchor=south west]
+    at (axis cs:1.3,25) {bound $\frac{V_0}{\rho K}$};
+  \node[font=\scriptsize, bookaccent, anchor=west]
+    at (axis cs:1.3,1e-7) {smallest residual term};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=6.2cm, ymode=log,
+    xmin=0, xmax=150, ymin=1e-10, ymax=10, xlabel={iteration $k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={1e-9,1e-7,1e-5,1e-3,1e-1,10}]
+  \addplot[bookexample, very thick] table[x=k, y=gapz]
+    {figures/splitting-lasso-rho-small.dat};
+  \addplot[bookaccent, very thick] table[x=k, y=gapz]
+    {figures/splitting-lasso-rho-mid.dat};
+  \addplot[bookml, very thick] table[x=k, y=gapz]
+    {figures/splitting-lasso-rho-large.dat};
+  \node[font=\scriptsize, bookexample, anchor=south west]
+    at (axis cs:100,3e-6) {$\rho=0.1$};
+  \node[font=\scriptsize, bookaccent, anchor=east]
+    at (axis cs:28,1e-8) {$\rho=1$};
+  \node[font=\scriptsize, bookml, anchor=south west]
+    at (axis cs:100,5e-2) {$\rho=10$};
+\end{axis}
+\end{tikzpicture}
+\caption{ADMM for the lasso of \cref{splitting:ex:lasso}, from
+$z_0=0$ and $\nu_0=0$. Left, for $\rho=1$, with logarithmic scales:
+the smallest of the numbers
+$\norm{r_{k+1}}^2+\norm{z_{k+1}-z_k}^2$, $1\le k\le K$ (blue, drawn as
+long as it is above $10^{-9}$), and the bound $\frac{V_0}{\rho K}$
+of \cref{splitting:thm:admm}(ii) (dashed red), with $V_0=\splitLassoVzero$. Right: the error
+$\frac12\norm{Mz_k-a}^2+\lambda\norm{z_k}_1-p_\star$ of the point
+$z_k$ for three penalty parameters: $\rho=0.1$ (orange), $\rho=1$
+(blue), $\rho=10$ (teal); each curve is drawn as long as the error is
+above $10^{-9}$. The method converges for each $\rho$, at very
+different speeds: after $20$ iterations the errors are
+$\splitLassoGapSmall$, $\splitLassoGapMid$ and
+$\splitLassoGapLarge$.}
+\label{splitting:fig:lasso}
+\end{figure}
+
+The right panel of \cref{splitting:fig:lasso} is a warning: the
+theorem holds for every $\rho>0$, but the speed depends strongly on
+$\rho$, and the best value depends on the problem. A small $\rho$
+barely enforces the constraint and the residual decreases slowly; a
+large $\rho$ enforces the constraint first and the cost decreases
+slowly.
+
+\begin{example}[Consensus]
+\label{splitting:ex:consensus}
+Let $f_1,\dots,f_N:\R^n\to\Rx$ be proper, closed and convex; think of
+$f_i$ as the loss on the data held by a machine $i$. To minimize
+$\sum_{i=1}^Nf_i(x)$, give each machine its own copy
+$x^{(i)}\in\R^n$ of the variable and ask that all the copies be equal
+to a common vector $z\in\R^n$:
+\[
+  \text{minimize }\sum_{i=1}^Nf_i\bigl(x^{(i)}\bigr)\quad
+  \text{subject to}\quad x^{(i)}-z=0\quad(i=1,\dots,N).
+\]
+This is \eqref{splitting:eq:two-blocks} with
+$x=(x^{(1)},\dots,x^{(N)})\in\R^{nN}$,
+$f(x)=\sum_if_i(x^{(i)})$, $h=0$ on $\R^n$, $A=I$, $c=0$, and $B$ the
+matrix with $Bz=-(z,\dots,z)$; the multiplier is
+$\nu=(\nu^{(1)},\dots,\nu^{(N)})$ with $\nu^{(i)}\in\R^n$. Since
+$\norm{Ax+Bz_k}^2=\sum_i\norm{x^{(i)}-z_k}^2$, the function of the
+first line of \eqref{splitting:eq:admm} is a sum of functions of one
+copy each, and the $N$ machines work in parallel:
+\[
+  x^{(i)}_{k+1}=\text{the minimizer of }
+  x\mapsto f_i(x)+\inner{\nu^{(i)}_k}x+\frac\rho2\norm{x-z_k}^2
+  \qquad(i=1,\dots,N).
+\]
+The function of the second line is
+$z\mapsto\sum_i\bigl(-\inner{\nu^{(i)}_k}z
++\frac\rho2\norm{x^{(i)}_{k+1}-z}^2\bigr)$, with gradient
+$\sum_i\bigl(-\nu^{(i)}_k-\rho(x^{(i)}_{k+1}-z)\bigr)$, which vanishes
+at
+\[
+  z_{k+1}=\frac1N\sum_{i=1}^N\Bigl(x^{(i)}_{k+1}
+  +\tfrac1\rho\nu^{(i)}_k\Bigr),\qquad\text{and then}\qquad
+  \nu^{(i)}_{k+1}=\nu^{(i)}_k+\rho\bigl(x^{(i)}_{k+1}-z_{k+1}\bigr).
+\]
+Adding the updates of the multipliers,
+$\sum_i\nu^{(i)}_{k+1}=\sum_i\nu^{(i)}_k+\rho\sum_ix^{(i)}_{k+1}
+-\rho Nz_{k+1}=0$ by the formula for $z_{k+1}$. So from the second
+iteration on, $z_{k+1}$ is simply the \emph{average} of the copies:
+each machine minimizes its own loss plus a penalty that pulls its copy
+towards the average, the average is recomputed, and each price
+$\nu^{(i)}$ accumulates the disagreement of the machine $i$. The data
+never leave the machines.
+
+\emph{With numbers.} Take $n=1$, $N=3$ and
+$f_i(x)=\frac12(x-t_i)^2$ with $t=(1,2,6)$; the minimizer of
+$\sum_i\frac12(x-t_i)^2$ is the mean of the $t_i$, $\xs=3$. Take
+$\rho=1$, $z_0=0$ and $\nu^{(i)}_0=0$. The derivative
+$(x-t_i)+\nu^{(i)}_k+(x-z_k)$ vanishes at
+$x^{(i)}_{k+1}=\frac12\bigl(t_i+z_k-\nu^{(i)}_k\bigr)$.
+\begin{itemize}
+  \item Iteration 1: the copies are $(0.5,\,1,\,3)$, their average is
+        $z_1=1.5$, and the prices become
+        $(0.5-1.5,\,1-1.5,\,3-1.5)=(-1,\,-0.5,\,1.5)$.
+  \item Iteration 2: the copies are
+        $\frac12(1+1.5+1)=1.75$, $\frac12(2+1.5+0.5)=2$ and
+        $\frac12(6+1.5-1.5)=3$; their average is $z_2=2.25$, and the
+        prices become $(-1.5,\,-0.75,\,2.25)$.
+\end{itemize}
+For $k\ge1$ the prices add up to $0$, so the average of the copies is
+$z_{k+1}=\frac12\bigl(\frac{1+2+6}3+z_k\bigr)=\frac12(3+z_k)$: the
+error $3-z_k$ is halved at each iteration ($z_3=\splitConsZThree$,
+$z_4=\splitConsZFour$). The limits are $z=3$, $x^{(i)}=3$ and the
+prices $\nu^{(i)}=-f_i'(3)=t_i-3$, that is, $(-2,-1,3)$: the price of a
+machine is the slope with which the machine would leave the consensus.
+\end{example}
+
+\bookroom{18\baselineskip}
+\Cref{splitting:fig:consensus} shows the copies and the common point
+of this example with numbers, iteration after iteration.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm, height=5.6cm, xmin=0, xmax=12.6, ymin=-0.2,
+    ymax=4.2, xlabel={iteration $k$}, xtick={0,2,4,6,8,10,12},
+    ytick={0,1,2,3,4}, tick label style={font=\scriptsize},
+    label style={font=\small}, legend pos=south east,
+    legend style={font=\scriptsize, draw=black!30}]
+  \addplot[black!45, dashed, forget plot] coordinates {(0,3) (12.6,3)};
+  \addplot[bookaccent, thick, mark=*, mark size=1.2pt]
+    table[x=k, y=x1] {figures/splitting-consensus.dat};
+  \addplot[bookexample, thick, mark=*, mark size=1.2pt]
+    table[x=k, y=x2] {figures/splitting-consensus.dat};
+  \addplot[bookml, thick, mark=*, mark size=1.2pt]
+    table[x=k, y=x3] {figures/splitting-consensus.dat};
+  \addplot[black, very thick, mark=square*, mark size=1.2pt]
+    table[x=k, y=z] {figures/splitting-consensus.dat};
+  \legend{$x^{(1)}_k$,$x^{(2)}_k$,$x^{(3)}_k$,$z_k$}
+\end{axis}
+\end{tikzpicture}
+\caption{Consensus by ADMM (\cref{splitting:ex:consensus}, with
+numbers): the three copies $x^{(1)}_k$ (blue), $x^{(2)}_k$ (orange),
+$x^{(3)}_k$ (teal) and their common target $z_k$ (black squares)
+against the iteration $k$ (the copies are defined from $k=1$ on). All
+converge to the solution $3$ (dashed grey line); the copy of the third
+machine is at $3$ from the first iteration on.}
+\label{splitting:fig:consensus}
+\end{figure}
+
+\bookroom{14\baselineskip}
+\begin{pitfall}[With three blocks, ADMM can diverge]
+\pagelabel{splitting:pit:three-blocks}
+For a cost with three parts,
+$f_1(x^{(1)})+f_2(x^{(2)})+f_3(x^{(3)})$ subject to
+$A_1x^{(1)}+A_2x^{(2)}+A_3x^{(3)}=c$, it is tempting to minimize the
+augmented Lagrangian in $x^{(1)}$, then in $x^{(2)}$, then in
+$x^{(3)}$, and then to update the multiplier.
+\Cref{splitting:thm:admm} does not cover this method, and the method
+can diverge. The following example is due to C.~Chen, B.~He, Y.~Ye and
+X.~Yuan (\emph{The direct extension of ADMM for multi-block convex
+minimization problems is not necessarily convergent}, Mathematical
+Programming 155 (2016), 57--79). Take three real variables, the costs
+$f_1=f_2=f_3=0$, $c=0$ and the columns
+\[
+  A_1=(1,1,1),\qquad A_2=(1,1,2),\qquad A_3=(1,2,2)
+\]
+in $\R^3$. The matrix with these columns has the determinant
+$1\cdot(2-4)-1\cdot(2-2)+1\cdot(2-1)=-1\ne0$, so the only feasible
+point is $x^{(1)}=x^{(2)}=x^{(3)}=0$: this is the solution, and a
+method that works should send the residual
+$r_k=A_1x^{(1)}_k+A_2x^{(2)}_k+A_3x^{(3)}_k$ to $0$. With
+$u=\frac1\rho\nu$ as in \cref{splitting:rem:scaled}, the step in
+$x^{(1)}$ minimizes
+$s\mapsto\norm{A_1s+A_2x^{(2)}_k+A_3x^{(3)}_k+u_k}^2$ over $s\in\R$,
+which gives $x^{(1)}_{k+1}=-\inner{A_1}{A_2x^{(2)}_k+A_3x^{(3)}_k+u_k}
+/\norm{A_1}^2$, and likewise for the two other steps. So the vector
+$(x^{(2)}_k,x^{(3)}_k,u_k)\in\R^5$ is multiplied at each iteration by
+a fixed $5\times5$ matrix $T$, which does not depend on $\rho$.
+
+The script \texttt{tools/splitting\_data.py} computes $T$ in exact
+rational arithmetic. Numerically, the largest modulus of its
+eigenvalues is $\splitThreeRadius$. To have a statement that does not
+rest on rounded eigenvalues, the script also computes, exactly, the
+trace of $T^{\splitThreeCertK}$: it is $\splitThreeCertTrace$ (rounded),
+larger than $5$. The trace of $T^{\splitThreeCertK}$ is the sum of the
+powers $\lambda_i^{\splitThreeCertK}$ of the five complex eigenvalues
+$\lambda_1,\dots,\lambda_5$ of $T$, counted with multiplicity
+(triangular form of a complex matrix, \linalg{Chapter~7}); if all had
+$\abs{\lambda_i}\le1$, the trace would have a modulus at most $5$. So
+$T$ has an eigenvalue $\lambda$ with $\abs\lambda>1$. For an
+eigenvector $v=v_1+\mathrm iv_2$ of $\lambda$, with $v_1,v_2\in\R^5$,
+$\norm{T^kv}=\abs\lambda^k\norm v\to\infty$; since
+$T^kv=T^kv_1+\mathrm iT^kv_2$, the method started at $v_1$ or at $v_2$
+is unbounded. If the
+variables $x^{(2)}$ and $x^{(3)}$ are instead grouped into one block
+$z=(x^{(2)},x^{(3)})\in\R^2$, minimized jointly, the method is ADMM
+with two blocks, and it converges by
+\cref{splitting:cor:admm-iterates}(ii).
+\end{pitfall}
+
+\bookroom{17\baselineskip}
+\Cref{splitting:fig:three-blocks} shows a run of the method with three
+blocks of this pitfall, and a run of the method with two blocks on the
+same problem.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm, height=5.6cm, ymode=log, xmin=0, xmax=400,
+    ymin=1e-7, ymax=1e6, xlabel={iteration $k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={1e-6,1e-3,1,1e3,1e6}]
+  \addplot[bookpitfall, very thick] table[x=k, y=r]
+    {figures/splitting-three.dat};
+  \addplot[bookaccent, very thick] table[x=k, y=r]
+    {figures/splitting-three-two.dat};
+  \node[font=\scriptsize, bookpitfall, anchor=south east]
+    at (axis cs:300,2e3) {three blocks};
+  \node[font=\scriptsize, bookaccent, anchor=south west]
+    at (axis cs:250,3e-4) {two blocks};
+\end{axis}
+\end{tikzpicture}
+\caption{The example of the pitfall ``With three blocks, ADMM can
+diverge'' (p.~\pageref{splitting:pit:three-blocks}), from
+$x^{(2)}_0=x^{(3)}_0=1$ and $\nu_0=0$: the norm $\norm{r_k}$ of the
+residual against the iteration $k$ (every fourth iteration is
+plotted), on a logarithmic scale. With the three variables updated one
+after the other (red), the residual grows and reaches
+$\splitThreeResLast$ after $400$ iterations. With $x^{(2)}$ and
+$x^{(3)}$ grouped into one block (blue), the method is ADMM with two
+blocks and the residual tends to $0$.}
+\label{splitting:fig:three-blocks}
+\end{figure}
+
+% =====================================================================
+\section{The primal--dual method}
+\label{splitting:sec:primal-dual}
+% =====================================================================
+
+Consider the problem of \cref{conic:def:fenchel},
+\begin{equation}
+\label{splitting:eq:composite}
+  \text{minimize } f(x)+h(Mx)\quad\text{over }x\in\R^n ,
+\end{equation}
+where $f:\R^n\to\Rx$ and $h:\R^d\to\Rx$ are proper, closed and convex,
+and $M$ is a real $d\times n$ matrix; its optimal value is
+$p_\star=\inf_x\bigl(f(x)+h(Mx)\bigr)$. ADMM applies after the
+substitution $z=Mx$, but its first step then minimizes
+$f(x)+\inner{\nu_k}{Mx}+\frac\rho2\norm{Mx-z_k}^2$, which requires at
+least the solution of a linear system with the matrix $M\tp M$, and
+may be as hard as the original problem. When $M$ is large (in imaging,
+$M$ maps the pixels of an image to the differences of neighbouring
+pixels) one would like a method that uses $M$ only through products
+$Mx$ and $M\tp y$, and $f$, $h$ only through their proximal operators.
+Such a method exists. It does not work on the dual problem but on a
+saddle function, obtained by writing $h$ as a supremum.
+
+\paragraph{The saddle function.} Since $h$ is proper, closed and
+convex, its conjugate $\cj h$ is proper, closed and convex
+(\cref{conjugates:prop:closed-convex}), and $h$ is the conjugate of
+$\cj h$ (\cref{conjugates:thm:biconjugate}(iii)):
+$h(w)=\sup_{y\in\R^d}\bigl(\inner wy-\cj h(y)\bigr)$ for every
+$w\in\R^d$. Hence, for $x\in\dom f$,
+\[
+  f(x)+h(Mx)=\sup_{y\in\dom\cj h}\bigl(f(x)+\inner{Mx}y-\cj h(y)\bigr),
+\]
+and the problem \eqref{splitting:eq:composite} is a minimization in
+$x$ of a maximum in $y$.
+
+\begin{definition}[Saddle function]
+\label{splitting:def:saddle-function}
+The \emph{saddle function} of the problem
+\eqref{splitting:eq:composite} is the function
+$\Phi:\dom f\times\dom\cj h\to\R$,
+\[
+  \Phi(x,y)=f(x)+\inner{Mx}y-\cj h(y) .
+\]
+A \emph{saddle point} of $\Phi$ is a pair
+$(\xs,y_\star)\in\dom f\times\dom\cj h$ with
+$\Phi(\xs,y)\le\Phi(\xs,y_\star)\le\Phi(x,y_\star)$ for all
+$(x,y)\in\dom f\times\dom\cj h$ (\cref{lagrangian:def:saddle}).
+\end{definition}
+
+For a fixed $y$ the function $\Phi(\,\cdot\,,y)$ is convex, and for a
+fixed $x$ the function $\Phi(x,\,\cdot\,)$ is concave; the two
+variables interact only through the bilinear term $\inner{Mx}y$.
+
+\begin{example}[A saddle function on the plane]
+\label{splitting:ex:saddle-scalar}
+Take $n=d=1$, $f(x)=\frac12(x-3)^2$, $h(w)=\abs w$ and $M=1$: the
+problem is to minimize $\frac12(x-3)^2+\abs x$, the lasso in one
+variable. The conjugate of the absolute value is the indicator
+function of $[-1,1]$ (\cref{conjugates:ex:norm}), so
+$\dom\cj h=[-1,1]$ and
+\[
+  \Phi(x,y)=\tfrac12(x-3)^2+xy\qquad(x\in\R,\ -1\le y\le1).
+\]
+The pair $(2,1)$ is a saddle point. Indeed
+$\Phi(2,y)=\frac12+2y\le\frac52=\Phi(2,1)$ for $y\le1$, and
+$\Phi(x,1)=\frac12(x-3)^2+x=\frac12(x-2)^2+\frac52\ge\frac52$ for every
+$x$. The pair $(3,0)$, made of the minimizer of $f$ and of the price
+$0$, is not a saddle point: $\Phi(3,y)=3y$ is larger than $\Phi(3,0)=0$
+for $y>0$.
+\end{example}
+
+\begin{lemma}[Saddle points of $\Phi$]
+\label{splitting:lem:saddle-function}
+Let $f$, $h$, $M$, $\Phi$ be as above.
+\begin{enumerate}
+  \item For every $x\in\dom f$,\quad
+        $\sup_{y\in\dom\cj h}\Phi(x,y)=f(x)+h(Mx)\in\Rx$.
+  \item A pair $(\xs,y_\star)\in\dom f\times\dom\cj h$ is a saddle
+        point of $\Phi$ if and only if
+        \[
+          -M\tp y_\star\in\subd f(\xs)\qquad\text{and}\qquad
+          M\xs\in\subd\cj h(y_\star) ;
+        \]
+        the second condition is equivalent to
+        $y_\star\in\subd h(M\xs)$.
+  \item If $(\xs,y_\star)$ is a saddle point of $\Phi$, then $\xs$ is
+        a solution of the problem \eqref{splitting:eq:composite},
+        $\Phi(\xs,y_\star)=f(\xs)+h(M\xs)=p_\star$, and $-y_\star$ is a
+        solution of the dual problem of \cref{conic:def:fenchel},
+        without duality gap.
+  \item Conversely, if $\xs$ is a solution of
+        \eqref{splitting:eq:composite} and if there is
+        $\tilde x\in\ri\dom f$ with $M\tilde x\in\ri\dom h$, then
+        there is $y_\star$ such that $(\xs,y_\star)$ is a saddle point
+        of $\Phi$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: (i).} For $y\notin\dom\cj h$,
+$\inner{Mx}y-\cj h(y)=-\infty$, and $\dom\cj h$ is not empty; so the
+supremum of $y\mapsto\inner{Mx}y-\cj h(y)$ over $\R^d$ is the supremum
+over $\dom\cj h$, and this supremum is $h(Mx)$ by the biconjugate
+theorem recalled above. Adding the real number $f(x)$ gives (i).
+
+\emph{Step 2: (ii).} The right inequality of the saddle point,
+$\Phi(\xs,y_\star)\le\Phi(x,y_\star)$ for all $x\in\dom f$, reads,
+after removing $-\cj h(y_\star)$ on both sides and using
+$\inner{Mx}{y_\star}=\inner{M\tp y_\star}x$,
+\[
+  f(x)\ge f(\xs)+\inner{-M\tp y_\star}{x-\xs}
+  \qquad\text{for all }x\in\dom f .
+\]
+For $x\notin\dom f$ the left side is $+\infty$ and the inequality
+holds as well, so the right
+inequality is the definition of $-M\tp y_\star\in\subd f(\xs)$
+(\cref{subgradients:def:subgradient}). The left inequality,
+$\Phi(\xs,y)\le\Phi(\xs,y_\star)$ for all $y\in\dom\cj h$, reads, after
+removing $f(\xs)$,
+\[
+  \cj h(y)\ge\cj h(y_\star)+\inner{M\xs}{y-y_\star}
+  \qquad\text{for all }y\in\dom\cj h,
+\]
+which is the definition of $M\xs\in\subd\cj h(y_\star)$. By
+\cref{conjugates:cor:inverse}, applied to the proper closed convex
+function $h$ at the point $M\xs$ with the slope $y_\star$, the
+conditions $y_\star\in\subd h(M\xs)$ and $M\xs\in\subd\cj h(y_\star)$
+are equivalent.
+
+\emph{Step 3: (iii).} Let $(\xs,y_\star)$ be a saddle point. By (ii),
+the vector $y=-y_\star$ satisfies $M\tp y\in\subd f(\xs)$ and
+$-y\in\subd h(M\xs)$; therefore, by
+\cref{conic:thm:fenchel-optimality}, (iii)$\Rightarrow$(i), $\xs$ is a
+primal solution, $-y_\star$ is a dual solution, and the two optimal
+values are equal. Since $y_\star\in\subd h(M\xs)$, the Fenchel--Young
+equality (\cref{conjugates:prop:fenchel-young}) gives
+$\inner{M\xs}{y_\star}-\cj h(y_\star)=h(M\xs)$; hence
+$\Phi(\xs,y_\star)=f(\xs)+h(M\xs)=p_\star$.
+
+\emph{Step 4: (iv).} Under the stated condition, the last sentence of
+\cref{conic:thm:fenchel-optimality} gives $y\in\R^d$ with
+$M\tp y\in\subd f(\xs)$ and $-y\in\subd h(M\xs)$. Let $y_\star=-y$.
+Then $-M\tp y_\star\in\subd f(\xs)$ and $y_\star\in\subd h(M\xs)$; by
+\cref{conjugates:cor:inverse}, $M\xs\in\subd\cj h(y_\star)$, so in
+particular $y_\star\in\dom\cj h$. By (ii), $(\xs,y_\star)$ is a saddle
+point.
+\end{proof}
+
+\begin{example*}[The lemma on the saddle function of the plane]
+\pagelabel{splitting:ex:saddle-lemma}
+In \cref{splitting:ex:saddle-scalar}: \emph{(i)} for a fixed $x$, the
+largest value of $xy$ over $-1\le y\le1$ is $\abs x$, so
+$\sup_y\Phi(x,y)=\frac12(x-3)^2+\abs x$, the cost. \emph{(ii)} At
+$(\xs,y_\star)=(2,1)$: $-M\tp y_\star=-1=f'(2)$, and
+$y_\star=1\in\subd\abs\cdot(2)=\{1\}$. \emph{(iii)}
+$\Phi(2,1)=\frac52=\frac12(2-3)^2+\abs2$, and $2$ is the solution: it
+is the soft-thresholding $S_1(3)$ of \cref{subgradients:ex:soft}.
+\end{example*}
+
+The variable $y$ of this section is thus the \emph{opposite} of the
+dual variable of \cref{ch:conic}; the sign is chosen so that the
+bilinear term of $\Phi$ is $+\inner{Mx}y$.
+
+\paragraph{The method.} Recall the proximal operator
+(\cref{proximal:def:prox,proximal:thm:prox}): for a proper closed
+convex function $F$ on $\R^n$, $\gamma>0$ and $w\in\R^n$,
+$\prox_{\gamma F}(w)$ is the unique minimizer of
+$x\mapsto F(x)+\frac1{2\gamma}\norm{x-w}^2$, and
+$x=\prox_{\gamma F}(w)$ if and only if $\frac{w-x}\gamma\in\subd F(x)$
+(this is \eqref{splitting:eq:prox}). To look for a saddle point of
+$\Phi$, alternate a proximal step that increases $\Phi$ in $y$ and a
+proximal step that decreases $\Phi$ in $x$. The gradient in $y$ of the
+bilinear term $\inner{Mx}y$ is $Mx$, and its gradient in $x$ is
+$M\tp y$.
+
+\begin{definition}[Primal--dual method of Chambolle and Pock]
+\label{splitting:def:primal-dual}
+Let $f$, $h$, $M$ be as in \eqref{splitting:eq:composite}, and let
+$\tau>0$ and $\sigma>0$ be two step sizes. The \emph{primal--dual
+method} with the starting points $x_0\in\R^n$ and $y_0\in\R^d$ puts
+$\bar x_0=x_0$ and computes, for $k=0,1,2,\dots$,
+\begin{equation}
+\label{splitting:eq:primal-dual}
+\begin{aligned}
+  y_{k+1}&=\prox_{\sigma\cj h}\bigl(y_k+\sigma M\bar x_k\bigr),\\
+  x_{k+1}&=\prox_{\tau f}\bigl(x_k-\tau M\tp y_{k+1}\bigr),\\
+  \bar x_{k+1}&=2x_{k+1}-x_k .
+\end{aligned}
+\end{equation}
+\end{definition}
+
+The two proximal operators exist because $\cj h$ and $f$ are proper,
+closed and convex; so the method is always well defined, and
+$x_k\in\dom f$, $y_k\in\dom\cj h$ for $k\ge1$. The proximal operator
+of $\sigma\cj h$ is obtained from the one of $h$ by the Moreau
+decomposition (\cref{proximal:thm:moreau}):
+$\prox_{\sigma\cj h}(v)=v-\sigma\prox_{h/\sigma}(v/\sigma)$. The third
+line is an \emph{extrapolation}: the dual step uses
+$\bar x_k=x_k+(x_k-x_{k-1})$, a guess of the next point $x_{k+1}$,
+instead of $x_k$. The pitfall ``Without the extrapolation''
+(p.~\pageref{splitting:pit:extrapolation}) shows that this detail is
+essential.
+
+\begin{example*}[Three iterations of the primal--dual method]
+\pagelabel{splitting:ex:pd-three}
+In \cref{splitting:ex:saddle-scalar}, the function
+$x\mapsto\frac12(x-3)^2+\frac1{2\tau}(x-v)^2$ has the derivative
+$(x-3)+\frac1\tau(x-v)$, which vanishes at
+$\prox_{\tau f}(v)=\frac{v+3\tau}{1+\tau}$; and
+$\prox_{\sigma\cj h}(v)$ minimizes $\frac1{2\sigma}(y-v)^2$ over
+$[-1,1]$: it is the point of $[-1,1]$ closest to $v$. Take
+$\tau=\sigma=\frac12$ (then $\tau\sigma\norm M^2=\frac14$) and
+$x_0=y_0=0$, so $\bar x_0=0$ and
+$x_{k+1}=\frac23\bigl(x_k-\frac12y_{k+1}+\frac32\bigr)$.
+\begin{itemize}
+  \item $y_1$ is the point of $[-1,1]$ closest to
+        $0+\frac12\cdot0=0$: $y_1=0$;\quad
+        $x_1=\frac23(0-0+\frac32)=1$;\quad $\bar x_1=2-0=2$.
+  \item $y_2$ is the point of $[-1,1]$ closest to
+        $0+\frac12\cdot2=1$: $y_2=1$;\quad
+        $x_2=\frac23(1-\frac12+\frac32)=\frac43$;\quad
+        $\bar x_2=\frac83-1=\frac53$.
+  \item $y_3$ is the point of $[-1,1]$ closest to
+        $1+\frac56=\frac{11}6$: $y_3=1$;\quad
+        $x_3=\frac23(\frac43-\frac12+\frac32)=\frac{14}9$.
+\end{itemize}
+The dual variable has reached $y_\star=1$, and $x_k$ approaches
+$\xs=2$: the errors $2-x_k$ are $1$, $\frac23$, $\frac49$.
+\end{example*}
+
+\begin{intuition}
+A pair $(x,y)$ is left unchanged by the method, with $\bar x=x$,
+exactly when $y=\prox_{\sigma\cj h}(y+\sigma Mx)$ and
+$x=\prox_{\tau f}(x-\tau M\tp y)$. By the characterization of the
+proximal operator, the first equation says
+$\frac{(y+\sigma Mx)-y}\sigma=Mx\in\subd\cj h(y)$, and the second one
+says $\frac{(x-\tau M\tp y)-x}\tau=-M\tp y\in\subd f(x)$. By
+\cref{splitting:lem:saddle-function}(ii), the fixed points of the
+method are the saddle points of $\Phi$.
+\end{intuition}
+
+\bookroom{10\baselineskip}
+\begin{lemma}[One iteration of the primal--dual method]
+\label{splitting:lem:pd-step}
+Let $(x_k)$, $(y_k)$, $(\bar x_k)$ be computed by
+\eqref{splitting:eq:primal-dual}. For every $k\ge0$ and every
+$(x,y)\in\dom f\times\dom\cj h$,
+\begin{align*}
+  \Phi(x_{k+1},y)-\Phi(x,y_{k+1})
+  \le{}&\frac1{2\tau}\Bigl(\norm{x-x_k}^2-\norm{x-x_{k+1}}^2
+       -\norm{x_{k+1}-x_k}^2\Bigr)\\
+  &+\frac1{2\sigma}\Bigl(\norm{y-y_k}^2-\norm{y-y_{k+1}}^2
+       -\norm{y_{k+1}-y_k}^2\Bigr)\\
+  &+\inner{M(x_{k+1}-\bar x_k)}{y-y_{k+1}} .
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: the step in $x$.} By the characterization of the
+proximal operator, with $F=f$, $\gamma=\tau$ and
+$w=x_k-\tau M\tp y_{k+1}$,
+\[
+  \frac{x_k-x_{k+1}}\tau-M\tp y_{k+1}\in\subd f(x_{k+1}) .
+\]
+By the definition of a subgradient at the point $x$,
+\[
+  f(x)\ge f(x_{k+1})+\frac1\tau\inner{x_k-x_{k+1}}{x-x_{k+1}}
+  -\inner{M\tp y_{k+1}}{x-x_{k+1}} .
+\]
+By the identity \eqref{splitting:eq:three-points} with $a=x_{k+1}$,
+$\tilde a=x_k$, $e=x$,
+\[
+  \inner{x_k-x_{k+1}}{x-x_{k+1}}=\inner{x_{k+1}-x_k}{x_{k+1}-x}
+  =\tfrac12\Bigl(\norm{x_{k+1}-x}^2-\norm{x_k-x}^2
+  +\norm{x_{k+1}-x_k}^2\Bigr).
+\]
+Hence
+\begin{equation}
+\label{splitting:eq:pd-x}
+  f(x_{k+1})-f(x)\le\frac1{2\tau}\Bigl(\norm{x-x_k}^2
+  -\norm{x-x_{k+1}}^2-\norm{x_{k+1}-x_k}^2\Bigr)
+  +\inner{y_{k+1}}{M(x-x_{k+1})} .
+\end{equation}
+
+\emph{Step 2: the step in $y$.} In the same way, with $F=\cj h$,
+$\gamma=\sigma$ and $w=y_k+\sigma M\bar x_k$,
+$\frac{y_k-y_{k+1}}\sigma+M\bar x_k\in\subd\cj h(y_{k+1})$, and
+\begin{equation}
+\label{splitting:eq:pd-y}
+  \cj h(y_{k+1})-\cj h(y)\le\frac1{2\sigma}\Bigl(\norm{y-y_k}^2
+  -\norm{y-y_{k+1}}^2-\norm{y_{k+1}-y_k}^2\Bigr)
+  -\inner{M\bar x_k}{y-y_{k+1}} .
+\end{equation}
+
+\emph{Step 3: the sum.} By the definition of $\Phi$,
+\begin{align*}
+  \Phi(x_{k+1},y)-\Phi(x,y_{k+1})
+  ={}&\bigl(f(x_{k+1})-f(x)\bigr)+\bigl(\cj h(y_{k+1})-\cj h(y)\bigr)\\
+  &+\inner{Mx_{k+1}}y-\inner{Mx}{y_{k+1}} .
+\end{align*}
+Insert \eqref{splitting:eq:pd-x} and \eqref{splitting:eq:pd-y}. The
+inner products add up to
+\begin{align*}
+  &\inner{y_{k+1}}{Mx}-\inner{y_{k+1}}{Mx_{k+1}}
+  -\inner{M\bar x_k}{y-y_{k+1}}
+  +\inner{Mx_{k+1}}y-\inner{Mx}{y_{k+1}}\\
+  &\qquad=\inner{Mx_{k+1}}{y-y_{k+1}}-\inner{M\bar x_k}{y-y_{k+1}}
+  =\inner{M(x_{k+1}-\bar x_k)}{y-y_{k+1}},
+\end{align*}
+which is the last term of the lemma.
+\end{proof}
+
+\begin{example*}[The lemma on the first iteration]
+\pagelabel{splitting:ex:pd-lemma}
+In the example ``Three iterations of the primal--dual method''
+(p.~\pageref{splitting:ex:pd-three}), take $k=0$ and
+$(x,y)=(2,1)$. The left side is
+$\Phi(x_1,1)-\Phi(2,y_1)=\Phi(1,1)-\Phi(2,0)=(2+1)-\frac12=\frac52$.
+On the right, with $\frac1{2\tau}=\frac1{2\sigma}=1$: the first bracket
+is $(2-0)^2-(2-1)^2-(1-0)^2=2$; the second one is
+$(1-0)^2-(1-0)^2-0=0$; and the last term is
+$(x_1-\bar x_0)(y-y_1)=(1-0)(1-0)=1$. The right side is $3\ge\frac52$.
+\end{example*}
+
+If $\bar x_k$ were equal to $x_{k+1}$, the last term would vanish and
+the sum over $k$ of the right side would telescope. The extrapolation
+makes $\bar x_k$ close enough to $x_{k+1}$ for the same conclusion,
+provided the steps are small compared with $\norm M$.
+
+\bookroom{14\baselineskip}
+\begin{theorem}[Rate of the primal--dual method]
+\label{splitting:thm:primal-dual}
+Let $f:\R^n\to\Rx$ and $h:\R^d\to\Rx$ be proper, closed and convex,
+$M$ a real $d\times n$ matrix, and $\tau,\sigma>0$ with
+\[
+  \tau\sigma\norm M^2\le1 .
+\]
+Let $(x_k)$, $(y_k)$ be computed by \eqref{splitting:eq:primal-dual}
+from $x_0\in\R^n$, $y_0\in\R^d$, put $x_{-1}=x_0$, and for $k\ge0$ and
+$(x,y)\in\R^n\times\R^d$ let
+\[
+  E_k(x,y)=\frac{\norm{x-x_k}^2}{2\tau}+\frac{\norm{y-y_k}^2}{2\sigma}
+  -\inner{M(x_k-x_{k-1})}{y-y_k}+\frac{\norm{x_k-x_{k-1}}^2}{2\tau} .
+\]
+\begin{enumerate}
+  \item For every $k\ge0$ and every $(x,y)\in\dom f\times\dom\cj h$,
+        \[
+          \Phi(x_{k+1},y)-\Phi(x,y_{k+1})\le E_k(x,y)-E_{k+1}(x,y),
+          \qquad
+          E_k(x,y)\ge\frac{\norm{x-x_k}^2}{2\tau}\ge0 .
+        \]
+  \item \emph{Averaged iterates.} For $k\ge1$ let
+        $X_k=\frac1k\sum_{j=1}^kx_j$ and
+        $Y_k=\frac1k\sum_{j=1}^ky_j$. Then $X_k\in\dom f$,
+        $Y_k\in\dom\cj h$, and for every
+        $(x,y)\in\dom f\times\dom\cj h$,
+        \[
+          \Phi(X_k,y)-\Phi(x,Y_k)\le\frac1k\Bigl(
+          \frac{\norm{x-x_0}^2}{2\tau}+\frac{\norm{y-y_0}^2}{2\sigma}
+          \Bigr).
+        \]
+  \item If $(\xs,y_\star)$ is a saddle point of $\Phi$, then for every
+        $k\ge1$:
+        $0\le\Phi(X_k,y_\star)-\Phi(\xs,Y_k)$ and
+        $\norm{x_k-\xs}^2\le\norm{x_0-\xs}^2
+        +\frac\tau\sigma\norm{y_0-y_\star}^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The idea: in \cref{splitting:lem:pd-step}, write
+$x_{k+1}-\bar x_k$ as the difference of two successive moves; one part
+of the bilinear term telescopes, and the other part is absorbed by the
+negative squares, thanks to the condition on the steps.
+
+\emph{Step 1: an inequality between numbers.} For real numbers
+$a,b\ge0$,
+\begin{equation}
+\label{splitting:eq:young}
+  \norm M\,ab\le\frac{a^2}{2\tau}+\frac{b^2}{2\sigma} .
+\end{equation}
+Indeed $\frac{a^2}{2\tau}+\frac{b^2}{2\sigma}-\frac{ab}{\sqrt{\tau
+\sigma}}=\frac12\bigl(\frac a{\sqrt\tau}-\frac b{\sqrt\sigma}\bigr)^2
+\ge0$, and $\norm M\le\frac1{\sqrt{\tau\sigma}}$ by the hypothesis.
+
+\emph{Step 2: the bilinear term.} Let $k\ge0$. By the third line of
+\eqref{splitting:eq:primal-dual} for $k\ge1$, and by
+$\bar x_0=x_0=2x_0-x_{-1}$ for $k=0$,
+$\bar x_k=2x_k-x_{k-1}$; so
+$x_{k+1}-\bar x_k=(x_{k+1}-x_k)-(x_k-x_{k-1})$. Writing
+$y-y_{k+1}=(y-y_k)+(y_k-y_{k+1})$ in the second inner product,
+\begin{align*}
+  \inner{M(x_{k+1}-\bar x_k)}{y-y_{k+1}}
+  ={}&\inner{M(x_{k+1}-x_k)}{y-y_{k+1}}
+  -\inner{M(x_k-x_{k-1})}{y-y_k}\\
+  &-\inner{M(x_k-x_{k-1})}{y_k-y_{k+1}} .
+\end{align*}
+By the Cauchy--Schwarz inequality, the first fact on the operator
+norm, and \eqref{splitting:eq:young} with $a=\norm{x_k-x_{k-1}}$ and
+$b=\norm{y_k-y_{k+1}}$,
+\[
+  -\inner{M(x_k-x_{k-1})}{y_k-y_{k+1}}
+  \le\norm M\norm{x_k-x_{k-1}}\norm{y_k-y_{k+1}}
+  \le\frac{\norm{x_k-x_{k-1}}^2}{2\tau}
+  +\frac{\norm{y_{k+1}-y_k}^2}{2\sigma} .
+\]
+
+\emph{Step 3: the first inequality of (i).} Insert Step~2 in
+\cref{splitting:lem:pd-step}. The term
+$+\frac1{2\sigma}\norm{y_{k+1}-y_k}^2$ cancels the term
+$-\frac1{2\sigma}\norm{y_{k+1}-y_k}^2$ of the lemma, and the remaining
+terms are
+\begin{align*}
+  \Phi(x_{k+1},y)-\Phi(x,y_{k+1})\le{}
+  &\frac{\norm{x-x_k}^2}{2\tau}+\frac{\norm{y-y_k}^2}{2\sigma}
+  -\inner{M(x_k-x_{k-1})}{y-y_k}+\frac{\norm{x_k-x_{k-1}}^2}{2\tau}\\
+  &-\frac{\norm{x-x_{k+1}}^2}{2\tau}
+  -\frac{\norm{y-y_{k+1}}^2}{2\sigma}
+  +\inner{M(x_{k+1}-x_k)}{y-y_{k+1}}\\
+  &-\frac{\norm{x_{k+1}-x_k}^2}{2\tau} .
+\end{align*}
+The first line is $E_k(x,y)$, and the second and third lines together
+are $-E_{k+1}(x,y)$.
+
+\emph{Step 4: $E_k$ is non-negative.} By the Cauchy--Schwarz
+inequality and \eqref{splitting:eq:young} with
+$a=\norm{x_k-x_{k-1}}$, $b=\norm{y-y_k}$,
+\[
+  \inner{M(x_k-x_{k-1})}{y-y_k}\le
+  \frac{\norm{x_k-x_{k-1}}^2}{2\tau}+\frac{\norm{y-y_k}^2}{2\sigma} .
+\]
+Subtracting this from the three other terms of $E_k(x,y)$ leaves
+$E_k(x,y)\ge\frac{\norm{x-x_k}^2}{2\tau}$. This proves (i).
+
+\emph{Step 5: (ii).} Fix $(x,y)\in\dom f\times\dom\cj h$ and $k\ge1$.
+Summing the first inequality of (i) over the iterations
+$0,1,\dots,k-1$, the right sides telescope:
+\[
+  \sum_{j=1}^k\bigl(\Phi(x_j,y)-\Phi(x,y_j)\bigr)
+  \le E_0(x,y)-E_k(x,y)\le E_0(x,y)
+  =\frac{\norm{x-x_0}^2}{2\tau}+\frac{\norm{y-y_0}^2}{2\sigma},
+\]
+where $E_k(x,y)\ge0$ by (i), and the last equality holds because
+$x_0-x_{-1}=0$. The points $x_j$, $j\ge1$, are in the convex set
+$\dom f$, so their average $X_k$ is in $\dom f$; by Jensen's
+inequality for the convex function $f$ (\cref{functions:prop:jensen}),
+$f(X_k)\le\frac1k\sum_{j=1}^kf(x_j)$. The map
+$x\mapsto\inner{Mx}y$ is linear, so
+$\inner{MX_k}y=\frac1k\sum_j\inner{Mx_j}y$. Hence
+$\Phi(X_k,y)\le\frac1k\sum_{j=1}^k\Phi(x_j,y)$. In the same way,
+$Y_k\in\dom\cj h$, $\cj h(Y_k)\le\frac1k\sum_j\cj h(y_j)$, and
+$\Phi(x,Y_k)\ge\frac1k\sum_{j=1}^k\Phi(x,y_j)$. Therefore
+\[
+  \Phi(X_k,y)-\Phi(x,Y_k)\le\frac1k\sum_{j=1}^k
+  \bigl(\Phi(x_j,y)-\Phi(x,y_j)\bigr)\le\frac1k\Bigl(
+  \frac{\norm{x-x_0}^2}{2\tau}+\frac{\norm{y-y_0}^2}{2\sigma}\Bigr).
+\]
+
+\emph{Step 6: (iii).} Let $(\xs,y_\star)$ be a saddle point. By the
+two inequalities that define a saddle point,
+$\Phi(X_k,y_\star)\ge\Phi(\xs,y_\star)\ge\Phi(\xs,Y_k)$; hence
+$\Phi(X_k,y_\star)-\Phi(\xs,Y_k)\ge0$. For the same reason
+$\Phi(x_{j+1},y_\star)-\Phi(\xs,y_{j+1})\ge0$ for every $j\ge0$, so (i)
+gives $E_{j+1}(\xs,y_\star)\le E_j(\xs,y_\star)$, and then
+\[
+  \frac{\norm{\xs-x_k}^2}{2\tau}\le E_k(\xs,y_\star)
+  \le E_0(\xs,y_\star)
+  =\frac{\norm{\xs-x_0}^2}{2\tau}+\frac{\norm{y_\star-y_0}^2}{2\sigma}.
+\]
+Multiplying by $2\tau$ gives the bound of (iii).
+\end{proof}
+
+\begin{example*}[The theorem on the averages]
+\pagelabel{splitting:ex:pd-averages}
+In the example ``Three iterations of the primal--dual method''
+(p.~\pageref{splitting:ex:pd-three}), the averages after two
+iterations are $X_2=\frac12(1+\frac43)=\frac76$ and
+$Y_2=\frac12(0+1)=\frac12$. At the saddle point $(x,y)=(2,1)$, the
+bound of (ii) is
+$\frac12\bigl(\frac{(2-0)^2}{2\tau}+\frac{(1-0)^2}{2\sigma}\bigr)
+=\frac12(4+1)=2.5$, and
+\[
+  \Phi(X_2,1)-\Phi(2,Y_2)
+  =\Bigl(\tfrac12\bigl(\tfrac76-3\bigr)^2+\tfrac76\Bigr)
+  -\Bigl(\tfrac12+1\Bigr)=\tfrac{97}{72}=1.347\ \text{(rounded)}.
+\]
+For (iii): $\abs{x_k-2}^2\le4+1=5$ for every $k$; the iterates of the
+example satisfy this with room to spare.
+\end{example*}
+
+\begin{remark}[Reading the bound]
+\label{splitting:rem:gap}
+The number $\Phi(X,y)-\Phi(x,Y)$ is called a \emph{partial
+primal--dual gap}. For one pair $(x,y)$, even a saddle point, a small
+gap says little: for $\Phi(x,y)=xy$ on $\R\times\R$, whose only saddle
+point is $(0,0)$, the gap $\Phi(X,0)-\Phi(0,Y)$ is $0$ for
+\emph{every} $(X,Y)$. The strength of (ii) is that it holds for all
+pairs $(x,y)$ at once, with a right side that grows only like the
+squared distance to the starting point. Taking the supremum over the
+pairs of a bounded set turns it into a statement about values, as in
+the next corollary.
+\end{remark}
+
+\begin{corollary}[Rate for the values]
+\label{splitting:cor:primal-dual}
+Under the hypotheses of \cref{splitting:thm:primal-dual}, assume that
+$\dom\cj h$ is bounded, let
+$D=\sup\{\norm{y-y_0}:y\in\dom\cj h\}$, and let $\xs$ be a solution of
+the problem \eqref{splitting:eq:composite}. Then, for every $k\ge1$,
+\[
+  0\le f(X_k)+h(MX_k)-p_\star\le\frac1k\Bigl(
+  \frac{\norm{\xs-x_0}^2}{2\tau}+\frac{D^2}{2\sigma}\Bigr).
+\]
+\end{corollary}
+
+\begin{proof}
+Let $y\in\dom\cj h$. By \cref{splitting:lem:saddle-function}(i),
+$\Phi(\xs,Y_k)\le\sup_{\tilde y\in\dom\cj h}\Phi(\xs,\tilde y)
+=f(\xs)+h(M\xs)=p_\star$. By \cref{splitting:thm:primal-dual}(ii) with
+$x=\xs$, and $\norm{y-y_0}\le D$,
+\[
+  \Phi(X_k,y)\le\Phi(\xs,Y_k)+\frac1k\Bigl(
+  \frac{\norm{\xs-x_0}^2}{2\tau}+\frac{\norm{y-y_0}^2}{2\sigma}\Bigr)
+  \le p_\star+\frac1k\Bigl(
+  \frac{\norm{\xs-x_0}^2}{2\tau}+\frac{D^2}{2\sigma}\Bigr).
+\]
+The right side does not depend on $y$. Taking the supremum over
+$y\in\dom\cj h$ and using \cref{splitting:lem:saddle-function}(i) at
+the point $X_k\in\dom f$ gives the upper bound. The lower bound holds
+because $p_\star$ is the infimum of $x\mapsto f(x)+h(Mx)$.
+\end{proof}
+
+The hypothesis holds when $h$ is a multiple of a norm:
+$\cj h$ is then the indicator function of a ball of the dual norm
+(\cref{conjugates:ex:norm}).
+
+\begin{example*}[The corollary with numbers]
+\pagelabel{splitting:ex:pd-values}
+In the example ``Three iterations of the primal--dual method''
+(p.~\pageref{splitting:ex:pd-three}), $\dom\cj h=[-1,1]$ and $y_0=0$,
+so $D=1$; $\xs=2$, $x_0=0$ and $p_\star=\frac52$. The bound is
+$\frac1k(4+1)=\frac5k$. For $k=2$, $X_2=\frac76$ and
+\[
+  f(X_2)+h(X_2)-p_\star
+  =\tfrac12\bigl(\tfrac76-3\bigr)^2+\tfrac76-\tfrac52
+  =\tfrac{121}{72}+\tfrac{84}{72}-\tfrac{180}{72}=\tfrac{25}{72}
+  =0.347\ \text{(rounded)}\le2.5 .
+\]
+If $\dom\cj h$ is not bounded the corollary says nothing: for
+$h=\chf{\{0\}}$, for which $\cj h=0$ and $\dom\cj h=\R$, the value
+$h(MX_k)$ is $+\infty$ as long as $MX_k\ne0$.
+\end{example*}
+
+With strict inequality in the condition on the steps, the iterates
+themselves converge.
+
+\bookroom{7\baselineskip}
+\begin{theorem}[Convergence of the iterates]
+\label{splitting:thm:primal-dual-iterates}
+Let $f$, $h$, $M$ be as in \cref{splitting:thm:primal-dual}, and let
+$\tau,\sigma>0$ with $\tau\sigma\norm M^2<1$. Assume that $\Phi$ has a
+saddle point. Then the sequence $((x_k,y_k))$ computed by
+\eqref{splitting:eq:primal-dual} converges to a saddle point of
+$\Phi$.
+\end{theorem}
+
+\begin{proof}
+The idea: with a strict inequality, the argument of
+\cref{splitting:thm:primal-dual} leaves a margin, which shows that the
+moves $x_{k+1}-x_k$ and $y_{k+1}-y_k$ tend to $0$. A limit of a
+subsequence is then a fixed point of the method, that is, a saddle
+point; and a quantity built with this saddle point decreases to $0$.
+
+\emph{Step 1: the inequality with a margin.} Let
+$\theta=\sqrt{\tau\sigma}\,\norm M\in[0,1)$. Then
+$\norm M=\frac\theta{\sqrt{\tau\sigma}}$, and the computation of
+Step~1 of the proof of \cref{splitting:thm:primal-dual} gives, for
+$a,b\ge0$,
+\begin{equation}
+\label{splitting:eq:young-theta}
+  \norm M\,ab=\theta\,\frac{ab}{\sqrt{\tau\sigma}}
+  \le\theta\Bigl(\frac{a^2}{2\tau}+\frac{b^2}{2\sigma}\Bigr).
+\end{equation}
+Put $x_{-1}=x_0$ and, for $k\ge0$,
+\[
+  E^\theta_k(x,y)=\frac{\norm{x-x_k}^2}{2\tau}
+  +\frac{\norm{y-y_k}^2}{2\sigma}
+  -\inner{M(x_k-x_{k-1})}{y-y_k}
+  +\theta\,\frac{\norm{x_k-x_{k-1}}^2}{2\tau} .
+\]
+Repeat Steps~2 and~3 of the proof of
+\cref{splitting:thm:primal-dual} with
+\eqref{splitting:eq:young-theta} in the place of
+\eqref{splitting:eq:young}: the bound of the last inner product is now
+$\theta\frac{\norm{x_k-x_{k-1}}^2}{2\tau}
++\theta\frac{\norm{y_{k+1}-y_k}^2}{2\sigma}$, and
+\cref{splitting:lem:pd-step} gives, for
+$(x,y)\in\dom f\times\dom\cj h$,
+\begin{align*}
+  \Phi(x_{k+1},y)-\Phi(x,y_{k+1})\le{}
+  &\frac{\norm{x-x_k}^2}{2\tau}+\frac{\norm{y-y_k}^2}{2\sigma}
+  -\inner{M(x_k-x_{k-1})}{y-y_k}
+  +\theta\frac{\norm{x_k-x_{k-1}}^2}{2\tau}\\
+  &-\frac{\norm{x-x_{k+1}}^2}{2\tau}
+  -\frac{\norm{y-y_{k+1}}^2}{2\sigma}
+  +\inner{M(x_{k+1}-x_k)}{y-y_{k+1}}\\
+  &-\frac{\norm{x_{k+1}-x_k}^2}{2\tau}
+  -(1-\theta)\frac{\norm{y_{k+1}-y_k}^2}{2\sigma} .
+\end{align*}
+Writing
+$-\frac{\norm{x_{k+1}-x_k}^2}{2\tau}
+=-\theta\frac{\norm{x_{k+1}-x_k}^2}{2\tau}
+-(1-\theta)\frac{\norm{x_{k+1}-x_k}^2}{2\tau}$, this is
+\begin{equation}
+\label{splitting:eq:pd-margin}
+  \Phi(x_{k+1},y)-\Phi(x,y_{k+1})\le E^\theta_k(x,y)
+  -E^\theta_{k+1}(x,y)-(1-\theta)\Bigl(
+  \frac{\norm{x_{k+1}-x_k}^2}{2\tau}
+  +\frac{\norm{y_{k+1}-y_k}^2}{2\sigma}\Bigr).
+\end{equation}
+Moreover, by the Cauchy--Schwarz inequality and
+\eqref{splitting:eq:young-theta} with $a=\norm{x_k-x_{k-1}}$,
+$b=\norm{y-y_k}$,
+$\inner{M(x_k-x_{k-1})}{y-y_k}\le
+\theta\frac{\norm{x_k-x_{k-1}}^2}{2\tau}
++\theta\frac{\norm{y-y_k}^2}{2\sigma}$, so
+\begin{equation}
+\label{splitting:eq:pd-lower}
+  E^\theta_k(x,y)\ge\frac{\norm{x-x_k}^2}{2\tau}
+  +(1-\theta)\frac{\norm{y-y_k}^2}{2\sigma}\ge0 .
+\end{equation}
+
+\emph{Step 2: the moves tend to $0$ and the iterates are bounded.} Let
+$(\xs,y_\star)$ be a saddle point. As in Step~6 of the proof of
+\cref{splitting:thm:primal-dual},
+$\Phi(x_{k+1},y_\star)-\Phi(\xs,y_{k+1})\ge0$; so
+\eqref{splitting:eq:pd-margin} at $(x,y)=(\xs,y_\star)$ gives, for
+every $k\ge0$,
+\[
+  (1-\theta)\Bigl(\frac{\norm{x_{k+1}-x_k}^2}{2\tau}
+  +\frac{\norm{y_{k+1}-y_k}^2}{2\sigma}\Bigr)
+  \le E^\theta_k(\xs,y_\star)-E^\theta_{k+1}(\xs,y_\star) .
+\]
+In particular the sequence $(E^\theta_k(\xs,y_\star))$ is
+non-increasing. Summing over $k=0,\dots,K$ and using
+$E^\theta_{K+1}(\xs,y_\star)\ge0$, which is
+\eqref{splitting:eq:pd-lower}, the
+partial sums of the series of non-negative terms on the left are
+bounded by $E^\theta_0(\xs,y_\star)$; since $1-\theta>0$, the series
+converges (\realan{Theorem~3.15}) and its terms tend to $0$
+(\realan{Theorem~4.4}):
+\[
+  x_{k+1}-x_k\to0\qquad\text{and}\qquad y_{k+1}-y_k\to0 .
+\]
+By \eqref{splitting:eq:pd-lower},
+$\frac{\norm{\xs-x_k}^2}{2\tau}+(1-\theta)\frac{\norm{y_\star-y_k}^2}
+{2\sigma}\le E^\theta_k(\xs,y_\star)\le E^\theta_0(\xs,y_\star)$: the
+sequences $(x_k)$ and $(y_k)$ are bounded.
+
+\emph{Step 3: a limit of a subsequence is a saddle point.} By the
+Bolzano--Weierstrass theorem (\acml{Theorem~4.17}), a subsequence
+$((x_{k_j},y_{k_j}))$, with $k_j\ge1$, converges to a point
+$(\hat x,\hat y)$. By Step~2,
+$x_{k_j+1}=x_{k_j}+(x_{k_j+1}-x_{k_j})\to\hat x$,
+$y_{k_j+1}\to\hat y$, and
+$\bar x_{k_j}=x_{k_j}+(x_{k_j}-x_{k_j-1})\to\hat x$. As in the proof of
+\cref{splitting:lem:pd-step}, for every $j$,
+\[
+  \frac{y_{k_j}-y_{k_j+1}}\sigma+M\bar x_{k_j}
+  \in\subd\cj h(y_{k_j+1}),\qquad
+  \frac{x_{k_j}-x_{k_j+1}}\tau-M\tp y_{k_j+1}
+  \in\subd f(x_{k_j+1}) .
+\]
+As $j\to\infty$, the first vector tends to $M\hat x$ and the second
+one to $-M\tp\hat y$, while $y_{k_j+1}\to\hat y$ and
+$x_{k_j+1}\to\hat x$. The functions $\cj h$ and $f$ are closed;
+therefore, by \cref{subgradients:prop:closed-graph},
+$\hat y\in\dom\cj h$, $M\hat x\in\subd\cj h(\hat y)$,
+$\hat x\in\dom f$ and $-M\tp\hat y\in\subd f(\hat x)$. By
+\cref{splitting:lem:saddle-function}(ii), $(\hat x,\hat y)$ is a
+saddle point of $\Phi$.
+
+\emph{Step 4: the whole sequence converges.} Step~2 holds for every
+saddle point; apply it with $(\hat x,\hat y)$: the sequence
+$(E^\theta_k(\hat x,\hat y))$ is non-increasing. Along the
+subsequence, each of the four terms of
+$E^\theta_{k_j}(\hat x,\hat y)$ tends to $0$, because
+$x_{k_j}\to\hat x$, $y_{k_j}\to\hat y$ and
+$x_{k_j}-x_{k_j-1}\to0$. A non-increasing sequence of non-negative
+numbers converges (\realan{Theorem~3.15}), to the limit of its
+subsequence; hence $E^\theta_k(\hat x,\hat y)\to0$. By
+\eqref{splitting:eq:pd-lower},
+$\frac{\norm{\hat x-x_k}^2}{2\tau}
++(1-\theta)\frac{\norm{\hat y-y_k}^2}{2\sigma}\to0$, and since
+$1-\theta>0$: $x_k\to\hat x$ and $y_k\to\hat y$.
+\end{proof}
+
+\begin{example*}[The iterates converge, with numbers]
+\pagelabel{splitting:ex:pd-converge}
+In the example ``Three iterations of the primal--dual method''
+(p.~\pageref{splitting:ex:pd-three}), $\tau\sigma\norm M^2=\frac14<1$
+and $(2,1)$ is a saddle point, so the theorem applies. Here the
+convergence can be seen directly. From the second iteration on,
+$y_k=1$: if $y_k=1$ and $\bar x_k>0$, then $y_{k+1}$, the point of
+$[-1,1]$ closest to $1+\frac12\bar x_k>1$, is $1$. With $y_{k+1}=1$,
+$x_{k+1}=\frac23(x_k+1)$, that is,
+$2-x_{k+1}=\frac23(2-x_k)$; so the $x_k$ increase towards $2$, and
+$\bar x_{k+1}=x_{k+1}+(x_{k+1}-x_k)>0$. Hence
+$(x_k,y_k)\to(2,1)$, with the error of $x_k$ multiplied by $\frac23$
+at each iteration.
+\end{example*}
+
+\begin{pitfall}[Without the extrapolation]
+\pagelabel{splitting:pit:extrapolation}
+Take $n=d=1$, $f=0$, $M=1$ and $h=\chf{\{0\}}$, so that $\cj h=0$ and
+$\Phi(x,y)=xy$ on $\R\times\R$; the only saddle point is $(0,0)$
+(by \cref{splitting:lem:saddle-function}(ii): $-y_\star=f'(\xs)=0$ and
+$\xs=(\cj h)'(y_\star)=0$). The proximal operator of the zero function
+is the identity. If the dual step uses $x_k$ instead of $\bar x_k$,
+the method is $y_{k+1}=y_k+\sigma x_k$, $x_{k+1}=x_k-\tau y_{k+1}$.
+For $\tau=\sigma=1$ and $(x_0,y_0)=(1,0)$ it gives
+\[
+  (1,0)\to(0,1)\to(-1,1)\to(-1,0)\to(0,-1)\to(1,-1)\to(1,0)\to\cdots:
+\]
+the points turn around the saddle point for ever, with period $6$.
+With the extrapolation and the same steps, $\bar x_0=1$ and
+\[
+  y_1=0+1=1,\ \ x_1=1-1=0,\ \ \bar x_1=-1;\qquad
+  y_2=1-1=0,\ \ x_2=0-0=0,\ \ \bar x_2=0 ,
+\]
+and the method stays at the saddle point $(0,0)$.
+\end{pitfall}
+
+\bookroom{26\baselineskip}
+\Cref{splitting:fig:game} shows the two methods of this pitfall, with
+and without the extrapolation, for $\tau=\sigma=\frac12$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=8.2cm, height=8.2cm, xmin=-1.35, xmax=1.35,
+    ymin=-1.35, ymax=1.35, xlabel={$x$}, ylabel={$y$},
+    xtick={-1,0,1}, ytick={-1,0,1}, axis equal image,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend pos=south west, legend style={font=\scriptsize,
+    draw=black!30}]
+  \addplot[bookpitfall, thick, mark=*, mark size=1.1pt]
+    table[x=x, y=y] {figures/splitting-ah.dat};
+  \addplot[bookaccent, thick, mark=*, mark size=1.1pt]
+    table[x=x, y=y] {figures/splitting-cp-game.dat};
+  \legend{without extrapolation,with extrapolation}
+  \addplot[only marks, mark=*, mark size=1.8pt, forget plot] coordinates
+    {(0,0) (1,0)};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:1.0,0.02)
+    {start};
+\end{axis}
+\end{tikzpicture}
+\caption{The saddle function $\Phi(x,y)=xy$ of the pitfall ``Without
+the extrapolation'' (p.~\pageref{splitting:pit:extrapolation}), with
+$\tau=\sigma=\frac12$, from the start $(1,0)$ (black dot); the first
+$26$ iterations of each method are shown. Without the extrapolation
+(red), the points $(x_k,y_k)$ stay on the ellipse
+$x^2+\frac12xy+y^2=1$ and never approach the saddle point $(0,0)$
+(black dot at the centre). With the extrapolation (blue), they spiral
+to the saddle point: after $26$ iterations their distance to $(0,0)$
+is $\splitGameCpLast$.}
+\label{splitting:fig:game}
+\end{figure}
+
+\begin{example}[Total-variation denoising of a signal]
+\label{splitting:ex:tv}
+A signal $a\in\R^n$ is a piecewise constant signal plus noise. To
+remove the noise and keep the jumps, one minimizes
+\[
+  \tfrac12\norm{x-a}^2+\lambda\sum_{i=1}^{n-1}\abs{[x]_{i+1}-[x]_i}
+  =\tfrac12\norm{x-a}^2+\lambda\norm{Dx}_1 ,
+\]
+where $\lambda>0$ and $D$ is the $(n-1)\times n$ matrix of the
+differences, $[Dx]_i=[x]_{i+1}-[x]_i$. The second term, the
+\emph{total variation} of $x$, is small for a signal with few jumps;
+like the $\ell_1$ norm in the lasso, it makes many differences exactly
+$0$. This is the problem \eqref{splitting:eq:composite} with
+$f(x)=\frac12\norm{x-a}^2$, $h=\lambda\norm\cdot_1$ on $\R^{n-1}$ and
+$M=D$.
+
+\emph{The two proximal operators.} For $\tau>0$ and $v\in\R^n$, the
+function $x\mapsto\frac12\norm{x-a}^2+\frac1{2\tau}\norm{x-v}^2$ has
+the gradient $(x-a)+\frac1\tau(x-v)$, which vanishes at
+\[
+  \prox_{\tau f}(v)=\frac{v+\tau a}{1+\tau} .
+\]
+The dual norm of $\norm\cdot_1$ is $\norm\cdot_\infty$
+(\cref{subgradients:ex:dual-norms}), so the conjugate of
+$\norm\cdot_1$ is the indicator function of
+$\{y:\norm y_\infty\le1\}$ (\cref{conjugates:ex:norm}), and by
+\cref{conjugates:prop:calculus}(iv),
+$\cj h(y)=\lambda\,\chf{\{\norm\cdot_\infty\le1\}}(y/\lambda)$: the
+indicator function of the box
+$Y=\{y\in\R^{n-1}:\abs{[y]_i}\le\lambda\text{ for all }i\}$. The
+proximal operator of an indicator function minimizes
+$\frac1{2\sigma}\norm{y-v}^2$ over the set: it is the projection on
+the set, here coordinate by coordinate,
+\[
+  \bigl[\prox_{\sigma\cj h}(v)\bigr]_i
+  =\min\bigl\{\max\{[v]_i,-\lambda\},\lambda\bigr\} .
+\]
+\emph{The method.} With these formulas,
+\eqref{splitting:eq:primal-dual} reads
+\begin{align*}
+  [y_{k+1}]_i&=\min\bigl\{\max\{[y_k+\sigma D\bar x_k]_i,-\lambda\},
+  \lambda\bigr\}\qquad(i=1,\dots,n-1),\\
+  x_{k+1}&=\frac{x_k-\tau D\tp y_{k+1}+\tau a}{1+\tau},\qquad
+  \bar x_{k+1}=2x_{k+1}-x_k .
+\end{align*}
+Each iteration costs a few additions per sample: no linear system is
+solved. (ADMM with $z=Dx$ solves at each iteration a system with the
+matrix $I+\rho D\tp D$.)
+
+\emph{The steps.} For $x\in\R^n$, since $(u-v)^2\le2u^2+2v^2$,
+\[
+  \norm{Dx}^2=\sum_{i=1}^{n-1}([x]_{i+1}-[x]_i)^2
+  \le2\sum_{i=1}^{n-1}\bigl([x]_{i+1}^2+[x]_i^2\bigr)
+  =4\norm x^2-2[x]_1^2-2[x]_n^2\le4\norm x^2 .
+\]
+Equality $\norm{Dx}^2=4\norm x^2$ would require $[x]_1=[x]_n=0$ and
+$[x]_{i+1}=-[x]_i$ for every $i$, hence $x=0$. So $\norm{Dx}<2$ for
+every $x$ with $\norm x=1$, and since $\norm D$ is the maximum of
+$\norm{Dx}$ over these $x$: $\norm D<2$. The steps
+$\tau=\sigma=\frac12$ satisfy $\tau\sigma\norm D^2<1$.
+
+\emph{What the theorems give.} The cost is proper, closed and
+$1$-strongly convex, so the problem has exactly one solution $\xs$
+(\cref{functions:thm:strong-min}); the functions $f$ and $h$ are
+finite everywhere, so $\Phi$ has a saddle point
+(\cref{splitting:lem:saddle-function}(iv)). By
+\cref{splitting:thm:primal-dual-iterates}, $x_k\to\xs$. The set
+$\dom\cj h=Y$ is bounded; from $y_0=0$,
+$D^2=\sup_{y\in Y}\norm y^2=(n-1)\lambda^2$, and
+\cref{splitting:cor:primal-dual} gives, for the averages $X_k$ and
+from $x_0=0$,
+\[
+  \tfrac12\norm{X_k-a}^2+\lambda\norm{DX_k}_1-p_\star
+  \le\frac1k\Bigl(\norm{\xs}^2+(n-1)\lambda^2\Bigr).
+\]
+\emph{A run.} \Cref{splitting:fig:tv} shows the method for $n=100$
+samples and $\lambda=2$. The noisy signal has the cost
+$\splitTvNoisyValue$; the solution has the cost
+$p_\star=\splitTvValue$ and $\splitTvJumps$ jumps, where the noisy
+signal has $99$. Here
+$\norm D^2=\splitTvNormSq$ and $\norm{\xs}^2=\splitTvDistSq$, so the
+bound is $\frac{\splitTvBoundConst}k$. The reference solution was
+computed by a third method (accelerated projected gradient on the
+dual problem), and the primal and dual values of this reference agree
+to $10^{-8}$.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.6cm, height=6.2cm, xmin=0, xmax=101, ymin=-0.9,
+    ymax=4.3, xlabel={sample $i$}, xtick={0,25,50,75,100},
+    ytick={0,1,2,3,4}, tick label style={font=\scriptsize},
+    label style={font=\small}]
+  \addplot[only marks, mark=*, mark size=0.8pt, black!45]
+    table[x=i, y=a] {figures/splitting-tv-signal.dat};
+  \addplot[bookexample, thick, dashed, const plot mark mid]
+    table[x=i, y=clean] {figures/splitting-tv-signal.dat};
+  \addplot[bookaccent, very thick, const plot mark mid]
+    table[x=i, y=x] {figures/splitting-tv-signal.dat};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.6cm, height=6.2cm, xmode=log, ymode=log,
+    xmin=1, xmax=300, ymin=1e-6, ymax=3000, xlabel={iteration $k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={1e-6,1e-4,1e-2,1,1e2}, legend pos=south west,
+    legend style={font=\scriptsize, draw=black!30}]
+  \addplot[bookpitfall, thick, dashed] table[x=k, y=bound]
+    {figures/splitting-tv-pd.dat};
+  \addplot[bookaccent, very thick] table[x=k, y=erg]
+    {figures/splitting-tv-pd.dat};
+  \addplot[bookml, thick] table[x=k, y=last]
+    {figures/splitting-tv-pd.dat};
+  \addplot[bookexample, thick] table[x=k, y=gap]
+    {figures/splitting-tv-admm.dat};
+  \legend{bound,averages $X_k$,iterates $x_k$,ADMM}
+\end{axis}
+\end{tikzpicture}
+\caption{Total-variation denoising (\cref{splitting:ex:tv}). Left: the
+noisy signal $a$ (grey dots), the signal without noise (dashed
+orange) and the solution $\xs$ (blue), which is piecewise constant.
+Right, with logarithmic scales, the error of the cost against the
+iteration $k$: for the averages $X_k$ of the primal--dual method
+(thick blue), below the bound of \cref{splitting:cor:primal-dual}
+(dashed red); for the iterates $x_k$ themselves (teal); and, for
+comparison, for the points $x_k$ of ADMM with $z=Dx$ and $\rho=1$
+(orange; absolute value of the error, since these values may be
+below $p_\star$).}
+\label{splitting:fig:tv}
+\end{figure}
+
+The right panel shows a common situation: the average $X_k$, for which
+the rate is proved, converges more slowly than the last iterate $x_k$,
+for which \cref{splitting:thm:primal-dual-iterates} proves convergence
+without a rate. Averaging is a tool of the proof; in practice one
+keeps the last iterate.
+
+% =====================================================================
+\begin{mlthread}[Splitting methods in machine learning]
+\textbf{Distributed and federated training.} In the consensus problem
+(\cref{splitting:ex:consensus}), each machine minimizes its own loss
+plus a quadratic term, and only the copies of the parameters and
+their average are exchanged, never the data. Dual ascent has the same
+structure (\cref{splitting:rem:decomposition}) but needs strongly
+convex losses; ADMM does not. Averaging the parameters of models
+trained on separate data is also the basic step of federated
+learning.
+
+\textbf{Sparse models.} For the lasso and its relatives
+(\cref{ch:models}), ADMM alternates a regularized least-squares
+problem, for which every numerical library has a solver, and a
+soft-thresholding (\cref{splitting:ex:lasso}). The same splitting
+handles the support vector machine: a quadratic problem in one block
+and the projection on a simple set in the other.
+
+\textbf{Signals and images.} Total-variation denoising
+(\cref{splitting:ex:tv}) is the one-dimensional case of a standard
+model for images, where $D$ takes the differences between neighbouring
+pixels. With millions of pixels, a method that needs only products by
+$D$ and $D\tp$ is what makes the model usable; the primal--dual method
+was designed for these problems.
+
+\textbf{Constraints during training.} The method of multipliers is
+the principled way to impose a constraint on a model: minimize the
+loss plus a price times the violation plus a quadratic penalty, then
+raise the price in proportion to the violation
+(\cref{splitting:def:augmented}). With a fixed price and no update,
+this is the penalty method, which satisfies the constraint only
+approximately.
+
+\textbf{Saddle points.} Training a model against an adversary is the
+search for a saddle point. The example of the bilinear game
+(p.~\pageref{splitting:pit:extrapolation}) is the standard picture of
+what goes wrong with simultaneous or alternating gradient steps: the
+iterates rotate. The extrapolation of
+\eqref{splitting:eq:primal-dual} is the convex version of the
+corrections used there; for networks the function is not
+convex--concave and none of the theorems of this chapter applies.
+\end{mlthread}
+
+\begin{sources}
+\emph{Beck}: Section~12.1 and~12.2 treat the problem
+$\min f(x)+g(Ax)$ with a strongly convex $f$ by the proximal gradient
+method on the dual; for an equality constraint this is dual ascent,
+and \cref{splitting:thm:dual-ascent}(ii) and (iii) are the special
+case of his Theorems~12.4 and~12.8. Section~15.1 derives the augmented
+Lagrangian method as the proximal point method on the dual problem,
+Section~15.2 defines ADMM, and Section~15.3 proves a rate $O(1/k)$ for
+the \emph{averaged} iterates of a more general method (Theorem~15.4);
+the lasso is his Example~15.5, and the one-dimensional
+total-variation problem is treated in Section~12.4.3 by a dual
+method. \emph{Gallier--Quaintance}, Chapter~16: Sections~16.1 (dual
+ascent), 16.2 (augmented Lagrangian and method of multipliers), 16.3
+(ADMM), 16.4 (convergence, Theorem~16.1), 16.5 (stopping criteria),
+16.6 and~16.8 (applications, among them the lasso). The proof of
+\cref{splitting:thm:admm} follows the one they give, which they
+attribute to S.~Boyd, N.~Parikh, E.~Chu, B.~Peleato and J.~Eckstein,
+\emph{Distributed optimization and statistical learning via the
+alternating direction method of multipliers} (Foundations and Trends
+in Machine Learning 3, 2011; this monograph, the standard reference
+on ADMM, was not consulted). Three points differ here. The second
+inequality of \cref{splitting:thm:admm}(i) is stated from $k=1$ only,
+because its proof uses the optimality condition of $z_k$, which the
+starting point $z_0$ need not satisfy. The existence of the minimizers
+is a hypothesis, with an example showing that it can fail.
+Gallier--Quaintance assume that $A$ and $B$ have full column rank and
+state the convergence of the iterates, as in
+\cref{splitting:cor:admm-iterates}(ii); their argument passes from the
+convergence of $\sum_k\norm{r_k}^2$ to that of $\sum_k\norm{r_k}$, a
+step that we could not justify, and the proof given here goes through
+the limits of subsequences instead.
+\emph{Bubeck} mentions the primal--dual method in Section~5.2 without
+treating it; \emph{Boyd--Vandenberghe} and \emph{Nesterov} do not
+treat the methods of this chapter. The primal--dual method is due to
+A.~Chambolle and T.~Pock, \emph{A first-order primal-dual algorithm
+for convex problems with applications to imaging} (Journal of
+Mathematical Imaging and Vision 40, 2011, 120--145), who prove the
+rate $O(1/k)$ for the averaged iterates and the convergence of the
+iterates under the strict condition $\tau\sigma\norm M^2<1$; the
+proofs given here are written for this book and use the condition
+with $\le$ for the rate. The divergence of ADMM with three blocks is
+from the article of Chen, He, Ye and Yuan cited in the pitfall; the
+verification by the trace is ours.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item For a proper, closed, $m$-strongly convex cost and the
+        constraint $Ax=b$, the dual function is differentiable,
+        $\nabla\varphi(\nu)=Ax(\nu)-b$, with a
+        $\frac{\norm A^2}m$-Lipschitz gradient
+        (\cref{splitting:prop:dual-gradient}). Dual ascent with the
+        step $\frac m{\norm A^2}$ satisfies
+        $d_\star-\varphi(\nu_k)\le\frac{\norm A^2\norm{\nu_0
+        -\nu_\star}^2}{2mk}$ and $\norm{x_{k+1}-\xs}^2\le\frac2m
+        (d_\star-\varphi(\nu_k))$ (\cref{splitting:thm:dual-ascent}).
+        Without strong convexity it can fail
+        (p.~\pageref{splitting:ex:not-strong}).
+  \item The method of multipliers minimizes the augmented Lagrangian
+        and moves the multiplier by $\rho$ times the residual. It is
+        the proximal point method on the dual; if a Lagrange
+        multiplier exists, $p_\star-\varphi(\nu_k)\le
+        \frac{\norm{\nu_0-\nu_\star}^2}{2\rho k}$,
+        $\norm{Ax_k-b}\le\frac{\norm{\nu_0-\nu_\star}}{\rho\sqrt k}$,
+        $f(x_k)\to p_\star$ and $(\nu_k)$ converges
+        (\cref{splitting:def:augmented,splitting:thm:multipliers}).
+  \item ADMM minimizes the augmented Lagrangian of
+        $f(x)+h(z)$, $Ax+Bz=c$, in $x$, then in $z$, then updates the
+        multiplier (\cref{splitting:def:admm}). If a saddle point
+        exists and the steps have minimizers, the quantity
+        $V_k=\frac1\rho\norm{\nu_k-\nu_\star}^2
+        +\rho\norm{B(z_k-z_\star)}^2$ decreases, the residuals tend to
+        $0$ and the values to $p_\star$ (\cref{splitting:thm:admm}).
+        The iterates converge when $A$ and $B$ have trivial kernels
+        (\cref{splitting:cor:admm-iterates}), not in general
+        (p.~\pageref{splitting:pit:admm}).
+  \item Stopping: with $r_{k+1}=Ax_{k+1}+Bz_{k+1}-c$ and
+        $s_{k+1}=\rho A\tp B(z_{k+1}-z_k)$, the iterate is a saddle
+        point when both vanish, and
+        $F_{k+1}-p_\star\le\norm{\nu_{k+1}}\norm{r_{k+1}}
+        +\norm{s_{k+1}}\norm{x_{k+1}-\xs}$
+        (\cref{splitting:prop:admm-stopping}).
+  \item With three blocks, the same scheme can diverge
+        (p.~\pageref{splitting:pit:three-blocks}).
+  \item The primal--dual method for $f(x)+h(Mx)$ uses
+        $\prox_{\sigma\cj h}$, $\prox_{\tau f}$, products by $M$ and
+        $M\tp$, and an extrapolation
+        (\cref{splitting:def:primal-dual}). If
+        $\tau\sigma\norm M^2\le1$, the averages satisfy
+        $\Phi(X_k,y)-\Phi(x,Y_k)\le\frac1k\bigl(
+        \frac{\norm{x-x_0}^2}{2\tau}+\frac{\norm{y-y_0}^2}{2\sigma}
+        \bigr)$ for all $(x,y)$
+        (\cref{splitting:thm:primal-dual}); when $\dom\cj h$ is
+        bounded this bounds $f(X_k)+h(MX_k)-p_\star$
+        (\cref{splitting:cor:primal-dual}). If
+        $\tau\sigma\norm M^2<1$ and a saddle point exists, the
+        iterates converge
+        (\cref{splitting:thm:primal-dual-iterates}).
+\end{itemize}
+\end{chaptersummary}
+
+% =====================================================================
+\section*{Exercises}
+% =====================================================================
+
+\begin{exercise}[Dual ascent for a least-norm problem]
+\label{splitting:exr:least-norm}
+On $\R^2$, minimize $\frac12\norm x^2$ subject to $[x]_1+[x]_2=2$.
+\begin{enumerate}
+  \item Give $m$, $\norm A^2$, the minimizer $x(\nu)$ of the
+        Lagrangian, the dual function $\varphi$ and its derivative,
+        and check that $\varphi'(\nu)=Ax(\nu)-b$.
+  \item Show that dual ascent with the step $\eta=\frac m{\norm A^2}$
+        reaches the dual solution $\nu_\star$ in one step from any
+        $\nu_0$. Give $\nu_\star$, $\xs$, $p_\star$ and $d_\star$.
+  \item For a general step $\eta>0$, express $\nu_{k+1}-\nu_\star$
+        with $\nu_k-\nu_\star$. For which $\eta$ does the method
+        converge? Compare the largest such step with
+        $\frac m{\norm A^2}$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[A dual function without maximizer]
+\label{splitting:exr:no-dual-solution}
+On $\R$, let $f(x)=\frac12x^2-\sqrt x$ for $x\ge0$ and $f(x)=+\infty$
+for $x<0$, and consider the constraint $x=0$ ($A=1$, $b=0$).
+\begin{enumerate}
+  \item Show that $f$ is proper, closed and $1$-strongly convex, and
+        that the problem has the solution $\xs=0$, with $p_\star=0$.
+  \item Show that, for every $\nu>0$,
+        $-\frac1{4\nu}\le\varphi(\nu)\le-\frac1{4\nu}
+        +\frac1{32\nu^4}$, and that $\varphi(\nu)<0$ for every
+        $\nu\in\R$. Deduce that $d_\star=p_\star$ and that $\varphi$
+        has no maximizer.
+  \item Which hypothesis of \cref{splitting:rem:dual-solution} fails?
+  \item Let $(\nu_k)$, $(x_k)$ be computed by dual ascent with a step
+        $\eta>0$. Show that $x(\nu)>0$ for every $\nu$, that $(\nu_k)$
+        is increasing and tends to $+\infty$, and that
+        $x_k\to\xs$ nevertheless.
+\end{enumerate}
+\hint{For (ii), bound $\frac12x^2$ below by $0$ for the left
+inequality, and take $x=\frac1{4\nu^2}$ for the right one. For (iv),
+the minimizer $x(\nu)$ is a point where the derivative of the
+Lagrangian vanishes.}
+\end{exercise}
+
+\begin{exercise}[The method of multipliers for $\abs x$, with any
+$\rho$]
+\label{splitting:exr:multipliers-abs}
+Consider the problem of \cref{splitting:ex:multipliers}: $f(x)=\abs x$
+on $\R$, constraint $x=1$, with a penalty parameter $\rho>0$ and a
+multiplier $\nu\in[-1,1]$.
+\begin{enumerate}
+  \item Show that the minimizer of $\Lag_\rho(\,\cdot\,,\nu)$ is
+        $x=\max\{0,\,1-\frac{1+\nu}\rho\}$.
+  \item Deduce that the method of multipliers satisfies
+        $\nu_{k+1}=\max\{\nu_k-\rho,\,-1\}$, and find this formula
+        again from \cref{splitting:thm:multipliers}(i).
+  \item For $\rho=2$ and $\nu_0=0$, compute $x_1$, $\nu_1$, $x_2$,
+        $\nu_2$. For a general $\rho$ and $\nu_0=0$, after how many
+        iterations is $x_k=1$?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[ADMM with one block]
+\label{splitting:exr:one-block}
+In the problem \eqref{splitting:eq:two-blocks}, take $h=0$ on $\R^d$
+and $B=0$.
+\begin{enumerate}
+  \item Show that the points $x_k$ and $\nu_k$ of ADMM are those of
+        the method of multipliers \eqref{splitting:eq:multipliers} for
+        the problem: minimize $f(x)$ subject to $Ax=c$.
+  \item What do \cref{splitting:lem:admm-step} and
+        \cref{splitting:thm:admm}(i) say in this case? Compare with
+        \cref{splitting:lem:multiplier-step}(i) and
+        \cref{splitting:thm:multipliers}(ii).
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[A point in two sets: both residuals matter]
+\label{splitting:exr:two-sets}
+Let $C$ and $D$ be non-empty closed convex subsets of $\R^n$. To find
+a point of $C\cap D$, apply ADMM to $f=\chf C$, $h=\chf D$ and the
+constraint $x-z=0$, with $\rho=1$.
+\begin{enumerate}
+  \item Show that, in the scaled form
+        \eqref{splitting:eq:admm-scaled},
+        $x_{k+1}=\proj C(z_k-u_k)$, $z_{k+1}=\proj D(x_{k+1}+u_k)$ and
+        $u_{k+1}=u_k+x_{k+1}-z_{k+1}$, where $\proj C$ and $\proj D$
+        are the projections on $C$ and $D$.
+  \item In $\R^2$, let $C=\{x:[x]_2=0\}$ and
+        $D=\{x:[x]_1+[x]_2=2\}$, so that $C\cap D=\{(2,0)\}$. Check
+        that $\proj C(v)=([v]_1,0)$ and
+        $\proj D(v)=v+\frac{2-[v]_1-[v]_2}2(1,1)$. From $z_0=(0,2)$
+        and $u_0=0$, compute $x_k$, $z_k$, $u_k$, the primal residual
+        $r_k=x_k-z_k$ and the dual residual $s_k=-(z_k-z_{k-1})$ for
+        $k=1,2,3,4$.
+  \item At which iteration is $r_k=0$? At which one is $s_k=0$? What
+        happens after the iteration $2$, although $x_2=z_2$ is the
+        point looked for? Explain with
+        \cref{splitting:prop:admm-stopping}.
+  \item Show that the Lagrangian has a saddle point, that its only
+        Lagrange multiplier is $0$, and that $(x_k,z_k,u_k)$ converges
+        to $((2,0),(2,0),0)$.
+\end{enumerate}
+\hint{For (iv): on $C\times D$ the Lagrangian is
+$\inner\nu{x-z}$; write the right inequality of
+\eqref{splitting:eq:saddle} for well-chosen points $x\in C$ and
+$z\in D$.}
+\end{exercise}
+
+\begin{exercise}[Consensus: the role of $\rho$]
+\label{splitting:exr:consensus-rho}
+In the consensus problem of \cref{splitting:ex:consensus}, take $n=1$,
+$f_i(x)=\frac12(x-t_i)^2$ for $i=1,\dots,N$, with real numbers $t_i$ of
+mean $\bar t=\frac1N\sum_it_i$, a penalty parameter $\rho>0$, any
+$z_0\in\R$, and $\nu^{(i)}_0=0$ for every $i$.
+\begin{enumerate}
+  \item Show that
+        $x^{(i)}_{k+1}=\frac1{1+\rho}\bigl(t_i+\rho z_k
+        -\nu^{(i)}_k\bigr)$.
+  \item Show that $\sum_i\nu^{(i)}_k=0$ for every $k\ge0$, and that
+        $\bar t-z_{k+1}=\frac\rho{1+\rho}(\bar t-z_k)$.
+  \item Show that $x^{(i)}_{k+1}-z_{k+1}=\frac1{1+\rho}
+        \bigl(t_i-\bar t-\nu^{(i)}_k\bigr)$, and deduce that
+        $\nu^{(i)}_{k+1}-(t_i-\bar t)=\frac1{1+\rho}
+        \bigl(\nu^{(i)}_k-(t_i-\bar t)\bigr)$.
+  \item The common point $z_k$ thus converges with the factor
+        $\frac\rho{1+\rho}$ and the prices with the factor
+        $\frac1{1+\rho}$. What happens to each when $\rho$ is very
+        small, and when $\rho$ is very large? Which $\rho$ makes the
+        larger of the two factors as small as possible?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Two proximal operators for the primal--dual method]
+\label{splitting:exr:moreau}
+\begin{enumerate}
+  \item Let $h(w)=\lambda\abs w$ on $\R$, with $\lambda>0$, and
+        $\sigma>0$. Compute $\prox_{\sigma\cj h}$ directly, and then
+        by the formula
+        $\prox_{\sigma\cj h}(v)=v-\sigma\prox_{h/\sigma}(v/\sigma)$,
+        using the soft-thresholding of
+        \cref{splitting:ex:scalar-lasso}. Check that the two results
+        agree.
+  \item Let $b\in\R^d$ and $h=\chf{\{b\}}$, so that the problem
+        \eqref{splitting:eq:composite} is: minimize $f(x)$ subject to
+        $Mx=b$. Compute $\cj h$ and $\prox_{\sigma\cj h}$, write the
+        primal--dual method \eqref{splitting:eq:primal-dual} for this
+        problem, and compare its dual step with the one of dual ascent
+        \eqref{splitting:eq:dual-ascent}.
+  \item In the situation of (ii), show that $(\xs,y_\star)$ is a
+        saddle point of $\Phi$ if and only if $M\xs=b$ and
+        $-M\tp y_\star\in\subd f(\xs)$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[The bilinear game]
+\label{splitting:exr:game}
+Let $\Phi(x,y)=xy$ on $\R\times\R$, as in the pitfall ``Without the
+extrapolation'' (p.~\pageref{splitting:pit:extrapolation}).
+\begin{enumerate}
+  \item For $\tau=\sigma=s$ with $0<s<2$, consider the method without
+        extrapolation: $y_{k+1}=y_k+sx_k$, $x_{k+1}=x_k-sy_{k+1}$. Show
+        that the number $Q(x,y)=x^2+sxy+y^2$ satisfies
+        $Q(x_{k+1},y_{k+1})=Q(x_k,y_k)$, and that
+        $Q(x,y)\ge(1-\frac s2)(x^2+y^2)$. Deduce that $(x_k,y_k)$ does
+        not converge to $(0,0)$ unless $(x_0,y_0)=(0,0)$.
+  \item For $\tau=\sigma=1$, show that the primal--dual method
+        \eqref{splitting:eq:primal-dual} reaches $(0,0)$ after at most
+        three iterations from any $(x_0,y_0)$, and stays there.
+  \item Which of \cref{splitting:thm:primal-dual} and
+        \cref{splitting:thm:primal-dual-iterates} applies to (ii)?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Total-variation denoising of two samples]
+\label{splitting:exr:tv-two}
+For $n=2$, $a\in\R^2$ and $\lambda>0$, the problem of
+\cref{splitting:ex:tv} is: minimize
+$\frac12\norm{x-a}^2+\lambda\abs{[x]_2-[x]_1}$; here $D=(-1\ \ 1)$ and
+$y\in\R$. Let $\delta=[a]_2-[a]_1$.
+\begin{enumerate}
+  \item Show that $(x,y)$ is a saddle point of $\Phi$ if and only if
+        $x=([a]_1+y,\,[a]_2-y)$, $\abs y\le\lambda$, and: $Dx=0$ if
+        $\abs y<\lambda$; $Dx\ge0$ if $y=\lambda$; $Dx\le0$ if
+        $y=-\lambda$.
+  \item Solve these conditions: show that if $\abs\delta\le2\lambda$
+        the solution is $\xs=(\bar a,\bar a)$ with
+        $\bar a=\frac12([a]_1+[a]_2)$, and that if $\delta>2\lambda$
+        it is $\xs=([a]_1+\lambda,\,[a]_2-\lambda)$. What is the
+        solution if $\delta<-2\lambda$?
+  \item Take $a=(0,4)$ and $\lambda=1$. Give $\xs$, $y_\star$ and
+        $p_\star$, and compute the iterates $(y_1,x_1)$ and
+        $(y_2,x_2)$ of the primal--dual method with
+        $\tau=\sigma=\frac12$ from $x_0=(0,0)$, $y_0=0$.
+  \item Show that $y_k=1$ for every $k\ge2$ and that
+        $x_{k+1}-\xs=\frac23(x_k-\xs)$ for every $k\ge2$.
+\end{enumerate}
+\hint{For (i), use \cref{splitting:lem:saddle-function}(ii); the
+subdifferential of the indicator function of $[-\lambda,\lambda]$ at
+$y$ is the normal cone of this interval at $y$. For (iv), prove by
+induction that $D\bar x_k>0$.}
+\end{exercise}
