@@ -1,0 +1,602 @@
+% Solutions to the exercises of Chapter 11: Proximal Methods
+\solchapter{ch:proximal}{Proximal Methods}
+\input{figures/proximal-data}%
+
+Throughout, $\norm\cdot$ is the Euclidean norm, and the expansion
+$\norm{a\pm b}^2=\norm a^2\pm2\inner ab+\norm b^2$ is used without
+comment.
+
+% ---------------------------------------------------------------------
+\solution{proximal:exr:scalar}
+In each case we look for the point $p$ with
+$\frac1\gamma(z-p)\in\subd f(p)$; by
+Theorem~\ref*{book-proximal:thm:prox}(iii) this point is
+$\prox_{\gamma f}(z)$.
+
+\emph{(i) The ReLU function $r(x)=\max\{0,x\}$.} The function $r$ is
+finite and convex (a maximum of two affine functions), hence closed. By
+Example~\ref*{book-subgradients:ex:hinge}, $\subd r(x)=\{0\}$ for
+$x<0$, $\subd r(0)=[0,1]$ and $\subd r(x)=\{1\}$ for $x>0$.
+\begin{itemize}
+  \item $p<0$ and $\frac1\gamma(z-p)=0$: this is $p=z$, possible
+        exactly when $z<0$.
+  \item $p=0$ and $\frac z\gamma\in[0,1]$: possible exactly when
+        $0\le z\le\gamma$.
+  \item $p>0$ and $\frac1\gamma(z-p)=1$: this is $p=z-\gamma$, possible
+        exactly when $z>\gamma$.
+\end{itemize}
+Hence
+\[
+  \prox_{\gamma r}(z)=
+  \begin{cases}
+    z&\text{if }z<0,\\
+    0&\text{if }0\le z\le\gamma,\\
+    z-\gamma&\text{if }z>\gamma .
+  \end{cases}
+\]
+Negative numbers are not moved (they are minimizers of $r$), and
+positive numbers are moved to the left by $\gamma$, but not beyond $0$.
+For $\gamma=1$: $\prox_r(3)=2$, $\prox_r(0.4)=0$, $\prox_r(-2)=-2$.
+
+\emph{(ii) The hinge loss.} We have $f(x)=\max\{0,1-x\}=r(ax+b)$ with
+$a=-1$ and $b=1$. By rule (ii) of
+Proposition~\ref*{book-proximal:prop:calculus}, with $a^2\gamma=\gamma$,
+\[
+  \prox_{\gamma f}(z)=\frac1a\Bigl(\prox_{\gamma r}(az+b)-b\Bigr)
+  =1-\prox_{\gamma r}(1-z).
+\]
+Put $w=1-z$ and use (i). If $w<0$, that is, $z>1$: the result is
+$1-w=z$. If $0\le w\le\gamma$, that is, $1-\gamma\le z\le1$: the result
+is $1-0=1$. If $w>\gamma$, that is, $z<1-\gamma$: the result is
+$1-(w-\gamma)=1-(1-z-\gamma)=z+\gamma$. Hence
+\[
+  \prox_{\gamma f}(z)=
+  \begin{cases}
+    z+\gamma&\text{if }z<1-\gamma,\\
+    1&\text{if }1-\gamma\le z\le1,\\
+    z&\text{if }z>1 .
+  \end{cases}
+\]
+For $\gamma=2$, where $1-\gamma=-1$: $\prox_{2f}(-3)=-1$,
+$\prox_{2f}(0)=1$ and $\prox_{2f}(4)=4$. A point classified with a
+margin larger than $1$ is not moved; the other points are moved towards
+the margin $1$ by at most $\gamma$.
+
+\emph{(iii)} Here $f(x)=\chf{[0,+\infty)}(x)+\lambda x$: the indicator
+function of a non-empty closed convex set plus a linear function, so
+$f$ is proper, closed and convex. By rule (iii) of
+Proposition~\ref*{book-proximal:prop:calculus} with $a=\lambda$, and
+since the proximal operator of an indicator function is the projection
+(Example~\ref*{book-proximal:ex:first}(i)),
+\[
+  \prox_{\gamma f}(z)=\prox_{\gamma\chf{[0,+\infty)}}(z-\gamma\lambda)
+  =\proj{[0,+\infty)}(z-\gamma\lambda)=\max\{z-\gamma\lambda,0\}.
+\]
+This is the soft thresholding restricted to non-negative numbers.
+
+% ---------------------------------------------------------------------
+\solution{proximal:exr:support}
+\emph{(i)} Let $C=[0,1]^2$. For $x\in\R^2$,
+\[
+  \supf C(x)=\sup_{g_1,g_2\in[0,1]}(g_1x_1+g_2x_2)
+  =\sup_{g_1\in[0,1]}g_1x_1+\sup_{g_2\in[0,1]}g_2x_2 ,
+\]
+by Lemma~\ref*{book-conjugates:lem:sup-sum}. The supremum of $g_1x_1$
+over $g_1\in[0,1]$ is $x_1$ if $x_1\ge0$ (at $g_1=1$) and $0$ if
+$x_1\le0$ (at $g_1=0$), that is, $\max\{x_1,0\}$; the same holds for
+the second term. So $\supf C=f$. By
+Corollary~\ref*{book-proximal:cor:support}(ii) with $\gamma=2$ and
+$z=(3,-1)$: $\frac z2=(1.5,-0.5)$, and the projection on the square
+cuts each coordinate to $[0,1]$: $\proj C(1.5,-0.5)=(1,0)$. Hence
+\[
+  \prox_{2f}(3,-1)=(3,-1)-2\,(1,0)=(1,-1).
+\]
+\emph{Check.} The function $f$ is the separable sum
+$r(x_1)+r(x_2)$ of two ReLU functions; by rule (i) of
+Proposition~\ref*{book-proximal:prop:calculus} and (i) of
+Exercise~\ref*{book-proximal:exr:scalar} with $\gamma=2$: the first
+coordinate is $3-2=1$ (case $z>\gamma$), the second one is $-1$ (case
+$z<0$).
+
+\emph{(ii)} Here $r=1$ and $\norm z_1=2+1+0.5=3.5>1$. The sorted
+absolute values are $a_{(1)}=2$, $a_{(2)}=1$, $a_{(3)}=0.5$, and
+\[
+  t_1=\frac{2-1}1=1,\qquad t_2=\frac{3-1}2=1,\qquad
+  t_3=\frac{3.5-1}3=\frac56 .
+\]
+Now $a_{(1)}=2>t_1$, but $a_{(2)}=1$ is not larger than $t_2=1$, and
+$a_{(3)}=0.5$ is not larger than $t_3$. So $\rho=1$ and
+$\tau_\star=t_1=1$, and by
+Proposition~\ref*{book-proximal:prop:l1-ball},
+\[
+  \proj{B_1(1)}(2,-1,0.5)=S_1(2,-1,0.5)=(1,0,0),
+\]
+which has indeed the $\ell^1$ norm $1$. By
+Example~\ref*{book-proximal:ex:linf}(i) with $\gamma=1$,
+\[
+  \prox_{\norm\cdot_\infty}(2,-1,0.5)=(2,-1,0.5)-(1,0,0)=(1,-1,0.5):
+\]
+the largest entry is lowered by $\gamma=1$, to the level $1$ of the
+second largest absolute value.
+
+\emph{(iii)} By Corollary~\ref*{book-proximal:cor:support}(iii),
+$\prox_{\gamma N}(z)=z-\proj{\gamma B_*}(z)$ with
+$\gamma B_*=\{g:N_*(g)\le\gamma\}$. So $\prox_{\gamma N}(z)=0$ if and
+only if $\proj{\gamma B_*}(z)=z$. The projection of $z$ on a set is a
+point of this set, and it is $z$ itself when $z$ belongs to the set
+(then the distance is $0$). So $\proj{\gamma B_*}(z)=z$ if and only if
+$z\in\gamma B_*$, that is, $N_*(z)\le\gamma$.
+
+% ---------------------------------------------------------------------
+\solution{proximal:exr:distance}
+Write $P=\proj C$. Recall the characterization of the projection
+(\emph{Advanced Calculus for Machine Learning}, Proposition~11.11(ii)):
+for every $x\in\R^n$ and every $w\in C$,
+\begin{equation}
+\label{sol:eq:prox-proj}
+  \inner{x-P(x)}{w-P(x)}\le0 .
+\end{equation}
+
+\emph{(i) Convexity.} Let $x,y\in\R^n$ and $t\in[0,1]$. The point
+$(1-t)P(x)+tP(y)$ is in the convex set $C$, so the distance from
+$(1-t)x+ty$ to $C$ is at most its distance to this point:
+\begin{align*}
+  d_C\bigl((1-t)x+ty\bigr)
+  &\le\norm{(1-t)(x-P(x))+t(y-P(y))}\\
+  &\le(1-t)\norm{x-P(x)}+t\norm{y-P(y)}=(1-t)d_C(x)+td_C(y).
+\end{align*}
+
+\emph{$1$-Lipschitz.} Since $P(y)\in C$,
+$d_C(x)\le\norm{x-P(y)}\le\norm{x-y}+\norm{y-P(y)}=\norm{x-y}+d_C(y)$;
+exchanging $x$ and $y$ gives $\abs{d_C(x)-d_C(y)}\le\norm{x-y}$.
+
+\emph{The inequality.} Let $x\notin C$, so that $d_C(x)>0$, and
+$u=\frac1{d_C(x)}(x-P(x))$, a vector of norm $1$. Let $y\in\R^n$ and
+$w=P(y)\in C$. Then
+\[
+  \inner u{y-P(x)}=\inner u{y-w}+\inner u{w-P(x)} .
+\]
+By the Cauchy--Schwarz inequality,
+$\inner u{y-w}\le\norm u\norm{y-w}=d_C(y)$; and by
+\eqref{sol:eq:prox-proj},
+$\inner u{w-P(x)}=\frac1{d_C(x)}\inner{x-P(x)}{w-P(x)}\le0$. Hence
+$\inner u{y-P(x)}\le d_C(y)$.
+
+\emph{(ii)} The function $d_C$ is finite, convex and continuous by (i),
+hence closed; so its proximal operator is defined. Let $d=d_C(z)$. In
+each case we check condition (c) of
+Theorem~\ref*{book-proximal:thm:prox}(iii) for the candidate $p$: for
+every $y\in\R^n$,
+\begin{equation}
+\label{sol:eq:prox-dist}
+  d_C(y)\ge d_C(p)+\frac1\gamma\inner{z-p}{y-p}.
+\end{equation}
+
+\emph{Case $d\le\gamma$, candidate $p=P(z)$.} Then $d_C(p)=0$. If
+$z\in C$, then $p=z$ and \eqref{sol:eq:prox-dist} reads $d_C(y)\ge0$,
+which is true. If $z\notin C$, let $u=\frac1d(z-P(z))$; then
+$\frac1\gamma(z-p)=\frac d\gamma u$, and by (i) with $x=z$,
+\[
+  \frac1\gamma\inner{z-p}{y-p}=\frac d\gamma\inner u{y-P(z)}
+  \le\frac d\gamma\,d_C(y)\le d_C(y),
+\]
+because $0<\frac d\gamma\le1$ and $d_C(y)\ge0$. This is
+\eqref{sol:eq:prox-dist}.
+
+\emph{Case $d>\gamma$, candidate $p=z-\gamma u$ with
+$u=\frac1d(z-P(z))$.} Since $z=P(z)+du$,
+\[
+  p=P(z)+(d-\gamma)u,\qquad d-\gamma>0 .
+\]
+First, $P(p)=P(z)$: the point $P(z)$ is in $C$, and for every
+$w\in C$, by \eqref{sol:eq:prox-proj} with $x=z$,
+\[
+  \inner{p-P(z)}{w-P(z)}=\frac{d-\gamma}d\inner{z-P(z)}{w-P(z)}\le0 ;
+\]
+therefore, by the characterization of the projection, $P(z)$ is the
+projection of $p$. Consequently
+$d_C(p)=\norm{p-P(z)}=(d-\gamma)\norm u=d-\gamma$. Next,
+$\frac1\gamma(z-p)=u$, and by (i) with $x=z$, for every $y$,
+\begin{align*}
+  d_C(y)\ge\inner u{y-P(z)}&=\inner u{y-p}+\inner u{p-P(z)}\\
+  &=\inner u{y-p}+(d-\gamma)\norm u^2=\inner u{y-p}+d_C(p),
+\end{align*}
+which is \eqref{sol:eq:prox-dist}.
+
+\emph{(iii)} For $C=\{0\}$: $P(z)=0$ and $d_C(z)=\norm z$, so
+$d_C=\norm\cdot$. The formula gives $\prox_{\gamma\norm\cdot}(z)=0$ if
+$\norm z\le\gamma$, and
+$z-\gamma\frac z{\norm z}=\bigl(1-\frac\gamma{\norm z}\bigr)z$ if
+$\norm z>\gamma$: the proximal operator of the Euclidean norm of
+Example~\ref*{book-proximal:ex:closed-forms}(i). In general, the
+proximal operator of $\gamma d_C$ moves $z$ towards its projection on
+$C$ by the distance $\gamma$, and stops at the projection.
+
+% ---------------------------------------------------------------------
+\solution{proximal:exr:envelope}
+\emph{The identity.} Let $p=\prox_{\gamma f}(z)$ and
+$u=\prox_{\gamma^{-1}\cj f}(z/\gamma)$. By
+Theorem~\ref*{book-proximal:thm:moreau},
+\[
+  z=p+\gamma u\qquad\text{and}\qquad f(p)+\cj f(u)=\inner up .
+\]
+By Definition~\ref*{book-proximal:def:envelope} for $f$ with the
+parameter $\gamma$, and for $\cj f$ with the parameter $\frac1\gamma$
+at the point $\frac z\gamma$ (for which
+$\frac1{2\cdot\frac1\gamma}=\frac\gamma2$),
+\[
+  \env\gamma f(z)=f(p)+\frac1{2\gamma}\norm{p-z}^2,\qquad
+  \env{1/\gamma}{\cj f}\Bigl(\frac z\gamma\Bigr)
+  =\cj f(u)+\frac\gamma2\Bigl\|u-\frac z\gamma\Bigr\|^2 .
+\]
+Since $p-z=-\gamma u$ and $u-\frac z\gamma=-\frac p\gamma$, the two
+quadratic terms are $\frac\gamma2\norm u^2$ and
+$\frac1{2\gamma}\norm p^2$. Adding,
+\begin{align*}
+  \env\gamma f(z)+\env{1/\gamma}{\cj f}\Bigl(\frac z\gamma\Bigr)
+  &=\inner up+\frac\gamma2\norm u^2+\frac1{2\gamma}\norm p^2\\
+  &=\frac1{2\gamma}\bigl(\norm p^2+2\gamma\inner up+\gamma^2\norm u^2
+  \bigr)=\frac1{2\gamma}\norm{p+\gamma u}^2 ,
+\end{align*}
+which is $\frac1{2\gamma}\norm z^2$.
+
+\emph{Check for $f=\abs{\,\cdot\,}$.} Here $\cj f=\chf{[-1,1]}$, and
+by Example~\ref*{book-proximal:ex:huber}(ii) with the parameter
+$\frac1\gamma$,
+\[
+  \env{1/\gamma}{\cj f}\Bigl(\frac z\gamma\Bigr)
+  =\frac\gamma2\dist\Bigl(\frac z\gamma,[-1,1]\Bigr)^2
+  =\frac\gamma2\Bigl(\max\Bigl\{\frac{\abs z}\gamma-1,0\Bigr\}\Bigr)^2
+  =\frac1{2\gamma}\bigl(\max\{\abs z-\gamma,0\}\bigr)^2 .
+\]
+If $\abs z\le\gamma$, this is $0$, and
+$\env\gamma f(z)=\frac{z^2}{2\gamma}$
+(Example~\ref*{book-proximal:ex:huber}(i)): the sum is
+$\frac{z^2}{2\gamma}$. If $\abs z>\gamma$,
+$\env\gamma f(z)=\abs z-\frac\gamma2$, and the sum is
+\[
+  \abs z-\frac\gamma2+\frac{(\abs z-\gamma)^2}{2\gamma}
+  =\frac{2\gamma\abs z-\gamma^2+z^2-2\gamma\abs z+\gamma^2}{2\gamma}
+  =\frac{z^2}{2\gamma}.
+\]
+
+\emph{The envelope of a support function.} For $f=\supf C$, the
+conjugate is $\cj f=\chf C$
+(Theorem~\ref*{book-conjugates:thm:support}(i)), whose envelope with
+the parameter $\frac1\gamma$ is
+$w\mapsto\frac\gamma2\dist(w,C)^2$
+(Example~\ref*{book-proximal:ex:huber}(ii)). The identity gives
+\[
+  \env\gamma{\supf C}(z)=\frac1{2\gamma}\norm z^2
+  -\frac\gamma2\dist\Bigl(\frac z\gamma,C\Bigr)^2 .
+\]
+For $C=[-1,1]$ this is the formula for the envelope of the absolute
+value checked above.
+
+% ---------------------------------------------------------------------
+\solution{proximal:exr:limit}
+\emph{(i)} Let $0<\gamma_1<\gamma_2$. For every $x$,
+$f(x)+\frac1{2\gamma_2}\norm{x-z}^2\le
+f(x)+\frac1{2\gamma_1}\norm{x-z}^2$. Taking the minimum over $x$ on
+both sides, $\env{\gamma_2}f(z)\le\env{\gamma_1}f(z)$.
+
+\emph{(ii)} The convex set $\dom f$ is not empty, so it has a point
+$x_0$ in its relative interior
+(Theorem~\ref*{book-sets:thm:ri-nonempty}), and
+Proposition~\ref*{book-functions:prop:minorant} gives $g_0\in\R^n$ with
+$f(x)\ge f(x_0)+\inner{g_0}{x-x_0}$ for all $x$; this is
+$f(x)\ge\inner{g_0}x-c_0$ with $c_0=\inner{g_0}{x_0}-f(x_0)$.
+
+Let $\env\gamma f(z)\le\beta$ and $p=p_\gamma$. By
+Definition~\ref*{book-proximal:def:envelope},
+$f(p)+\frac1{2\gamma}\norm{p-z}^2=\env\gamma f(z)\le\beta$. By the
+affine minorant, the Cauchy--Schwarz inequality and
+$\norm p\le\norm z+\norm{p-z}$,
+\[
+  f(p)\ge\inner{g_0}p-c_0\ge-\norm{g_0}\norm p-c_0
+  \ge-\norm{g_0}\norm z-\norm{g_0}\norm{p-z}-c_0 .
+\]
+Hence
+$\frac1{2\gamma}\norm{p-z}^2\le\beta-f(p)
+\le\beta+c_0+\norm{g_0}\norm z+\norm{g_0}\norm{p-z}$, which is the
+inequality to prove after multiplication by $2\gamma$.
+
+\emph{(iii)} \emph{A consequence of (ii).} Assume that
+$\env\gamma f(z)\le\beta$ for every $\gamma\in(0,1]$. Put
+$r_\gamma=\norm{p_\gamma-z}$, $A=\abs{\beta+c_0+\norm{g_0}\norm z}$ and
+$B=\norm{g_0}$. By (ii), $r_\gamma^2\le2\gamma(A+Br_\gamma)$, that is,
+$r_\gamma^2-2\gamma Br_\gamma\le2\gamma A$. Adding $\gamma^2B^2$ to
+both sides, $(r_\gamma-\gamma B)^2\le2\gamma A+\gamma^2B^2$, so
+\begin{equation}
+\label{sol:eq:prox-radius}
+  \norm{p_\gamma-z}=r_\gamma\le\gamma B+\sqrt{2\gamma A+\gamma^2B^2}
+  \longrightarrow0\qquad\text{as }\gamma\to0 .
+\end{equation}
+
+\emph{The limit of the envelope.} By (i), the function
+$\gamma\mapsto\env\gamma f(z)$ is non-increasing, so it has a limit
+$\ell\in\Rx$ as $\gamma\to0$, which is the supremum of its values; and
+$\ell\le f(z)$, because $\env\gamma f(z)\le f(z)$
+(Theorem~\ref*{book-proximal:thm:envelope}(i)). Suppose that
+$\ell<f(z)$. Then $\ell$ is a real number, and
+$\env\gamma f(z)\le\ell$ for every $\gamma$; by
+\eqref{sol:eq:prox-radius} with $\beta=\ell$, $p_\gamma\to z$ as
+$\gamma\to0$. Since $f$ is closed, $f$ is lower semicontinuous
+(Proposition~\ref*{book-functions:prop:closed}); by
+Lemma~\ref*{book-functions:lem:liminf} along the sequence
+$\gamma_j=\frac1j$,
+\[
+  f(z)\le\liminf_{j\to\infty}f(p_{\gamma_j})
+  \le\liminf_{j\to\infty}\env{\gamma_j}f(z)=\ell ,
+\]
+where the second inequality holds because
+$f(p_\gamma)\le f(p_\gamma)+\frac1{2\gamma}\norm{p_\gamma-z}^2
+=\env\gamma f(z)$. This contradicts $\ell<f(z)$. Hence $\ell=f(z)$,
+whether $f(z)$ is a real number or $+\infty$.
+
+\emph{The limit of the proximal point.} If $z\in\dom f$, then
+$\env\gamma f(z)\le f(z)$ for every $\gamma$, with $f(z)$ a real
+number; so \eqref{sol:eq:prox-radius} holds with $\beta=f(z)$, and
+$\prox_{\gamma f}(z)=p_\gamma\to z$ as $\gamma\to0$.
+
+(For $z\notin\dom f$ the proximal points need not tend to $z$: for
+$f=\chf C$ they are all equal to $\proj C(z)$.)
+
+% ---------------------------------------------------------------------
+\solution{proximal:exr:ppm-strong}
+\emph{(i)} A strongly convex function is convex, so $f$ is proper,
+closed and convex and its proximal operator is defined. Let
+$p=\prox_{\gamma f}(z)$, $q=\prox_{\gamma f}(w)$, $a=z-p$ and $b=w-q$,
+so that $z-w=(p-q)+(a-b)$. By
+Theorem~\ref*{book-proximal:thm:prox}(iii),
+$\frac1\gamma a\in\subd f(p)$ and $\frac1\gamma b\in\subd f(q)$. By
+Proposition~\ref*{book-subgradients:prop:strong}(ii),
+\[
+  \Bigl\langle\frac1\gamma a-\frac1\gamma b,\,p-q\Bigr\rangle
+  \ge m\norm{p-q}^2,\qquad\text{that is,}\qquad
+  \inner{a-b}{p-q}\ge\gamma m\norm{p-q}^2 .
+\]
+Hence
+\[
+  \inner{z-w}{p-q}=\norm{p-q}^2+\inner{a-b}{p-q}
+  \ge(1+\gamma m)\norm{p-q}^2 ,
+\]
+and by the Cauchy--Schwarz inequality
+$(1+\gamma m)\norm{p-q}^2\le\norm{z-w}\norm{p-q}$. If $p=q$ the claim
+holds; otherwise divide by $(1+\gamma m)\norm{p-q}>0$:
+$\norm{p-q}\le\frac1{1+\gamma m}\norm{z-w}$.
+
+The function $f$ has exactly one minimizer $\xs$
+(Theorem~\ref*{book-functions:thm:strong-min}), and
+$\prox_{\gamma f}(\xs)=\xs$
+(Corollary~\ref*{book-proximal:cor:fixed}). So
+\[
+  \norm{x_{k+1}-\xs}
+  =\norm{\prox_{\gamma f}(x_k)-\prox_{\gamma f}(\xs)}
+  \le\frac1{1+\gamma m}\norm{x_k-\xs},
+\]
+and by induction $\norm{x_k-\xs}\le(1+\gamma m)^{-k}\norm{x_0-\xs}$.
+In Example~\ref*{book-proximal:ex:ppm}(ii), $f(x)=\frac12x^2$ is
+$1$-strongly convex and $\gamma=2$: the factor is $\frac13$, and
+$x_k=5\cdot3^{-k}$ shows that the bound is attained.
+
+\emph{(ii)} Let $k\ge0$. By Theorem~\ref*{book-proximal:thm:prox}(ii)
+with the parameter $\gamma_k$, $z=x_k$ and $p=x_{k+1}$: for every
+$y\in\R^n$,
+\[
+  f(y)+\frac1{2\gamma_k}\norm{y-x_k}^2\ge f(x_{k+1})
+  +\frac1{2\gamma_k}\norm{x_{k+1}-x_k}^2
+  +\frac1{2\gamma_k}\norm{y-x_{k+1}}^2 .
+\]
+For $y=x_k$ this gives $f(x_{k+1})\le f(x_k)$. For $y=\xs$, after
+multiplication by $2\gamma_k$ and dropping the term
+$\norm{x_{k+1}-x_k}^2\ge0$,
+\[
+  2\gamma_k\bigl(f(x_{k+1})-\fs\bigr)
+  \le\norm{x_k-\xs}^2-\norm{x_{k+1}-\xs}^2 .
+\]
+Let $k\ge1$ and add these inequalities for the indices
+$j=0,\dots,k-1$; the right sides add up to
+$\norm{x_0-\xs}^2-\norm{x_k-\xs}^2\le\norm{x_0-\xs}^2$. On the left,
+$f(x_{j+1})\ge f(x_k)$ for $j+1\le k$, because the values do not
+increase, and $\gamma_j>0$; so the left sides add up to at least
+$2(\gamma_0+\dots+\gamma_{k-1})\bigl(f(x_k)-\fs\bigr)$. Hence
+\[
+  f(x_k)-\fs\le\frac{\norm{x_0-\xs}^2}{2(\gamma_0+\dots+\gamma_{k-1})}.
+\]
+With a constant parameter this is
+Theorem~\ref*{book-proximal:thm:proximal-point}(iii): what counts is
+the sum of the parameters used.
+
+% ---------------------------------------------------------------------
+\solution{proximal:exr:nonexpansive}
+\emph{(i)} Let $x,y\in\R^n$, $d=x-y$ and
+$\delta=\nabla f(x)-\nabla f(y)$. Then
+\[
+  \norm{(x-\eta\nabla f(x))-(y-\eta\nabla f(y))}^2
+  =\norm{d-\eta\delta}^2
+  =\norm d^2-2\eta\inner\delta d+\eta^2\norm\delta^2 .
+\]
+By the cocoercivity of the gradient of a convex $L$-smooth function
+(Theorem~\ref*{book-functions:thm:smooth}(iv)),
+$\inner\delta d\ge\frac1L\norm\delta^2$; so
+\[
+  \norm{d-\eta\delta}^2\le\norm d^2-\frac{2\eta}L\norm\delta^2
+  +\eta^2\norm\delta^2
+  =\norm d^2-\eta\Bigl(\frac2L-\eta\Bigr)\norm\delta^2\le\norm d^2 ,
+\]
+because $0<\eta\le\frac2L$. So $x\mapsto x-\eta\nabla f(x)$ is
+non-expansive. The map $T_\eta$ is this map followed by
+$\prox_{\eta h}$, which is non-expansive
+(Proposition~\ref*{book-proximal:prop:firm}(ii)); hence
+\[
+  \norm{T_\eta(x)-T_\eta(y)}
+  \le\norm{(x-\eta\nabla f(x))-(y-\eta\nabla f(y))}\le\norm{x-y}.
+\]
+
+\emph{(ii)} By Proposition~\ref*{book-proximal:prop:stationary}, a
+minimizer satisfies $\xs=T_\eta(\xs)$ for every $\eta>0$. By (i),
+$\norm{x_{k+1}-\xs}=\norm{T_\eta(x_k)-T_\eta(\xs)}\le\norm{x_k-\xs}$.
+(This extends statement (ii) of
+Theorem~\ref*{book-proximal:thm:proximal-gradient} from
+$\eta\le\frac1L$ to $\eta\le\frac2L$; it does not give a rate.)
+
+\emph{(iii)} On $\R$ let $f(x)=\frac L2x^2$, which is convex and
+$L$-smooth, and $h=0$. Then $T_\eta(x)=x-\eta Lx=(1-\eta L)x$, and
+$\abs{T_\eta(1)-T_\eta(0)}=\abs{1-\eta L}=\eta L-1>1=\abs{1-0}$ as soon
+as $\eta>\frac2L$.
+
+% ---------------------------------------------------------------------
+\solution{proximal:exr:backtracking}
+Call a number $\eta>0$ \emph{acceptable at $x_k$} if the displayed
+inequality holds for $\hat x=T_\eta(x_k)$.
+
+\emph{(i)} If $\eta\le\frac1L$, then $\eta$ is acceptable: by the
+descent lemma (Lemma~\ref*{book-functions:lem:descent}) and
+$\frac L2\le\frac1{2\eta}$,
+\[
+  f(\hat x)\le f(x_k)+\inner{\nabla f(x_k)}{\hat x-x_k}
+  +\frac L2\norm{\hat x-x_k}^2
+  \le f(x_k)+\inner{\nabla f(x_k)}{\hat x-x_k}
+  +\frac1{2\eta}\norm{\hat x-x_k}^2 .
+\]
+The trial values $\eta_{\max}2^{-j}$ tend to $0$, so one of them is at
+most $\frac1L$ and is acceptable: the search stops. If the first trial
+$\eta_{\max}$ is accepted, $\eta_k=\eta_{\max}\ge\eta_{\min}$.
+Otherwise the value $2\eta_k$ was tried before $\eta_k$ and rejected; a
+rejected value is not acceptable, so it is larger than $\frac1L$:
+$2\eta_k>\frac1L$, that is, $\eta_k>\frac1{2L}\ge\eta_{\min}$.
+
+\emph{(ii)} In the proof of Lemma~\ref*{book-proximal:lem:prox-grad},
+the hypothesis $\eta\le\frac1L$ is used only in Step~1, to obtain
+inequality~(\ref*{book-proximal:eq:pg-a}); for $x=x_k$,
+$\eta=\eta_k$ and $\hat x=x_{k+1}$, this inequality is exactly the
+acceptance test. Steps~2, 3 and~4 (with $m=0$) use only the convexity
+of $f$, the characterization of the proximal point
+$\hat x=\prox_{\eta h}(x-\eta\nabla f(x))$ and algebra, and hold for
+every $\eta>0$. So for every $y\in\R^n$,
+\[
+  F(x_{k+1})+\frac1{2\eta_k}\norm{y-x_{k+1}}^2
+  \le F(y)+\frac1{2\eta_k}\norm{y-x_k}^2 .
+\]
+
+\emph{(iii)} For $y=x_k$:
+$F(x_{k+1})\le F(x_k)-\frac1{2\eta_k}\norm{x_k-x_{k+1}}^2\le F(x_k)$.
+For $y=\xs$, after multiplication by $2\eta_k$:
+\[
+  2\eta_k\bigl(F(x_{k+1})-F_\star\bigr)
+  \le\norm{x_k-\xs}^2-\norm{x_{k+1}-\xs}^2 .
+\]
+Since $F(x_{k+1})-F_\star\ge0$ and $\eta_k\ge\eta_{\min}$ by (i), the
+left side is at least $2\eta_{\min}\bigl(F(x_{k+1})-F_\star\bigr)$. Let
+$k\ge1$ and add over the indices $j=0,\dots,k-1$:
+\[
+  2\eta_{\min}\sum_{j=0}^{k-1}\bigl(F(x_{j+1})-F_\star\bigr)
+  \le\norm{x_0-\xs}^2-\norm{x_k-\xs}^2\le\norm{x_0-\xs}^2 .
+\]
+Each of the $k$ terms of the sum is at least $F(x_k)-F_\star$, because
+the values $F(x_j)$ do not increase. Hence
+$F(x_k)-F_\star\le\frac{\norm{x_0-\xs}^2}{2\eta_{\min}k}$. When
+$\eta_{\max}\ge\frac1{2L}$, this is the rate of
+Theorem~\ref*{book-proximal:thm:proximal-gradient}(iii) with $2L$ in
+the place of $L$: not knowing $L$ costs at most a factor $2$.
+
+% ---------------------------------------------------------------------
+\solution{proximal:exr:by-hand}
+\emph{(i)} The function $f$ is a sum of two convex functions of one
+coordinate, hence convex, and
+$\nabla f(x)=\bigl(x_1-1,\,4(x_2+1)\bigr)$. For $x,y\in\R^2$,
+\[
+  \norm{\nabla f(x)-\nabla f(y)}^2=(x_1-y_1)^2+16(x_2-y_2)^2
+  \le16\norm{x-y}^2 ,
+\]
+so $f$ is $4$-smooth. At $\xs=(0,-\frac34)$:
+$-\nabla f(\xs)=\bigl(1,\,-4\cdot\frac14\bigr)=(1,-1)$, and by
+Example~\ref*{book-subgradients:ex:l1},
+$\subd\norm\cdot_1(0,-\frac34)=[-1,1]\times\{-1\}$, which contains
+$(1,-1)$. By Proposition~\ref*{book-proximal:prop:stationary}, $\xs$ is
+a minimizer of $F$. It is the only one: $f-\frac12\norm\cdot^2
+=-x_1+\frac12+\frac32x_2^2+4x_2+2$ is convex, so $f$ is $1$-strongly
+convex (Proposition~\ref*{book-functions:prop:strong}), and
+Theorem~\ref*{book-proximal:thm:proximal-gradient}(v) applies.
+
+\emph{(ii)} With $L=4$,
+$T_{1/4}(y)=S_{1/4}\bigl(y-\frac14\nabla f(y)\bigr)$. First step:
+$y_1=x_0=(3,1)$, $\nabla f(y_1)=(2,8)$,
+$y_1-\frac14\nabla f(y_1)=(2.5,-1)$, and the soft thresholding at the
+level $\frac14$ gives
+\[
+  x_1=(2.25,\,-0.75).
+\]
+Since $t_1=1$, the coefficient $\frac{t_1-1}{t_2}$ is $0$ and
+$y_2=x_1$. Second step: $\nabla f(x_1)=(1.25,\,1)$,
+$x_1-\frac14\nabla f(x_1)=(1.9375,\,-1)$, and
+\[
+  x_2=(1.6875,\,-0.75).
+\]
+The proximal gradient method with $\eta=\frac14$ computes
+$T_{1/4}(x_0)$ and then $T_{1/4}$ of the result: the same two points,
+because $y_1=x_0$ and $y_2=x_1$.
+
+\emph{(iii)} $t_2=\frac12(1+\sqrt5)\approx\prxTtwo$ and
+$t_3=\frac12\bigl(1+\sqrt{1+4t_2^2}\bigr)\approx\prxTthree$, so the
+coefficient is $\frac{t_2-1}{t_3}\approx\prxExrCoef$. With
+$x_2-x_1=(-0.5625,\,0)$,
+\[
+  y_3=x_2+\prxExrCoef\,(x_2-x_1)\approx(\prxExrYa,\,-0.75).
+\]
+On the first coordinate, the forward step maps $s$ to
+$s-\frac14(s-1)=\frac34s+\frac14$, and the soft thresholding subtracts
+$\frac14$ (the number is larger than $\frac14$): the result is
+$\frac34s$. So the first coordinate of the third iterate of FISTA is
+$\frac34\cdot\prxExrYa\approx\prxExrXa$, and that of the proximal
+gradient method is $\frac34\cdot1.6875\approx\prxExrIstaXa$. The
+minimizer has the first coordinate $0$: the extrapolated step is
+closer. (On the second coordinate both methods stay at $-0.75$, the
+exact value: the forward step from $-0.75$ gives
+$-0.75-\frac14\cdot4\cdot0.25=-1$, and the soft thresholding gives
+$-0.75$.)
+
+% ---------------------------------------------------------------------
+\solution{proximal:exr:simple-t}
+\emph{(i)} $t_1=\frac22=1$, and $t_k=\frac{k+1}2\ge1$ for $k\ge1$.
+Next,
+\[
+  t_{k+1}^2-t_{k+1}=\frac{(k+2)^2}4-\frac{k+2}2
+  =\frac{(k+2)^2-2(k+2)}4=\frac{k^2+2k}4
+  \le\frac{k^2+2k+1}4=t_k^2 .
+\]
+Also $\frac{t_k-1}{t_{k+1}}=\frac{(k-1)/2}{(k+2)/2}=\frac{k-1}{k+2}$,
+which is the coefficient of the statement.
+
+\emph{(ii)} We follow the six steps of the proof of
+Theorem~\ref*{book-proximal:thm:fista}, with the same quantities
+$v_k$, $u_k$ and $E_k=t_k^2v_k+\frac L2\norm{u_k}^2$.
+
+Step~1 does not involve the numbers $t_k$. Step~2 uses only $t_1=1$:
+$E_1\le\frac L2R^2$. Step~3 uses only $t=t_{k+1}\ge1$, true by (i),
+and gives
+\[
+  \bigl(t(t-1)+t\bigr)v_{k+1}+\frac L2\bigl(\dots\bigr)
+  \le t(t-1)v_k+\frac L2\bigl(\dots\bigr),
+\]
+with the same two brackets as in the book. In Step~4, the left
+coefficient is still $t(t-1)+t=t_{k+1}^2$. On the right, the equality
+$t(t-1)=t_k^2$ is replaced by the inequality $t(t-1)\le t_k^2$ of (i);
+since $v_k=F(x_k)-F_\star\ge0$, it gives
+\[
+  t(t-1)v_k\le t_k^2v_k .
+\]
+This is where $F(x_k)\ge F_\star$ is used, in addition to its use in
+Step~6. The identity of Lemma~\ref*{book-proximal:lem:identity} holds
+for every real $t$, so inequality~(\ref*{book-proximal:eq:fista-energy})
+of the book holds as stated. Step~5 uses only the definition
+$y_{k+1}=x_k+\frac{t_k-1}{t_{k+1}}(x_k-x_{k-1})$, which is the
+definition of the modified method: the vector on the right of
+(\ref*{book-proximal:eq:fista-energy}) is $u_k$, and $E_{k+1}\le E_k$.
+Step~6: $t_k^2v_k\le E_k\le E_1\le\frac L2R^2$, and now
+$t_k^2=\frac{(k+1)^2}4$ exactly, so
+\[
+  F(x_k)-F_\star\le\frac{LR^2}{2t_k^2}=\frac{2LR^2}{(k+1)^2}
+  \qquad\text{for every }k\ge1 .
+\]
