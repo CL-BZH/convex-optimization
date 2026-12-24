@@ -74,8 +74,9 @@ are the successive points of a method (vectors of $\R^n$), the index
 $i$ counts the steps already made and $k$ is the total number of
 steps. The data points are numbered by the index $j$, from $1$ to
 $N$: they are written $a_j$, with labels $b_j$, because the index $i$
-is taken by the steps (\cref{ch:models}, which has no steps to count,
-writes $a_i$ and $b_i$ for the same objects).
+is taken by the steps. \Cref{ch:models} writes $a_i$ and $b_i$ for the
+same objects: there $j$ is the number of a coordinate, and the steps are
+counted by $k$.
 
 % =====================================================================
 \section{What is random: probability spaces and conditional
@@ -1176,14 +1177,21 @@ integrable, and taking expectations,
 $\E[f(\hat x_k)]-\fs\le\frac1{S_k}\sum_{i=0}^{k-1}\eta_i\delta_i$. With
 \eqref{stochastic:eq:sum} this is~\eqref{stochastic:eq:two-terms}.
 
-\emph{Step 3: the two step rules.} The right side
-of~\eqref{stochastic:eq:two-terms} is the
-expression~\eqref{mirror:eq:two-terms}. Steps~1 and~3 of the proof of
-\cref{mirror:thm:subgradient} evaluate it: for
-$\eta_i=R/(G\sqrt k)$ it equals $RG/\sqrt k$, and then
-$\hat x_k=\bar x_k$ because the steps are equal; for
-$\eta_i=R/(G\sqrt{i+1})$ it is at most
-$RG(2+\log k)/(4(\sqrt{k+1}-1))$.
+\emph{Step 3: the two step rules.} (i) Let $\eta_i=R/(G\sqrt k)$ for
+$i<k$. The steps are equal, so $\hat x_k=\bar x_k$. Moreover
+$G^2\sum_{i<k}\eta_i^2=G^2\cdot k\cdot\frac{R^2}{G^2k}=R^2$ and
+$\sum_{i<k}\eta_i=\frac{R\sqrt k}G$, so the right side
+of~\eqref{stochastic:eq:two-terms} is
+$\frac{2R^2}{2R\sqrt k/G}=\frac{RG}{\sqrt k}$.
+
+(ii) Let $\eta_i=R/(G\sqrt{i+1})$. Step~2 of the proof of
+\cref{mirror:thm:subgradient} compares two sums with integrals:
+$\sum_{i=0}^{k-1}\frac1{i+1}\le1+\log k$ and
+$\sum_{i=0}^{k-1}\frac1{\sqrt{i+1}}\ge2(\sqrt{k+1}-1)$. Hence
+$R^2+G^2\sum_{i<k}\eta_i^2\le R^2(2+\log k)$ and
+$2\sum_{i<k}\eta_i\ge\frac{4R}G(\sqrt{k+1}-1)$; dividing, the right side
+of~\eqref{stochastic:eq:two-terms} is at most
+$\frac{RG(2+\log k)}{4(\sqrt{k+1}-1)}$.
 \end{proof}
 
 \begin{intuition}
@@ -1385,9 +1393,11 @@ and $\frac{\eta_i}2=\frac1{m(i+1)}$. So
 \emph{Step 3: weights.} Multiply by $i\ge1$ and use
 $\frac i{i+1}\le1$:
 $i\delta_i\le\frac m4\bigl((i-1)iV_i-i(i+1)V_{i+1}\bigr)+\frac{G^2}m$.
-With $b_i=(i-1)iV_i$ the bracket is $b_i-b_{i+1}$. Adding for
+With $W_i=(i-1)iV_i$ the bracket is $W_i-W_{i+1}$. Adding for
 $i=1,\dots,k$, the brackets cancel in pairs and leave
-$b_1-b_{k+1}=0-k(k+1)V_{k+1}$:
+$W_1-W_{k+1}=0-k(k+1)V_{k+1}$. (The factor $i-1$ vanishes for $i=1$:
+this is why neither the starting point nor the first direction $g_0$
+appears in the bounds.)
 \begin{equation}
 \label{stochastic:eq:strong-sum}
   \sum_{i=1}^ki\delta_i+\frac m4\,k(k+1)V_{k+1}\le\frac{kG^2}m .
@@ -1717,7 +1727,9 @@ standard deviation $\sigma$ of the noise alone, not a bound $G$ on
 the whole stochastic gradient: the bound interpolates between
 gradient descent ($\sigma=0$) and \cref{stochastic:thm:convex}. For
 $L=1$, $R=1$, $\sigma=0.1$ and $k=100$: $\eta=\min\{1,1\}=1$ and the
-bound is $0.005+0.01=0.015$.
+bound is $0.005+0.01=0.015$. With more noise, $\sigma=1$, the step is
+$\eta=\min\{1,\frac1{10}\}=0.1$ and the bound is $0.005+0.1=0.105$:
+now the noise decides, and the smoothness hardly counts.
 
 \bookroom{11cm}
 \Cref{stochastic:fig:mean} shows $N=\stoMeanN$ points of the plane
@@ -2040,7 +2052,7 @@ selections $s_j$, and let $\bar s$ and $\sigma^2$ be as in
 \begin{enumerate}
   \item \emph{With replacement.} Let $J_1,\dots,J_B$ be independent
         and uniform on $\{1,\dots,N\}$, and
-        $\hat g=\frac1B\sum_{b=1}^Bs_{J_b}(y)$. Then
+        $\hat g=\frac1B\sum_{q=1}^Bs_{J_q}(y)$. Then
         \[
           \E[\hat g]=\bar s(y)\qquad\text{and}\qquad
           \E\bigl[\norm{\hat g-\bar s(y)}^2\bigr]=\frac{\sigma^2(y)}B .
@@ -2071,22 +2083,22 @@ Let $d_j=s_j(y)-\bar s(y)$, so that $\sum_{j=1}^Nd_j=0$ and
 $\frac1N\sum_j\norm{d_j}^2=\sigma^2(y)$. Every random vector below
 takes finitely many values, so all the expectations exist.
 
-\emph{Step 1: (i).} Here $\hat g-\bar s(y)=\frac1B\sum_bd_{J_b}$.
-For each $b$, $\E[d_{J_b}]=\frac1N\sum_jd_j=0$, so
+\emph{Step 1: (i).} Here $\hat g-\bar s(y)=\frac1B\sum_qd_{J_q}$.
+For each $q$, $\E[d_{J_q}]=\frac1N\sum_jd_j=0$, so
 $\E[\hat g]=\bar s(y)$, and
-$\E[\norm{d_{J_b}}^2]=\frac1N\sum_j\norm{d_j}^2=\sigma^2(y)$. For
-$b\ne c$, the pair $(J_b,J_c)$ takes each value $(j,l)$ with the
+$\E[\norm{d_{J_q}}^2]=\frac1N\sum_j\norm{d_j}^2=\sigma^2(y)$. For
+$q\ne r$, the pair $(J_q,J_r)$ takes each value $(j,l)$ with the
 probability $\frac1{N^2}$, by independence; so
 \[
-  \E\bigl[\inner{d_{J_b}}{d_{J_c}}\bigr]
+  \E\bigl[\inner{d_{J_q}}{d_{J_r}}\bigr]
   =\frac1{N^2}\sum_{j=1}^N\sum_{l=1}^N\inner{d_j}{d_l}
   =\frac1{N^2}\Bigl\|\sum_{j=1}^Nd_j\Bigr\|^2=0 .
 \]
 Expanding the square of the sum,
 \[
-  \E\Bigl[\Bigl\|\sum_{b=1}^Bd_{J_b}\Bigr\|^2\Bigr]
-  =\sum_{b=1}^B\E\bigl[\norm{d_{J_b}}^2\bigr]
-  +\sum_{b\ne c}\E\bigl[\inner{d_{J_b}}{d_{J_c}}\bigr]
+  \E\Bigl[\Bigl\|\sum_{q=1}^Bd_{J_q}\Bigr\|^2\Bigr]
+  =\sum_{q=1}^B\E\bigl[\norm{d_{J_q}}^2\bigr]
+  +\sum_{q\ne r}\E\bigl[\inner{d_{J_q}}{d_{J_r}}\bigr]
   =B\sigma^2(y),
 \]
 and dividing by $B^2$ gives the variance $\sigma^2(y)/B$.
@@ -2748,9 +2760,10 @@ components with $T$ the smallest integer above $20\kappa$: about
 Gradient descent with the step $\frac1{L_f}$, where $L_f$ is a
 smoothness constant of $f$ and $\kappa_f=\frac{L_f}m$, satisfies
 $f(x_k)-\fs\le(1-\frac1{\kappa_f})^k(f(x_0)-\fs)$
-(\cref{descent:thm:strong}(iii)), and reaches the same goal as soon
-as $k\ge\kappa_f\log\frac1\eps$ (the computation that
-gives~\eqref{descent:eq:steps-gd}); each step costs $N$ gradients of
+(\cref{descent:thm:strong}(iii)). Since $1-s\le e^{-s}$, the factor
+$(1-\frac1{\kappa_f})^k$ is at most $e^{-k/\kappa_f}$, which is at most
+$\eps$ as soon as $k\ge\kappa_f\log\frac1\eps$
+(as in~\eqref{descent:eq:steps-gd}); each step costs $N$ gradients of
 components:
 \[
   N\kappa_f\log\frac1\eps
@@ -3196,8 +3209,10 @@ $b_j\in\{-1,1\}$, $\lambda>0$ and
   f_j(x)=\max\bigl\{0,\ 1-b_j\inner{a_j}x\bigr\}
   +\frac\lambda2\norm x^2,\qquad f=\frac1N\sum_{j=1}^Nf_j .
 \]
-(The first term is the \emph{hinge loss}; this is the soft-margin
-support vector machine of \cref{ch:models}.)
+(The first term is the \emph{hinge loss}. Multiplied by
+$\frac1\lambda$, $f$ is the cost $\frac12\norm x^2+C\sum_j\max\{0,
+1-b_j\inner{a_j}x\}$ with $C=\frac1{\lambda N}$: the soft-margin support
+vector machine of \cref{ch:models}, without its constant term.)
 \begin{enumerate}
   \item Show that $f$ is $\lambda$-strongly convex and that its
         minimizer $\xs$ over $\R^n$ satisfies
