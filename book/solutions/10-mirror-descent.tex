@@ -1,0 +1,537 @@
+% Solutions to the exercises of Chapter 10: Subgradient Methods and
+% Mirror Descent
+\solchapter{ch:mirror}{Subgradient Methods and Mirror Descent}
+\input{figures/mirror-data}%
+
+% ---------------------------------------------------------------------
+\solution{mirror:exr:hand}
+\emph{Idea.} Compute the constants, then apply the definition of the
+method step by step; the two oracles differ only at the points where
+$f$ has a kink.
+
+\emph{(i).} Since $f(y)=2\abs{y_1}+\abs{y_2}\ge0$ and $f(y)=0$ only for
+$y=(0,0)$, the minimizer is $\xs=(0,0)$ and $\fs=0$. Hence
+$R=\norm{x_0-\xs}=\sqrt{1+4}=\sqrt5$. For $y,z\in\R^2$, by the triangle
+inequality and the Cauchy--Schwarz inequality for the vectors $(2,1)$
+and $(\abs{y_1-z_1},\abs{y_2-z_2})$,
+\[
+  \abs{f(y)-f(z)}\le2\abs{y_1-z_1}+\abs{y_2-z_2}
+  \le\sqrt{4+1}\,\norm{y-z} ,
+\]
+so $f$ is $\sqrt5$-Lipschitz on $\R^2$; therefore, by
+Proposition~\ref*{book-subgradients:prop:lipschitz}, every subgradient
+of $f$ has norm at most $\sqrt5$. At the point $(1,2)$ the function is
+differentiable with gradient $(2,1)$, of norm $\sqrt5$. So the smallest
+possible constant is $G=\sqrt5$.
+
+\emph{(ii).} The step is $R/(G\sqrt k)=\sqrt5/(\sqrt5\cdot2)=\frac12$.
+At $x_0=(1,2)$ the gradient is $g_0=(2,1)$, and at the points $(0,y_2)$
+with $y_2>0$ the oracle returns $(0,1)$:
+\begin{align*}
+  x_1&=(1,2)-\tfrac12(2,1)=(0,1.5), & f(x_1)&=1.5,\\
+  x_2&=(0,1.5)-\tfrac12(0,1)=(0,1), & f(x_2)&=1,\\
+  x_3&=(0,1)-\tfrac12(0,1)=(0,0.5), & f(x_3)&=0.5,\\
+  x_4&=(0,0.5)-\tfrac12(0,1)=(0,0), & f(x_4)&=0 .
+\end{align*}
+With $f(x_0)=2+2=4$:
+$f^{\mathrm{best}}_4=\min\{4,1.5,1,0.5\}=0.5$, and
+$\bar x_4=\frac14\bigl((1,2)+(0,1.5)+(0,1)+(0,0.5)\bigr)
+=\frac14(1,5)=(0.25,1.25)$, with $f(\bar x_4)=0.5+1.25=1.75$. The
+bound of Theorem~\ref*{book-mirror:thm:subgradient}(i) is
+$RG/\sqrt k=\sqrt5\cdot\sqrt5/2=2.5$, and $0.5\le2.5$,
+$1.75\le2.5$.
+
+\emph{(iii).} The vector $(2,1)$ is a subgradient at $y=(0,y_2)$ with
+$y_2>0$: there $f(y)=y_2$, and for every $z\in\R^2$,
+\[
+  f(z)=2\abs{z_1}+\abs{z_2}\ge2z_1+z_2
+  =y_2+2(z_1-0)+1\cdot(z_2-y_2)=f(y)+\inner{(2,1)}{z-y} .
+\]
+The first step is the same, $x_1=(0,1.5)$. Then
+\begin{align*}
+  g_1&=(2,1), & x_2&=(0,1.5)-\tfrac12(2,1)=(-1,1), & f(x_2)&=2+1=3,\\
+  g_2&=(-2,1), & x_3&=(-1,1)-\tfrac12(-2,1)=(0,0.5), & f(x_3)&=0.5,\\
+  g_3&=(2,1), & x_4&=(0,0.5)-\tfrac12(2,1)=(-1,0), & f(x_4)&=2
+\end{align*}
+(at $x_2=(-1,1)$ the function is differentiable with gradient
+$(-2,1)$). The values are $4,\ 1.5,\ 3,\ 0.5,\ 2$: $f$ increases from
+$x_1$ to $x_2$ and from $x_3$ to $x_4$. Now
+$f^{\mathrm{best}}_4=\min\{4,1.5,3,0.5\}=0.5$ and
+$\bar x_4=\frac14\bigl((1,2)+(0,1.5)+(-1,1)+(0,0.5)\bigr)=(0,1.25)$,
+with $f(\bar x_4)=1.25$. Both are below the bound $2.5$, as they must
+be: the theorem holds for every choice of the subgradients.
+
+% ---------------------------------------------------------------------
+\solution{mirror:exr:constant}
+\emph{(i).} By Proposition~\ref*{book-mirror:prop:master} with
+$y=\xs$, $\norm{x_0-\xs}\le R$, $\norm{g_i}\le G$ and
+$\eta_i=\eta$ for all $i$, so that $S_k=k\eta$ and
+$\sum_{i=0}^{k-1}\eta_i^2\norm{g_i}^2\le k\eta^2G^2$:
+\[
+  f^{\mathrm{best}}_k-\fs\le\frac{R^2+k\eta^2G^2}{2k\eta}
+  =\frac{R^2}{2k\eta}+\frac{\eta G^2}2 .
+\]
+
+\emph{(ii).} With $\eta=\eps/G^2$ the second term is $\frac\eps2$ and
+the first one is $\frac{R^2G^2}{2k\eps}$. The first term is at most
+$\frac\eps2$ if and only if $R^2G^2\le k\eps^2$, that is,
+$k\ge R^2G^2/\eps^2$. For such $k$,
+$f^{\mathrm{best}}_k-\fs\le\frac\eps2+\frac\eps2=\eps$.
+
+\emph{(iii).} For $R=G=1$ the condition is $k\ge1/\eps^2$: $100$ steps
+for $\eps=10^{-1}$, $10\,000$ steps for $\eps=10^{-2}$, and
+$1\,000\,000$ steps for $\eps=10^{-3}$. Each additional digit of
+accuracy multiplies the number of steps by $100$.
+
+% ---------------------------------------------------------------------
+\solution{mirror:exr:normalized}
+\emph{(i).} If $g_i=0$, then $0\in\subd f(x_i)$; by Fermat's rule
+(Proposition~\ref*{book-subgradients:prop:optimality}), $x_i$
+minimizes $f$ over $\R^n$, and since $x_i\in X$, the point $x_i$ is a
+minimizer of $f$ over $X$: the method can stop.
+
+\emph{(ii).} By the basic inequality
+(Lemma~\ref*{book-mirror:lem:step}) with $y=\xs$, and since
+$\eta_i^2\norm{g_i}^2=c^2$,
+\[
+  2\eta_i\bigl(f(x_i)-\fs\bigr)
+  \le\norm{x_i-\xs}^2-\norm{x_{i+1}-\xs}^2+c^2
+  \qquad(0\le i\le k-1) .
+\]
+Adding these $k$ inequalities, the squared distances cancel in pairs:
+\[
+  2\sum_{i=0}^{k-1}\eta_i\bigl(f(x_i)-\fs\bigr)
+  \le\norm{x_0-\xs}^2-\norm{x_k-\xs}^2+kc^2\le R^2+kc^2 .
+\]
+On the left, $f(x_i)-\fs\ge f^{\mathrm{best}}_k-\fs\ge0$ and
+$\eta_i=c/\norm{g_i}\ge c/G$, because $0<\norm{g_i}\le G$. So each term
+is at least $\frac cG(f^{\mathrm{best}}_k-\fs)$, and
+\[
+  2k\,\frac cG\bigl(f^{\mathrm{best}}_k-\fs\bigr)\le R^2+kc^2,
+  \qquad\text{that is,}\qquad
+  f^{\mathrm{best}}_k-\fs\le\frac{G(R^2+kc^2)}{2kc} .
+\]
+
+\emph{(iii).} The bound is $\frac G2\bigl(\frac{R^2}{kc}+c\bigr)$. For
+$\alpha,\beta>0$, $\alpha+\beta\ge2\sqrt{\alpha\beta}$, with equality
+if and only if $\alpha=\beta$ (this is
+$(\sqrt\alpha-\sqrt\beta)^2\ge0$). With $\alpha=\frac{R^2}{kc}$ and
+$\beta=c$, whose product $\frac{R^2}k$ does not depend on $c$, the
+bound is at least $\frac G2\cdot\frac{2R}{\sqrt k}=\frac{RG}{\sqrt k}$,
+with equality exactly when $\frac{R^2}{kc}=c$, that is,
+$c=R/\sqrt k$. The best bound is again $RG/\sqrt k$; these steps need
+$R$ but not $G$.
+
+% ---------------------------------------------------------------------
+\solution{mirror:exr:bounded}
+\emph{Idea.} With decreasing steps, the sum of the terms
+$(a_i-a_{i+1})/(2\eta_i)$ no longer cancels in pairs; a summation by
+parts and the bound $a_i\le d^2$ replace the cancellation.
+
+\emph{(i).} By the basic inequality
+(Lemma~\ref*{book-mirror:lem:step}) with $y=\xs$ and
+$\norm{g_i}\le G$:
+$a_{i+1}\le a_i-2\eta_i(f(x_i)-\fs)+\eta_i^2G^2$. Moving the error to
+the left and dividing by $2\eta_i>0$,
+\[
+  f(x_i)-\fs\le\frac{a_i-a_{i+1}}{2\eta_i}+\frac{\eta_iG^2}2 .
+\]
+
+\emph{(ii).} Group the terms by $a_i$: the number $a_0$ appears once,
+with the coefficient $\frac1{2\eta_0}$; for $1\le i\le k-1$, $a_i$
+appears in the term number $i$ with $\frac1{2\eta_i}$ and in the term
+number $i-1$ with $-\frac1{2\eta_{i-1}}$; and $a_k$ appears once, with
+$-\frac1{2\eta_{k-1}}$. So
+\[
+  \sum_{i=0}^{k-1}\frac{a_i-a_{i+1}}{2\eta_i}
+  =\frac{a_0}{2\eta_0}
+  +\sum_{i=1}^{k-1}a_i\Bigl(\frac1{2\eta_i}-\frac1{2\eta_{i-1}}\Bigr)
+  -\frac{a_k}{2\eta_{k-1}} .
+\]
+The steps decrease, so every bracket is non-negative. Since $x_i$ and
+$\xs$ are in $X$, $0\le a_i\le d^2$. Replacing each $a_i$ by $d^2$ in
+the first two groups and dropping the last term, which is $\le0$,
+\[
+  \sum_{i=0}^{k-1}\frac{a_i-a_{i+1}}{2\eta_i}
+  \le d^2\Bigl(\frac1{2\eta_0}+\sum_{i=1}^{k-1}
+  \Bigl(\frac1{2\eta_i}-\frac1{2\eta_{i-1}}\Bigr)\Bigr)
+  =\frac{d^2}{2\eta_{k-1}} ,
+\]
+because the sum in the bracket cancels in pairs and leaves
+$\frac1{2\eta_{k-1}}-\frac1{2\eta_0}$.
+
+\emph{(iii).} For $j\ge1$,
+$\sqrt j-\sqrt{j-1}=\dfrac{j-(j-1)}{\sqrt j+\sqrt{j-1}}
+=\dfrac1{\sqrt j+\sqrt{j-1}}\ge\dfrac1{2\sqrt j}$, so
+$\frac1{\sqrt j}\le2(\sqrt j-\sqrt{j-1})$. Adding for $j=1,\dots,k$,
+the right sides cancel in pairs:
+$\sum_{j=1}^k\frac1{\sqrt j}\le2(\sqrt k-\sqrt0)=2\sqrt k$.
+
+\emph{(iv).} Add the inequalities of (i) for $i=0,\dots,k-1$ and use
+(ii). Since $\eta_{k-1}=\frac d{G\sqrt k}$ and
+$\sum_{i=0}^{k-1}\eta_i=\frac dG\sum_{j=1}^k\frac1{\sqrt j}
+\le\frac{2d\sqrt k}G$ by (iii),
+\[
+  \sum_{i=0}^{k-1}\bigl(f(x_i)-\fs\bigr)
+  \le\frac{d^2}{2\eta_{k-1}}+\frac{G^2}2\sum_{i=0}^{k-1}\eta_i
+  \le\frac{dG\sqrt k}2+\frac{G^2}2\cdot\frac{2d\sqrt k}G
+  =\frac{3dG\sqrt k}2 .
+\]
+Dividing by $k$, the mean of the errors $f(x_i)-\fs$,
+$0\le i\le k-1$, is at most $\frac{3dG}{2\sqrt k}$. This mean is at
+least the smallest error $f^{\mathrm{best}}_k-\fs$, and, by Jensen's
+inequality (Proposition~\ref*{book-functions:prop:jensen}), at least
+$f(\bar x_k)-\fs$. Compared with
+Theorem~\ref*{book-mirror:thm:subgradient}(ii), the logarithm has
+disappeared; the price is the hypothesis that $X$ is bounded, and the
+constant $d$, a bound on the distance between any two points of $X$,
+in the place of $R$.
+
+% ---------------------------------------------------------------------
+\solution{mirror:exr:bisection}
+\emph{(i).} A convex function that is finite on $\R$ is continuous
+(Theorem~\ref*{book-functions:thm:continuity}), and a continuous
+function on the compact set $[a,b]$ attains its smallest value
+(\acml{Theorem~4.15}): $f$ has a minimizer over $[a,b]$, and we write
+$\fs$ for the minimum. We prove by induction that every $I_i$ contains
+a minimizer of $f$ over $[a,b]$. This is true for $I_0=[a,b]$. Assume
+that $\xs\in I_i$ is such a minimizer, and that $g_i\ne0$. If
+$g_i>0$: for every $y>c_i$, the subgradient inequality gives
+$f(y)\ge f(c_i)+g_i(y-c_i)>f(c_i)\ge\fs$ (the last inequality because
+$c_i\in[a,b]$), so $y$ is not a minimizer; hence $\xs\le c_i$, and
+$\xs\in[a_i,c_i]=I_{i+1}$. If $g_i<0$: for every $y<c_i$,
+$f(y)\ge f(c_i)+g_i(y-c_i)>f(c_i)\ge\fs$, because
+$g_i(y-c_i)>0$; hence $\xs\ge c_i$ and $\xs\in[c_i,b_i]=I_{i+1}$.
+
+\emph{(ii).} Each step divides the length of the interval by $2$, so
+$b_k-a_k=(b-a)2^{-k}$. Let $\xs\in I_k$ be a minimizer of $f$ over
+$[a,b]$, by (i). Since $c_k$ is the midpoint of $I_k$,
+$\abs{c_k-\xs}\le\frac12(b_k-a_k)=(b-a)2^{-(k+1)}$. The subgradient
+inequality at $c_k$ for the point $\xs$ reads
+$\fs\ge f(c_k)+g_k(\xs-c_k)$; therefore
+\[
+  f(c_k)-\fs\le g_k(c_k-\xs)\le\abs{g_k}\,\abs{c_k-\xs}
+  \le G\,(b-a)\,2^{-(k+1)} .
+\]
+
+\emph{(iii).} For $[a,b]=[-1,1]$, $G=1$ and $k=20$, the bound of (ii)
+is $2\cdot2^{-21}=2^{-20}\approx\mirBisect\cdot10^{-7}$. The lower bound of
+Theorem~\ref*{book-mirror:thm:lower} for $R=G=1$ and $k=20$ is
+$\frac1{\sqrt{21}}\approx\mirBisectLower$. There is no contradiction: that
+theorem is about a function of at least $k+1=21$ variables
+($n\ge k+1$), and here $n=1$. In dimension $1$ a subgradient tells on
+which side of the point the minimizers are, which removes half of the
+interval; in dimension $21$ the first twenty answers of the oracle of
+Theorem~\ref*{book-mirror:thm:lower} say nothing about the last
+coordinate.
+
+% ---------------------------------------------------------------------
+\solution{mirror:exr:bregman}
+\emph{(i).} The domain of $\Phi$ is the open orthant, a convex set. On
+$(0,+\infty)$ the function $t\mapsto-\log t$ has the second derivative
+$\frac1{t^2}>0$, so it is convex
+(Proposition~\ref*{book-functions:prop:differentiable}); for $x,y$ in
+the orthant and $t\in(0,1)$, applying this to each coordinate and
+adding gives $\Phi((1-t)x+ty)\le(1-t)\Phi(x)+t\Phi(y)$; therefore, by
+Proposition~\ref*{book-functions:prop:domain}, $\Phi$ is convex. Here
+$U=\dom\Phi$, and $\frac{\partial\Phi}{\partial y_j}(y)=-\frac1{y_j}$.
+For $x,y$ with positive coordinates,
+\[
+  D_\Phi(x,y)=-\sum_j\log x_j+\sum_j\log y_j
+  +\sum_j\frac{x_j-y_j}{y_j}
+  =\sum_j\Bigl(\frac{x_j}{y_j}-\log\frac{x_j}{y_j}-1\Bigr) .
+\]
+Each term is non-negative, because $\log s\le s-1$ for $s>0$.
+
+\emph{(ii).} For $y\in(0,1)$,
+$\Phi'(y)=\log y+1-\log(1-y)-1=\log y-\log(1-y)$. For $x\in[0,1]$,
+\begin{align*}
+  D_\Phi(x,y)&=x\log x+(1-x)\log(1-x)-y\log y-(1-y)\log(1-y)\\
+  &\qquad-(x-y)\bigl(\log y-\log(1-y)\bigr) .
+\end{align*}
+The terms with $\log y$ are $-y\log y-x\log y+y\log y=-x\log y$. The
+terms with $\log(1-y)$ are
+$-(1-y)\log(1-y)+x\log(1-y)-y\log(1-y)=-(1-x)\log(1-y)$. Hence
+\[
+  D_\Phi(x,y)=x\log\frac xy+(1-x)\log\frac{1-x}{1-y}
+  =\KL{(x,1-x)}{(y,1-y)} ,
+\]
+the Kullback--Leibler divergence between the two probability vectors
+$(x,1-x)$ and $(y,1-y)$ of $\simplex2$ (with $0\log0=0$ when $x=0$ or
+$x=1$).
+
+\emph{(iii).} For $y>0$, $\Phi'(y)=3y^2$, and for $x\ge0$,
+\[
+  D_\Phi(x,y)=x^3-y^3-3y^2(x-y)=x^3-3xy^2+2y^3 .
+\]
+For $x=4$: $q(y)=D_\Phi(4,y)=64-12y^2+2y^3$, with
+$q''(y)=-24+12y$, which is negative for $0<y<2$. So $q$ is not convex
+on $(0,+\infty)$; explicitly, $q(0.5)=64-3+0.25=61.25$,
+$q(1.5)=64-27+6.75=43.75$ and $q(1)=64-12+2=54$, which is larger than
+the mean $\frac12(61.25+43.75)=52.5$ of the two values, although $1$
+is the midpoint of $0.5$ and $1.5$.
+Proposition~\ref*{book-mirror:prop:bregman-basic}(ii) says that a
+Bregman divergence is convex in its \emph{first} argument; this
+example shows that it need not be convex in the second one.
+
+% ---------------------------------------------------------------------
+\solution{mirror:exr:pythagoras}
+\emph{(i).} Let $h(z)=D_\Phi(z,w)$ for $z\in\dom\Phi$. By
+Proposition~\ref*{book-mirror:prop:bregman-basic}(ii), $h$ is
+differentiable on $U$ with $\nabla h(p)=\nabla\Phi(p)-\nabla\Phi(w)$.
+Let $z\in X$ and $t\in(0,1]$. The point $p+t(z-p)=(1-t)p+tz$ is in the
+convex set $X$, so $h(p+t(z-p))\ge h(p)$ by the minimality of $p$, and
+\[
+  \frac{h\bigl(p+t(z-p)\bigr)-h(p)}t\ge0 .
+\]
+As $t\to0^+$ the quotient tends to $\inner{\nabla h(p)}{z-p}$, because
+$h$ is differentiable at $p$. Hence
+$\inner{\nabla\Phi(p)-\nabla\Phi(w)}{z-p}\ge0$.
+
+\emph{(ii).} The three-point identity
+(Proposition~\ref*{book-mirror:prop:three-points}) for the points
+$z\in X\subset\dom\Phi$ and $p,w\in U$, in this order, reads
+\[
+  D_\Phi(z,p)+D_\Phi(p,w)-D_\Phi(z,w)
+  =\inner{\nabla\Phi(w)-\nabla\Phi(p)}{z-p} ,
+\]
+and the right side is $\le0$ by (i). So
+$D_\Phi(z,w)\ge D_\Phi(z,p)+D_\Phi(p,w)$.
+
+\emph{(iii).} For $\Phi=\frac12\norm\cdot^2$, the minimizer of
+$z\mapsto\frac12\norm{z-w}^2$ over $X$ is the projection
+$p=\proj X(w)$ (when $X$ is closed), and (ii) reads
+\[
+  \norm{z-w}^2\ge\norm{z-p}^2+\norm{p-w}^2\qquad(z\in X) .
+\]
+By (i), $\inner{p-w}{z-p}\ge0$, that is, $\inner{w-p}{z-p}\le0$: in the
+triangle $z,p,w$ the angle at $p$ is a right angle or an obtuse angle,
+and the inequality is the theorem of Pythagoras with $\ge$ in the
+place of $=$. For $X=[0,1]^2$ and $w=(2,3)$: $p=(1,1)$ (each
+coordinate is brought back to $[0,1]$). With $z=(0,0)$:
+$\norm{z-w}^2=4+9=13$, $\norm{z-p}^2=2$, $\norm{p-w}^2=1+4=5$, and
+$13\ge2+5$; also $\inner{w-p}{z-p}=\inner{(1,2)}{(-1,-1)}=-3\le0$.
+
+\emph{(iv).} Let $s=\sum_jw_j>0$ and $p=w/s$, a point of
+$\simplex n\cap U$. For $z\in\simplex n$, by
+Example~\ref*{book-mirror:ex:bregman}(c) and $\sum_jz_j=1$,
+\[
+  D_\Phi(z,w)=\sum_jz_j\log\frac{z_j}{w_j}-1+s,\qquad
+  D_\Phi(z,p)=\sum_jz_j\log\frac{z_js}{w_j}
+  =\sum_jz_j\log\frac{z_j}{w_j}+\log s .
+\]
+So $D_\Phi(z,w)=D_\Phi(z,p)+(s-1-\log s)$ for all $z\in\simplex n$:
+the two functions of $z$ differ by a constant. Since
+$D_\Phi(z,p)=\KL zp\ge0$, with equality only for $z=p$ (Gibbs'
+inequality, Step~2 of Example~\ref*{book-conjugates:ex:entropy}), the
+unique minimizer of $z\mapsto D_\Phi(z,w)$ over the simplex is $p$.
+Moreover $D_\Phi(p,w)=\sum_jp_j\log\frac1s-1+s=s-1-\log s$, so here
+(ii) is an equality: $D_\Phi(z,w)=D_\Phi(z,p)+D_\Phi(p,w)$.
+
+For $n=2$, $w=(1,3)$, $z=(\frac12,\frac12)$: $s=4$ and
+$p=(\frac14,\frac34)$. Then
+\begin{align*}
+  D_\Phi(z,w)&=\tfrac12\log\tfrac12+\tfrac12\log\tfrac16-1+4
+    \approx-\mirPyLogHalf-\mirPyLogSixth+3=\mirPyZW,\\
+  D_\Phi(z,p)&=\tfrac12\log2+\tfrac12\log\tfrac23
+    \approx\mirPyLogHalf-\mirPyLogTwoThirds=\mirPyZP,\\
+  D_\Phi(p,w)&=4-1-\log4\approx3-\mirPyLogFour=\mirPyPW,
+\end{align*}
+and $\mirPyZP+\mirPyPW=\mirPyZW$.
+
+% ---------------------------------------------------------------------
+\solution{mirror:exr:quadratic}
+Write $\inner xy_Q=\inner x{Qy}$. Since $Q$ is symmetric positive
+definite, this is an inner product on $\R^n$, $N$ is its norm, and
+$Q$ is invertible with $Q^{-1}$ symmetric.
+
+\emph{(i).} Let $g\in\R^n$. If $g=0$, both sides are $0$. Let
+$g\ne0$ and $u=Q^{-1}g\ne0$. For every $x$,
+$\inner gx=\inner{Qu}x=\inner u{Qx}=\inner ux_Q$, and by the
+Cauchy--Schwarz inequality for the inner product $\inner\cdot\cdot_Q$,
+$\inner gx\le N(u)N(x)\le N(u)$ when $N(x)\le1$. Equality holds for
+$x=u/N(u)$, for which $N(x)=1$ and
+$\inner gx=\inner uu_Q/N(u)=N(u)$. Hence $N_*(g)=N(u)$, and
+$N(u)^2=\inner{Q^{-1}g}{QQ^{-1}g}=\inner{Q^{-1}g}g
+=\inner g{Q^{-1}g}$.
+
+\emph{(ii).} (M1): $\Phi$ is finite and continuous, hence closed;
+its Hessian is $Q$, positive semidefinite, so $\Phi$ is convex
+(Proposition~\ref*{book-functions:prop:differentiable}); and $\Phi$ is
+differentiable on $U=\R^n$ with $\nabla\Phi(x)=Qx$. (M2):
+$X=\R^n=\dom\Phi=U$. (M3): for $x,y\in\R^n$ and $t\in[0,1]$, expanding
+the square of the norm $N$ of $(1-t)y+tx$,
+\begin{align*}
+  N\bigl((1-t)y+tx\bigr)^2
+  &=(1-t)^2N(y)^2+2t(1-t)\inner xy_Q+t^2N(x)^2\\
+  &=(1-t)N(y)^2+tN(x)^2
+   -t(1-t)\bigl(N(y)^2-2\inner xy_Q+N(x)^2\bigr)\\
+  &=(1-t)N(y)^2+tN(x)^2-t(1-t)N(x-y)^2 ,
+\end{align*}
+where the second line uses $(1-t)^2=(1-t)-t(1-t)$ and
+$t^2=t-t(1-t)$. Multiplying by $\frac12$:
+$\Phi((1-t)y+tx)=(1-t)\Phi(y)+t\Phi(x)-\frac12t(1-t)N(x-y)^2$, which is
+(\ref*{book-mirror:eq:strong-on-X}) with $m=1$ and the norm $N$, with
+equality. (M4) holds by Lemma~\ref*{book-mirror:lem:steep}(i), since
+$X\subset U$. So $\Phi$ is a mirror map for $\R^n$, $1$-strongly
+convex for $N$. Every point of $X=\R^n$ is an interior point of $X$;
+therefore, by Proposition~\ref*{book-mirror:prop:step}(i),
+$\nabla\Phi(x_{i+1})=\nabla\Phi(x_i)-\eta_ig_i$, that is,
+$Qx_{i+1}=Qx_i-\eta_ig_i$, and multiplying by $Q^{-1}$,
+$x_{i+1}=x_i-\eta_iQ^{-1}g_i$.
+
+\emph{(iii).} By Example~\ref*{book-mirror:ex:bregman}(b),
+$D_\Phi(\xs,x_0)=\frac12N(\xs-x_0)^2$. Let $\rho>0$ and $G>0$ be such
+that $N(x_0-\xs)\le\rho$ and
+$N_*(g_i)=\sqrt{\inner{g_i}{Q^{-1}g_i}}\le G$ for $i\le k-1$.
+Theorem~\ref*{book-mirror:thm:rate}(ii) with $m=1$ and
+$B=\frac12\rho^2$ gives: with the constant step
+$\frac1G\sqrt{2\cdot\frac12\rho^2/k}=\frac\rho{G\sqrt k}$,
+\[
+  f^{\mathrm{best}}_k-\fs\le G\sqrt{\frac{\rho^2}k}
+  =\frac{\rho G}{\sqrt k}\qquad\text{and}\qquad
+  f(\bar x_k)-\fs\le\frac{\rho G}{\sqrt k} .
+\]
+This is the Euclidean statement with the distance and the size of the
+subgradients measured by $N$ and $N_*$.
+
+\emph{(iv).} Here $N(x)^2=x_1^2+9x_2^2$ and, by (i),
+$N_*(g)^2=g_1^2+\frac19g_2^2$. With $\xs=(0,0)$ and $x_0=(3,1)$:
+$\rho=N(x_0)=\sqrt{9+9}=\sqrt{18}$. For $y,z\in\R^2$, by the
+Cauchy--Schwarz inequality for the vectors $(1,1)$ and
+$(\abs{y_1-z_1},3\abs{y_2-z_2})$,
+\[
+  \abs{f(y)-f(z)}\le\abs{y_1-z_1}+3\abs{y_2-z_2}
+  \le\sqrt2\,\sqrt{(y_1-z_1)^2+9(y_2-z_2)^2}=\sqrt2\,N(y-z) ,
+\]
+so $f$ is $\sqrt2$-Lipschitz for the norm $N$; therefore, by
+Proposition~\ref*{book-subgradients:prop:lipschitz}, every subgradient
+$g$ of $f$ satisfies $N_*(g)\le\sqrt2$, and we take $G=\sqrt2$ (for
+the gradient $(1,3)$: $N_*(g)^2=1+\frac99=2$). The bound of (iii) is
+\[
+  \frac{\rho G}{\sqrt k}=\frac{\sqrt{18}\,\sqrt2}{\sqrt k}
+  =\frac6{\sqrt k} ,
+\]
+smaller than the Euclidean bound $\frac{10}{\sqrt k}$ of
+Example~\ref*{book-mirror:ex:planar-bound}: the norm $N$ fits a
+function that is three times steeper in the direction of $y_2$. For
+$k=9$ the step is $\frac\rho{G\sqrt k}=\frac{\sqrt{18}}{\sqrt2\cdot3}
+=1$, and with $g_0=(1,3)$,
+\[
+  x_1=x_0-Q^{-1}g_0=(3,1)-\bigl(1,\tfrac39\bigr)=\bigl(2,\tfrac23\bigr),
+  \qquad f(x_1)=2+2=4 .
+\]
+
+% ---------------------------------------------------------------------
+\solution{mirror:exr:linear}
+\emph{(i).} For $x\in\simplex n$,
+$f(x)=\sum_jc_jx_j\ge c_1\sum_jx_j=c_1$, because $c_j\ge c_1$ and
+$x_j\ge0$. Equality holds if and only if $(c_j-c_1)x_j=0$ for all $j$,
+that is, $x_j=0$ for $j\ge2$ (since $c_j>c_1$ for $j\ge2$). So
+$\xs=e_1$ is the only minimizer and $\fs=c_1$.
+
+\emph{(ii).} The function is linear, so its gradient at every point is
+$c$, and the method uses $g_i=c$. By induction on $k$. For $k=0$ the
+formula gives $\frac1n$ for every $j$: the uniform vector. If the
+formula holds for $k$, then by (\ref*{book-mirror:eq:eg}) the
+coordinate $j$ of $x_{k+1}$ is proportional to
+$(x_k)_je^{-\eta c_j}$, which is proportional to
+$e^{-k\eta c_j}e^{-\eta c_j}=e^{-(k+1)\eta c_j}$; dividing by the sum
+gives the formula for $k+1$.
+
+\emph{(iii).} Multiply the numerator and the denominator of (ii) by
+$e^{k\eta c_1}$:
+$(x_k)_j=\dfrac{e^{-k\eta(c_j-c_1)}}{\sum_le^{-k\eta(c_l-c_1)}}$. The
+denominator is at least its term number $l=1$, which is $1$. For
+$j\ge2$, $c_j-c_1\ge\delta$, so $(x_k)_j\le e^{-k\eta\delta}$. Hence,
+using $\sum_j(x_k)_j=1$ and $0\le c_j-c_1\le c_n-c_1$,
+\[
+  f(x_k)-\fs=\sum_jc_j(x_k)_j-c_1=\sum_{j=2}^n(c_j-c_1)(x_k)_j
+  \le(n-1)(c_n-c_1)\,e^{-k\eta\delta} .
+\]
+
+\emph{(iv).} No: by (ii) every coordinate of $x_k$ is positive, while
+$\xs=e_1$ has $n-1$ coordinates equal to $0$. The iterates approach
+the vertex without reaching it. The error of (iii) decreases
+geometrically in $k$, much faster than the bound
+$G\sqrt{2\log n/k}$ of Corollary~\ref*{book-mirror:cor:simplex}(i).
+There is no contradiction. The corollary is an upper bound, valid for
+every convex function with $\norm{g_i}_\infty\le G$; a particular
+function can be much easier. And
+Theorem~\ref*{book-mirror:thm:lower} is about one particular hard
+function, on a ball, and about span methods: it says nothing about a
+linear function on the simplex, nor about the exponentiated gradient
+method, whose iterates are not linear combinations of the
+subgradients.
+
+% ---------------------------------------------------------------------
+\solution{mirror:exr:strong-lower}
+\emph{Idea.} The proof of Theorem~\ref*{book-mirror:thm:lower} works
+with a quadratic term added: this term does not create new non-zero
+coordinates.
+
+\emph{(i).} The function $f-\frac m2\norm\cdot^2
+=\gamma\max_{j\le k+1}x_j$ is convex, as a maximum of linear
+functions (Proposition~\ref*{book-functions:prop:operations}(iii));
+therefore, by Proposition~\ref*{book-functions:prop:strong}, $f$ is
+$m$-strongly convex. Let $x\in\R^n$ and $j=j(x)$. As in Step~1 of the
+proof of Theorem~\ref*{book-mirror:thm:lower}, $\gamma e_j$ is a
+subgradient at $x$ of $x\mapsto\gamma\max_{l\le k+1}x_l$; the function
+$\frac m2\norm\cdot^2$ is convex and differentiable with gradient
+$mx$, which is a subgradient
+(Proposition~\ref*{book-subgradients:prop:differentiable}(i)). By
+Theorem~\ref*{book-subgradients:thm:sum}(i), the sum
+$\gamma(x)=\gamma e_j+mx$ is a subgradient of $f$ at $x$. For
+$x\in X$, by the triangle inequality,
+$\norm{\gamma(x)}\le\gamma+m\norm x\le\gamma+m\rho=G$, and
+$m\rho=\gamma/\sqrt{k+1}\le\gamma$, so $G\le2\gamma$.
+
+\emph{(ii).} Let $\xs=-\frac\gamma{m(k+1)}(e_1+\dots+e_{k+1})$. Its
+first $k+1$ coordinates are equal, so every index $j\le k+1$ attains
+the maximum, and each $\gamma e_j$, $j\le k+1$, is a subgradient at
+$\xs$ of $\gamma\max_{l\le k+1}x_l$ (same computation as in (i), with
+any such $j$). The subdifferential is convex
+(Proposition~\ref*{book-subgradients:prop:closed-convex}), so the mean
+$u=\frac\gamma{k+1}(e_1+\dots+e_{k+1})$ of these $k+1$ vectors is a
+subgradient too. Since $m\xs=-u$,
+Theorem~\ref*{book-subgradients:thm:sum}(i) gives
+$0=u+m\xs\in\subd f(\xs)$; therefore, by Fermat's rule
+(Proposition~\ref*{book-subgradients:prop:optimality}), $\xs$ is a
+minimizer of $f$ over $\R^n$. Its value is
+\[
+  \fs=\gamma\cdot\Bigl(-\frac\gamma{m(k+1)}\Bigr)
+  +\frac m2\,(k+1)\,\frac{\gamma^2}{m^2(k+1)^2}
+  =-\frac{\gamma^2}{m(k+1)}+\frac{\gamma^2}{2m(k+1)}
+  =-\frac{\gamma^2}{2m(k+1)} ,
+\]
+and $\norm{\xs}^2=(k+1)\frac{\gamma^2}{m^2(k+1)^2}
+=\frac{\gamma^2}{m^2(k+1)}=\rho^2$, so $\xs\in X$.
+
+\emph{(iii).} Let $E_0=\{0\}$ and $E_i=\spn\{e_1,\dots,e_i\}$. If
+$0\le i\le k$ and $x\in E_i$, then $j(x)\le i+1$ by Claim~A of the
+proof of Theorem~\ref*{book-mirror:thm:lower} (the index $j(x)$ is
+defined in the same way), and $mx\in E_i$; hence
+$\gamma(x)=\gamma e_{j(x)}+mx\in E_{i+1}$. Now we prove by
+induction that $x_i\in E_i$ for $0\le i\le k$: $x_0=0\in E_0$, and if $x_l\in
+E_l$ for
+all $l\le i-1$, then $\gamma(x_l)\in E_{l+1}\subset E_i$, so the
+combination $x_i$ of these vectors is in $E_i$. Thus $x_i\in E_i\subset
+E_k$ for $0\le i\le k$: the coordinate number $k+1$ of $x_i$ is $0$,
+so $\max_{j\le k+1}(x_i)_j\ge0$, and
+$f(x_i)\ge\gamma\cdot0+\frac m2\norm{x_i}^2\ge0$. With (ii) and
+$\gamma\ge\frac G2$,
+\[
+  f(x_i)-\fs\ge\frac{\gamma^2}{2m(k+1)}\ge\frac{G^2}{8m(k+1)} .
+\]
+
+\emph{(iv).} The projected subgradient method on the ball $X$ from
+$x_0=0$ is a span method (the projection on a ball centred at $0$
+multiplies a vector by a number), its iterates are in $X$, and there
+$\norm{\gamma(x_i)}\le G$ by (i). So
+Theorem~\ref*{book-mirror:thm:subgradient-strong} applies and gives
+$f(\tilde x_k)-\fs\le\frac{2G^2}{m(k+1)}$, while by (iii) every
+iterate, and every point of $E_k$ such as $\tilde x_k$, has an error
+at least $\frac{G^2}{8m(k+1)}$. The two bounds differ by the factor
+$16$: for strongly convex functions with bounded subgradients, in
+dimension at least $k+1$, the rate $\frac1k$ cannot be improved by a
+span method, only its constant.

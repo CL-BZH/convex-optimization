@@ -10,7 +10,8 @@ where they are not differentiable, and at a kink there is no gradient.
 \Cref{ch:subgradients} replaced the gradient by a \emph{subgradient}
 of $f$ at $x$: a vector $g$ with $f(y)\ge f(x)+\inner g{y-x}$ for all
 $y$ (\cref{subgradients:def:subgradient}). This chapter does the same
-in gradient descent: \emph{move against a subgradient}. The price is a slower method. A
+in gradient descent: \emph{move against a subgradient}. The price is a slower
+method. A
 subgradient step can increase the function, the step sizes must go to
 zero, and after $k$ steps the guaranteed error is of the order of
 $1/\sqrt k$ instead of the $1/k$ of gradient descent for smooth
@@ -686,7 +687,7 @@ $f(\bar x_k)\approx\mirRatesAvgA$. With the decreasing step of (ii),
 the bound is $\mirRatesBoundB$, and the run gives
 $f^{\mathrm{best}}_k\approx\mirRatesBestB$ and
 $f(\hat x_k)\approx\mirRatesAvgB$. The third run uses the step of
-\cref{mirror:prop:polyak} below.
+\cref{mirror:prop:polyak}.
 \end{example}
 
 \begin{figure}[H]
@@ -789,8 +790,9 @@ $x_{11}=x_{10}-\frac1{11}\approx\mirAbsHarmEleven$ is negative, the
 subgradient becomes $-1$, and $x_{12}=x_{11}+\frac1{12}
 \approx\mirAbsHarmTwelve$. From there on the iterates cross $0$ again
 and again with shorter and shorter steps, and the corollary guarantees
-$f^{\mathrm{best}}_k\to0$. For $R=G=1$ the
-bound~\eqref{mirror:eq:two-terms} with these steps is
+$f^{\mathrm{best}}_k\to0$. The
+bound~\eqref{mirror:eq:two-terms} with these steps, $R=3$ and $G=1$,
+is
 $\mirHarmTen$ for $k=10$, $\mirHarmHundred$ for $k=100$ and
 $\mirHarmThousand$ for $k=1000$: it tends to $0$, but slowly, like
 $1/\log k$.
@@ -1111,7 +1113,8 @@ $f(\tilde x_3)-\fs=\frac{61}{72}-\frac{36}{72}=\frac{25}{72}
 Let $f(x)=\frac12\norm x^2+\norm{x-a}_1$ on $\R^{\mirStrongN}$, with a
 vector $a$ drawn by the script, and let $X$ be the closed ball of
 centre $0$ and radius $\rho=\norm a\approx\mirStrongRho$. As in
-\cref{mirror:ex:strong}, $m=1$. The function $f$ is a sum of functions of one coordinate each,
+\cref{mirror:ex:strong}, $m=1$. The function $f$ is a sum of functions of one
+coordinate each,
 $\frac12x_j^2+\abs{x_j-a_j}$, so a point that minimizes each of them
 minimizes $f$ over $\R^{\mirStrongN}$. By the computation of
 \cref{mirror:ex:strong} with $a_j$ in the place of $1$, $(\xs)_j=a_j$
@@ -1392,12 +1395,16 @@ function of \cref{mirror:thm:lower}, with $x_0=0$ and the step
 $\eta=R/(G\sqrt k)$. The oracle gives $\gamma(x_0)=Ge_1$, so
 $x_1=-\eta Ge_1=-\frac R{\sqrt k}e_1$. The largest of the first $k+1$
 coordinates of $x_1$ is $0$, attained first at the index $2$:
-$\gamma(x_1)=Ge_2$ and $x_2=-\frac R{\sqrt k}(e_1+e_2)$. In the same
-way
+$\gamma(x_1)=Ge_2$ and $x_2=-\frac R{\sqrt k}(e_1+e_2)$. In general,
 \[
-  x_i=-\frac R{\sqrt k}(e_1+\dots+e_i)\qquad(0\le i\le k),
+  x_i=-\frac R{\sqrt k}(e_1+\dots+e_i)\qquad(0\le i\le k) ,
 \]
-with $\norm{x_i}=R\sqrt{i/k}\le R$, so that the projection never acts.
+by induction on $i$: if $x_i$ has this form with $i<k$, its first $i$
+coordinates are negative and the next ones are $0$, so the largest of
+the first $k+1$ coordinates is $0$, attained first at the index $i+1$;
+hence $\gamma(x_i)=Ge_{i+1}$ and
+$x_i-\eta\gamma(x_i)=-\frac R{\sqrt k}(e_1+\dots+e_{i+1})$, a point of
+norm $R\sqrt{(i+1)/k}\le R$, which the projection leaves unchanged.
 For $i\le k$ the coordinate $k+1$ of $x_i$ is $0$ and the others are
 non-positive: $f(x_i)=0$, and $f(x_i)-\fs=RG/\sqrt{k+1}$ for every
 $i\le k$, exactly the lower bound. For $k=3$, $R=G=1$: the error after
@@ -1631,7 +1638,8 @@ any point of the domain, on its boundary too.
 is the gap between the graph (black) and a tangent. Left: tangent at
 $y=2$ (blue); the gaps at $x=1$ (orange segment) and $x=4$ (red
 segment, with a thin leader to its label) are
-$D_\Phi(1,2)\approx\mirAsymA$ and $D_\Phi(4,2)\approx\mirTriB$. Right: tangent at $y=1$ (green); the gaps
+$D_\Phi(1,2)\approx\mirAsymA$ and $D_\Phi(4,2)\approx\mirTriB$. Right: tangent
+at $y=1$ (green); the gaps
 at $x=2$ (orange) and $x=4$ (red) are $D_\Phi(2,1)\approx\mirAsymB$ and
 $D_\Phi(4,1)\approx\mirTriA$.}
 \label{mirror:fig:bregman}
@@ -1855,8 +1863,9 @@ the Euclidean analysis, the bad term $\eta_i^2\norm{g_i}^2$ was paid
 for by a squared distance. A Bregman divergence can play this role if
 it dominates the square of a norm, and this is what strong convexity
 gives. The strong convexity is only needed on the constraint set $X$,
-and for the entropy this restriction is essential (see the pitfall
-below).
+and for the entropy this restriction is essential (pitfall ``The
+entropy is strongly convex on the simplex, not on the orthant'',
+p.~\pageref{mirror:pit:orthant}).
 
 \begin{proposition}[Strong convexity bounds the divergence from below]
 \label{mirror:prop:bregman-strong}
@@ -2840,7 +2849,8 @@ error of the order of $G\sqrt{n/k}$ on some function with
 $\norm g_\infty\le G$: the lower bound of \cref{mirror:thm:lower} is
 for a ball and for subgradients bounded in the Euclidean norm, and we
 prove no lower bound for the simplex. On a given problem either method
-may be far below its bound, as in the next example, where the measured
+may be far below its bound, as in \cref{mirror:ex:game}, where the
+measured
 errors differ by a smaller factor than the bounds do. The two steps
 also assume that $G$ is known, and that the number of steps is fixed
 in advance.
@@ -3027,7 +3037,8 @@ the method; the function of \cref{mirror:thm:lower} has no quadratic
 term and uses the ball as constraint set, which gives the constant
 $1$ and a shorter proof. \emph{Boyd--Vandenberghe} does not cover
 subgradient methods: the bibliography of its Chapter~1 lists them
-among the methods left out of that book. The proof of the closed form~\eqref{mirror:eq:eg}
+among the methods left out of that book. The proof of the closed
+form~\eqref{mirror:eq:eg}
 by the identity~\eqref{mirror:eq:kl-identity} avoids the Lagrange
 multiplier used in \acml{Example~15.25}.
 \end{sources}
