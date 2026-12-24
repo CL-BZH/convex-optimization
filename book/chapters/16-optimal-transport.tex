@@ -85,7 +85,9 @@ Inequalities between vectors or matrices hold entry by entry, and
 $\R^n_{>0}$ is the set of the vectors of $\R^n$ whose coordinates are
 all positive. For a matrix $C$,
 $\norm C_\infty=\max_{i,j}\abs{C_{ij}}$ is its largest entry in
-absolute value. In this chapter the letters $\mu$ and $\nu$ denote
+absolute value, and for a vector $u\in\R^m$, $\diag(u)$ is the
+$m\times m$ diagonal matrix with the diagonal entries
+$u_1,\dots,u_m$. In this chapter the letters $\mu$ and $\nu$ denote
 measures, and $\alpha$, $\beta$ denote vectors of prices; the letter
 $\nu$ is not a multiplier here.
 
@@ -323,14 +325,16 @@ $C\in\R^{m\times n}$.
         right-hand side $(a,b)$.
   \item \emph{Existence.} The set $\Pi(a,b)$ is convex, compact, and
         contains $ab\tp$. The value $\mathrm{OT}(a,b)$ is finite and
-        an optimal plan exists.
+        an optimal plan exists. The set $\Pi_\star$ of the optimal
+        plans is convex and compact.
   \item \emph{Rank.} The matrix $A_{m,n}$ has rank $m+n-1$. The matrix
         $\bar A_{m,n}$ obtained by deleting its last row (the equation
         of the destination $n$) has $m+n-1$ rows and rank $m+n-1$, and
         a matrix $P\ge0$ belongs to $\Pi(a,b)$ if and only if it
         satisfies the $m+n-1$ remaining equations.
   \item \emph{Sparse optimal plans.} There is an optimal plan that is
-        an extreme point of $\Pi(a,b)$ and has at most $m+n-1$
+        an extreme point of $\Pi(a,b)$
+        (\cref{separation:def:extreme}) and has at most $m+n-1$
         positive entries.
 \end{enumerate}
 \end{proposition}
@@ -371,7 +375,16 @@ bounded; therefore, by the Heine--Borel theorem
 So the optimal value satisfies
 $-\norm C_\infty\le\mathrm{OT}(a,b)\le\inner C{ab\tp}$: the value is finite;
 therefore, by \cref{linear:thm:existence}, the program has an optimal
-solution, which is an optimal plan.
+solution, which is an optimal plan. The set $\Pi_\star$ of the optimal
+plans is the set of the points of $\Pi(a,b)$ at which the continuous
+function $P\mapsto\inner CP$ takes the value $\mathrm{OT}(a,b)$. This
+set is closed, because $\Pi(a,b)$ is closed and the function is
+continuous, and it is bounded, as a subset of $\Pi(a,b)$; therefore,
+by \topo{Theorem~11.7}, $\Pi_\star$ is compact. If $P,\tilde P\in\Pi_\star$ and
+$0\le t\le1$, then $(1-t)P+t\tilde P\in\Pi(a,b)$ by convexity, and
+its cost is
+$(1-t)\inner CP+t\inner C{\tilde P}=\mathrm{OT}(a,b)$; so $\Pi_\star$
+is convex.
 
 \emph{Step 3: the rank is at most $m+n-1$.} Let
 $\rho_1,\dots,\rho_m$ be the first $m$ rows of $A_{m,n}$ and
@@ -792,8 +805,8 @@ production of bakery~$1$, the bound is
 $2.5+0.05(\alpha_2-\alpha_1)=2.5-0.15=2.35$, and the enumeration of
 the basic feasible solutions for $\tilde a=(0.45,0.35,0.2)$ gives
 $\mathrm{OT}(\tilde a,b)=\trBakSens$: here the bound is an equality.
-Production is worth $3$ units of cost more at bakery~$2$ than at
-bakery~$1$.
+Each unit of production moved from bakery~$1$ to bakery~$2$ lowers the
+least cost by $\alpha_1-\alpha_2=3$.
 
 \begin{example*}[Prices need not be unique up to a constant]
 \pagelabel{transport:ex:prices-not-unique}
@@ -861,6 +874,7 @@ $\mu=\sum_{i=1}^ma_i\delta_{x_i}$ as in
 \cref{transport:def:problem}(iii): $x_1,\dots,x_m$ are distinct points
 and $a\in\simplex m$. Some weights may be $0$.
 
+\bookroom{4.2cm}
 \begin{definition}[Wasserstein distance]
 \label{transport:def:wasserstein}
 Let $p\ge1$ be a real number, and let
@@ -892,8 +906,11 @@ row $m$ of $P$ consists of non-negative numbers whose sum is $a_m=0$,
 so it is zero; deleting it gives a plan from $(a_1,\dots,a_{m-1})$ to
 $b$ with the same cost, for any cost matrix. Conversely, adding a
 zero row to a plan from $(a_1,\dots,a_{m-1})$ to $b$ gives a plan of
-$\Pi(a,b)$ with the same cost. So the two transport problems have the same optimal value. The
-same holds for a zero weight of $\nu$ (a zero column). Since two
+$\Pi(a,b)$ with the same cost. So the two transport problems have the
+same optimal value. The
+same holds for a zero weight of $\nu$ (a zero column). Listing the
+points of $\mu$ in another order permutes the rows of the cost matrix
+and of every plan in the same way, which changes no cost. Since two
 ways of writing a measure differ only by points of weight zero and by
 the order of the points, $W_p(\mu,\nu)$ depends only on the measures
 $\mu$ and $\nu$. In particular two measures can always be written with
@@ -1078,7 +1095,8 @@ $W_1(\mu,\nu)=\frac12(1+2)=1.5$; the cost of $Q$ is
 $\frac12(2+2)=2$, and so is the cost $\frac12(3+1)$ of the other
 extreme plan from $\nu$ to $\omega$, so $W_1(\nu,\omega)=2$ (the
 cost is affine on the segment of the plans, as in
-\cref{transport:ex:two-points}); and the glued plan costs $\frac12(3+4)=3.5=1.5+2$. Here $\mu$ has a single
+\cref{transport:ex:two-points}); and the glued plan costs
+$\frac12(3+4)=3.5=1.5+2$. Here $\mu$ has a single
 point, so $S$ is the only plan from $\mu$ to $\omega$ and
 $W_1(\mu,\omega)=3.5$: the triangle inequality is an equality, as
 expected for points met in this order on a line.
@@ -1214,11 +1232,8 @@ which is \eqref{transport:eq:monge}.
 
 \emph{Step 2: an optimal plan without crossing.} Say that a plan $P$
 has a \emph{crossing} if $P_{ij}>0$ and $P_{kl}>0$ for some $i<k$ and
-$l<j$. The set $\Pi_\star$ of the optimal plans is the set of the
-points of the compact set $\Pi(a,b)$ at which the continuous function
-$P\mapsto\inner CP$ takes the value $\mathrm{OT}(a,b)$; it is closed
-and bounded, hence compact (\topo{Theorem~11.7}), and non-empty
-(\cref{transport:prop:lp}(ii)). The function
+$l<j$. The set $\Pi_\star$ of the optimal plans is non-empty and
+compact (\cref{transport:prop:lp}(ii)). The function
 $\Theta(P)=\sum_{i,j}ij\,P_{ij}$ is continuous; therefore, by
 \topo{Corollary~11.9}, $\Theta$ attains its maximum over $\Pi_\star$
 at some $\bar P$. Suppose that $\bar P$ has a crossing, with $i<k$,
@@ -1416,6 +1431,12 @@ mass at $1$ in place and sends $0$ to $2$, at the cost
 $\frac12(\sqrt2+0)\approx\trConcCross$. With a cost that grows more slowly
 than the distance, one long trip is cheaper than two short ones, and
 \cref{transport:prop:line} fails.
+
+For the convex function $h(t)=\abs t$ the same two plans cost
+$\frac12(1+1)=1$ and $\frac12(2+0)=1$: both are optimal. The
+proposition says that the monotone plan is optimal, not that it is the
+only optimal plan; uniqueness can fail when $h$ is convex without
+being strictly convex.
 \end{example*}
 
 So on the line the distance between two samples of the same size is
@@ -1468,14 +1489,18 @@ cost matrix $C_{ij}=\norm{x_i-y_j}$
 is $1$-Lipschitz and attains both maxima.
 \end{theorem}
 
-The right-hand side is the definition of $W_1(\mu,\nu)$ in
-\proba{Definition~16.14} (there with a supremum, and for all
-probability measures on $\R^n$ for which $\int\norm x\dd\mu$ is
-finite, a condition that every discrete measure with finitely many
-points satisfies). So, for discrete measures, the distance $W_1$ of
-this chapter is the distance of that definition, and the remark made
-there that $W_1$ is at most $\E\norm{X-Y}$ for every coupling $(X,Y)$
-is the inequality of Step~1 below.
+The second expression, with the absolute value, is the definition of
+$W_1(\mu,\nu)$ in \proba{Definition~16.14}: there $W_1(\mu,\nu)$ is
+defined as the supremum of $\abs{\int g\dd\mu-\int g\dd\nu}$ over the
+$1$-Lipschitz functions $g$, for all probability measures on $\R^n$
+for which $\int\norm x\dd\mu$ is finite (a condition that every
+discrete measure with finitely many points satisfies, the integral
+being the finite sum $\sum_ia_i\norm{x_i}$). The theorem says that for
+discrete measures this supremum is a maximum and equals the least
+cost; so the distance $W_1$ of this chapter is the distance of that
+definition. The remark made there, that $W_1$ is at most
+$\E\norm{X-Y}$ for every coupling $(X,Y)$, is the inequality of
+Step~1 below applied to $g$ and to $-g$.
 
 \begin{proof}
 Step~1 proves that every $1$-Lipschitz function gives a lower bound
@@ -1484,16 +1509,18 @@ of the cost of every plan. Step~2 shows that the function
 turns optimal prices into a function with the right averages.
 
 \emph{Step 1: $\int g\dd\mu-\int g\dd\nu\le W_1(\mu,\nu)$ for every
-$1$-Lipschitz $g$.} Let $P\in\Pi(a,b)$ be an optimal plan for the cost
-$C_{ij}=\norm{x_i-y_j}$. With the marginals of $P$,
+$1$-Lipschitz $g$.} Let $P\in\Pi(a,b)$ be any plan. With the marginals
+of $P$,
 \[
   \int g\dd\mu-\int g\dd\nu
   =\sum_ig(x_i)\sum_jP_{ij}-\sum_jg(y_j)\sum_iP_{ij}
   =\sum_{i,j}P_{ij}\bigl(g(x_i)-g(y_j)\bigr)
   \le\sum_{i,j}P_{ij}\norm{x_i-y_j} ,
 \]
-because $g(x_i)-g(y_j)\le\norm{x_i-y_j}$ and $P_{ij}\ge0$. The
-right-hand side is $W_1(\mu,\nu)$.
+because $g(x_i)-g(y_j)\le\norm{x_i-y_j}$ and $P_{ij}\ge0$. So the
+difference of the averages is at most the cost of every plan for the
+cost matrix $C_{ij}=\norm{x_i-y_j}$; for an optimal plan this cost is
+$W_1(\mu,\nu)$.
 
 \emph{Step 2: the function \eqref{transport:eq:potential} is
 $1$-Lipschitz.} Let $z,\tilde z\in\R^r$, and let $j$ be an index at
@@ -1529,49 +1556,6 @@ $\abs{\int g\dd\mu-\int g\dd\nu}\le W_1(\mu,\nu)$ for every
 $1$-Lipschitz $g$, and by Step~3 the value $W_1(\mu,\nu)\ge0$ is
 attained. So the second maximum is $W_1(\mu,\nu)$ as well.
 \end{proof}
-
-\bookroom{9cm}
-\Cref{transport:fig:kr} shows such a function $g$ for two measures
-on the line, with the routes of an optimal plan; the example that
-follows computes it.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=10.5cm, height=5.2cm, xmin=-1, xmax=7, ymin=-2.6,
-    ymax=3.3, xlabel={$z$}, xtick={0,1,2,4,5}, ytick={-2,0,2},
-    tick label style={font=\scriptsize}, label style={font=\small},
-    axis lines=middle, axis line style={black!50}, clip=false]
-  \addplot[black, very thick] table[x=z, y=g]
-    {figures/transport-kr.dat};
-  \addplot[only marks, mark=*, mark size=2.4pt, bookaccent]
-    coordinates {(0,2) (1,1) (5,-1)};
-  \addplot[only marks, mark=square*, mark size=2.2pt, bookexample]
-    coordinates {(2,0) (4,-2)};
-  \draw[-{Stealth[length=5pt]}, bookpitfall, thick]
-    (axis cs:0.1,1.55) -- (axis cs:1.6,0.05);
-  \draw[-{Stealth[length=5pt]}, bookpitfall, thick]
-    (axis cs:1.4,1.4) -- (axis cs:4.05,-1.25);
-  \draw[-{Stealth[length=5pt]}, bookpitfall, thick]
-    (axis cs:5.25,-1.1) -- (axis cs:4.5,-1.85);
-  \node[font=\scriptsize, anchor=south east] at (axis cs:6.6,0.75)
-    {$g$};
-  \node[font=\scriptsize, bookpitfall, anchor=north east]
-    at (axis cs:0.8,0.75) {$\frac12$};
-  \node[font=\scriptsize, bookpitfall, anchor=south west]
-    at (axis cs:2.75,0.1) {$\frac14$};
-  \node[font=\scriptsize, bookpitfall, anchor=north west]
-    at (axis cs:5.0,-1.5) {$\frac14$};
-\end{axis}
-\end{tikzpicture}
-\caption{The $1$-Lipschitz function $g$ of \cref{transport:ex:kr}
-(black). The blue dots are the points of $\mu$ and the orange squares
-the points of $\nu$, placed on the graph. The red arrows, drawn next
-to the graph with the mass they carry, are the three routes of the
-optimal plan (from $0$ to $2$, from $1$ to $4$ and from $5$ to $4$):
-each goes down a piece of the graph of slope $\pm1$.}
-\label{transport:fig:kr}
-\end{figure}
 
 \begin{example}[A potential on the line]
 \label{transport:ex:kr}
@@ -1609,6 +1593,44 @@ gives a smaller number: for $g(z)=-z$,
 $\int g\dd\mu-\int g\dd\nu=-\frac14-\frac54+1+2=1.5$.
 \end{example}
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=5.2cm, xmin=-1, xmax=7, ymin=-2.6,
+    ymax=3.3, xlabel={$z$}, xtick={0,1,2,4,5}, ytick={-2,0,2},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    axis lines=middle, axis line style={black!50}, clip=false]
+  \addplot[black, very thick] table[x=z, y=g]
+    {figures/transport-kr.dat};
+  \addplot[only marks, mark=*, mark size=2.4pt, bookaccent]
+    coordinates {(0,2) (1,1) (5,-1)};
+  \addplot[only marks, mark=square*, mark size=2.2pt, bookexample]
+    coordinates {(2,0) (4,-2)};
+  \draw[-{Stealth[length=5pt]}, bookpitfall, thick]
+    (axis cs:0.1,1.55) -- (axis cs:1.6,0.05);
+  \draw[-{Stealth[length=5pt]}, bookpitfall, thick]
+    (axis cs:1.4,1.4) -- (axis cs:4.05,-1.25);
+  \draw[-{Stealth[length=5pt]}, bookpitfall, thick]
+    (axis cs:5.25,-1.1) -- (axis cs:4.5,-1.85);
+  \node[font=\scriptsize, anchor=south east] at (axis cs:6.6,0.75)
+    {$g$};
+  \node[font=\scriptsize, bookpitfall, anchor=east]
+    at (axis cs:0.62,0.85) {$\frac12$};
+  \node[font=\scriptsize, bookpitfall, anchor=south west]
+    at (axis cs:2.75,0.1) {$\frac14$};
+  \node[font=\scriptsize, bookpitfall, anchor=north west]
+    at (axis cs:5.0,-1.5) {$\frac14$};
+\end{axis}
+\end{tikzpicture}
+\caption{The $1$-Lipschitz function $g$ of \cref{transport:ex:kr}
+(black). The blue dots are the points of $\mu$ and the orange squares
+the points of $\nu$, placed on the graph. The red arrows, drawn next
+to the graph with the mass they carry, are the three routes of the
+optimal plan (from $0$ to $2$, from $1$ to $4$ and from $5$ to $4$):
+each goes down a piece of the graph of slope $\pm1$.}
+\label{transport:fig:kr}
+\end{figure}
+
 
 \begin{pitfall}[Only for $p=1$]
 \pagelabel{transport:pit:kr}
@@ -1642,6 +1664,7 @@ coordinates it is $\sum_jx_j\log\frac{x_j}{y_j}-\sum_jx_j+\sum_jy_j$,
 and for probability vectors it is the Kullback--Leibler divergence.
 We use it for matrices, read as vectors of $\R^{mn}$.
 
+\bookroom{6.8cm}
 \begin{definition}[Kullback--Leibler divergence of matrices; entropic
 transport problem]
 \label{transport:def:entropic}
@@ -1779,7 +1802,8 @@ $\log\frac{P_{ij}}{a_i}\le0$ when $P_{ij}>0$, and
 \]
 So $\KL P{ab\tp}=H(b)-\bigl(H(P)-H(a)\bigr)\le H(b)$. Exchanging
 the roles of the rows and the columns, $H(P)\ge H(b)$ and
-$\KL P{ab\tp}\le H(a)$. Finally $H(a)\le\log m$ and $H(b)\le\log n$: this is the lower
+$\KL P{ab\tp}\le H(a)$. Finally $H(a)\le\log m$ and $H(b)\le\log n$:
+this is the lower
 bound of \cref{conjugates:lem:entropy-closed} for the negative
 entropy $-H$ on the simplex.
 \end{proof}
@@ -1866,7 +1890,29 @@ $\diag(u)K\diag(v)$ is $P^{\alpha,\beta}$ for the prices
   \beta_j=\eps\log\frac{v_j}{b_j} .
 \end{equation}
 
-\bookroom{6cm}
+\begin{example*}[The Gibbs kernel of the bakeries]
+\pagelabel{transport:ex:gibbs}
+For the cost matrix \eqref{transport:eq:bakery-cost} and $\eps=1$,
+\[
+  K=\begin{pmatrix}e^{-2}&e^{-4}&e^{-5}\\e^{-3}&e^{-1}&e^{-4}\\
+  e^{-5}&e^{-3}&e^{-2}\end{pmatrix}\approx
+  \begin{pmatrix}\trExpMtwo&\trExpMfour&\trExpMfive\\
+  \trExpMthree&\trSymK&\trExpMfour\\
+  \trExpMfive&\trExpMthree&\trExpMtwo\end{pmatrix} :
+\]
+the cheap routes have the large entries. A route that costs $1$ more
+has its entry divided by $e^{1/\eps}$, that is, by $e\approx2.72$ for
+$\eps=1$ and by $e^{10}\approx\trExpTen$ for $\eps=0.1$. With the
+prices $\alpha=0$, $\beta=0$ (so $u=a$, $v=b$), the matrix
+\eqref{transport:eq:gibbs} has the entries $a_ib_jK_{ij}$, for
+instance $0.5\times0.2\times e^{-2}\approx\trGibbsEntry$ at the place
+$(1,1)$. Its entries sum to $\trGibbsMass$ only, so this matrix is not
+a plan: the prices have to be chosen so that the row sums are $a$ and
+the column sums are $b$. The theorem says that this is possible, and
+that the matrix obtained is the solution.
+\end{example*}
+
+\bookroom{9.2cm}
 \begin{theorem}[Entropic transport]
 \label{transport:thm:entropic}
 Let $a\in\simplex m$ and $b\in\simplex n$ have positive coordinates,
@@ -2164,11 +2210,8 @@ cost $1.1-2t$, which pushes $t$ towards the extreme point $t=0.5$,
 and of $\eps$ times the divergence, which is smallest at the
 independent plan $t=\trSegIndep$. The minimizers are
 $t\approx\trSegTC$ for $\eps=4$, $t\approx\trSegTB$ for $\eps=1$ and
-$t\approx\trSegTA$ for $\eps=0.25$; they were computed by a
-bisection on the derivative of $t\mapsto F_\eps(P(t))$, and they
-agree to ten decimals with the entry $(1,1)$ of the matrix
-$\diag(u)K\diag(v)$ found by the algorithm of
-\cref{transport:sec:sinkhorn}. For every $\eps$ the minimizer is
+$t\approx\trSegTA$ for $\eps=0.25$ (computed by a bisection on the
+derivative of $t\mapsto F_\eps(P(t))$). For every $\eps$ the minimizer is
 strictly inside the segment: the entries of $P_\eps$ are positive.
 \end{example}
 
@@ -2208,31 +2251,6 @@ decreases the minimizer moves from near the independent plan
 \label{transport:fig:entropic-segment}
 \end{figure}
 
-\begin{remark}[Three readings of the theorem]
-\label{transport:rem:readings}
-\emph{(a) The entropy alone.} By \cref{transport:lem:kl}(iii),
-$F_\eps(P)=\inner CP-\eps H(P)+\eps\bigl(H(a)+H(b)\bigr)$ on
-$\Pi(a,b)$. So $P_\eps$ is also the minimizer of
-$\inner CP-\eps H(P)$ over $\Pi(a,b)$, the form in which the problem
-is often written; the two optimal values differ by the constant
-$\eps(H(a)+H(b))$.
-
-\emph{(b) The dual as a smoothed constraint.} In
-\eqref{transport:eq:dual-entropic}, the term
-$-\eps\,a_ib_je^{(\alpha_i+\beta_j-C_{ij})/\eps}$ is negligible when
-$\alpha_i+\beta_j$ is below $C_{ij}$ by several times $\eps$, and very
-negative when $\alpha_i+\beta_j$ exceeds $C_{ij}$ by several times
-$\eps$. The constraint $\alpha_i+\beta_j\le C_{ij}$ of
-\eqref{transport:eq:dual} has become a penalty, and the dual problem
-has no constraint.
-
-\emph{(c) A projection.} The identity
-\eqref{transport:eq:entropic-gap} with $\alpha=\beta=0$ says that
-$F_\eps(P)=J_\eps(0,0)+\eps\KL P{P^{0,0}}$ on $\Pi(a,b)$, where
-$P^{0,0}_{ij}=a_ib_je^{-C_{ij}/\eps}$: the entropic plan is the point
-of $\Pi(a,b)$ that is the closest to the matrix $P^{0,0}$ for the
-Kullback--Leibler divergence.
-\end{remark}
 
 \begin{example}[The bakeries with three values of $\eps$]
 \label{transport:ex:bakery-entropic}
@@ -2243,12 +2261,12 @@ applied to the maximization of $J_\eps$ (the two plans agree to ten
 decimals). For $\eps=2$ the nine routes carry a visible mass and the
 cost is $\inner C{P_\eps}=\trBakCostA$, between the optimal cost $2.5$
 and the cost $\trBakIndep$ of the independent plan. For $\eps=0.5$ the
-four routes that the optimal plan $P_\star$ does not use carry
-$\trBakPBtwoone+\trBakPBtwothree+\trBakPBthreeone+\trBakPBthreetwo$
-in all, to three decimals, and the cost is $\trBakCostB$. For
+four routes that the optimal plan $P_\star$ does not use carry the
+mass $\trBakOffB$ in all, and the cost is $\trBakCostB$. For
 $\eps=0.1$ the plan agrees with $P_\star$ to three decimals; the
 largest difference between an entry of $P_\eps$ and the same entry
-of $P_\star$ is about $\trGapPlanTenth$. The divergences $\KL{P_\eps}{ab\tp}$ are
+of $P_\star$ is about $\trGapPlanTenth$. The divergences
+$\KL{P_\eps}{ab\tp}$ are
 $\trBakKLA$, $\trBakKLB$ and $\trBakKLC$: they increase towards
 $\KL{P_\star}{ab\tp}=\trBakKLstar$ (\cref{transport:ex:kl}).
 \end{example}
@@ -2279,7 +2297,33 @@ on the five routes of the optimal plan \eqref{transport:eq:bakery-plan}.}
 \label{transport:fig:bakery-heat}
 \end{figure}
 
-\bookroom{13.5cm}
+\begin{remark}[Three readings of the theorem]
+\label{transport:rem:readings}
+\emph{(a) The entropy alone.} By \cref{transport:lem:kl}(iii),
+$F_\eps(P)=\inner CP-\eps H(P)+\eps\bigl(H(a)+H(b)\bigr)$ on
+$\Pi(a,b)$. So $P_\eps$ is also the minimizer of
+$\inner CP-\eps H(P)$ over $\Pi(a,b)$, the form in which the problem
+is often written; the two optimal values differ by the constant
+$\eps(H(a)+H(b))$.
+
+\emph{(b) The dual as a smoothed constraint.} In
+\eqref{transport:eq:dual-entropic}, the term
+$-\eps\,a_ib_je^{(\alpha_i+\beta_j-C_{ij})/\eps}$ is negligible when
+$\alpha_i+\beta_j$ is below $C_{ij}$ by several times $\eps$, and very
+negative when $\alpha_i+\beta_j$ exceeds $C_{ij}$ by several times
+$\eps$. The constraint $\alpha_i+\beta_j\le C_{ij}$ of
+\eqref{transport:eq:dual} has become a penalty, and the dual problem
+has no constraint.
+
+\emph{(c) A projection.} The identity
+\eqref{transport:eq:entropic-gap} with $\alpha=\beta=0$ says that
+$F_\eps(P)=J_\eps(0,0)+\eps\KL P{P^{0,0}}$ on $\Pi(a,b)$, where
+$P^{0,0}_{ij}=a_ib_je^{-C_{ij}/\eps}$: the entropic plan is the point
+of $\Pi(a,b)$ that is the closest to the matrix $P^{0,0}$ for the
+Kullback--Leibler divergence.
+\end{remark}
+
+\bookroom{4.5cm}
 \subsection{The limit \texorpdfstring{$\eps\to0$}{eps to 0}}
 
 The examples suggest that the entropic problem approximates the
@@ -2288,6 +2332,7 @@ well for the values, and what the plans converge to. When the linear
 program has several optimal plans, the entropic plans choose one of
 them: the closest to the independent plan.
 
+\bookroom{9cm}
 \begin{proposition}[The limits $\eps\to0$ and $\eps\to+\infty$]
 \label{transport:prop:limit}
 Let $a\in\simplex m$ and $b\in\simplex n$ have positive coordinates
@@ -2355,15 +2400,9 @@ $\tilde\eps-\eps>0$, $h_{\tilde\eps}\le h_\eps$. The first
 inequality then gives
 $c_\eps-c_{\tilde\eps}\le\eps(h_{\tilde\eps}-h_\eps)\le0$.
 
-\emph{Step 3: the minimizer $P_0$.} The set $\Pi_\star$ is non-empty
-(\cref{transport:prop:lp}(ii)). It is the set of the points of the
-compact set $\Pi(a,b)$ at which the continuous function
-$P\mapsto\inner CP$ takes the value $\mathrm{OT}(a,b)$, so it is
-closed and bounded, hence compact (\topo{Theorem~11.7}). And it is
-convex: if
-$P,\tilde P\in\Pi_\star$, their midpoint is a plan, by the convexity
-of $\Pi(a,b)$, and its cost is the mean of the two costs, which is
-$\mathrm{OT}(a,b)$. The function $P\mapsto\KL P{ab\tp}$ is continuous
+\emph{Step 3: the minimizer $P_0$.} The set $\Pi_\star$ is non-empty,
+convex and compact (\cref{transport:prop:lp}(ii)). The function
+$P\mapsto\KL P{ab\tp}$ is continuous
 (\cref{transport:lem:kl}(ii)); therefore, by \topo{Corollary~11.9},
 it has a minimizer $P_0$ over $\Pi_\star$. If $\tilde P_0\ne P_0$
 were another minimizer, with the same value $h_0$, the midpoint
@@ -2411,20 +2450,30 @@ bound tends to $0$ as $\eps\to+\infty$; hence every entry of
 $P_\eps-ab\tp$ tends to $0$.
 \end{proof}
 
-\begin{example}[The rate on the bakeries]
-\label{transport:ex:rate}
-For the bakeries, $\min(m,n)=3$ and $\Pi_\star=\{P_\star\}$
-(\cref{transport:ex:bakery-dual}). For $\eps=0.5$ the excess cost is
-$\inner C{P_\eps}-\mathrm{OT}(a,b)=\trGapCostHalf$, the bound
-$\eps\KL{P_\star}{ab\tp}$ is $\trGapSharpHalf$ and the bound
-$\eps\log3$ is $\trGapBoundHalf$. \Cref{transport:fig:gap} shows the
-excess cost and the excess value
-$\mathrm{OT}_\eps(a,b)-\mathrm{OT}(a,b)$ as functions of $\eps$. The
-excess value follows the bound $\eps\KL{P_\star}{ab\tp}$ closely for
-small $\eps$: it is then almost entirely the term
-$\eps\KL{P_\eps}{ab\tp}$. The excess cost is much smaller than the
-bound: for $\eps=0.1$ it is about $\trGapCostTenthSci$.
-\end{example}
+\begin{remark}[The true speed]
+\label{transport:rem:exponential}
+The bound of order $\eps$ in (i) is what the proof gives for the cost,
+and it is the right order for the value $\mathrm{OT}_\eps$, which
+contains the term $\eps\KL{P_\eps}{ab\tp}$. For the cost and for the
+plan, the examples show a much faster convergence. In
+\cref{transport:ex:entropic-hand} it can be read on the formula:
+there
+\[
+  \inner C{P_\eps}-\mathrm{OT}(a,b)=\frac{e^{-1/\eps}}{1+e^{-1/\eps}}
+  \le e^{-1/\eps} ,
+\]
+which is smaller than every power of $\eps$ as $\eps\to0$; and in
+\cref{transport:fig:gap} the red curve falls in the same way. We do
+not prove a general statement of this kind. The way in which the
+solution of a linear program regularized like this approaches its
+limit was analysed by R.~Cominetti and J.~San~Mart\'in
+(\emph{Asymptotic analysis of the exponential penalty trajectory in
+linear programming}, Mathematical Programming 67, 1994, 169--187),
+which Peyr\'e--Cuturi, \S4.1, quote for ``precise asymptotics''; and
+explicit bounds are the subject of J.~Weed, \emph{An explicit analysis
+of the entropic penalty in linear programming} (Conference on
+Learning Theory, 2018). We have not used these two articles.
+\end{remark}
 
 \begin{figure}[H]
 \centering
@@ -2455,22 +2504,34 @@ curves are below the bound; the red one falls much faster.}
 \label{transport:fig:gap}
 \end{figure}
 
-\begin{remark}[The true speed]
-\label{transport:rem:exponential}
-The bound of order $\eps$ in (i) is what the proof gives for the cost,
-and it is the right order for the value $\mathrm{OT}_\eps$, which
-contains the term $\eps\KL{P_\eps}{ab\tp}$. For the cost and for the
-plan the convergence is in fact much faster: R.~Cominetti and
-J.~San~Mart\'in (\emph{Asymptotic analysis of the exponential penalty
-trajectory in linear programming}, Mathematical Programming 67, 1994)
-proved that the solution of a linear program regularized in this way
-converges to its limit exponentially fast in $\frac1\eps$. We do not
-prove this; \cref{transport:fig:gap} shows the behaviour on one
-example, and \cref{transport:ex:entropic-hand} is a case where it can
-be read on the formula: there
-$\inner C{P_\eps}-\mathrm{OT}(a,b)=\frac{e^{-1/\eps}}{1+e^{-1/\eps}}
-\le e^{-1/\eps}$.
-\end{remark}
+\begin{example}[The rate on the bakeries]
+\label{transport:ex:rate}
+For the bakeries, $\min(m,n)=3$ and $\Pi_\star=\{P_\star\}$
+(\cref{transport:ex:bakery-dual}). For $\eps=0.5$ the excess cost is
+$\inner C{P_\eps}-\mathrm{OT}(a,b)=\trGapCostHalf$, the bound
+$\eps\KL{P_\star}{ab\tp}$ is $\trGapSharpHalf$ and the bound
+$\eps\log3$ is $\trGapBoundHalf$. \Cref{transport:fig:gap} shows the
+excess cost and the excess value
+$\mathrm{OT}_\eps(a,b)-\mathrm{OT}(a,b)$ as functions of $\eps$. The
+excess value follows the bound $\eps\KL{P_\star}{ab\tp}$ closely for
+small $\eps$: it is then almost entirely the term
+$\eps\KL{P_\eps}{ab\tp}$. The excess cost is much smaller than the
+bound: for $\eps=0.1$ it is about $\trGapCostTenthSci$.
+
+Statement (ii) is read in \cref{transport:ex:bakery-entropic}: as
+$\eps$ decreases through $2$, $0.5$ and $0.1$, the costs
+$\trBakCostA$, $\trBakCostB$, $\trBakCostC$ decrease and the
+divergences $\trBakKLA$, $\trBakKLB$, $\trBakKLC$ increase. For
+statement (iv) with $\eps=2$: the plan $P_\eps$ is at the distance
+$\sum_{i,j}\abs{(P_\eps)_{ij}-a_ib_j}\approx\trBakLoneA$ from the
+independent plan, and
+\[
+  \tfrac12(\trBakLoneA)^2\approx\trBakPinskerA\ \le\
+  \KL{P_\eps}{ab\tp}\approx\trBakKLA\ \le\
+  \frac{\trBakIndep-2.5}{2}=\trBakFarA .
+\]
+\end{example}
+
 
 \begin{example*}[Several optimal plans: the limit is not an extreme
 point]
@@ -2942,12 +3003,12 @@ built in this way with $\delta=10^{-3}$, the ratio is at least
 $\trBirkWorstMin\,\tau(K)$ for every one of the matrices
 (\cref{transport:fig:hilbert}, right). So the constant $\tau(K)$
 cannot be replaced by a smaller one in these examples.
-(Birkhoff's theorem states that $\tau(K)$ is exactly the supremum of
-the ratio for every $K$ with positive entries: G.~Birkhoff,
-\emph{Extensions of Jentzsch's theorem}, Transactions of the American
-Mathematical Society 85, 1957. We proved and use only the upper
-bound; \cref{transport:exr:sharp} proves the equality for a family of
-$2\times2$ matrices.)
+(The contraction is due to G.~Birkhoff, \emph{Extensions of Jentzsch's
+theorem}, Transactions of the American Mathematical Society 85, 1957,
+219--227; Peyr\'e--Cuturi quote it as their Theorem~4.1. We proved and
+use only the upper bound $\tau(K)$, and we do not prove that it is the
+best constant for every $K$; \cref{transport:exr:sharp} proves that it
+is for a family of $2\times2$ matrices.)
 \end{example}
 
 \begin{example*}[A zero entry: no contraction]
@@ -3215,17 +3276,13 @@ $3$ & $\trSinkDuthree$ & $\trSinkBdthree$ & $\trSinkLonethree$\\
 The distances are below the bounds, and they decrease much faster:
 from the iteration $3$ to the iteration $\trSinkLastB$, the last one
 shown in \cref{transport:fig:sinkhorn}, the distance is multiplied at
-each iteration by about $\trSinkObsB$ on average, where the theorem guarantees $\tau^2\approx\trSinkLamSqB$.
+each iteration by about $\trSinkObsB$ on average, where the theorem
+guarantees $\tau^2\approx\trSinkLamSqB$.
 The figure shows the same comparison for $\eps=2$ (observed factor
 $\trSinkObsA$, guaranteed $\trSinkLamSqA$) and for $\eps=0.5$
-(observed $\trSinkObsC$, guaranteed $\trSinkLamSqC$). All the
-inequalities of \cref{transport:thm:sinkhorn} were checked along
-these runs and on forty random problems. The reference
-$(u_\star,v_\star)$ is not taken from the run itself: it is computed
-by the iteration on the prices of \cref{transport:rem:log-domain}
-carried to machine precision, and the plan it gives is the one
-confirmed by Newton's method in
-\cref{transport:ex:bakery-entropic}.
+(observed $\trSinkObsC$, guaranteed $\trSinkLamSqC$). The script checks all the
+inequalities of \cref{transport:thm:sinkhorn} along these runs and on
+forty random problems.
 \end{example}
 
 
@@ -3395,7 +3452,6 @@ The price of this form is that
 each iteration computes $2mn$ exponentials and no longer uses a
 product of a matrix by a vector.
 
-\bookroom{14cm}
 \section{Two examples}
 \label{transport:sec:examples}
 
@@ -3628,9 +3684,10 @@ $\mathbf f,\mathbf g$; our $\gamma(K)$ and $\tau(K)$ are its
 $\eta(K)$ and $\lambda(K)$).
 
 \emph{The problem and its dual.} \S2.1 (histograms and discrete
-measures), \S2.3 (Kantorovich's problem, with the bakeries and
-caf\'es as the running story), \S2.5 (dual problem, Proposition~2.4,
-and the interpretation by prices of Remark~2.21), \S3.1 to \S3.4
+measures), \S2.3 (Kantorovich's problem; Remark~2.10 tells it with
+warehouses and factories, our bakeries and caf\'es), \S2.5 (dual
+problem, Proposition~2.4, and the interpretation by prices of
+Remark~2.21), \S3.1 to \S3.4
 (the linear program, the best response under the name of
 $C$-transform, complementary slackness in Propositions~3.2 and~3.3,
 and the extreme points of the set of plans in Proposition~3.4, which
@@ -3639,8 +3696,8 @@ proves the bound $m+n-1$ by a graph argument; we deduced it from
 
 \emph{Wasserstein distances.} \S2.4 (Proposition~2.2: the distance
 property by gluing, for measures on the same points), \S2.6
-(Remarks~2.28 and~2.30: the line), \S6.1 (Proposition~6.1: the
-formula for $W_1$ on a metric space).
+(Remarks~2.28 and~2.30: the line), \S6.1 (Proposition~6.1 and the
+formula that follows it: $W_1$ on a metric space).
 
 \emph{Entropic regularization.} \S4.1 (Proposition~4.1: the limits
 in $\eps$, without the rate of \cref{transport:prop:limit}(i);
@@ -3654,9 +3711,12 @@ domain). That text regularizes with $-\eps H(P)$;
 (Hilbert's metric), Theorem~4.1 (Birkhoff's contraction, stated
 there without proof), Theorem~4.2 (linear convergence, after Franklin
 and Lorenz) and Remark~4.15 (why the global rate is pessimistic);
-Remark~4.6 describes the rounding of Altschuler, Weed and Rigollet,
-of which \cref{transport:prop:rounding} is the half needed when the
-columns are already exact.
+Remark~4.6 describes the rounding of J.~Altschuler, J.~Weed and
+P.~Rigollet (\emph{Near-linear time approximation algorithms for
+optimal transport via Sinkhorn iteration}, Advances in Neural
+Information Processing Systems 30, 2017), of which
+\cref{transport:prop:rounding} is the half needed when the columns
+are already exact.
 
 \emph{Boyd--Vandenberghe}, \emph{Beck}, \emph{Nesterov} and
 \emph{Bubeck} do not treat optimal transport.
@@ -3846,8 +3906,8 @@ $\beta\in\R^n$.
         \eqref{transport:eq:softmin}.
   \item Deduce that along the iteration
         \eqref{transport:eq:log-sinkhorn} the numbers
-        $J_\eps(\alpha^{(k)},\beta^{(k)})$ do not decrease, and that
-        for $k\ge1$,
+        $J_\eps(\alpha^{(k)},\beta^{(k)})$, $k\ge1$, do not decrease,
+        and that for $k\ge1$,
         $J_\eps(\alpha^{(k)},\beta^{(k)})
         =\inner a{\alpha^{(k)}}+\inner b{\beta^{(k)}}$.
   \item Show that

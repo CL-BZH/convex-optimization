@@ -494,6 +494,23 @@ for idx, eps in enumerate(heat_eps):
     # the printed entries, rounded to 3 decimals, keep the marginals
     R = np.round(P, 3)
     macro("BakRound" + tag, "%.3f" % np.abs(R.sum(1) - a3).max())
+    # mass on the four routes that the optimal plan does not use
+    macro("BakOff" + tag, P[Pstar == 0].sum(), 3)
+    # the two bounds of the proposition on the limits, part (iv)
+    lone = np.abs(P - np.outer(a3, b3)).sum()
+    far = (np.sum(C3 * np.outer(a3, b3)) - OT3) / eps
+    assert 0.5 * lone ** 2 <= kl(P, np.outer(a3, b3)) <= far
+    macro("BakLone" + tag, lone, 4)
+    macro("BakPinsker" + tag, 0.5 * lone ** 2, 4)
+    macro("BakFar" + tag, far, 2)
+# the Gibbs kernel of the bakeries for eps = 1, and the mass of the
+# matrix a_i b_j K_ij (prices zero), which is not a plan
+for kk in (2, 3, 4, 5):
+    macro("ExpM%d" % kk, np.exp(-kk), 4)
+G0 = np.outer(a3, b3) * np.exp(-C3)
+macro("GibbsEntry", G0[0, 0], 4)
+macro("GibbsMass", G0.sum(), 4)
+macro("ExpTen", "%.0f" % np.exp(10.0))
 KLstar = kl(Pstar, np.outer(a3, b3))
 macro("BakKLstar", KLstar, 4)
 Ha = -np.sum(a3 * np.log(a3))
