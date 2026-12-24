@@ -8,7 +8,15 @@ Many problems of machine learning minimize a sum of two functions of
 very different kinds: a loss that measures the fit to the data and a
 penalty that enforces a structure, or a cost that is a sum over many
 machines and a constraint that ties the machines together. Each
-function alone is easy to minimize; their sum is not. A
+function alone is easy to minimize; their sum is not. The proximal
+gradient method of \cref{ch:proximal} settles one case: one of the two
+functions is smooth, and the proximal operator of the other one is known.
+This chapter treats what is left out: two non-smooth functions, a
+function composed with a matrix, a constraint $Ax=b$. The interior-point
+methods of \cref{ch:interior} can solve many of these problems to high
+precision, but they solve at each step a new linear system in all the
+unknowns; the methods below have cheaper iterations, and need more of
+them for the same precision. A
 \emph{splitting method} never minimizes the sum. It gives each function
 its own copy of the variable, asks the copies to agree through a linear
 constraint, and lets a vector of prices enforce the agreement little by
@@ -90,7 +98,20 @@ about this number.
         $0<\norm{Ax}\le\norm A\norm x$.
 \end{itemize}
 The symbols $p_\star$ and $d_\star$ are the primal and dual values of
-the problem at hand, as in \cref{ch:lagrangian,ch:conic}. A sequence
+the problem at hand, as in \cref{ch:lagrangian,ch:conic}.
+
+\pagelabel{splitting:par:signs}\emph{Signs and letters.} The dual
+variables are the multipliers $\nu$ of \cref{ch:lagrangian}, with the
+sign of that chapter: the Lagrangian contains $+\inner\nu{Ax-b}$. (The
+dual variable $y$ of \cref{ch:conic} is $-\nu$, by
+\cref{conic:prop:lagrange-fenchel}(i); the last section says how its own
+variable $y$ is related to both.) Three letters have a meaning of their
+own in this chapter: $\rho$ is the penalty parameter of the augmented
+Lagrangian (not the threshold of \cref{interior:thm:damped}), and $\tau$
+and $\sigma$ are the two step sizes of the primal--dual method. A step
+size of a gradient step is $\eta$, as before.
+
+A sequence
 $(a_k)$ of real numbers is \emph{non-increasing} if $a_{k+1}\le a_k$ for
 every $k$, and \emph{non-decreasing} if $a_{k+1}\ge a_k$ for every $k$.
 
@@ -269,7 +290,7 @@ convexity, dual ascent can fail''
 Strong convexity of the cost makes the response $x(\nu)$ to the prices
 unique and \emph{stable}: a small change of the prices moves the
 decision by at most $\frac{\norm A}m$ times as much. The more curved
-the cost ($m$ large), the less the decision reacts, and the flatter
+the cost ($m$ large), the less the decision reacts, and the more slowly
 the gradient of the dual function varies.
 \end{intuition}
 
@@ -423,6 +444,15 @@ $\norm{x_2-\xs}^2=(0.3-\frac13)^2+(1.2-\frac43)^2
 $\frac2m\bigl(d_\star-\varphi(\nu_1)\bigr)=0.02$. The first bound is
 far from the truth here, the second one is nearly attained.
 \end{example*}
+
+Two remarks on the speed. Since $-\varphi$ is convex and
+$\frac{\norm A^2}m$-smooth, the accelerated gradient method can be applied
+to $-\varphi$ instead of the gradient method: it uses the same minimizers
+$x(\nu)$, one per iteration, and by \cref{descent:thm:accelerated} the
+dual error after $k$ iterations is at most
+$\frac{2\norm A^2\norm{\nu_0-\nu_\star}^2}{m(k+1)^2}$. And the cost of one
+iteration is one minimization of $f$ plus a linear function, one product
+by $A$ and one by $A\tp$.
 
 \begin{remark}[When the dual function has a maximizer]
 \label{splitting:rem:dual-solution}
@@ -863,6 +893,12 @@ its minimizer is $x=0=x_1$, and $\varphi(-\frac12)=\frac12$.
 $\frac12+(0-1)(\nu+\frac12)=-\nu$: the inequality holds, with equality
 on $[-1,1]$.
 \end{example*}
+
+Part (ii) also gives a certificate at no cost: the number
+$\varphi(\nu_{k+1})=f(x_{k+1})+\inner{\nu_{k+1}}{Ax_{k+1}-b}$ is known at
+the end of the iteration, and by weak duality
+(\cref{lagrangian:thm:weak}) this number is a lower bound of the unknown
+$p_\star$.
 
 Part (iii) says that the vector $-(Ax_{k+1}-b)$ is a subgradient of
 the convex function $-\varphi$ at $\nu_{k+1}$. The update of the
@@ -1975,7 +2011,11 @@ $\Ker A\ne\{0\}$ where the points $x_k$ do not converge.
 \end{example*}
 
 \paragraph{When to stop.} The theorem gives no computable test: its
-bounds involve the unknown saddle point. But
+bounds involve the unknown saddle point. The test of
+\cref{ch:lagrangian}, a small gap between the cost of a feasible point and
+a value of the dual function, cannot be used as it stands either: the pair
+$(x_{k+1},z_{k+1})$ is in general not feasible, and $\varphi(\nu_{k+1})$ is
+the infimum of a function that ADMM never minimizes. But
 \cref{splitting:lem:admm-step} shows that an iterate satisfies the
 optimality conditions of a saddle point up to two vectors that can be
 computed, $r_{k+1}$ and $s_{k+1}$.
@@ -2043,10 +2083,10 @@ $\norm{s_{k+1}}=\rho\norm{A\tp B(z_{k+1}-z_k)}
 \end{proof}
 
 In practice one stops when $\norm{r_{k+1}}\le\eps_1$ and
-$\norm{s_{k+1}}\le\eps_2$ for two chosen tolerances. If a number $D$
-with $\norm{x_{k+1}-\xs}\le D$ is known (for instance the diameter of
+$\norm{s_{k+1}}\le\eps_2$ for two chosen tolerances. If a number $R$
+with $\norm{x_{k+1}-\xs}\le R$ is known (for instance the diameter of
 a bounded set that contains $\dom f$), then (ii) bounds the error of
-the value by $\norm{\nu_{k+1}}\eps_1+D\eps_2$, a number that the method
+the value by $\norm{\nu_{k+1}}\eps_1+R\eps_2$, a number that the method
 can compute.
 
 \begin{example}[The lasso in one variable, by hand]
@@ -2105,6 +2145,67 @@ $s_1=-(z_1-z_0)=-0.5$ and $s_2=-(z_2-z_1)=-0.75$, and the bound of
 \cref{splitting:prop:admm-stopping}(ii) reads, for $k=1$,
 $F_2-p_\star=0.28125\le\abs{\nu_2}\cdot0+0.75\cdot\abs{1.25-2}=0.5625$.
 \end{example}
+
+\bookroom{10.4cm}
+In this example $\rho=1$ and $B=-1$, so
+$V_k=(z_k-z_\star)^2+(\nu_k-\nu_\star)^2$ is the square of an ordinary
+distance in the plane: the distance from the point $(z_k,\nu_k)$, which is
+all that the method remembers, to $(z_\star,\nu_\star)$.
+\Cref{splitting:fig:lyapunov} shows the iterations as points of this plane.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.4]
+  \clip (-0.8,-1.3) rectangle (4.5,3.35);
+  \draw[->, black!60] (-0.5,0) -- (4.45,0) node[above left,
+    font=\small] {$z$};
+  \draw[->, black!60] (0,-1.2) -- (0,3.3) node[below right,
+    font=\small] {$\nu$};
+  \foreach \t in {1,3} \draw[black!60] (\t,-0.04) -- (\t,0.04)
+    node[above, font=\scriptsize, inner sep=1.5pt] {$\t$};
+  \draw[black!60] (2,0.04) -- (2,-0.04) node[below,
+    font=\scriptsize, inner sep=1.5pt] {$2$};
+  \foreach \t in {1,2} \draw[black!60] (-0.04,\t) -- (0.04,\t)
+    node[below right, font=\scriptsize, inner sep=1pt] {$\t$};
+  \draw[black!45, dashed] (2,1) circle (2.23607);
+  \draw[black!45, dashed] (2,1) circle (1.5);
+  \draw[black!45, dashed] (2,1) circle (0.75);
+  \draw[bookaccent, very thick, -{Stealth[length=2mm]}] (0,0)
+    -- (0.47,0.94);
+  \draw[bookaccent, very thick, -{Stealth[length=2mm]}] (0.5,1)
+    -- (1.19,1);
+  \draw[bookaccent, very thick, -{Stealth[length=2mm]}] (1.25,1)
+    -- (1.57,1);
+  \foreach \z/\v in {0/0,0.5/1,1.25/1,1.625/1}
+    \fill[bookaccent] (\z,\v) circle (1.1pt);
+  \fill (2,1) circle (1.3pt);
+  \node[font=\scriptsize, bookaccent, anchor=north east, inner sep=2pt]
+    at (-0.03,-0.03) {$k=0$};
+  \node[font=\scriptsize, bookaccent, anchor=north west, inner sep=2pt]
+    at (0.55,0.97) {$k=1$};
+  \node[font=\scriptsize, bookaccent, anchor=south east, inner sep=2pt]
+    at (1.22,1.03) {$k=2$};
+  \node[font=\scriptsize, bookaccent, anchor=north, inner sep=2pt]
+    at (1.6,0.96) {$k=3$};
+  \node[font=\scriptsize, anchor=south, inner sep=2pt] at (2.05,1.05)
+    {$(z_\star,\nu_\star)$};
+  \node[font=\scriptsize, black!65, fill=white, inner sep=1pt]
+    at (3.58,2.58) {$\sqrt{V_0}$};
+  \node[font=\scriptsize, black!65, fill=white, inner sep=1pt]
+    at (3.06,2.06) {$\sqrt{V_1}$};
+  \node[font=\scriptsize, black!65, fill=white, inner sep=1pt]
+    at (2.53,1.53) {$\sqrt{V_2}$};
+\end{tikzpicture}
+\caption{ADMM for the lasso in one variable
+(\cref{splitting:ex:scalar-lasso}), in the plane of $(z,\nu)$. Blue: the
+points $(z_k,\nu_k)$ for $k=0,1,2,3$, that is, $(0,0)$, $(0.5,1)$,
+$(1.25,1)$ and $(1.625,1)$. Black dot: $(z_\star,\nu_\star)=(2,1)$. Dashed:
+the circles of centre $(z_\star,\nu_\star)$ through the points for
+$k=0,1,2$; their radii are $\sqrt{V_0}=\sqrt5$, $\sqrt{V_1}=1.5$ and
+$\sqrt{V_2}=0.75$. \Cref{splitting:thm:admm}(i) says that each point is
+inside, or on, the circle of the point before.}
+\label{splitting:fig:lyapunov}
+\end{figure}
 
 \begin{example*}[The second inequality can fail at the first iteration]
 \pagelabel{splitting:ex:admm-k0}
@@ -2173,6 +2274,18 @@ Each iteration solves one linear system, always with the same matrix
 $M\tp M+\rho I$ (which can be factorized once), and thresholds a
 vector. The smooth part and the part with kinks never meet.
 
+\emph{Compared with \cref{ch:proximal}.} The lasso is also a composite
+problem, and FISTA solves it with one product by $M$, one by $M\tp$ and one
+thresholding per iteration, about $2Nn$ multiplications, with the proved
+rate of \cref{proximal:thm:fista}. ADMM pays about $n^3$ multiplications
+once, to factorize $M\tp M+\rho I$, and then about $n^2$ per iteration (up
+to constant factors); no step size and no constant $L$ are needed. For the
+lasso both methods are used. The next problems of this chapter are less
+favourable to the proximal gradient method: the consensus problem below
+would need smooth losses, and the penalty $\lambda\norm{Dx}_1$ of
+\cref{splitting:ex:tv}, with a matrix $D$, has no closed formula for its
+proximal operator.
+
 \emph{Convergence.} The lasso has a solution: its cost is continuous
 and at least $\lambda\norm x_1$, hence coercive
 (\cref{functions:thm:existence}). Both functions are finite
@@ -2190,6 +2303,13 @@ solution, computed by the accelerated proximal gradient method of
 \cref{proximal:thm:fista}, has $\splitLassoNonzero$ non-zero
 coordinates and the value $p_\star=\splitLassoValue$.
 \end{example}
+
+The right panel of \cref{splitting:fig:lasso} is a warning: the
+theorem holds for every $\rho>0$, but the speed depends strongly on
+$\rho$, and the best value depends on the problem. A small $\rho$
+barely enforces the constraint and the residual decreases slowly; a
+large $\rho$ enforces the constraint first and the cost decreases
+slowly.
 
 \begin{figure}[H]
 \noindent
@@ -2243,13 +2363,6 @@ $\splitLassoGapSmall$, $\splitLassoGapMid$ and
 $\splitLassoGapLarge$.}
 \label{splitting:fig:lasso}
 \end{figure}
-
-The right panel of \cref{splitting:fig:lasso} is a warning: the
-theorem holds for every $\rho>0$, but the speed depends strongly on
-$\rho$, and the best value depends on the problem. A small $\rho$
-barely enforces the constraint and the residual decreases slowly; a
-large $\rho$ enforces the constraint first and the cost decreases
-slowly.
 
 \begin{example}[Consensus]
 \label{splitting:ex:consensus}
@@ -2350,7 +2463,7 @@ machine is at $3$ from the first iteration on.}
 \label{splitting:fig:consensus}
 \end{figure}
 
-\bookroom{14\baselineskip}
+\bookroom{8\baselineskip}
 \begin{pitfall}[With three blocks, ADMM can diverge]
 \pagelabel{splitting:pit:three-blocks}
 For a cost with three parts,
@@ -2461,7 +2574,11 @@ $p_\star=\inf_x\bigl(f(x)+h(Mx)\bigr)$. ADMM applies after the
 substitution $z=Mx$, but its first step then minimizes
 $f(x)+\inner{\nu_k}{Mx}+\frac\rho2\norm{Mx-z_k}^2$, which requires at
 least the solution of a linear system with the matrix $M\tp M$, and
-may be as hard as the original problem. When $M$ is large (in imaging,
+may be as hard as the original problem. The proximal gradient method, for
+a smooth $f$, would need the proximal operator of $x\mapsto h(Mx)$, and no
+formula gives this operator from $\prox_h$ for a general matrix $M$ (the
+pitfall ``No rule for a sum, nor for a general linear map'',
+p.~\pageref{proximal:pit:sum}). When $M$ is large (in imaging,
 $M$ maps the pixels of an image to the differences of neighbouring
 pixels) one would like a method that uses $M$ only through products
 $Mx$ and $M\tp y$, and $f$, $h$ only through their proximal operators.
@@ -2606,7 +2723,20 @@ is the soft-thresholding $S_1(3)$ of \cref{subgradients:ex:soft}.
 
 The variable $y$ of this section is thus the \emph{opposite} of the
 dual variable of \cref{ch:conic}; the sign is chosen so that the
-bilinear term of $\Phi$ is $+\inner{Mx}y$.
+bilinear term of $\Phi$ is $+\inner{Mx}y$. With this sign, $y$ is the
+multiplier $\nu$ of the preceding sections. Write the problem as in
+\eqref{splitting:eq:two-blocks}: minimize $f(x)+h(z)$ subject to
+$Mx-z=0$. For $x\in\dom f$ and $\nu\in\dom\cj h$, the infimum over $z$ of the
+Lagrangian is
+\[
+  \inf_{z\in\dom h}\bigl(f(x)+h(z)+\inner\nu{Mx-z}\bigr)
+  =f(x)+\inner{Mx}\nu-\sup_{z\in\dom h}\bigl(\inner z\nu-h(z)\bigr)
+  =\Phi(x,\nu) :
+\]
+the saddle function is the Lagrangian in which the minimization over $z$
+has been carried out. The numbers agree: for the lasso in one variable, ADMM
+found $\nu_\star=1$ (\cref{splitting:ex:scalar-lasso}), and the saddle point
+of $\Phi$ is $(2,1)$.
 
 \paragraph{The method.} Recall the proximal operator
 (\cref{proximal:def:prox,proximal:thm:prox}): for a proper closed
@@ -2976,11 +3106,11 @@ the next corollary.
 \label{splitting:cor:primal-dual}
 Under the hypotheses of \cref{splitting:thm:primal-dual}, assume that
 $\dom\cj h$ is bounded, let
-$D=\sup\{\norm{y-y_0}:y\in\dom\cj h\}$, and let $\xs$ be a solution of
+$R=\sup\{\norm{y-y_0}:y\in\dom\cj h\}$, and let $\xs$ be a solution of
 the problem \eqref{splitting:eq:composite}. Then, for every $k\ge1$,
 \[
   0\le f(X_k)+h(MX_k)-p_\star\le\frac1k\Bigl(
-  \frac{\norm{\xs-x_0}^2}{2\tau}+\frac{D^2}{2\sigma}\Bigr).
+  \frac{\norm{\xs-x_0}^2}{2\tau}+\frac{R^2}{2\sigma}\Bigr).
 \]
 \end{corollary}
 
@@ -2988,12 +3118,12 @@ the problem \eqref{splitting:eq:composite}. Then, for every $k\ge1$,
 Let $y\in\dom\cj h$. By \cref{splitting:lem:saddle-function}(i),
 $\Phi(\xs,Y_k)\le\sup_{\tilde y\in\dom\cj h}\Phi(\xs,\tilde y)
 =f(\xs)+h(M\xs)=p_\star$. By \cref{splitting:thm:primal-dual}(ii) with
-$x=\xs$, and $\norm{y-y_0}\le D$,
+$x=\xs$, and $\norm{y-y_0}\le R$,
 \[
   \Phi(X_k,y)\le\Phi(\xs,Y_k)+\frac1k\Bigl(
   \frac{\norm{\xs-x_0}^2}{2\tau}+\frac{\norm{y-y_0}^2}{2\sigma}\Bigr)
   \le p_\star+\frac1k\Bigl(
-  \frac{\norm{\xs-x_0}^2}{2\tau}+\frac{D^2}{2\sigma}\Bigr).
+  \frac{\norm{\xs-x_0}^2}{2\tau}+\frac{R^2}{2\sigma}\Bigr).
 \]
 The right side does not depend on $y$. Taking the supremum over
 $y\in\dom\cj h$ and using \cref{splitting:lem:saddle-function}(i) at
@@ -3009,7 +3139,7 @@ $\cj h$ is then the indicator function of a ball of the dual norm
 \pagelabel{splitting:ex:pd-values}
 In the example ``Three iterations of the primal--dual method''
 (p.~\pageref{splitting:ex:pd-three}), $\dom\cj h=[-1,1]$ and $y_0=0$,
-so $D=1$; $\xs=2$, $x_0=0$ and $p_\star=\frac52$. The bound is
+so $R=1$; $\xs=2$, $x_0=0$ and $p_\star=\frac52$. The bound is
 $\frac1k(4+1)=\frac5k$. For $k=2$, $X_2=\frac76$ and
 \[
   f(X_2)+h(X_2)-p_\star
@@ -3202,19 +3332,19 @@ With the extrapolation and the same steps, $\bar x_0=1$ and
 and the method stays at the saddle point $(0,0)$.
 \end{pitfall}
 
-\bookroom{25\baselineskip}
+\bookroom{18\baselineskip}
 \Cref{splitting:fig:game} shows the two methods of this pitfall, with
 and without the extrapolation, for $\tau=\sigma=\frac12$.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=8cm, height=8cm, xmin=-1.35, xmax=1.35,
+\begin{axis}[width=6.7cm, height=6.7cm, xmin=-1.35, xmax=1.35,
     ymin=-1.35, ymax=1.35, xlabel={$x$}, ylabel={$y$},
     xtick={-1,0,1}, ytick={-1,0,1}, axis equal image,
     tick label style={font=\scriptsize}, label style={font=\small},
-    legend pos=south west, legend style={font=\scriptsize,
-    draw=black!30}]
+    legend pos=outer north east, legend cell align=left,
+    legend style={font=\scriptsize, draw=black!30}]
   \addplot[bookpitfall, thick, mark=*, mark size=1.1pt]
     table[x=x, y=y] {figures/splitting-ah.dat};
   \addplot[bookaccent, thick, mark=*, mark size=1.1pt]
@@ -3222,8 +3352,8 @@ and without the extrapolation, for $\tau=\sigma=\frac12$.
   \legend{without extrapolation,with extrapolation}
   \addplot[only marks, mark=*, mark size=1.8pt, forget plot] coordinates
     {(0,0) (1,0)};
-  \node[font=\scriptsize, anchor=south west] at (axis cs:1.0,0.02)
-    {start};
+  \node[font=\scriptsize, anchor=north east, inner sep=2pt] at
+    (axis cs:0.97,-0.01) {start};
 \end{axis}
 \end{tikzpicture}
 \caption{The saddle function $\Phi(x,y)=xy$ of the pitfall ``Without
@@ -3310,7 +3440,7 @@ finite everywhere, so $\Phi$ has a saddle point
 (\cref{splitting:lem:saddle-function}(iv)). By
 \cref{splitting:thm:primal-dual-iterates}, $x_k\to\xs$. The set
 $\dom\cj h=Y$ is bounded; from $y_0=0$,
-$D^2=\sup_{y\in Y}\norm y^2=(n-1)\lambda^2$, and
+$R^2=\sup_{y\in Y}\norm y^2=(n-1)\lambda^2$, and
 \cref{splitting:cor:primal-dual} gives, for the averages $X_k$ and
 from $x_0=0$,
 \[
@@ -3447,6 +3577,43 @@ towards its neighbour, and the third piece, which lies between a
 higher and a lower neighbour, keeps the mean of its samples.
 \end{example*}
 
+\bookroom{15\baselineskip}
+\paragraph{Which method for which problem.}\pagelabel{splitting:par:which}
+The table gathers the methods of this chapter, with two methods of the
+preceding ones for comparison: the problem, what one iteration has to
+compute, and what has been proved after $k$ iterations.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright}p{2.9cm}>{\raggedright}p{3.3cm}%
+  >{\raggedright}p{4.1cm}>{\raggedright\arraybackslash}p{3.9cm}@{}}
+\toprule
+method & problem & one iteration & guarantee\\
+\midrule
+FISTA (\cref{proximal:sec:fista}) & $f(x)+h(x)$, $f$ smooth &
+  one $\nabla f$, one $\prox_{\gamma h}$ & values: $1/k^2$\\
+dual ascent & $f(x)$, $Ax=b$, $f$ strongly convex &
+  one minimization of $f+{}$linear & dual values and
+  $\norm{x_k-\xs}^2$: $1/k$\\
+method of multipliers & $f(x)$, $Ax=b$ &
+  one minimization of $f+{}$linear${}+\frac\rho2\norm{Ax-b}^2$ &
+  dual values: $1/k$; $\norm{Ax_k-b}$: $1/\sqrt k$\\
+ADMM & $f(x)+h(z)$, $Ax+Bz=c$ &
+  one such minimization for $f$, one for $h$ &
+  $r_k\to0$, values tend to~$p_\star$\\
+primal--dual & $f(x)+h(Mx)$ &
+  $\prox_{\tau f}$, $\prox_{\sigma\cj h}$, one product by $M$, one by
+  $M\tp$ & averages: $1/k$\\
+barrier method (\cref{interior:sec:method}) & $\inner cx$, $x\in C$, with a
+  barrier for $C$ & one linear system with $\nabla^2F$ &
+  values: $(1+\frac1{8\sqrt\theta})^{-k}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each method has the hypotheses of its theorem. The first question to ask
+about a new problem is which of the minimizations of the third column has
+a formula, or a fast algorithm.
+
 % =====================================================================
 \begin{mlthread}[Splitting methods in machine learning]
 \textbf{Distributed and federated training.} In the consensus problem
@@ -3491,7 +3658,7 @@ convex--concave and none of the theorems of this chapter applies.
 \end{mlthread}
 
 \begin{sources}
-\emph{Beck}: Section~12.1 and~12.2 treat the problem
+\emph{Beck}: Sections~12.1 and~12.2 treat the problem
 $\min f(x)+g(Ax)$ with a strongly convex $f$ by the proximal gradient
 method on the dual; for an equality constraint this is dual ascent,
 and \cref{splitting:thm:dual-ascent}(ii) and (iii) are the special
