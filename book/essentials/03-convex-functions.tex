@@ -73,8 +73,9 @@ not be closed: $f=0$ on $(0,\infty)$, $f(0)=1$, $f=+\infty$ on $(-\infty,0)$
 \begin{essthm}[2]{Inside the domain: continuity and affine minorants}{functions:thm:continuity}
 Let $f\colon\R^n\to\Rx$ be convex and $x_0\in\ri\dom f$.
 \begin{tight}
-  \item There are $r>0$ and $K\ge0$ with $\abs{f(x)-f(y)}\le K\norm{x-y}$ for
-        all $x,y\in B(x_0,r)\cap\aff\dom f$. In particular a convex function
+  \item There are $r>0$ and $K\ge0$ such that $B(x_0,r)\cap\aff\dom f$ is
+        contained in $\dom f$ and $\abs{f(x)-f(y)}\le K\norm{x-y}$ for all
+        $x,y$ in this set. In particular a convex function
         with finite values on $\R^n$ is continuous.
   \item There is $g\in\R^n$ with $f(x)\ge f(x_0)+\inner g{x-x_0}$ for all
         $x\in\R^n$ (\bk{functions:prop:minorant}): a supporting hyperplane of
@@ -163,7 +164,9 @@ $\ell(2)\approx\functionsEllTwo$ (\bk{functions:ex:logistic}).}
 \esssection{Minimizers}
 
 \begin{essthm}[3]{Local minimizers are global}{functions:thm:local-global}
-Let $f\colon\R^n\to\Rx$ be convex. Every local minimizer of $f$ is a minimizer;
+Let $f\colon\R^n\to\Rx$ be convex. A local minimizer is a point
+$\bar x\in\dom f$ with $f\ge f(\bar x)$ on some ball $B(\bar x,r)$, $r>0$.
+Every local minimizer of $f$ is a minimizer;
 the set $\argmin f$ of the minimizers is convex; if $f$ is strictly convex,
 $f$ has at most one minimizer. At a point $\bar x\in\intr\dom f$ where $f$ is
 differentiable, $\bar x$ is a minimizer if and only if $\nabla f(\bar x)=0$.
@@ -241,17 +244,18 @@ equality at $x=0$ (\bk{functions:ex:strong-min}).}
 \end{essthm}
 
 \begin{essproof}[1]{An affine minorant improves to a quadratic one}{functions:lem:strong-minorant}
-Let $f$ be $m$-strongly convex for $N$, and
+Let $f$ be $m$-strongly convex for a norm $N$, $x_0\in\dom f$, $g\in\R^n$ and
 $f(x)\ge f(x_0)+\inner g{x-x_0}$ for all $x$. For $x\in\dom f$ and
-$t\in(0,1)$, use this bound at $x_t=x_0+t(x-x_0)$ and then strong convexity:
+$t\in(0,1)$, this bound at $x_t=x_0+t(x-x_0)$ and strong convexity give
 \[
   f(x_0)+t\inner g{x-x_0}\le f(x_t)\le(1-t)f(x_0)+tf(x)-
   \tfrac m2t(1-t)N(x-x_0)^2 .
 \]
 Subtract $(1-t)f(x_0)$, divide by $t$ and let $t\to0$: $f(x)\ge f(x_0)+
 \inner g{x-x_0}+\frac m2N(x-x_0)^2$. With $x_0=\xs$ and $g=0$ this is the
-growth inequality of \bk{functions:thm:strong-min}; with $x_0\in\ri\dom f$ it
-gives coercivity, hence the existence of $\xs$.
+growth inequality of \bk{functions:thm:strong-min}; with $x_0\in\ri\dom f$,
+where such a $g$ exists (\bk{functions:prop:minorant}), it gives coercivity, so
+$\xs$ exists if $f$ is closed.
 \end{essproof}
 
 \esssection{Smoothness and the condition number}
@@ -335,7 +339,7 @@ enter the inequality (\exr{functions:exr:strong-smooth})
 \begin{essmethod}[2]{find the constants of a regularized objective}
 Input: $F(w)=\frac1N\sum_{i=1}^N\ell_i(\inner{a_i}w)+\frac\lambda2\norm w^2$ on
 $\R^n$, with $\lambda\ge0$ and convex losses $\ell_i\colon\R\to\R$ of class
-$C^2$ with $\ell_i''\le c$; $A$ is the matrix with rows $a_i\tp$.
+$C^2$ with $\ell_i''(z)\le c$ for all $i$ and $z$; $A$ is the matrix with rows $a_i\tp$.
 \begin{steps}
   \item Convexity: each $\ell_i(\inner{a_i}\cdot)$ is convex (affine change of
         variable), and so is the sum.
@@ -384,8 +388,10 @@ $m=3$, $L=4$, $\kappa=\frac43$, $\xs=(\frac23,\frac34)$
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{functions:exr:recognize}: recognize convex functions
-        (\stars{3}).
+  \item \exr{functions:exr:recognize}: recognize convex functions.
+        $\log(1+e^{\inner ax})$, $\sqrt{1+\norm x^2}$ and
+        $\max\{0,1-\inner ax\}$ are convex; $x_1x_2$ and
+        $\min\{\abs{x-1},\abs{x+1}\}$ are not (\stars{3}).
   \item \exr{functions:exr:closure}: close an epigraph; only the values at the
         boundary of the domain change (\stars{2}).
   \item \exr{functions:exr:young}: from Jensen's inequality to
@@ -396,10 +402,12 @@ $m=3$, $L=4$, $\kappa=\frac43$, $\xs=(\frac23,\frac34)$
   \item \exr{functions:exr:perspective}:
         $\frac{(a_1+\dots+a_k)^2}{b_1+\dots+b_k}\le\sum_i\frac{a_i^2}{b_i}$ for
         $b_i>0$ (\stars{2}).
-  \item \exr{functions:exr:coercive}: one bounded sublevel set gives a minimizer
-        (\stars{2}).
+  \item \exr{functions:exr:coercive}: for $f$ proper, closed and convex, one
+        non-empty bounded sublevel set gives a minimizer (\stars{2}).
   \item \exr{functions:exr:ridge}: compute $m$, $L$, $\kappa$, $\xs$ and $\fs$
-        for a ridge regression (\stars{3}).
+        for a ridge regression; there $m=3$, $L=4$, $\kappa=\frac43$,
+        $\xs=(\frac23,\frac34)$, $\fs=\frac{89}{24}\approx\functionsRidgeMin$
+        (\stars{3}).
   \item \exr{functions:exr:huber}: the Huber function is
         $\inf_y(\abs y+\frac12(x-y)^2)$ (\stars{2}).
   \item \exr{functions:exr:strong-smooth}: the inequality with $m$ and $L$

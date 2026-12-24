@@ -65,12 +65,11 @@ $2\sqrt2-1\approx\sepDiscGap$ (\bk{separation:ex:disc}).}
 \end{essthm}
 
 \begin{essthm}[2]{Linear separability of two classes}{separation:prop:separable}
-Let $X,Y\subset\R^n$ be non-empty and finite. There are $a\in\R^n$ and
-$\beta\in\R$ with $\inner ax<\beta$ on $X$ and $\inner ay>\beta$ on $Y$ if and
+Let $X,Y\subset\R^n$ be non-empty and finite. Some $a\in\R^n$ and
+$\beta\in\R$ satisfy $\inner ax<\beta$ on $X$ and $\inner ay>\beta$ on $Y$ if and
 only if $\conv X\cap\conv Y=\varnothing$. For $X=\{(0,0),(1,1)\}$ and
-$Y=\{(1,0),(0,1)\}$ (exclusive or), the point $(\frac12,\frac12)$ is in both
-hulls: no line separates the classes
-(p.~\pageref*{book-separation:ex:xor} of the book).
+$Y=\{(1,0),(0,1)\}$ (exclusive or), both hulls contain $(\frac12,\frac12)$: no
+separating line (p.~\pageref*{book-separation:ex:xor} of the book).
 \end{essthm}
 
 \begin{essthm}[3]{Supporting hyperplane}{separation:thm:supporting}
@@ -132,6 +131,8 @@ $(1,1)$, since $(3,2)-(1,1)=(2,1)\ge0$ (\bk{separation:ex:normal-square}).}
 \end{essdef}
 
 \begin{essex}[2]{Normal cones to know}{separation:ex:normal-cones}
+The normal cone $\ncone C{\bar x}=\{g:\inner g{x-\bar x}\le0\text{ for all }
+x\in C\}$ at a point $\bar x$ of the convex set $C$:
 \begin{tight}
   \item \emph{Half-space} $\{x:\inner ax\le\beta\}$, $a\ne0$: $\{ta:t\ge0\}$ at
         a point with $\inner a{\bar x}=\beta$, and $\{0\}$ at the others.
@@ -193,7 +194,8 @@ $y=(1,-1)$ has $A\tp y=(1,0)\ge0$ and $\inner by=-1<0$
 In the setting of \bk{separation:thm:farkas}, first form. Both statements
 cannot hold, since $\inner by=\inner{Ax}y=\inner x{A\tp y}\ge0$. The set
 $K=\{Ax:x\ge0\}$ is a convex cone with finitely many generators, hence closed
-(\bk{sets:thm:fg-cone-closed}). If $b\notin K$, there are $w$ and $s$ with
+(\bk{sets:thm:fg-cone-closed}). If $b\notin K$, then by
+\bk{separation:thm:point} there are $w\in\R^p$ and $s\in\R$ with
 $\inner wv\le s<\inner wb$ for all $v\in K$. As $0\in K$, $s\ge0$ and
 $\inner wb>0$. As $tv\in K$ for all $t>0$, $\inner wv\le\frac st$ for all
 $t>0$, so $\inner wv\le0$ on $K$; for the columns of $A$ this reads
@@ -293,9 +295,10 @@ $r_j$, possibly none (then the cone is $\{0\}$). Consequences:
         x_1x_2\ge1\}$ has the supremum $0$, not attained.
 \end{tight}
 The tool is Fourier--Motzkin elimination (\bk{separation:lem:elimination}): the
-projection of a polyhedron along one coordinate is a polyhedron, obtained by
-adding, with positive multipliers, the pairs of inequalities in which this
-coordinate cancels.
+projection of a polyhedron along one coordinate is a polyhedron. Its
+inequalities are those that do not contain this coordinate, and the sums, with
+positive multipliers, of two inequalities in which the coordinate has opposite
+signs and cancels.
 \innumbers{$\{x\in\R^2:x\ge0,\ x_2-x_1\le1\}=\conv\{(0,0),(0,1)\}+
 \cone\{(1,0),(1,1)\}$ (\bk{separation:ex:unbounded}).}
 \end{essthm}
@@ -357,7 +360,8 @@ and $(6,0)$; the values of $x_1+2x_2$ are $0,4,5,4$
   \item \exr{separation:exr:margin}: the slab between the closest points is the
         widest (\stars{2}).
   \item \exr{separation:exr:normal-ball}: compute a normal cone; for the unit
-        ball at $\norm{\bar x}=1$, the half-line through $\bar x$ (\stars{2}).
+        ball at $\norm{\bar x}=1$, the half-line $\{t\bar x:t\ge0\}$
+        (\stars{2}).
   \item \exr{separation:exr:convex-support}: a closed set with interior points
         and a supporting hyperplane at every boundary point is convex
         (\stars{1}).
