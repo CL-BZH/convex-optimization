@@ -48,13 +48,13 @@ open ball.
         particular every bounded sequence of $\R^n$ has a convergent
         subsequence. (\topo{Theorems~11.3 and~11.7}; \acml{Theorem~4.17} and
         Corollary~4.23;
-        \cref{ch:sets,ch:separation,ch:functions,ch:subgradients,ch:lagrangian,ch:descent,ch:mirror,ch:proximal,ch:interior,ch:splitting}.)
+        \cref{ch:sets,ch:separation,ch:functions,ch:subgradients,ch:lagrangian,ch:descent,ch:mirror,ch:proximal,ch:interior,ch:splitting,ch:models,ch:transport}.)
   \item \textbf{Continuous functions on a compact set.} The image of a
         compact set by a continuous map is compact. A continuous function
         with real values on a non-empty compact set attains a largest and a
         smallest value. (\topo{Theorem~11.8 and Corollary~11.9};
         \acml{Theorem~4.15};
-        \cref{ch:sets,ch:separation,ch:functions,ch:subgradients,ch:lagrangian,ch:interior,ch:splitting}.)
+        \cref{ch:sets,ch:separation,ch:functions,ch:subgradients,ch:lagrangian,ch:interior,ch:splitting,ch:models,ch:transport}.)
   \item \textbf{Equivalence of norms.} For two norms $\norm\cdot$ and
         $\norm\cdot_\bullet$ on $\R^n$ there are $c,C>0$ with $c\norm
         x\le\norm x_\bullet\le C\norm x$ for every $x$. So convergence,
@@ -62,6 +62,10 @@ open ball.
         Every linear subspace of $\R^n$ is closed. (\topo{Theorem~11.16};
         \acml{Theorem~4.21};
         \cref{ch:sets,ch:functions,ch:subgradients,ch:conjugates,ch:conic,ch:interior}.)
+  \item \textbf{Distance.} A function $d\colon X\times X\to\R$ is a distance
+        on the set $X$ if $d(a,b)\ge0$ with equality if and only if $a=b$,
+        $d(a,b)=d(b,a)$, and $d(a,b)\le d(a,c)+d(c,b)$.
+        (\topo{Definition~1.1}; \cref{ch:transport}.)
   \item \textbf{Contraction mapping principle.} Let $X\subset\R^n$ be
         non-empty and closed, and $F\colon X\to X$ with $\norm{F(x)-F(y)}\le
         c\norm{x-y}$ for all $x,y\in X$, where $c<1$. Then $F$ has exactly
@@ -115,7 +119,7 @@ open ball.
   \item \textbf{Rank.} The dimension of the span of the rows of a matrix is
         equal to the dimension of the span of its columns:
         $\operatorname{rank}A=\operatorname{rank}A\tp$.
-        (\linalg{Theorem~3.34}; \cref{ch:linear,ch:interior}.)
+        (\linalg{Theorem~3.34}; \cref{ch:linear,ch:interior,ch:transport}.)
   \item \textbf{Determinant.} $\det(AB)=\det A\,\det B$, and $A$ is
         invertible if and only if $\det A\ne0$. (\linalg{Theorem~5.11};
         \cref{ch:interior}.)
@@ -132,7 +136,7 @@ open ball.
         x{e_i}e_i$ and $\norm x^2=\sum_i\inner x{e_i}^2$. For a linear
         subspace $U$ of $\R^n$: $\R^n=U\oplus U^\perp$, $\dim U^\perp=n-\dim
         U$ and $(U^\perp)^\perp=U$. (\linalg{Proposition~9.10 and
-        Theorem~9.17}; \cref{ch:sets,ch:separation,ch:interior}.)
+        Theorem~9.17}; \cref{ch:sets,ch:separation,ch:interior,ch:models}.)
   \item \textbf{Spectral theorem.} A real matrix $S$ is symmetric if and
         only if $\R^n$ has an orthonormal basis $q_1,\dots,q_n$ of
         eigenvectors of $S$. Then $S=\sum_i\lambda_iq_iq_i\tp$, where
@@ -146,7 +150,7 @@ open ball.
         eigenvalues of $S$ are $\ge0$; $S=R^2$ for a positive semidefinite
         $R$, and this $R=S^{1/2}$ is unique; $S=B\tp B$ for some matrix $B$.
         (\linalg{Definition~10.10 and Theorem~10.11};
-        \cref{ch:sets,ch:conic,ch:interior}.)
+        \cref{ch:sets,ch:conic,ch:interior,ch:models}.)
   \item \textbf{Extreme eigenvalues.} For a symmetric $S$ with smallest and
         largest eigenvalues $\lambda_{\min}$ and $\lambda_{\max}$,
         $\lambda_{\min}\norm v^2\le v\tp Sv\le\lambda_{\max}\norm v^2$ for
@@ -188,11 +192,16 @@ open ball.
         $c\in(a,b)$. Hence $f'\ge0$ on an interval implies that $f$ is
         non-decreasing there, and $\abs{f'}\le M$ implies
         $\abs{f(x)-f(y)}\le M\abs{x-y}$. (\realan{Theorem~7.11 and
-        Corollary~7.12}; \cref{ch:functions,ch:interior}.)
+        Corollary~7.12}; \cref{ch:functions,ch:interior,ch:transport}.)
+  \item \textbf{Interior extremum.} If a function on an interval has a
+        largest or smallest value at an interior point $c$ and is
+        differentiable at $c$, then $f'(c)=0$. (\realan{Theorem~7.9};
+        \cref{ch:transport}.)
   \item \textbf{Convexity and derivatives.} A differentiable function on an
         open interval is convex if and only if its derivative is
         non-decreasing; a twice differentiable one is convex if and only if
-        $f''\ge0$. (\realan{Theorem~7.24}; \cref{ch:functions,ch:descent}.)
+        $f''\ge0$. (\realan{Theorem~7.24};
+        \cref{ch:functions,ch:descent,ch:transport}.)
   \item \textbf{Fundamental theorem of calculus.} If $f$ is differentiable
         on $[a,b]$ with a continuous derivative, then
         $f(b)-f(a)=\int_a^bf'(t)\dd t$. (\realan{Theorem~8.16};
@@ -271,7 +280,7 @@ compare their own result with them.
         $\norm{\proj C(z)-\proj C(w)}\le\norm{z-w}$. For the box $[0,1]^2$
         the projection clips each coordinate. (\acml{Proposition~11.11 and
         Example~11.12};
-        \cref{ch:separation,ch:subgradients,ch:conjugates,ch:mirror,ch:proximal}.)
+        \cref{ch:separation,ch:subgradients,ch:conjugates,ch:mirror,ch:proximal,ch:stochastic,ch:models}.)
   \item \textbf{Smooth and strongly convex functions of class $C^2$.} There,
         $f$ is $L$-smooth if $\abs{h\tp\nabla^2f(x)h}\le L\norm h^2$ and
         $m$-strongly convex if $h\tp\nabla^2f(x)h\ge m\norm h^2$, for all
@@ -326,15 +335,69 @@ compare their own result with them.
 \end{itemize}
 
 % =====================================================================
-\section{Probability, measure and functional analysis}
+\section{Measure and probability}
 \label{background:sec:probability}
 % =====================================================================
 
+Here $(\Omega,\mathcal F,\Prob)$ is a probability space, and $\mathcal G$ a
+$\sigma$-algebra contained in $\mathcal F$: the events whose occurrence is
+known.
 \begin{itemize}
+  \item \textbf{Generated $\sigma$-algebras, random vectors.} The
+        $\sigma$-algebra generated by random variables is the smallest one
+        for which they are all measurable. A vector $X=(X_1,\dots,X_n)$ of
+        random variables is a random vector, measurable for every
+        $\sigma$-algebra that makes each $X_i$ measurable.
+        (\measure{Definition~13.1 and Lemma~13.3}; \cref{ch:stochastic}.)
+  \item \textbf{Independence.} Random variables are independent if
+        $\Prob(X_1\in B_1,\dots,X_k\in B_k)=\prod_i\Prob(X_i\in B_i)$ for
+        all Borel sets $B_i$; $\sigma$-algebras are independent if the same
+        product rule holds for events chosen one in each. Disjoint groups of
+        independent $\sigma$-algebras generate independent
+        $\sigma$-algebras. Two random vectors are independent if and only if
+        the law of the pair is the product of their laws.
+        (\measure{Definition~13.4 and Proposition~13.8};
+        \proba{Proposition~1.4}; \cref{ch:stochastic}.)
+  \item \textbf{Expectation and variance.} $\E[X]=\int_\Omega X\dd\Prob$ for
+        $X\ge0$ or $X$ integrable; $X$ is square-integrable if
+        $\E[X^2]<\infty$, and its variance is $\E[(X-\E[X])^2]$. If $X$ has
+        the law $\Prob_X$, then $\E[g(X)]=\int g\dd\Prob_X$ for a Borel
+        function $g\ge0$. For $t>0$, $\Prob(\abs X\ge t)\le\frac1t\E[\abs
+        X]$. If $X$ and $Y$ are independent and integrable,
+        $\E[XY]=\E[X]\E[Y]$. (\measure{Definition~14.1, Propositions~14.3
+        and~14.5, Theorem~14.13}; \cref{ch:stochastic}.)
+  \item \textbf{Tonelli's theorem.} The integral of a measurable function
+        $g\ge0$ for a product of two $\sigma$-finite measures can be
+        computed by integrating in one variable and then in the other, in
+        either order. (\measure{Theorem~8.5}; \cref{ch:stochastic}.)
+  \item \textbf{Conditional expectation.} For an integrable $X$ there is an
+        integrable, $\mathcal G$-measurable random variable
+        $Y=\E[X\mid\mathcal G]$ with $\E[Y\mathbf 1_\Lambda]=\E[X\mathbf
+        1_\Lambda]$ for every $\Lambda\in\mathcal G$, and two such variables
+        are equal almost surely. It is linear and monotone in $X$;
+        $\E[\E[X\mid\mathcal G]]=\E[X]$; $\E[ZX\mid\mathcal
+        G]=Z\,\E[X\mid\mathcal G]$ if $Z$ is $\mathcal G$-measurable and
+        $ZX$ integrable; $\E[\E[X\mid\mathcal G]\mid\mathcal
+        H]=\E[X\mid\mathcal H]$ if $\mathcal H\subset\mathcal G$; and
+        $\E[X\mid\mathcal G]=\E[X]$ if $X$ is independent of $\mathcal G$.
+        (\measure{Definition~15.1, Theorems~15.2 and~15.5};
+        \cref{ch:stochastic}.)
+  \item \textbf{Integrating out.} If $Y$ and $W$ are independent random
+        vectors and $g(Y,W)$ is integrable, then $\E[g(Y,W)\mid Y]=h(Y)$
+        almost surely, where $h(y)=\E[g(y,W)]$. (\proba{Lemma~5.3};
+        \cref{ch:stochastic}.)
+  \item \textbf{Filtration.} A filtration is an increasing sequence
+        $\mathcal F_0\subset\mathcal F_1\subset\dots\subset\mathcal F$ of
+        $\sigma$-algebras: $\mathcal F_i$ is the information available at
+        time $i$. A sequence $(X_i)$ is adapted if each $X_i$ is $\mathcal
+        F_i$-measurable. (\measure{Definition~16.1}; \cref{ch:stochastic}.)
   \item \textbf{Jensen's inequality.} If $\varphi$ is convex on an open
         interval $I$ and $X$ is an integrable random variable with values in
-        $I$, then $\varphi(\E[X])\le\E[\varphi(X)]$.
-        (\measure{Theorem~14.8}; \cref{ch:functions}.)
+        $I$, then $\varphi(\E[X])\le\E[\varphi(X)]$. If $\varphi$ is convex
+        on $\R$ and $\varphi(X)$ is integrable, $\varphi(\E[X\mid\mathcal
+        G])\le\E[\varphi(X)\mid\mathcal G]$ almost surely.
+        (\measure{Theorems~14.8 and~15.7};
+        \cref{ch:functions,ch:stochastic}.)
   \item \textbf{Relative entropy.} For two probability mass functions $p,q$:
         $\sum_ip_i\log\frac{p_i}{q_i}\ge0$, with equality if and only if
         $p=q$; and
@@ -346,12 +409,50 @@ compare their own result with them.
         the parameters, and in the interior of this set its gradient is
         $\E_\theta[T(X)]$ and its Hessian matrix is the covariance matrix of
         $T(X)$. (\proba{Proposition~9.4}; \cref{ch:conjugates}.)
+  \item \textbf{Discrete measures and the distance $W_1$.}
+        $\mu=\sum_ka_k\delta_{x_k}$ is the measure that gives the weight
+        $a_k\ge0$ to the point $x_k$. For probabilities $\mu,\nu$ on $\R^n$
+        with a finite mean of the norm, $W_1(\mu,\nu)$ is defined there as
+        the supremum of $\abs{\int g\dd\mu-\int g\dd\nu}$ over the
+        $1$-Lipschitz functions $g$;
+        \cref{transport:thm:kantorovich-rubinstein} proves that, for finite
+        sets of points, this is the least cost of transport.
+        (\measure{Example~4.7}; \proba{Definition~16.14};
+        \cref{ch:transport}.)
+\end{itemize}
+
+% =====================================================================
+\section{Functional analysis}
+\label{background:sec:functional}
+% =====================================================================
+
+\begin{itemize}
+  \item \textbf{Hilbert space.} A Hilbert space is a vector space with an
+        inner product, complete for its norm; for example the space $\ell^2$
+        of the square-summable sequences. If $M$ is a closed subspace, every
+        $x$ is $p+q$ in exactly one way with $p\in M$ and $q\in M^\perp$;
+        and every subspace of finite dimension is closed.
+        (\funcan{Definition~6.3, Theorems~6.10 and~1.20};
+        \cref{ch:descent,ch:models}.)
+  \item \textbf{Minkowski's inequality.} For $p\ge1$,
+        $\bigl(\sum_i\abs{x_i+y_i}^p\bigr)^{1/p}\le\bigl(\sum_i\abs{x_i}^p\bigr)^{1/p}+\bigl(\sum_i\abs{y_i}^p\bigr)^{1/p}$.
+        (\funcan{Theorem~1.6}; \cref{ch:transport}.)
   \item \textbf{Extreme points in infinite dimension.} A non-empty compact
         convex subset of a normed space is the closure of the convex hull of
         its extreme points (the Krein--Milman theorem, itself quoted in that
         book). (\funcan{Theorem~5.18}; \cref{ch:separation}.)
-  \item \textbf{Hilbert space.} A vector space with an inner product that is
-        complete for its norm; for example the space $\ell^2$ of the
-        square-summable sequences. (\funcan{Definition~6.3};
-        \cref{ch:descent}.)
+  \item \textbf{Kernels.} A symmetric function $k\colon E\times E\to\R$ is a
+        positive definite kernel if all the matrices $(k(x_i,x_j))_{i,j}$
+        are positive semidefinite; examples on $\R^d$ are $\inner xy$,
+        $(c+\inner xy)^r$ with $c\ge0$, and $\exp(-\norm{x-y}^2/2\sigma^2)$.
+        For each such kernel there is exactly one Hilbert space $H$ of
+        functions on $E$ that contains the functions $k_x=k(x,\cdot)$ and in
+        which $f(x)=\inner f{k_x}$ for every $f\in H$.
+        (\funcan{Definitions~9.1 and~9.5, Example~9.4, Theorem~9.7};
+        \cref{ch:models}.)
+  \item \textbf{Representer theorem.} In this space, a function that
+        minimizes $L(f(x_1),\dots,f(x_N))+\omega(\norm f_H)$, with $\omega$
+        strictly increasing and $L$ arbitrary, has the form
+        $\sum_i\alpha_ik_{x_i}$ (if the quantity is finite for at least one
+        function). (\funcan{Theorem~9.10}; \cref{ch:models}.)
 \end{itemize}
