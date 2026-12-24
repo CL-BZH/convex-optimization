@@ -169,5 +169,5 @@ Statements, proofs, examples and exercises are our own.
 | Newton's Method and Interior Points | written | written | done | - |
 | Splitting Methods | written | written | done | - |
 | Stochastic Gradient Methods | written | written | done | - |
-| Sparse and Margin Models | written | written | in progress | - |
+| Sparse and Margin Models | written | written | done | - |
 | Optimal Transport | written | written | done | - |
