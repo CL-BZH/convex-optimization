@@ -155,19 +155,19 @@ Statements, proofs, examples and exercises are our own.
 
 | Ch. | Book | Solutions | Reviewed | Essentials |
 |---|---|---|---|---|
-| Convex Sets | written | written | done | - |
-| Separation and Polyhedra | written | written | done | - |
-| Convex Functions | written | written | done | - |
-| Subgradients | written | written | done | - |
-| Conjugate Functions | written | written | done | - |
-| Linear Programs | written | written | done | - |
-| Lagrangian Duality | written | written | done | - |
-| Fenchel Duality and Conic Programs | written | written | done | - |
-| Gradient Descent, Lower Bounds, Acceleration | written | written | done | - |
-| Subgradient Methods and Mirror Descent | written | written | done | - |
-| Proximal Methods | written | written | done | - |
-| Newton's Method and Interior Points | written | written | done | - |
-| Splitting Methods | written | written | done | - |
-| Stochastic Gradient Methods | written | written | done | - |
-| Sparse and Margin Models | written | written | done | - |
-| Optimal Transport | written | written | done | - |
+| Convex Sets | written | written | done | done |
+| Separation and Polyhedra | written | written | done | done |
+| Convex Functions | written | written | done | done |
+| Subgradients | written | written | done | done |
+| Conjugate Functions | written | written | done | done |
+| Linear Programs | written | written | done | done |
+| Lagrangian Duality | written | written | done | done |
+| Fenchel Duality and Conic Programs | written | written | done | done |
+| Gradient Descent, Lower Bounds, Acceleration | written | written | done | done |
+| Subgradient Methods and Mirror Descent | written | written | done | done |
+| Proximal Methods | written | written | done | done |
+| Newton's Method and Interior Points | written | written | done | done |
+| Splitting Methods | written | written | done | done |
+| Stochastic Gradient Methods | written | written | done | done |
+| Sparse and Margin Models | written | written | done | done |
+| Optimal Transport | written | written | done | done |

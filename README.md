@@ -8,9 +8,8 @@ functions, duality, first-order, interior-point and splitting methods, and
 their use in machine learning (stochastic gradients, sparse and margin
 models, optimal transport).
 
-**Status:** the sixteen chapters, their solutions and the appendix are written
-and reviewed; the Essentials are being written. [`PLAN.md`](PLAN.md) gives the
-contents.
+**Status:** the sixteen chapters, their solutions, the appendix and the
+Essentials are written and reviewed. [`PLAN.md`](PLAN.md) gives the contents.
 
 PDFs of the latest push:
 [book](https://github.com/CL-BZH/convex-optimization/releases/download/latest/Convex_Optimization.pdf),
