@@ -20,6 +20,12 @@ vectors with many coordinates exactly equal to $0$. With this operator, the
 methods and the rates of
 \cref{ch:descent} extend from smooth functions to sums of a smooth
 function and a non-smooth one whose proximal operator is known.
+\Cref{ch:mirror} treated functions with kinks by subgradient steps,
+with a guaranteed error of the order of $1/\sqrt k$ that no span
+method improves (\cref{mirror:thm:lower}). A proximal step uses more
+of the non-smooth term than one subgradient at the current point: it
+uses the whole term. This is how the methods of this chapter get back
+the rates $1/k$ and $1/k^2$ of smooth functions.
 
 You will learn:
 \begin{itemize}
@@ -43,8 +49,9 @@ You will learn:
 (\cref{ch:subgradients}); conjugates, the inversion rule and the
 infimal convolution (\cref{ch:conjugates}); the projection on a closed
 convex set (\acml{Proposition~11.11}). The gradient method of
-\cref{ch:descent} is the model, but no result of that chapter is used
-in a proof.}
+\cref{ch:descent} is the model; two lemmas of that chapter are used,
+\cref{descent:lem:sequence} for FISTA and \cref{descent:lem:coercive}
+in one example.}
 \end{chapterintro}
 
 \input{figures/proximal-data}%
@@ -53,7 +60,12 @@ Throughout the chapter, $\inner xy$ is the Euclidean inner product of
 $\R^n$ and $\norm x=\sqrt{\inner xx}$ the Euclidean norm; another norm
 is always written with an index, as in $\norm x_1$ or $\norm x_\infty$.
 The letter $\gamma$ denotes a positive real number, the
-\emph{parameter} of a proximal operator, and $\eta$ a step size. Two
+\emph{parameter} of a proximal operator, and $\eta$ a step size (in
+\cref{ch:mirror} the letter $\gamma$ was a subgradient oracle, which
+does not appear in this chapter). As in \cref{ch:descent}, the
+iterates of a method are $x_0,x_1,x_2,\dots$, with the index $k$; the
+coordinates of a vector $x$ are $x_1,\dots,x_n$, with the index $i$,
+and the coordinate $i$ of a minimizer $\xs$ is written $[\xs]_i$. Two
 expansions of a square are used many times: for $a,b\in\R^n$,
 \begin{equation}
 \label{proximal:eq:square}
@@ -76,7 +88,12 @@ $p$ is the minimizer of the function
 whose gradient $\nabla f(z)+\frac1\gamma(x-z)$ vanishes exactly at
 $x=z-\gamma\nabla f(z)$. In words: replace $f$ by its tangent affine
 function at $z$, and minimize this model plus a penalty that keeps $x$
-close to $z$, the only place where the model is trusted.
+close to $z$, the only place where the model is trusted. This is the
+model~\eqref{descent:eq:model} of the gradient method, with
+$\frac1\gamma$ in the place of $L$; and \cref{mirror:lem:prox-form}
+described the projected subgradient step in the same way, with a set
+$X$ to which the point is restricted. Mirror descent changed the
+penalty. This chapter changes the model.
 
 When $f$ has no gradient at $z$, or takes the value $+\infty$, there is
 no tangent affine function to use. But the model was only a substitute
@@ -1134,13 +1151,9 @@ of one variable, extended to $\R^n$ by the separable-sum rule;
         $\gamma B=\{g:\norm g\le\gamma\}$. The projection on this ball
         is $\proj{\gamma B}(z)=z$ if $\norm z\le\gamma$ and
         $\proj{\gamma B}(z)=\frac\gamma{\norm z}z$ if $\norm z>\gamma$.
-        Indeed, in the second case the point $x=\frac\gamma{\norm z}z$
-        has norm $\gamma$, and $z-x=tx$ with
-        $t=\frac{\norm z}\gamma-1>0$; for every $y$ with
-        $\norm y\le\gamma$, the Cauchy--Schwarz inequality gives
-        $\inner{z-x}{y-x}=t\bigl(\inner xy-\norm x^2\bigr)
-        \le t(\gamma\cdot\gamma-\gamma^2)=0$; therefore, by
-        \acml{Proposition~11.11}(ii), $x=\proj{\gamma B}(z)$. Hence
+        This formula was proved in the example ``The projection on a
+        ball, and a projected step'' (p.~\pageref{mirror:ex:ball}),
+        where the radius was called $r$. Hence
         \[
           \prox_{\gamma\norm\cdot}(z)=
           \begin{cases}
@@ -2174,7 +2187,12 @@ By (i), $f(x_k)\le f(x_{j+1})$ for $j+1\le k$; so each of the $k$ terms
 of the sum on the left is at least $f(x_k)-\fs$, and
 $2\gamma k\bigl(f(x_k)-\fs\bigr)\le\norm{x_0-\xs}^2$.
 
-\emph{Step 5: (iv).} By (ii), $\norm{x_k-\xs}\le\norm{x_0-\xs}$ for
+\emph{Step 5: (iv).} The argument has the three moves of
+\cref{descent:prop:iterates} and of \cref{mirror:prop:polyak}(iv): the
+sequence is bounded, so it has a limit point; this limit point is a
+minimizer; and the distances to every minimizer do not increase. Only
+the second move depends on the method: here it rests on the lower
+semicontinuity of $f$. By (ii), $\norm{x_k-\xs}\le\norm{x_0-\xs}$ for
 every $k$: the sequence stays in a closed ball, which is compact
 (\acml{Corollary~4.23}). So a subsequence $(x_{k_j})$ converges to a
 point $\bar x$. By (iii), $\fs\le f(x_k)\le\fs
@@ -2302,6 +2320,57 @@ $x_3=11$. The iterates tend to $+\infty$ and do not converge, while
 $f(x_k)=-x_0-k\gamma$ tends to $\inf f=-\infty$.
 \end{example*}
 
+\begin{example*}[The lower bound for span methods and the proximal
+step]
+\pagelabel{proximal:ex:span}
+\Cref{mirror:thm:lower} gives, for every $k\ge1$, a function on which
+no span method has an error below $RG/\sqrt{k+1}$ after $k$ steps;
+\cref{proximal:thm:proximal-point}(iii) promises the error
+$\frac{\norm{x_0-\xs}^2}{2\gamma k}$, as small as wanted for a large
+$\gamma$. Both statements are true, because the proximal point method
+is not a span method. Here is the method on that hard function. Let
+$k\ge1$, $n=k+1$, $R>0$, $G>0$ and
+\[
+  f(x)=G\max_{1\le j\le n}x_j\quad\text{if }\norm x\le R,\qquad
+  f(x)=+\infty\quad\text{otherwise.}
+\]
+The function $f$ is the sum of a finite convex function, which is
+closed (\cref{functions:lem:closed-continuous}), and of the indicator
+function of a closed ball; so $f$ is proper, closed and convex. By
+\cref{mirror:thm:lower}(ii), its minimizer is
+$\xs=-\frac R{\sqrt n}(1,\dots,1)$, with $\fs=-\frac{RG}{\sqrt n}$.
+Start at $x_0=0$, and take one proximal step with the parameter
+$\gamma=\frac{R\sqrt n}G$. We claim that $\prox_{\gamma f}(0)=\xs$. By
+\cref{proximal:thm:prox}(iii), it is enough to check that the vector
+\[
+  u=\frac{0-\xs}\gamma=\frac R{\sqrt n}\cdot\frac G{R\sqrt n}\,
+  (1,\dots,1)=\frac Gn\,(1,\dots,1)
+\]
+is a subgradient of $f$ at $\xs$. Let $y\in\R^n$ with $\norm y\le R$.
+The largest coordinate of $y$ is at least the mean of its coordinates,
+so $f(y)=G\max_jy_j\ge\frac Gn\sum_jy_j=\inner uy$; and
+$\inner u{\xs}=\frac Gn\cdot n\cdot\bigl(-\frac R{\sqrt n}\bigr)
+=-\frac{RG}{\sqrt n}=f(\xs)$. Hence
+$f(y)\ge\inner uy=f(\xs)+\inner u{y-\xs}$; for $\norm y>R$ the left
+side is $+\infty$. So $u\in\subd f(\xs)$ and $x_1=\xs$: the error is
+$0$ after one step.
+
+\emph{With numbers.} For $k=2$, $n=3$ and $R=G=1$: every span method
+with the oracle of \cref{mirror:thm:lower} has an error at least
+$\frac1{\sqrt3}\approx0.577$ after two steps, and its first step is a
+multiple of $e_1$, the subgradient that this oracle returns at $0$.
+The proximal step with $\gamma=\sqrt3\approx1.732$ goes from $0$ to
+$\xs=-\frac1{\sqrt3}(1,1,1)\approx(-0.577,-0.577,-0.577)$. Its
+displacement is $-\gamma u$ with $u=\frac13(1,1,1)$: a subgradient
+taken at the \emph{arrival} point (the box ``An implicit step'',
+p.~\pageref{proximal:rem:backward}), and the one that the pitfall
+``What the lower bound does not say''
+(p.~\pageref{mirror:pit:lower}) called the good answer of an oracle.
+A span method must take the subgradient that it is given at the point
+where it stands; the proximal step chooses among all the subgradients
+of $f$, at a point that it also chooses.
+\end{example*}
+
 \begin{pitfall}[A proximal step can be as hard as the problem]
 \pagelabel{proximal:pit:cost}
 The rate $\frac{\norm{x_0-\xs}^2}{2\gamma k}$ can be made as good as
@@ -2309,7 +2378,10 @@ wanted by increasing $\gamma$: with a huge $\gamma$ a single step almost
 solves the problem. There is no miracle. Computing
 $\prox_{\gamma f}(x_k)$ is itself a minimization problem, with the
 objective $f+\frac1{2\gamma}\norm{\,\cdot\,-x_k}^2$, and the larger
-$\gamma$ is, the closer this problem is to minimizing $f$. The method
+$\gamma$ is, the closer this problem is to minimizing $f$. In the
+example above, the single step that beats the lower bound is the
+minimization of $G\max_jz_j+\frac1{2\gamma}\norm z^2$ over a ball,
+which we solved only because we knew the answer. The method
 is useful in two situations: when $\prox_{\gamma f}$ has a closed form,
 as in \cref{proximal:tab:prox}; and as a way of analysing other
 methods, which turn out to be the proximal point method in disguise:
@@ -2442,13 +2514,21 @@ name, \emph{forward-backward splitting}.
         \[
           x_{k+1}=\proj C\bigl(x_k-\eta\nabla f(x_k)\bigr),
         \]
-        the projected gradient descent of \acml{Theorem~11.15}.
+        the projected gradient descent of \acml{Theorem~11.15},
+        announced in \cref{descent:rem:projected}; the example ``The
+        projected gradient method as a special case''
+        (p.~\pageref{proximal:ex:box}) runs it in the plane. With a
+        subgradient of a function with kinks in the place of
+        $\nabla f(x_k)$, the same formula is the projected subgradient
+        method (\cref{mirror:def:subgradient-method}); the results of
+        this section do not apply to it, because they use the
+        smoothness of $f$.
   \item \emph{$f=0$: the proximal point method.} The zero function is
         convex and $L$-smooth for every $L>0$, and
         $x_{k+1}=\prox_{\eta h}(x_k)$ is the method of
         \cref{proximal:def:proximal-point} with $\gamma=\eta$.
   \item \emph{The lasso: iterative soft thresholding.} Let $A$ be an
-        $m\times n$ matrix, $b\in\R^m$, $\lambda>0$,
+        $N\times n$ matrix, $b\in\R^N$, $\lambda>0$,
         $f(x)=\frac12\norm{Ax-b}^2$ and $h(x)=\lambda\norm x_1$. Then
         $\nabla f(x)=A\tp(Ax-b)$, and
         $\norm{\nabla f(x)-\nabla f(y)}=\norm{A\tp A(x-y)}
@@ -2612,7 +2692,11 @@ least $4$.
 
 The hypothesis $\eta\le\frac1L$ is used only in Step~1, for the
 inequality \eqref{proximal:eq:pg-a}; \cref{proximal:exr:backtracking}
-uses this remark to choose the step when $L$ is not known.
+uses this remark to choose the step when $L$ is not known. For $h=0$,
+$m=0$ and $\eta=\frac1L$, where $F=f$ and
+$\hat x=x-\frac1L\nabla f(x)$, the lemma reads
+$f(\hat x)\le f(y)+\frac L2\bigl(\norm{y-x}^2-\norm{y-\hat x}^2\bigr)$:
+this is \cref{descent:lem:three-point}, with other letters.
 
 \bookroom{22\baselineskip}
 \begin{theorem}[Convergence of the proximal gradient method]
@@ -2743,6 +2827,77 @@ for a bound on the subgradients used. With $f=0$ and
 $\eta=\gamma$, statement (iii) is the rate of the proximal point method
 (\cref{proximal:thm:proximal-point}(iii)).
 \end{intuition}
+
+\begin{keyidea}[One family of steps]
+\pagelabel{proximal:rem:family}
+Every step of \cref{ch:descent,ch:mirror,ch:proximal} is the minimizer
+of a function of one form. From the current point $x$, with a step
+size $\eta>0$, the next point is
+\[
+  x^+=\argmin_{z\in\R^n}\Bigl(\eta\inner gz+\eta\,h(z)+D(z,x)\Bigr):
+\]
+a linear term, for the part of the objective that is known only by a
+slope $g$ at $x$; a term $h$, for the part that is kept as it is; and
+a term $D(z,x)$ that says how far $z$ is from $x$.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+step & $g$ & $h$ & $D(z,x)$ & $x^+$\\
+\midrule
+gradient & $\nabla f(x)$ & $0$ & $\frac12\norm{z-x}^2$
+  & $x-\eta\nabla f(x)$\\
+projected subgradient & $g\in\subd f(x)$ & $\chf X$
+  & $\frac12\norm{z-x}^2$ & $\proj X(x-\eta g)$\\
+mirror & $g\in\subd f(x)$ & $\chf X$ & $D_\Phi(z,x)$
+  & \eqref{mirror:eq:mirror}\\
+proximal point & $0$ & $f$ & $\frac12\norm{z-x}^2$
+  & $\prox_{\eta f}(x)$\\
+proximal gradient & $\nabla f(x)$ & $h$ & $\frac12\norm{z-x}^2$
+  & $\prox_{\eta h}(x-\eta\nabla f(x))$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first four lines are \eqref{descent:eq:model} (multiplied by
+$\eta=\frac1L$), \cref{mirror:lem:prox-form},
+\cref{mirror:def:mirror-descent} and \cref{proximal:def:prox}. For the
+last one, \eqref{proximal:eq:square} with the vectors $z-x$ and
+$\eta g$ gives
+$\eta\inner gz+\frac12\norm{z-x}^2=\frac12\norm{z-(x-\eta g)}^2
++\eta\inner gx-\frac{\eta^2}2\norm g^2$, so the minimized function is
+$\eta\,h(z)+\frac12\norm{z-(x-\eta g)}^2$ plus a constant. The
+projection itself is the line with $g=0$, $h=\chf X$ and the squared
+distance.
+
+The inequalities of one step also have one form. For every point $y$
+of the domain of the objective:
+\begin{align*}
+  &\text{projected subgradient:}
+  &\norm{x^+-y}^2&\le\norm{x-y}^2-2\eta\bigl(f(x)-f(y)\bigr)
+    +\eta^2\norm g^2,\\
+  &\text{proximal point:}
+  &\norm{x^+-y}^2&\le\norm{x-y}^2-2\eta\bigl(f(x^+)-f(y)\bigr)
+    -\norm{x^+-x}^2,\\
+  &\text{proximal gradient, }\eta\le\tfrac1L:
+  &\norm{x^+-y}^2&\le\norm{x-y}^2-2\eta\bigl(F(x^+)-F(y)\bigr)
+\end{align*}
+(\cref{mirror:lem:step}; \eqref{proximal:eq:ppm-step} multiplied by
+$2\gamma$, with $\gamma=\eta$; \cref{proximal:lem:prox-grad} with
+$m=0$, multiplied by $2\eta$). For mirror descent the squared
+distances are replaced by Bregman divergences, as
+in~\eqref{mirror:eq:mirror-step}. Two differences explain all the
+rates. In the first line the error is measured at the \emph{departure}
+point $x$, and there is a positive term $\eta^2\norm g^2$: the steps
+must be small (they tend to $0$, or they are chosen for a given number
+of steps), the answer is a best or an averaged iterate, and the rate
+is $1/\sqrt k$. In the other two lines the error is measured at
+the \emph{arrival} point $x^+$ and no positive term remains: the step
+is constant, the values decrease, the answer is the last iterate, and
+the rate is $1/k$. The positive term is the price of replacing a
+function with kinks by an affine minorant. A term that is kept, or a
+smooth term with a step $\eta\le\frac1L$, costs nothing.
+\end{keyidea}
 
 \Cref{proximal:fig:plane} shows the iterates of the method on the
 two problems of the plane treated next: an $\ell^1$ penalty
@@ -2936,35 +3091,56 @@ projection gives $x_1=(1,1)$. Then $\nabla f(x_1)=(3,3)-(5,2)=(-2,1)$,
 the forward step goes to $(\frac53,\frac23)$ and the projection gives
 $x_2=(1,\frac23)$ (\cref{proximal:fig:plane}, right).
 
-\Cref{proximal:thm:proximal-gradient} applies to every closed convex
-set $C$ and every convex $L$-smooth $f$, with the rate
-$\frac{LR^2}{2k}$; for strongly convex $f$, statement (v) gives
-$\norm{x_k-\xs}\le(1-\frac mL)^{k/2}R$ with $\eta=\frac1L$.
-\acml{Theorem~11.15} treats the strongly convex case for a function of
-class $C^2$ and obtains, for the same step, the better bound
-$\norm{x_k-\xs}\le(1-\frac mL)^kR$: the factor $1-\frac mL$ of
-statement (v) bears on the \emph{squared} distance and is not the best
-possible one. The argument of \acml{Theorem~11.15} also covers a
-general $h$: for $f$ of class $C^2$, $m$-strongly convex and
-$L$-smooth, the forward step
-$x\mapsto x-\frac1L\nabla f(x)$ is Lipschitz with the constant
-$1-\frac mL$ (\acml{Theorem~9.11} with $\eta=\frac1L$, where
-$\max\{\abs{1-\frac mL},\abs{1-\frac LL}\}=1-\frac mL$), and
-$\prox_{h/L}$ is Lipschitz with the constant $1$
-(\cref{proximal:prop:firm}(ii)); since $\xs=T_{1/L}(\xs)$
-(\cref{proximal:prop:stationary}),
+\Cref{proximal:thm:proximal-gradient} applies to every non-empty
+closed convex set $C$ and every convex $L$-smooth $f$, with the rate
+$\frac{LR^2}{2k}$: this is the result announced in
+\cref{descent:rem:projected}. For strongly convex $f$, statement (v)
+gives $\norm{x_k-\xs}\le(1-\frac mL)^{k/2}R$ with $\eta=\frac1L$: the
+factor $1-\frac mL$ of statement (v) bears on the \emph{squared}
+distance. It is not the best possible one. Without a constraint,
+\cref{descent:thm:strong} has the factor $1-\frac mL$ on the distance
+itself, and \acml{Theorem~11.15} obtains the same for the projected
+gradient method when $f$ is of class $C^2$. The same bound holds for
+every composite problem in which $f$ is $m$-strongly convex. Here is
+the computation.
+
+Let $x,y\in\R^n$, $e=x-y$ and $d=\nabla f(x)-\nabla f(y)$. By
+\cref{descent:lem:coercive},
+$\inner de\ge\frac{mL}{m+L}\norm e^2+\frac1{m+L}\norm d^2$. With
+\eqref{proximal:eq:square},
+\[
+  \Bigl\|e-\frac1Ld\Bigr\|^2
+  =\norm e^2-\frac2L\inner de+\frac1{L^2}\norm d^2
+  \le\Bigl(1-\frac{2m}{m+L}\Bigr)\norm e^2
+  -\frac{L-m}{L^2(m+L)}\norm d^2 ,
+\]
+because $\frac1{L^2}-\frac2{L(m+L)}=\frac{(m+L)-2L}{L^2(m+L)}
+=-\frac{L-m}{L^2(m+L)}$. By \cref{subgradients:prop:strong}(ii) and
+the Cauchy--Schwarz inequality,
+$m\norm e^2\le\inner de\le\norm d\norm e$, so $\norm d\ge m\norm e$.
+The coefficient of $\norm d^2$ is $\le0$, since $m\le L$; so
+$\norm d^2$ may be replaced by the smaller number $m^2\norm e^2$:
+\[
+  \Bigl\|e-\frac1Ld\Bigr\|^2
+  \le\frac{L-m}{m+L}\Bigl(1-\frac{m^2}{L^2}\Bigr)\norm e^2
+  =\frac{L-m}{m+L}\cdot\frac{(L-m)(L+m)}{L^2}\,\norm e^2
+  =\Bigl(1-\frac mL\Bigr)^2\norm e^2 .
+\]
+So the forward step $x\mapsto x-\frac1L\nabla f(x)$ is Lipschitz with
+the constant $1-\frac mL$. The proximal operator $\prox_{h/L}$ is
+Lipschitz with the constant $1$ (\cref{proximal:prop:firm}(ii)), and
+$\xs=T_{1/L}(\xs)$ (\cref{proximal:prop:stationary}); therefore
 \begin{align*}
   \norm{x_{k+1}-\xs}&=\norm{T_{1/L}(x_k)-T_{1/L}(\xs)}\\
   &\le\Bigl\|\Bigl(x_k-\frac1L\nabla f(x_k)\Bigr)
   -\Bigl(\xs-\frac1L\nabla f(\xs)\Bigr)\Bigr\|
-  \le\Bigl(1-\frac mL\Bigr)\norm{x_k-\xs} .
+  \le\Bigl(1-\frac mL\Bigr)\norm{x_k-\xs} ,
 \end{align*}
-In \cref{proximal:ex:plane}, where $f$ is quadratic, hence of class
-$C^2$, this gives
+and $\norm{x_k-\xs}\le(1-\frac mL)^kR$ for every $k\ge0$. In
+\cref{proximal:ex:plane} this gives
 $\norm{x_k-\xs}^2\le(\frac23)^{2k}R^2=(\frac49)^kR^2$ in the place of
-$(\frac23)^kR^2$. What the theorem of this chapter adds is the case
-without strong convexity, and functions $f$ that are not of class
-$C^2$.
+$(\frac23)^kR^2$. What \cref{proximal:thm:proximal-gradient} adds to
+this computation is the case without strong convexity.
 \end{example*}
 
 \begin{pitfall}[The step size, and the existence of a minimizer]
@@ -3001,8 +3177,10 @@ but at a point extrapolated from the last two iterates. Beck and
 Teboulle showed in 2009 that the same idea works for composite
 problems, with the proximal gradient map $T_{1/L}$ in the place of the
 gradient step; the method is called FISTA, for \emph{fast iterative
-shrinkage-thresholding algorithm}. The proof given here is complete in
-itself and does not use \cref{ch:descent}.
+shrinkage-thresholding algorithm}. The proof below has the six steps
+of the proof of \cref{descent:thm:accelerated}, with the same
+non-increasing quantity; what changes is the inequality of one step,
+which is now \cref{proximal:lem:prox-grad}.
 
 \begin{definition}[FISTA]
 \label{proximal:def:fista}
@@ -3040,16 +3218,11 @@ $k\ge1$. Then, for every $k\ge1$,
 \end{lemma}
 
 \begin{proof}
-The roots of the equation $t^2-t-t_k^2=0$ in $t$ are
-$\frac12\bigl(1\pm\sqrt{1+4t_k^2}\bigr)$, and $t_{k+1}$ is the one with
-the sign $+$; so $t_{k+1}^2-t_{k+1}=t_k^2$. For the lower bound:
-$t_1=1=\frac{1+1}2$, and if $t_k\ge\frac{k+1}2$ then, since
-$\sqrt{1+4t_k^2}\ge\sqrt{4t_k^2}=2t_k$,
-\[
-  t_{k+1}\ge\frac{1+2t_k}2=t_k+\frac12\ge\frac{k+1}2+\frac12
-  =\frac{k+2}2 .
-\]
-By induction, $t_k\ge\frac{k+1}2$ for every $k\ge1$.
+The numbers $t_k$ are those of \cref{descent:def:accelerated}, and the
+statement is \cref{descent:lem:sequence}, whose proof uses nothing but
+the recurrence: $t_{k+1}$ is the positive root of the equation
+$t^2-t-t_k^2=0$, and $\sqrt{1+4t_k^2}\ge2t_k$ gives
+$t_{k+1}\ge t_k+\frac12$.
 \end{proof}
 
 For instance $t_2=\frac12(1+\sqrt5)\approx\prxTtwo$ satisfies
@@ -3144,11 +3317,13 @@ and that contains $t_k^2\bigl(F(x_k)-F_\star\bigr)$. Since $t_k$ grows
 like $\frac k2$, a bound on this quantity is a bound of order
 $\frac1{k^2}$ on $F(x_k)-F_\star$. The quantity is
 \[
-  E_k=t_k^2v_k+\frac L2\norm{u_k}^2,\qquad
-  v_k=F(x_k)-F_\star\ge0,\qquad
-  u_k=t_kx_k-(t_k-1)x_{k-1}-\xs ,
+  W_k=t_k^2\delta_k+\frac L2\norm{v_k}^2,\qquad
+  \delta_k=F(x_k)-F_\star\ge0,\qquad
+  v_k=t_kx_k-(t_k-1)x_{k-1}-\xs ,
 \]
-for $k\ge1$, and $R=\norm{x_0-\xs}$.
+for $k\ge1$, and $R=\norm{x_0-\xs}$. These are the letters of the
+proof of \cref{descent:thm:accelerated}, with $F$ in the place of
+$f$.
 
 \emph{Step 1: the inequality of one step.} Let $k\ge1$. The point
 $x_k=T_{1/L}(y_k)$ is one proximal gradient step from $y_k$ with
@@ -3159,28 +3334,28 @@ and $\hat x=x_k$: for every $y\in\R^n$,
   F(x_k)+\frac L2\norm{y-x_k}^2\le F(y)+\frac L2\norm{y-y_k}^2 .
 \end{equation}
 
-\emph{Step 2: $E_1\le\frac L2R^2$.} For $k=1$, $y_1=x_0$; take
+\emph{Step 2: $W_1\le\frac L2R^2$.} For $k=1$, $y_1=x_0$; take
 $y=\xs$ in \eqref{proximal:eq:fista-step} and subtract $F_\star$:
-$v_1+\frac L2\norm{\xs-x_1}^2\le\frac L2\norm{\xs-x_0}^2$. Since
-$t_1=1$, $u_1=x_1-\xs$, and the left side is $E_1$.
+$\delta_1+\frac L2\norm{\xs-x_1}^2\le\frac L2\norm{\xs-x_0}^2$. Since
+$t_1=1$, $v_1=x_1-\xs$, and the left side is $W_1$.
 
 \emph{Step 3: two inequalities at the index $k+1$.} Let $k\ge1$ and
 write $t=t_{k+1}$. Apply \eqref{proximal:eq:fista-step} at the index
 $k+1$, once with $y=x_k$ and once with $y=\xs$, and subtract
 $F_\star$:
 \begin{align*}
-  v_{k+1}+\frac L2\norm{x_k-x_{k+1}}^2
-  &\le v_k+\frac L2\norm{x_k-y_{k+1}}^2,\\
-  v_{k+1}+\frac L2\norm{\xs-x_{k+1}}^2
+  \delta_{k+1}+\frac L2\norm{x_k-x_{k+1}}^2
+  &\le \delta_k+\frac L2\norm{x_k-y_{k+1}}^2,\\
+  \delta_{k+1}+\frac L2\norm{\xs-x_{k+1}}^2
   &\le\frac L2\norm{\xs-y_{k+1}}^2 .
 \end{align*}
 By \cref{proximal:lem:tk}, $t\ge1$, so $t(t-1)\ge0$ and $t>0$.
 Multiply the first inequality by $t(t-1)$, the second one by $t$, and
 add:
 \begin{multline*}
-  \bigl(t(t-1)+t\bigr)v_{k+1}+\frac L2\Bigl(t(t-1)\norm{x_{k+1}-x_k}^2
+  \bigl(t(t-1)+t\bigr)\delta_{k+1}+\frac L2\Bigl(t(t-1)\norm{x_{k+1}-x_k}^2
   +t\norm{x_{k+1}-\xs}^2\Bigr)\\
-  \le t(t-1)v_k+\frac L2\Bigl(t(t-1)\norm{y_{k+1}-x_k}^2
+  \le t(t-1)\delta_k+\frac L2\Bigl(t(t-1)\norm{y_{k+1}-x_k}^2
   +t\norm{y_{k+1}-\xs}^2\Bigr).
 \end{multline*}
 
@@ -3199,28 +3374,28 @@ in the inequality of Step~3, which becomes
 \begin{equation}
 \label{proximal:eq:fista-energy}
 \begin{aligned}
-  &t_{k+1}^2v_{k+1}+\frac L2\norm{t_{k+1}x_{k+1}-(t_{k+1}-1)x_k-\xs}^2\\
-  &\qquad\le t_k^2v_k+\frac L2\norm{t_{k+1}y_{k+1}-(t_{k+1}-1)x_k-\xs}^2 .
+  &t_{k+1}^2\delta_{k+1}+\frac L2\norm{t_{k+1}x_{k+1}-(t_{k+1}-1)x_k-\xs}^2\\
+  &\qquad\le t_k^2\delta_k+\frac L2\norm{t_{k+1}y_{k+1}-(t_{k+1}-1)x_k-\xs}^2 .
 \end{aligned}
 \end{equation}
 
 \emph{Step 5: the extrapolation.} The vector in the norm on the left of
-\eqref{proximal:eq:fista-energy} is $u_{k+1}$. For the one on the
+\eqref{proximal:eq:fista-energy} is $v_{k+1}$. For the one on the
 right, the definition of $y_{k+1}$ gives
 $t_{k+1}y_{k+1}=t_{k+1}x_k+(t_k-1)(x_k-x_{k-1})$, so
 \[
   t_{k+1}y_{k+1}-(t_{k+1}-1)x_k-\xs
   =x_k+(t_k-1)(x_k-x_{k-1})-\xs
-  =t_kx_k-(t_k-1)x_{k-1}-\xs=u_k .
+  =t_kx_k-(t_k-1)x_{k-1}-\xs=v_k .
 \]
 This is what the coefficient $\frac{t_k-1}{t_{k+1}}$ is chosen for.
-Hence \eqref{proximal:eq:fista-energy} reads $E_{k+1}\le E_k$.
+Hence \eqref{proximal:eq:fista-energy} reads $W_{k+1}\le W_k$.
 
-\emph{Step 6: conclusion.} By Steps~2 and~5, $E_k\le E_1\le\frac L2R^2$
-for every $k\ge1$. Since $\frac L2\norm{u_k}^2\ge0$,
-$t_k^2v_k\le\frac L2R^2$, and by \cref{proximal:lem:tk},
+\emph{Step 6: conclusion.} By Steps~2 and~5, $W_k\le W_1\le\frac L2R^2$
+for every $k\ge1$. Since $\frac L2\norm{v_k}^2\ge0$,
+$t_k^2\delta_k\le\frac L2R^2$, and by \cref{proximal:lem:tk},
 \[
-  F(x_k)-F_\star=v_k\le\frac{LR^2}{2t_k^2}
+  F(x_k)-F_\star=\delta_k\le\frac{LR^2}{2t_k^2}
   \le\frac{LR^2}2\cdot\frac4{(k+1)^2}=\frac{2LR^2}{(k+1)^2}.\qedhere
 \]
 \end{proof}
@@ -3239,7 +3414,32 @@ operator is the identity, $T_{1/L}(y)=y-\frac1L\nabla f(y)$, and
 \cref{proximal:def:fista} becomes, line by line, the accelerated
 gradient method of \cref{descent:def:accelerated}; the bound
 $\frac{2LR^2}{(k+1)^2}$ is then the one of
-\cref{descent:thm:accelerated}. In this case the points $y_k$ and $x_k$
+\cref{descent:thm:accelerated}. The two proofs are one proof. The
+inequality~\eqref{proximal:eq:fista-step} is, for $h=0$,
+\cref{descent:lem:three-point}; the quantity $W_k$ is the same; and
+where the proof of \cref{ch:descent} multiplies its two inequalities
+by $t-1$ and $1$, adds, multiplies by $t$ and completes a square by
+hand, the proof above multiplies them by $t(t-1)$ and $t$ and lets
+\cref{proximal:lem:identity} complete the square. As there, the proof
+uses only three properties of the numbers $t_k$, namely $t_1=1$,
+$t_{k+1}\ge1$ and $t_{k+1}^2-t_{k+1}\le t_k^2$, and the simpler choice
+$t_k=\frac{k+1}2$ has them (\cref{proximal:exr:simple-t}).
+
+The second accelerated method of \cref{ch:descent}, the one with a
+constant momentum for strongly convex functions
+(\cref{descent:def:accelerated-strong}), also has a composite form:
+$x_{k+1}=T_{1/L}(y_k)$ in the place of the gradient step, with the
+same coefficient $\frac{1-\theta}{1+\theta}
+=\frac{\sqrt\kappa-1}{\sqrt\kappa+1}$, where $\theta=\sqrt{m/L}$ and
+$\kappa=\frac Lm$. When $f$ is $m$-strongly convex, \emph{Beck},
+Theorem~10.42, proves for it the bound
+$F(x_k)-F_\star\le\bigl(1-\frac1{\sqrt\kappa}\bigr)^k
+\bigl(F(x_0)-F_\star+\frac m2\norm{x_0-\xs}^2\bigr)$ of
+\cref{descent:thm:accelerated-strong}, against the factor
+$1-\frac1\kappa$ of \cref{proximal:thm:proximal-gradient}(v) with
+$\eta=\frac1L$. We do not prove this bound.
+
+Back to FISTA with $h=0$. In this case the points $y_k$ and $x_k$
 are obtained from $x_0$ by adding multiples of the gradients
 $\nabla f(y_1),\dots,\nabla f(y_k)$, so the method is a first-order
 method in the sense of \cref{descent:def:first-order}, and the lower
@@ -3314,13 +3514,15 @@ $\prxStrongRate$.}
 \label{proximal:ex:lasso}
 The script builds a lasso problem
 $F(x)=\frac12\norm{Ax-b}^2+\lambda\norm x_1$ with
-$m=\prxLassoRows$ observations and $n=\prxLassoCols$ unknowns: the
+$N=\prxLassoRows$ observations and $n=\prxLassoCols$ unknowns: the
 columns of $A$ are strongly correlated (each one is $0.95$ times the
 previous one plus noise), $b$ is $A$ applied to a vector with $8$
 non-zero coordinates plus a small noise, and $\lambda=\prxLassoLam$.
 Here $L\approx\prxLassoL$ is the largest eigenvalue of $A\tp A$
-(\cref{proximal:ex:special}(iv)), and since $n>m$ the function
-$\frac12\norm{Ax-b}^2$ is not strongly convex.
+(\cref{proximal:ex:special}(iv)), and since $n>N$ the function
+$\frac12\norm{Ax-b}^2$ is not strongly convex: the matrix $A$ has a
+vector $d\ne0$ with $Ad=0$, and the function is constant on the line
+$\{x+\tau d:\tau\in\R\}$ through any point $x$.
 
 \emph{The reference solution.} A minimizer $\xs$ is computed by a
 third method, cyclic coordinate descent, and certified by
@@ -3362,29 +3564,29 @@ order $\frac1k$, is real and not a weakness of the analysis.
 In the right panel of \cref{proximal:fig:rates} the method is much
 faster than the bound, for the reason seen in \cref{proximal:ex:plane}.
 The solution $\xs$ of this second problem has $\prxStrongSupport$
-non-zero coordinates; let $S$ be the set of their indices and $A_S$ the
+non-zero coordinates; let $J$ be the set of their indices and $A_J$ the
 matrix of the corresponding columns of $A$. The script finds that for
 every computed iteration $k\ge\prxStrongSignStep$, each coordinate of
 $x_k$ has the sign ($+$, $-$ or $0$) of the same coordinate of $\xs$.
 Let $k\ge\prxStrongSignStep$ and $d=x_k-\xs$, a vector that vanishes
-outside $S$; write $d_S$ for its coordinates in $S$, so that
-$Ad=A_Sd_S$. Since $x_{k+1}=S_{\lambda/L}\bigl(x_k-\frac1LA\tp(Ax_k-b)
+outside $J$; write $d_J$ for its coordinates in $J$, so that
+$Ad=A_Jd_J$. Since $x_{k+1}=S_{\lambda/L}\bigl(x_k-\frac1LA\tp(Ax_k-b)
 \bigr)$ has the signs of $\xs$, the soft thresholding has subtracted
-$\frac\lambda L\sign([\xs]_i)$ from each coordinate $i\in S$; and the
+$\frac\lambda L\sign([\xs]_i)$ from each coordinate $i\in J$; and the
 same holds for $\xs=T_{1/L}(\xs)$ (\cref{proximal:prop:stationary}).
 Subtracting the two, the terms $\frac\lambda L\sign([\xs]_i)$ and
-$\frac1LA\tp b$ cancel, and on the coordinates of $S$
+$\frac1LA\tp b$ cancel, and on the coordinates of $J$
 \[
-  (x_{k+1}-\xs)_S=d_S-\frac1LA_S\tp A_Sd_S,
+  (x_{k+1}-\xs)_J=d_J-\frac1LA_J\tp A_Jd_J,
   \qquad\text{hence}\qquad
-  \norm{x_{k+1}-\xs}^2\le\Bigl(1-\frac{m_S}L\Bigr)^2\norm{x_k-\xs}^2,
+  \norm{x_{k+1}-\xs}^2\le\Bigl(1-\frac{m_J}L\Bigr)^2\norm{x_k-\xs}^2,
 \]
-where $m_S\approx\prxStrongMS$ is the smallest eigenvalue of
-$A_S\tp A_S$: the eigenvalues of $A_S\tp A_S$ lie in $[m_S,L]$ (for a
-vector $u$ that vanishes outside $S$,
-$\norm{A_Su_S}^2=\norm{Au}^2\le L\norm u^2$), so those of the symmetric
-matrix $I-\frac1LA_S\tp A_S$ lie in $[0,1-\frac{m_S}L]$.
-The factor is $(1-\frac{m_S}L)^2\approx\prxStrongRateS$ in the place of
+where $m_J\approx\prxStrongMS$ is the smallest eigenvalue of
+$A_J\tp A_J$: the eigenvalues of $A_J\tp A_J$ lie in $[m_J,L]$ (for a
+vector $u$ that vanishes outside $J$,
+$\norm{A_Ju_J}^2=\norm{Au}^2\le L\norm u^2$), so those of the symmetric
+matrix $I-\frac1LA_J\tp A_J$ lie in $[0,1-\frac{m_J}L]$.
+The factor is $(1-\frac{m_J}L)^2\approx\prxStrongRateS$ in the place of
 $1-\frac mL\approx\prxStrongRate$: on the coordinates that matter, the
 problem is much better conditioned. The bound of the theorem is a
 guarantee for the worst case; a run can only be better.
@@ -3441,7 +3643,9 @@ iteration.}
 \begin{pitfall}[FISTA is not a descent method]
 \pagelabel{proximal:pit:monotone}
 The proximal gradient method decreases $F$ at every step
-(\cref{proximal:thm:proximal-gradient}(i)). FISTA does not: in the run
+(\cref{proximal:thm:proximal-gradient}(i)). FISTA does not, as its
+special case $h=0$ already showed (\cref{descent:ex:monotone}): in the
+run
 of \cref{proximal:ex:lasso}, the error is $\prxFistaUpBefore$ at the
 iteration $\prxFistaUpStep$ and $\prxFistaUpAfter$ at the next one
 (\cref{proximal:fig:fista}, left). The extrapolation can overshoot,

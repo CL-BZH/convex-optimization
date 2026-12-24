@@ -68,7 +68,9 @@ denote the successive points of a method (the \emph{iterates}): they
 are vectors of $\R^n$, not coordinates. The coordinates of a vector
 $y$ are $y_1,\dots,y_n$, and coordinate $j$ of the iterate $x_i$ is
 written $(x_i)_j$. The index $i$ counts the steps already made, and
-$k$ is the total number of steps.
+$k$ is the total number of steps (\cref{ch:descent} wrote $x_k$ for
+the iterates; here step sizes and averages depend on a number of steps
+fixed in advance, and $k$ is kept for this number).
 
 % =====================================================================
 \section{The projected subgradient method}
@@ -240,6 +242,94 @@ line search does for a differentiable function
 (\cref{descent:prop:backtracking}): the step sizes of this chapter are
 fixed in advance, or computed from known constants.
 \end{pitfall}
+
+In \cref{mirror:ex:planar} the set is $X=\R^2$ and nothing is
+projected. Here is a step in which the projection acts, on the set
+that the chapter uses most often after $\R^n$, a ball
+(\cref{mirror:fig:ball}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.2]
+  \begin{scope}
+  \clip (-0.75,-0.45) rectangle (4.9,2.25);
+  \fill[bookdef!12] (0,0) circle (2);
+  \draw[bookdef, thick] (0,0) circle (2);
+  \end{scope}
+  \draw[->, black!60] (-0.75,0) -- (3.7,0) node[below, font=\scriptsize]
+    {$y_1$};
+  \draw[->, black!60] (0,-0.45) -- (0,2.35) node[left, font=\scriptsize]
+    {$y_2$};
+  \draw[black!45, thin, densely dashed] (0,0) -- (3,1);
+  \draw[bookaccent, thick, -{Stealth[length=4pt]}] (2,0) -- (2.96,0.96);
+  \draw[bookexample, thick, -{Stealth[length=4pt]}] (3,1)
+    -- (1.935,0.645);
+  \fill (2,0) circle (0.035);
+  \draw[bookaccent, fill=white] (3,1) circle (0.04);
+  \fill[bookexample] (1.897,0.632) circle (0.04);
+  \fill[bookpitfall] (1.414,1.414) circle (0.04);
+  \node[font=\scriptsize, anchor=north west] at (2.0,-0.03) {$x_0$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (3.07,1.02)
+    {$x_0-\eta_0g=(3,1)$};
+  \node[font=\scriptsize, bookexample, anchor=south east] at (1.86,0.66)
+    {$x_1$};
+  \node[font=\scriptsize, bookpitfall, anchor=south west]
+    at (1.44,1.44) {$\xs$};
+  \node[font=\scriptsize, bookdef!70!black] at (0.6,1.3) {$X$};
+\end{tikzpicture}
+\caption{The projected step of the example below, in the disc $X$
+(green; its upper right part is drawn). From $x_0=(2,0)$ (black dot)
+the step $-\eta_0g$ (blue arrow) ends at $(3,1)$ (blue circle),
+outside $X$; the projection (orange arrow) brings this point back,
+along the dashed segment that joins it to the centre, to $x_1$ (orange
+dot). The red dot is the minimizer $\xs=(\sqrt2,\sqrt2)$.}
+\label{mirror:fig:ball}
+\end{figure}
+
+\begin{example*}[The projection on a ball, and a projected step]
+\pagelabel{mirror:ex:ball}
+\emph{The formula.} Let $r>0$ and $X=\{x\in\R^n:\norm x\le r\}$. For
+$z\in\R^n$,
+\[
+  \proj X(z)=z\quad\text{if }\norm z\le r,\qquad
+  \proj X(z)=\frac r{\norm z}\,z\quad\text{if }\norm z>r .
+\]
+In the first case $z\in X$, and $z$ is the point of $X$ at the
+distance $0$ from $z$. In the second case let $p=\frac r{\norm z}z$.
+Then $\norm p=r$, so $p\in X$, and $z-p=sp$ with
+$s=\frac{\norm z}r-1>0$. For every $y\in X$, the Cauchy--Schwarz
+inequality gives $\inner py\le\norm p\norm y\le r\cdot r$, so
+\[
+  \inner{z-p}{y-p}=s\bigl(\inner py-\norm p^2\bigr)\le s(r^2-r^2)=0 .
+\]
+This is the inequality~\eqref{separation:eq:projection} that
+characterizes the projection; therefore $p=\proj X(z)$. The projection
+keeps the direction of $z$ and cuts its length to $r$.
+
+\emph{A step.} In $\R^2$ let $X$ be the disc of radius $r=2$ and
+$f(y)=-y_1-y_2$, a linear function, whose gradient is $g=(-1,-1)$ at
+every point. By the Cauchy--Schwarz inequality for the vectors $(1,1)$
+and $y$, $f(y)\ge-\sqrt2\norm y\ge-2\sqrt2$ on $X$, with equality at
+$\xs=(\sqrt2,\sqrt2)$: so $\fs=-2\sqrt2\approx-2.828$. From
+$x_0=(2,0)$, where $f(x_0)=-2$, with the step $\eta_0=1$:
+\[
+  x_0-\eta_0g=(3,1),\qquad\norm{(3,1)}=\sqrt{10}>2,\qquad
+  x_1=\frac2{\sqrt{10}}(3,1)\approx(1.897,\,0.632),
+\]
+and $f(x_1)=-\frac8{\sqrt{10}}\approx-2.530$. The squared distances to
+the minimizer are
+\begin{align*}
+  \norm{(3,1)-\xs}^2&=(3-\sqrt2)^2+(1-\sqrt2)^2=14-8\sqrt2\approx2.686,\\
+  \norm{x_1-\xs}^2&=\norm{x_1}^2+\norm{\xs}^2-2\inner{x_1}{\xs}
+  =4+4-\frac{16}{\sqrt5}\approx0.845 ,
+\end{align*}
+where $\inner{x_1}{\xs}=\frac2{\sqrt{10}}(3\sqrt2+\sqrt2)
+=\frac{8\sqrt2}{\sqrt{10}}=\frac8{\sqrt5}$. The projection has brought
+the point closer to $\xs$. This is no accident: a projection on $X$
+never increases the distance to a point of $X$, and the proof of the
+next lemma begins with this fact.
+\end{example*}
+
 
 \subsection*{The basic inequality}
 
@@ -1262,9 +1352,9 @@ The subgradient method with $X=\R^n$, $x_0=0$ and any step sizes,
 Polyak's included, is a span method. So is the projected subgradient
 method on a closed ball $X=\{x:\norm x\le R\}$ from $x_0=0$: the
 projection of a point $z$ on this ball is $z$ itself if $\norm z\le R$
-and $\frac R{\norm z}z$ otherwise (the closest point of the ball lies
-on the segment from $0$ to $z$), a multiple of $z$ in both cases, so
-the projection does not leave the span. The averages $\bar x_k$ and
+and $\frac R{\norm z}z$ otherwise (example ``The projection on a ball,
+and a projected step'', p.~\pageref{mirror:ex:ball}), a multiple of $z$
+in both cases, so the projection does not leave the span. The averages $\bar x_k$ and
 $\hat x_k$ of points of the span are again in the span.
 
 \begin{example}[A span method, and a method that is not one]
@@ -1502,7 +1592,11 @@ than $1/\sqrt k$: averaging differently, changing the step sizes or
 adding momentum cannot help in general. Faster rates need more
 hypotheses (strong convexity, \cref{mirror:thm:subgradient-strong};
 smoothness, \cref{ch:descent}; a structure $f=$ smooth $+$ simple,
-\cref{ch:proximal}).
+\cref{ch:proximal}), or a method that receives more than one
+subgradient per step: the proximal step of \cref{ch:proximal} is not a
+span method, and the example ``The lower bound for span methods and
+the proximal step'' (p.~\pageref{proximal:ex:span}) runs it on the
+hard function.
 \end{intuition}
 
 \begin{pitfall}[What the lower bound does not say]
@@ -1622,7 +1716,11 @@ $-g_i$. The term $\frac12\norm{z-x_i}^2$ asks to stay near $x_i$,
 where the minorant is a good description of $f$. The Euclidean norm is
 in this second term only. Mirror descent keeps the first term and
 replaces $\frac12\norm{z-x_i}^2$ by another measure of how far $z$ is
-from $x_i$.
+from $x_i$. (\Cref{ch:proximal} makes the opposite choice: it keeps
+$\frac12\norm{z-x_i}^2$ and replaces a part of the affine minorant by
+the function itself; the box ``One family of steps'',
+p.~\pageref{proximal:rem:family}, puts the steps of
+\cref{ch:descent,ch:mirror,ch:proximal} side by side.)
 \end{intuition}
 
 Which measures can be used? The squared distance
