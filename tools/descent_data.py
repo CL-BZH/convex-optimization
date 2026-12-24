@@ -6,7 +6,7 @@ Writes, in book/figures/:
   descent-paths-*.dat     iterates on the quadratic x1^2/2 + 9 x2^2/2
                           (gradient method with three steps, accelerated
                           method);
-  descent-nonconvex.dat   gradient method on x^2/(1+x^2);
+  descent-nonconvex.dat   gradient method on x1^2/4 - cos(x2);
   descent-logistic.dat    logistic regression without ridge: gradient
                           method, backtracking, accelerated method, and
                           the proved bounds;
