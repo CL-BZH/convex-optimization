@@ -75,8 +75,16 @@ $x_1,\dots,x_n$, so that
 \[
   Ax=\bigl(\inner{a_1}x,\dots,\inner{a_N}x\bigr)=\sum_{j=1}^nx_jA_j .
 \]
+These are the letters of \cref{ch:stochastic} with another index: there
+the data points were numbered by $j$, because $i$ counted the steps;
+here $i$ is the number of a data point and $j$ the number of a
+coordinate. The two models that earlier chapters used as test problems
+appeared with other letters: in \cref{descent:ex:logistic} the labels
+are $y_i$ and the unknown is $w$, and in \cref{splitting:ex:lasso} the
+matrix is $M$ and the responses are $a$.
 Since $x_j$ is a coordinate, the iterates of an algorithm are written
-$x^{(0)},x^{(1)},x^{(2)},\dots$ in this chapter. The norm $\norm\cdot$
+$x^{(0)},x^{(1)},x^{(2)},\dots$ in this chapter, and not
+$x_0,x_1,x_2,\dots$; the iteration is $k$. The norm $\norm\cdot$
 is Euclidean, $\norm x_1=\sum_j\abs{x_j}$ and
 $\norm x_\infty=\max_j\abs{x_j}$; two inequalities are used many times:
 for $g,x\in\R^n$,
@@ -91,8 +99,11 @@ the second because
 $\norm x_1^2=\sum_{j,l}\abs{x_j}\abs{x_l}\ge\sum_jx_j^2$. The letter
 $\lambda$ is, in the whole chapter, the positive parameter of a penalty;
 the multipliers of \cref{models:sec:dual} are therefore called $\alpha_i$
-and $\kappa_i$. For $c\ge0$, $S_c$ is the soft-thresholding of
-\cref{subgradients:ex:soft},
+and $\kappa_i$. As in the earlier chapters, $\lambda_{\max}(Q)$ is the
+largest eigenvalue of a symmetric matrix $Q$; the symbol
+$\lambda_{\max}$ alone, with no matrix, is a value of the penalty
+parameter, defined in \cref{models:prop:lambda-max}. For $c\ge0$, $S_c$
+is the soft-thresholding of \cref{subgradients:ex:soft},
 \[
   S_c(t)=t-c\ \text{ if }t>c,\qquad S_c(t)=0\ \text{ if }\abs t\le c,
   \qquad S_c(t)=t+c\ \text{ if }t<-c ,
@@ -187,7 +198,7 @@ half-line $\{(1+t,0):t\ge0\}$ only (\cref{models:fig:corner}, right).
 
 \begin{figure}[H]
 \noindent
-\begin{tikzpicture}[scale=1.45]
+\begin{tikzpicture}[scale=1.26]
   \clip (-1.35,-1.45) rectangle (3.25,1.75);
   \fill[bookexample!18] (1,0) -- (3.3,2.3) -- (3.3,-2.3) -- cycle;
   \draw[gray!60, ->] (-1.3,0) -- (3.2,0);
@@ -204,7 +215,7 @@ half-line $\{(1+t,0):t\ge0\}$ only (\cref{models:fig:corner}, right).
     {$x_\star$};
   \node[bookaccent] at (-0.3,0.25) {$B_1$};
 \end{tikzpicture}\hfill
-\begin{tikzpicture}[scale=1.45]
+\begin{tikzpicture}[scale=1.26]
   \clip (-1.35,-1.45) rectangle (3.25,1.75);
   \draw[gray!60, ->] (-1.3,0) -- (3.2,0);
   \draw[gray!60, ->] (0,-1.4) -- (0,1.7);
@@ -397,8 +408,11 @@ of $Y_\lambda$ is called \emph{dual feasible}.
 
 \begin{proof}
 The idea: the identity (i) is a computation; it shows that the
-\emph{duality gap} $F(x)-D(y)$ is a sum of two non-negative terms, and
-everything else follows by asking when both terms vanish.
+number $F(x)-D(y)$ is a sum of two non-negative terms, and
+everything else follows by asking when both terms vanish. In this
+chapter this number is called the \emph{duality gap} of the pair
+$(x,y)$; it is the gap of a pair of \cref{ch:lagrangian}, and not the
+difference of the two optimal values, which is $0$ by (ii).
 
 \emph{Step 1: (i).} Expanding the square,
 $\frac12\norm{(Ax-b)+y}^2=\frac12\norm{Ax-b}^2+\inner{Ax-b}y
@@ -675,12 +689,14 @@ by \cref{models:thm:lasso-optimality}(i). If $\rank A=n$, all the
 columns of $A$ are linearly independent, and so are those with index in
 $E$.
 
-\emph{Step 4: (iv).} Let $x$ be a solution with the support
-$\mathcal S=\{j:x_j\ne0\}$, and suppose that the columns $A_j$, $j\in\mathcal
-S$, are
-linearly dependent: there is $d\in\R^n$, $d\ne0$, with $d_j=0$ for
-$j\notin\mathcal S$ and $\sum_{j\in\mathcal S}d_jA_j=0$. Some $d_j$ with
-$j\in\mathcal S$ is
+\emph{Step 4: (iv).} The argument is the one of Carath\'eodory's
+theorem for cones (\cref{sets:thm:conic-caratheodory}): a solution is
+moved along a linear relation between the columns that it uses, until
+one of its coordinates reaches $0$. Let $x$ be a solution with the
+support $\mathcal S=\{j:x_j\ne0\}$, and suppose that the columns $A_j$,
+$j\in\mathcal S$, are linearly dependent: there is $d\in\R^n$, $d\ne0$,
+with $d_j=0$ for $j\notin\mathcal S$ and
+$\sum_{j\in\mathcal S}d_jA_j=0$. Some $d_j$ with $j\in\mathcal S$ is
 not $0$; replacing $d$ by $-d$ if necessary, we may assume that
 $d_j/x_j<0$ for at least one $j\in\mathcal S$. Let
 \[
@@ -891,12 +907,12 @@ for $x_j(\lambda)=0$, $s_jx_j(\lambda)=0$.
 affine function of $\lambda$. Each condition $s_jx_j(\lambda)\ge0$ is
 an affine inequality in $\lambda$, and each condition
 $\abs{\inner{A_j}{b-Ax(\lambda)}}\le\lambda$ is a pair of affine
-inequalities in $\lambda$. An affine inequality $p\lambda+q\ge0$, with real numbers $p$ and
-$q$, holds for the $\lambda$ of a half-line (if $p\ne0$), for every
-$\lambda$ (if $p=0\le q$) or for none (if $p=0$ and $q<0$): in each
-case for the $\lambda$ of an interval of $\R$. The intersection of
-finitely many intervals with $(0,+\infty)$ is an interval, which may be
-empty.
+inequalities in $\lambda$. An affine inequality $p\lambda+q\ge0$, with
+real numbers $p$ and $q$, holds for the $\lambda$ of a half-line (if
+$p\ne0$), for every $\lambda$ (if $p=0\le q$) or for none (if $p=0$ and
+$q<0$): in each case for the $\lambda$ of an interval of $\R$. The
+intersection of finitely many intervals with $(0,+\infty)$ is an
+interval, which may be empty.
 \end{proof}
 
 \begin{example}[The path of \cref{models:ex:two}]
@@ -968,6 +984,9 @@ $\lambda=0$ the path ends at the least-squares solution, whose
 coefficients $1$, $4$, $6$ are $\modelsPathLsOne$, $\modelsPathLsFour$
 and $\modelsPathLsSix$. In this run no index leaves $E$.
 \end{example*}
+
+\bookroom{6.6cm}
+\Cref{models:fig:path} shows the paths of the last two examples.
 
 \begin{figure}[H]
 \noindent
@@ -1350,7 +1369,10 @@ coordinates, the set $E$ of \cref{models:prop:lasso-uniqueness} has
 $\modelsRunSupport$ elements with linearly independent columns, so the
 solution is unique, and $\min F\approx\modelsRunValue$.
 
-FISTA (\cref{proximal:def:fista}) is run from $x^{(0)}=0$ with
+FISTA (\cref{proximal:def:fista}) applies at each iteration the map
+$x\mapsto S_{\eta\lambda}\bigl(x+\eta A\tp(b-Ax)\bigr)$ of
+\cref{models:thm:lasso-optimality}(iii), with $\eta=\frac1L$, to a point
+extrapolated from the last two iterates. It is run from $x^{(0)}=0$ with
 $L=\lambda_{\max}(A\tp A)\approx\modelsRunL$; here
 $\norm{x^{(0)}-x_\star}^2\approx\modelsRunRsq$. At each iteration $k$
 the script forms the dual feasible point $y^{(k)}=y(x^{(k)})$ of
@@ -1378,8 +1400,10 @@ $\modelsRunLReduced$ instead of $\modelsRunL$: the steps $\frac1L$ are
 almost seven times longer. The script solves this reduced problem and
 finds the non-zero coordinates of $x_\star$ again, as
 \cref{models:thm:screening}(iii) says. As a last check with a method
-of another family, ADMM in the form of \cref{splitting:ex:lasso}, with
-$\rho=30$, run on all the $\modelsRunDim$ columns, gives after $300$
+of another family, ADMM in the form of \cref{splitting:ex:lasso}, which
+alternates the solution of a linear system with the matrix
+$A\tp A+\rho I$ and a soft-thresholding, is run on all the
+$\modelsRunDim$ columns with $\rho=30$: it gives after $300$
 iterations a point whose coordinates differ from those of $x_\star$ by
 at most $\modelsRunAdmmErr$.
 \end{example*}
@@ -1482,6 +1506,72 @@ separable. The points $a_1=1$, $a_2=0$ with the labels $1$, $-1$ give
 $z=(1,0)$: they are weakly separable ($x=1$ gives the products $1$ and
 $0$) and not separable, because $z_2x=0$ for every $x$.
 
+\bookroom{10.2cm}
+The definition involves the data only through the points $z_i=b_ia_i$:
+the points with the label $1$, and the points with the label $-1$
+reflected through the origin. The data are separable when some open
+half-space $\{z:\inner zx>0\}$ contains all the $z_i$, and weakly
+separable when some closed half-space $\{z:\inner zx\ge0\}$ contains
+all of them, not all on its boundary. \Cref{models:fig:separable} shows
+the three situations in the plane. In the right panel,
+$z_1+z_2+z_3=(1.1,0.4)+(-0.9,0.7)+(-0.2,-1.1)=0$; so
+$\inner{z_1}x+\inner{z_2}x+\inner{z_3}x=0$ for every $x$, and these
+three products cannot be all non-negative with one of them positive.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[scale=1.35]
+  \clip (-1.6,-1.5) rectangle (1.75,1.5);
+  \fill[bookaccent!14] (-1.2,2.4) -- (1.2,-2.4) -- (4,-2.4) -- (4,2.4)
+    -- cycle;
+  \draw[bookaccent, dashed] (-1.2,2.4) -- (1.2,-2.4);
+  \draw[gray!60, ->] (-1.55,0) -- (1.7,0);
+  \draw[gray!60, ->] (0,-1.45) -- (0,1.45);
+  \draw[bookpitfall, thick, -{Stealth[length=5pt]}] (0,0) -- (0.6,0.3);
+  \node[bookpitfall, font=\small, anchor=north] at (0.6,0.26) {$x$};
+  \fill (1,0.65) circle (1.4pt) (0.4,1.15) circle (1.4pt)
+    (1.35,-0.3) circle (1.4pt);
+  \node[font=\small, anchor=west] at (1.03,0.67) {$z_1$};
+  \node[font=\small, anchor=west] at (0.43,1.17) {$z_2$};
+  \node[font=\small, anchor=north] at (1.35,-0.33) {$z_3$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=1.35]
+  \clip (-1.6,-1.5) rectangle (1.75,1.5);
+  \fill[bookexample!18] (0,-1.6) rectangle (1.8,1.6);
+  \draw[gray!60, ->] (-1.55,0) -- (1.7,0);
+  \draw[bookexample, very thick] (0,-1.5) -- (0,1.5);
+  \draw[bookpitfall, thick, -{Stealth[length=5pt]}] (0,0) -- (0.67,0);
+  \node[bookpitfall, font=\small, anchor=north] at (0.6,-0.04) {$x$};
+  \fill (0,1.1) circle (1.6pt) (0,-0.8) circle (1.6pt)
+    (1.1,0.5) circle (1.4pt);
+  \node[font=\small, anchor=east] at (-0.05,1.1) {$z_1$};
+  \node[font=\small, anchor=east] at (-0.05,-0.8) {$z_2$};
+  \node[font=\small, anchor=west] at (1.13,0.52) {$z_3$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=1.35]
+  \clip (-1.6,-1.5) rectangle (1.75,1.5);
+  \fill[bookdef!14] (1.1,0.4) -- (-0.9,0.7) -- (-0.2,-1.1) -- cycle;
+  \draw[bookdef] (1.1,0.4) -- (-0.9,0.7) -- (-0.2,-1.1) -- cycle;
+  \draw[gray!60, ->] (-1.55,0) -- (1.7,0);
+  \draw[gray!60, ->] (0,-1.45) -- (0,1.45);
+  \fill[bookdef] (0,0) circle (1.6pt);
+  \fill (1.1,0.4) circle (1.4pt) (-0.9,0.7) circle (1.4pt)
+    (-0.2,-1.1) circle (1.4pt);
+  \node[font=\small, anchor=south west] at (1.08,0.4) {$z_1$};
+  \node[font=\small, anchor=south east] at (-0.88,0.7) {$z_2$};
+  \node[font=\small, anchor=east] at (-0.26,-1.15) {$z_3$};
+\end{tikzpicture}
+\caption{Three data sets with $N=3$ points in the plane, seen through
+$z_i=b_ia_i$ (black). Left: separable; the open blue half-plane
+$\inner zx>0$ of the red vector $x$ contains the three points. Middle:
+weakly separable and not separable; the closed orange half-plane
+$\inner zx\ge0$ contains the three points, $z_1$ and $z_2$ are on its
+boundary, on two sides of the origin, and no open half-plane contains
+both. Right: not weakly separable; the origin (green dot) is inside the
+triangle of the three points.}
+\label{models:fig:separable}
+\end{figure}
+
 \bookroom{19\baselineskip}
 \begin{theorem}[Logistic regression]
 \label{models:thm:logistic}
@@ -1581,8 +1671,10 @@ $\Sigma=\{w\in U^\perp:\norm w=1\}$, a non-empty closed and bounded
 set, hence compact (\acml{Corollary~4.23}). For $w\in\Sigma$ let
 $\zeta(w)=\min_{1\le i\le N}\inner{z_i}w$, a continuous function of $w$
 (a minimum of finitely many continuous functions). We claim that
-$\zeta(w)<0$ for every $w\in\Sigma$. Indeed $w\notin U$, because
-$w\in U^\perp$ and $w\ne0$; so $\inner{z_i}w\ne0$ for some $i$. If we
+$\zeta(w)<0$ for every $w\in\Sigma$. First, $w\notin U$: a vector that
+is in both $U$ and $U^\perp$ is orthogonal to itself, hence is $0$,
+while $\norm w=1$. So $\inner{a_i}w\ne0$ for some $i$, and
+$\inner{z_i}w=b_i\inner{a_i}w\ne0$ for this $i$. If we
 had $\zeta(w)\ge0$, all the numbers $\inner{z_i}w$ would be non-negative
 and one of them would be non-zero, hence positive: the data would be
 weakly separable, against the hypothesis. So $\zeta<0$ on $\Sigma$; by
@@ -1632,15 +1724,17 @@ is how the absence of a minimizer for separable data is avoided in
 practice. Adding $\lambda\norm x_1$ instead gives a coercive function
 ($J\ge0$, so the sum is at least $\lambda\norm x$ by
 \eqref{models:eq:holder}), which has a minimizer by
-\cref{functions:thm:existence}; the proof of
-\cref{models:thm:lasso-optimality}(ii), with $\nabla J(x)$ in the place
-of $A\tp(Ax-b)$, shows that $x$ is a minimizer if and only if, for
-every $j$, the partial derivative $\partial_jJ(x)$ equals
-$-\lambda\,\sign(x_j)$ when $x_j\ne0$ and lies in
-$[-\lambda,\lambda]$ when $x_j=0$. The solutions are sparse for the
-same reason as those of the lasso, and the proximal gradient method of
-\cref{proximal:def:proximal-gradient} applies with the soft-thresholding
-as proximal step.
+\cref{functions:thm:existence}. As in Step~2 of the proof of
+\cref{models:thm:lasso-optimality}, the sum rule gives the
+subdifferential $\{\nabla J(x)\}+\lambda\,\subd\norm\cdot_1(x)$ for
+this sum. By Fermat's rule, $x$ is a minimizer if and only if
+$-\frac1\lambda\nabla J(x)\in\subd\norm\cdot_1(x)$; by
+\cref{subgradients:ex:l1}, this means that, for every $j$, the partial
+derivative $\partial_jJ(x)$ equals $-\lambda\,\sign(x_j)$ when
+$x_j\ne0$ and lies in $[-\lambda,\lambda]$ when $x_j=0$. The solutions
+are sparse for the same reason as those of the lasso, and the proximal
+gradient method of \cref{proximal:def:proximal-gradient} applies with
+the soft-thresholding as proximal step.
 \end{remark}
 
 \bookroom{0.6\textheight}
@@ -1678,7 +1772,7 @@ the other point alone is separable.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=10.5cm, height=5.6cm, xmin=-4, xmax=6, ymin=0,
+\begin{axis}[width=10.5cm, height=4.7cm, xmin=-4, xmax=6, ymin=0,
     ymax=1.6, xlabel={$x$}, domain=-4:6, samples=101,
     tick label style={font=\scriptsize}, label style={font=\small},
     ytick={0,0.3466,0.6931,1,1.5},
@@ -1719,9 +1813,9 @@ are separable. A second data set has the same points, with
 $\modelsLogFlipped$ labels changed; the script checks that these data
 are not weakly separable. For both, $A$ is the same and
 $L=\frac1{4N}\lambda_{\max}(A\tp A)\approx\modelsLogL$. The gradient
-method (\cref{descent:def:gradient-method}) with the step
-$\eta=\frac1L$ is run from $x^{(0)}=0$ for $10^5$ iterations
-(\cref{models:fig:logistic-run}).
+method (\cref{descent:def:gradient-method}),
+$x^{(k+1)}=x^{(k)}-\eta\nabla J(x^{(k)})$, with the step
+$\eta=\frac1L$, is run from $x^{(0)}=0$ for $10^5$ iterations.
 
 \emph{Without a minimizer.} On the separable data,
 $J(x^{(k)})$ decreases from $\log2$ to $\modelsLogSepValHundred$ at
@@ -1775,6 +1869,9 @@ $10^{-10}$, and $J(x^{(k)})$ decreases to
 $\min J\approx\modelsLogMixVal$. Here \cref{descent:thm:convex}
 applies, and the minimizer is unique because $\rank A=2$.
 \end{example*}
+
+\bookroom{7cm}
+\Cref{models:fig:logistic-run} shows the two runs.
 
 \begin{figure}[H]
 \noindent
@@ -1910,11 +2007,12 @@ $x=(1,2)$, $\beta=-\frac32$ gives
 so it separates the data, and its margin is
 $\min(\frac12,\frac52,\frac{11}2,\frac32)/\sqrt5=\frac1{2\sqrt5}
 \approx0.224$: the point $a_1$ is the nearest one, as computed after
-\cref{models:lem:distance} (\cref{models:fig:four}, left). The pair $x=(1,1)$, $\beta=-1$ gives the
-values $1$, $1$, $4$ and $-1$; it separates the data with the margin
-$\frac1{\sqrt2}\approx\modelsHardMargin$, more than three times
-larger (\cref{models:fig:four}, right). \Cref{models:ex:hard-hand}
-shows that no pair does better.
+\cref{models:lem:distance} (\cref{models:fig:four}, left). The pair
+$x=(1,1)$, $\beta=-1$ gives the values $1$, $1$, $4$ and $-1$; it
+separates the data with the margin
+$\frac1{\sqrt2}\approx\modelsHardMargin$, more than three times larger
+(\cref{models:fig:four}, right). \Cref{models:ex:hard-hand} shows that
+no pair does better.
 \end{example*}
 
 \begin{figure}[H]
@@ -2418,13 +2516,14 @@ $\cj\chi(w)=w$ for $w\in[-1,0]$ and $+\infty$ otherwise
 $\cj{\ell_i}(w)=C\,\cj\chi(\frac{b_iw}C)$, which is $b_iw$ if
 $0\le-b_iw\le C$ and $+\infty$ otherwise. With $y_i=b_i\alpha_i$ in
 \eqref{conic:eq:erm-dual}, $-\cj{\ell_i}(-y_i)=\alpha_i$ if
-$0\le\alpha_i\le C$ and $-\infty$ otherwise, and
-$A\tp y=Z\tp\alpha$: the dual is the maximization of $W$ over the box
-$[0,C]^N$. The box is the domain of the conjugate of the hinge loss;
-the equation $\sum_i\alpha_ib_i=0$ of \eqref{models:eq:soft-dual} is
-the contribution of the offset. The relation
-$x_\star=\nabla\cj R(A\tp y)=Z\tp\alpha$ is the recovery of the primal
-solution of \cref{conic:rem:recover}.
+$0\le\alpha_i\le C$ and $-\infty$ otherwise. The matrix $M$ of
+\eqref{conic:eq:erm-dual}, whose rows are the data points, is $A$ here,
+and $A\tp y=\sum_iy_ia_i=\sum_i\alpha_ib_ia_i=Z\tp\alpha$: the dual is
+the maximization of $W$ over the box $[0,C]^N$. The box is the domain of
+the conjugate of the hinge loss; the equation $\sum_i\alpha_ib_i=0$ of
+\eqref{models:eq:soft-dual} is the contribution of the offset. The
+relation $x_\star=\nabla\cj R(A\tp y)=Z\tp\alpha$ is the recovery of the
+primal solution of \cref{conic:rem:recover}.
 \end{remark}
 
 \subsection{What complementary slackness says}
@@ -2842,21 +2941,15 @@ the statement.
   \inner wu\ge\inner w{u_\star}\quad\text{for all }u\in P,\qquad
   \inner wv\le\inner w{v_\star}\quad\text{for all }v\in Q .
 \end{equation}
-Let $u\in P$ and $0<\vartheta\le1$. The point
-$u_\star+\vartheta(u-u_\star)$ is in the convex set $P$, so its distance
-to $v_\star$ is at least $\delta$:
-\[
-  \delta^2\le\norm{w+\vartheta(u-u_\star)}^2
-  =\delta^2+2\vartheta\inner w{u-u_\star}+\vartheta^2\norm{u-u_\star}^2 .
-\]
-Dividing by $2\vartheta$ gives
-$\inner w{u-u_\star}\ge-\frac\vartheta2\norm{u-u_\star}^2$, and letting
-$\vartheta\to0$ gives $\inner w{u-u_\star}\ge0$. In the same way, for
-$v\in Q$ the point $v_\star+\vartheta(v-v_\star)$ is in $Q$ and
-$\delta^2\le\norm{w-\vartheta(v-v_\star)}^2
-=\delta^2-2\vartheta\inner w{v-v_\star}+\vartheta^2\norm{v-v_\star}^2$,
-which gives $\inner w{v-v_\star}\le0$. (These are the inequalities of
-\cref{separation:cor:strict}(ii).)
+By hypothesis $\norm{u_\star-v_\star}\le\norm{u-v_\star}$ for all
+$u\in P$: $u_\star$ is the projection of $v_\star$ on the closed convex
+set $P$. Therefore, by \eqref{separation:eq:projection},
+$\inner{v_\star-u_\star}{u-u_\star}\le0$ for all $u\in P$, that is,
+$\inner w{u-u_\star}\ge0$. Likewise
+$\norm{u_\star-v_\star}\le\norm{u_\star-v}$ for all $v\in Q$, so
+$v_\star$ is the projection of $u_\star$ on $Q$, and
+$\inner{u_\star-v_\star}{v-v_\star}\le0$, that is,
+$\inner w{v-v_\star}\le0$, for all $v\in Q$.
 
 \emph{Step 3: the pair $(\hat x,\hat\beta)$ is feasible.} Multiplying
 \eqref{models:eq:hull-ineq} by $\frac2{\delta^2}>0$ and adding
@@ -2963,7 +3056,8 @@ system
 in the unknowns $\alpha\in\R^N$ and $\tau\in\R$, where
 $\mathbf 1=(1,\dots,1)$; the matrix is the same at every iteration.
 The step in $u$ is the projection of $\alpha+\frac1\rho\nu$ on the
-box, which replaces each coordinate $t$ by $\min(\max(t,0),C)$. A
+box, which replaces each coordinate $t$ by $\min(\max(t,0),C)$. Then
+$\nu$ is replaced by $\nu+\rho(\alpha-u)$. A
 quadratic problem in one block, a projection on a simple set in the
 other: this is the splitting announced in \cref{ch:splitting}. The
 hypotheses of \cref{splitting:thm:admm} hold. The functions $f$ and
@@ -3097,7 +3191,8 @@ $\inner{a_i}a$. If the points are replaced by their features
 $\Phi(a_i)$, only the numbers
 $k(a_i,a_j)=\inner{\Phi(a_i)}{\Phi(a_j)}$ are needed. The function $k$
 is a \emph{kernel}, and for many useful feature maps it has a simple
-formula that does not go through $\Phi$.
+formula that does not go through $\Phi$. In this section the letter $k$
+is always a kernel, a function of two points; no iteration is counted.
 
 \paragraph{Kernels and their spaces.}\pagelabel{models:par:rkhs}
 The following notions and facts are those of \funcan{Chapter~9},
@@ -3404,8 +3499,11 @@ $b_i\eps_i\omega_i=b_i^2=1$. So
 the kernel machine has found the product of the coordinates. At the
 data points $f(a_i)=b_i$, so $t_i=b_i(f(a_i)+0)=1$ for every $i$, which
 is what the multipliers $0<\alpha_i<C$ require. By
-\cref{models:prop:kernel-svm}(iii), $(f,0)$ is the solution and
-$\alpha$ a dual solution, with the value
+\cref{models:prop:kernel-svm}(iii), $(f,0)$ is a solution and
+$\alpha$ a dual solution. It is the only solution: every solution has
+$f_\star=f$ by part~(ii), and since $0<\alpha_1<C$, part~(iii) gives
+$b_1(f(a_1)+\beta_\star)=1$, that is, $1+\beta_\star=1$. The common
+value of the two problems is
 $W_K(\alpha)=\frac12-\frac12\cdot\frac1{64}\sum_{i,j}b_ib_jK_{ij}
 =\frac12-\frac12\cdot\frac{32}{64}=\frac14$ (the sum is
 $4\cdot9+12\cdot1\cdot(\pm1)$, with four pairs $i\ne j$ of equal
@@ -3414,9 +3512,12 @@ $a\mapsto\sign(a_{(1)}a_{(2)})$ labels the four points correctly
 (\cref{models:fig:xor}), and all four are support vectors.
 \end{example}
 
+\bookroom{6.8cm}
+\Cref{models:fig:xor} shows the sign of $f_\star$ and its level sets.
+
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=0.86]
+\begin{tikzpicture}[scale=0.74]
   \clip (-2.6,-2.6) rectangle (2.6,2.6);
   \fill[bookaccent!12] (0,0) rectangle (2.6,2.6);
   \fill[bookaccent!12] (0,0) rectangle (-2.6,-2.6);
@@ -3488,7 +3589,7 @@ hyperplanes and pass through the support vectors.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=6.7cm, height=6.7cm, xmin=-3.1, xmax=3.1,
+\begin{axis}[width=5.8cm, height=5.8cm, xmin=-3.1, xmax=3.1,
     ymin=-3.1, ymax=3.1, axis equal image,
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[bookpitfall, thick] table[x=a1, y=a2]
@@ -3587,8 +3688,11 @@ the primal function $\Psi$ instead: without offset it is $1$-strongly
 convex, and the subgradient method with the steps of
 \cref{mirror:thm:subgradient-strong} has an error of the order of
 $\frac1k$ after $k$ iterations, as long as the subgradients met stay
-bounded; each iteration can use a single data point
-(\cref{ch:stochastic}).
+bounded. Each iteration can use a single data point:
+\cref{stochastic:exr:svm} does this for the function
+$\frac1{CN}\Psi(\cdot,0)$, whose penalty parameter is
+$\lambda=\frac1{CN}$, and finds a number of steps that does not depend
+on $N$.
 
 \textbf{Kernels.} A kernel machine is a linear method in a feature
 space that is never built. The Gaussian kernel corresponds to a
