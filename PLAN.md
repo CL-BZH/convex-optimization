@@ -164,9 +164,9 @@ Statements, proofs, examples and exercises are our own.
 | Lagrangian Duality | written | written | done | - |
 | Fenchel Duality and Conic Programs | written | written | done | - |
 | Gradient Descent, Lower Bounds, Acceleration | written | written | in progress | - |
-| Subgradient Methods and Mirror Descent | written | written | in progress | - |
-| Proximal Methods | written | written | in progress | - |
-| Newton's Method and Interior Points | written | written | in progress | - |
+| Subgradient Methods and Mirror Descent | written | written | done | - |
+| Proximal Methods | written | written | done | - |
+| Newton's Method and Interior Points | written | written | done | - |
 | Splitting Methods | written | written | in progress | - |
 | Stochastic Gradient Methods | planned | - | - | - |
 | Sparse and Margin Models | planned | - | - | - |
