@@ -248,6 +248,22 @@ The problem \eqref{lagrangian:eq:problem} is then called the
 \emph{primal problem}.
 \end{definition}
 
+\begin{example*}[One variable, one constraint]
+On $\R$, minimize $x^2$ subject to $1-x\le0$, that is, $x\ge1$: $x^2\ge1$
+there, so $p_\star=1$, attained at $x=1$. The Lagrangian is
+$\Lag(x,\lambda)=x^2+\lambda(1-x)$. For $\lambda\ge0$ its derivative
+$2x-\lambda$ changes sign at $x=\frac\lambda2$, so
+\[
+  \varphi(\lambda)=\Lag\bigl(\tfrac\lambda2,\lambda\bigr)
+  =\tfrac{\lambda^2}4+\lambda-\tfrac{\lambda^2}2
+  =\lambda-\tfrac14\lambda^2=1-\tfrac14(\lambda-2)^2 .
+\]
+For example $\varphi(1)=\frac34$, $\varphi(2)=1$ and $\varphi(4)=0$. The
+dual problem is to maximize $\varphi$ over $\lambda\ge0$: $d_\star=1$,
+attained at $\lambda=2$. Here $d_\star=p_\star$.
+\end{example*}
+
+
 The symbol $d_\star$, like $p_\star$, is one symbol. The infimum that
 defines $\varphi$ is over the points where $f_0$ is finite, and
 \emph{not} over the feasible points: the constraints have been moved
@@ -349,6 +365,12 @@ supremum over the pairs $(\lambda,\nu)$ with $\lambda\ge0$:
 $d_\star\le p_\star$.
 \end{proof}
 
+For ``minimize $x^2$ subject to $1-x\le0$'', with
+$\varphi(\lambda)=\lambda-\frac14\lambda^2$, take the feasible point
+$x=\frac32$ and $\lambda=1$: the inequalities read
+$\varphi(1)=\frac34\le\Lag(\frac32,1)=\frac94-\frac12=\frac74\le
+f_0(\frac32)=\frac94$. So $p_\star=1$ is between $\frac34$ and $\frac94$.
+
 \begin{definition}[Duality gap, strong duality]
 \label{lagrangian:def:gap}
 For a feasible convex problem with $p_\star>-\infty$, the number
@@ -382,7 +404,6 @@ $f_0(x)-\varphi(\lambda,\nu)$ bounds the error of $x$:
 $f_0(x)-p_\star\le f_0(x)-\varphi(\lambda,\nu)$. The algorithms of
 \cref{ch:interior,ch:splitting} stop on this criterion.
 \end{intuition}
-
 
 \begin{example}[The dual of the running example]
 \label{lagrangian:ex:running-dual}
@@ -610,6 +631,14 @@ and the set of the \emph{achievable triples} is
   \text{there is $x$ admissible for $(u,w)$ with }f_0(x)\le s\bigr\}.
 \]
 \end{definition}
+
+For ``minimize $x^2$ subject to $1-x\le0$'' ($p=1$, $q=0$), $x$ is
+admissible for $u$ if $1-x\le u$, that is, $x\ge1-u$. So
+$v(u)=(1-u)^2$ for $u\le1$ and $v(u)=0$ for $u\ge1$. For example
+$v(-1)=4$ (the constraint is tightened to $x\ge2$), $v(0)=1$ and
+$v(1)=0$. The pair $(-1,5)$ is in $\mathcal E$, reached by $x=2$, and
+$(-1,3)$ is not, since $x\ge2$ gives $x^2\ge4>3$.
+
 
 A triple $(u,w,s)$ is achievable when some point reaches a cost at most
 $s$ with the right-hand sides $(u,w)$. The admissible points for
@@ -1217,6 +1246,14 @@ condition} if it has a Slater point relative to some set $J$ of indices
 of affine constraints.
 \end{definition}
 
+For example, for the constraint $1-x\le0$ on $\R$ and $f_0(x)=x^2$, the
+point $\tilde x=2$ is a Slater point, since $1-2=-1<0$; the feasible
+point $1$ is not, since $1-1=0$, but it is a Slater point relative to
+$J=\{1\}$, because the constraint is affine. For the constraint
+$x^2\le0$, the only feasible point is $0$, where $x^2=0$: there is no
+Slater point, and $x^2$ is not affine.
+
+
 A Slater point is a feasible point. When $f_0$ is finite on $\R^n$,
 $\ri\dom f_0=\R^n$, and Slater's condition asks for a point with
 $A\tilde x=b$ and $f_i(\tilde x)<0$ for all $i$. When every $f_i$ is
@@ -1692,6 +1729,21 @@ Hence
 \]
 and $0\in\subd\Psi(x)$ is condition (ii).
 \end{proof}
+
+\begin{example*}[Stationarity with a kink]
+On $\R$ let $f_0(x)=\abs x$ and $f_1(x)=1-x$. Condition (ii) at $x$ is
+$0\in\subd\abs\cdot(x)-\lambda$, that is, $\lambda\in\subd\abs\cdot(x)$.
+\begin{itemize}
+  \item For $\lambda=\frac12$: $\frac12\in[-1,1]=\subd\abs\cdot(0)$, so
+        $x=0$ minimizes $\abs x+\frac12(1-x)$, and
+        $\varphi(\frac12)=\frac12$.
+  \item For $\lambda=1$: $1\in\subd\abs\cdot(x)$ for every $x\ge0$, and
+        all these points are minimizers: $x+(1-x)=1=\varphi(1)$.
+  \item For $\lambda=2$: no $x$ has $2$ as a subgradient, and the
+        Lagrangian has no minimizer: for $x\ge0$, $x+2(1-x)=2-x\to
+        -\infty$, so $\varphi(2)=-\infty$.
+\end{itemize}
+\end{example*}
 
 \begin{theorem}[Karush--Kuhn--Tucker conditions]
 \label{lagrangian:thm:kkt}
@@ -2331,7 +2383,6 @@ random points of the simplex, the script finds none closer to $z$ (the
 smallest value found is $\lagsimsearch$).
 \end{example}
 
-
 \subsection*{Water-filling}
 
 A transmitter shares a total power $B>0$ between $n$ channels. Channel
@@ -2857,6 +2908,12 @@ empty). The formula for $d_\star$ is its definition
 (\cref{lagrangian:def:dual}).
 \end{proof}
 
+For $f_0(x)=x^2$ and $f_1(x)=1-x$ on $\R$: at the feasible point $x=3$,
+$\Lag(3,\lambda)=9-2\lambda$, whose supremum over $\lambda\ge0$ is
+$9=f_0(3)$, at $\lambda=0$; at $x=0$, which is not feasible,
+$\Lag(0,\lambda)=\lambda$ has the supremum $+\infty$.
+
+
 A point that violates a constraint is punished by an infinite cost when
 the prices are chosen after the point. Weak duality,
 $d_\star\le p_\star$, is thus an instance of a general fact about the
@@ -2883,6 +2940,11 @@ inequality does not depend on $y_0$; taking the supremum over
 $y_0\in Y$ gives the claim.
 \end{proof}
 
+The inequality can be strict. Let $X=Y=\{1,2\}$, $K(x,y)=1$ if $x=y$ and
+$K(x,y)=0$ if $x\ne y$. For each $y$ the smallest value over $x$ is $0$,
+so the left side is $0$; for each $x$ the largest value over $y$ is $1$,
+so the right side is $1$.
+
 \begin{intuition}
 Two players: the first one chooses $x$ and wants $K(x,y)$ small, the
 second one chooses $y$ and wants it large. On the right side of the
@@ -2908,6 +2970,10 @@ A \emph{saddle point of the Lagrangian} of the convex problem
 $(\xs,(\lambda_\star,\nu_\star))$ of $\Lag$ on
 $X=\dom f_0$ and $Y=\{(\lambda,\nu)\in\R^p\times\R^q:\lambda\ge0\}$.
 \end{definition}
+
+For example, $(0,0)$ is a saddle point of $K(x,y)=x^2-y^2$ on
+$\R\times\R$: $K(0,y)=-y^2\le0=K(0,0)\le x^2=K(x,0)$.
+
 
 At a saddle point, $\xs$ minimizes $K(\,\cdot\,,y_\star)$ and $y_\star$
 maximizes $K(\xs,\,\cdot\,)$: neither player gains by changing alone.
@@ -3161,7 +3227,6 @@ $K(0,y)=-y^2\le0=K(0,0)\le x^2=K(x,0)$.
 \Cref{lagrangian:fig:minimax} draws the two functions of this example
 on the same axis: the first player's worst cases $\overline K$, and the
 second player's worst cases $\underline K$.
-
 
 \begin{figure}[H]
 \centering

@@ -83,6 +83,11 @@ in $\R^3$ a plane. A hyperplane and its half-spaces are closed sets,
 because $x\mapsto\inner ax$ is continuous, and convex sets, because
 this map is linear (\cref{sets:prop:operations}).
 
+For example, for $a=(1,2)$ and $\beta=4$ the hyperplane is the line
+$x_1+2x_2=4$ through $(4,0)$ and $(0,2)$. The origin has the level
+$0\le4$: it is in $H_{\le}(a,4)$. The point $(3,3)$ has the level
+$3+6=9\ge4$: it is in $H_{\ge}(a,4)$.
+
 \begin{definition}[Separation of two sets]
 \label{separation:def:separation}
 Let $C$ and $D$ be non-empty subsets of $\R^n$, and $a\in\R^n$ with
@@ -168,6 +173,20 @@ both sets lie inside the hyperplane; in the middle panel the square $D$
 lies partly inside the hyperplane and the disc $C$ does not, so the
 separation is proper.
 
+\begin{example*}[A disc and a rectangle]
+Let $C$ be the closed unit disc of $\R^2$ and $a=(1,0)$, so that
+$\inner ax=x_1$ and $\sup_{x\in C}\inner ax=1$.
+\begin{itemize}
+  \item For $D=[2,3]\times[0,1]$, $\inf_{y\in D}\inner ay=2>1$: the two
+        sets are strictly separated by the normal $a$, and the line
+        $x_1=\beta$ separates them for every $\beta\in[1,2]$.
+  \item For $D=[1,2]\times[0,1]$, $\inf_{y\in D}\inner ay=1$: the line
+        $x_1=1$ separates $C$ and $D$, properly, since $(0,0)\in C$ is
+        not on this line. No normal separates them strictly, because the
+        point $(1,0)$ is in both sets.
+\end{itemize}
+\end{example*}
+
 \subsection{The theorem}
 
 Let $C$ be a non-empty closed convex set and $z$ a point outside $C$.
@@ -248,7 +267,6 @@ $\inner a{\hat z}=\inner az-\norm a^2<\inner az$. The second set of
 \cref{separation:def:separation} is here $\{z\}$, whose infimum is
 $\inner az$.
 \end{proof}
-
 
 \begin{example}[A rectangle and a point]
 \label{separation:ex:box}
@@ -331,7 +349,6 @@ hyperplane separates $z$ from $C$ strictly: $z$ is the midpoint of two
 points of $C$, and a half-space that contains both points contains
 $z$.
 \end{example*}
-
 
 \subsection{Closed convex sets are intersections of half-spaces}
 
@@ -812,6 +829,13 @@ $x\in C$. The half-space $H_{\le}(a,\beta)$ is then a
 \emph{supporting half-space} of $C$ at $\bar x$.
 \end{definition}
 
+For example, let $C$ be the closed unit disc and $\bar x=(\frac35,
+\frac45)$. With $a=\bar x$ and $\beta=1$: $\inner a{\bar x}=\frac9{25}
++\frac{16}{25}=1$, and $\inner ax\le\norm a\norm x\le1$ for every
+$x\in C$, by the Cauchy--Schwarz inequality. So the line
+$\frac35x_1+\frac45x_2=1$ supports the disc at $\bar x$.
+
+
 If $C$ lies in a hyperplane, for instance a segment in the plane, that
 hyperplane supports $C$ at every point of $C$ and says nothing about the
 shape of $C$. The interesting supporting hyperplanes are those that do
@@ -1067,7 +1091,6 @@ dashed) has points of $S$ on both sides.}
 \label{separation:fig:supporting}
 \end{figure}
 
-
 \begin{example*}[No proper support at a relative interior point]
 \pagelabel{separation:ex:ri-support}
 The hypothesis $\bar x\notin\ri C$ cannot be dropped. Let $C$ be a
@@ -1142,6 +1165,11 @@ $\beta-\inner ax\le0$. Together with $\inner ax\le\beta$, this is
 $\inner ax=\beta$.
 \end{proof}
 
+The point $z$ must be in the relative interior. For the square
+$C=[0,1]^2$, $a=(0,1)$ and $\beta=1$, the inequality $x_2\le1$ holds on
+$C$ with equality at $z=(\frac12,1)$, a point of the boundary; and the
+conclusion fails, since $\inner a{(0,0)}=0\ne1$.
+
 \begin{theorem}[Proper separation]
 \label{separation:thm:proper}
 Let $C$ and $D$ be non-empty convex subsets of $\R^n$. Then $C$ and $D$
@@ -1212,6 +1240,17 @@ $-\beta$, gives $\inner{-a}y=-\beta$, that is, $\inner ay=\beta$, for
 all $y\in D$. Hence $C\cup D\subset H(a,\beta)$, which contradicts
 proper separation. So $\ri C\cap\ri D=\emptyset$.
 \end{proof}
+
+\begin{example*}[Two segments that cross]
+In $\R^2$ let $C=[-1,1]\times\{0\}$ and $D=\{0\}\times[-1,1]$. Then
+$\ri C=(-1,1)\times\{0\}$ and $\ri D=\{0\}\times(-1,1)$, and the origin
+is in both. By the theorem, $C$ and $D$ are not properly separated.
+Directly: suppose that $\inner ax\le\beta\le\inner ay$ for all $x\in C$
+and $y\in D$. The origin is in both sets, so $\beta=0$. The points
+$(\pm1,0)$ of $C$ give $\pm a_1\le0$, so $a_1=0$; the points $(0,\pm1)$ of
+$D$ give $\pm a_2\ge0$, so $a_2=0$. Hence $a=0$, which is not the normal
+of a hyperplane: no hyperplane separates $C$ and $D$.
+\end{example*}
 
 \begin{corollary}[Disjoint convex sets]
 \label{separation:cor:disjoint}
@@ -1305,7 +1344,6 @@ not properly separated. They are separated, by the line $x_2=0$ that
 contains both.
 \end{example}
 
-
 \begin{pitfall}[Disjoint interiors are not enough]
 \pagelabel{separation:pit:interiors}
 The condition of \cref{separation:thm:proper} is on \emph{relative}
@@ -1344,6 +1382,12 @@ cone} of $C$ at $\bar x$ is
 Its elements are the \emph{normal vectors} of $C$ at $\bar x$. For
 $\bar x\notin C$ we set $\ncone C{\bar x}=\emptyset$.
 \end{definition}
+
+For example, let $C=[0,+\infty)\subset\R$. At $\bar x=0$ the condition is
+$gx\le0$ for all $x\ge0$, that is, $g\le0$: $\ncone C0=(-\infty,0]$. At
+$\bar x=1$ the points $x=2$ and $x=0$ give $g\le0$ and $-g\le0$, so
+$\ncone C1=\{0\}$.
+
 
 A vector $g$ is normal at $\bar x$ when it makes an obtuse or right
 angle with every direction $x-\bar x$ that points from $\bar x$ into
@@ -1495,7 +1539,6 @@ $z=(3,\frac12)$ has $z-(1,\frac12)=(2,0)$, so its projection is
 $(1,\frac12)$.
 \end{example}
 
-
 \begin{example}[Normal cones of a half-space, of a subspace, of the
 non-negative orthant]
 \label{separation:ex:normal-cones}
@@ -1562,6 +1605,11 @@ $\dcone K=-\polar K=\{y\in\R^n:\inner yx\ge0\text{ for all }x\in K\}$.
 The polar of $\polar K$ is written $K^{\circ\circ}$ and called the
 \emph{bipolar} of $K$.
 \end{definition}
+
+For example, for $K=\{(1,0)\}\subset\R^2$ (one vector), $\polar K$ is the
+half-plane $\{y:y_1\le0\}$ and $\dcone K$ the half-plane
+$\{y:y_1\ge0\}$. For $K=\{(1,0),(0,1)\}$, $\polar K=\{y:y_1\le0,\
+y_2\le0\}$.
 
 \begin{proposition}[First properties of the polar]
 \label{separation:prop:polar}
@@ -1679,7 +1727,6 @@ marks show the two right angles between a boundary half-line of $K$ and
 one of $\polar K$.}
 \label{separation:fig:polar}
 \end{figure}
-
 
 \subsection{The bipolar theorem}
 
@@ -1839,6 +1886,19 @@ to the non-empty convex cone $P$, for which $\conv P=P$,
 \]
 \end{proof}
 
+\begin{example*}[Two cones of the plane]
+Let $K_1=\R^2_+$ and $K_2=\{x\in\R^2:x_1\le x_2\}$. Then
+$\polar{K_1}=\{y:y\le0\}$, generated by $(-1,0)$ and $(0,-1)$, and
+$\polar{K_2}=\{\mu(1,-1):\mu\ge0\}$. The sum $\polar{K_1}+\polar{K_2}$
+is generated by the three vectors $(-1,0)$, $(0,-1)$, $(1,-1)$, and the
+second one is the sum of the two others; so the sum is
+$\{(\mu-\tau,-\mu):\mu,\tau\ge0\}=\{y:y_2\le0,\ y_1+y_2\le0\}$, a closed
+set. On the other side, $K_1\cap K_2=\{x:0\le x_1\le x_2\}$ is generated
+by $(0,1)$ and $(1,1)$, and its polar is defined by $y_2\le0$ and
+$y_1+y_2\le0$: the same set.
+\end{example*}
+
+
 The closure cannot be removed: the sum of two closed convex cones is
 not always closed (\cref{separation:exr:sum-not-closed}). Cones
 generated by finitely many vectors are closed
@@ -1931,6 +1991,13 @@ $\inner{a_i}x\le0$, then it is a consequence for an obvious reason: it
 is a sum of them with non-negative weights. There are no hidden
 consequences of a finite system of linear inequalities.
 \end{intuition}
+
+For example, let $p=n=2$, $a_1=(1,0)$ and $a_2=(1,1)$. For
+$c=(3,1)=2a_1+1a_2$, the inequality $3x_1+x_2\le0$ is a consequence of
+$x_1\le0$ and $x_1+x_2\le0$: it is twice the first plus the second. For
+$c=(0,1)=-a_1+a_2$ a weight is negative, and $x_2\le0$ is not a
+consequence: the point $x=(-1,1)$ satisfies the two inequalities and has
+$x_2=1>0$.
 
 \begin{theorem}[Farkas' lemma]
 \label{separation:thm:farkas}
@@ -2156,7 +2223,6 @@ it off. This phenomenon is the source of the duality gaps of
 semidefinite programs in \cref{ch:conic}.
 \end{pitfall}
 
-
 % =====================================================================
 \section{Extreme points and Minkowski's theorem}
 \label{separation:sec:extreme}
@@ -2297,6 +2363,11 @@ $t>0$ and $(1-t)\inner ay\le(1-t)\beta$, the right-hand side would again
 be $<\beta$; so $\inner az=\beta$. Hence $y,z\in F$. Since $x$ is an
 extreme point of $F$, $y=z=x$. This proves $x\in\ext C$.
 \end{proof}
+
+For example, for the square $C=[0,1]^2$ and the inequality $x_2\le1$,
+the set $F$ is the upper side $[0,1]\times\{1\}$. Its extreme points
+$(0,1)$ and $(1,1)$ are two of the four extreme points of the square.
+
 
 The induction runs on the dimension $\dim C$ of the set, the dimension
 of the direction $V$ of $\aff C$ (\cref{sets:def:affine-hull}). A set
@@ -2441,7 +2512,6 @@ is a convex combination of $u$ and $v$, so $x\in\conv(\ext C)$. Hence
 $C\subset\conv(\ext C)$.
 \end{proof}
 
-
 \begin{example}[A point of a triangle]
 \label{separation:ex:triangle}
 Let $C$ be the triangle of $\R^2$ with vertices $(0,0)$, $(4,0)$ and
@@ -2545,6 +2615,20 @@ if $\inner{a_i}x=b_i$, and the \emph{active set} at $x$ is
   I(x)=\{i\in\{1,\dots,p\}:\inner{a_i}x=b_i\}.
 \]
 \end{definition}
+
+\begin{example*}[The constraints of a triangle]
+In $\R^2$ let $P$ be the set of the $x$ with $-x_1\le0$, $-x_2\le0$ and
+$x_1+x_2\le4$: here $p=3$, the rows are $a_1=(-1,0)$, $a_2=(0,-1)$,
+$a_3=(1,1)$, and $b=(0,0,4)$. The polyhedron $P$ is the triangle with
+corners $(0,0)$, $(4,0)$ and $(0,4)$; it is also the convex hull of
+these three points, a polytope. The active sets are
+\[
+  I(1,1)=\varnothing,\qquad I(2,2)=\{3\},\qquad I(4,0)=\{2,3\},\qquad
+  I(0,0)=\{1,2\}:
+\]
+no active constraint inside, one on a side, two at a corner.
+\end{example*}
+
 
 A polyhedron is closed and convex: it is the intersection of the sets
 $\{x:\inner{a_i}x\le b_i\}$, each of which is closed and convex (a
@@ -2831,7 +2915,6 @@ $\lambda_4=-\frac12<0$; and the maximum of $x_1$ over $P$ is at
 $(4,0)$, with value $4>3$.
 \end{example}
 
-
 \subsection{Eliminating a variable}
 
 The last goal of the chapter is to show that the outside description
@@ -3019,7 +3102,6 @@ together with the half-lines at height $0$ that are limits of these.
 A generator of this cone at
 positive height gives a point of the polyhedron; a generator at height
 $0$ gives a direction in which the polyhedron is unbounded.
-
 
 \begin{theorem}[Minkowski--Weyl]
 \label{separation:thm:minkowski-weyl}
@@ -3222,7 +3304,6 @@ $(-1,0)\notin P$); the two directions $(1,0)$ and $(1,1)$ are those of
 the two unbounded edges.
 \end{example}
 
-
 \subsection{Consequences}
 
 \begin{corollary}[Polytopes are the bounded polyhedra]
@@ -3265,6 +3346,14 @@ $x=v_1\in\{v_1,\dots,v_k\}$. Finally $P$ is compact (closed as a
 polyhedron, bounded by (i)) and convex; therefore, by
 \cref{separation:thm:minkowski}, $P=\conv(\ext P)$.
 \end{proof}
+
+For example, let $P=\conv\{(0,0),(4,0),(0,4),(1,1)\}$. Since $(1,1)$ is a
+convex combination of the three other points, $P$ is the triangle with
+these three corners, and $\ext P$ has three elements: the inclusion in
+(ii) can be strict. Both words of (i) are needed: the quadrant $\R^2_+$
+is an unbounded polyhedron, and the closed unit disc is bounded, but it
+is not a polytope, since each point of the circle is an extreme point.
+
 
 The second consequence is the existence theorem of linear programming
 (\cref{ch:linear}): a linear function that is bounded above on a

@@ -162,6 +162,20 @@ the domain of $f$ is $C$ (thick black segment).}
 \label{functions:fig:chord}
 \end{figure}
 
+\begin{example*}[The inequality with numbers]
+Take $t=\frac12$, so that $z$ is the midpoint of $x$ and $y$.
+\begin{itemize}
+  \item For $f(x)=x^2$, $x=-1$ and $y=3$: $f(1)=1$ and the chord has the
+        height $\frac12(1+9)=5$ above $z=1$. Here $1\le5$, strictly.
+  \item For $f(x)=\abs x$, $x=1$ and $y=3$: $f(2)=2$ and
+        $\frac12(1+3)=2$. The two sides are equal: $\abs x$ is convex
+        (\cref{functions:ex:first}) and not strictly convex.
+  \item For $f(x)=\sqrt{\abs x}$, $x=0$ and $y=1$: $f(\frac12)
+        =\frac1{\sqrt2}>0.7$ and $\frac12(0+1)=0.5$. The graph is above
+        the chord: this function is not convex.
+\end{itemize}
+\end{example*}
+
 When $x$ or $y$ is outside the domain, the inequality
 \eqref{functions:eq:convex} says nothing. The next proposition makes
 this precise and links the definition with the convex functions on a
@@ -263,6 +277,11 @@ $\R^n\times\R=\R^{n+1}$
 For $\alpha\in\R$, the \emph{sublevel set} of $f$ at the level $\alpha$
 is $\{f\le\alpha\}=\{x\in\R^n: f(x)\le\alpha\}$.
 \end{definition}
+
+For $f(x)=x^2$ on $\R$, the point $(1,3)$ is in $\epi f$ because
+$1\le3$, and $(2,3)$ is not because $4>3$. The sublevel set at the level
+$4$ is $\{f\le4\}=[-2,2]$, and $\{f\le-1\}=\varnothing$.
+
 
 A point $(x,s)$ of the epigraph has $f(x)\le s<+\infty$, so
 $x\in\dom f$: the epigraph lies above the domain, and above $x\in\dom f$
@@ -474,6 +493,15 @@ t\cdot1)\le(1-t)\varphi(0)+t\varphi(1)$, which is
 \eqref{functions:eq:convex}.
 \end{proof}
 
+\begin{example*}[All the lines are needed]
+Let $f(x)=x_1x_2$ on $\R^2$. On a line parallel to a coordinate axis,
+$f$ is affine, hence convex: $f(x+\tau e_1)=(x_1+\tau)x_2$. On the line
+through $0$ with the direction $d=(1,-1)$,
+$\varphi(\tau)=f(\tau,-\tau)=-\tau^2$, which is not convex:
+$\varphi(0)=0>\frac12\bigl(\varphi(-1)+\varphi(1)\bigr)=-1$. So $f$ is
+not convex.
+\end{example*}
+
 % =====================================================================
 \section{Closed functions}
 \label{functions:sec:closed}
@@ -503,6 +531,13 @@ radius $r>0$.
         $\R^{n+1}$.
 \end{enumerate}
 \end{definition}
+
+For example, let $f(x)=0$ for $x<0$ and $f(x)=1$ for $x>0$. With the value
+$f(0)=0$, $f$ is lower semicontinuous at $0$: for $\alpha<0$, all the
+values of $f$ are larger than $\alpha$. With the value $f(0)=1$, $f$ is
+not: for $\alpha=\frac12<f(0)$, each ball $B(0,r)$ contains
+$y=-\frac r2$, where $f(y)=0<\alpha$. At a jump, the value has to be the
+lower one.
 
 \begin{intuition}
 Lower semicontinuity at $x$: near $x$, the values of $f$ are never much
@@ -686,7 +721,6 @@ The epigraph of $h$ is the closure of the epigraph of $f$: closing the
 epigraph lowered the value at the boundary point $0$ from $1$ to $0$.
 \end{example}
 
-
 \begin{example}[Indicator functions]
 \label{functions:ex:indicator-closed}
 For $C\subset\R^n$, the sublevel sets of the indicator function
@@ -866,8 +900,6 @@ Jensen's inequality (\cref{functions:prop:jensen}),
 In particular $x\in\dom f$: the set $\{x\in A:\norm{x-x_0}\le r_1\}$
 is contained in $\dom f$.
 
-
-
 \emph{Step 2: $f$ is bounded below near $x_0$.} Let $x\in A$ with
 $\norm{x-x_0}\le r_1$, and let $\hat x=2x_0-x$ be the reflection of $x$
 through $x_0$. Then $\hat x=x_0-(x-x_0)$ is in $A=x_0+W$, and
@@ -953,7 +985,6 @@ $\abs{f(x_j)-f(x)}\le K\norm{x_j-x}\to0$. So the restriction of $f$ to
 $\ri\dom f$ is continuous (\acml{Proposition~4.11}). If $f$ is finite
 on $\R^n$, then $\dom f=\R^n=\aff\dom f=\ri\dom f$.
 \end{proof}
-
 
 \begin{example}[The constants of the proof on $1/x$]
 \label{functions:ex:inverse}
@@ -1117,7 +1148,6 @@ $-\beta>0$ gives $\inner g{x-x_0}\le f(x)-f(x_0)$. For $x\notin\dom f$
 the inequality $f(x)\ge f(x_0)+\inner g{x-x_0}$ holds because
 $f(x)=+\infty$.
 \end{proof}
-
 
 \begin{example}[Minorants of the absolute value]
 \label{functions:ex:minorant-abs}
@@ -1618,7 +1648,6 @@ restriction to its domain is not continuous. This does not contradict
 interior of the domain $\{u>0\}\cup\{(0,0)\}$.
 \end{pitfall}
 
-
 % =====================================================================
 \section{Differentiable convex functions}
 \label{functions:sec:differentiable}
@@ -1788,8 +1817,6 @@ $\ell'(2)\approx\functionsSigTwo$.
 \end{itemize}
 \end{example}
 
-
-
 \begin{example}[Quadratic functions and log-sum-exp]
 \label{functions:ex:hessians}
 \leavevmode
@@ -1957,9 +1984,6 @@ $\inner{\nabla f(\bar x)}{y-\bar x}=0$. So $f(y)\ge f(\bar x)$ for
 $y\in\dom f$, and for $y\notin\dom f$, $f(y)=+\infty$.
 \end{proof}
 
-
-
-
 \bookroom{17\baselineskip}
 Without convexity, (i) fails; without strict convexity, (iii) fails.
 \Cref{functions:fig:not-global} shows the function of the first part of
@@ -2006,7 +2030,6 @@ $\argmin f=[-1,1]$: a whole segment of minimizers, convex as (ii)
 says.
 \end{example*}
 
-
 \subsection{Existence of a minimizer}
 
 \Cref{functions:thm:local-global} says what minimizers are like, not
@@ -2029,6 +2052,15 @@ $\{f\le\alpha\}$ is bounded, since the condition of the definition
 says exactly that $\{f\le\alpha\}$ is contained in the closed ball of
 centre $0$ and radius $R$. As all norms on $\R^n$ are equivalent
 (\acml{Theorem~4.21}), the notion does not depend on the norm.
+
+\begin{example*}[Coercive or not]
+On $\R$, $x^2$ is coercive: $x^2>\alpha$ as soon as
+$\abs x>\sqrt{\abs\alpha}$. The function $e^x$ is not, since $e^x\to0$ as
+$x\to-\infty$: the sublevel set $\{e^x\le1\}=(-\infty,0]$ is not
+bounded. On $\R^2$, $f(x)=x_1^2$ is not coercive although
+$f(x)\to+\infty$ along the first axis: $f(0,s)=0$ for every $s\in\R$. A
+coercive function tends to $+\infty$ in all directions.
+\end{example*}
 
 \begin{theorem}[Existence of a minimizer]
 \label{functions:thm:existence}
@@ -2145,7 +2177,6 @@ proper, closed and coercive, and has the minimizer $0$, as
 \cref{functions:thm:existence} says.
 \end{example*}
 
-
 % =====================================================================
 \section{Strong convexity}
 \label{functions:sec:strong}
@@ -2174,6 +2205,15 @@ and all $t\in[0,1]$,
 When no norm is named, $N$ is the Euclidean norm $\norm\cdot$, and $f$
 is called \emph{$m$-strongly convex}.
 \end{definition}
+
+For example, for $f(x)=x^2$ on $\R$, $x=0$, $y=2$ and $t=\frac12$: the
+left-hand side is $f(1)=1$, the chord has the height $\frac12(0+4)=2$,
+and with $m=2$ the subtracted term is
+$\frac22\cdot\frac14\cdot2^2=1$. The inequality reads $1\le2-1$: the gap
+under the chord is exactly the one that $m=2$ asks for. For
+$f(x)=\abs x$, $x=1$, $y=3$ and $t=\frac12$, both $f(2)$ and the height
+of the chord are $2$: there is no gap, and $\abs x$ is not strongly
+convex, for any $m>0$.
 
 \bookroom{15\baselineskip}
 \Cref{functions:fig:strong} shows the inequality
@@ -2223,9 +2263,6 @@ $m$-strongly convex function is convex and strictly convex. If $f$ is
 $m$-strongly convex, $f$ is also $c$-strongly convex for every constant
 $c$ with $0<c<m$.
 
-
-
-
 \subsection{The Euclidean case}
 
 For the Euclidean norm there is a simpler way to say the same thing:
@@ -2253,6 +2290,10 @@ The right-hand side is
 \end{align*}
 which is the same expression.
 \end{proof}
+
+With numbers: for $x=(1,0)$, $y=(0,1)$ and $t=\frac12$, the left side is
+$\norm{(\frac12,\frac12)}^2=\frac12$, and the right side is
+$\frac12+\frac12-\frac14\cdot2=\frac12$.
 
 \begin{proposition}[Strong convexity for the Euclidean norm]
 \label{functions:prop:strong}
@@ -2499,6 +2540,10 @@ Subtract $(1-t)f(x_0)$ from the two ends: $tf(x_0)+t\inner g{x-x_0}
 This holds for every $t\in(0,1)$; letting $t\to0^+$ gives the claim.
 \end{proof}
 
+For example, $f(x)=\abs x+x^2$ on $\R$ is $2$-strongly convex. At $x_0=0$,
+$g=\frac12$ satisfies the hypothesis: $\abs x+x^2\ge\frac12x$. The lemma
+gives the better minorant $\frac12x+x^2$; indeed
+$\abs x+x^2\ge\frac12x+x^2$.
 
 \begin{theorem}[Minimizer of a strongly convex function]
 \label{functions:thm:strong-min}
@@ -2606,6 +2651,13 @@ constant $L$ for the Euclidean norm:
 \]
 \end{definition}
 
+For example, $x^2$ is $2$-smooth on $\R$, since its derivative $2x$
+satisfies $\abs{2x-2y}=2\abs{x-y}$; and $\sin$, which is not convex, is
+$1$-smooth, since $\abs{\cos x-\cos y}\le\abs{x-y}$ by the mean value
+theorem. The function $\abs x$ is not smooth: it is not differentiable
+at $0$.
+
+
 The definition does not ask for convexity, nor for second derivatives.
 For a function of class $C^2$, it agrees with the $L$-smooth functions
 of \acml{Definition~8.22}, defined by $\abs{h\tp\nabla^2f(x)h}\le
@@ -2659,6 +2711,10 @@ $\tau\in[0,1]$,
 So the absolute value of the integral is at most
 $\int_0^1L\tau\norm{y-x}^2\dd\tau=\frac L2\norm{y-x}^2$.
 \end{proof}
+
+For $f=\sin$, $L=1$ and $x=0$, the lemma reads
+$\abs{\sin y-y}\le\frac12y^2$. For $y=1$:
+$\abs{0.8415-1}=0.1585\le0.5$.
 
 \subsection{Smooth convex functions}
 
@@ -2882,7 +2938,6 @@ The Huber function is not strongly convex, since it is affine on
 $[1,\infty)$. It is used as a loss that is quadratic for small errors
 and grows only linearly for large ones.
 \end{example}
-
 
 \begin{example*}[Without convexity]
 \pagelabel{functions:ex:smooth-nonconvex}

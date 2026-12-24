@@ -118,6 +118,23 @@ or $-\infty$, and $\varphi(x)$ is a real number or $+\infty$. The
 letters $p_\star$ and $d_\star$ are used in the whole chapter for the
 optimal values of a primal and of a dual problem.
 
+\begin{example*}[A square and an absolute value]
+On $\R$ let $f(x)=\frac12x^2$, $h(z)=\abs{z-3}$ and $M=1$. The primal
+problem is to minimize $\varphi(x)=\frac12x^2+\abs{x-3}$. For $x<3$,
+$\varphi'(x)=x-1$, negative for $x<1$ and positive for $x>1$, and for
+$x>3$ the function increases; so the solution is $x=1$, and
+$p_\star=\frac12+2=\frac52$. The conjugates are $\cj f(g)=\frac12g^2$, and
+$\cj h(w)=\sup_z(wz-\abs{z-3})=3w+\sup_s(ws-\abs s)$ with $s=z-3$, which
+is $3w$ if $\abs w\le1$ and $+\infty$ otherwise. So
+\[
+  \psi(y)=-\tfrac12y^2+3y\ \text{ if }\abs y\le1,\qquad
+  \psi(y)=-\infty\ \text{ otherwise.}
+\]
+On $[-1,1]$ this function increases, since its derivative $3-y$ is
+positive; so the dual solution is $y=1$, and
+$d_\star=-\frac12+3=\frac52=p_\star$.
+\end{example*}
+
 \bookroom{15\baselineskip}
 \begin{theorem}[Fenchel--Rockafellar duality]
 \label{conic:thm:fenchel}
@@ -985,6 +1002,13 @@ $\lambda\ge0$: the pair $(\lambda,\nu)$ is a solution of the Lagrangian
 dual problem.
 \end{proof}
 
+Part (i) on the pair of \cref{conic:ex:fenchel-first}: the Lagrangian is
+$\frac12x^2+\frac12(z-2)^2+\nu(x-z)$. The part in $x$ is smallest at
+$x=-\nu$, with the value $-\frac12\nu^2$; the part in $z$ at $z=2+\nu$,
+with the value $\frac12\nu^2-\nu(2+\nu)=-2\nu-\frac12\nu^2$. The sum is
+$-2\nu-\nu^2=\psi(-\nu)$, for the function $\psi(y)=2y-y^2$ of that
+example.
+
 % =====================================================================
 \section{Cones and conic programs}
 \label{conic:sec:programs}
@@ -1115,6 +1139,14 @@ $-\norm y^2\ge0$, so $y=0$; and $y=0$ is in $\dcone{(\R^n)}$. For
 $K=\{0\}$, every $y$ satisfies $\inner y0=0\ge0$.
 \end{proof}
 
+For example, in $\R^3$ the cone $K=\R_+\times\{0\}\times\R$ (a sign, an
+equality, a free variable) has the dual cone
+$\dcone K=\R_+\times\R\times\{0\}$, by (iii) and (iv). For (ii), take
+$K=\R^2_+$: for $g=(-1,-2)$, $\inner gx=-x_1-2x_2\le0$ on $K$ and the
+supremum is $0$; for $g=(1,-5)$, the points $x=(t,0)$ give
+$\inner gx=t\to+\infty$.
+
+
 Part (i) says that passing to the dual cone twice gives the cone back:
 this is why the dual of the dual of a conic program will be the
 program itself. By part (iv), a variable that is \emph{free} (cone
@@ -1137,6 +1169,11 @@ Let $k\ge1$. The \emph{second-order cone} of $\R^{k+1}=\R^k\times\R$ is
 \]
 where $\norm\cdot$ is the Euclidean norm of $\R^k$.
 \end{definition}
+
+For example, in $\R^3=\R^2\times\R$ and for $u=(3,4)$, of norm $5$: the
+points $(3,4,5)$ and $(3,4,6)$ are in $\mathcal Q_3$, and $(3,4,4)$ is
+not.
+
 
 The cone $\mathcal Q_{k+1}$ is the epigraph of the Euclidean norm; it
 is also called the \emph{Lorentz cone} or, for $k=2$, the
@@ -1326,6 +1363,16 @@ $\lambda\in\ri\dcone K$ in (ii). In (i), the vector $s=c-A\tp y$ is
 called the \emph{slack} of $y$.
 \end{definition}
 
+\begin{example*}[The smallest of two costs]
+Let $K=\R^2_+$, $A=(1\ \ 1)$, $b=1$ and $c=(1,2)$. The standard form
+program is to minimize $x_1+2x_2$ subject to $x_1+x_2=1$ and $x\ge0$:
+since $x_1+2x_2=1+x_2\ge1$, $p_\star=1$, attained at $x=(1,0)$. The dual
+is to maximize $y$ subject to $c-A\tp y=(1-y,\,2-y)\ge0$, that is,
+$y\le1$ and $y\le2$: $d_\star=1$, attained at $y=1$, with the slack
+$s=(0,1)$.
+\end{example*}
+
+
 For $K=\R^n_+=\dcone K$, the dual (ii) is the dual of a linear program
 in inequality form (\cref{linear:def:dual}(ii)), and the dual (i) is
 ``maximize $\inner by$ subject to $A\tp y\le c$''. With $\nu=-y$ this
@@ -1403,6 +1450,14 @@ $x\in\dcone{(\dcone K)}$. Since $(A\tp)\tp=A$ and
 $\dcone{(\dcone K)}=K$ (\cref{conic:lem:dual-cone}(i)), the
 constraints are $Ax=b$ and $x\in K$.
 \end{proof}
+
+Part (ii) on a small case: ``minimize $x$ subject to $x-1\ge0$'' is an
+inequality form program with $K=\R_+$, $c=1$, $G=-1$ and $e=-1$. Its
+standard form has the variable $(x,s)\in\R\times\R_+$ and the equality
+$-x+s=-1$, that is, $s=x-1$: the slack becomes a variable. The dual is
+to maximize $-e\lambda=\lambda$ subject to $-\lambda+1=0$ and
+$\lambda\ge0$: the only feasible point is $\lambda=1$, with the value
+$1=p_\star$.
 
 \bookroom{9\baselineskip}
 \begin{theorem}[Weak duality for conic programs]
@@ -1577,6 +1632,7 @@ program by Step~1.
 $d_\star=p_\star$; by (ii), $d_\star>-\infty$. So the common value is
 finite, and (i) and (ii) give a dual solution and a primal solution.
 \end{proof}
+
 
 In \cref{conic:ex:soc-program} both problems are strictly feasible:
 $\tilde x=(0,0,1)$ has $\norm{(0,0)}<1$, and $\tilde y=-6$ has the
@@ -1803,6 +1859,11 @@ $q\times n$ matrix with rows $a_1,\dots,a_q$ and $b\in\R^q$. The
 constraints read $\inner{g_i}x\le e_i$ ($i=1,\dots,p$) and
 $\inner{a_j}x=b_j$ ($j=1,\dots,q$).
 \end{definition}
+
+For example, ``minimize $x_1^2+x_2^2$ subject to $x_1+x_2\ge2$'', the
+problem of \cref{lagrangian:ex:running}, is the quadratic program with
+$Q=2I$, $c=0$, $G=(-1\ \ {-1})$, $e=-2$ and no equality.
+
 
 The objective is convex because its Hessian matrix $Q$ is positive
 semidefinite (\cref{functions:ex:hessians}), and the feasible set is a
@@ -2081,7 +2142,6 @@ a dual solution, and the complementary slackness relations hold:
 $\lambda_3=0$ for the inactive constraint $-x_1\le0$.
 \end{example}
 
-
 % =====================================================================
 \section{Second-order cone programs}
 \label{conic:sec:socp}
@@ -2106,6 +2166,12 @@ where $c\in\R^n$ and, for each $i$, $B_i$ is a $k_i\times n$ matrix
 with $k_i\ge1$, $d_i\in\R^{k_i}$, $a_i\in\R^n$ and $\beta_i\in\R$.
 Linear equality constraints $Ax=b$ may be added.
 \end{definition}
+
+For example, ``minimize $x_1+x_2$ subject to $\norm x\le1$'' on $\R^2$ has
+this form, with $r=1$, $B_1=I$, $d_1=0$, $a_1=0$ and $\beta_1=1$. By the
+Cauchy--Schwarz inequality $x_1+x_2\ge-\sqrt2$ on the disc, with equality
+at $x=-\frac1{\sqrt2}(1,1)$: $p_\star=-\sqrt2$.
+
 
 A linear inequality $\inner ax+\beta\ge0$ is a constraint of this form,
 with $B=0$ (a $1\times n$ matrix) and $d=0$:
@@ -2361,6 +2427,19 @@ Let $C,A_1,\dots,A_q\in\Sym_n$ and $b\in\R^q$.
 The matrix $S=C-\sum_iy_iA_i$ is the \emph{slack matrix} of $y$.
 \end{definition}
 
+\begin{example*}[Diagonal data in $\Sym_2$]
+Let $n=2$, $q=1$, $C=\begin{psmallmatrix}1&0\\0&2\end{psmallmatrix}$,
+$A_1=I$ and $b=1$. The standard form is to minimize
+$\inner CX=X_{11}+2X_{22}$ over the matrices $X\psd0$ with
+$X_{11}+X_{22}=1$. The diagonal entries of $X\psd0$ are non-negative, so
+$\inner CX=1+X_{22}\ge1$, with equality for
+$X=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$. The inequality form is
+to maximize $y$ subject to
+$\begin{psmallmatrix}1-y&0\\0&2-y\end{psmallmatrix}\psd0$, that is,
+$y\le1$: the value is $1$ as well, the smallest eigenvalue of $C$.
+\end{example*}
+
+
 The constraint of (ii) is a \emph{linear matrix inequality}: the
 feasible set $\{y\in\R^q:C-\sum_iy_iA_i\psd0\}$ is a set of the form
 studied in \cref{sets:ex:lmi}, closed and convex. The standard form (i)
@@ -2413,6 +2492,13 @@ $XS=(SX)\tp$; so $XS=0$ if and only if $SX=0$. If $XS=0$, then
 $\inner XS=\tr(XS)=0$. With Step~2 the three statements are
 equivalent.
 \end{proof}
+
+For example, $X=\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$ and
+$S=\begin{psmallmatrix}1&-1\\-1&1\end{psmallmatrix}$ are positive
+semidefinite; $\inner XS=1-1-1+1=0$, and the product $XS$ is the zero
+matrix. The hypothesis $X\psd0$ is needed: for
+$X=\begin{psmallmatrix}1&0\\0&-1\end{psmallmatrix}$ and $S=I$,
+$\inner XS=1-1=0$ but $XS=X\ne0$.
 
 \begin{proposition}[Duality for semidefinite programs]
 \label{conic:prop:sdp-dual}
@@ -2684,7 +2770,6 @@ their limit $(0,1,0)$. This image is not closed, exactly as in the
 pitfall ``Farkas' lemma needs finitely many generators''
 (p.~\pageref{separation:pit:farkas-psd}).
 
-
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[scale=1.5, >=Stealth]
@@ -2922,6 +3007,12 @@ $F(x)=\alpha=\tilde\alpha$. If $(x,t)$ is a solution of the second,
 then $\tilde\alpha=t\ge F(x)\ge\alpha=\tilde\alpha$; so $t=F(x)=\alpha$,
 and $x$ is a solution of the first.
 \end{proof}
+
+For example, minimizing $\abs{x-1}$ over $[2,3]$ becomes: minimize $t$
+subject to $2\le x\le3$, $x-1\le t$ and $1-x\le t$, a linear program. The
+solution $x=2$ of the first problem gives the solution $(x,t)=(2,1)$ of
+the second.
+
 
 The set $\{(x,t):x\in C,\ F(x)\le t\}$ is the epigraph of $F$
 (\cref{functions:def:epigraph}); so the question is which epigraphs can

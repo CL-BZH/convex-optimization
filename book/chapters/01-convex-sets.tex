@@ -330,6 +330,17 @@ So $w\in C$, by convexity of $C$. This shows $B(z,r)\subset C$;
 therefore, by \topo{Proposition~4.2}, $z\in\intr C$.
 \end{proof}
 
+\begin{example*}[A disc with one boundary point]
+In $\R^2$ let $C=B(0,1)\cup\{(1,0)\}$, the open disc with one point of
+the circle. This set is convex: a point $(1-t)x+ty$ with $0<t<1$ and
+$x\ne y$ in $C$ has a norm smaller than $1$, since at most one of the
+two points is $(1,0)$ and the other has a norm smaller than $1$. The
+closure of $C$ is the closed disc and the interior of $C$ is the open
+disc $B(0,1)$: both are convex, as the proposition says. The converse
+is false: $\cl S=[0,1]$ is convex for
+$S=[0,1]\setminus\{\frac12\}\subset\R$, and $S$ is not.
+\end{example*}
+
 % =====================================================================
 \section{Convex combinations and convex hulls}
 \label{sets:sec:hull}
@@ -350,6 +361,19 @@ is a point
 The numbers $\lambda_i$ are the \emph{weights} of the combination.
 \end{definition}
 
+\begin{example*}[Weights]
+Take $x_1=(0,0)$, $x_2=(4,0)$ and $x_3=(0,4)$ in $\R^2$. The weights
+$\frac12,\frac14,\frac14$ give the convex combination
+\[
+  \tfrac12(0,0)+\tfrac14(4,0)+\tfrac14(0,4)=(1,1).
+\]
+The numbers $\frac32,-\frac12$ have the sum $1$, but the second one is
+negative: the point $\frac32x_1-\frac12x_2=(-2,0)$ is not a convex
+combination of $x_1$ and $x_2$. It is on the line through these two
+points, outside the segment $[x_1,x_2]$.
+\end{example*}
+
+
 If a random vector $X$ takes the value $x_i$ with probability
 $\lambda_i$, the convex combination is the expectation $\E[X]$. The
 vectors of weights appear so often that their set has a symbol.
@@ -364,6 +388,13 @@ For $k\ge1$, let
 \end{definition}
 
 The points of $\simplex k$ are the probability vectors on $k$ outcomes.
+
+For example $(\frac12,\frac14,\frac14)\in\simplex3$, while
+$(\frac32,-\frac12)\notin\simplex2$ (a negative coordinate) and
+$(\frac12,\frac12,\frac12)\notin\simplex3$ (the sum is $\frac32$). For
+$k=1$, $\simplex1=\{1\}$; for $k=2$, $\simplex2$ is the segment of
+$\R^2$ from $(1,0)$ to $(0,1)$.
+
 The set $\simplex k$ is convex, by \cref{sets:prop:operations}(i): it is
 the intersection of the $k$ half-spaces $\{\lambda:\lambda_i\ge0\}$ and
 of the hyperplane $\{\lambda:\sum_i\lambda_i=1\}$. We shall see its
@@ -396,6 +427,11 @@ is a point of the segment $[y,x_k]$; therefore, by
 \cref{sets:def:convex}, $z\in C$.
 \end{proof}
 
+The lemma is also a test: if one convex combination of points of $S$
+is outside $S$, then $S$ is not convex. For $S=[0,1]\cup[2,3]\subset\R$,
+the combination $\frac12\cdot1+\frac12\cdot2=\frac32$ is not in $S$.
+
+
 A set $S$ that is not convex can be completed into a convex set. There
 is a most economical way to do so: by \cref{sets:prop:operations}(i),
 the intersection of all the convex sets that contain $S$ is convex, and
@@ -406,6 +442,14 @@ this intersection is contained in each of them.
 The \emph{convex hull} $\conv S$ of a set $S\subset\R^n$ is the
 intersection of all the convex subsets of $\R^n$ that contain $S$.
 \end{definition}
+
+\begin{example*}[The hull of two intervals]
+Let $S=[0,1]\cup[2,3]\subset\R$. A convex set that contains $S$ contains
+$0$ and $3$, hence the whole segment $[0,3]$; and $[0,3]$ is itself a
+convex set that contains $S$. So the intersection of all the convex sets
+containing $S$ is $\conv S=[0,3]$: the hull fills the gap $(1,2)$.
+\end{example*}
+
 
 The family of convex sets containing $S$ is not empty, since $\R^n$
 belongs to it. So $\conv S$ is the smallest convex set containing $S$:
@@ -540,7 +584,12 @@ point $x_0$ alone is affinely independent.)
 \end{definition}
 
 Two points are affinely independent if and only if they are different,
-and three points if and only if they are not on one line. The order of
+and three points if and only if they are not on one line.
+
+For example $(0,0),(4,0),(0,4)$ are affinely independent, since the
+differences $(4,0)$ and $(0,4)$ are linearly independent; the points
+$(0,0),(1,1),(3,3)$ are not, since $(3,3)=3\,(1,1)$.
+ The order of
 the points does not matter: \cref{sets:exr:affine-caratheodory}(i) gives
 a condition in which all the points play the same role.
 
@@ -722,7 +771,12 @@ convex set.
 
 With $t=0$ the definition gives $0\in K$ for every non-empty cone $K$.
 (Some books ask for $tx\in K$ only when $t>0$; a cone in their sense may
-miss the origin.) A cone need not be convex, and convexity of a cone has
+miss the origin.)
+
+For example $\{x\in\R^2:x_1\ge0,\ x_2\ge0\}$ is a cone: multiplying a
+point by $t\ge0$ keeps both signs. The half-plane $\{x\in\R^2:x_1\ge1\}$
+is not a cone: it contains $x=(1,0)$ and not $\frac12x=(\frac12,0)$.
+ A cone need not be convex, and convexity of a cone has
 a simple test.
 
 \begin{lemma}[Convex cones are the cones stable under addition]
@@ -742,7 +796,7 @@ $(1-t)x$ and $ty$ are in $K$, and so is their sum $(1-t)x+ty$. So $K$
 is convex.
 \end{proof}
 
-\bookroom{30\baselineskip}
+\bookroom{12\baselineskip}
 \begin{example}[Cones]
 \label{sets:ex:cones}
 \begin{enumerate}
@@ -837,6 +891,11 @@ the coefficient $0$ to a point that does not appear). So
   =\Bigl\{\sum_{i=1}^k\lambda_ia_i:\lambda\in\R^k_+\Bigr\}.
 \]
 
+For $a_1=(1,0)$ and $a_2=(1,1)$ in $\R^2$, the point
+$(3,1)=2a_1+1a_2$ is in the cone. The point $(1,2)=-a_1+2a_2$ is not:
+since $a_1,a_2$ are linearly independent, these coefficients are the only
+ones that give $(1,2)$, and one of them is negative.
+
 \begin{proposition}[The generated cone]
 \label{sets:prop:conic-hull}
 Let $S\subset\R^n$ be non-empty.
@@ -876,7 +935,6 @@ is not empty). If $s>0$, then $z=s\sum_i\frac{\lambda_i}sx_i$, and
 $\sum_i\frac{\lambda_i}sx_i$ is a convex combination of points of $S$,
 hence a point of $\conv S$ by \cref{sets:prop:hull-combinations}.
 \end{proof}
-
 
 \bookroom{15\baselineskip}
 \Cref{sets:fig:generated} shows a cone generated by two vectors of the
@@ -1154,6 +1212,10 @@ square matrix $J\tp J$ has kernel $\{0\}$ and is invertible. Then
 $RJc=(J\tp J)^{-1}(J\tp J)c=c$.
 \end{proof}
 
+For example, with $n=2$, $k=1$ and $J=\begin{psmallmatrix}1\\2
+\end{psmallmatrix}$: $J\tp J=1+4=5$, $R=\frac15(1\ \ 2)$, and
+$RJ=\frac15(1+4)=1$.
+
 \begin{theorem}[Finitely generated cones are closed]
 \label{sets:thm:fg-cone-closed}
 For all $a_1,\dots,a_k\in\R^n$, the cone $\cone\{a_1,\dots,a_k\}$ is a
@@ -1199,7 +1261,6 @@ $I=\varnothing$ it is $\{0\}$, and for $I\ne\varnothing$ this is Step~1.
 A finite union of closed sets is closed (\topo{Theorem~4.8}(iv));
 therefore, by \eqref{sets:eq:fg-union}, $K$ is closed.
 \end{proof}
-
 
 % =====================================================================
 \section{Carath\'eodory's theorem}
@@ -1434,7 +1495,6 @@ is compact.
 
 In particular every polytope is compact.
 
-
 % =====================================================================
 \section{Affine hulls and dimension}
 \label{sets:sec:affine}
@@ -1625,7 +1685,6 @@ $d+1$ affinely independent points of the set
 (\cref{sets:def:affinely-independent}) play the role that a basis plays
 in a vector space.
 
-
 \bookroom{15\baselineskip}
 \begin{lemma}[Affine coordinates]
 \label{sets:lem:affine-basis}
@@ -1693,7 +1752,6 @@ vertices $x_0,\dots,x_d$. By \cref{sets:prop:affine-hull}(iii),
 $\aff C=\aff\{x_0,\dots,x_d\}$, and by \cref{sets:prop:affine-hull}(i)
 the direction of this affine subspace is the span of the $d$ linearly
 independent vectors $x_1-x_0,\dots,x_d-x_0$.
-
 
 \bookroom{11\baselineskip}
 % =====================================================================
@@ -1942,7 +2000,6 @@ dimension $d$, $V_0=V$ (\linalg{Proposition~2.19}). Finally
 $\aff(\ri C)=y_0+V_0=y_0+V=\aff C$, because $y_0\in\aff C$.
 \end{proof}
 
-
 \begin{corollary}[Convex sets with interior points]
 \label{sets:cor:interior}
 A non-empty convex set $C\subset\R^n$ has a non-empty interior if and
@@ -2072,7 +2129,6 @@ as a whole says $B(z,(1-t)r)\cap\aff C\subset C$. Therefore, by
 \cref{sets:def:relative-interior}, $z\in\ri C$.
 \end{proof}
 
-
 \begin{example*}[The two hypotheses of the segment principle]
 \pagelabel{sets:ex:ri-segment-hyp}
 Let $C=[0,1]^2$ be the unit square of $\R^2$. Its interior is
@@ -2111,6 +2167,11 @@ following are equivalent:
 
 The point $z+\eps(z-x)$ is obtained by prolonging the segment from $x$
 to $z$ beyond $z$, by the fraction $\eps$ of its length.
+
+For example, let $C=[0,1]\subset\R$ and $x=0$. For $z=\frac12$ and
+$\eps=1$, the prolonged point is $\frac12+1\cdot\frac12=1\in C$. For
+$z=1$ the prolonged point $1+\eps$ is outside $C$ for every $\eps>0$:
+the point $1$ is not in $\ri C=(0,1)$.
 
 \begin{proof}
 (i)$\Rightarrow$(ii). Let $r>0$ with $B(z,r)\cap\aff C\subset C$, and
@@ -2467,7 +2528,6 @@ $F(\cl C)=F(C)=(0,\infty)$ is not closed, and
 $\cl F(C)=[0,\infty)$ is strictly larger.
 \end{pitfall}
 
-
 % =====================================================================
 \section{The cone of positive semidefinite matrices}
 \label{sets:sec:psd}
@@ -2640,7 +2700,6 @@ called \emph{self-dual}. The orthant is self-dual as well:
 $x\in\R^n_+$ if and only if $\inner xy\ge0$ for all $y\in\R^n_+$ (if
 $x\in\R^n_+$, each product $x_iy_i$ is non-negative; conversely
 $y=e_i$ gives $x_i=\inner x{e_i}\ge0$).
-
 
 \begin{example}[Linear matrix inequalities]
 \label{sets:ex:lmi}

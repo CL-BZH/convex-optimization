@@ -427,6 +427,12 @@ when this limit exists in $[-\infty,+\infty]$. Here $t\downarrow0$ means
 that $t$ tends to $0$ through values $t>0$.
 \end{definition}
 
+For $f(y)=\abs y$ on $\R$ and $x=0$, the quotient is
+$\frac{\abs{td}-0}t=\abs d$ for every $t>0$; so $f'(0;1)=1$ and
+$f'(0;-1)=1$. The two values are not opposite numbers, and this is
+the sign of a kink: for a differentiable function,
+$f'(x;-1)=-f'(x;1)$.
+
 \bookroom{17\baselineskip}
 For a convex function the limit always exists, because the quotient is
 monotone in $t$: the slope of the chord from $(x,f(x))$ to
@@ -473,6 +479,11 @@ $p(\lambda d)=\lambda p(d)$ for all $d\in\R^n$ and all $\lambda>0$, and
 \emph{subadditive} if $p(d+e)\le p(d)+p(e)$ for all $d,e\in\R^n$. A
 function with both properties is \emph{sublinear}.
 \end{definition}
+
+For example $\abs d$ on $\R$ and $\max(d_1,d_2)$ on $\R^2$ are sublinear.
+The function $d^2$ is not positively homogeneous: $(2d)^2=4d^2\ne2d^2$
+for $d\ne0$. The function $p(d)=-\abs d$ is positively homogeneous but not
+subadditive: $p(1+(-1))=0>-2=p(1)+p(-1)$.
 
 \begin{proposition}[Directional derivatives of a convex function]
 \label{subgradients:prop:directional}
@@ -627,6 +638,22 @@ all $d$, and let $y\in\R^n$. Apply the assumption to $d=y-x$, then
 This is inequality~\eqref{subgradients:eq:subgradient}; therefore
 $g\in\subd f(x)$.
 \end{proof}
+
+\begin{example*}[The maximum of two coordinates]
+Let $f(y)=\max(y_1,y_2)$ on $\R^2$ and $x=0$. The quotient
+$\frac{\max(td_1,td_2)}t$ is $\max(d_1,d_2)$ for every $t>0$; so
+$f'(0;d)=\max(d_1,d_2)$. By the lemma, $g\in\subd f(0)$ if and only if
+$g_1d_1+g_2d_2\le\max(d_1,d_2)$ for all $d$. The directions $(1,1)$ and
+$(-1,-1)$ give $g_1+g_2\le1$ and $g_1+g_2\ge1$, so $g_1+g_2=1$; the
+directions $(-1,0)$ and $(0,-1)$ give $g_1\ge0$ and $g_2\ge0$.
+Conversely, for such a $g$, $g_1d_1+g_2d_2$ is a weighted mean of $d_1$
+and $d_2$, at most the larger one. Hence
+\[
+  \subd f(0)=\{g\in\R^2:g_1,g_2\ge0,\ g_1+g_2=1\}=\simplex2 ,
+\]
+the segment from $(1,0)$ to $(0,1)$ (\cref{sets:def:weights}).
+\end{example*}
+
 
 In one variable there are only two directions up to positive multiples,
 and the lemma gives the subdifferential in closed form.
@@ -1109,6 +1136,11 @@ function
   \dnorm g=\sup\{\inner gx:x\in\R^n,\ \norm x\le1\},\qquad g\in\R^n .
 \]
 \end{definition}
+
+For example, let $\norm x=\abs{x_1}+\abs{x_2}$ on $\R^2$ and $g=(3,-4)$.
+If $\norm x\le1$, then
+$3x_1-4x_2\le3\abs{x_1}+4\abs{x_2}\le4(\abs{x_1}+\abs{x_2})\le4$, and
+$x=(0,-1)$ gives the value $4$. So $\dnorm g=4$.
 
 \begin{lemma}[The dual norm is a norm]
 \label{subgradients:lem:dual-norm}
@@ -1632,6 +1664,13 @@ Exchanging the roles of $x$ and $y$ gives $f(y)-f(x)\le G\norm{x-y}$.
 The two bounds together are (i).
 \end{proof}
 
+For example, let $f(x)=3\abs{x_1}+4\abs{x_2}$ on $\R^2$. If
+$g\in\subd f(x)$, the subgradient inequality at $y=x+se_1$, $s\in\R$, gives
+$g_1s\le f(x+se_1)-f(x)\le3\abs s$, so $\abs{g_1}\le3$; in the same way,
+with $e_2$, $\abs{g_2}\le4$. So $\norm g_2\le\sqrt{9+16}=5$, and $f$ is
+$5$-Lipschitz for the Euclidean norm. The constant $5$ cannot be lowered:
+$f(3,4)-f(0,0)=9+16=25=5\,\norm{(3,4)}_2$.
+
 \begin{corollary}[Subgradients are bounded on compact sets]
 \label{subgradients:cor:bounded}
 Let $f:\R^n\to\Rx$ be a proper convex function and $K\subset\intr\dom
@@ -1695,6 +1734,10 @@ is equivalent, after multiplication by $\alpha>0$, to
 $\alpha f(y)\ge\alpha f(x)+\inner{\alpha g}{y-x}$ for all $y$. So
 $g\in\subd f(x)$ if and only if $\alpha g\in\subd(\alpha f)(x)$.
 \end{proof}
+
+For example, $\subd(3\abs\cdot)(0)=3\,[-1,1]=[-3,3]$. The factor must be
+positive: for $\alpha=-1$, the function $-\abs x$ has no subgradient at
+$0$, while $-\subd\abs\cdot(0)=[-1,1]$.
 
 \subsection{The sum rule}
 
@@ -2262,6 +2305,13 @@ $\inner gd>\sup_{u\in K}\inner ud=\max_{u\in K}\inner ud$. This
 contradicts the hypothesis.
 \end{proof}
 
+For example, for the square $K=[-1,1]^2$,
+$\max_{u\in K}\inner ud=\abs{d_1}+\abs{d_2}$. The point $g=(2,0)$ is
+outside $K$, and the direction $d=(1,0)$ shows it: $\inner gd=2>1$.
+Convexity is needed: for $K=\{-1,1\}\subset\R$ the maximum is $\abs d$,
+and $g=0$ satisfies $0\le\abs d$ for all $d$ but is not in $K$.
+
+
 A second remark is used twice: on the convex hull of a set $S$, a
 linear function is not larger than on $S$. If
 $u=\sum_j\lambda_ju_j$ is a convex combination of points $u_j\in S$
@@ -2633,6 +2683,12 @@ Let $g\in\subd f(x)$. By \cref{subgradients:lem:directional},
 $\inner gd\le f'(x;d)=\max_{u\in K}\inner ud$ for all $d$; therefore,
 by \cref{subgradients:lem:support}, $g\in K$.
 \end{proof}
+
+For example, let $\Theta=[-1,1]$ and $\varphi(x,\theta)=\theta x$ on
+$\R\times\Theta$; then $f(x)=\max_{\abs\theta\le1}\theta x=\abs x$. At
+$x=2$ the only maximizer is $\theta=1$, and $\subd f(2)=\{1\}$. At $x=0$
+every $\theta$ is a maximizer: $\Theta(0)=[-1,1]$,
+$\subd\varphi_\theta(0)=\{\theta\}$, and (iii) gives $\subd f(0)=[-1,1]$.
 
 \begin{corollary}[Danskin's theorem, differentiable case]
 \label{subgradients:cor:danskin}
