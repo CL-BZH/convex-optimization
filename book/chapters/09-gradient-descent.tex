@@ -1,6 +1,4069 @@
+% Chapter 9: Gradient Descent, Lower Bounds, Acceleration
 \chapter{Gradient Descent, Lower Bounds, Acceleration}
 \label{ch:descent}
+\chaptersubtitle{How fast a method that only sees gradients can be, and
+the methods that are that fast}
 
-\begin{chapterplan}
-See \texttt{PLAN.md} for the planned contents.
-\end{chapterplan}
+\begin{chapterintro}
+Parts~I and~II described the minimizers of a convex function: when they
+exist, and which conditions characterize them. Part~III computes them.
+The simplest method moves from the current point against the gradient,
+$x_{k+1}=x_k-\eta\nabla f(x_k)$, and uses nothing else about the
+function. This chapter measures how fast such a method is. The answer
+depends on the two constants of \cref{functions:sec:smooth}. A
+function is \emph{$L$-smooth} when its gradient is Lipschitz with the
+constant $L$: the constant $L$ bounds how fast the gradient changes.
+A function is \emph{$m$-strongly convex} when subtracting
+$\frac m2\norm x^2$ from it leaves a convex function: the constant
+$m$ bounds its curvature from below. Throughout, $\xs$ is a minimizer
+of $f$, $x_0$ the point where a method starts, and $x_k$ the point
+that the method has reached after $k$ steps.
+
+Three questions organize the chapter. How fast is gradient descent?
+After $k$ steps the value is within $\frac{L\norm{x_0-\xs}^2}{2k}$ of
+the minimum for a smooth convex function, and the distance to the
+minimizer is multiplied by $1-\frac mL$ at each step when the function
+is also strongly convex. Can a method that only uses gradients do
+better? There is a limit, and the limit is proved: on some functions
+of the form $\frac12x\tp Qx-\inner bx$ (quadratic functions) no
+such method beats a constant times
+$\frac{L\norm{x_0-\xs}^2}{k^2}$ during the first $k$ steps. Is the
+limit reached? Yes: a method due to Nesterov, which adds to each
+gradient step a multiple of the previous displacement, reaches it up
+to a constant factor; and for quadratic functions another method, the
+conjugate gradient method, is the best possible one.
+
+You will learn:
+\begin{itemize}
+  \item the gradient method, and what one step gains for a smooth
+        function, convex or not;
+  \item its rate $\frac{LR^2}{2k}$ for smooth convex functions, where
+        $R=\norm{x_0-\xs}$, and why this rate says nothing about the
+        distance to the minimizer;
+  \item its rate for smooth strongly convex functions, where the
+        error is multiplied by a fixed factor at each step, for every
+        step size below $\frac2L$, and the role of the ratio
+        $\kappa=\frac Lm$, the condition number;
+  \item backtracking, which chooses the step size without knowing $L$;
+  \item what a first-order method is (a method whose points are
+        combinations of gradients), and two lower bounds valid for all
+        of them;
+  \item Nesterov's accelerated method, with the rates
+        $\frac{2LR^2}{(k+1)^2}$ and $\bigl(1-\sqrt{m/L}\bigr)^k$;
+  \item the conjugate gradient method for quadratic functions: it
+        stops after at most $n$ steps, and its error after $k$ steps
+        is at most $2\bigl(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}
+        \bigr)^k$ times the initial one.
+\end{itemize}
+\prerequisites{Smooth and strongly convex functions
+(\cref{functions:sec:smooth}, in particular
+\cref{functions:lem:descent,functions:thm:smooth}); minimizers of
+convex functions (\cref{functions:thm:local-global,%
+functions:thm:strong-min}); eigenvalues of symmetric matrices
+(\acml{Chapter~5}).}
+\end{chapterintro}
+
+\input{figures/descent-data}%
+
+Throughout the chapter, $f:\R^n\to\R$ is a differentiable function,
+$L>0$ and $m>0$ are constants, and $k$ counts iterations. The words
+\emph{$L$-smooth} and \emph{$m$-strongly convex} have the meaning of
+\cref{functions:def:smooth,functions:def:strong}, for the Euclidean
+norm $\norm\cdot$.
+
+% =====================================================================
+\section{The gradient method}
+\label{descent:sec:method}
+% =====================================================================
+
+\subsection{A step that minimizes a model}
+
+Let $f$ be $L$-smooth and let $x\in\R^n$. All that a method knows
+about $f$ near $x$ is the value $f(x)$ and the gradient $\nabla f(x)$.
+The tangent affine function $y\mapsto f(x)+\inner{\nabla f(x)}{y-x}$
+has no minimizer unless $\nabla f(x)=0$, so it cannot say where to go.
+The descent lemma (\cref{functions:lem:descent}) gives a better model:
+for every $y\in\R^n$,
+\begin{equation}
+\label{descent:eq:model}
+  f(y)\le M_x(y),\qquad\text{where}\quad
+  M_x(y)=f(x)+\inner{\nabla f(x)}{y-x}+\frac L2\norm{y-x}^2 .
+\end{equation}
+The function $M_x$ is a paraboloid that lies above the graph of $f$ and
+touches it at $x$, where $M_x(x)=f(x)$. Its minimizer is found by
+completing the square:
+\begin{align*}
+  M_x(y)&=f(x)+\frac L2\Bigl(\norm{y-x}^2+\frac2L\inner{\nabla f(x)}{y-x}
+  \Bigr)\\
+  &=f(x)+\frac L2\,\Bigl\|y-x+\frac1L\nabla f(x)\Bigr\|^2-\frac1{2L}
+  \norm{\nabla f(x)}^2 ,
+\end{align*}
+because $\norm{u+v}^2=\norm u^2+2\inner uv+\norm v^2$ with $u=y-x$ and
+$v=\frac1L\nabla f(x)$. The square is smallest, equal to $0$, at the
+point
+\[
+  y=x-\frac1L\nabla f(x) ,
+\]
+where $M_x$ takes the value $f(x)-\frac1{2L}\norm{\nabla f(x)}^2$.
+Since $f\le M_x$, the value of $f$ at this point is at most
+$f(x)-\frac1{2L}\norm{\nabla f(x)}^2$: moving against the gradient by
+$\frac1L$ times the gradient decreases $f$, by an amount that is known
+in advance. \Cref{descent:fig:model} shows the model for a function of
+one variable.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm, height=5.6cm, xmin=-3.6, xmax=4.4, ymin=-0.95,
+    ymax=4.9, tick label style={font=\scriptsize},
+    xtick=\empty, ytick=\empty, axis x line=middle, axis y line=none,
+    axis line style={gray}]
+  % f(y) = log(1+e^y) + y^2/10, L = 9/20, x = 2.5
+  % f(2.5) = 3.20389, f'(2.5) = 1.42414, x+ = 2.5 - 1.42414/0.45 = -0.66476
+  \addplot[bookpitfall, thick, dashed, domain=-3.6:4.4, samples=81]
+    {3.20389+1.42414*(x-2.5)+0.225*(x-2.5)^2};
+  \addplot[bookaccent, very thick, domain=-3.6:4.4, samples=81]
+    {ln(1+exp(x))+0.1*x^2};
+  \addplot[bookdef, thick, domain=0.3:3.9, samples=3]
+    {3.20389+1.42414*(x-2.5)};
+  \draw[densely dotted] (axis cs:2.5,0) -- (axis cs:2.5,3.20389);
+  \draw[densely dotted] (axis cs:-0.66476,0) -- (axis cs:-0.66476,0.95036);
+  \draw[densely dotted] (axis cs:-0.66476,3.20389)
+    -- (axis cs:2.5,3.20389);
+  \draw[<->, bookexample, thick] (axis cs:-0.66476,1.0)
+    -- (axis cs:-0.66476,3.16);
+  \fill (axis cs:2.5,3.20389) circle (1.7pt);
+  \fill (axis cs:-0.66476,0.95036) circle (1.7pt);
+  \fill (axis cs:-0.66476,0.45529) circle (1.7pt);
+  \node[font=\small, anchor=north] at (axis cs:2.5,-0.08) {$x$};
+  \node[font=\small, anchor=north] at (axis cs:-0.66476,-0.08)
+    {$x-\frac1L f'(x)$};
+  \node[bookaccent, font=\small, anchor=north west] at (axis cs:3.45,3.9)
+    {$f$};
+  \node[bookpitfall, font=\small, anchor=south west] at (axis cs:-3.55,2.95)
+    {$M_x$};
+  \node[bookdef, font=\small, anchor=north west] at (axis cs:1.2,1.3)
+    {tangent};
+  \node[bookexample, font=\small, anchor=west] at (axis cs:-0.6,2.1)
+    {$\frac1{2L}f'(x)^2$};
+\end{axis}
+\end{tikzpicture}
+\caption{The model \eqref{descent:eq:model} for
+$f(y)=\log(1+e^y)+\frac1{10}y^2$ (blue), which is $L$-smooth with
+$L=\frac9{20}$, at the point $x=2.5$. The parabola $M_x$ (red, dashed)
+is above $f$ and has the same tangent at $x$ (green). Its lowest point,
+the middle one of the three black dots, is above $x-\frac1Lf'(x)$ and
+lies $\frac1{2L}f'(x)^2$ below the level $f(x)$ (orange arrow); the
+value of $f$ at $x-\frac1Lf'(x)$, the lowest black dot, is smaller
+still.}
+\label{descent:fig:model}
+\end{figure}
+
+Repeating this step gives the method of the chapter. The length of the
+step is left free in the definition, because $L$ is not always known
+and other choices are useful.
+
+\bookroom{9\baselineskip}
+\begin{definition}[Gradient method]
+\label{descent:def:gradient-method}
+Let $f:\R^n\to\R$ be differentiable. The \emph{gradient method}, or
+\emph{gradient descent}, is the iteration
+\[
+  \begin{array}{ll}
+  \textbf{Input:} & \text{a starting point }x_0\in\R^n\text{ and step
+  sizes }\eta_0,\eta_1,\eta_2,\dots>0 ;\\[2pt]
+  \textbf{For }k=0,1,2,\dots: & x_{k+1}=x_k-\eta_k\nabla f(x_k) .
+  \end{array}
+\]
+The points $x_k$ are the \emph{iterates}. The method has a
+\emph{constant step size} $\eta$ when $\eta_k=\eta$ for every $k$.
+\end{definition}
+
+If $\nabla f(x_k)=0$ for some $k$, then $x_{k+1}=x_k$, and all later
+iterates are equal to $x_k$.
+
+\bookroom{8\baselineskip}
+\begin{example}[The gradient method on a parabola]
+\label{descent:ex:parabola}
+Let $f(x)=x^2$ on $\R$, with $f'(x)=2x$ and the minimizer $0$, and
+let $x_0=4$.
+\begin{itemize}
+  \item \emph{Constant step size $\eta=\frac14$.} The iteration is
+        $x_{k+1}=x_k-\frac14\cdot2x_k=\frac12x_k$: the iterates are
+        $4,\ 2,\ 1,\ \frac12,\dots$, and $x_k=4\cdot2^{-k}$.
+  \item \emph{Step sizes $\eta_0=\frac14$, $\eta_1=\frac12$.} Then
+        $x_1=4-\frac14\cdot8=2$ and $x_2=2-\frac12\cdot4=0$: the
+        second step lands on the minimizer, where the gradient is $0$,
+        and $x_k=0$ for all $k\ge2$, whatever the later step sizes.
+\end{itemize}
+\end{example}
+
+The first result says what one step gains, for any step size.
+
+\bookroom{7\baselineskip}
+\begin{lemma}[One step of the gradient method]
+\label{descent:lem:step}
+Let $f:\R^n\to\R$ be $L$-smooth, $x\in\R^n$ and $\eta>0$. Then
+\[
+  f\bigl(x-\eta\nabla f(x)\bigr)\le f(x)-\eta\Bigl(1-\frac{L\eta}2\Bigr)
+  \norm{\nabla f(x)}^2 .
+\]
+In particular $f\bigl(x-\frac1L\nabla f(x)\bigr)\le f(x)-\frac1{2L}
+\norm{\nabla f(x)}^2$.
+\end{lemma}
+
+\begin{proof}
+Apply the upper bound of \cref{functions:lem:descent} to the points
+$x$ and $y=x-\eta\nabla f(x)$, for which $y-x=-\eta\nabla f(x)$:
+\begin{align*}
+  f(y)&\le f(x)+\inner{\nabla f(x)}{-\eta\nabla f(x)}+\frac L2
+  \norm{-\eta\nabla f(x)}^2\\
+  &=f(x)-\eta\norm{\nabla f(x)}^2+\frac{L\eta^2}2\norm{\nabla f(x)}^2
+  =f(x)-\eta\Bigl(1-\frac{L\eta}2\Bigr)\norm{\nabla f(x)}^2 .
+\end{align*}
+For $\eta=\frac1L$ the factor is $\frac1L\bigl(1-\frac12\bigr)=
+\frac1{2L}$.
+\end{proof}
+
+The factor $\eta(1-\frac{L\eta}2)$ is positive exactly when
+$0<\eta<\frac2L$. As a function of $\eta$ it is the parabola
+$\eta-\frac L2\eta^2$, whose derivative $1-L\eta$ vanishes at
+$\eta=\frac1L$: the guaranteed decrease is largest for the step size
+$\frac1L$. For functions of class $C^2$ the lemma is
+\acml{Corollary~8.25}.
+
+\bookroom{11\baselineskip}
+\begin{example}[The lemma in numbers]
+\label{descent:ex:step}
+\emph{A parabola: equality.} For $f(x)=x^2$ of
+\cref{descent:ex:parabola}, $f''=2$, so $f$ is $2$-smooth: $L=2$. At
+$x=4$: $f(x)=16$ and $f'(x)^2=64$. For $\eta=\frac14$ the new point
+is $2$, with $f(2)=4$, and the bound of the lemma is
+$16-\frac14(1-\frac14)\cdot64=16-12=4$. For $\eta=0.9$ the new point
+is $4-0.9\cdot8=-3.2$, with $f(-3.2)=10.24$, and the bound is
+$16-0.9\,(1-0.9)\cdot64=16-5.76=10.24$. The lemma holds with equality,
+because this function is equal to its model $M_x$.
+
+\emph{The logistic function: a margin.} For
+$\ell(z)=\log(1+e^z)$, which is $\frac14$-smooth
+(\cref{functions:ex:smooth}(iii)), take $x=0$: $\ell(0)=\log2\approx
+0.693$ and $\ell'(0)=\frac12$. The step $\eta=\frac1L=4$ leads to
+$0-4\cdot\frac12=-2$, where $\ell(-2)=\log(1+e^{-2})\approx0.127$.
+The lemma guarantees $\ell(-2)\le0.693-\frac1{2L}\cdot\frac14=
+0.693-0.5=0.193$: the true decrease, $0.566$, is larger than the
+guaranteed one, $0.5$.
+\end{example}
+
+\bookroom{12\baselineskip}
+\begin{pitfall}[Step sizes above $\frac2L$]
+\pagelabel{descent:pit:large-step}
+For $\eta>\frac2L$ the lemma guarantees nothing, and the method can
+diverge. Let $f(x)=\frac L2x^2$ on $\R$, an $L$-smooth function with
+the minimizer $0$. Since $f'(x)=Lx$, the gradient method with the
+constant step size $\eta$ gives
+\[
+  x_{k+1}=x_k-\eta Lx_k=(1-\eta L)x_k ,\qquad\text{so}\qquad
+  x_k=(1-\eta L)^kx_0 .
+\]
+If $\eta>\frac2L$, then $1-\eta L<-1$, and $\abs{x_k}=
+\abs{1-\eta L}^k\abs{x_0}$ tends to $+\infty$ when $x_0\ne0$: the
+iterates jump from one side of the minimizer to the other, each time
+further away. With $L=1$, $\eta=2.1$ and $x_0=1$: $x_1=-1.1$,
+$x_2=1.21$, $x_3=-1.331$, and $f(x_3)=\frac12\cdot1.331^2\approx0.886$
+is larger than $f(x_0)=0.5$. For $\eta=\frac2L$ exactly, $x_k=(-1)^k
+x_0$: the iterates neither diverge nor converge.
+\Cref{descent:fig:paths} (p.~\pageref{descent:fig:paths}) shows the
+same divergence in the plane.
+\end{pitfall}
+
+\subsection{Without convexity: small gradients}
+
+The decrease of \cref{descent:lem:step} does not use convexity. For a
+function that is only smooth and bounded below, it already forces the
+gradients along the iterates to become small, with a rate.
+
+\bookroom{12\baselineskip}
+\begin{proposition}[Gradient method for a smooth function]
+\label{descent:prop:nonconvex}
+Let $f:\R^n\to\R$ be $L$-smooth and bounded below, and let
+$f_{\inf}=\inf_{x\in\R^n}f(x)$. Let $(x_k)$ be the iterates of the
+gradient method with a constant step size $\eta\in(0,\frac2L)$, and let
+$a_\eta=\eta\bigl(1-\frac{L\eta}2\bigr)>0$. Then:
+\begin{enumerate}
+  \item $f(x_{k+1})\le f(x_k)-a_\eta\norm{\nabla f(x_k)}^2$ for every
+        $k\ge0$; in particular the values $f(x_k)$ are non-increasing;
+  \item $\sum_{i=0}^\infty\norm{\nabla f(x_i)}^2\le
+        \dfrac{f(x_0)-f_{\inf}}{a_\eta}$, and $\nabla f(x_k)\to0$;
+  \item for every $k\ge1$,
+        \[
+          \min_{0\le i<k}\norm{\nabla f(x_i)}^2\le
+          \frac{f(x_0)-f_{\inf}}{a_\eta\,k};\qquad\text{for }\eta=\frac1L
+          \text{ the bound is }\ \frac{2L\bigl(f(x_0)-f_{\inf}\bigr)}k .
+        \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The idea: each step pays for its squared gradient with a decrease of
+$f$, and the total decrease available is $f(x_0)-f_{\inf}$.
+
+\emph{Step 1: (i).} This is \cref{descent:lem:step} at the point
+$x=x_k$, for which $x_k-\eta\nabla f(x_k)=x_{k+1}$. Since
+$a_\eta>0$, the inequality gives $f(x_{k+1})\le f(x_k)$.
+
+\emph{Step 2: the sum.} Write (i) as
+$a_\eta\norm{\nabla f(x_i)}^2\le f(x_i)-f(x_{i+1})$ and add these
+inequalities for $i=0,1,\dots,k-1$. On the right, each value
+$f(x_i)$ with $1\le i\le k-1$ appears once with the sign $+$ and once
+with the sign $-$, so
+\[
+  a_\eta\sum_{i=0}^{k-1}\norm{\nabla f(x_i)}^2\le f(x_0)-f(x_k)\le
+  f(x_0)-f_{\inf} ,
+\]
+the last step because $f(x_k)\ge f_{\inf}$. Divide by $a_\eta>0$:
+\begin{equation}
+\label{descent:eq:sum-gradients}
+  \sum_{i=0}^{k-1}\norm{\nabla f(x_i)}^2\le
+  \frac{f(x_0)-f_{\inf}}{a_\eta}\qquad\text{for every }k\ge1 .
+\end{equation}
+
+\emph{Step 3: (ii).} The partial sums of the series
+$\sum_i\norm{\nabla f(x_i)}^2$, whose terms are non-negative, are
+bounded by \eqref{descent:eq:sum-gradients}; therefore the series
+converges and its sum satisfies the same bound. The general term of a
+convergent series tends to $0$, so $\norm{\nabla f(x_k)}^2\to0$.
+
+\emph{Step 4: (iii).} The smallest of the $k$ numbers
+$\norm{\nabla f(x_0)}^2,\dots,\norm{\nabla f(x_{k-1})}^2$ is at most
+their mean, which is $\frac1k$ times their sum; with
+\eqref{descent:eq:sum-gradients} this is the first bound. For
+$\eta=\frac1L$, $a_\eta=\frac1{2L}$ (\cref{descent:lem:step}) and
+$\frac1{a_\eta}=2L$.
+\end{proof}
+
+Part (iii) for $\eta=\frac1L$ and $f$ of class $C^2$ is
+\acml{Theorem~8.26}(1). The bound concerns the \emph{smallest} gradient
+met so far, not the last one: without convexity the norm of the
+gradient can increase along the iterates, as
+\cref{descent:ex:nonconvex} shows.
+
+\bookroom{17\baselineskip}
+\begin{example*}[What a small gradient does not say]
+\pagelabel{descent:ex:small-gradient}
+\Cref{descent:prop:nonconvex} promises small gradients, and nothing
+else.
+
+\emph{The iterates can stay at a point that is not a minimizer.} Let
+$f(x)=\cos x$ on $\R$, which is $1$-smooth and bounded below by $-1$.
+From $x_0=0$, where $f'(0)=-\sin0=0$, every iterate is $x_k=0$: the
+method stays at a maximizer of $f$. The proposition holds, with all
+gradients equal to $0$.
+
+\emph{The gradients can tend to $0$ while the iterates tend to
+infinity.} Let $f(x)=\log(1+e^{-x})$ on $\R$, the function
+$x\mapsto\ell(-x)$ for the logistic function $\ell$ of
+\cref{functions:ex:logistic}. It is convex and $\frac14$-smooth
+(\cref{functions:ex:smooth}(iii)), positive, and $f(x)\to0$ as
+$x\to+\infty$: so $f_{\inf}=0$, and $f$ has no minimizer. Its
+derivative is $f'(x)=-\frac1{1+e^x}<0$. The gradient method with
+$\eta=\frac1L=4$ is $x_{k+1}=x_k+\frac4{1+e^{x_k}}>x_k$: the iterates
+increase. They are not bounded: if they were, they would converge to
+some $\bar x\in\R$, and letting $k\to\infty$ in the iteration would
+give $\bar x=\bar x+\frac4{1+e^{\bar x}}$, which is impossible. So
+$x_k\to+\infty$, while $f'(x_k)\to0$ as the proposition says. From
+$x_0=0$, after $1000$ steps, $x_{1000}\approx\descentNoMinX$ and
+$\abs{f'(x_{1000})}\approx\descentNoMinG$. This is why the theorems
+that follow assume that a minimizer exists.
+\end{example*}
+
+\bookroom{36\baselineskip}
+\begin{example}[Passing near a saddle point]
+\label{descent:ex:nonconvex}
+Let $f(x)=\frac14x_1^2-\cos x_2$ on $\R^2$. Its gradient is
+$\nabla f(x)=(\frac12x_1,\sin x_2)$ and its Hessian matrix is
+$\diag(\frac12,\cos x_2)$, with eigenvalues in $[-1,1]$. For all
+$x,y\in\R^2$, $\abs{\frac12x_1-\frac12y_1}\le\abs{x_1-y_1}$ and
+$\abs{\sin x_2-\sin y_2}\le\abs{x_2-y_2}$ (the derivative $\cos$ of
+$\sin$ is bounded by $1$), so $\norm{\nabla f(x)-\nabla f(y)}\le
+\norm{x-y}$: $f$ is $1$-smooth. It is not convex, because the Hessian
+matrix at $(0,\pi)$ has the eigenvalue $\cos\pi=-1$. It is bounded
+below, with $f_{\inf}=-1$, attained at $(0,0)$. The point $(0,\pi)$,
+where the gradient vanishes, is a saddle point: $f$ increases from
+there along the first axis and decreases along the second one.
+
+Start the gradient method with $\eta=\frac1L=1$ at
+$x_0=(2,\pi-0.01)$, close to the line $x_2=\pi$. Then
+$f(x_0)-f_{\inf}\approx\descentNcGap$ and
+$\norm{\nabla f(x_0)}^2\approx\descentNcGzero$. The first coordinate
+is halved at each step, and the iterates approach the saddle point: at
+$x_{\descentNcKsaddle}\approx(\descentNcXsaddle,\descentNcYsaddle)$
+the squared norm of the gradient is only $\descentNcGsaddle$. Then the
+iterates leave along the second axis, the squared norm of the gradient
+grows again, up to $\descentNcGmax$ at $x_{\descentNcKmax}$, and
+finally the iterates converge to the minimizer $(0,0)$
+(\cref{descent:fig:nonconvex}). The bound of
+\cref{descent:prop:nonconvex}(iii) is $\frac{2\cdot1\cdot
+\descentNcGap}k=\frac6k$ up to rounding: for $k=4$ it is
+$\descentNcBoundSaddle$, and the smallest squared norm among
+$x_0,\dots,x_3$ is $\descentNcGsaddle$. The sum of all the squared
+norms is about $\descentNcSum$, below the bound $\descentNcSumBound$
+of part~(ii).
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5.2cm, xmin=-0.3, xmax=2.3, ymin=-0.4,
+    ymax=4.1, xlabel={$x_1$}, ylabel={$x_2$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    xtick={0,1,2}, ytick={0,1,2,3.14159},
+    yticklabels={$0$,$1$,$2$,$\pi$}]
+  \addplot[gray, densely dashed] coordinates {(-0.3,3.14159)
+    (2.3,3.14159)};
+  \addplot[bookaccent, thick, mark=*, mark size=1.3pt]
+    table[x=x1, y=x2] {figures/descent-nonconvex.dat};
+  \addplot[only marks, mark=square*, mark size=2.2pt, bookpitfall]
+    coordinates {(0,3.14159)};
+  \addplot[only marks, mark=triangle*, mark size=2.8pt, bookdef]
+    coordinates {(0,0)};
+  \node[font=\small, anchor=north] at (axis cs:2,3.02) {$x_0$};
+  \node[font=\small, anchor=north] at (axis cs:1,3.02) {$x_1$};
+  \node[bookpitfall, font=\small, anchor=south west]
+    at (axis cs:-0.22,3.3) {saddle point};
+  \node[bookdef, font=\small, anchor=west] at (axis cs:0.12,0.02)
+    {minimizer};
+  \node[font=\small, anchor=north west] at (axis cs:0.22,2.98) {$x_3$};
+  \node[font=\small, anchor=west] at (axis cs:0.08,1.92) {$x_7$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=7.4cm, height=5.2cm, xmin=0, xmax=16.5,
+    ymin=1e-10, ymax=3e3, xlabel={$k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={1e-9,1e-6,1e-3,1}]
+  \addplot[bookpitfall, thick, dashed]
+    table[x=k, y=bound] {figures/descent-nonconvex.dat};
+  \addplot[bookaccent, thick, mark=*, mark size=1.1pt]
+    table[x expr=\thisrow{k}-1, y=g2] {figures/descent-nonconvex.dat};
+  \addplot[bookexample, very thick, const plot]
+    table[x=k, y=best] {figures/descent-nonconvex.dat};
+  \node[bookpitfall, font=\small, anchor=south west]
+    at (axis cs:8.5,1.6) {bound $\frac6k$};
+  \node[bookaccent, font=\small, anchor=north east]
+    at (axis cs:9.4,2e-4) {$\norm{\nabla f(x_k)}^2$};
+  \node[bookexample, font=\small, anchor=south west]
+    at (axis cs:11.3,2e-4) {smallest};
+  \node[bookexample, font=\small, anchor=south west]
+    at (axis cs:11.3,1.2e-5) {so far};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{The run of \cref{descent:ex:nonconvex}. Left: the iterates
+(blue dots) start at $x_0$ near the dashed line $x_2=\pi$, approach
+the saddle point (red square), then leave it and converge to the
+minimizer (green triangle). Right, on a logarithmic scale: the squared
+norm of the gradient at $x_k$ (blue) is not monotone; the smallest
+value among $x_0,\dots,x_{k-1}$ (orange, plotted at the abscissa $k$)
+stays below the bound of \cref{descent:prop:nonconvex}(iii) (red,
+dashed).}
+\label{descent:fig:nonconvex}
+\end{figure}
+
+% =====================================================================
+\section{Smooth convex functions: the rate \texorpdfstring{$1/k$}{1/k}}
+\label{descent:sec:convex}
+% =====================================================================
+
+For a convex function a small gradient does mean a small value. If
+$\xs$ is a minimizer of $f$, the gradient inequality
+(\cref{functions:prop:differentiable}(ii)) at the points $x$ and $\xs$
+reads $f(\xs)\ge f(x)+\inner{\nabla f(x)}{\xs-x}$, that is,
+\begin{equation}
+\label{descent:eq:gap-gradient}
+  f(x)-\fs\le\inner{\nabla f(x)}{x-\xs}\le\norm{\nabla f(x)}\,
+  \norm{x-\xs} ,
+\end{equation}
+the second step by the Cauchy--Schwarz inequality. To turn this into
+a rate, one inequality does all the work: it compares the value after
+one step with the value at \emph{any} other point.
+
+\bookroom{7\baselineskip}
+\begin{lemma}[One step, compared with any point]
+\label{descent:lem:three-point}
+Let $f:\R^n\to\R$ be convex and $L$-smooth, let $y,z\in\R^n$, and let
+$y^+=y-\frac1L\nabla f(y)$. Then
+\[
+  f(y^+)\le f(z)+\inner{\nabla f(y)}{y-z}-\frac1{2L}
+  \norm{\nabla f(y)}^2
+  =f(z)+\frac L2\Bigl(\norm{y-z}^2-\norm{y^+-z}^2\Bigr) .
+\]
+\end{lemma}
+
+In words: after a gradient step from $y$, the value is at most the
+value at $z$, plus $\frac L2$ times the amount by which the step has
+brought the point closer to $z$, measured by the squared distance. If
+the step moves away from $z$, the value after the step is below
+$f(z)$.
+
+\begin{proof}
+\emph{Step 1: the inequality.} By \cref{descent:lem:step} with
+$\eta=\frac1L$, $f(y^+)\le f(y)-\frac1{2L}\norm{\nabla f(y)}^2$. By the
+gradient inequality (\cref{functions:prop:differentiable}(ii)) at the
+points $y$ and $z$, $f(z)\ge f(y)+\inner{\nabla f(y)}{z-y}$, that is,
+$f(y)\le f(z)+\inner{\nabla f(y)}{y-z}$. Putting the second inequality
+in the first:
+\[
+  f(y^+)\le f(z)+\inner{\nabla f(y)}{y-z}-\frac1{2L}
+  \norm{\nabla f(y)}^2 .
+\]
+
+\emph{Step 2: the equality.} Let $g=\nabla f(y)$, so that
+$y^+-z=(y-z)-\frac1Lg$. Expanding the square,
+\[
+  \norm{y^+-z}^2=\norm{y-z}^2-\frac2L\inner g{y-z}+\frac1{L^2}
+  \norm g^2 .
+\]
+Hence $\norm{y-z}^2-\norm{y^+-z}^2=\frac2L\inner g{y-z}-\frac1{L^2}
+\norm g^2$, and multiplying by $\frac L2$:
+\[
+  \frac L2\Bigl(\norm{y-z}^2-\norm{y^+-z}^2\Bigr)=\inner g{y-z}-
+  \frac1{2L}\norm g^2 .\qedhere
+\]
+\end{proof}
+
+\bookroom{14\baselineskip}
+\begin{example}[The lemma on a quadratic function]
+\label{descent:ex:three-point}
+Let $f(x)=x_1^2+x_1x_2+x_2^2-x_1$ on $\R^2$, with
+$\nabla f(x)=(2x_1+x_2-1,\ x_1+2x_2)$. This function is convex and
+$3$-smooth, with the minimizer $(\frac23,-\frac13)$ and the minimum
+value $-\frac13$; \cref{descent:ex:hand} below checks these facts.
+Take $L=3$ and $y=(0,0)$: $\nabla f(y)=(-1,0)$,
+$y^+=(\frac13,0)$ and $f(y^+)=\frac19-\frac13=-\frac29$.
+\begin{itemize}
+  \item \emph{Compared with $z=(1,0)$}, where $f(z)=0$: the first
+        form of the bound is $0+\inner{(-1,0)}{(-1,0)}-\frac16\cdot1=
+        \frac56$, and the second form is
+        $0+\frac32\bigl(\norm{y-z}^2-\norm{y^+-z}^2\bigr)=
+        \frac32\bigl(1-\frac49\bigr)=\frac56$. Indeed
+        $-\frac29\le\frac56$.
+  \item \emph{Compared with the minimizer $z=(\frac23,-\frac13)$},
+        where $f(z)=-\frac13$:
+        $\norm{y-z}^2=\frac59$ and
+        $\norm{y^+-z}^2=\frac19+\frac19=\frac29$, so the bound is
+        $-\frac13+\frac32\bigl(\frac59-\frac29\bigr)=
+        -\frac13+\frac12=\frac16$. Indeed $-\frac29\le\frac16$: the
+        step has brought the point closer to the minimizer, and the
+        value after the step exceeds the minimum value by at most
+        $\frac32$ times the gain in squared distance.
+\end{itemize}
+\end{example}
+
+\bookroom{7\baselineskip}
+\begin{theorem}[Gradient method for a smooth convex function]
+\label{descent:thm:convex}
+Let $f:\R^n\to\R$ be convex and $L$-smooth, and suppose that $f$ has a
+minimizer $\xs$; let $\fs=f(\xs)$ and $R=\norm{x_0-\xs}$. Let $(x_k)$
+be the iterates of the gradient method with the constant step size
+$\eta=\frac1L$. Then, for every $k\ge1$:
+\begin{enumerate}
+  \item $f(x_k)\le f(x_{k-1})$;
+  \item $\norm{x_k-\xs}\le\norm{x_{k-1}-\xs}$;
+  \item $f(x_k)-\fs\le\dfrac{LR^2}{2k}$ .
+\end{enumerate}
+\end{theorem}
+
+The bound (iii) holds for the last iterate $x_k$, for every minimizer
+$\xs$ (with $R$ the distance from $x_0$ to that minimizer), and from
+the first step on.
+
+\begin{proof}
+The idea: by \cref{descent:lem:three-point} with $z=\xs$, the gap
+$f(x_{i+1})-\fs$ is paid by a decrease of the squared distance to
+$\xs$; the squared distances telescope, and the total available is
+$R^2$.
+
+\emph{Step 1: (i).} Apply \cref{descent:lem:three-point} with
+$y=z=x_{k-1}$, so that $y^+=x_k$:
+\[
+  f(x_k)\le f(x_{k-1})+\frac L2\Bigl(0-\norm{x_k-x_{k-1}}^2\Bigr)\le
+  f(x_{k-1}) .
+\]
+
+\emph{Step 2: the gap and the distances.} Let $i\ge0$. Apply
+\cref{descent:lem:three-point} with $y=x_i$ and $z=\xs$, so that
+$y^+=x_{i+1}$ and $f(z)=\fs$:
+\begin{equation}
+\label{descent:eq:convex-step}
+  f(x_{i+1})-\fs\le\frac L2\Bigl(\norm{x_i-\xs}^2-\norm{x_{i+1}-\xs}^2
+  \Bigr) .
+\end{equation}
+
+\emph{Step 3: (ii).} The left-hand side of
+\eqref{descent:eq:convex-step} is non-negative, because $\fs$ is the
+minimum value. So $\norm{x_{i+1}-\xs}^2\le\norm{x_i-\xs}^2$; with
+$i=k-1$ this is (ii).
+
+\emph{Step 4: (iii).} Add the inequalities
+\eqref{descent:eq:convex-step} for $i=0,\dots,k-1$. On the right, each
+term $\norm{x_i-\xs}^2$ with $1\le i\le k-1$ appears once with each
+sign:
+\[
+  \sum_{i=0}^{k-1}\bigl(f(x_{i+1})-\fs\bigr)\le\frac L2\Bigl(
+  \norm{x_0-\xs}^2-\norm{x_k-\xs}^2\Bigr)\le\frac L2R^2 .
+\]
+By (i), $f(x_k)\le f(x_{i+1})$ for $i=0,\dots,k-1$, so each of the $k$
+terms of the sum is at least $f(x_k)-\fs$. Hence
+$k\bigl(f(x_k)-\fs\bigr)\le\frac L2R^2$; dividing by $k$ gives (iii).
+\end{proof}
+
+The theorem gives no rate for the distance to the minimizer. The
+iterates converge all the same.
+
+\bookroom{3\baselineskip}
+\begin{proposition}[The iterates converge to a minimizer]
+\label{descent:prop:iterates}
+Under the hypotheses of \cref{descent:thm:convex}, the sequence
+$(x_k)$ converges to a minimizer of $f$.
+\end{proposition}
+
+The limit depends on $x_0$ when $f$ has several minimizers; the
+proposition does not say that the limit is the minimizer nearest to
+$x_0$.
+
+\begin{proof}
+The idea: the sequence is bounded, so a subsequence converges; its
+limit is a minimizer because the values converge to $\fs$; and since
+the distance to \emph{any} minimizer is non-increasing, the whole
+sequence converges to that limit.
+
+\emph{Step 1: a convergent subsequence.} By
+\cref{descent:thm:convex}(ii), $\norm{x_k-\xs}\le R$ for every $k$:
+the sequence $(x_k)$ is bounded. Therefore, by the Bolzano--Weierstrass
+theorem (\acml{Theorem~4.17}), there are indices $k_1<k_2<\cdots$ and
+a point $\bar x\in\R^n$ with $x_{k_j}\to\bar x$ as $j\to\infty$.
+
+\emph{Step 2: $\bar x$ is a minimizer.} The function $f$ is
+differentiable, hence continuous, so $f(x_{k_j})\to f(\bar x)$. By
+\cref{descent:thm:convex}(iii), $0\le f(x_{k_j})-\fs\le
+\frac{LR^2}{2k_j}\to0$. Hence $f(\bar x)=\fs$.
+
+\emph{Step 3: the whole sequence converges.} Since $\bar x$ is a
+minimizer of $f$, \cref{descent:thm:convex}(ii) applies with $\bar x$
+in the place of $\xs$: the sequence of numbers
+$\delta_k=\norm{x_k-\bar x}$ is non-increasing. It is bounded below by
+$0$, so it converges to some $\delta\ge0$. Its subsequence
+$\delta_{k_j}=\norm{x_{k_j}-\bar x}$ tends to $0$ by Step~1, and a
+subsequence of a convergent sequence has the same limit; so
+$\delta=0$, that is, $x_k\to\bar x$.
+\end{proof}
+
+\bookroom{39\baselineskip}
+\begin{example}[Three steps by hand]
+\label{descent:ex:hand}
+Let $f(x)=x_1^2+x_1x_2+x_2^2-x_1$ on $\R^2$, that is,
+$f(x)=\frac12x\tp Qx-\inner bx$ with
+$Q=\bigl(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\bigr)$ and
+$b=(1,0)$. The eigenvalues of $Q$ are $1$ and $3$, so $f$ is convex and
+$3$-smooth (\cref{functions:ex:smooth}(i)): $L=3$. The gradient is
+$\nabla f(x)=Qx-b=(2x_1+x_2-1,\ x_1+2x_2)$. It vanishes at
+$\xs=(\frac23,-\frac13)$: indeed $\frac43-\frac13-1=0$ and
+$\frac23-\frac23=0$. So $\xs$ is the minimizer
+(\cref{functions:thm:local-global}(iv)), and
+$\fs=\frac49-\frac29+\frac19-\frac23=-\frac13$.
+
+Start at $x_0=(0,0)$, with $R^2=\frac49+\frac19=\frac59$, and use
+$\eta=\frac13$:
+\begin{align*}
+  \nabla f(x_0)&=(-1,0), & x_1&=(0,0)-\tfrac13(-1,0)=(\tfrac13,0),\\
+  \nabla f(x_1)&=(-\tfrac13,\tfrac13), &
+  x_2&=(\tfrac13,0)-\tfrac13(-\tfrac13,\tfrac13)=(\tfrac49,-\tfrac19),\\
+  \nabla f(x_2)&=(-\tfrac29,\tfrac29), &
+  x_3&=(\tfrac49,-\tfrac19)-\tfrac13(-\tfrac29,\tfrac29)=
+  (\tfrac{14}{27},-\tfrac5{27}) .
+\end{align*}
+The values are $f(x_1)=\frac19-\frac13=-\frac29$,
+$f(x_2)=\frac{16}{81}-\frac4{81}+\frac1{81}-\frac49=-\frac{23}{81}$
+and $f(x_3)=\frac{196-70+25}{729}-\frac{14}{27}=-\frac{227}{729}$. The
+table compares the gaps with the bound
+$\frac{LR^2}{2k}=\frac{3\cdot5/9}{2k}=\frac5{6k}$ of
+\cref{descent:thm:convex}, and lists the squared distances to $\xs$,
+which decrease as part~(ii) says.
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$k$ & $f(x_k)-\fs$ & bound $\frac5{6k}$ & $\norm{x_k-\xs}^2$\\
+\midrule
+$0$ & $\frac13\approx0.333$ & & $\frac59\approx0.556$\\[2pt]
+$1$ & $\descentHandGapOne\approx0.111$ & $\frac56\approx0.833$ &
+  $\descentHandDistOne\approx0.222$\\[2pt]
+$2$ & $\descentHandGapTwo\approx0.049$ & $\frac5{12}\approx0.417$ &
+  $\descentHandDistTwo\approx0.099$\\[2pt]
+$3$ & $\descentHandGapThree\approx0.022$ & $\frac5{18}\approx0.278$ &
+  $\frac{32}{729}\approx0.044$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The bound holds with a wide margin: this function is also strongly
+convex, and \cref{descent:sec:strong} explains the factor $\frac49$
+between consecutive gaps. \Cref{descent:fig:hand} shows the iterates.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=6.6, >=Stealth]
+  \coordinate (xs) at (0.66667,-0.33333);
+  % level sets f - fs = c: semi-axes sqrt(2c) along (1,-1), sqrt(2c/3)
+  % along (1,1); c = 1/3, 1/9, 4/81, 16/729
+  \begin{scope}
+    \clip (-0.14,-0.62) rectangle (1.06,0.14);
+    \foreach \c in {0.33333,0.11111,0.04938,0.02195}
+      \draw[bookaccent!55, rotate around={-45:(xs)}] (xs)
+        ellipse ({sqrt(2*\c)} and {sqrt(2*\c/3)});
+    \draw[bookdef, dashed] (xs) circle (0.74536);
+    \draw[bookdef, dashed] (xs) circle (0.47140);
+  \end{scope}
+  \draw[->, gray] (-0.14,0) -- (1.1,0) node[right, black] {$x_1$};
+  \draw[->, gray] (0,-0.62) -- (0,0.17) node[above, black] {$x_2$};
+  \draw[bookpitfall, thick, ->] (0,0) -- (0.3333,0);
+  \draw[bookpitfall, thick, ->] (0.3333,0) -- (0.4444,-0.1111);
+  \draw[bookpitfall, thick, ->] (0.4444,-0.1111) -- (0.5185,-0.1852);
+  \foreach \p in {(0,0),(0.3333,0),(0.4444,-0.1111),(0.5185,-0.1852)}
+    \fill \p circle (0.22pt);
+  \fill[bookdef] (xs) circle (0.25pt);
+  \node[above left, font=\small] at (-0.005,0) {$x_0$};
+  \node[above, font=\small] at (0.3333,0.005) {$x_1$};
+  \node[below left, font=\small] at (0.428,-0.118) {$x_2$};
+  \node[right, font=\small] at (0.53,-0.172) {$x_3$};
+  \node[below right, font=\small, bookdef] at (0.67,-0.335) {$\xs$};
+\end{tikzpicture}
+\caption{The run of \cref{descent:ex:hand}: the iterates $x_0,\dots,x_3$
+(red arrows) and the minimizer $\xs$ (green dot). The blue ellipses are
+the level sets of $f$ through the four iterates; each iterate is on a
+smaller one (part~(i) of \cref{descent:thm:convex}). The dashed green
+circles are centred at $\xs$ and pass through $x_0$ and $x_1$: the
+later iterates are inside both (part~(ii)).}
+\label{descent:fig:hand}
+\end{figure}
+
+\bookroom{7\baselineskip}
+\begin{example}[The limit depends on the starting point]
+\label{descent:ex:iterates}
+Let $f(x)=\frac12x_1^2$ on $\R^2$, a convex $1$-smooth function with
+$\nabla f(x)=(x_1,0)$. Its minimizers are the points of the second
+axis, $\{x:x_1=0\}$. The gradient method with $\eta=\frac1L=1$ gives
+$x_1=x_0-(x_{0,1},0)=(0,x_{0,2})$, where $x_{0,1}$ and $x_{0,2}$ are
+the coordinates of $x_0$, and then stays there. From $x_0=(3,2)$ the
+limit is the minimizer $(0,2)$; from $x_0=(3,-5)$ it is the minimizer
+$(0,-5)$. With $\eta=\frac12$ the iterates are
+$x_k=(3\cdot2^{-k},2)$: they never reach a minimizer, and converge to
+$(0,2)$.
+\end{example}
+
+The next example is the model problem of the chapter: a function that
+is not quadratic, whose minimizer has no formula.
+
+\bookroom{35\baselineskip}
+\begin{example}[Logistic regression]
+\label{descent:ex:logistic}
+Let $a_1,\dots,a_N\in\R^n$ be data points with labels
+$y_1,\dots,y_N\in\{-1,1\}$, and let
+\[
+  F(w)=\frac1N\sum_{i=1}^N\log\bigl(1+e^{-y_i\inner{a_i}w}\bigr)
+  \qquad(w\in\R^n) ,
+\]
+the objective of the box ``Convex losses, ridge and the two
+constants'' of \cref{ch:functions} with $\lambda=0$. That box shows
+that $F$ is convex and $L$-smooth with
+$L=\frac1{4N}\lambda_{\max}(A\tp A)$, where $A$ is the matrix with
+rows $a_i\tp$. The data used here are $N=\descentLogN$ points in
+dimension $n=\descentLogDim$, drawn at random by the script
+\texttt{tools/descent\_data.py}, with labels that no vector $w$
+separates; for these data $L\approx\descentLogL$. The script computes a
+point $\xs$ where $\nabla F$ vanishes by Newton's method
+(\acml{Corollary~9.16}); since $F$ is convex, $\xs$ is a minimizer
+(\cref{functions:thm:local-global}(iv)), and
+$\fs=F(\xs)\approx\descentLogFstar$.
+
+The gradient method starts at $x_0=0$, where
+$F(x_0)=\log2\approx\descentLogFzero$, with
+$R=\norm{x_0-\xs}\approx\descentLogR$, and uses $\eta=\frac1L$. After
+$10$ steps the gap $F(x_k)-\fs$ is $\descentLogGdTen$, and after $100$
+steps $\descentLogGdHundred$; the bound $\frac{LR^2}{2k}$ of
+\cref{descent:thm:convex} is $\descentLogBoundGdTen$ and
+$\descentLogBoundGdHundred$. \Cref{descent:fig:logistic} shows the
+whole run. The distance to the minimizer decreases, as part~(ii) says,
+but slowly: $\norm{x_k-\xs}/R$ is $\descentLogDistTen$ after $10$
+steps and $\descentLogDistHundred$ after $100$.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{loglogaxis}[width=7.4cm, height=5.6cm, xmin=1, xmax=300,
+    ymin=1e-5, ymax=60, xlabel={$k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={1e-4,1e-2,1}]
+  \addplot[bookpitfall, thick, dashed]
+    table[x=k, y=bgd] {figures/descent-logistic.dat};
+  \addplot[bookaccent, very thick]
+    table[x=k, y=gd] {figures/descent-logistic.dat};
+  \node[bookpitfall, font=\small, anchor=south west]
+    at (axis cs:4.5,1.1) {bound $\frac{LR^2}{2k}$};
+  \node[bookaccent, font=\small, anchor=north east]
+    at (axis cs:24,7e-3) {$F(x_k)-\fs$};
+\end{loglogaxis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5.6cm, xmin=0, xmax=300,
+    ymin=0, ymax=1.05, xlabel={$k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={0,0.5,1}]
+  \addplot[bookdef, very thick]
+    table[x=k, y=dgd] {figures/descent-logistic.dat};
+  \node[bookdef, font=\small, anchor=south west]
+    at (axis cs:60,0.3) {$\norm{x_k-\xs}/R$};
+\end{axis}
+\end{tikzpicture}
+\caption{Gradient method with $\eta=\frac1L$ on the logistic
+regression problem of \cref{descent:ex:logistic}. Left, on logarithmic
+scales: the gap $F(x_k)-\fs$ (blue) and the bound of
+\cref{descent:thm:convex}(iii) (red, dashed). Right: the distance to
+the minimizer divided by $R$ (green), which is non-increasing
+(\cref{descent:thm:convex}(ii)).}
+\label{descent:fig:logistic}
+\end{figure}
+
+
+\bookroom{14\baselineskip}
+\begin{pitfall}[The rate $\frac1k$ does not bound the distance to the
+minimizer]
+\pagelabel{descent:pit:distance}
+\Cref{descent:thm:convex} bounds the gap $f(x_k)-\fs$. About the
+distance $\norm{x_k-\xs}$ it only says that the distance does not
+increase, and no bound of the form $\norm{x_k-\xs}\le c_kR$ with
+$c_k<1$ can hold for all convex $L$-smooth functions. Let
+$0<\lambda\le L$ and $f(x)=\frac\lambda2x^2$ on $\R$, which is convex
+and $L$-smooth, with $\xs=0$. The gradient method with $\eta=\frac1L$
+gives $x_k=(1-\frac\lambda L)^kx_0$
+(as in the pitfall ``Step sizes above $\frac2L$'',
+p.~\pageref{descent:pit:large-step}), so
+\[
+  \frac{\abs{x_k-\xs}}R=\Bigl(1-\frac\lambda L\Bigr)^k ,
+\]
+and for a fixed $k$ this ratio is as close to $1$ as one wishes when
+$\lambda$ is small. With $L=1$, $\lambda=0.001$, $x_0=1$ and $k=100$:
+$x_{100}=0.999^{100}\approx\descentSlowX$, so $90\%$ of the distance
+remains, while the gap $\frac\lambda2x_{100}^2\approx\descentSlowGap$
+is far below the bound $\frac{LR^2}{2k}=\descentSlowBound$. A flat
+function has a small gap far from its minimizer. A rate for the
+distance needs strong convexity (\cref{descent:sec:strong}); and
+\cref{descent:thm:lower-convex} shows that this is not a weakness of
+the gradient method alone.
+\end{pitfall}
+
+% =====================================================================
+\section{Strongly convex functions: a linear rate}
+\label{descent:sec:strong}
+% =====================================================================
+
+When $f$ is also $m$-strongly convex, the error is multiplied at each
+step by a factor smaller than $1$. Such a rate is called
+\emph{linear}, or \emph{geometric}: on a logarithmic scale the error
+decreases along a straight line. The setting is the one of the end of
+\cref{functions:sec:smooth}: $f$ is differentiable, $m$-strongly
+convex and $L$-smooth, with $0<m\le L$, and $\kappa=\frac Lm\ge1$ is
+its condition number. Such a function is continuous, hence closed and
+proper; therefore, by \cref{functions:thm:strong-min}, $f$ has
+exactly one minimizer $\xs$.
+
+\subsection{Three inequalities}
+
+The proofs use three consequences of the two hypotheses. The first one
+sharpens both the monotonicity of the gradient
+(\cref{functions:prop:strong-differentiable}(ii)) and its cocoercivity
+(\cref{functions:thm:smooth}(iv)); it is
+\cref{functions:exr:strong-smooth} of \cref{ch:functions}, proved here
+because the main theorem rests on it.
+
+\bookroom{6\baselineskip}
+\begin{lemma}[Monotonicity with both constants]
+\label{descent:lem:coercive}
+Let $f:\R^n\to\R$ be differentiable, $m$-strongly convex and
+$L$-smooth, with $0<m\le L$. For all $x,y\in\R^n$,
+\[
+  \inner{\nabla f(x)-\nabla f(y)}{x-y}\ge\frac{mL}{m+L}\norm{x-y}^2+
+  \frac1{m+L}\norm{\nabla f(x)-\nabla f(y)}^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+The idea: subtract from $f$ the quadratic function
+$\frac m2\norm\cdot^2$. What is left is convex and smooth with the
+smaller constant $L-m$, and its cocoercivity is the claim.
+
+Let $\Delta_x=x-y$ and $\Delta_g=\nabla f(x)-\nabla f(y)$.
+
+\emph{Step 1: the case $m=L$.} By
+\cref{functions:prop:strong-differentiable}(ii),
+$\inner{\Delta_g}{\Delta_x}\ge m\norm{\Delta_x}^2$, and by
+\cref{functions:thm:smooth}(iv),
+$\inner{\Delta_g}{\Delta_x}\ge\frac1L\norm{\Delta_g}^2$. Half the sum
+of these two inequalities is
+\[
+  \inner{\Delta_g}{\Delta_x}\ge\frac m2\norm{\Delta_x}^2+\frac1{2L}
+  \norm{\Delta_g}^2 .
+\]
+When $m=L$, $\frac{mL}{m+L}=\frac{m\cdot m}{2m}=\frac m2$ and
+$\frac1{m+L}=\frac1{2L}$: this is the claim.
+
+\emph{Step 2: the function $\tilde f$.} Let $m<L$ and
+$\tilde f(x)=f(x)-\frac m2\norm x^2$. By \cref{functions:prop:strong},
+$\tilde f$ is convex. It is differentiable, with
+$\nabla\tilde f(x)=\nabla f(x)-mx$. For all $x,y\in\R^n$, using
+$\frac m2\norm y^2-\frac m2\norm x^2-m\inner x{y-x}=
+\frac m2\norm{y-x}^2$ (expand the square $\norm{y-x}^2=\norm y^2-
+2\inner xy+\norm x^2$),
+\begin{align*}
+  \tilde f(y)-\tilde f(x)-\inner{\nabla\tilde f(x)}{y-x}
+  &=f(y)-f(x)-\inner{\nabla f(x)}{y-x}-\frac m2\norm{y-x}^2\\
+  &\le\frac L2\norm{y-x}^2-\frac m2\norm{y-x}^2=\frac{L-m}2
+  \norm{y-x}^2 ,
+\end{align*}
+by \cref{functions:lem:descent} for $f$. So $\tilde f$ is convex,
+differentiable, and satisfies statement~(ii) of
+\cref{functions:thm:smooth} with the constant $L-m>0$; therefore, by
+that theorem, $\tilde f$ satisfies statement~(iv) with the same
+constant:
+\[
+  \inner{\nabla\tilde f(x)-\nabla\tilde f(y)}{x-y}\ge\frac1{L-m}
+  \norm{\nabla\tilde f(x)-\nabla\tilde f(y)}^2 .
+\]
+
+\emph{Step 3: back to $f$.} Since
+$\nabla\tilde f(x)-\nabla\tilde f(y)=\Delta_g-m\Delta_x$, the last
+inequality reads
+\[
+  \inner{\Delta_g-m\Delta_x}{\Delta_x}\ge\frac1{L-m}
+  \norm{\Delta_g-m\Delta_x}^2 .
+\]
+Multiply by $L-m>0$ and expand both sides:
+\[
+  (L-m)\inner{\Delta_g}{\Delta_x}-m(L-m)\norm{\Delta_x}^2\ge
+  \norm{\Delta_g}^2-2m\inner{\Delta_g}{\Delta_x}+m^2\norm{\Delta_x}^2 .
+\]
+Move the terms with $\inner{\Delta_g}{\Delta_x}$ to the left and the
+others to the right. On the left: $(L-m+2m)
+\inner{\Delta_g}{\Delta_x}=(L+m)\inner{\Delta_g}{\Delta_x}$. On the
+right: $\norm{\Delta_g}^2+\bigl(m^2+m(L-m)\bigr)\norm{\Delta_x}^2=
+\norm{\Delta_g}^2+mL\norm{\Delta_x}^2$. Dividing by $L+m$ gives the
+claim.
+\end{proof}
+
+\bookroom{10\baselineskip}
+\begin{example}[The lemma in numbers]
+\label{descent:ex:coercive}
+\emph{One variable.} Let $f(x)=x^2$ on $\R$. Since $f''=2$, $f$ is
+$m$-strongly convex for every $m\le2$ and $L$-smooth for every
+$L\ge2$; take $m=1$ and $L=3$. For $x=1$ and $y=0$:
+$(f'(x)-f'(y))(x-y)=2$, and the right-hand side of the lemma is
+$\frac{1\cdot3}4\cdot1+\frac14\cdot2^2=\frac34+1=\frac74$. Indeed
+$2\ge\frac74$. With the exact constants $m=L=2$ the right-hand side
+is $\frac44\cdot1+\frac14\cdot4=2$: an equality.
+
+\emph{Two variables.} Let $f(x)=\frac12x\tp Qx$ with
+$Q=\bigl(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\bigr)$,
+whose eigenvalues are $m=1$ and $L=3$. For $x=(1,0)$ and $y=(0,0)$:
+$\nabla f(x)-\nabla f(y)=Qx=(2,1)$, the left-hand side is
+$\inner{(2,1)}{(1,0)}=2$, and the right-hand side is
+$\frac34\cdot1+\frac14\cdot5=2$. Monotonicity alone gives only
+$2\ge m\norm{x-y}^2=1$, and cocoercivity alone only
+$2\ge\frac1L\norm{Qx}^2=\frac53$.
+\end{example}
+
+\bookroom{7\baselineskip}
+\begin{lemma}[The gradient measures the distance and the gap]
+\label{descent:lem:gradient-bounds}
+Let $f:\R^n\to\R$ be differentiable, $m$-strongly convex and
+$L$-smooth, with minimizer $\xs$ and minimum value $\fs$. For every
+$x\in\R^n$:
+\begin{enumerate}
+  \item $m\norm{x-\xs}\le\norm{\nabla f(x)}\le L\norm{x-\xs}$;
+  \item $\dfrac m2\norm{x-\xs}^2\le f(x)-\fs\le\dfrac L2
+        \norm{x-\xs}^2$;
+  \item $\norm{\nabla f(x)}^2\ge2m\bigl(f(x)-\fs\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\xs$ is a minimizer of the differentiable function $f$,
+$\nabla f(\xs)=0$ (\cref{functions:thm:local-global}(iv)).
+
+(i) By \cref{functions:prop:strong-differentiable}(ii) for the points
+$\xs$ and $x$, then the Cauchy--Schwarz inequality,
+\[
+  m\norm{x-\xs}^2\le\inner{\nabla f(x)-\nabla f(\xs)}{x-\xs}=
+  \inner{\nabla f(x)}{x-\xs}\le\norm{\nabla f(x)}\,\norm{x-\xs} .
+\]
+If $x\ne\xs$, divide by $\norm{x-\xs}>0$; if $x=\xs$, the inequality
+$m\norm{x-\xs}\le\norm{\nabla f(x)}$ reads $0\le0$. The second
+inequality is the Lipschitz condition of
+\cref{functions:def:smooth}: $\norm{\nabla f(x)}=
+\norm{\nabla f(x)-\nabla f(\xs)}\le L\norm{x-\xs}$.
+
+(ii) The first inequality is \cref{functions:thm:strong-min}. The
+second is \cref{functions:lem:descent} at the points $\xs$ and $x$:
+$f(x)-f(\xs)-\inner{\nabla f(\xs)}{x-\xs}\le\frac L2\norm{x-\xs}^2$,
+where $\nabla f(\xs)=0$.
+
+(iii) Let $g=\nabla f(x)$ and $v=\xs-x$. By
+\cref{functions:prop:strong-differentiable}(i) for the points $x$
+and $\xs$,
+\[
+  \fs\ge f(x)+\inner gv+\frac m2\norm v^2 .
+\]
+Completing the square, $\inner gv+\frac m2\norm v^2=\frac m2
+\norm{v+\frac1mg}^2-\frac1{2m}\norm g^2\ge-\frac1{2m}\norm g^2$. So
+$\fs\ge f(x)-\frac1{2m}\norm g^2$, that is,
+$\norm g^2\ge2m(f(x)-\fs)$.
+\end{proof}
+
+\bookroom{14\baselineskip}
+\begin{example}[The three bounds at one point]
+\label{descent:ex:gradient-bounds}
+For $f(x)=x_1^2+x_1x_2+x_2^2-x_1$ of \cref{descent:ex:hand}:
+$m=1$, $L=3$, $\xs=(\frac23,-\frac13)$ and $\fs=-\frac13$. At
+$x=(0,0)$: $\norm{x-\xs}=\frac{\sqrt5}3\approx0.745$,
+$\norm{\nabla f(x)}=\norm{(-1,0)}=1$ and $f(x)-\fs=\frac13$.
+\begin{itemize}
+  \item (i) $1\cdot0.745\le1\le3\cdot0.745=2.236$;
+  \item (ii) $\frac12\cdot\frac59\approx0.278\le\frac13\le
+        \frac32\cdot\frac59\approx0.833$;
+  \item (iii) $1\ge2\cdot1\cdot\frac13\approx0.667$.
+\end{itemize}
+Without strong convexity none of the lower bounds survives: for
+$f(x)=\frac12x_1^2$ on $\R^2$ and the minimizer $\xs=(0,0)$, the point
+$x=(0,1)$ has $\nabla f(x)=0$ and $f(x)-\fs=0$ at the distance $1$
+from $\xs$.
+\end{example}
+
+\bookroom{16\baselineskip}
+\subsection{The rate}
+
+\begin{theorem}[Gradient method for a smooth strongly convex function]
+\label{descent:thm:strong}
+Let $f:\R^n\to\R$ be differentiable, $m$-strongly convex and
+$L$-smooth, with $0<m\le L$ and $\kappa=\frac Lm$; let $\xs$ be its
+minimizer, $\fs=f(\xs)$ and $R=\norm{x_0-\xs}$. Let $(x_k)$ be the
+iterates of the gradient method with a constant step size
+$\eta\in(0,\frac2L)$, and let
+\[
+  r(\eta)=\max\bigl\{\abs{1-\eta m},\ \abs{1-\eta L}\bigr\} .
+\]
+Then $r(\eta)<1$ and, for every $k\ge0$:
+\begin{enumerate}
+  \item \emph{distance:} $\norm{x_k-\xs}\le r(\eta)^kR$;
+  \item \emph{values:} $f(x_k)-\fs\le\dfrac L2\,r(\eta)^{2k}R^2$;
+  \item for $\eta=\frac1L$: $r(\eta)=1-\frac1\kappa$, and moreover
+        $f(x_k)-\fs\le\bigl(1-\frac1\kappa\bigr)^k
+        \bigl(f(x_0)-\fs\bigr)$;
+  \item the factor $r(\eta)$ is smallest for $\eta=\frac2{m+L}$, where
+        $r(\eta)=\dfrac{L-m}{L+m}=\dfrac{\kappa-1}{\kappa+1}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The idea: expand the squared distance after one step. The cross term
+is bounded by \cref{descent:lem:coercive}, and what remains is a
+multiple of $\norm{\nabla f(x)}^2$ whose sign depends on $\eta$; in
+each case one of the two bounds of
+\cref{descent:lem:gradient-bounds}(i) finishes.
+
+\emph{Step 1: $r(\eta)<1$.} From $0<\eta<\frac2L$ and $0<m\le L$:
+$0<\eta m\le\eta L<2$, so $-1<1-\eta L\le1-\eta m<1$. Both numbers
+$1-\eta m$ and $1-\eta L$ lie in $(-1,1)$, so their absolute values
+are smaller than $1$.
+
+\emph{Step 2: one step.} Let $x\in\R^n$, $g=\nabla f(x)$,
+$x^+=x-\eta g$ and $e=x-\xs$. We prove
+\begin{equation}
+\label{descent:eq:contraction}
+  \norm{x^+-\xs}\le r(\eta)\norm{x-\xs} .
+\end{equation}
+Since $x^+-\xs=e-\eta g$,
+\[
+  \norm{x^+-\xs}^2=\norm e^2-2\eta\inner ge+\eta^2\norm g^2 .
+\]
+By \cref{descent:lem:coercive} for the points $x$ and $\xs$, where
+$\nabla f(\xs)=0$: $\inner ge\ge\frac{mL}{m+L}\norm e^2+\frac1{m+L}
+\norm g^2$. Since $-2\eta<0$,
+\begin{equation}
+\label{descent:eq:one-step-strong}
+  \norm{x^+-\xs}^2\le\Bigl(1-\frac{2\eta mL}{m+L}\Bigr)\norm e^2+
+  \eta\Bigl(\eta-\frac2{m+L}\Bigr)\norm g^2 .
+\end{equation}
+
+\emph{Case $\eta\le\frac2{m+L}$.} The coefficient of $\norm g^2$ is
+non-positive, so $\norm g^2$ may be replaced by the smaller number
+$m^2\norm e^2$ (\cref{descent:lem:gradient-bounds}(i)):
+\begin{align*}
+  \norm{x^+-\xs}^2&\le\Bigl(1-\frac{2\eta mL}{m+L}+\eta^2m^2-
+  \frac{2\eta m^2}{m+L}\Bigr)\norm e^2\\
+  &=\Bigl(1-\frac{2\eta m(L+m)}{m+L}+\eta^2m^2\Bigr)\norm e^2
+  =(1-\eta m)^2\norm e^2 .
+\end{align*}
+In this case $\eta(m+L)\le2$, so $1-\eta m\ge\eta L-1$; and
+$1-\eta m\ge1-\eta L$ because $m\le L$. Hence
+$1-\eta m\ge\abs{1-\eta L}\ge0$, so $r(\eta)=1-\eta m$, and taking
+square roots gives \eqref{descent:eq:contraction}.
+
+\emph{Case $\eta\ge\frac2{m+L}$.} The coefficient of $\norm g^2$ is
+non-negative, so $\norm g^2$ may be replaced by the larger number
+$L^2\norm e^2$ (\cref{descent:lem:gradient-bounds}(i)):
+\begin{align*}
+  \norm{x^+-\xs}^2&\le\Bigl(1-\frac{2\eta mL}{m+L}+\eta^2L^2-
+  \frac{2\eta L^2}{m+L}\Bigr)\norm e^2\\
+  &=\Bigl(1-\frac{2\eta L(m+L)}{m+L}+\eta^2L^2\Bigr)\norm e^2
+  =(1-\eta L)^2\norm e^2 .
+\end{align*}
+In this case $\eta(m+L)\ge2$, so $\eta L-1\ge1-\eta m$; and
+$\eta L-1\ge\eta m-1$. Hence $\eta L-1\ge\abs{1-\eta m}\ge0$, so
+$r(\eta)=\eta L-1=\abs{1-\eta L}$, and taking square roots gives
+\eqref{descent:eq:contraction}.
+
+\emph{Step 3: (i) and (ii).} By \eqref{descent:eq:contraction} at
+$x=x_i$, $\norm{x_{i+1}-\xs}\le r(\eta)\norm{x_i-\xs}$ for every
+$i\ge0$; applying this $k$ times from $x_0$ gives (i). Then (ii)
+follows from \cref{descent:lem:gradient-bounds}(ii):
+$f(x_k)-\fs\le\frac L2\norm{x_k-\xs}^2\le\frac L2r(\eta)^{2k}R^2$.
+
+\emph{Step 4: (iii).} For $\eta=\frac1L$: $1-\eta L=0$ and
+$1-\eta m=1-\frac mL=1-\frac1\kappa\ge0$, so
+$r(\eta)=1-\frac1\kappa$. For the values, \cref{descent:lem:step}
+with $\eta=\frac1L$ at $x=x_i$, then
+\cref{descent:lem:gradient-bounds}(iii), give
+\begin{align*}
+  f(x_{i+1})-\fs&\le f(x_i)-\fs-\frac1{2L}\norm{\nabla f(x_i)}^2\\
+  &\le f(x_i)-\fs-\frac{2m}{2L}\bigl(f(x_i)-\fs\bigr)
+  =\Bigl(1-\frac mL\Bigr)\bigl(f(x_i)-\fs\bigr) .
+\end{align*}
+Applying this $k$ times from $x_0$ gives the bound.
+
+\emph{Step 5: (iv).} By Step~2, $r(\eta)=1-\eta m$ for
+$0<\eta\le\frac2{m+L}$, a decreasing function of $\eta$, and
+$r(\eta)=\eta L-1$ for $\frac2{m+L}\le\eta<\frac2L$, an increasing
+function of $\eta$. So $r$ is smallest at $\eta=\frac2{m+L}$, where
+$r(\eta)=1-\frac{2m}{m+L}=\frac{L-m}{L+m}$; dividing the numerator and
+the denominator by $m$ gives $\frac{\kappa-1}{\kappa+1}$.
+\end{proof}
+
+\Cref{descent:fig:factor} shows the factor $r(\eta)$ as a function of
+the step size.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm, height=5.6cm, xmin=0, xmax=0.245, ymin=0,
+    ymax=1.3, xlabel={$\eta$}, tick label style={font=\scriptsize},
+    label style={font=\small},
+    xtick={0,0.1111,0.2,0.2222},
+    xticklabels={$0$,$\frac1L$,$\frac2{m+L}\ \ $,$\ \ \ \frac2L$},
+    ytick={0,0.8,1},
+    yticklabels={$0$,$0.8$,$1$}]
+  \addplot[bookdef, thick, dashed, domain=0:0.245, samples=3]
+    {abs(1-x)};
+  \addplot[bookexample, thick, dashed, domain=0:0.245, samples=99]
+    {abs(1-9*x)};
+  \addplot[bookaccent, very thick, domain=0:0.2, samples=3] {1-x};
+  \addplot[bookaccent, very thick, domain=0.2:0.245, samples=3] {9*x-1};
+  \addplot[gray, densely dotted] coordinates {(0.2,0) (0.2,0.8)
+    (0,0.8)};
+  \addplot[gray, densely dotted] coordinates {(0.1111,0)
+    (0.1111,0.8889)};
+  \addplot[gray, densely dotted] coordinates {(0.2222,0) (0.2222,1)
+    (0,1)};
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates
+    {(0.2,0.8) (0.1111,0.8889) (0.2222,1)};
+  \node[bookdef, font=\small, anchor=south west] at (axis cs:0.012,1.02)
+    {$\abs{1-\eta m}$};
+  \node[bookexample, font=\small, anchor=west] at (axis cs:0.068,0.53)
+    {$\abs{1-\eta L}$};
+  \node[bookaccent, font=\small, anchor=north east]
+    at (axis cs:0.17,0.79) {$r(\eta)$};
+\end{axis}
+\end{tikzpicture}
+\caption{The factor $r(\eta)$ of \cref{descent:thm:strong} for $m=1$
+and $L=9$ (blue): the larger of $\abs{1-\eta m}$ (green, dashed) and
+$\abs{1-\eta L}$ (orange, dashed). It equals $\frac89\approx0.889$ at
+$\eta=\frac1L$, is smallest at $\eta=\frac2{m+L}=0.2$, where it equals
+$\frac{L-m}{L+m}=0.8$, and reaches $1$ at $\eta=\frac2L$.}
+\label{descent:fig:factor}
+\end{figure}
+
+\bookroom{9\baselineskip}
+\begin{remark}[Relation with \emph{Advanced Calculus for Machine
+Learning}]
+\label{descent:rem:calculus}
+For functions of class $C^2$, part~(i) of \cref{descent:thm:strong}
+is \acml{Theorem~9.11}, proved there by bounding the eigenvalues
+$1-\eta\lambda$ of the differential of the map
+$x\mapsto x-\eta\nabla f(x)$, and the second statement of part~(iii)
+is \acml{Theorem~8.26}(2); for quadratic functions, part~(i) is
+\acml{Theorem~5.16}, which also shows that the factor $r(\eta)$ cannot
+be improved. The proof above uses no second derivative. It covers, for
+example, $f(x)=H(x)+\frac12x^2$ on $\R$, where $H$ is the Huber
+function of \cref{functions:ex:huber}: this function is $1$-strongly
+convex (\cref{functions:prop:strong}) and $2$-smooth, since
+$f'(x)=H'(x)+x$ is the sum of two functions that are Lipschitz with
+the constant $1$; but $f'$ has no derivative at $\pm1$.
+\end{remark}
+
+\emph{How many steps.} To divide the distance to the minimizer by
+$\frac1\eps$, where $0<\eps<1$, it is enough that
+$r(\eta)^k\le\eps$. For $\eta=\frac1L$, where
+$r(\eta)=1-\frac1\kappa$: since $\log(1-u)\le-u$ for $0\le u<1$, we
+have $(1-\frac1\kappa)^k=e^{k\log(1-1/\kappa)}\le e^{-k/\kappa}$, and
+$e^{-k/\kappa}\le\eps$ as soon as
+\begin{equation}
+\label{descent:eq:steps-gd}
+  k\ge\kappa\log\frac1\eps .
+\end{equation}
+The number of steps is proportional to the condition number: a
+function with $\kappa=10^4$ needs a hundred times more steps than a
+function with $\kappa=100$. For $\kappa=1$ the factor is $0$: by
+\eqref{functions:eq:sandwich} the function is then
+$f(\xs)+\frac L2\norm{x-\xs}^2$, and one step of length $\frac1L$
+lands on $\xs$.
+
+\bookroom{42\baselineskip}
+\begin{example}[An ill-conditioned quadratic function]
+\label{descent:ex:quadratic}
+Let $f(x)=\frac12x_1^2+\frac92x_2^2$ on $\R^2$, with
+$\nabla f(x)=(x_1,9x_2)$ and Hessian matrix $\diag(1,9)$: $m=1$,
+$L=9$, $\kappa=9$, $\xs=(0,0)$ and $\fs=0$. A step of the gradient
+method multiplies the first coordinate by $1-\eta$ and the second one
+by $1-9\eta$:
+\[
+  x_k=\bigl((1-\eta)^k\,x_{0,1},\ (1-9\eta)^k\,x_{0,2}\bigr) ,
+\]
+where $x_{0,1}$ and $x_{0,2}$ are the coordinates of $x_0$. Start at
+$x_0=(9,1)$, with $R=\sqrt{82}\approx\descentQuadR$ and
+$f(x_0)=\descentQuadFzero$. \Cref{descent:fig:paths} shows three
+choices of $\eta$.
+\begin{itemize}
+  \item $\eta=\frac1L=\frac19$: the factors are $\frac89$ and $0$. The
+        first step lands on the first axis, at
+        $x_1=(\descentQuadAone,0)$, and then
+        $x_k=(9\cdot(\frac89)^k,0)$: the distance is multiplied by
+        exactly $r(\eta)=\frac89\approx\descentQuadFactA$ at each step,
+        so the bound of \cref{descent:thm:strong}(i) cannot be
+        improved. After $10$ steps the distance is
+        $\descentQuadAtenNorm$.
+  \item $\eta=\frac2{m+L}=\frac15$: the factors are $\frac45$ and
+        $-\frac45$. The second coordinate changes sign at each step,
+        the iterates zigzag across the first axis, and
+        $\norm{x_k}=(\frac45)^kR$ exactly: after $10$ steps the
+        distance is $\descentQuadBtenNorm$.
+  \item $\eta=0.23>\frac2L\approx\descentQuadTwoOverL$: the factors are
+        $0.77$ and $\descentQuadCfact$. The second coordinate grows:
+        $x_{30,2}=(\descentQuadCfact)^{30}\approx\descentQuadCthirty$,
+        and $f(x_{30})\approx\descentQuadCthirtyF$, more than
+        $f(x_0)$. This is the pitfall ``Step sizes above $\frac2L$''
+        (p.~\pageref{descent:pit:large-step}).
+\end{itemize}
+To divide the distance by $1000$, the first choice needs
+$\descentQuadStepsA$ steps (the smallest $k$ with
+$(\frac89)^k\le10^{-3}$) and the second one $\descentQuadStepsB$; the
+sufficient number \eqref{descent:eq:steps-gd} for the first choice is
+$9\log1000\approx62.2$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=15.6cm, height=6.6cm, xmin=-1.2, xmax=13.1,
+    ymin=-2.25, ymax=2.25, axis equal image,
+    xlabel={$x_1$}, ylabel={$x_2$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    xtick={0,3,6,9}, ytick={-2,-1,0,1,2}]
+  % level sets x1^2 + 9 x2^2 = c^2: semi-axes c and c/3
+  \foreach \c in {1.5,3,4.5,6,7.5,9.4868}
+    \addplot[bookaccent!35, domain=0:360, samples=121]
+      ({\c*cos(x)},{\c/3*sin(x)});
+  \addplot[bookpitfall, thick, mark=*, mark size=1.2pt]
+    table[x=x1, y=x2] {figures/descent-paths-c.dat};
+  \addplot[bookexample, thick, mark=*, mark size=1.2pt]
+    table[x=x1, y=x2] {figures/descent-paths-b.dat};
+  \addplot[bookdef, thick, mark=*, mark size=1.2pt]
+    table[x=x1, y=x2] {figures/descent-paths-a.dat};
+  \node[font=\small, anchor=south west] at (axis cs:9,1.02) {$x_0$};
+  \addplot[bookdef, thick, mark=*, mark size=1.2pt] coordinates
+    {(10.3,1.5) (11.0,1.5)};
+  \node[font=\small, anchor=west] at (axis cs:11.1,1.5)
+    {$\eta=\frac19$};
+  \addplot[bookexample, thick, mark=*, mark size=1.2pt] coordinates
+    {(10.3,0.7) (11.0,0.7)};
+  \node[font=\small, anchor=west] at (axis cs:11.1,0.7)
+    {$\eta=\frac15$};
+  \addplot[bookpitfall, thick, mark=*, mark size=1.2pt] coordinates
+    {(10.3,-0.1) (11.0,-0.1)};
+  \node[font=\small, anchor=west] at (axis cs:11.1,-0.1)
+    {$\eta=0.23$};
+\end{axis}
+\end{tikzpicture}
+\caption{\Cref{descent:ex:quadratic}: level sets of
+$f(x)=\frac12x_1^2+\frac92x_2^2$ (pale blue ellipses) and three runs
+of the gradient method from $x_0=(9,1)$. With $\eta=\frac1L=\frac19$
+(green) the iterates reach the first axis in one step and then move
+along it. With $\eta=\frac2{m+L}=\frac15$ (orange) they zigzag across
+the axis and approach the minimizer $(0,0)$ faster. With
+$\eta=0.23>\frac2L$ (red) the second coordinate grows at each step.}
+\label{descent:fig:paths}
+\end{figure}
+
+\bookroom{16\baselineskip}
+\begin{example*}[Without strong convexity: no linear rate]
+\pagelabel{descent:ex:no-linear}
+Let $f(x)=x^4$ for $\abs x\le1$ and $f(x)=4\abs x-3$ for $\abs x>1$,
+on $\R$. Its derivative is $f'(x)=4x^3$ for $\abs x\le1$,
+$f'(x)=4$ for $x>1$ and $f'(x)=-4$ for $x<-1$: a continuous,
+non-decreasing function, so $f$ is convex
+(\realan{Theorem~7.24}(i)). On $[-1,1]$ the derivative of $f'$ is
+$12x^2\le12$, and outside $f'$ is constant, so $f'$ is Lipschitz with
+the constant $12$: $f$ is $12$-smooth. Its minimizer is $\xs=0$, with
+$\fs=0$. But $f$ is not strongly convex: $f(x)-\fs=x^4$ is smaller
+than $\frac m2x^2$ for $0<\abs x<\sqrt{m/2}$, whatever $m>0$, which
+contradicts \cref{descent:lem:gradient-bounds}(ii).
+
+For $0<x_k\le1$, the gradient method with $\eta=\frac1{12}$ is
+\[
+  x_{k+1}=x_k-\tfrac1{12}\cdot4x_k^3=x_k\bigl(1-\tfrac13x_k^2\bigr) ,
+\]
+and $0<x_{k+1}<x_k$. From $x_0=1$ the iterates decrease and converge
+to $0$ (\cref{descent:prop:iterates}), so the ratio
+$\frac{x_{k+1}}{x_k}=1-\frac13x_k^2$ tends to $1$: no factor $r<1$
+satisfies $x_{k+1}\le rx_k$ for all $k$. In numbers,
+$x_{10}\approx\descentQuartXten$,
+$x_{100}\approx\descentQuartXhundred$,
+$x_{1000}\approx\descentQuartXthousand$, and
+$\frac{x_{1000}}{x_{999}}\approx\descentQuartRatio$. The gap
+$f(x_{1000})=x_{1000}^4\approx\descentQuartGapThousand$ is below the
+bound $\frac{LR^2}{2k}=\frac{12}{2000}=\descentQuartBoundThousand$ of
+\cref{descent:thm:convex}, which is all that can be said.
+\end{example*}
+
+\bookroom{10\baselineskip}
+\begin{remark}[With a constraint]
+\label{descent:rem:projected}
+To minimize $f$ over a non-empty closed convex set $C\subset\R^n$, the
+gradient step is followed by a projection on $C$:
+$x_{k+1}=\proj C\bigl(x_k-\eta\nabla f(x_k)\bigr)$. For $f$ of class
+$C^2$, $m$-strongly convex and $L$-smooth, and $0<\eta<\frac2L$,
+\acml{Theorem~11.15} proves the bound
+$\norm{x_k-\xs}\le r(\eta)^k\norm{x_0-\xs}$ with the same factor
+$r(\eta)$ as in \cref{descent:thm:strong}, where $\xs$ is now the
+minimizer of $f$ on $C$. Each step needs the projection on $C$; for
+the probability simplex
+$\simplex n=\{x\in\R^n:x\ge0,\ \sum_ix_i=1\}$
+(\cref{sets:def:weights}) the projection is computed by the algorithm
+of \cref{lagrangian:prop:simplex}. \Cref{ch:proximal} treats the
+projected gradient method as a special case of the proximal gradient
+method, and proves the rate $\frac{LR^2}{2k}$ for it without strong
+convexity.
+\end{remark}
+
+% =====================================================================
+\section{Backtracking: a step size without knowing \texorpdfstring{$L$}{L}}
+\label{descent:sec:backtracking}
+% =====================================================================
+
+The step size $\frac1L$ needs the constant $L$. For the logistic
+regression of \cref{descent:ex:logistic} it is the largest eigenvalue
+of a matrix, which is costly to compute in large dimension; for other
+functions no formula is available. Moreover $L$ bounds the change of
+the gradient over the whole space, and where the function is flatter a
+longer step would be safe. \emph{Backtracking} replaces the knowledge
+of $L$ by a test. \Cref{descent:lem:step} says that the step size
+$\eta=\frac1L$ decreases $f$ by at least
+$\frac12\eta\norm{\nabla f(x)}^2$. So: try a step size, check whether
+$f$ has decreased by a fixed fraction $c$ of
+$\eta\norm{\nabla f(x)}^2$, and shorten the step until it has.
+
+\bookroom{15\baselineskip}
+\begin{definition}[Backtracking]
+\label{descent:def:backtracking}
+Let $f:\R^n\to\R$ be differentiable. The \emph{gradient method with
+backtracking} is the iteration
+\[
+  \begin{array}{ll}
+  \textbf{Input:} & \text{a starting point }x_0\in\R^n,\text{ a first
+  trial step }s>0,\\
+  & \text{and two parameters }c\in(0,1)\text{ and }\beta\in(0,1);
+  \\[2pt]
+  \textbf{For }k=0,1,2,\dots: & \eta\leftarrow s;\\
+  & \textbf{while }f\bigl(x_k-\eta\nabla f(x_k)\bigr)>f(x_k)-
+  c\,\eta\norm{\nabla f(x_k)}^2:\quad\eta\leftarrow\beta\eta;\\
+  & \eta_k=\eta,\qquad x_{k+1}=x_k-\eta_k\nabla f(x_k) .
+  \end{array}
+\]
+The inequality
+$f\bigl(x_k-\eta\nabla f(x_k)\bigr)\le f(x_k)-c\,\eta
+\norm{\nabla f(x_k)}^2$, which holds for the accepted step
+$\eta=\eta_k$, is the \emph{sufficient decrease condition}, or
+\emph{Armijo condition}.
+\end{definition}
+
+The trial steps at the iteration $k$ are $s,\beta s,\beta^2s,\dots$,
+and $\eta_k$ is the first of them that satisfies the Armijo condition.
+Each trial costs one evaluation of $f$; the gradient $\nabla f(x_k)$
+is computed once. \Cref{descent:fig:armijo} shows the test on a
+function of one variable.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm, height=6.4cm, xmin=0, xmax=6.6, ymin=-0.6,
+    ymax=4.3, xlabel={trial step $\eta$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    xtick={0,1.5,2.2222,3,6},
+    xticklabels={$0$,$1.5$,$\frac{2(1-c)}L$,$3$,$6$},
+    ytick={0,1,2,3,4}]
+  % f(y) = log(1+e^y) + y^2/10 at x = 2.5: f = 3.20389, f' = 1.42414
+  \addplot[bookaccent, very thick, domain=0:6.6, samples=90]
+    {ln(1+exp(2.5-1.42414*x))+0.1*(2.5-1.42414*x)^2};
+  \addplot[bookpitfall, thick, dashed, domain=0:3.75, samples=3]
+    {3.20389-0.5*2.02818*x};
+  \addplot[bookdef, thick, domain=0:1.87, samples=3] {3.20389-2.02818*x};
+  \addplot[gray, densely dotted] coordinates {(2.2222,-0.6)
+    (2.2222,4.3)};
+  \addplot[only marks, mark=x, mark size=3.2pt, bookpitfall, thick]
+    coordinates {(6,3.65647) (3,0.47108)};
+  \addplot[only marks, mark=*, mark size=2pt, bookdef]
+    coordinates {(1.5,0.90482)};
+  \node[bookaccent, font=\small, anchor=south east]
+    at (axis cs:5.5,2.95) {$f(x-\eta f'(x))$};
+  \node[bookpitfall, font=\small, anchor=south west]
+    at (axis cs:2.32,1.5) {$f(x)-c\,\eta f'(x)^2$};
+  \node[bookdef, font=\small, anchor=north east] at (axis cs:1.13,0.72)
+    {tangent};
+\end{axis}
+\end{tikzpicture}
+\caption{Backtracking for $f(y)=\log(1+e^y)+\frac1{10}y^2$ at $x=2.5$,
+with $s=6$ and $c=\beta=\frac12$ (\cref{descent:ex:armijo}). The blue
+curve is the value after a step of size $\eta$; the green line is its
+tangent at $\eta=0$, with slope $-f'(x)^2$; the red dashed line has
+the slope $-cf'(x)^2$. A trial step is accepted when the blue curve is
+below or on the red line: the trials $6$ and $3$ are rejected (red
+crosses on the blue curve), and $1.5$ is accepted (green dot). Every
+step to the left of the dotted line $\eta=\frac{2(1-c)}L$ would be
+accepted (\cref{descent:prop:backtracking}(i)).}
+\label{descent:fig:armijo}
+\end{figure}
+
+\bookroom{15\baselineskip}
+\begin{example}[The Armijo test in numbers]
+\label{descent:ex:armijo}
+Let $f(y)=\log(1+e^y)+\frac1{10}y^2$ on $\R$, as in
+\cref{descent:fig:model}, with $L=\frac9{20}$, and let $x=2.5$:
+$f(x)\approx\descentArmF$, $f'(x)\approx\descentArmG$ and
+$f'(x)^2\approx\descentArmGsq$. Take $s=6$ and $c=\beta=\frac12$. The
+table lists the trial steps, the value after the step, and the
+threshold $f(x)-c\,\eta f'(x)^2$ of the Armijo condition.
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$\eta$ & $f(x-\eta f'(x))$ & $f(x)-\frac12\eta f'(x)^2$ & Armijo
+condition\\
+\midrule
+$6$ & $\descentArmPhiA$ & $\descentArmLineA$ & fails\\
+$3$ & $\descentArmPhiB$ & $\descentArmLineB$ & fails\\
+$1.5$ & $\descentArmPhiC$ & $\descentArmLineC$ & holds\\
+\bottomrule
+\end{tabular}
+\end{center}
+The accepted step is $1.5$. It is larger than the lower bound
+$\min\{s,\frac{2\beta(1-c)}L\}=\frac{2\cdot\frac12\cdot\frac12}{9/20}
+\approx\descentArmFloor$ of the next proposition, and here it is
+smaller than $\frac1L\approx2.222$.
+\end{example}
+
+\bookroom{18\baselineskip}
+\begin{proposition}[Backtracking]
+\label{descent:prop:backtracking}
+Let $f:\R^n\to\R$ be $L$-smooth, and run the gradient method with
+backtracking (\cref{descent:def:backtracking}) with the parameters
+$s>0$ and $c,\beta\in(0,1)$. Let
+\[
+  \eta_{\min}=\min\Bigl\{s,\ \frac{2\beta(1-c)}L\Bigr\} .
+\]
+\begin{enumerate}
+  \item \emph{The search stops.} At every iteration the \textbf{while}
+        loop ends after finitely many trials, and
+        $\eta_{\min}\le\eta_k\le s$.
+  \item \emph{Convex functions.} If $f$ is convex and has a minimizer
+        $\xs$, then, with $R=\norm{x_0-\xs}$, for every $k\ge1$,
+        \[
+          f(x_k)-\fs\le\frac{R^2+s\,\max\bigl\{0,\frac{1-2c}c\bigr\}
+          \bigl(f(x_0)-\fs\bigr)}{2\,\eta_{\min}\,k} .
+        \]
+        For $c\ge\frac12$ the bound is $\dfrac{R^2}{2\eta_{\min}k}$.
+  \item \emph{Strongly convex functions.} If $f$ is $m$-strongly
+        convex, then for every $k\ge0$,
+        \[
+          f(x_k)-\fs\le\bigl(1-2mc\,\eta_{\min}\bigr)^k
+          \bigl(f(x_0)-\fs\bigr),\qquad\text{with}\quad
+          0\le1-2mc\,\eta_{\min}<1 .
+        \]
+\end{enumerate}
+\end{proposition}
+
+With $c=\frac12$ and $s\ge\frac\beta L$, the bound of (ii) is
+$\frac{LR^2}{2\beta k}$: the bound of \cref{descent:thm:convex}
+divided by $\beta$. Not knowing $L$ costs at most the factor
+$\frac1\beta$ in the guarantee, and the evaluations of $f$ at the
+rejected trials.
+
+\begin{proof}
+The idea: (i) the Armijo condition holds for every step size below
+$\frac{2(1-c)}L$, so the search cannot go far below this value;
+(ii) and (iii) repeat the proofs of
+\cref{descent:thm:convex,descent:thm:strong} with the Armijo condition
+in the place of \cref{descent:lem:step}.
+
+Write $g_k=\nabla f(x_k)$ and $\delta_k=f(x_k)-\fs\ge0$ (in (ii) and
+(iii), where a minimizer exists).
+
+\emph{Step 1: small steps satisfy the Armijo condition.} Let
+$0<\eta\le\frac{2(1-c)}L$. Then $\frac{L\eta}2\le1-c$, so
+$1-\frac{L\eta}2\ge c$, and by \cref{descent:lem:step},
+\[
+  f(x_k-\eta g_k)\le f(x_k)-\eta\Bigl(1-\frac{L\eta}2\Bigr)
+  \norm{g_k}^2\le f(x_k)-c\,\eta\norm{g_k}^2 .
+\]
+
+\emph{Step 2: (i).} The trial steps are $s\beta^j$, $j=0,1,2,\dots$,
+and $s\beta^j\to0$ as $j\to\infty$ because $0<\beta<1$. So some trial
+step is at most $\frac{2(1-c)}L$, and by Step~1 the loop ends at that
+trial at the latest. The accepted step $\eta_k$ is one of the trial
+steps, so $\eta_k\le s$. If $\eta_k=s$, then
+$\eta_k\ge\eta_{\min}$. Otherwise $\eta_k=s\beta^j$ with $j\ge1$, and
+the previous trial step $\frac{\eta_k}\beta=s\beta^{j-1}$ was
+rejected: by Step~1, $\frac{\eta_k}\beta>\frac{2(1-c)}L$, that is,
+$\eta_k>\frac{2\beta(1-c)}L\ge\eta_{\min}$.
+
+\emph{Step 3: one step, for a convex function.} Let $f$ be convex
+with a minimizer $\xs$, and let $i\ge0$. The Armijo condition for the
+accepted step is
+\begin{equation}
+\label{descent:eq:armijo}
+  f(x_{i+1})\le f(x_i)-c\,\eta_i\norm{g_i}^2 ,\qquad\text{that is,}
+  \qquad c\,\eta_i\norm{g_i}^2\le\delta_i-\delta_{i+1} .
+\end{equation}
+In particular $\delta_{i+1}\le\delta_i$. Expanding the square of
+$x_{i+1}-\xs=(x_i-\xs)-\eta_ig_i$,
+\[
+  \norm{x_{i+1}-\xs}^2=\norm{x_i-\xs}^2-2\eta_i\inner{g_i}{x_i-\xs}+
+  \eta_i^2\norm{g_i}^2 ,
+\]
+so that
+\[
+  \eta_i\inner{g_i}{x_i-\xs}=\tfrac12\Bigl(\norm{x_i-\xs}^2-
+  \norm{x_{i+1}-\xs}^2\Bigr)+\tfrac12\eta_i^2\norm{g_i}^2 .
+\]
+By \eqref{descent:eq:gap-gradient}, $\delta_i\le
+\inner{g_i}{x_i-\xs}$. Multiply the first inequality of
+\eqref{descent:eq:armijo}, written as
+$\delta_{i+1}\le\delta_i-c\,\eta_i\norm{g_i}^2$, by $\eta_i>0$:
+\begin{align}
+  \eta_i\delta_{i+1}&\le\eta_i\inner{g_i}{x_i-\xs}-c\,\eta_i^2
+  \norm{g_i}^2\notag\\
+  &=\tfrac12\Bigl(\norm{x_i-\xs}^2-\norm{x_{i+1}-\xs}^2\Bigr)+
+  \bigl(\tfrac12-c\bigr)\eta_i^2\norm{g_i}^2 .
+  \label{descent:eq:bt-step}
+\end{align}
+
+\emph{Step 4: the last term.} Let $a=\max\{0,\frac{1-2c}c\}$. We show
+that
+\[
+  \bigl(\tfrac12-c\bigr)\eta_i^2\norm{g_i}^2\le\tfrac12\,a\,s\,
+  (\delta_i-\delta_{i+1}) .
+\]
+If $c\ge\frac12$, the left-hand side is non-positive, $a=0$ and the
+right-hand side is $0$. If $c<\frac12$, then
+$\frac12-c>0$ and $a=\frac{1-2c}c$; by the second inequality of
+\eqref{descent:eq:armijo}, $\eta_i\norm{g_i}^2\le\frac1c
+(\delta_i-\delta_{i+1})$, and $\eta_i\le s$ by (i), so
+\[
+  \bigl(\tfrac12-c\bigr)\eta_i\cdot\eta_i\norm{g_i}^2\le
+  \bigl(\tfrac12-c\bigr)\,s\cdot\frac1c(\delta_i-\delta_{i+1})=
+  \tfrac12\cdot\frac{1-2c}c\,s\,(\delta_i-\delta_{i+1}) .
+\]
+
+\emph{Step 5: (ii).} By (i) and $\delta_{i+1}\ge0$,
+$\eta_{\min}\delta_{i+1}\le\eta_i\delta_{i+1}$. With
+\eqref{descent:eq:bt-step} and Step~4,
+\[
+  \eta_{\min}\delta_{i+1}\le\tfrac12\Bigl(\norm{x_i-\xs}^2-
+  \norm{x_{i+1}-\xs}^2\Bigr)+\tfrac12\,a\,s\,(\delta_i-\delta_{i+1}) .
+\]
+Add these inequalities for $i=0,\dots,k-1$; both brackets telescope:
+\[
+  \eta_{\min}\sum_{i=0}^{k-1}\delta_{i+1}\le\tfrac12\Bigl(R^2-
+  \norm{x_k-\xs}^2\Bigr)+\tfrac12\,a\,s\,(\delta_0-\delta_k)\le
+  \tfrac12R^2+\tfrac12\,a\,s\,\delta_0 .
+\]
+Since the numbers $\delta_i$ are non-increasing, each of the $k$
+terms of the sum is at least $\delta_k$. Hence
+$\eta_{\min}k\,\delta_k\le\frac12(R^2+a\,s\,\delta_0)$, which is the
+bound of (ii). For $c\ge\frac12$, $a=0$.
+
+\emph{Step 6: (iii).} Let $f$ be $m$-strongly convex. A function that
+is both $m$-strongly convex and $L$-smooth has $m\le L$
+(\cref{functions:sec:smooth}, after \eqref{functions:eq:sandwich}),
+and $f$ has a minimizer $\xs$. By \eqref{descent:eq:armijo}, by
+$\eta_i\ge\eta_{\min}$, and by
+\cref{descent:lem:gradient-bounds}(iii),
+\[
+  \delta_{i+1}\le\delta_i-c\,\eta_{\min}\norm{g_i}^2\le
+  \delta_i-2mc\,\eta_{\min}\delta_i=(1-2mc\,\eta_{\min})\delta_i .
+\]
+The factor is smaller than $1$. It is non-negative: since
+$\eta_{\min}\le\frac{2\beta(1-c)}L$ and $4c(1-c)=1-(2c-1)^2\le1$,
+\[
+  2mc\,\eta_{\min}\le\frac{4c(1-c)\,\beta m}L\le\frac{\beta m}L<1 .
+\]
+Applying the inequality $\delta_{i+1}\le(1-2mc\,\eta_{\min})\delta_i$
+for $i=0,\dots,k-1$ gives (iii).
+\end{proof}
+
+\bookroom{32\baselineskip}
+\begin{example}[Backtracking on the logistic regression]
+\label{descent:ex:logistic-bt}
+For the problem of \cref{descent:ex:logistic}, run backtracking from
+$x_0=0$ with $c=\beta=\frac12$ and $s=\frac8L$. The possible steps are
+$\frac8L,\frac4L,\frac2L,\frac1L,\dots$, and
+$\eta_{\min}=\min\{\frac8L,\frac1{2L}\}=\frac1{2L}$. During the first
+$\descentLogBtIter$ iterations the accepted step is $\frac8L$ in
+$\descentLogCountEight$ iterations, $\frac4L$ in
+$\descentLogCountFour$, $\frac2L$ in $\descentLogCountTwo$ and
+$\frac1L$ in $\descentLogCountOne$; no step is smaller than
+$\frac1L$. An iteration evaluates $F$ at $\descentLogBtEvals$ trial
+points on average. Most accepted steps are longer than $\frac2L$,
+which no constant step size could be (pitfall ``Step sizes above
+$\frac2L$'', p.~\pageref{descent:pit:large-step}): along this run the
+function is flatter than its constant $L$ says.
+
+The gap after $10$ iterations is $\descentLogBtTen$, against
+$\descentLogGdTen$ for the constant step $\frac1L$; after $100$
+iterations it is $\descentLogBtHundred$, against
+$\descentLogGdHundred$. The bound of
+\cref{descent:prop:backtracking}(ii), $\frac{R^2}{2\eta_{\min}k}=
+\frac{LR^2}k$, is $\descentLogBoundBtTen$ and
+$\descentLogBoundBtHundred$: twice the bound of
+\cref{descent:thm:convex}, although the run is faster
+(\cref{descent:fig:backtracking}). The bounds are guarantees for the
+worst function with the constant $L$, not predictions.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=11.5cm, height=6.2cm, xmin=1, xmax=300,
+    ymin=1e-9, ymax=30, xlabel={$k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={1e-8,1e-6,1e-4,1e-2,1},
+    legend pos=south west, legend cell align=left,
+    legend style={font=\small, draw=none, fill=none}]
+  \addplot[bookexample, thick, dashed]
+    table[x=k, y=bbt] {figures/descent-logistic.dat};
+  \addlegendentry{bound for backtracking, $\frac{LR^2}k$}
+  \addplot[bookpitfall, thick, dashed]
+    table[x=k, y=bgd] {figures/descent-logistic.dat};
+  \addlegendentry{bound for $\eta=\frac1L$, $\frac{LR^2}{2k}$}
+  \addplot[bookaccent, very thick]
+    table[x=k, y=gd] {figures/descent-logistic.dat};
+  \addlegendentry{gap with $\eta=\frac1L$}
+  \addplot[bookexample, very thick]
+    table[x=k, y=bt] {figures/descent-logistic.dat};
+  \addlegendentry{gap with backtracking}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{\Cref{descent:ex:logistic-bt}, on logarithmic scales: the
+gap $F(x_k)-\fs$ for the gradient method with the constant step
+$\frac1L$ (blue) and with backtracking (orange), and the two proved
+bounds: $\frac{LR^2}{2k}$ (red, dashed) and $\frac{LR^2}k$ (orange,
+dashed).}
+\label{descent:fig:backtracking}
+\end{figure}
+
+% =====================================================================
+\section{Lower bounds for first-order methods}
+\label{descent:sec:lower}
+% =====================================================================
+
+The gradient method guarantees a gap of order $\frac1k$. Is this the
+best that can be done with gradients? To answer, one must say which
+methods are allowed, and then exhibit, for every allowed method, a
+function on which the method is slow.
+
+\subsection{First-order methods}
+
+The gradient method builds $x_k$ from $x_0$ by adding multiples of
+the gradients computed so far. Backtracking does the same, with other
+multiples. A method may also keep in memory all the past gradients
+and combine them freely, and it may compute gradients at auxiliary
+points that are not the points it returns. The next definition allows
+all of this.
+
+\bookroom{8\baselineskip}
+\begin{definition}[First-order method]
+\label{descent:def:first-order}
+A \emph{first-order method} is a rule that, for every differentiable
+function $f:\R^n\to\R$ and every starting point $x_0\in\R^n$, produces
+\emph{query points} $z_0,z_1,z_2,\dots$ and \emph{iterates}
+$x_1,x_2,\dots$ in $\R^n$ such that $z_0=x_0$ and, for every $k\ge1$,
+\[
+  z_k\ \text{ and }\ x_k\ \text{ belong to }\
+  x_0+\spn\{\nabla f(z_0),\dots,\nabla f(z_{k-1})\} .
+\]
+\end{definition}
+
+So the iterate $x_k$ is the answer of the method after $k$ gradients
+have been computed, at the points $z_0,\dots,z_{k-1}$. The definition
+does not restrict how the coefficients of the combinations are chosen:
+they may depend on the values of $f$, on $L$, or on anything else.
+
+\bookroom{13\baselineskip}
+\begin{example}[Methods that are, or are not, of first order]
+\label{descent:ex:first-order}
+\leavevmode
+\begin{enumerate}
+  \item \emph{The gradient method}, with any step sizes, is a
+        first-order method with $z_k=x_k$: by induction,
+        $x_{k+1}=x_k-\eta_k\nabla f(x_k)$ belongs to
+        $x_0+\spn\{\nabla f(x_0),\dots,\nabla f(x_k)\}$ if $x_k$
+        belongs to $x_0+\spn\{\nabla f(x_0),\dots,\nabla f(x_{k-1})\}$.
+        This covers backtracking.
+  \item \emph{The methods of \cref{descent:sec:acceleration}}, which
+        compute gradients at auxiliary points, and \emph{the conjugate
+        gradient method} of \cref{descent:sec:cg} are first-order
+        methods; this is checked where they are defined.
+  \item \emph{Newton's method} $x_{k+1}=x_k-\nabla^2f(x_k)^{-1}
+        \nabla f(x_k)$ (\acml{Corollary~9.16}) is not: it multiplies
+        the gradient by a matrix. For $f(x)=\frac12x_1^2+\frac92x_2^2$
+        and $x_0=(9,1)$, $\nabla f(x_0)=(9,9)$, and Newton's step
+        gives $x_1=(0,0)$, which is not on the line
+        $x_0+\spn\{(9,9)\}$: the points $(9+9t,1+9t)$ of this line
+        have coordinates that differ by $8$.
+\end{enumerate}
+\end{example}
+
+\subsection{A function that reveals itself one coordinate at a time}
+
+The function that defeats all first-order methods is a quadratic
+function built on a chain. Let $e_1,\dots,e_n$ be the standard basis
+of $\R^n$, and for $0\le i\le n$ let
+\[
+  E_i=\spn\{e_1,\dots,e_i\}=\{u\in\R^n:u_{i+1}=\dots=u_n=0\} ,
+\]
+with $E_0=\{0\}$ and $E_n=\R^n$. For $1\le j\le n$ let
+\begin{equation}
+\label{descent:eq:chain}
+  \psi_j(u)=\frac L8\Bigl(u_1^2+\sum_{i=1}^{j-1}(u_i-u_{i+1})^2+u_j^2
+  \Bigr)-\frac L4u_1\qquad(u\in\R^n) .
+\end{equation}
+Only the coordinates $u_1,\dots,u_j$ appear, and each of them is tied
+to its neighbours in the chain $u_1,u_2,\dots,u_j$ by a term
+$(u_i-u_{i+1})^2$; the linear term $-\frac L4u_1$ pulls on the first
+coordinate only. Expanding the squares, the bracket is $u\tp A_ju$,
+where $A_j$ is the symmetric $n\times n$ matrix with the entries $2$ on
+the first $j$ places of the diagonal, $-1$ at the places $(i,i+1)$ and
+$(i+1,i)$ for $1\le i\le j-1$, and $0$ elsewhere: the coefficient of
+$u_i^2$ is $2$ for $1\le i\le j$ (for $j=1$ the bracket is $2u_1^2$),
+and the coefficient of $u_iu_{i+1}$ is $-2$. So
+\begin{equation}
+\label{descent:eq:chain-matrix}
+  \psi_j(u)=\frac L4\Bigl(\frac12u\tp A_ju-u_1\Bigr),\qquad
+  \nabla\psi_j(u)=\frac L4\bigl(A_ju-e_1\bigr) .
+\end{equation}
+For $n=j=3$, for instance,
+$A_3=\Bigl(\begin{smallmatrix}2&-1&0\\-1&2&-1\\0&-1&2
+\end{smallmatrix}\Bigr)$.
+
+\bookroom{13\baselineskip}
+\begin{lemma}[The chain functions]
+\label{descent:lem:chain}
+Let $1\le j\le n$ and $L>0$, and let $\psi_j$ be the function
+\eqref{descent:eq:chain}.
+\begin{enumerate}
+  \item $\psi_j$ is convex and $L$-smooth.
+  \item The point $\bar u^{[j]}\in E_j$ with the coordinates
+        $\bar u^{[j]}_i=1-\frac i{j+1}$ for $1\le i\le j$ (and $0$ for
+        $i>j$) is a minimizer of $\psi_j$, and
+        \[
+          \min\psi_j=\psi_j\bigl(\bar u^{[j]}\bigr)=-\frac L8\Bigl(1-
+          \frac1{j+1}\Bigr),\qquad
+          \norm{\bar u^{[j]}}^2=\frac{j(2j+1)}{6(j+1)}\le\frac{j+1}3 .
+        \]
+        For $j=n$ it is the only minimizer.
+  \item If $0\le i<n$ and $u\in E_i$, then
+        $\nabla\psi_j(u)\in E_{i+1}$.
+  \item If $1\le i\le j$ and $u\in E_i$, then
+        $\psi_j(u)=\psi_i(u)$.
+\end{enumerate}
+\end{lemma}
+
+Statement (iii) is the heart of the matter: the gradient at a point
+whose coordinates beyond the $i$-th are zero has at most one more
+non-zero coordinate. A first-order method started at $0$ discovers the
+coordinates one at a time, while the minimizer of $\psi_j$ has $j$
+non-zero coordinates (\cref{descent:fig:chain}).
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.6cm, height=5.6cm, xmin=0.3, xmax=7.7, ymin=0,
+    ymax=1.12, xlabel={coordinate $i$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    xtick={1,2,3,4,5,6,7}, ytick={0,0.5,1},
+    ybar, bar width=7pt, legend pos=north east,
+    legend cell align=left,
+    legend style={font=\small, draw=none, fill=none}]
+  \addplot[fill=bookaccent!45, draw=bookaccent, bar shift=-4pt]
+    coordinates {(1,0.875) (2,0.75) (3,0.625) (4,0.5) (5,0.375)
+    (6,0.25) (7,0.125)};
+  \addlegendentry{$\bar u^{[7]}_i$}
+  \addplot[fill=bookexample!60, draw=bookexample, bar shift=4pt]
+    coordinates {(1,0.75) (2,0.5) (3,0.25)};
+  \addlegendentry{$\bar u^{[3]}_i$}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[x=0.62cm, y=0.62cm]
+  \foreach \k in {0,1,2,3}
+    \foreach \i in {1,...,7} {
+      \pgfmathparse{\i<=\k ? 1 : 0}
+      \ifnum\pgfmathresult=1
+        \fill[bookexample!60] (\i,-\k) rectangle ++(1,-1);
+      \fi
+      \draw[gray] (\i,-\k) rectangle ++(1,-1);
+    }
+  \foreach \i in {1,...,7} {
+    \fill[bookaccent!45] (\i,-4.5) rectangle ++(1,-1);
+    \draw[gray] (\i,-4.5) rectangle ++(1,-1);
+    \node[font=\scriptsize] at (\i+0.5,0.45) {$\i$};
+  }
+  \node[font=\small, anchor=south] at (4.5,0.75) {coordinate $i$};
+  \foreach \k in {0,1,2,3}
+    \node[font=\small, anchor=east] at (0.85,-\k-0.5) {$x_\k$};
+  \node[font=\small, anchor=east] at (0.85,-5) {$\xs$};
+  \node[font=\small, anchor=west] at (8.2,-1.5) {iterates};
+  \node[font=\small, anchor=west] at (8.2,-5) {minimizer};
+\end{tikzpicture}
+\caption{The chain function $\psi_7$ in dimension $n=7$. Left: the
+coordinates of its minimizer $\bar u^{[7]}$ (blue bars), and of the
+minimizer $\bar u^{[3]}$ of $\psi_3$ (orange bars), which is the best
+that a point of $E_3$ can do for $\psi_7$
+(\cref{descent:lem:chain}(iv)). Right: the coordinates that can be
+different from zero (orange cells) in the iterates $x_0,\dots,x_3$ of
+a first-order method started at $x_0=0$, by
+\cref{descent:lem:chain}(iii); all seven coordinates of the minimizer
+$\xs=\bar u^{[7]}$ are different from zero (blue cells).}
+\label{descent:fig:chain}
+\end{figure}
+
+\begin{proof}
+(i) For $h\in\R^n$, since $(h_i-h_{i+1})^2\ge0$ and
+$(h_i-h_{i+1})^2\le2h_i^2+2h_{i+1}^2$,
+\[
+  0\le h\tp A_jh=h_1^2+\sum_{i=1}^{j-1}(h_i-h_{i+1})^2+h_j^2\le
+  h_1^2+h_j^2+2\sum_{i=1}^{j-1}\bigl(h_i^2+h_{i+1}^2\bigr)\le
+  4\sum_{i=1}^jh_i^2\le4\norm h^2 ,
+\]
+because in the middle expression each $h_i^2$ is counted at most four
+times. For $j=1$ the sum is empty and the expression is $2h_1^2$. For
+$j\ge2$, $h_1^2$ is counted once alone and twice in the sum (for the
+index $1$), $h_j^2$ once alone and twice in the sum (for the index
+$j-1$), and each $h_i^2$ with $1<i<j$ four times in the sum (twice for
+the index $i-1$ and twice for the index $i$). The Hessian matrix
+of $\psi_j$ is $\frac L4A_j$, so
+$0\le h\tp\nabla^2\psi_j(u)h\le L\norm h^2$. Therefore, by
+\cref{functions:prop:differentiable}(iv), $\psi_j$ is convex, and by
+\cref{functions:cor:smooth-hessian}, $\psi_j$ is $L$-smooth.
+
+(ii) Write $\bar u=\bar u^{[j]}$. We check that $A_j\bar u=e_1$,
+coordinate by coordinate; then $\nabla\psi_j(\bar u)=0$ by
+\eqref{descent:eq:chain-matrix}, and $\bar u$ is a minimizer of the
+convex function $\psi_j$ (\cref{functions:thm:local-global}(iv)). Let
+$\bar u_0=1$ and $\bar u_{j+1}=0$, which agrees with the formula
+$1-\frac i{j+1}$ at $i=0$ and $i=j+1$. For $1\le i\le j$,
+\[
+  -\bar u_{i-1}+2\bar u_i-\bar u_{i+1}=(-1+2-1)+
+  \frac{(i-1)-2i+(i+1)}{j+1}=0 .
+\]
+For $2\le i\le j$ the left-hand side is the coordinate $i$ of
+$A_j\bar u$ (for $i=j$ the row has no entry at the place $j+1$, and
+$\bar u_{j+1}=0$). The coordinate $1$ of $A_j\bar u$ is
+$2\bar u_1-\bar u_2=(-\bar u_0+2\bar u_1-\bar u_2)+\bar u_0=0+1=1$.
+The coordinates $i>j$ of $A_j\bar u$ are $0$. So
+$A_j\bar u=e_1$. The minimum value follows from
+\eqref{descent:eq:chain-matrix}:
+$\frac12\bar u\tp A_j\bar u-\bar u_1=\frac12\bar u\tp e_1-\bar u_1=
+-\frac12\bar u_1$, so
+\[
+  \psi_j(\bar u)=-\frac L8\,\bar u_1=-\frac L8\Bigl(1-\frac1{j+1}
+  \Bigr) .
+\]
+For the norm, $\bar u_i=\frac{j+1-i}{j+1}$, and $j+1-i$ takes the
+values $j,j-1,\dots,1$ when $i=1,\dots,j$; with
+$\sum_{l=1}^jl^2=\frac{j(j+1)(2j+1)}6$,
+\[
+  \norm{\bar u}^2=\frac1{(j+1)^2}\sum_{l=1}^jl^2=
+  \frac{j(2j+1)}{6(j+1)}\le\frac{2(j+1)^2}{6(j+1)}=\frac{j+1}3 ,
+\]
+because $j(2j+1)=2j^2+j\le2j^2+4j+2=2(j+1)^2$. If $j=n$ and
+$h\tp A_nh=0$, the first expression of $h\tp A_nh$ in (i) gives
+$h_1=0$ and $h_i=h_{i+1}$ for $1\le i<n$, so $h=0$: the matrix $A_n$
+is positive definite, $\psi_n$ is strictly convex
+(\cref{functions:prop:differentiable}), and its minimizer is unique
+(\cref{functions:thm:local-global}(iii)).
+
+(iii) Let $u\in E_i$ with $i<n$. The coordinate $l$ of $A_ju$ is a
+combination of $u_{l-1}$, $u_l$ and $u_{l+1}$ only, because the row
+$l$ of $A_j$ has no other non-zero entry. For $l\ge i+2$ the three
+indices $l-1,l,l+1$ are larger than $i$, so the three coordinates are
+$0$: the coordinates $l\ge i+2$ of $A_ju$ vanish, and $A_ju\in
+E_{i+1}$. Since $e_1\in E_1\subset E_{i+1}$,
+$\nabla\psi_j(u)=\frac L4(A_ju-e_1)\in E_{i+1}$.
+
+(iv) Let $u\in E_i$ with $i\le j$. If $i=j$ there is nothing to
+prove. If $i<j$, then $u_{i+1}=\dots=u_j=0$, and in the bracket of
+\eqref{descent:eq:chain} for $\psi_j$ the term with index $i$ is
+$(u_i-u_{i+1})^2=u_i^2$, the terms with indices $i+1,\dots,j-1$
+vanish, and $u_j^2=0$. What remains is
+$u_1^2+\sum_{l=1}^{i-1}(u_l-u_{l+1})^2+u_i^2$, the bracket of
+$\psi_i$.
+\end{proof}
+
+\bookroom{12\baselineskip}
+\begin{example}[The chain with two links]
+\label{descent:ex:chain}
+Let $n=3$, $j=2$ and $L=1$:
+$\psi_2(u)=\frac18\bigl(u_1^2+(u_1-u_2)^2+u_2^2\bigr)-\frac14u_1$,
+which does not depend on $u_3$.
+\begin{itemize}
+  \item (ii) The minimizer in $E_2$ is
+        $\bar u^{[2]}=(\frac23,\frac13,0)$, with
+        $\psi_2(\bar u^{[2]})=\frac18\bigl(\frac49+\frac19+\frac19
+        \bigr)-\frac16=\frac1{12}-\frac16=-\frac1{12}$, which is
+        $-\frac18(1-\frac13)$, and
+        $\norm{\bar u^{[2]}}^2=\frac59=\frac{2\cdot5}{6\cdot3}\le
+        \frac33$. The points $(\frac23,\frac13,t)$, $t\in\R$, are
+        minimizers too: for $j<n$ the minimizer is not unique.
+  \item (iii) The point $u=(1,0,0)$ belongs to $E_1$, and
+        $\nabla\psi_2(u)=\frac14\bigl((2,-1,0)-(1,0,0)\bigr)=
+        (\frac14,-\frac14,0)$ belongs to $E_2$: one more coordinate.
+  \item (iv) For the same $u\in E_1$:
+        $\psi_2(u)=\frac18(1+1+0)-\frac14=0$, and
+        $\psi_1(u)=\frac18(1+1)-\frac14=0$.
+\end{itemize}
+\end{example}
+
+\bookroom{13\baselineskip}
+\subsection{The lower bound for smooth convex functions}
+
+\begin{theorem}[Lower bound, smooth convex functions]
+\label{descent:thm:lower-convex}
+Let $L>0$, let $k\ge1$ and $n\ge2k+1$ be integers, and let
+$x_0\in\R^n$. There is a convex, $L$-smooth, quadratic function
+$f:\R^n\to\R$, with a minimizer $\xs$ and the minimum value $\fs$,
+such that for \emph{every} first-order method started at $x_0$, the
+iterate $x_k$ satisfies
+\[
+  f(x_k)-\fs\ge\frac{3L\norm{x_0-\xs}^2}{32(k+1)^2}
+  \qquad\text{and}\qquad
+  \norm{x_k-\xs}^2\ge\frac18\norm{x_0-\xs}^2 .
+\]
+The function is $f(x)=\psi_{2k+1}(x-x_0)$, with
+$\xs=x_0+\bar u^{[2k+1]}$; it is the same for all methods.
+\end{theorem}
+
+In words: in dimension at least $2k+1$, no method that combines
+gradients can guarantee, after $k$ gradients, a gap better than a
+constant times $\frac{LR^2}{k^2}$, nor any reduction of the distance
+to the minimizer beyond the factor $\frac1{\sqrt8}$. The function
+and the argument are those of Nesterov (see the box on the
+textbooks); lower bounds of this kind go back to Nemirovski and Yudin
+(1983). The hypothesis $n\ge2k+1$ cannot be dropped: for
+$k\ge n$ the conjugate gradient method finds the exact minimizer of
+this function (\cref{descent:thm:cg-finite}).
+
+\begin{proof}
+The idea: after $k$ gradients the iterate lies in $x_0+E_k$
+(\cref{descent:lem:chain}(iii)). On $E_k$ the function
+$\psi_{2k+1}$ coincides with $\psi_k$, whose minimum value is known,
+and is larger than the minimum value of $\psi_{2k+1}$. For the
+distance, the last $k+1$ coordinates of the minimizer cannot be
+reached.
+
+Let $j=2k+1\le n$, $f(x)=\psi_j(x-x_0)$ and $\bar u=\bar u^{[j]}$.
+Then $\nabla f(x)=\nabla\psi_j(x-x_0)$, the function $f$ is convex
+and $L$-smooth as $\psi_j$ is (\cref{descent:lem:chain}(i)), the
+point $\xs=x_0+\bar u$ is a minimizer of $f$, and by
+\cref{descent:lem:chain}(ii),
+\begin{equation}
+\label{descent:eq:lower-data}
+  \fs=-\frac L8\Bigl(1-\frac1{2k+2}\Bigr),\qquad
+  \norm{x_0-\xs}^2=\norm{\bar u}^2\le\frac{2k+2}3 .
+\end{equation}
+
+\emph{Step 1: the points of a first-order method.} Let
+$z_0,z_1,\dots$ and $x_1,x_2,\dots$ be the query points and the
+iterates of a first-order method started at $x_0$. We show by
+induction on $i$ that $z_i-x_0\in E_i$ for $0\le i\le k$. For $i=0$,
+$z_0-x_0=0\in E_0$. Let $1\le i\le k$ and suppose that
+$z_l-x_0\in E_l$ for $0\le l\le i-1$. By
+\cref{descent:lem:chain}(iii), $\nabla f(z_l)=
+\nabla\psi_j(z_l-x_0)\in E_{l+1}\subset E_i$ for these $l$. By
+\cref{descent:def:first-order}, $z_i-x_0$ is a linear combination of
+$\nabla f(z_0),\dots,\nabla f(z_{i-1})$, so $z_i-x_0\in E_i$. The
+same argument for the iterate gives
+\[
+  x_k-x_0\in\spn\{\nabla f(z_0),\dots,\nabla f(z_{k-1})\}\subset E_k .
+\]
+
+\emph{Step 2: the gap.} Let $u=x_k-x_0\in E_k$. Since $k\le j$,
+\cref{descent:lem:chain}(iv) and~(ii) give
+\[
+  f(x_k)=\psi_j(u)=\psi_k(u)\ge\min\psi_k=-\frac L8\Bigl(1-\frac1{k+1}
+  \Bigr) .
+\]
+With the value of $\fs$ in \eqref{descent:eq:lower-data},
+\begin{equation}
+\label{descent:eq:lower-gap}
+  f(x_k)-\fs\ge\frac L8\Bigl(\frac1{k+1}-\frac1{2k+2}\Bigr)=
+  \frac L8\cdot\frac1{2(k+1)}=\frac L{16(k+1)} .
+\end{equation}
+By \eqref{descent:eq:lower-data},
+$1\ge\frac{3\norm{x_0-\xs}^2}{2(k+1)}$. Multiplying the right-hand
+side of \eqref{descent:eq:lower-gap} by this number, which is at most
+$1$,
+\[
+  f(x_k)-\fs\ge\frac L{16(k+1)}\cdot\frac{3\norm{x_0-\xs}^2}{2(k+1)}=
+  \frac{3L\norm{x_0-\xs}^2}{32(k+1)^2} .
+\]
+
+\emph{Step 3: the distance.} The coordinates $i=k+1,\dots,2k+1$ of
+$u=x_k-x_0$ are $0$, so the corresponding coordinates of
+$x_k-\xs=u-\bar u$ are $-\bar u_i=-\frac{2k+2-i}{2k+2}$. When $i$ runs
+from $k+1$ to $2k+1$, the number $l=2k+2-i$ runs from $k+1$ down to
+$1$. Hence
+\[
+  \norm{x_k-\xs}^2\ge\sum_{i=k+1}^{2k+1}\bar u_i^2=\frac1{(2k+2)^2}
+  \sum_{l=1}^{k+1}l^2=\frac{(k+1)(k+2)(2k+3)}{6\cdot4(k+1)^2}=
+  \frac{(k+2)(2k+3)}{24(k+1)} .
+\]
+By \cref{descent:lem:chain}(ii) with $j=2k+1$,
+$\norm{x_0-\xs}^2=\frac{(2k+1)(4k+3)}{6(2k+2)}=
+\frac{(2k+1)(4k+3)}{12(k+1)}$. The claim
+$\norm{x_k-\xs}^2\ge\frac18\norm{x_0-\xs}^2$ therefore follows from
+\[
+  \frac{(k+2)(2k+3)}{24(k+1)}\ge\frac{(2k+1)(4k+3)}{96(k+1)} ,
+  \qquad\text{that is,}\qquad4(k+2)(2k+3)\ge(2k+1)(4k+3) ,
+\]
+which holds because $4(k+2)(2k+3)=8k^2+28k+24$ and
+$(2k+1)(4k+3)=8k^2+10k+3$.
+\end{proof}
+
+The proof gives more than the statement. For the single function
+$f=\psi_n$ on $\R^n$ and $x_0=0$, Steps~1 and~2 apply to every
+$k\le n$, with $\min\psi_n$ in the place of $\min\psi_{2k+1}$: every
+first-order method started at $0$ satisfies
+\begin{equation}
+\label{descent:eq:lower-run}
+  \psi_n(x_k)-\min\psi_n\ge\frac L8\Bigl(\frac1{k+1}-\frac1{n+1}\Bigr)
+  \qquad\text{for }1\le k\le n .
+\end{equation}
+\Cref{descent:ex:lower-run} compares it with three methods.
+
+\bookroom{16\baselineskip}
+\begin{example}[The lower bound for one gradient]
+\label{descent:ex:lower}
+Let $k=1$, $n=3$, $L=1$ and $x_0=0$. The function is
+\[
+  f(u)=\psi_3(u)=\tfrac18\bigl(u_1^2+(u_1-u_2)^2+(u_2-u_3)^2+u_3^2
+  \bigr)-\tfrac14u_1 ,
+\]
+with the minimizer $\xs=\bar u^{[3]}=(\frac34,\frac12,\frac14)$, the
+minimum value $\fs=-\frac18(1-\frac14)=-\frac3{32}$, and
+$\norm{x_0-\xs}^2=\frac{9+4+1}{16}=\frac78$
+(\cref{descent:lem:chain}(ii)). The gradient at $x_0=0$ is
+$\nabla f(0)=\frac14(A_3\cdot0-e_1)=(-\frac14,0,0)$. So the iterate
+$x_1$ of any first-order method is $(t,0,0)$ for some $t\in\R$, and
+\[
+  f(t,0,0)=\tfrac18(t^2+t^2)-\tfrac14t=\tfrac14(t^2-t)\ge-\tfrac1{16} ,
+\]
+with equality for $t=\frac12$. Whatever the method,
+$f(x_1)-\fs\ge-\frac1{16}+\frac3{32}=\frac1{32}\approx0.031$, which is
+\eqref{descent:eq:lower-gap} for $k=1$. The bound of the theorem is
+$\frac{3\cdot7/8}{32\cdot4}=\frac{21}{1024}\approx0.021$. For the
+distance: $\norm{x_1-\xs}^2\ge(\frac12)^2+(\frac14)^2=\frac5{16}$, and
+$\frac18\norm{x_0-\xs}^2=\frac7{64}$. The gradient method with
+$\eta=\frac1L=1$ takes $t=\frac14$, and
+$f(x_1)-\fs=\frac14(\frac1{16}-\frac14)+\frac3{32}=\frac3{64}
+\approx0.047$.
+\end{example}
+
+\bookroom{37\baselineskip}
+\begin{example}[The lower bound against three methods]
+\label{descent:ex:lower-run}
+\Cref{descent:fig:worst} shows three first-order methods on
+$f=\psi_n$ with $n=\descentWorstN$, $L=1$ and $x_0=0$, for which
+$R^2=\norm{\xs}^2\approx\descentWorstRsq$. At
+$k=\frac{n-1}2=\descentWorstK$:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & $f(x_k)-\fs$ & $\norm{x_k-\xs}^2/R^2$\\
+\midrule
+lower bound of \cref{descent:thm:lower-convex} &
+  $\descentWorstThm$ & $0.125$\\
+lower bound \eqref{descent:eq:lower-run} & $\descentWorstLow$ & \\
+conjugate gradient method & $\descentWorstCg$ & $\descentWorstDistCg$\\
+accelerated method & $\descentWorstAcc$ & $\descentWorstDistAcc$\\
+gradient method, $\eta=\frac1L$ & $\descentWorstGd$ &
+  $\descentWorstDistGd$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The conjugate gradient method attains \eqref{descent:eq:lower-run}:
+\cref{descent:thm:cg-finite} shows that its iterate $x_k$ minimizes
+$f$ over the set of all points that a first-order method can reach
+after $k$ gradients. The gradient method is ten times above the lower
+bound, the accelerated method three times. After $50$ steps none of
+the three methods has brought the squared distance to the minimizer
+below a quarter of its initial value.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=11.5cm, height=6.4cm, xmin=1, xmax=100,
+    ymin=1e-7, ymax=30, xlabel={$k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={1e-6,1e-4,1e-2,1},
+    legend pos=south west, legend cell align=left,
+    legend style={font=\small, draw=none, fill=none}]
+  \addplot[bookpitfall, thick, dashed]
+    table[x=k, y=bgd] {figures/descent-worst.dat};
+  \addlegendentry{upper bound $\frac{LR^2}{2k}$}
+  \addplot[bookaccent, very thick]
+    table[x=k, y=gd] {figures/descent-worst.dat};
+  \addlegendentry{gradient method, $\eta=\frac1L$}
+  \addplot[bookexample, very thick]
+    table[x=k, y=acc] {figures/descent-worst.dat};
+  \addlegendentry{accelerated method}
+  \addplot[bookdef, only marks, mark=o, mark size=1.4pt,
+    each nth point=3, filter discard warning=false]
+    table[x=k, y=cg] {figures/descent-worst.dat};
+  \addlegendentry{conjugate gradient method}
+  \addplot[black, thick] table[x=k, y=low]
+    {figures/descent-worst.dat};
+  \addlegendentry{lower bound \eqref{descent:eq:lower-run}}
+  \addplot[gray, densely dotted, forget plot] coordinates
+    {(50,1e-7) (50,30)};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{\Cref{descent:ex:lower-run}, on logarithmic scales: the gap
+$f(x_k)-\fs$ for $f=\psi_n$ with $n=\descentWorstN$ and $L=1$, from
+$x_0=0$, for the gradient method with $\eta=\frac1L$ (blue), the
+accelerated method of \cref{descent:def:accelerated} (orange) and the
+conjugate gradient method (green circles, one iterate in three). The
+black curve is the lower bound \eqref{descent:eq:lower-run}, which
+the conjugate gradient method attains; the red dashed line is the
+upper bound of \cref{descent:thm:convex} for the gradient method; the
+dotted vertical line marks $k=\frac{n-1}2=\descentWorstK$.}
+\label{descent:fig:worst}
+\end{figure}
+
+\subsection{The lower bound for strongly convex functions}
+
+For strongly convex functions the gradient method gains the factor
+$1-\frac1\kappa$ per step (\cref{descent:thm:strong}). The lower bound
+has the factor
+\begin{equation}
+\label{descent:eq:rho}
+  \varrho=\frac{\sqrt\kappa-1}{\sqrt\kappa+1} ,
+\end{equation}
+in which the condition number enters through its square root. The
+function is again a chain, now with a term $\frac m2\norm u^2$ and
+with a last link chosen so that the minimizer is the geometric
+sequence $\varrho,\varrho^2,\dots,\varrho^n$.
+
+\bookroom{13\baselineskip}
+\begin{theorem}[Lower bound, smooth strongly convex functions]
+\label{descent:thm:lower-strong}
+Let $0<m<L$, $\kappa=\frac Lm$ and $\varrho=
+\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\in(0,1)$. Let $n\ge2$ and
+$x_0\in\R^n$. There is a quadratic function $f:\R^n\to\R$,
+$m$-strongly convex and $L$-smooth, with the minimizer $\xs$ and the
+minimum value $\fs$, such that for every first-order method started
+at $x_0$ and every $k$ with $0\le k\le n$,
+\[
+  \norm{x_k-\xs}^2\ge\varrho^{2k}\,
+  \frac{1-\varrho^{2(n-k)}}{1-\varrho^{2n}}\,\norm{x_0-\xs}^2 .
+\]
+In particular, for $1\le k\le\frac n2$,
+\[
+  \norm{x_k-\xs}^2\ge\frac12\varrho^{2k}\norm{x_0-\xs}^2
+  \qquad\text{and}\qquad
+  f(x_k)-\fs\ge\frac m4\varrho^{2k}\norm{x_0-\xs}^2 .
+\]
+\end{theorem}
+
+\bookroom{8\baselineskip}
+\begin{remark}[The statement in infinite dimension]
+\label{descent:rem:infinite}
+Nesterov (Theorem~2.1.13) and Bubeck (Theorem~3.15) state this lower
+bound for the infinite chain, a function on the Hilbert space
+$\ell^2$ of square-summable sequences
+(\funcan{Chapter~1}). There the bound is
+$\norm{x_k-\xs}^2\ge\varrho^{2k}\norm{x_0-\xs}^2$ for every $k$,
+without the factor $\frac12$ and without a limit on $k$. In $\R^n$ a
+limit on $k$ is unavoidable, since the conjugate gradient method
+reaches the minimizer of a quadratic function in at most $n$ steps
+(\cref{descent:thm:cg-finite}). The theorem above is the
+finite-dimensional statement that the same chain gives once its last
+link is corrected; its proof is complete in $\R^n$.
+\end{remark}
+
+\begin{proof}
+The idea is the one of \cref{descent:thm:lower-convex}: the function
+is built so that a gradient reveals one coordinate at a time, and so
+that the minimizer has all its coordinates different from zero, with
+sizes that decrease geometrically.
+
+\emph{Step 1: the function.} Let $B$ be the $n\times n$ matrix equal
+to $A_n$ except for the entry $(n,n)$, which is $2-\varrho$ instead
+of $2$. For $h\in\R^n$,
+\begin{equation}
+\label{descent:eq:chain-strong-form}
+  h\tp Bh=h\tp A_nh-\varrho h_n^2=h_1^2+\sum_{i=1}^{n-1}
+  (h_i-h_{i+1})^2+(1-\varrho)h_n^2 ,
+\end{equation}
+so $0\le h\tp Bh\le h\tp A_nh\le4\norm h^2$, the last inequality by
+the computation in the proof of \cref{descent:lem:chain}(i). Let
+\[
+  \chi(u)=\frac{L-m}4\Bigl(\frac12u\tp Bu-u_1\Bigr)+\frac m2\norm u^2
+  \quad(u\in\R^n),\qquad f(x)=\chi(x-x_0) .
+\]
+The Hessian matrix of $\chi$ is $\frac{L-m}4B+mI$, and for
+$h\in\R^n$,
+\[
+  m\norm h^2\le h\tp\Bigl(\frac{L-m}4B+mI\Bigr)h\le\frac{L-m}4\cdot4
+  \norm h^2+m\norm h^2=L\norm h^2 .
+\]
+Therefore, by \cref{functions:prop:strong-differentiable}(ii),
+$\chi$ is $m$-strongly convex, and by
+\cref{functions:cor:smooth-hessian}, $\chi$ is $L$-smooth. The same
+holds for $f$, which has the same Hessian matrix.
+
+\emph{Step 2: the minimizer.} The gradient is
+$\nabla\chi(u)=\frac{L-m}4(Bu-e_1)+mu$. It vanishes if and only if
+$Bu+\frac{4m}{L-m}u=e_1$. Since $\frac{4m}{L-m}=\frac4{\kappa-1}$, the
+coefficient of $u_i$ in the row $i<n$ of this system is
+\[
+  2+\frac4{\kappa-1}=\frac{2(\kappa+1)}{\kappa-1}=\varrho+
+  \frac1\varrho ,
+\]
+because
+\[
+  \varrho+\frac1\varrho=\frac{(\sqrt\kappa-1)^2+(\sqrt\kappa+1)^2}
+  {(\sqrt\kappa+1)(\sqrt\kappa-1)}=\frac{2\kappa+2}{\kappa-1} .
+\]
+In the row $n$ the coefficient of $u_n$ is $2-\varrho+
+\frac4{\kappa-1}=\frac1\varrho$. So the system reads
+\[
+  \Bigl(\varrho+\frac1\varrho\Bigr)u_1-u_2=1,\qquad
+  -u_{i-1}+\Bigl(\varrho+\frac1\varrho\Bigr)u_i-u_{i+1}=0\ \
+  (2\le i\le n-1),\qquad -u_{n-1}+\frac1\varrho u_n=0 .
+\]
+The point $\bar u$ with $\bar u_i=\varrho^i$ ($1\le i\le n$) solves
+it: the first equation is
+$\varrho^2+1-\varrho^2=1$; the equations in the middle are
+$-\varrho^{i-1}+\varrho^{i+1}+\varrho^{i-1}-\varrho^{i+1}=0$; and
+the last one is $-\varrho^{n-1}+\varrho^{n-1}=0$. So
+$\nabla\chi(\bar u)=0$, and $\bar u$ is the minimizer of the strongly
+convex function $\chi$ (\cref{functions:thm:local-global}(iv) and
+\cref{functions:thm:strong-min}). The minimizer of $f$ is
+$\xs=x_0+\bar u$, and
+\[
+  \norm{x_0-\xs}^2=\sum_{i=1}^n\varrho^{2i}=\varrho^2\,
+  \frac{1-\varrho^{2n}}{1-\varrho^2} .
+\]
+
+\emph{Step 3: the iterates.} The matrix $B$ has the same places of
+non-zero entries as $A_n$, so the argument of
+\cref{descent:lem:chain}(iii) applies to it: if $u\in E_i$ with
+$i<n$, then $Bu\in E_{i+1}$, and
+$\nabla\chi(u)=\frac{L-m}4(Bu-e_1)+mu\in E_{i+1}$. Then Step~1 of the
+proof of \cref{descent:thm:lower-convex}, with $\chi$ in the place of
+$\psi_j$, shows that $x_k-x_0\in E_k$ for every first-order method
+started at $x_0$ and every $k\le n$.
+
+\emph{Step 4: the distance.} Let $0\le k\le n$. The coordinates
+$i>k$ of $x_k-x_0$ are $0$, so those of $x_k-\xs=(x_k-x_0)-\bar u$
+are $-\varrho^i$:
+\[
+  \norm{x_k-\xs}^2\ge\sum_{i=k+1}^n\varrho^{2i}=\varrho^{2k}
+  \sum_{l=1}^{n-k}\varrho^{2l}=\varrho^{2k}\cdot\varrho^2\,
+  \frac{1-\varrho^{2(n-k)}}{1-\varrho^2}=\varrho^{2k}\,
+  \frac{1-\varrho^{2(n-k)}}{1-\varrho^{2n}}\,\norm{x_0-\xs}^2 ,
+\]
+by the value of $\norm{x_0-\xs}^2$ in Step~2.
+
+\emph{Step 5: the case $k\le\frac n2$.} Then $n-k\ge\frac n2$, so
+$\varrho^{2(n-k)}\le\varrho^n$ (because $0<\varrho<1$), and
+\[
+  \frac{1-\varrho^{2(n-k)}}{1-\varrho^{2n}}\ge
+  \frac{1-\varrho^n}{(1-\varrho^n)(1+\varrho^n)}=\frac1{1+\varrho^n}
+  \ge\frac12 .
+\]
+This gives the bound on the distance. The bound on the values follows
+from $f(x_k)-\fs\ge\frac m2\norm{x_k-\xs}^2$
+(\cref{descent:lem:gradient-bounds}(ii)).
+\end{proof}
+
+\bookroom{12\baselineskip}
+\begin{example}[The strongly convex chain in dimension four]
+\label{descent:ex:chain-strong}
+Let $m=1$ and $L=9$: $\kappa=9$, $\sqrt\kappa=3$ and
+$\varrho=\frac{3-1}{3+1}=\frac12$. For $n=4$ and $x_0=0$, the function
+of the proof is $f(u)=\frac12u\tp Qu-2u_1$ with
+\[
+  Q=\frac{L-m}4B+mI=2B+I=
+  \begin{pmatrix}5&-2&0&0\\-2&5&-2&0\\0&-2&5&-2\\0&0&-2&4\end{pmatrix} ,
+\]
+since the last diagonal entry of $B$ is $2-\frac12=\frac32$. The
+minimizer is $\xs=(\frac12,\frac14,\frac18,\frac1{16})$: indeed
+$Q\xs=(\frac52-\frac12,\ -1+\frac54-\frac14,\ -\frac12+\frac58-
+\frac18,\ -\frac14+\frac14)=(2,0,0,0)$. The eigenvalues of $Q$ lie
+between $\descentChainSmallEigMin$ and $\descentChainSmallEigMax$,
+inside $[m,L]=[1,9]$. After two gradients, every first-order method
+started at $0$ has $x_2\in E_2$, so
+$\norm{x_2-\xs}^2\ge\frac1{64}+\frac1{256}=\frac5{256}$, while
+$\norm{x_0-\xs}^2=\frac14+\frac1{16}+\frac1{64}+\frac1{256}=
+\frac{85}{256}$: the ratio is at least $\frac5{85}=\frac1{17}$, and
+the theorem gives $\varrho^4\frac{1-\varrho^4}{1-\varrho^8}=
+\frac1{16}\cdot\frac{15/16}{255/256}=\frac1{17}$.
+\end{example}
+
+\emph{How many steps.} By \cref{descent:thm:lower-strong}, a
+first-order method cannot guarantee
+$\norm{x_k-\xs}^2\le\eps\norm{x_0-\xs}^2$ on all $m$-strongly convex
+$L$-smooth functions of $\R^n$ unless $\frac12\varrho^{2k}\le\eps$ or
+$k>\frac n2$. Now $\log\frac1\varrho=\log\frac{\sqrt\kappa+1}
+{\sqrt\kappa-1}=\log\bigl(1+\frac2{\sqrt\kappa-1}\bigr)\le
+\frac2{\sqrt\kappa-1}$, because $\log(1+u)\le u$ for $u\ge0$. So
+$\frac12\varrho^{2k}\le\eps$, that is,
+$2k\log\frac1\varrho\ge\log\frac1{2\eps}$, requires
+\begin{equation}
+\label{descent:eq:steps-lower}
+  k\ge\frac{\sqrt\kappa-1}4\,\log\frac1{2\eps} .
+\end{equation}
+The number of gradients must grow like $\sqrt\kappa$, against the
+$\kappa$ of the gradient method in \eqref{descent:eq:steps-gd}.
+\Cref{descent:fig:chain-strong} compares three methods with the lower
+bound on this function.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=11.5cm, height=6.4cm, xmin=0, xmax=60,
+    ymin=1e-11, ymax=30, xlabel={$k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={1e-10,1e-8,1e-6,1e-4,1e-2,1},
+    legend pos=south west, legend cell align=left,
+    legend style={font=\small, draw=none, fill=none}]
+  \addplot[bookaccent, very thick]
+    table[x=k, y=gd] {figures/descent-chain.dat};
+  \addlegendentry{gradient method, $\eta=\frac2{m+L}$}
+  \addplot[bookexample, very thick]
+    table[x=k, y=acc] {figures/descent-chain.dat};
+  \addlegendentry{accelerated method}
+  \addplot[bookdef, very thick]
+    table[x=k, y=cg] {figures/descent-chain.dat};
+  \addlegendentry{conjugate gradient method}
+  \addplot[black, thick, restrict x to domain=0:50]
+    table[x=k, y=low] {figures/descent-chain.dat};
+  \addlegendentry{lower bound $\frac12\varrho^{2k}$}
+  \addplot[bookaccent, thick, dashed, forget plot]
+    table[x=k, y=bgd] {figures/descent-chain.dat};
+  \addplot[bookexample, thick, dashed, forget plot]
+    table[x=k, y=bacc] {figures/descent-chain.dat};
+  \addplot[gray, densely dotted, forget plot] coordinates
+    {(50,1e-11) (50,30)};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{The function of \cref{descent:thm:lower-strong} with $m=1$,
+$L=\descentChainKappa$ and $n=\descentChainN$, for which
+$\varrho\approx\descentChainRho$: the ratio
+$\norm{x_k-\xs}^2/\norm{x_0-\xs}^2$ from $x_0=0$, on a logarithmic
+scale, for the gradient method with $\eta=\frac2{m+L}$ (blue), the
+accelerated method of \cref{descent:def:accelerated-strong} (orange)
+and the conjugate gradient method (green). The dashed curves are the
+upper bounds of \cref{descent:thm:strong}(i) (blue) and of
+\cref{descent:thm:accelerated-strong} (orange). The black line is the
+lower bound $\frac12\varrho^{2k}$, valid up to $k=\frac n2$ (dotted
+line); no first-order method can go below it.}
+\label{descent:fig:chain-strong}
+\end{figure}
+
+% =====================================================================
+\section{Acceleration}
+\label{descent:sec:acceleration}
+% =====================================================================
+
+For smooth convex functions the gradient method guarantees
+$\frac{LR^2}{2k}$, and no first-order method can guarantee better than
+$\frac{3LR^2}{32(k+1)^2}$. Between the two there is a factor of order
+$k$. In 1983 Nesterov found a first-order method whose guarantee is of
+order $\frac{LR^2}{k^2}$: the lower bound is the truth, and the
+gradient method is not the best first-order method.
+
+\subsection{Momentum}
+
+The gradient method forgets the past: $x_{k+1}$ depends on $x_k$ only.
+In a long narrow valley, like the level sets of
+\cref{descent:fig:paths}, the gradients across the valley change sign
+from one step to the next, while the small components along the valley
+all point the same way. A method that remembers its last displacement
+$x_k-x_{k-1}$ and adds a multiple of it to the current point, before
+taking a gradient step, lets the consistent components add up and the
+oscillating ones cancel. This added term is called \emph{momentum}.
+The method below takes its gradient step from the extrapolated point
+\[
+  y_{k+1}=x_k+\text{(a coefficient in $[0,1)$)}\cdot(x_k-x_{k-1}) ,
+\]
+with a coefficient that starts at $0$ and tends to $1$. The
+coefficients come from a sequence of numbers $t_k$ chosen to make the
+proof work; the proof shows what is asked of them.
+
+\bookroom{10\baselineskip}
+\begin{definition}[Accelerated gradient method]
+\label{descent:def:accelerated}
+Let $f:\R^n\to\R$ be $L$-smooth. The \emph{accelerated gradient
+method} is the iteration
+\[
+  \begin{array}{ll}
+  \textbf{Input:} & \text{a starting point }x_0\in\R^n\text{ and the
+  constant }L;\\[2pt]
+  \textbf{Start:} & y_1=x_0,\quad t_1=1;\\[2pt]
+  \textbf{For }k=1,2,3,\dots: & x_k=y_k-\dfrac1L\nabla f(y_k),\\[6pt]
+  & t_{k+1}=\dfrac{1+\sqrt{1+4t_k^2}}2,\\[6pt]
+  & y_{k+1}=x_k+\dfrac{t_k-1}{t_{k+1}}\,(x_k-x_{k-1}) .
+  \end{array}
+\]
+\end{definition}
+
+For $k=1$ the coefficient $\frac{t_1-1}{t_2}$ is $0$, so $y_2=x_1$:
+the first two steps are gradient steps, and the point $x_0$ plays no
+role in the formula for $y_2$. The method computes one gradient per
+iteration, at the point $y_k$, not at the iterate $x_k$. It is a
+first-order method in the sense of \cref{descent:def:first-order},
+with the query points $z_{k-1}=y_k$ ($k\ge1$): by induction on $k$,
+the points $y_k$ and $x_{k-1}$ belong to
+$S_{k-1}=x_0+\spn\{\nabla f(y_1),\dots,\nabla f(y_{k-1})\}$ (for
+$k=1$: $y_1=x_0\in S_0=\{x_0\}$); then $x_k=y_k-\frac1L\nabla f(y_k)$
+belongs to $S_k$, and $y_{k+1}=(1+a)x_k-ax_{k-1}$, with
+$a=\frac{t_k-1}{t_{k+1}}$, is a combination of two points of $S_k$
+whose coefficients add up to $1$, so $y_{k+1}\in S_k$.
+
+\bookroom{14\baselineskip}
+\begin{example}[Three accelerated steps]
+\label{descent:ex:accelerated-hand}
+Take the function $f(x)=x_1^2+x_1x_2+x_2^2-x_1$ of
+\cref{descent:ex:hand}, with $L=3$ and $x_0=(0,0)$, for which
+$\nabla f(x)=(2x_1+x_2-1,\ x_1+2x_2)$.
+\begin{itemize}
+  \item $k=1$: $y_1=x_0$, $x_1=(\frac13,0)$,
+        $t_2=\frac{1+\sqrt5}2\approx\descentTtwo$, and
+        $y_2=x_1+0\cdot(x_1-x_0)=x_1$.
+  \item $k=2$: $x_2=y_2-\frac13\nabla f(y_2)=(\frac49,-\frac19)$,
+        $t_3\approx\descentTthree$, and the coefficient is
+        $\frac{t_2-1}{t_3}\approx\descentMomTwo$:
+        $y_3=x_2+\descentMomTwo\,(x_2-x_1)\approx
+        (\descentHandAccYa,\descentHandAccYb)$.
+  \item $k=3$: $x_3=y_3-\frac13\nabla f(y_3)\approx
+        (\descentHandAccXa,\descentHandAccXb)$.
+\end{itemize}
+The first two iterates are those of the gradient method
+(\cref{descent:ex:hand}); the third one is not: the gradient method
+has $x_3=(\frac{14}{27},-\frac5{27})\approx(0.5185,-0.1852)$ and the
+gap $\frac{16}{729}\approx\descentHandGdGap$, the accelerated method
+has the gap $\descentHandAccGap$. The extrapolated point $y_3$ lies
+beyond $x_2$ on the line from $x_1$ to $x_2$, further towards the
+minimizer $(\frac23,-\frac13)$.
+\end{example}
+
+\bookroom{6\baselineskip}
+\begin{lemma}[The sequence $t_k$]
+\label{descent:lem:sequence}
+The numbers $t_k$ of \cref{descent:def:accelerated} satisfy, for every
+$k\ge1$,
+\[
+  t_{k+1}^2-t_{k+1}=t_k^2\qquad\text{and}\qquad t_k\ge\frac{k+1}2 .
+\]
+\end{lemma}
+
+\begin{proof}
+The equation $t^2-t-t_k^2=0$ in the unknown $t$ has the roots
+$\frac{1\pm\sqrt{1+4t_k^2}}2$, and $t_{k+1}$ is the root with the sign
+$+$; this is the first claim. For the second: $t_1=1=\frac{1+1}2$,
+and if $t_k\ge\frac{k+1}2$, then, since
+$\sqrt{1+4t_k^2}\ge\sqrt{4t_k^2}=2t_k$,
+\[
+  t_{k+1}\ge\frac{1+2t_k}2=t_k+\frac12\ge\frac{k+1}2+\frac12=
+  \frac{k+2}2 .\qedhere
+\]
+\end{proof}
+
+The first values are $t_2=\frac{1+\sqrt5}2\approx\descentTtwo$,
+$t_3\approx\descentTthree$ and $t_4\approx\descentTfour$. The
+coefficient $\frac{t_k-1}{t_{k+1}}$ of the momentum is $0$ for $k=1$,
+$\descentMomTwo$ for $k=2$, $\descentMomThree$ for $k=3$,
+$\descentMomTen$ for $k=10$ and $\descentMomHundred$ for $k=100$.
+
+\bookroom{7\baselineskip}
+\begin{theorem}[Accelerated gradient method, convex functions]
+\label{descent:thm:accelerated}
+Let $f:\R^n\to\R$ be convex and $L$-smooth, with a minimizer $\xs$;
+let $\fs=f(\xs)$ and $R=\norm{x_0-\xs}$. The iterates of the
+accelerated gradient method (\cref{descent:def:accelerated}) satisfy,
+for every $k\ge1$,
+\[
+  f(x_k)-\fs\le\frac{LR^2}{2t_k^2}\le\frac{2LR^2}{(k+1)^2} .
+\]
+\end{theorem}
+
+After $k$ gradients the guarantee is $\frac{2LR^2}{(k+1)^2}$, against
+the lower bound $\frac{3LR^2}{32(k+1)^2}$ of
+\cref{descent:thm:lower-convex}: the two differ by the factor
+$\frac{64}3\approx21$, which does not depend on $k$, on $L$ or on the
+dimension. In this sense the method is optimal among first-order
+methods, for $k\le\frac{n-1}2$.
+
+\begin{proof}
+The idea: find a quantity that does not increase along the iteration
+and that contains $t_k^2\bigl(f(x_k)-\fs\bigr)$. The quantity is
+\[
+  W_k=t_k^2\bigl(f(x_k)-\fs\bigr)+\frac L2\norm{v_k}^2,
+  \qquad\text{where}\quad v_k=t_kx_k-(t_k-1)x_{k-1}-\xs\quad(k\ge1) .
+\]
+Once $W_{k+1}\le W_k$ and $W_1\le\frac L2R^2$ are known, the theorem
+follows in two lines (Step~6). Write $\delta_k=f(x_k)-\fs\ge0$.
+
+\emph{Step 1: $W_1\le\frac L2R^2$.} Since $t_1=1$, $v_1=x_1-\xs$ and
+$W_1=\delta_1+\frac L2\norm{x_1-\xs}^2$. By
+\cref{descent:lem:three-point} with $y=y_1=x_0$ and $z=\xs$, for
+which $y^+=x_1$:
+\[
+  \delta_1=f(x_1)-\fs\le\frac L2\Bigl(\norm{x_0-\xs}^2-
+  \norm{x_1-\xs}^2\Bigr) ,\qquad\text{that is,}\qquad
+  W_1\le\frac L2R^2 .
+\]
+
+\emph{Step 2: two inequalities for one step.} Let $k\ge1$, and write
+$y=y_{k+1}$, $g=\nabla f(y_{k+1})$ and $t=t_{k+1}$, so that
+$x_{k+1}=y-\frac1Lg$. The first form of
+\cref{descent:lem:three-point}, with $y^+=x_{k+1}$, at the points
+$z=x_k$ and $z=\xs$, gives
+\begin{align}
+  \delta_{k+1}-\delta_k&\le\inner g{y-x_k}-\frac1{2L}\norm g^2 ,
+  \label{descent:eq:acc-a}\\
+  \delta_{k+1}&\le\inner g{y-\xs}-\frac1{2L}\norm g^2 ,
+  \label{descent:eq:acc-b}
+\end{align}
+after subtracting $\fs$ from $f(x_{k+1})$ and from $f(z)$.
+
+\emph{Step 3: a combination.} By \cref{descent:lem:sequence},
+$t\ge\frac{k+2}2\ge\frac32$, so $t-1>0$. Multiply
+\eqref{descent:eq:acc-a} by $t-1$ and add \eqref{descent:eq:acc-b}.
+On the left: $(t-1)(\delta_{k+1}-\delta_k)+\delta_{k+1}=
+t\delta_{k+1}-(t-1)\delta_k$. On the right, the inner products add up
+to $\inner g{(t-1)(y-x_k)+(y-\xs)}=\inner g{ty-(t-1)x_k-\xs}$, and
+the squared norms to $-\frac t{2L}\norm g^2$. So, with
+\[
+  u=ty-(t-1)x_k-\xs ,
+\]
+we get $t\delta_{k+1}-(t-1)\delta_k\le\inner gu-\frac t{2L}
+\norm g^2$. Multiply by $t>0$:
+\begin{equation}
+\label{descent:eq:acc-c}
+  t^2\delta_{k+1}-(t^2-t)\delta_k\le\inner{tg}u-\frac1{2L}\norm{tg}^2 .
+\end{equation}
+
+\emph{Step 4: the right-hand side is a difference of squares.} For
+all vectors $a,u\in\R^n$, expanding
+$\norm{u-\frac1La}^2=\norm u^2-\frac2L\inner au+\frac1{L^2}\norm a^2$
+gives
+\[
+  \inner au-\frac1{2L}\norm a^2=\frac L2\Bigl(\norm u^2-
+  \bigl\|u-\tfrac1La\bigr\|^2\Bigr) .
+\]
+With $a=tg$, \eqref{descent:eq:acc-c} becomes
+\begin{equation}
+\label{descent:eq:acc-d}
+  t^2\delta_{k+1}-(t^2-t)\delta_k\le\frac L2\Bigl(\norm u^2-
+  \bigl\|u-\tfrac tLg\bigr\|^2\Bigr) .
+\end{equation}
+
+\emph{Step 5: $u=v_k$ and $u-\frac tLg=v_{k+1}$.} This is where the
+formula for $y_{k+1}$ is used. Multiplying it by $t=t_{k+1}$:
+$ty=tx_k+(t_k-1)(x_k-x_{k-1})$. Hence
+\begin{align*}
+  u&=tx_k+(t_k-1)(x_k-x_{k-1})-(t-1)x_k-\xs\\
+  &=x_k+(t_k-1)x_k-(t_k-1)x_{k-1}-\xs
+  =t_kx_k-(t_k-1)x_{k-1}-\xs=v_k .
+\end{align*}
+And, since $y-\frac1Lg=x_{k+1}$,
+\[
+  u-\frac tLg=t\Bigl(y-\frac1Lg\Bigr)-(t-1)x_k-\xs=
+  t_{k+1}x_{k+1}-(t_{k+1}-1)x_k-\xs=v_{k+1} .
+\]
+By \cref{descent:lem:sequence}, $t^2-t=t_{k+1}^2-t_{k+1}=t_k^2$. So
+\eqref{descent:eq:acc-d} reads
+\[
+  t_{k+1}^2\delta_{k+1}-t_k^2\delta_k\le\frac L2\Bigl(\norm{v_k}^2-
+  \norm{v_{k+1}}^2\Bigr),\qquad\text{that is,}\qquad W_{k+1}\le W_k .
+\]
+
+\emph{Step 6: conclusion.} By Step~5 applied $k-1$ times and Step~1,
+$W_k\le W_1\le\frac L2R^2$ for every $k\ge1$. Since
+$\frac L2\norm{v_k}^2\ge0$, $t_k^2\delta_k\le W_k\le\frac L2R^2$, so
+$\delta_k\le\frac{LR^2}{2t_k^2}$. By \cref{descent:lem:sequence},
+$t_k^2\ge\frac{(k+1)^2}4$, and
+$\frac{LR^2}{2t_k^2}\le\frac{4LR^2}{2(k+1)^2}=\frac{2LR^2}{(k+1)^2}$.
+\end{proof}
+
+The proof uses three properties of the numbers $t_k$: $t_1=1$,
+$t_{k+1}\ge1$, and $t_{k+1}^2-t_{k+1}\le t_k^2$ (an inequality is
+enough in Step~5, because $\delta_k\ge0$). The simpler choice
+$t_k=\frac{k+1}2$ has them too, and gives the coefficients
+$\frac{t_k-1}{t_{k+1}}=\frac{k-1}{k+2}$ with the same bound
+$\frac{2LR^2}{(k+1)^2}$ (\cref{descent:exr:sequence}).
+
+\bookroom{21\baselineskip}
+\begin{example}[Acceleration on the logistic regression]
+\label{descent:ex:logistic-acc}
+On the problem of \cref{descent:ex:logistic}, from $x_0=0$, the
+accelerated method reaches the gap $\descentLogAccTen$ after $10$
+gradients and $\descentLogAccHundred$ after $100$, against
+$\descentLogGdTen$ and $\descentLogGdHundred$ for the gradient method
+with $\eta=\frac1L$. The bound $\frac{2LR^2}{(k+1)^2}$ is
+$\descentLogBoundAccTen$ and $\descentLogBoundAccHundred$, against
+$\descentLogBoundGdTen$ and $\descentLogBoundGdHundred$ for
+$\frac{LR^2}{2k}$. \Cref{descent:fig:logistic-acc} shows the two
+runs and the two bounds.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=11.5cm, height=5.3cm, xmin=1, xmax=300,
+    ymin=1e-9, ymax=30, xlabel={$k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={1e-8,1e-6,1e-4,1e-2,1},
+    legend pos=south west, legend cell align=left,
+    legend style={font=\small, draw=none, fill=none}]
+  \addplot[bookaccent, thick, dashed]
+    table[x=k, y=bgd] {figures/descent-logistic.dat};
+  \addlegendentry{bound $\frac{LR^2}{2k}$}
+  \addplot[bookexample, thick, dashed]
+    table[x=k, y=bacc] {figures/descent-logistic.dat};
+  \addlegendentry{bound $\frac{2LR^2}{(k+1)^2}$}
+  \addplot[bookaccent, very thick]
+    table[x=k, y=gd] {figures/descent-logistic.dat};
+  \addlegendentry{gradient method, $\eta=\frac1L$}
+  \addplot[bookexample, very thick]
+    table[x=k, y=acc] {figures/descent-logistic.dat};
+  \addlegendentry{accelerated method}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{\Cref{descent:ex:logistic-acc}, on logarithmic scales: the
+gap $F(x_k)-\fs$ for the gradient method with $\eta=\frac1L$ (blue)
+and for the accelerated method (orange), with the bounds of
+\cref{descent:thm:convex} (blue, dashed) and of
+\cref{descent:thm:accelerated} (orange, dashed).}
+\label{descent:fig:logistic-acc}
+\end{figure}
+
+\bookroom{27\baselineskip}
+\begin{example}[Faster, but not monotone]
+\label{descent:ex:monotone}
+Take again $f(x)=\frac12x_1^2+\frac92x_2^2$ and $x_0=(9,1)$
+(\cref{descent:ex:quadratic}), with $L=9$, $\fs=0$ and $R^2=82$. The
+gradient method with $\eta=\frac1L$ has $f(x_{10})\approx
+\descentMonoGdTen$ and $f(x_{20})\approx\descentMonoGdTwenty$. The
+accelerated method has $f(x_{10})\approx\descentMonoF$ and
+$f(x_{20})\approx\descentMonoAccTwenty$; its bound
+$\frac{2LR^2}{(k+1)^2}$ is $\descentMonoBoundTen$ for $k=10$.
+
+But the values of the accelerated method are not monotone:
+$f(x_{\descentMonoK})\approx\descentMonoF$ and
+$f(x_{\descentMonoKnext})\approx\descentMonoFnext$. Between these two
+iterates the first coordinate goes from $\descentMonoXone$ to
+$\descentMonoXoneNext$: carried by its momentum, the iterate passes
+the minimizer and climbs the other side of the valley, before coming
+back (\cref{descent:fig:accelerated}). The theorem is not
+contradicted: it bounds each value $f(x_k)-\fs$, and says nothing on
+their order. Part~(i) of \cref{descent:thm:convex} has no analogue for
+the accelerated method.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5.1cm, xmin=0, xmax=40,
+    ymin=-1.2, ymax=9.6, xlabel={$k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    xtick={0,10,20,30,40}, ytick={0,3,6,9},
+    legend pos=north east, legend cell align=left,
+    legend style={font=\small, draw=none, fill=none}]
+  \addplot[gray, forget plot] coordinates {(0,0) (40,0)};
+  \addplot[bookaccent, thick, mark=*, mark size=0.9pt,
+    restrict x to domain=0:12]
+    table[x=k, y=x1] {figures/descent-paths-a.dat};
+  \addlegendentry{gradient}
+  \addplot[bookaccent, thick, domain=12:40, samples=29, forget plot]
+    {9*(8/9)^x};
+  \addplot[bookexample, thick, mark=*, mark size=0.9pt]
+    table[x=k, y=x1] {figures/descent-paths-acc.dat};
+  \addlegendentry{accelerated}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=7.4cm, height=5.1cm, xmin=0, xmax=40,
+    ymin=1e-7, ymax=600, xlabel={$k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={1e-6,1e-4,1e-2,1,100},
+    legend pos=south west, legend cell align=left,
+    legend style={font=\small, draw=none, fill=none}]
+  \addplot[bookaccent, very thick]
+    table[x=k, y=fgd] {figures/descent-monotone.dat};
+  \addlegendentry{gradient}
+  \addplot[bookexample, very thick]
+    table[x=k, y=facc] {figures/descent-monotone.dat};
+  \addlegendentry{accelerated}
+  \addplot[bookaccent, thick, dashed, forget plot]
+    table[x=k, y=bgd] {figures/descent-monotone.dat};
+  \addplot[bookexample, thick, dashed, forget plot]
+    table[x=k, y=bacc] {figures/descent-monotone.dat};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{\Cref{descent:ex:monotone}. Left: the first coordinate of
+the iterates $x_k$ of the gradient method with $\eta=\frac1L$ (blue)
+and of the accelerated method (orange); the second coordinate is $0$
+from $x_1$ on for both. The accelerated iterates pass the minimizer
+$0$ and oscillate around it. Right, on a logarithmic scale: the values
+$f(x_k)-\fs$ of the two methods (solid) and the bounds
+$\frac{LR^2}{2k}$ and $\frac{2LR^2}{(k+1)^2}$ (dashed, same colours).
+The orange curve goes up several times.}
+\label{descent:fig:accelerated}
+\end{figure}
+
+\subsection{Strongly convex functions}
+
+For an $m$-strongly convex function the same idea works with a
+\emph{constant} momentum coefficient, which is the number
+$\varrho$ of \eqref{descent:eq:rho}. Write
+\[
+  \theta=\sqrt{\frac mL}=\frac1{\sqrt\kappa}\in(0,1],\qquad
+  \text{so that}\qquad
+  \frac{1-\theta}{1+\theta}=\frac{\sqrt\kappa-1}{\sqrt\kappa+1}=\varrho
+\]
+(multiply the numerator and the denominator by $\sqrt\kappa$).
+
+\bookroom{11\baselineskip}
+\begin{definition}[Accelerated gradient method, strongly convex case]
+\label{descent:def:accelerated-strong}
+Let $f:\R^n\to\R$ be $L$-smooth and $m$-strongly convex, and let
+$\theta=\sqrt{m/L}$. The \emph{accelerated gradient method with
+constant momentum} is the iteration
+\[
+  \begin{array}{ll}
+  \textbf{Input:} & \text{a starting point }x_0\in\R^n\text{ and the
+  constants }L\text{ and }m;\\[2pt]
+  \textbf{Start:} & y_0=x_0;\\[2pt]
+  \textbf{For }k=0,1,2,\dots: & x_{k+1}=y_k-\dfrac1L\nabla f(y_k),
+  \\[6pt]
+  & y_{k+1}=x_{k+1}+\dfrac{1-\theta}{1+\theta}\,(x_{k+1}-x_k) .
+  \end{array}
+\]
+\end{definition}
+
+It is a first-order method with the query points $z_k=y_k$, by the
+argument given after \cref{descent:def:accelerated}. Unlike the
+gradient method with $\eta=\frac1L$, it needs the constant $m$.
+
+\bookroom{13\baselineskip}
+\begin{example}[Constant momentum on a quadratic function]
+\label{descent:ex:accelerated-strong}
+For $f(x)=\frac12x_1^2+\frac92x_2^2$ of \cref{descent:ex:quadratic}:
+$m=1$, $L=9$, so $\theta=\frac13$ and the coefficient is
+$\frac{1-1/3}{1+1/3}=\frac12$. From $x_0=y_0=(9,1)$, with
+$\nabla f(y)=(y_1,9y_2)$:
+\begin{align*}
+  x_1&=(9,1)-\tfrac19(9,9)=(8,0), &
+  y_1&=(8,0)+\tfrac12\bigl((8,0)-(9,1)\bigr)=(\tfrac{15}2,-\tfrac12),\\
+  x_2&=(\tfrac{15}2,-\tfrac12)-\tfrac19(\tfrac{15}2,-\tfrac92)=
+  (\tfrac{20}3,0), &
+  y_2&=(\tfrac{20}3,0)+\tfrac12(-\tfrac43,0)=(6,0),\\
+  x_3&=(6,0)-\tfrac19(6,0)=(\tfrac{16}3,0) .
+\end{align*}
+So $f(x_3)=\frac12\cdot\frac{256}9\approx\descentStrongAccFthree$.
+After $10$ steps $f(x_{10})\approx\descentStrongAccFten$, against
+$\descentStrongGdFten$ for the gradient method with $\eta=\frac1L$
+(\cref{descent:ex:monotone}).
+\end{example}
+
+\bookroom{11\baselineskip}
+\begin{theorem}[Accelerated gradient method, strongly convex
+functions]
+\label{descent:thm:accelerated-strong}
+Let $f:\R^n\to\R$ be differentiable, $m$-strongly convex and
+$L$-smooth, with $0<m\le L$ and $\kappa=\frac Lm$; let $\xs$ be its
+minimizer, $\fs=f(\xs)$ and $R=\norm{x_0-\xs}$. The iterates of the
+method of \cref{descent:def:accelerated-strong} satisfy, for every
+$k\ge0$,
+\[
+  f(x_k)-\fs\le\Bigl(1-\frac1{\sqrt\kappa}\Bigr)^k\Bigl(f(x_0)-\fs+
+  \frac m2R^2\Bigr)\le\Bigl(1-\frac1{\sqrt\kappa}\Bigr)^k\,
+  \frac{L+m}2\,R^2 ,
+\]
+and $\norm{x_k-\xs}^2\le\bigl(1-\frac1{\sqrt\kappa}\bigr)^k
+(\kappa+1)R^2$.
+\end{theorem}
+
+The factor per step is $1-\frac1{\sqrt\kappa}=1-\sqrt{m/L}$, against
+$1-\frac1\kappa$ for the values in \cref{descent:thm:strong}(iii). As
+in \eqref{descent:eq:steps-gd}, $(1-\frac1{\sqrt\kappa})^k\le\eps$ as
+soon as
+\begin{equation}
+\label{descent:eq:steps-acc}
+  k\ge\sqrt\kappa\,\log\frac1\eps .
+\end{equation}
+The number of gradients grows like $\sqrt\kappa$, as the lower bound
+\eqref{descent:eq:steps-lower} says it must.
+
+\begin{proof}
+The idea is the one of \cref{descent:thm:accelerated}: a quantity
+$V_k$ that contains $f(x_k)-\fs$ and is multiplied by at most
+$1-\theta$ at each step. Here
+\[
+  V_k=f(x_k)-\fs+\frac m2\norm{w_k-\xs}^2 ,\qquad\text{where}\quad
+  w_0=x_0,\quad w_k=x_{k-1}+\frac1\theta(x_k-x_{k-1})\ \ (k\ge1) .
+\]
+Write $g_k=\nabla f(y_k)$ and $\delta_k=f(x_k)-\fs\ge0$.
+
+\emph{Step 1: $y_k$ lies between $x_k$ and $w_k$.} We show that, for
+every $k\ge0$,
+\begin{equation}
+\label{descent:eq:accs-y}
+  (1+\theta)\,y_k=x_k+\theta\,w_k .
+\end{equation}
+For $k=0$ both sides are $(1+\theta)x_0$. For $k\ge1$, by the
+definitions of $w_k$ and of $y_k$,
+\begin{align*}
+  x_k+\theta w_k&=x_k+\theta x_{k-1}+(x_k-x_{k-1})=2x_k-(1-\theta)
+  x_{k-1},\\
+  (1+\theta)y_k&=(1+\theta)x_k+(1-\theta)(x_k-x_{k-1})=2x_k-
+  (1-\theta)x_{k-1} .
+\end{align*}
+
+\emph{Step 2: how $w_k$ moves.} We show that, for every $k\ge0$,
+\begin{equation}
+\label{descent:eq:accs-w}
+  w_{k+1}=(1-\theta)\,w_k+\theta\,y_k-\frac\theta m\,g_k .
+\end{equation}
+By the definition of $w_{k+1}$ and $x_{k+1}=y_k-\frac1Lg_k$,
+\[
+  w_{k+1}=x_k+\frac1\theta(x_{k+1}-x_k)=x_k+\frac1\theta(y_k-x_k)-
+  \frac1{\theta L}\,g_k .
+\]
+Since $\theta^2=\frac mL$, $\frac1{\theta L}=\frac\theta{\theta^2L}=
+\frac\theta m$. And by \eqref{descent:eq:accs-y},
+$\theta w_k=(1+\theta)y_k-x_k$, so
+\begin{align*}
+  (1-\theta)w_k+\theta y_k
+  &=\frac{1-\theta}\theta\bigl((1+\theta)y_k-x_k\bigr)+\theta y_k
+  =\frac{(1-\theta^2)y_k-(1-\theta)x_k+\theta^2y_k}\theta\\
+  &=\frac{y_k-(1-\theta)x_k}\theta=x_k+\frac1\theta(y_k-x_k) .
+\end{align*}
+The two displays give \eqref{descent:eq:accs-w}.
+
+\emph{Step 3: the value after one step.} By \cref{descent:lem:step}
+with $\eta=\frac1L$ at the point $y_k$,
+$f(x_{k+1})\le f(y_k)-\frac1{2L}\norm{g_k}^2$. By
+\cref{functions:prop:strong-differentiable}(i) at the point $y_k$,
+for $x=x_k$ and for $x=\xs$:
+\begin{align*}
+  f(y_k)&\le f(x_k)+\inner{g_k}{y_k-x_k}-\frac m2\norm{x_k-y_k}^2 ,\\
+  f(y_k)&\le\fs+\inner{g_k}{y_k-\xs}-\frac m2\norm{y_k-\xs}^2 .
+\end{align*}
+Multiply the first line by $1-\theta\ge0$, the second by $\theta>0$,
+and add; the left-hand side is $f(y_k)$. Subtracting $\fs$ and using
+$f(x_{k+1})\le f(y_k)-\frac1{2L}\norm{g_k}^2$:
+\begin{align}
+  \delta_{k+1}\le{}&(1-\theta)\delta_k+(1-\theta)
+  \inner{g_k}{y_k-x_k}+\theta\inner{g_k}{y_k-\xs}\notag\\
+  &-(1-\theta)\frac m2\norm{x_k-y_k}^2-\theta\,\frac m2
+  \norm{y_k-\xs}^2-\frac1{2L}\norm{g_k}^2 .
+  \label{descent:eq:accs-value}
+\end{align}
+
+\emph{Step 4: the distance term after one step.} By
+\eqref{descent:eq:accs-w}, $w_{k+1}-\xs=b-\frac\theta mg_k$ with
+$b=(1-\theta)(w_k-\xs)+\theta(y_k-\xs)$. Expanding the square,
+\[
+  \frac m2\norm{w_{k+1}-\xs}^2=\frac m2\norm b^2-\theta\inner{g_k}b+
+  \frac{\theta^2}{2m}\norm{g_k}^2 .
+\]
+Here $\frac{\theta^2}{2m}=\frac1{2L}$. For all vectors $p,q\in\R^n$,
+expanding the squares gives
+$\norm{(1-\theta)p+\theta q}^2=(1-\theta)\norm p^2+\theta\norm q^2-
+\theta(1-\theta)\norm{p-q}^2$; with $p=w_k-\xs$ and $q=y_k-\xs$,
+and $\theta(1-\theta)\ge0$, this gives $\norm b^2\le(1-\theta)
+\norm{w_k-\xs}^2+\theta\norm{y_k-\xs}^2$. Hence
+\begin{align}
+  \frac m2\norm{w_{k+1}-\xs}^2\le{}&(1-\theta)\frac m2
+  \norm{w_k-\xs}^2+\theta\,\frac m2\norm{y_k-\xs}^2\notag\\
+  &-\theta(1-\theta)\inner{g_k}{w_k-\xs}-\theta^2
+  \inner{g_k}{y_k-\xs}+\frac1{2L}\norm{g_k}^2 .
+  \label{descent:eq:accs-distance}
+\end{align}
+
+\emph{Step 5: adding.} Add \eqref{descent:eq:accs-value} and
+\eqref{descent:eq:accs-distance}. The left-hand side is $V_{k+1}$.
+On the right:
+\begin{itemize}
+  \item $(1-\theta)\delta_k+(1-\theta)\frac m2\norm{w_k-\xs}^2=
+        (1-\theta)V_k$;
+  \item the terms $\pm\theta\frac m2\norm{y_k-\xs}^2$ cancel, and so
+        do the terms $\pm\frac1{2L}\norm{g_k}^2$;
+  \item the term $-(1-\theta)\frac m2\norm{x_k-y_k}^2$ is
+        non-positive;
+  \item the inner products with $g_k$ add up to
+        \begin{align*}
+          &(1-\theta)\inner{g_k}{y_k-x_k}+(\theta-\theta^2)
+          \inner{g_k}{y_k-\xs}-\theta(1-\theta)\inner{g_k}{w_k-\xs}\\
+          &\quad=(1-\theta)\inner{g_k}{(y_k-x_k)+\theta(y_k-\xs)-
+          \theta(w_k-\xs)}\\
+          &\quad=(1-\theta)\inner{g_k}{(1+\theta)y_k-x_k-\theta w_k}
+          =0 ,
+        \end{align*}
+        by \eqref{descent:eq:accs-y}.
+\end{itemize}
+Therefore $V_{k+1}\le(1-\theta)V_k$ for every $k\ge0$.
+
+\emph{Step 6: conclusion.} Applying Step~5 $k$ times,
+$V_k\le(1-\theta)^kV_0$, where $V_0=f(x_0)-\fs+\frac m2R^2$ because
+$w_0=x_0$. Since $\frac m2\norm{w_k-\xs}^2\ge0$,
+$f(x_k)-\fs\le V_k$, which is the first bound, with
+$\theta=\frac1{\sqrt\kappa}$. By
+\cref{descent:lem:gradient-bounds}(ii), $f(x_0)-\fs\le\frac L2R^2$,
+so $V_0\le\frac{L+m}2R^2$: the second bound. Finally, by the same
+lemma, $\norm{x_k-\xs}^2\le\frac2m\bigl(f(x_k)-\fs\bigr)\le
+(1-\theta)^k\frac{L+m}mR^2$, and $\frac{L+m}m=\kappa+1$.
+\end{proof}
+
+\bookroom{7\baselineskip}
+\begin{example*}[The bound on the quadratic function]
+\pagelabel{descent:ex:accelerated-strong-bound}
+In \cref{descent:ex:accelerated-strong}, $\kappa=9$,
+$1-\frac1{\sqrt\kappa}=\frac23$, $f(x_0)-\fs=45$ and
+$\frac m2R^2=41$. The first bound of
+\cref{descent:thm:accelerated-strong} is
+$(\frac23)^k\cdot86$: for $k=3$ it is $\descentStrongAccBoundThree$,
+and $f(x_3)\approx\descentStrongAccFthree$; for $k=10$ it is
+$\descentStrongAccBoundTen$, and
+$f(x_{10})\approx\descentStrongAccFten$.
+\end{example*}
+
+\bookroom{36\baselineskip}
+\begin{example}[Logistic regression with a ridge term]
+\label{descent:ex:ridge}
+Add $\frac\lambda2\norm w^2$ with $\lambda=\descentRidgeLam$ to the
+function $F$ of \cref{descent:ex:logistic}. The new function is
+$m$-strongly convex with $m=\lambda$ and $L$-smooth with
+$L\approx\descentRidgeL$ (the box ``Convex losses, ridge and the two
+constants'' of \cref{ch:functions}), so $\kappa\approx
+\descentRidgeKappa$ and $\sqrt\kappa\approx\descentRidgeSqrtKappa$.
+The factors per step are $1-\frac1\kappa\approx\descentRidgeFactGd$
+for the gradient method and
+$1-\frac1{\sqrt\kappa}\approx\descentRidgeFactAcc$ for the accelerated
+method with constant momentum. From $x_0=0$, after $100$ gradients:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & gap $F(x_{100})-\fs$ & proved bound\\
+\midrule
+gradient method, $\eta=\frac1L$ & $\descentRidgeGdHundred$ &
+  $\descentRidgeBoundGdHundred$\\
+accelerated, constant momentum & $\descentRidgeAccHundred$ &
+  $\descentRidgeBoundAccHundred$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The bounds are those of \cref{descent:thm:strong}(iii) and of
+\cref{descent:thm:accelerated-strong} (first form).
+\Cref{descent:fig:ridge} shows both runs. Both are
+faster than their bounds: near the minimizer the Hessian matrix of
+this function has eigenvalues whose ratio is about
+$\descentRidgeLocalKappa$, four times less than $\kappa$, and the
+constants $m$ and $L$ describe the worst case over the whole space.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=11.5cm, height=6.2cm, xmin=0, xmax=300,
+    ymin=1e-11, ymax=1e5, xlabel={$k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={1e-9,1e-6,1e-3,1},
+    legend pos=north east, legend cell align=left, legend columns=2,
+    legend style={font=\small, draw=none, fill=none,
+      /tikz/every even column/.append style={column sep=8pt}}]
+  \addplot[bookaccent, very thick]
+    table[x=k, y=vgd] {figures/descent-ridge.dat};
+  \addlegendentry{gradient method}
+  \addplot[bookaccent, thick, dashed]
+    table[x=k, y=bvgd] {figures/descent-ridge.dat};
+  \addlegendentry{its bound}
+  \addplot[bookexample, very thick]
+    table[x=k, y=vacc] {figures/descent-ridge.dat};
+  \addlegendentry{accelerated method}
+  \addplot[bookexample, thick, dashed]
+    table[x=k, y=bvacc] {figures/descent-ridge.dat};
+  \addlegendentry{its bound}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{\Cref{descent:ex:ridge}, on a logarithmic scale for the gap:
+the gap $F(x_k)-\fs$ for the gradient method with $\eta=\frac1L$
+(blue) and for the accelerated method with constant momentum
+(orange), with the bounds of \cref{descent:thm:strong}(iii) (blue,
+dashed) and of \cref{descent:thm:accelerated-strong} (orange,
+dashed). The accelerated run is drawn up to $k=\descentRidgeLast$;
+after that its gap is below $10^{-10}$, the level of the rounding
+errors of the computation.}
+\label{descent:fig:ridge}
+\end{figure}
+
+The numbers of steps that \eqref{descent:eq:steps-gd} and
+\eqref{descent:eq:steps-acc} guarantee differ more and more as the
+condition number grows. To multiply the bound by $\eps=10^{-6}$, the
+smallest $k$ with $(1-\frac1\kappa)^k\le10^{-6}$, and the smallest $k$
+with $(1-\frac1{\sqrt\kappa})^k\le10^{-6}$, are:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & $\kappa=100$ & $\kappa=10^4$\\
+\midrule
+gradient method, factor $1-\frac1\kappa$ & $\descentStepsGdHundred$ &
+  $\descentStepsGdTenThousand$\\
+accelerated method, factor $1-\frac1{\sqrt\kappa}$ &
+  $\descentStepsAccHundred$ & $\descentStepsAccTenThousand$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\section{Conjugate gradient for quadratic functions}
+\label{descent:sec:cg}
+% =====================================================================
+
+The two lower bounds are proved on quadratic functions. For these
+functions the best first-order method can be written down, and it
+costs no more per step than the gradient method. Throughout this
+section, $Q\in\Sym_n$ is a positive definite matrix, $b\in\R^n$, and
+\[
+  f(x)=\frac12x\tp Qx-\inner bx ,\qquad\nabla f(x)=Qx-b .
+\]
+Let $m>0$ and $L$ be the smallest and the largest eigenvalue of $Q$,
+and $\kappa=\frac Lm$. Then $f$ is $m$-strongly convex and $L$-smooth
+(\cref{functions:ex:strong}(ii) and \cref{functions:ex:smooth}(i)),
+and its minimizer $\xs$ is the solution of the linear system $Qx=b$:
+minimizing $f$ and solving $Qx=b$ are the same problem.
+
+\subsection{What a first-order method can reach}
+
+For $v,w\in\R^n$ let $\inner vw_Q=v\tp Qw$ and
+$\norm v_Q=\sqrt{v\tp Qv}$. Since $Q$ is symmetric and positive
+definite, $\inner\cdot\cdot_Q$ is an inner product on $\R^n$ and
+$\norm\cdot_Q$ is its norm. Two vectors with $\inner vw_Q=0$ are
+called \emph{conjugate} (for $Q$). This norm measures the gap: since
+$b=Q\xs$,
+\begin{align}
+  f(x)-\fs&=\tfrac12x\tp Qx-\xs\tp Qx-\tfrac12\xs\tp Q\xs+\xs\tp Q\xs
+  \notag\\
+  &=\tfrac12x\tp Qx-\xs\tp Qx+\tfrac12\xs\tp Q\xs
+  =\tfrac12\norm{x-\xs}_Q^2 .
+  \label{descent:eq:q-norm}
+\end{align}
+Let $g_0=\nabla f(x_0)=Qx_0-b$. The \emph{Krylov subspaces} of $Q$ and
+$g_0$ are
+\[
+  \mathcal K_0=\{0\},\qquad
+  \mathcal K_k=\spn\{g_0,\ Qg_0,\ Q^2g_0,\ \dots,\ Q^{k-1}g_0\}\quad
+  (k\ge1) .
+\]
+They increase with $k$, and $Q\mathcal K_k\subset\mathcal K_{k+1}$,
+because $Q$ sends each generator $Q^ig_0$ of $\mathcal K_k$ to the
+generator $Q^{i+1}g_0$ of $\mathcal K_{k+1}$.
+
+\bookroom{5\baselineskip}
+\begin{lemma}[First-order methods and Krylov subspaces]
+\label{descent:lem:krylov}
+For the quadratic function $f$ above, the query points and the
+iterates of every first-order method started at $x_0$ satisfy
+$z_k\in x_0+\mathcal K_k$ and $x_k\in x_0+\mathcal K_k$ for every
+$k\ge1$.
+\end{lemma}
+
+\begin{proof}
+For every $z\in\R^n$, $\nabla f(z)=Qz-b=Q(z-x_0)+(Qx_0-b)=
+Q(z-x_0)+g_0$. So if $z-x_0\in\mathcal K_i$, then
+$\nabla f(z)\in Q\mathcal K_i+\spn\{g_0\}\subset\mathcal K_{i+1}$.
+By induction on $k$: $z_0-x_0=0\in\mathcal K_0$; and if
+$z_i-x_0\in\mathcal K_i$ for $0\le i\le k-1$, then
+$\nabla f(z_i)\in\mathcal K_{i+1}\subset\mathcal K_k$ for these $i$,
+so that $z_k-x_0$ and $x_k-x_0$, which are linear combinations of
+$\nabla f(z_0),\dots,\nabla f(z_{k-1})$
+(\cref{descent:def:first-order}), belong to $\mathcal K_k$.
+\end{proof}
+
+\bookroom{9\baselineskip}
+\begin{example}[Krylov subspaces in the plane]
+\label{descent:ex:krylov}
+For $Q=\bigl(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\bigr)$,
+$b=(1,0)$ and $x_0=(0,0)$, the function of \cref{descent:ex:hand}:
+$g_0=-b=(-1,0)$ and $Qg_0=(-2,-1)$. So $\mathcal K_1$ is the first
+axis, and $\mathcal K_2=\spn\{(-1,0),(-2,-1)\}=\R^2$. By the lemma,
+the first iterate of every first-order method started at $(0,0)$ lies
+on the first axis; the gradient method of \cref{descent:ex:hand} has
+$x_1=(\frac13,0)$. On this axis $f(t,0)=t^2-t$, which is smallest for
+$t=\frac12$: the best possible first iterate is $(\frac12,0)$, with
+the value $-\frac14$, against $f(\frac13,0)=-\frac29$ for the
+gradient method. With $x_0=(1,-1)$ instead, $g_0=Qx_0-b=(0,-1)$ and
+the first iterate of every first-order method is on the vertical
+line through $(1,-1)$.
+\end{example}
+
+So, after $k$ gradients, the best that a first-order method can
+return is a minimizer of $f$ over the affine subspace
+$x_0+\mathcal K_k$. Computing this minimizer directly would mean
+solving a linear system of size $k$. The conjugate gradient method of
+Hestenes and Stiefel (1952) obtains it from the previous one by a
+short recurrence.
+
+\bookroom{13\baselineskip}
+\begin{definition}[Conjugate gradient method]
+\label{descent:def:cg}
+Let $Q\in\Sym_n$ be positive definite and $b\in\R^n$. The
+\emph{conjugate gradient method} is the iteration
+\[
+  \begin{array}{ll}
+  \textbf{Input:} & \text{a starting point }x_0\in\R^n;\\[2pt]
+  \textbf{Start:} & g_0=Qx_0-b,\quad d_0=-g_0;\\[2pt]
+  \textbf{For }k=0,1,2,\dots,\textbf{ while }g_k\ne0: &
+  \tau_k=\dfrac{\norm{g_k}^2}{d_k\tp Qd_k},\qquad
+  x_{k+1}=x_k+\tau_kd_k,\\[8pt]
+  & g_{k+1}=g_k+\tau_kQd_k,\\[4pt]
+  & \omega_k=\dfrac{\norm{g_{k+1}}^2}{\norm{g_k}^2},\qquad
+  d_{k+1}=-g_{k+1}+\omega_kd_k .
+  \end{array}
+\]
+The vectors $d_k$ are the \emph{search directions}. The method stops
+at the first index $K$ with $g_K=0$, and returns $x_K$.
+\end{definition}
+
+Each iteration needs one product of the matrix $Q$ with a vector,
+$Qd_k$, as the gradient method needs one product $Qx_k$. The method
+uses neither $m$ nor $L$. The first step is a gradient step:
+$x_1=x_0-\tau_0g_0$. From the second step on, the direction
+$-g_{k+1}$ is corrected by a multiple of the previous direction, a
+momentum term whose coefficient $\omega_k$ is computed from the
+gradients.
+
+Besides the matrix $Q$, an iteration keeps four vectors: $x_k$,
+$g_k$, $d_k$ and the product $Qd_k$. The memory used does not grow
+with $k$, although, as the next theorem shows, $x_k$ is the best
+point of a subspace whose dimension grows with $k$.
+
+\bookroom{31\baselineskip}
+\begin{example}[Two steps in the plane]
+\label{descent:ex:cg-hand}
+Take the function of \cref{descent:ex:hand}:
+$Q=\bigl(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\bigr)$,
+$b=(1,0)$, $\xs=(\frac23,-\frac13)$, and $x_0=(0,0)$.
+\begin{itemize}
+  \item \emph{Start.} $g_0=-b=(-1,0)$ and $d_0=(1,0)$.
+  \item \emph{$k=0$.} $Qd_0=(2,1)$, $d_0\tp Qd_0=2$,
+        $\tau_0=\frac12$, $x_1=(\frac12,0)$,
+        $g_1=(-1,0)+\frac12(2,1)=(0,\frac12)$,
+        $\omega_0=\frac{1/4}1=\frac14$,
+        $d_1=(0,-\frac12)+\frac14(1,0)=(\frac14,-\frac12)$.
+  \item \emph{$k=1$.} $Qd_1=(\frac12-\frac12,\ \frac14-1)=
+        (0,-\frac34)$, $d_1\tp Qd_1=(-\frac12)(-\frac34)=\frac38$,
+        $\tau_1=\frac{1/4}{3/8}=\frac23$,
+        $x_2=(\frac12,0)+\frac23(\frac14,-\frac12)=
+        (\frac23,-\frac13)$,
+        $g_2=(0,\frac12)+\frac23(0,-\frac34)=(0,0)$.
+\end{itemize}
+The method stops at $x_2=\xs$, after two steps, where the gradient
+method of \cref{descent:ex:hand} still has the gap $\frac4{81}$ and
+never arrives. The gradients are orthogonal,
+$\inner{g_0}{g_1}=0$, and the directions are conjugate,
+$d_0\tp Qd_1=(1,0)\cdot(0,-\frac34)=0$
+(\cref{descent:fig:cg-hand}).
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=6.6, >=Stealth]
+  \coordinate (xs) at (0.66667,-0.33333);
+  \begin{scope}
+    \clip (-0.14,-0.62) rectangle (1.06,0.2);
+    \foreach \c in {0.33333,0.08333,0.02}
+      \draw[bookaccent!55, rotate around={-45:(xs)}] (xs)
+        ellipse ({sqrt(2*\c)} and {sqrt(2*\c/3)});
+  \end{scope}
+  \draw[->, gray] (-0.14,0) -- (1.1,0) node[right, black] {$x_1$};
+  \draw[->, gray] (0,-0.62) -- (0,0.23) node[above, black] {$x_2$};
+  \draw[bookpitfall, thick, ->] (0,0.012) -- (0.3333,0.012);
+  \draw[bookpitfall, thick, ->] (0.3333,0.012) -- (0.4444,-0.1111);
+  \draw[bookpitfall, thick, ->] (0.4444,-0.1111) -- (0.5185,-0.1852);
+  \draw[bookdef, very thick, ->] (0,-0.012) -- (0.5,-0.012);
+  \draw[bookdef, very thick, ->] (0.5,-0.012) -- (0.662,-0.325);
+  \draw[bookexample, thick, ->] (0.5,0) -- (0.5,0.14)
+    node[right, font=\small] {$-g_1$};
+  \fill (0,0) circle (0.22pt);
+  \fill (0.5,-0.012) circle (0.22pt);
+  \fill[bookdef] (xs) circle (0.25pt);
+  \node[below left, font=\small] at (-0.005,-0.005) {$x_0$};
+  \node[below, font=\small, bookdef] at (0.46,-0.02) {$x_1$};
+  \node[below right, font=\small, bookdef] at (0.67,-0.335)
+    {$x_2=\xs$};
+  \node[font=\small, bookdef, anchor=west] at (0.61,-0.15) {$d_1$};
+  \node[font=\small, bookdef, anchor=north] at (0.2,-0.02) {$d_0$};
+  \node[font=\small, bookpitfall, anchor=south west] at (0.02,0.02)
+    {gradient method};
+\end{tikzpicture}
+\caption{\Cref{descent:ex:cg-hand}: the conjugate gradient method
+(green) reaches the minimizer in two steps; the gradient method with
+$\eta=\frac1L$ (red, the run of \cref{descent:fig:hand}) does not.
+The blue ellipses are the level sets of $f$ through $x_0$ and $x_1$,
+and a smaller one. At $x_1$ the direction $-g_1$ of steepest descent
+(orange) does not point to the minimizer; the conjugate direction
+$d_1=-g_1+\frac14d_0$ does.}
+\label{descent:fig:cg-hand}
+\end{figure}
+
+\bookroom{15\baselineskip}
+\subsection{Finite termination}
+
+\begin{theorem}[Conjugate gradient: structure and finite termination]
+\label{descent:thm:cg-finite}
+Let $Q\in\Sym_n$ be positive definite, $b\in\R^n$ and $x_0\in\R^n$,
+and run the conjugate gradient method (\cref{descent:def:cg}). The
+method stops at an index $K\le n$, and:
+\begin{enumerate}
+  \item $g_k=\nabla f(x_k)$ for $0\le k\le K$;
+  \item the gradients are pairwise orthogonal:
+        $\inner{g_i}{g_k}=0$ for $0\le i<k\le K$;
+  \item the search directions are pairwise conjugate:
+        $d_i\tp Qd_k=0$ for $0\le i<k\le K-1$;
+  \item for $1\le k\le K$:
+        $\spn\{g_0,\dots,g_{k-1}\}=\spn\{d_0,\dots,d_{k-1}\}=
+        \mathcal K_k$, and this subspace has dimension $k$;
+  \item for $0\le k\le K$, the iterate $x_k$ is the unique minimizer
+        of $f$ over $x_0+\mathcal K_k$;
+  \item $x_K=\xs$.
+\end{enumerate}
+\end{theorem}
+
+In \cref{descent:ex:cg-hand}: $K=2=n$; $g_0=(-1,0)$ and
+$g_1=(0,\frac12)$ are orthogonal; $d_0=(1,0)$ and
+$d_1=(\frac14,-\frac12)$ are conjugate; $\mathcal K_1$ is the first
+axis, spanned by $g_0$ and by $d_0$; and $x_1=(\frac12,0)$ is the
+minimizer of $f$ over this axis found in \cref{descent:ex:krylov}.
+
+By (iv) and (v), $x_k-x_0\in\mathcal K_k=\spn\{\nabla f(x_0),\dots,
+\nabla f(x_{k-1})\}$: the conjugate gradient method is a first-order
+method (\cref{descent:def:first-order}), with the query points
+$z_k=x_k$. By (v) and \cref{descent:lem:krylov}, no first-order method
+started at
+$x_0$ has a smaller value $f(x_k)$ than the conjugate gradient
+method: on each quadratic function with a positive definite matrix,
+the method is the best first-order method for the values. By (vi), it
+solves the linear system $Qx=b$ exactly in at most $n$ steps, in exact
+arithmetic.
+
+\begin{proof}
+The idea: prove by induction that each new gradient is orthogonal to
+all the previous search directions. Everything else follows from this
+and from the two recurrences of the method.
+
+For $k\ge0$ such that $g_0,\dots,g_{k-1}$ are all different from $0$
+(so that $x_k$, $g_k$ and $d_k$ are defined), let $P(k)$ be the
+conjunction of:
+\begin{enumerate}[label=(\alph*)]
+  \item $g_k=Qx_k-b$, $x_k-x_0\in\mathcal K_k$,
+        $g_k\in\mathcal K_{k+1}$ and $d_k\in\mathcal K_{k+1}$;
+  \item $\inner{g_k}{d_i}=0$ for $0\le i<k$, and
+        $\inner{g_k}{d_k}=-\norm{g_k}^2$;
+  \item $\inner{g_k}{g_i}=0$ for $0\le i<k$;
+  \item $d_k\tp Qd_i=0$ for $0\le i<k$.
+\end{enumerate}
+
+\emph{Step 1: $P(0)$.} $g_0=Qx_0-b$ by definition,
+$x_0-x_0=0\in\mathcal K_0$, and $g_0$, $d_0=-g_0$ belong to
+$\mathcal K_1=\spn\{g_0\}$. In (b), (c), (d) there is no index
+$i<0$, and $\inner{g_0}{d_0}=-\norm{g_0}^2$.
+
+\emph{Step 2: bases of the Krylov subspace.} Suppose that
+$P(0),\dots,P(k)$ hold and that $g_0,\dots,g_k$ are all different
+from $0$. We show that $(g_0,\dots,g_k)$ and $(d_0,\dots,d_k)$ are
+two bases of $\mathcal K_{k+1}$, which therefore has dimension $k+1$.
+By (c), the vectors $g_0,\dots,g_k$ are pairwise orthogonal and
+non-zero, hence linearly independent. By (b), $\inner{g_i}{d_i}=
+-\norm{g_i}^2\ne0$, so $d_i\ne0$ for $i\le k$, and
+$d_i\tp Qd_i>0$ because $Q$ is positive definite. If
+$\sum_{i=0}^kc_id_i=0$ for some numbers $c_i$, then for each
+$l\le k$, multiplying on the left by $d_l\tp Q$ and using (d) (with
+the symmetry of $Q$), $c_l\,d_l\tp Qd_l=0$, so $c_l=0$: the vectors
+$d_0,\dots,d_k$ are linearly independent. By (a), both families lie
+in $\mathcal K_{k+1}$, which is spanned by $k+1$ vectors and so has
+dimension at most $k+1$. A family of $k+1$ linearly independent
+vectors in a space of dimension at most $k+1$ is a basis of it.
+
+\emph{Step 3: $P(k+1)$.} Suppose that $P(0),\dots,P(k)$ hold and that
+$g_0,\dots,g_k$ are different from $0$. By Step~2,
+$d_k\tp Qd_k>0$, so $\tau_k$ is defined and positive, and
+$x_{k+1}$, $g_{k+1}$, $\omega_k$, $d_{k+1}$ are defined.
+
+(a) $g_{k+1}=g_k+\tau_kQd_k=Qx_k-b+\tau_kQd_k=Q(x_k+\tau_kd_k)-b=
+Qx_{k+1}-b$. Since $x_k-x_0\in\mathcal K_k$ and
+$d_k\in\mathcal K_{k+1}$, $x_{k+1}-x_0=(x_k-x_0)+\tau_kd_k\in
+\mathcal K_{k+1}$. Since $g_k\in\mathcal K_{k+1}$ and
+$Qd_k\in Q\mathcal K_{k+1}\subset\mathcal K_{k+2}$,
+$g_{k+1}\in\mathcal K_{k+2}$; then
+$d_{k+1}=-g_{k+1}+\omega_kd_k\in\mathcal K_{k+2}$.
+
+(b) By the definition of $\tau_k$ and $P(k)$(b),
+\[
+  \inner{g_{k+1}}{d_k}=\inner{g_k}{d_k}+\tau_k\,d_k\tp Qd_k=
+  -\norm{g_k}^2+\norm{g_k}^2=0 .
+\]
+For $i<k$: $\inner{g_{k+1}}{d_i}=\inner{g_k}{d_i}+\tau_k\,
+d_k\tp Qd_i=0+0$, by $P(k)$(b) and $P(k)$(d). So
+$\inner{g_{k+1}}{d_i}=0$ for $0\le i\le k$. Then
+$\inner{g_{k+1}}{d_{k+1}}=-\norm{g_{k+1}}^2+\omega_k
+\inner{g_{k+1}}{d_k}=-\norm{g_{k+1}}^2$.
+
+(c) By Step~2, each $g_i$ with $i\le k$ is a linear combination of
+$d_0,\dots,d_k$. By (b) just proved, $g_{k+1}$ is orthogonal to
+these vectors; hence $\inner{g_{k+1}}{g_i}=0$ for $0\le i\le k$.
+
+(d) Let $i<k$. Then $d_{k+1}\tp Qd_i=-\inner{g_{k+1}}{Qd_i}+
+\omega_k\,d_k\tp Qd_i$. The second term is $0$ by $P(k)$(d). For the
+first: $d_i\in\mathcal K_{i+1}$, so $Qd_i\in\mathcal K_{i+2}\subset
+\mathcal K_{k+1}$, and by Step~2, $Qd_i$ is a linear combination of
+$g_0,\dots,g_k$; by (c) just proved, $\inner{g_{k+1}}{Qd_i}=0$. Now
+let $i=k$. From $g_{k+1}=g_k+\tau_kQd_k$,
+$Qd_k=\frac1{\tau_k}(g_{k+1}-g_k)$, so by (c),
+$\inner{g_{k+1}}{Qd_k}=\frac1{\tau_k}\norm{g_{k+1}}^2$. And
+$d_k\tp Qd_k=\frac1{\tau_k}\norm{g_k}^2$ by the definition of
+$\tau_k$. Hence
+\[
+  d_{k+1}\tp Qd_k=-\inner{g_{k+1}}{Qd_k}+\omega_k\,d_k\tp Qd_k=
+  -\frac{\norm{g_{k+1}}^2}{\tau_k}+\frac{\norm{g_{k+1}}^2}
+  {\norm{g_k}^2}\cdot\frac{\norm{g_k}^2}{\tau_k}=0 .
+\]
+This is where the value of $\omega_k$ is used.
+
+\emph{Step 4: the method stops, with $K\le n$.} If
+$g_0,\dots,g_n$ were all different from $0$, then by Steps~1 and~3
+the statements $P(0),\dots,P(n)$ would hold, and by Step~2 the
+subspace $\mathcal K_{n+1}$ of $\R^n$ would have dimension $n+1$,
+which is impossible. So there is a first index $K\le n$ with
+$g_K=0$, and $P(k)$ holds for $0\le k\le K$.
+
+\emph{Step 5: (i) to (iv).} (i) is $P(k)$(a); (ii) is $P(k)$(c);
+(iii) is $P(k)$(d) for $k\le K-1$, with the symmetry of $Q$; and (iv)
+is Step~2 with $k-1$ in the place of $k$, which applies because
+$g_0,\dots,g_{k-1}$ are different from $0$ when $k\le K$.
+
+\emph{Step 6: (v) and (vi).} Let $0\le k\le K$. By $P(k)$(a),
+$x_k\in x_0+\mathcal K_k$. The gradient $g_k=\nabla f(x_k)$ is
+orthogonal to $\mathcal K_k$: for $k=0$ because
+$\mathcal K_0=\{0\}$, and for $k\ge1$ because
+$\mathcal K_k=\spn\{d_0,\dots,d_{k-1}\}$ by (iv) and
+$\inner{g_k}{d_i}=0$ for $i<k$ by $P(k)$(b). Let
+$x\in x_0+\mathcal K_k$. Then $x-x_k\in\mathcal K_k$, and by the
+gradient inequality for the convex function $f$
+(\cref{functions:prop:differentiable}(ii)),
+\[
+  f(x)\ge f(x_k)+\inner{g_k}{x-x_k}=f(x_k) .
+\]
+So $x_k$ minimizes $f$ over $x_0+\mathcal K_k$. The function $f$ is
+strictly convex, being strongly convex, so two different minimizers
+$x,\tilde x$ over the convex set $x_0+\mathcal K_k$ would give
+$f(\frac12x+\frac12\tilde x)<f(x)$ at a point of that set: the
+minimizer is unique. Finally $\nabla f(x_K)=g_K=0$, so $x_K$ is the
+minimizer $\xs$ of $f$ (\cref{functions:thm:local-global}(iv)).
+\end{proof}
+
+\subsection{The rate}
+
+Finite termination is of little use when $n$ is large: one wants to
+stop long before the step $n$. The quality of $x_k$ for $k<K$ comes
+from statement~(v): the points of $x_0+\mathcal K_k$ are described by
+polynomials, and one good polynomial gives a bound.
+
+\bookroom{9\baselineskip}
+\begin{lemma}[Chebyshev polynomials]
+\label{descent:lem:chebyshev}
+Define polynomials $T_k$ of one variable by $T_0(u)=1$, $T_1(u)=u$
+and
+\[
+  T_{k+1}(u)=2u\,T_k(u)-T_{k-1}(u)\qquad(k\ge1) .
+\]
+Then $T_k$ has degree at most $k$, and:
+\begin{enumerate}
+  \item $T_k(\cos\phi)=\cos(k\phi)$ for every $\phi\in\R$;
+        consequently $\abs{T_k(u)}\le1$ for $u\in[-1,1]$;
+  \item $T_k\bigl(\frac12(z+\frac1z)\bigr)=\frac12\bigl(z^k+
+        \frac1{z^k}\bigr)$ for every real $z\ne0$.
+\end{enumerate}
+\end{lemma}
+
+\bookroom{8\baselineskip}
+\begin{example}[The first Chebyshev polynomials]
+\label{descent:ex:chebyshev}
+$T_2(u)=2u\cdot u-1=2u^2-1$ and $T_3(u)=2u(2u^2-1)-u=4u^3-3u$.
+\begin{itemize}
+  \item (i) With $\phi=\frac\pi3$, $\cos\phi=\frac12$:
+        $T_3(\frac12)=\frac48-\frac32=-1=\cos\pi$. On $[-1,1]$ the
+        polynomial $T_3$ takes the values $-1,1,-1,1$ at
+        $u=-1,-\frac12,\frac12,1$, and stays between $-1$ and $1$.
+  \item (ii) With $z=2$, $\frac12(z+\frac1z)=\frac54$:
+        $T_3(\frac54)=4\cdot\frac{125}{64}-\frac{15}4=
+        \frac{125-60}{16}=\frac{65}{16}\approx\descentChebThree$,
+        and $\frac12(2^3+2^{-3})=\frac{65}{16}$. Outside $[-1,1]$
+        the polynomials grow fast.
+\end{itemize}
+\end{example}
+
+\begin{proof}
+The degree: by induction, $2uT_k(u)$ has degree at most $k+1$ and
+$T_{k-1}$ at most $k-1$.
+
+(i) By induction on $k$, the claim for $k-1$ and $k$ giving the claim
+for $k+1$. It holds for $k=0$ ($1=\cos0$) and $k=1$. The formula
+$\cos(a+b)+\cos(a-b)=2\cos a\cos b$ with $a=k\phi$ and $b=\phi$ gives
+$\cos((k+1)\phi)=2\cos\phi\cos(k\phi)-\cos((k-1)\phi)$, which is
+$2\cos\phi\,T_k(\cos\phi)-T_{k-1}(\cos\phi)=T_{k+1}(\cos\phi)$. Every
+$u\in[-1,1]$ is $\cos\phi$ for some $\phi$, and then
+$\abs{T_k(u)}=\abs{\cos(k\phi)}\le1$.
+
+(ii) Let $u=\frac12(z+\frac1z)$. The claim holds for $k=0$
+($1=\frac12(1+1)$) and $k=1$. If it holds for $k-1$ and $k$, then
+\begin{align*}
+  T_{k+1}(u)&=\Bigl(z+\frac1z\Bigr)\cdot\frac12\Bigl(z^k+\frac1{z^k}
+  \Bigr)-\frac12\Bigl(z^{k-1}+\frac1{z^{k-1}}\Bigr)\\
+  &=\frac12\Bigl(z^{k+1}+\frac1{z^{k-1}}+z^{k-1}+\frac1{z^{k+1}}
+  \Bigr)-\frac12\Bigl(z^{k-1}+\frac1{z^{k-1}}\Bigr)
+  =\frac12\Bigl(z^{k+1}+\frac1{z^{k+1}}\Bigr) .\qedhere
+\end{align*}
+\end{proof}
+
+\bookroom{13\baselineskip}
+\begin{theorem}[Conjugate gradient: the rate]
+\label{descent:thm:cg-rate}
+Let $Q\in\Sym_n$ be positive definite with smallest eigenvalue $m$
+and largest eigenvalue $L$, $\kappa=\frac Lm$ and
+$\varrho=\frac{\sqrt\kappa-1}{\sqrt\kappa+1}$. Let $(x_k)$ be the
+iterates of the conjugate gradient method, with $x_k=x_K=\xs$ for
+$k>K$. Then, for every $k\ge0$:
+\begin{enumerate}
+  \item for every polynomial $\varphi$ of degree at most $k$ with
+        $\varphi(0)=1$,
+        \[
+          \norm{x_k-\xs}_Q\le\max\bigl\{\abs{\varphi(\lambda)}:
+          \lambda\text{ eigenvalue of }Q\bigr\}\cdot\norm{x_0-\xs}_Q ;
+        \]
+  \item $\norm{x_k-\xs}_Q\le2\varrho^k\norm{x_0-\xs}_Q$, that is,
+        $f(x_k)-\fs\le4\varrho^{2k}\bigl(f(x_0)-\fs\bigr)$ (for
+        $\kappa=1$ and $k=0$, read $\varrho^0=1$);
+  \item if $Q$ has $s$ distinct eigenvalues, the method stops at an
+        index $K\le s$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The idea: the points of $x_0+\mathcal K_k$ are the points
+$\xs+\varphi(Q)(x_0-\xs)$, for $\varphi$ a polynomial of degree at
+most $k$ with $\varphi(0)=1$. The iterate $x_k$ is at least as good as
+each of them, and in a basis of eigenvectors the size of
+$\varphi(Q)(x_0-\xs)$ is controlled by the values of $\varphi$ at the
+eigenvalues.
+
+Let $e_0=x_0-\xs$. Since $b=Q\xs$, $g_0=Qx_0-b=Qe_0$.
+
+\emph{Step 1: polynomials give points of $x_0+\mathcal K_k$.} Let
+$\varphi(\lambda)=1+\sum_{j=1}^kc_j\lambda^j$, and
+$\varphi(Q)=I+\sum_{j=1}^kc_jQ^j$. Then
+\[
+  \varphi(Q)e_0=e_0+\sum_{j=1}^kc_jQ^{j-1}(Qe_0)=e_0+
+  \sum_{j=1}^kc_jQ^{j-1}g_0 ,
+\]
+so the point $x=\xs+\varphi(Q)e_0=x_0+\sum_{j=1}^kc_jQ^{j-1}g_0$
+belongs to $x_0+\mathcal K_k$.
+
+\emph{Step 2: comparison.} Let $k\le K$. By
+\cref{descent:thm:cg-finite}(v), $f(x_k)\le f(x)$ for the point $x$
+of Step~1; by \eqref{descent:eq:q-norm} this reads
+\[
+  \norm{x_k-\xs}_Q\le\norm{x-\xs}_Q=\norm{\varphi(Q)e_0}_Q .
+\]
+For $k>K$ the left-hand side is $0$ and the inequality holds too.
+
+\emph{Step 3: eigenvectors.} By the spectral theorem
+(\acml{Corollary~5.11}(1)) there is an orthonormal basis
+$u_1,\dots,u_n$ of $\R^n$ with $Qu_i=\lambda_iu_i$, where
+$\lambda_1,\dots,\lambda_n$ are the eigenvalues of $Q$. For a vector
+$v=\sum_ia_iu_i$: $Qv=\sum_i\lambda_ia_iu_i$, so
+$\norm v_Q^2=\inner v{Qv}=\sum_i\lambda_ia_i^2$. Write
+$e_0=\sum_ia_iu_i$. Since $Q^ju_i=\lambda_i^ju_i$,
+$\varphi(Q)e_0=\sum_i\varphi(\lambda_i)a_iu_i$, and with
+$M=\max_i\abs{\varphi(\lambda_i)}$,
+\[
+  \norm{\varphi(Q)e_0}_Q^2=\sum_{i=1}^n\lambda_i\,
+  \varphi(\lambda_i)^2a_i^2\le M^2\sum_{i=1}^n\lambda_ia_i^2=
+  M^2\norm{e_0}_Q^2 .
+\]
+With Step~2 this proves (i).
+
+\emph{Step 4: (iii).} Let $\mu_1,\dots,\mu_s>0$ be the distinct
+eigenvalues of $Q$, and
+$\varphi(\lambda)=\prod_{l=1}^s\bigl(1-\frac\lambda{\mu_l}\bigr)$: a
+polynomial of degree $s$ with $\varphi(0)=1$ that vanishes at every
+eigenvalue of $Q$. By (i) with $k=s$, $\norm{x_s-\xs}_Q=0$, so
+$x_s=\xs$. If we had $K>s$, then $x_s$ would be an iterate of the
+method with $g_s=\nabla f(x_s)=0$, and the method would have stopped
+at the index $s$ or before. So $K\le s$.
+
+\emph{Step 5: (ii) when $m<L$.} Let $u_0=\frac{L+m}{L-m}$ and
+\[
+  \varphi_k(\lambda)=\frac{T_k\bigl(\frac{L+m-2\lambda}{L-m}\bigr)}
+  {T_k(u_0)} ,
+\]
+with the polynomials of \cref{descent:lem:chebyshev}. The
+denominator is not zero, as shown below. This is a polynomial in
+$\lambda$ of degree at most $k$, and $\varphi_k(0)=
+\frac{T_k(u_0)}{T_k(u_0)}=1$. When $\lambda$ runs through $[m,L]$,
+the number $\frac{L+m-2\lambda}{L-m}$ runs from $1$ (at $\lambda=m$)
+to $-1$ (at $\lambda=L$); by \cref{descent:lem:chebyshev}(i) the
+numerator has absolute value at most $1$ there. All the eigenvalues
+of $Q$ lie in $[m,L]$, so
+\[
+  \max_i\abs{\varphi_k(\lambda_i)}\le\frac1{T_k(u_0)} .
+\]
+To compute $T_k(u_0)$, let $z=\frac1\varrho=
+\frac{\sqrt\kappa+1}{\sqrt\kappa-1}$. Then
+\[
+  \frac12\Bigl(z+\frac1z\Bigr)=\frac{(\sqrt\kappa+1)^2+
+  (\sqrt\kappa-1)^2}{2(\sqrt\kappa-1)(\sqrt\kappa+1)}=
+  \frac{2\kappa+2}{2(\kappa-1)}=\frac{\kappa+1}{\kappa-1}=
+  \frac{L+m}{L-m}=u_0 .
+\]
+By \cref{descent:lem:chebyshev}(ii),
+$T_k(u_0)=\frac12(\varrho^{-k}+\varrho^k)\ge\frac12\varrho^{-k}>0$.
+Hence $\max_i\abs{\varphi_k(\lambda_i)}\le2\varrho^k$, and (i) gives
+$\norm{x_k-\xs}_Q\le2\varrho^k\norm{x_0-\xs}_Q$. Squaring and using
+\eqref{descent:eq:q-norm} gives the bound on the values.
+
+\emph{Step 6: (ii) when $m=L$.} Then $Q$ has one distinct
+eigenvalue, $\varrho=0$, and by (iii) $x_k=\xs$ for $k\ge1$: the
+bound $0$ holds. For $k=0$ the bound reads
+$\norm{x_0-\xs}_Q\le2\norm{x_0-\xs}_Q$.
+\end{proof}
+
+\bookroom{27\baselineskip}
+\Cref{descent:fig:cg} (left) shows the polynomial $\varphi_3$ for
+$m=1$ and $L=9$, where $\varrho=\frac12$ and
+$T_3(u_0)=T_3(\frac54)\approx\descentChebThree$: on $[1,9]$ its
+absolute value is at most $\frac1{\descentChebThree}\approx0.246$,
+below $2\varrho^3=0.25$. The gradient method with the step
+$\eta=\frac2{m+L}=\frac15$ corresponds, in the same way, to the
+polynomial $(1-\frac\lambda5)^3$, which reaches
+$(\frac45)^3=0.512$ at both ends of $[1,9]$.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5.8cm, xmin=0, xmax=9.6, ymin=-0.7,
+    ymax=1.12, xlabel={$\lambda$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    xtick={0,1,5,9}, ytick={-0.5,0,0.5,1}]
+  \addplot[gray, densely dotted] coordinates {(1,-0.7) (1,1.12)};
+  \addplot[gray, densely dotted] coordinates {(9,-0.7) (9,1.12)};
+  \addplot[gray] coordinates {(0,0) (9.6,0)};
+  \addplot[gray, dashed] coordinates {(1,0.24615) (9,0.24615)};
+  \addplot[gray, dashed] coordinates {(1,-0.24615) (9,-0.24615)};
+  \addplot[bookaccent, thick, domain=0:9.6, samples=97] {(1-x/5)^3};
+  % phi_3 = T_3((10-2x)/8)/T_3(5/4), T_3(u) = 4u^3-3u, T_3(5/4)=4.0625
+  \addplot[bookdef, very thick, domain=0:9.3, samples=94]
+    {(4*((10-2*x)/8)^3-3*(10-2*x)/8)/4.0625};
+  \node[bookdef, font=\small, anchor=south west]
+    at (axis cs:5.6,0.27) {$\varphi_3$};
+  \node[bookaccent, font=\small, anchor=south west]
+    at (axis cs:1.35,0.52) {$(1-\frac\lambda5)^3$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=7.4cm, height=5.8cm, xmin=0, xmax=40,
+    ymin=1e-9, ymax=20, xlabel={$k$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    ytick={1e-6,1e-4,1e-2,1},
+    legend style={at={(0.1,0.03)}, anchor=south west, font=\small,
+      draw=none, fill=none}, legend cell align=left]
+  \addplot[bookaccent, very thick]
+    table[x=k, y=gd] {figures/descent-cg.dat};
+  \addlegendentry{gradient method}
+  \addplot[bookpitfall, thick, dashed]
+    table[x=k, y=bound] {figures/descent-cg.dat};
+  \addlegendentry{bound $2\varrho^k$}
+  \addplot[bookdef, very thick]
+    table[x=k, y=one] {figures/descent-cg.dat};
+  \addlegendentry{spread eigenvalues}
+  \addplot[bookexample, very thick, mark=*, mark size=1.3pt,
+    restrict x to domain=0:3]
+    table[x=k, y=three] {figures/descent-cg.dat};
+  \addlegendentry{three eigenvalues}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Left: for $m=1$ and $L=9$, the polynomial $\varphi_3$ of the
+proof of \cref{descent:thm:cg-rate} (green) and the polynomial
+$(1-\frac\lambda5)^3$ of three gradient steps with
+$\eta=\frac2{m+L}$ (blue). Both equal $1$ at $\lambda=0$; between the
+dotted lines $\lambda=1$ and $\lambda=9$ the green one stays between
+the dashed levels $\pm\frac1{T_3(5/4)}\approx\pm0.246$. Right, on a
+logarithmic scale: the ratio $\norm{x_k-\xs}_Q/\norm{x_0-\xs}_Q$ for
+the conjugate gradient method on the two matrices of
+\cref{descent:ex:cg-run}, with eigenvalues spread over $[1,100]$
+(green) or equal to $1$, $10$ or $100$ (orange, three dots: after
+the third step the ratio is below $10^{-10}$, off the picture), the
+bound $2\varrho^k$ of \cref{descent:thm:cg-rate}(ii) (red, dashed), and
+the gradient method with $\eta=\frac2{m+L}$ on the first matrix
+(blue).}
+\label{descent:fig:cg}
+\end{figure}
+
+\bookroom{13\baselineskip}
+\begin{example}[Conjugate gradient in dimension $\descentCgN$]
+\label{descent:ex:cg-run}
+The script builds two symmetric matrices of size $n=\descentCgN$ with
+smallest eigenvalue $m=1$ and largest eigenvalue $L=100$, so that
+$\kappa=100$ and $\varrho=\frac9{11}\approx\descentCgRho$ for both,
+a vector $b$ drawn at random, and $x_0=0$.
+
+\emph{Eigenvalues spread over $[1,100]$.} The first matrix has
+$\descentCgN$ distinct eigenvalues. The ratio
+$\norm{x_k-\xs}_Q/\norm{x_0-\xs}_Q$ is $\descentCgOneTwenty$ after
+$20$ steps and $\descentCgOneForty$ after $40$; the bound
+$2\varrho^k$ is $\descentCgBoundTwenty$ and $\descentCgBoundForty$.
+The gradient method with the best constant step
+$\eta=\frac2{m+L}$ is still at $\descentCgGdForty$ after $40$ steps;
+its factor per step, for this norm as for the Euclidean one, is
+$\frac{\kappa-1}{\kappa+1}=\frac{99}{101}$.
+
+\emph{Three distinct eigenvalues.} The second matrix has the
+eigenvalues $1$, $10$ and $100$, each $20$ times. After two steps
+the ratio is $\descentCgThreeTwo$; after three steps it is below
+$10^{-10}$, the level of the rounding errors of the computation: the
+method has stopped at $K=3$, as \cref{descent:thm:cg-rate}(iii) says,
+in a space of dimension $\descentCgN$.
+\end{example}
+
+\emph{How many steps.} The bound $2\varrho^k$ is at most $\eps$ when
+$k\log\frac1\varrho\ge\log\frac2\eps$. With $a=\frac1{\sqrt\kappa}$,
+$\frac1\varrho=\frac{1+a}{1-a}$. The function
+$h(a)=\log(1+a)-\log(1-a)-2a$ on $[0,1)$ has $h(0)=0$ and
+$h'(a)=\frac1{1+a}+\frac1{1-a}-2=\frac2{1-a^2}-2\ge0$, so $h\ge0$:
+$\log\frac1\varrho\ge\frac2{\sqrt\kappa}$. Hence
+$\norm{x_k-\xs}_Q\le\eps\norm{x_0-\xs}_Q$ as soon as
+\begin{equation}
+\label{descent:eq:steps-cg}
+  k\ge\frac{\sqrt\kappa}2\,\log\frac2\eps .
+\end{equation}
+
+The bound $4\varrho^{2k}(f(x_0)-\fs)$ has the factor $\varrho^2$ per
+step, the same as in the lower bound of
+\cref{descent:thm:lower-strong}, whose function is quadratic. For
+quadratic functions the conjugate gradient method therefore reaches
+the lower bound up to a constant factor, without knowing $m$ or $L$;
+for the chain functions, \cref{descent:fig:worst,%
+descent:fig:chain-strong} show it on, or next to, the lower bound.
+
+% =====================================================================
+\begin{mlthread}[Learning rates, conditioning and momentum]
+\emph{The learning rate.} In machine learning the step size $\eta$ is
+called the learning rate. The pitfall ``Step sizes above $\frac2L$''
+(p.~\pageref{descent:pit:large-step}) is the reason why a training
+loss blows up when the learning rate is too large: along a direction
+where the curvature exceeds $\frac2\eta$, each step multiplies the
+error by a number below $-1$. The constant $L$ is rarely known;
+backtracking (\cref{descent:prop:backtracking}) finds a safe step by
+trial, at the price of extra evaluations of the loss.
+
+\emph{Conditioning and ridge.} For the logistic regression with the
+penalty $\frac\lambda2\norm w^2$ (\cref{descent:ex:ridge}), the two
+constants are $m=\lambda$ and
+$L=\frac1{4N}\lambda_{\max}(A\tp A)+\lambda$, so
+$\kappa=1+\frac{\lambda_{\max}(A\tp A)}{4N\lambda}$. The guaranteed
+number of steps is proportional to $\kappa$ for the gradient method
+\eqref{descent:eq:steps-gd} and to $\sqrt\kappa$ for the accelerated
+method \eqref{descent:eq:steps-acc}; no method that combines
+gradients can do better than $\sqrt\kappa$
+\eqref{descent:eq:steps-lower}. A small $\lambda$ regularizes little
+and gives a large $\kappa$: this is the trade-off announced in
+\cref{ch:functions}. Without the penalty there is no linear rate in
+general, only $\frac{LR^2}{2k}$ or $\frac{2LR^2}{(k+1)^2}$, and only
+if a minimizer exists, which fails for separable data (the box
+``Convex losses, ridge and the two constants'' of
+\cref{ch:functions}; compare the function $\log(1+e^{-x})$ of the
+example ``What a small gradient does not say'',
+p.~\pageref{descent:ex:small-gradient}).
+
+\emph{Momentum.} The optimizers called ``gradient descent with
+momentum'' and ``Nesterov momentum'' in deep-learning libraries use
+the extrapolation $y=x_k+a(x_k-x_{k-1})$ of
+\cref{descent:def:accelerated-strong} with a fixed coefficient $a$,
+often $0.9$, and gradients computed on random subsets of the data.
+In \cref{descent:def:accelerated-strong} the coefficient
+$\frac{1-\theta}{1+\theta}=0.9$ corresponds to
+$\theta=\frac1{19}$, that is, to $\kappa=361$. The theorems of this
+chapter do not cover that use: they need exact gradients and a
+convex function. For gradients computed on random subsets, see
+\cref{ch:stochastic}. For a loss that is not convex, the guarantee of
+this chapter is \cref{descent:prop:nonconvex}: small gradients, which
+may be those of a saddle point (\cref{descent:ex:nonconvex}).
+
+\emph{Linear systems.} Kernel ridge regression and Gaussian-process
+regression solve a system $(G+\lambda I)\alpha=y$ with a positive
+semidefinite matrix $G$ of size $N$, the number of data points, and
+$\lambda>0$; the matrix $G+\lambda I$ is positive definite. The
+conjugate gradient method needs only products of this matrix with
+vectors, and by \eqref{descent:eq:steps-cg} at most
+$\frac{\sqrt\kappa}2\log\frac2\eps$ of them, rounded up, to divide
+the error $\norm{x_k-\xs}_Q$ by $\frac1\eps$, where $\kappa$ is the
+ratio of the largest to the smallest eigenvalue of $G+\lambda I$.
+\end{mlthread}
+
+\begin{sources}
+\begin{itemize}
+  \item Nesterov, Section~1.2.3 (the gradient method for smooth
+        functions without convexity, and the Armijo rule);
+        Section~2.1.2 (first-order methods, his Assumption~2.1.4, and
+        the lower bound, Theorem~2.1.7, whose function and proof are
+        followed in \cref{descent:thm:lower-convex});
+        Section~2.1.4 (Theorem~2.1.13, the lower bound for strongly
+        convex functions on the infinite chain);
+        Section~2.1.5 (Theorems~2.1.14 and~2.1.15: the gradient
+        method for convex and for strongly convex functions; the
+        second one uses the inequality of
+        \cref{descent:lem:coercive}, which is his Theorem~2.1.12);
+        Section~2.2.1 (accelerated methods by estimating sequences;
+        the scheme~(2.2.22) with constant momentum is the method of
+        \cref{descent:def:accelerated-strong});
+        Section~1.3.2 (conjugate gradients).
+  \item Bubeck, Section~3.2 (Theorem~3.3, gradient descent for
+        smooth convex functions), Section~3.4.2 (Theorems~3.10
+        and~3.12, strongly convex functions), Section~3.5
+        (Theorems~3.14 and~3.15, the two lower bounds, the second
+        one in $\ell^2$), Section~3.7 (Theorems~3.18 and~3.19,
+        Nesterov's accelerated gradient descent) and Section~2.4
+        (conjugate gradient).
+  \item Beck, Chapter~10, which treats the gradient method as the
+        proximal gradient method without the non-smooth term:
+        Section~10.3.3 (backtracking), Theorem~10.21 (rate
+        $\frac1k$, with constant step or backtracking),
+        Theorems~10.23 and~10.24 (the distances to the minimizers do
+        not increase; convergence of the iterates),
+        Theorem~10.29 (strongly convex case) and Section~10.7
+        (FISTA, Theorem~10.34: the accelerated method of
+        \cref{descent:def:accelerated} and the proof of
+        \cref{descent:thm:accelerated} follow it, in the case
+        without non-smooth term).
+  \item Boyd--Vandenberghe, Sections~9.2 (descent methods,
+        backtracking line search) and~9.3 (gradient descent, with
+        the linear rate under strong convexity and examples of the
+        effect of the condition number).
+  \item Gallier--Quaintance, Sections~13.6 and~13.7 (gradient
+        descent with fixed and variable step sizes) and
+        Section~13.10 (conjugate gradient; Propositions~13.7
+        to~13.9 are the orthogonality and conjugacy relations of
+        \cref{descent:thm:cg-finite}).
+\end{itemize}
+The finite-dimensional statement of \cref{descent:thm:lower-strong},
+the bound of \cref{descent:prop:backtracking}(ii) for $c<\frac12$ and
+the proof of \cref{descent:thm:accelerated-strong} by the quantity
+$V_k$ are worked out here; the proof of \cref{descent:thm:cg-rate} by
+Chebyshev polynomials is classical.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item The gradient step $x-\frac1L\nabla f(x)$ minimizes the
+        quadratic model $M_x$ of an $L$-smooth function and decreases
+        $f$ by at least $\frac1{2L}\norm{\nabla f(x)}^2$
+        (\cref{descent:lem:step}). Step sizes above $\frac2L$ can
+        diverge.
+  \item Without convexity, for $f$ bounded below: the smallest
+        squared gradient among the first $k$ iterates is at most
+        $\frac{2L(f(x_0)-f_{\inf})}k$
+        (\cref{descent:prop:nonconvex}). Small gradients do not mean
+        a minimizer.
+  \item Convex, $L$-smooth, with a minimizer, $\eta=\frac1L$:
+        $f(x_k)-\fs\le\frac{LR^2}{2k}$, the distances to each
+        minimizer do not increase, and the iterates converge to a
+        minimizer (\cref{descent:thm:convex,descent:prop:iterates}).
+        The rate gives no bound on the distance.
+  \item $m$-strongly convex and $L$-smooth, $0<\eta<\frac2L$:
+        $\norm{x_k-\xs}\le r(\eta)^kR$ with
+        $r(\eta)=\max\{\abs{1-\eta m},\abs{1-\eta L}\}$; the factor is
+        $1-\frac1\kappa$ for $\eta=\frac1L$ and
+        $\frac{\kappa-1}{\kappa+1}$ for $\eta=\frac2{m+L}$
+        (\cref{descent:thm:strong}). About $\kappa\log\frac1\eps$
+        steps.
+  \item Backtracking chooses the step by the Armijo test, without
+        $L$, and keeps the rates up to a constant
+        (\cref{descent:prop:backtracking}).
+  \item A first-order method combines gradients
+        (\cref{descent:def:first-order}). On Nesterov's chain, in
+        dimension at least $2k+1$, every such method has
+        $f(x_k)-\fs\ge\frac{3LR^2}{32(k+1)^2}$ and
+        $\norm{x_k-\xs}^2\ge\frac18R^2$
+        (\cref{descent:thm:lower-convex}). On a strongly convex
+        chain, $\norm{x_k-\xs}^2\ge\frac12\varrho^{2k}R^2$ for
+        $k\le\frac n2$, with
+        $\varrho=\frac{\sqrt\kappa-1}{\sqrt\kappa+1}$
+        (\cref{descent:thm:lower-strong}).
+  \item The accelerated gradient method takes its gradient step from
+        an extrapolated point and guarantees
+        $f(x_k)-\fs\le\frac{2LR^2}{(k+1)^2}$
+        (\cref{descent:thm:accelerated}); its values are not
+        monotone. With the constant momentum $\varrho$, for strongly
+        convex functions, the factor per step is
+        $1-\frac1{\sqrt\kappa}$
+        (\cref{descent:thm:accelerated-strong}): about
+        $\sqrt\kappa\log\frac1\eps$ steps.
+  \item For a quadratic function with a positive definite matrix, the
+        conjugate gradient method returns the minimizer of $f$ over
+        $x_0+\mathcal K_k$, the best that a first-order method can
+        do, stops after at most $n$ steps
+        (\cref{descent:thm:cg-finite}), and satisfies
+        $\norm{x_k-\xs}_Q\le2\varrho^k\norm{x_0-\xs}_Q$
+        (\cref{descent:thm:cg-rate}).
+\end{itemize}
+\end{chaptersummary}
+
+\bookroom{14\baselineskip}
+\section*{Exercises}
+
+\begin{exercise}[Smaller steps]
+\label{descent:exr:small-steps}
+Let $f:\R^n\to\R$ be convex and $L$-smooth, with a minimizer $\xs$,
+and let $R=\norm{x_0-\xs}$. Let $0<\eta\le\frac1L$.
+\begin{enumerate}
+  \item Show that for all $y,z\in\R^n$, with $y^+=y-\eta\nabla f(y)$,
+        \[
+          f(y^+)\le f(z)+\frac1{2\eta}\Bigl(\norm{y-z}^2-
+          \norm{y^+-z}^2\Bigr) .
+        \]
+  \item Deduce that the gradient method with the constant step size
+        $\eta$ satisfies $f(x_k)-\fs\le\dfrac{R^2}{2\eta k}$ for
+        every $k\ge1$.
+\end{enumerate}
+\hint{For (i), \cref{descent:lem:step} gives
+$f(y^+)\le f(y)-\frac\eta2\norm{\nabla f(y)}^2$ when
+$\eta\le\frac1L$; then follow the proof of
+\cref{descent:lem:three-point}.}
+\end{exercise}
+
+\bookroom{10\baselineskip}
+\begin{exercise}[A quadratic function by hand]
+\label{descent:exr:quadratic}
+Let $f(x)=\frac12x_1^2+2x_2^2$ on $\R^2$ and $x_0=(4,1)$.
+\begin{enumerate}
+  \item Give $m$, $L$, $\kappa$, the minimizer and $R$.
+  \item For $\eta=\frac1L$, compute $x_1$ and $x_2$, give a formula
+        for $x_k$, and compare $f(x_k)$ with the bounds of
+        \cref{descent:thm:convex}(iii) and
+        \cref{descent:thm:strong}(iii) for $k=2$.
+  \item For $\eta=\frac2{m+L}$, give a formula for $x_k$ and for
+        $\norm{x_k}$.
+  \item For each of the two step sizes, find the smallest $k$ with
+        $\norm{x_k}\le10^{-3}\norm{x_0}$.
+  \item What happens for $\eta=0.55$?
+\end{enumerate}
+\end{exercise}
+
+\bookroom{12\baselineskip}
+\begin{exercise}[The gradients along the gradient method]
+\label{descent:exr:gradient-norm}
+Let $f:\R^n\to\R$ be convex and $L$-smooth, with a minimizer $\xs$,
+$R=\norm{x_0-\xs}$, and let $(x_k)$ be the iterates of the gradient
+method with $\eta=\frac1L$.
+\begin{enumerate}
+  \item Show that $\norm{\nabla f(x_{k+1})}\le\norm{\nabla f(x_k)}$
+        for every $k\ge0$.
+  \item Show that $\norm{\nabla f(x)}^2\le2L\bigl(f(x)-\fs\bigr)$ for
+        every $x\in\R^n$.
+  \item Deduce that $\norm{\nabla f(x_k)}\le\dfrac{LR}{\sqrt k}$ for
+        $k\ge1$.
+  \item Show the better bound
+        $\norm{\nabla f(x_{2k})}\le\dfrac{LR}k$ for $k\ge1$.
+\end{enumerate}
+\hint{(i) Apply the cocoercivity of
+\cref{functions:thm:smooth}(iv) to $x_k$ and $x_{k+1}$. (ii) Use
+\cref{functions:thm:smooth}(iii) with one of the two points equal to
+$\xs$. (iv) Add the inequalities of \cref{descent:lem:step} for the
+steps $k,k+1,\dots,2k-1$, and use (i).}
+\end{exercise}
+
+\bookroom{14\baselineskip}
+\begin{exercise}[A linear rate without strong convexity]
+\label{descent:exr:pl}
+Let $f:\R^n\to\R$ be $L$-smooth and bounded below, with
+$f_{\inf}=\inf f$, and suppose that for some $m>0$
+\[
+  \norm{\nabla f(x)}^2\ge2m\bigl(f(x)-f_{\inf}\bigr)\qquad
+  \text{for all }x\in\R^n .
+\]
+Let $(x_k)$ be the iterates of the gradient method with
+$\eta=\frac1L$, and $\delta_k=f(x_k)-f_{\inf}$.
+\begin{enumerate}
+  \item Show that $\delta_k\le\bigl(1-\frac mL\bigr)^k\delta_0$ for
+        every $k\ge0$, and that $m\le L$ unless $f$ is constant.
+  \item Show that $\norm{x_{k+1}-x_k}\le\sqrt{\frac{2\delta_k}L}$,
+        that the sequence $(x_k)$ converges, and that its limit is a
+        minimizer of $f$. In particular $f$ has a minimizer.
+  \item Show that $f(x)=\frac12x_1^2$ on $\R^2$ satisfies the
+        hypothesis with $m=1$ and $L=1$, but is not strongly convex.
+        What is the limit of the gradient method from $x_0=(3,2)$?
+\end{enumerate}
+\hint{(ii) A sequence with $\sum_k\norm{x_{k+1}-x_k}<\infty$ is a
+Cauchy sequence.}
+\end{exercise}
+
+\bookroom{10\baselineskip}
+\begin{exercise}[Constant momentum on a one-dimensional quadratic]
+\label{descent:exr:momentum}
+Let $0<m<L$ and $f(x)=\frac m2x^2$ on $\R$, which is $m$-strongly
+convex and $L$-smooth. Let $\theta=\sqrt{m/L}$ and run the method of
+\cref{descent:def:accelerated-strong} from $x_0\ne0$.
+\begin{enumerate}
+  \item Show that $x_1=(1-\theta^2)x_0$ and
+        $x_{k+1}=2(1-\theta)x_k-(1-\theta)^2x_{k-1}$ for $k\ge1$.
+  \item Deduce that $x_k=(1-\theta)^k(1+k\theta)\,x_0$ for every
+        $k\ge0$.
+  \item The gradient method with $\eta=\frac1L$ gives
+        $x_k=(1-\theta^2)^kx_0$. Compare the two methods for
+        $\kappa=100$ and $k=50$.
+  \item Compare $x_k^2$ with the bound on $\norm{x_k-\xs}^2$ of
+        \cref{descent:thm:accelerated-strong}.
+\end{enumerate}
+\end{exercise}
+
+\bookroom{9\baselineskip}
+\begin{exercise}[The lower bound for two gradients]
+\label{descent:exr:lower-two}
+Let $L=1$, $n=5$, $x_0=0$ and $f=\psi_5$, the function
+\eqref{descent:eq:chain}.
+\begin{enumerate}
+  \item Give the minimizer $\xs$ of $f$, the value $\fs$ and
+        $\norm{\xs}^2$.
+  \item Find the minimum of $f$ over $E_2$ directly, by solving a
+        linear system with two unknowns, and deduce that every
+        first-order method started at $0$ has
+        $f(x_2)-\fs\ge\frac1{48}$. Compare with the bound of
+        \cref{descent:thm:lower-convex}.
+  \item Compute the iterates $x_1$ and $x_2$ of the gradient method
+        with $\eta=1$, and the gap $f(x_2)-\fs$.
+\end{enumerate}
+\end{exercise}
+
+\bookroom{11\baselineskip}
+\begin{exercise}[Other sequences for the accelerated method]
+\label{descent:exr:sequence}
+\leavevmode
+\begin{enumerate}
+  \item Show that the numbers $t_k=\frac{k+1}2$ satisfy $t_1=1$,
+        $t_{k+1}\ge1$ and $t_{k+1}^2-t_{k+1}\le t_k^2$ for $k\ge1$,
+        and that $\frac{t_k-1}{t_{k+1}}=\frac{k-1}{k+2}$.
+  \item Let $(t_k)$ be any sequence with these three properties, and
+        replace the formula for $t_{k+1}$ in
+        \cref{descent:def:accelerated} by this sequence. Go through
+        the proof of \cref{descent:thm:accelerated} and show that
+        $f(x_k)-\fs\le\frac{LR^2}{2t_k^2}$ still holds. Conclude that
+        the coefficients $\frac{k-1}{k+2}$ give
+        $f(x_k)-\fs\le\frac{2LR^2}{(k+1)^2}$.
+  \item For the sequence of \cref{descent:def:accelerated}, show
+        that $t_k\le k$ for every $k\ge1$. By how much, at most, is
+        the bound $\frac{LR^2}{2t_k^2}$ better than
+        $\frac{2LR^2}{(k+1)^2}$?
+\end{enumerate}
+\end{exercise}
+
+\bookroom{7\baselineskip}
+\begin{exercise}[Conjugate gradient by hand]
+\label{descent:exr:cg-hand}
+\leavevmode
+\begin{enumerate}
+  \item Let $Q=\diag(1,2,3)$, $b=(1,1,1)$ and $x_0=0$. Run the
+        conjugate gradient method until it stops. Check that the
+        gradients are pairwise orthogonal and the search directions
+        pairwise conjugate.
+  \item Same question for $Q=\diag(1,2,2)$. How many steps does
+        \cref{descent:thm:cg-rate} predict?
+\end{enumerate}
+\end{exercise}
+
+\bookroom{16\baselineskip}
+\begin{exercise}[The Chebyshev polynomial is the best one]
+\label{descent:exr:chebyshev}
+Let $0<m<L$, $k\ge1$, $u_0=\frac{L+m}{L-m}$, and let $\varphi_k$ be
+the polynomial of Step~5 of the proof of
+\cref{descent:thm:cg-rate}. Let $c_k=\frac1{T_k(u_0)}$.
+\begin{enumerate}
+  \item Find $k+1$ points $m=\xi_0<\xi_1<\dots<\xi_k=L$ at which
+        $\varphi_k(\xi_j)=(-1)^jc_k$ for $j=0,\dots,k$: the values
+        $c_k$ and $-c_k$ in alternation.
+  \item Let $\varphi$ be a polynomial of degree at most $k$ with
+        $\varphi(0)=1$ and $\abs{\varphi(\lambda)}<c_k$ for all
+        $\lambda\in[m,L]$. Show that $\varphi_k-\varphi$ has at
+        least $k+1$ distinct zeros, and derive a contradiction.
+  \item Conclude that
+        \[
+          \min_\varphi\ \max_{\lambda\in[m,L]}\abs{\varphi(\lambda)}=
+          c_k=\frac2{\varrho^k+\varrho^{-k}}\in
+          \bigl[\varrho^k,\,2\varrho^k\bigr) ,
+        \]
+        the minimum being over the polynomials of degree at most $k$
+        with $\varphi(0)=1$.
+\end{enumerate}
+\hint{(i) Use $T_k(\cos\frac{j\pi}k)=\cos(j\pi)$. (ii) Look at the
+sign of $\varphi_k-\varphi$ at the points $\xi_j$, and do not
+forget the point $0$.}
+\end{exercise}
