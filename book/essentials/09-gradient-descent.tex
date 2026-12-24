@@ -118,10 +118,10 @@ $\xs$. For all $x,y\in\R^n$:
         \frac1{m+L}\norm{\nabla f(x)-\nabla f(y)}^2$
         (\bk{descent:lem:coercive}).
 \end{tight}
-For an $L$-smooth $f$, convex or not, the second inequality alone, with
-$\inf f$ in the place of $\fs$, already gives a linear rate for the values:
-$f(x_k)-\inf f\le(1-\frac mL)^k(f(x_0)-\inf f)$ for $\eta=\frac1L$
-(\exr{descent:exr:pl}).
+For an $L$-smooth $f$ bounded below, convex or not, the second inequality
+alone, with $\inf f$ in the place of $\fs$, already gives a linear rate for
+the values: the gradient method with $\eta=\frac1L$ satisfies
+$f(x_k)-\inf f\le(1-\frac mL)^k(f(x_0)-\inf f)$ (\exr{descent:exr:pl}).
 \end{essthm}
 
 \bookroom{16\baselineskip}
@@ -182,7 +182,8 @@ $\eta_k\ge\eta_{\min}=\min\{s,\frac{2\beta(1-c)}L\}$. If $f$ is convex with a
 minimizer $\xs$ and $c\ge\frac12$, then
 $f(x_k)-\fs\le\frac{\norm{x_0-\xs}^2}{2\eta_{\min}k}$: for $c=\frac12$ and
 $s\ge\frac\beta L$, the bound $\frac{LR^2}{2k}$ of the step $\frac1L$ divided
-by $\beta$. If $f$ is $m$-strongly convex, then
+by $\beta$; for $c<\frac12$ the bound has an additional term with
+$f(x_0)-\fs$. If $f$ is $m$-strongly convex, then
 $f(x_k)-\fs\le(1-2mc\,\eta_{\min})^k(f(x_0)-\fs)$.
 \end{essmethod}
 
@@ -268,7 +269,7 @@ methods reach $\sqrt\kappa$.
 
 \bookroom{15\baselineskip}
 \begin{essproof}[2]{One new coordinate per gradient}{descent:thm:lower-convex}
-Take $x_0=0$ and the chain function, for $j=2k+1\le n$,
+Take $x_0=0$ and the chain functions, for $1\le j\le n$,
 \[
   \psi_j(u)=\frac L8\Bigl(u_1^2+\sum_{i=1}^{j-1}(u_i-u_{i+1})^2+u_j^2\Bigr)
   -\frac L4u_1 .
@@ -276,7 +277,8 @@ Take $x_0=0$ and the chain function, for $j=2k+1\le n$,
 If $u$ has only its first $i$ coordinates non-zero, $\nabla\psi_j(u)$ has at
 most its first $i+1$ coordinates non-zero (\bk{descent:lem:chain}). So after
 $k$ gradients $x_k$ lies in $E_k=\spn\{e_1,\dots,e_k\}$, where
-$\psi_j=\psi_k$. Since $\min\psi_j=-\frac L8(1-\frac1{j+1})$,
+$\psi_j=\psi_k$ for $j\ge k$. Since $\min\psi_j=-\frac L8(1-\frac1{j+1})$
+for every $j$, the choice $j=2k+1\le n$ gives
 \[
   \psi_j(x_k)-\min\psi_j\ge\min\psi_k-\min\psi_j
   =\frac L8\Bigl(\frac1{k+1}-\frac1{2k+2}\Bigr)=\frac L{16(k+1)} ,
@@ -303,8 +305,9 @@ constants, $x_0\in\R^n$. Let $\kappa=\frac Lm$ and $y_0=x_0$
   f(x_k)-\fs\le\Bigl(1-\frac1{\sqrt\kappa}\Bigr)^k\Bigl(f(x_0)-\fs+
   \frac m2\norm{x_0-\xs}^2\Bigr) ,
 \]
-so $\sqrt\kappa\log\frac1\eps$ steps multiply the bound by $\eps$: the order
-in $\kappa$ of the lower bound \bk{descent:thm:lower-strong}.
+so $\sqrt\kappa\log\frac1\eps$ steps multiply the bound by at most $\eps$
+($0<\eps<1$): the order in $\kappa$ of the lower bound
+\bk{descent:thm:lower-strong}.
 \end{essmethod}
 
 \bookroom{22\baselineskip}
@@ -352,9 +355,9 @@ subspace). Then $K\le n$, $x_K=\xs$, and for $1\le k\le K$:
         conjugate: $d_i\tp Qd_l=0$ for $i\ne l$;
   \item $x_k$ is the unique minimizer of $f$ over $x_0+\mathcal K_k$.
 \end{tight}
-The iterate $x_k$ of every first-order method lies in $x_0+\mathcal K_k$
-(\bk{descent:lem:krylov}); therefore no first-order method has a smaller value
-$f(x_k)$.
+The iterate number $k$ of every first-order method started at $x_0$ lies in
+$x_0+\mathcal K_k$ (\bk{descent:lem:krylov}); therefore no first-order method
+has a smaller value of $f$ after $k$ gradients.
 \end{essthm}
 
 \begin{essproof}[1]{A small polynomial on the spectrum}{descent:thm:cg-rate}
@@ -378,9 +381,9 @@ eigenvalues gives $K\le s$.
         \frac2L$ the second coordinate is multiplied by $-1.07$ and diverges
         (\bk{descent:ex:quadratic}).
   \item \emph{Not strongly convex, no linear rate}: $f(x)=x^4$ on $[-1,1]$,
-        continued by $4\abs x-3$, is $12$-smooth; with $\eta=\frac1{12}$,
-        $x_{k+1}=x_k(1-\frac13x_k^2)$, and the ratio $x_{k+1}/x_k$ tends to
-        $1$ (p.~\pageref*{book-descent:ex:no-linear} of the book).
+        continued by $4\abs x-3$, is $12$-smooth; with $\eta=\frac1{12}$ and
+        $x_0=1$, $x_{k+1}=x_k(1-\frac13x_k^2)$, and the ratio $x_{k+1}/x_k$
+        tends to $1$ (p.~\pageref*{book-descent:ex:no-linear} of the book).
   \item \emph{No minimizer}: $f(x)=\log(1+e^{-x})$ is convex and
         $\frac14$-smooth; the gradients tend to $0$ and the iterates to
         $+\infty$ (p.~\pageref*{book-descent:ex:small-gradient} of the book).
@@ -411,7 +414,7 @@ eigenvalues gives $K\le s$.
         carry the iterate beyond the minimizer (\bk{descent:ex:monotone}).
   \item Lower bounds need a large dimension ($n\ge2k+1$, or $k\le\frac n2$):
         on a quadratic function with a positive definite matrix, conjugate
-        gradient is exact after $n$ steps.
+        gradient is exact after at most $n$ steps.
 \end{tight}
 \end{esspitfall}
 
@@ -432,7 +435,8 @@ eigenvalues gives $K\le s$.
         $t_k=\frac{k+1}2$ works (\stars{2}).
   \item \exr{descent:exr:momentum}: constant momentum on $\frac m2x^2$, with
         $\theta=\sqrt{m/L}$: $x_k=(1-\theta)^k(1+k\theta)x_0$ (\stars{1}).
-  \item \exr{descent:exr:cg-hand}: conjugate gradient by hand; $3$ steps for
-        $Q=\diag(1,2,3)$, $2$ steps for $\diag(1,2,2)$ (\stars{2}).
+  \item \exr{descent:exr:cg-hand}: conjugate gradient by hand with
+        $b=(1,1,1)$ and $x_0=0$; $3$ steps for $Q=\diag(1,2,3)$, $2$ steps for
+        $\diag(1,2,2)$, which has two distinct eigenvalues (\stars{2}).
 \end{tight}
 \end{essexercises}

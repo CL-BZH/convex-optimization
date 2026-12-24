@@ -58,9 +58,11 @@ $\gamma>0$,
 So $\prox_{\cj f}$ is known as soon as $\prox_f$ is. Two consequences:
 \begin{tight}
   \item \emph{Norms} (\bk{proximal:cor:support}): for a norm $N$ with dual
-        norm $N_*$, $\prox_{\gamma N}(z)=z-\proj{\gamma B_*}(z)$, where
-        $\gamma B_*=\{g:N_*(g)\le\gamma\}$. The result is $0$ exactly when
-        $N_*(z)\le\gamma$ (\exr{proximal:exr:support}).
+        norm $N_*(g)=\max\{\inner gx:N(x)\le1\}$,
+        $\prox_{\gamma N}(z)=z-\proj{\gamma B_*}(z)$, where
+        $\gamma B_*=\{g:N_*(g)\le\gamma\}$.
+        The result is $0$ exactly when $N_*(z)\le\gamma$
+        (\exr{proximal:exr:support}).
   \item \emph{Cones} (\bk{proximal:cor:cone}): for a non-empty closed convex
         cone $K$ with polar cone
         $\polar K=\{g:\inner gx\le0\text{ for all }x\in K\}$,
@@ -90,14 +92,16 @@ $\frac12\inner x{Qx}+\inner bx$, $Q$ positive semidefinite
   & $(I+\gamma Q)^{-1}(z-\gamma b)$\\
 $-\sum_i\log x_i$ on $x>0$ & $\frac12\bigl(z_i+\sqrt{z_i^2+4\gamma}\bigr)$
   for each $i$\\
-$\norm x_\infty=\max_i\abs{x_i}$ & each $z_i$ is clipped to
-  $[-\tau_\star,\tau_\star]$, $\tau_\star$ below\\
+$\norm x_\infty=\max_i\abs{x_i}$ & $0$ if $\norm z_1\le\gamma$; else each
+  $z_i$ is clipped to $[-\tau_\star,\tau_\star]$\\
 $\norm X_{\mathrm{nuc}}$, sum of the singular values
   & $S_\gamma$ applied to the singular values
   (\bk{proximal:prop:nuclear})\\
 \bottomrule
 \end{tabular}
 \end{center}
+For $\norm\cdot_\infty$, $\tau_\star>0$ is the level with
+$\sum_i\max\{\abs{z_i}-\tau_\star,0\}=\gamma$ (\bk{proximal:prop:l1-ball}).
 Projections: on $\R^n_+$, replace the negative coordinates by $0$; on the
 positive semidefinite matrices, replace the negative eigenvalues by $0$
 (\bk{proximal:ex:cones}); on a ball of centre $0$ and radius $r$, multiply $z$
@@ -126,8 +130,8 @@ Let $f\colon\R^n\to\Rx$ be proper, closed and convex, and $\gamma>0$.
   \item \emph{Orthogonal matrix:} for $h(x)=f(Ux)$ with $U\tp U=I$, $U$
         square, $\prox_{\gamma h}(z)=U\tp\prox_{\gamma f}(Uz)$.
 \end{tight}
-There is no rule for a sum $f+h$, nor for $f(Ax)$ with a general matrix $A$:
-these are the subject of the splitting methods (Chapter~\bk{ch:splitting}).
+There is no general rule for a sum $f+h$, nor for $f(Ax)$ with a general matrix
+$A$: these are the subject of the splitting methods (Chapter~\bk{ch:splitting}).
 \end{essthm}
 
 \bookroom{11\baselineskip}
@@ -141,9 +145,10 @@ these are the subject of the splitting methods (Chapter~\bk{ch:splitting}).
   \item Let $\rho$ be the largest $k$ with $a_{(k)}>t_k$, and
         $\tau_\star=t_\rho$.
 \end{steps}
-\emph{Output:} $S_{\tau_\star}(z)$. \emph{Cost:} one sort. With $r=\gamma$,
-$\prox_{\gamma\norm\cdot_\infty}(z)=z-S_{\tau_\star}(z)$, and $0$ if
-$\norm z_1\le\gamma$.
+\emph{Output:} $S_{\tau_\star}(z)$, the soft thresholding
+$\sign(z_i)\max\{\abs{z_i}-\tau_\star,0\}$ of each coordinate. \emph{Cost:} one
+sort. With $r=\gamma$, $\prox_{\gamma\norm\cdot_\infty}(z)=z-S_{\tau_\star}(z)$,
+and $0$ if $\norm z_1\le\gamma$.
 \innumbers{for $z=(3,1,-2)$ and $r=2$: $t=(1,1.5,\frac43)$, $\rho=2$,
 $\tau_\star=1.5$; the projection is $(1.5,0,-0.5)$ and
 $\prox_{2\norm\cdot_\infty}(z)=(1.5,1,-1.5)$ (\bk{proximal:ex:linf}).}
@@ -349,14 +354,14 @@ conjugate gradient, $f$ quadratic & nothing & $f(x_k)-\fs\le
   bound for $n\ge k+1$ on a ball:
   $\frac{RG}{\sqrt{k+1}}$ (\bk{mirror:thm:lower})}\\
 projected subgradient & $R$, $G$, $k$ & best and average:
-  $\frac{RG}{\sqrt k}$ \ (optimal) & \bk{mirror:thm:subgradient}\\
+  $\frac{RG}{\sqrt k}$ \ (optimal order) & \bk{mirror:thm:subgradient}\\
 Polyak's step & $\fs$ & best: $\frac{RG}{\sqrt k}$
   & \bk{mirror:prop:polyak}\\
 mirror descent, $\Phi$ $m$-strongly convex for $\norm\cdot$ on $X$
   & $B$, $G$, $m$, $k$ & best and average: $G\sqrt{\frac{2B}{mk}}$, with
   $D_\Phi(\xs,x_0)\le B$ and $\dnorm{g_i}\le G$ & \bk{mirror:thm:rate}\\
 exponentiated gradient, $X=\simplex n$ & $G$, $k$ & best and average:
-  $G\sqrt{\frac{2\log n}k}$, with $\norm{g_i}_\infty\le G$
+  $G\sqrt{\frac{2\log n}k}$, with $\norm{g_i}_\infty\le G$ and $x_0$ uniform
   & \bk{mirror:cor:simplex}\\
 \midrule
 \multicolumn{4}{@{}p{15.8cm}@{}}{\textbf{$f$ $m$-strongly convex, not smooth,
@@ -371,7 +376,8 @@ projected subgradient, $\eta_i=\frac2{m(i+1)}$ & $m$ & best and weighted
   lower bound of the smooth convex class applies (case $h=0$)}\\
 proximal gradient, $\eta=\frac1L$ & $L$ & $F(x_k)-F(\xs)\le\frac{LR^2}{2k}$;
   for $f$ $m$-strongly convex, $\norm{x_k-\xs}\le(1-\frac1\kappa)^kR$
-  & \bk{proximal:thm:proximal-gradient}\\
+  & \bk{proximal:thm:proximal-gradient},
+  p.~\pageref*{book-proximal:par:factor}\\
 FISTA & $L$ & $F(x_k)-F(\xs)\le\frac{2LR^2}{(k+1)^2}$ \ (optimal order)
   & \bk{proximal:thm:fista}\\
 \midrule
@@ -410,7 +416,7 @@ proximal gradient & $\nabla f(x)$ & $h$ & $\frac12\norm{z-x}^2$
 \end{tabular}
 \end{center}
 \emph{Why $\frac1{\sqrt k}$ or $\frac1k$.} For every $y$ in $X$, respectively
-in $\R^n$:
+in $\R^n$ for a composite problem $F=f+h$:
 \begin{align*}
   \text{projected subgradient: }&\norm{x^+-y}^2\le\norm{x-y}^2
     -2\eta\bigl(f(x)-f(y)\bigr)+\eta^2\norm g^2 ,\\
@@ -430,14 +436,15 @@ at the arrival point and no positive term remains, so the step is constant
 \begin{tight}
   \item $\prox_{f+h}$ is not $\prox_f\circ\prox_h$: for $f(x)=\abs x$ and
         $h(x)=\abs{x-1}$ with $\gamma=1$, at $z=1.5$ the two orders give
-        $1$ and $0$; the right value is $1$ (p.~\pageref*{book-proximal:pit:sum} of the book).
+        $1$ and $0$; the right value is $1$ (p.~\pageref*{book-proximal:pit:sum}
+        of the book).
   \item Non-expansive is not contracting: soft thresholding keeps the distance
         between two numbers larger than $\gamma$; the fixed point theorem for
         contractions does not apply
         (p.~\pageref*{book-proximal:pit:contraction} of the book).
   \item The hypotheses of the proximal problem matter: $\chf{(0,1)}$, not
-        closed, gives no minimizer; $\chf{\{-1,1\}}$, not convex, gives two at
-        $z=0$ (p.~\pageref*{book-proximal:ex:hypotheses} of the book).
+        closed, gives no minimizer at $z=2$; $\chf{\{-1,1\}}$, not convex, gives
+        two at $z=0$ (p.~\pageref*{book-proximal:ex:hypotheses} of the book).
   \item The step must satisfy $\eta\le\frac1L$ in the theorem: for
         $f(x)=\frac12x^2$, $h=\chf{[-1,1]}$ and $\eta=3$, the iterates from
         $x_0=1$ are $1,-1,1,\dots$
@@ -468,6 +475,7 @@ at the arrival point and no positive term remains, so the step is constant
   \item \exr{proximal:exr:nonexpansive}: for $0<\eta\le\frac2L$ the map
         $T_\eta$ is non-expansive (\stars{2}).
   \item \exr{proximal:exr:by-hand}: three steps of FISTA by hand; the first two
-        are proximal gradient steps (\stars{2}).
+        are proximal gradient steps, the third gives the first coordinate
+        $1.147$, against $1.266$ without momentum (\stars{2}).
 \end{tight}
 \end{essexercises}

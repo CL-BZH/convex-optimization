@@ -23,10 +23,10 @@ $f(y)\ge f(x)+\inner g{y-x}$ for all $y$; their set is $\subd f(x)$.
 The problem is to minimize $f$ over $X$. The pair $(f,X)$ satisfies the
 standing hypotheses if $f\colon\R^n\to\Rx$ is proper and convex, $X\subset\dom
 f$ is non-empty, closed and convex, $\subd f(x)\ne\varnothing$ for every
-$x\in X$, and $f$ has a minimizer $\xs$ over $X$; then $\fs=f(\xs)$. The third
-condition holds when $f$ is finite on $\R^n$. The conditions can fail:
-$-\sqrt y$ on $[0,1]$ has no subgradient at $0$, and $e^y$ has no minimizer
-over $\R$ (\bk{mirror:ex:setting}).
+$x\in X$, and $f$ has a minimizer $\xs$ over $X$; then $\fs=f(\xs)$. The
+condition on $\subd f(x)$ holds when $f$ is finite on $\R^n$. The conditions can
+fail: $-\sqrt y$ on $[0,1]$ has no subgradient at $0$, and $e^y$ has no
+minimizer over $\R$ (\bk{mirror:ex:setting}).
 \end{essdef}
 
 \begin{essthm}[3]{Basic inequality}{mirror:lem:step}
@@ -37,7 +37,7 @@ with $\proj X$ the Euclidean projection on $X$. For every $y\in X$,
   \norm{x_{i+1}-y}^2\le\norm{x_i-y}^2-2\eta_i\bigl(f(x_i)-f(y)\bigr)
   +\eta_i^2\norm{g_i}^2 .
 \]
-Adding over $i<k$ (\bk{mirror:prop:master}):
+For $k$ steps of the method, adding over $i<k$ (\bk{mirror:prop:master}):
 \[
   \max\bigl\{f^{\mathrm{best}}_k,f(\hat x_k)\bigr\}-f(y)\le
   \frac{\norm{x_0-y}^2+\sum_{i<k}\eta_i^2\norm{g_i}^2}{2\sum_{i<k}\eta_i} .
@@ -84,9 +84,9 @@ $\norm{x_0-\xs}\le R$ and $\norm{g_i}\le G$ for all the subgradients used.
   \item \emph{Decreasing step} $\eta_i=\frac R{G\sqrt{i+1}}$, for every
         $k\ge1$: $f^{\mathrm{best}}_k-\fs$ and $f(\hat x_k)-\fs$ are at most
         $\dfrac{RG(2+\log k)}{4(\sqrt{k+1}-1)}$. If the diameter of $X$ is at
-        most $d$, the steps $\frac d{G\sqrt{i+1}}$ give
-        $\frac{3dG}{2\sqrt k}$, without logarithm
-        (\exr{mirror:exr:bounded}).
+        most $d$, the steps $\frac d{G\sqrt{i+1}}$ give the bound
+        $\frac{3dG}{2\sqrt k}$, without logarithm, for $f^{\mathrm{best}}_k-\fs$
+        and $f(\bar x_k)-\fs$ (\exr{mirror:exr:bounded}).
   \item \emph{Any steps} with $\eta_i\to0$ and $\sum_i\eta_i=+\infty$:
         $f^{\mathrm{best}}_k\to\fs$ and $f(\hat x_k)\to\fs$
         (\bk{mirror:cor:convergence}).
@@ -118,8 +118,8 @@ $(x_i)$ converges to a minimizer.
 \bookroom{14\baselineskip}
 \begin{essmethod}[2]{subgradient method, strongly convex case}
 \emph{Input:} $(f,X)$ with the standing hypotheses \bk{mirror:def:setting},
-$f$ $m$-strongly convex for the Euclidean norm, the constant $m>0$, and
-$x_0\in X$.
+$f$ $m$-strongly convex for the Euclidean norm, the constant $m>0$,
+$x_0\in X$, and $k\ge1$.
 \begin{steps}
   \item For $i=0,1,\dots,k$: take $g_i\in\subd f(x_i)$ and set
         $x_{i+1}=\proj X(x_i-\eta_ig_i)$ with $\eta_i=\frac2{m(i+1)}$.
@@ -132,6 +132,7 @@ subgradient and one projection. \emph{Guarantee}
   f(\tilde x_k)-\fs\le\frac{2G^2}{m(k+1)}\qquad\text{and}\qquad
   \norm{x_{k+1}-\xs}^2\le\frac{4G^2}{m^2(k+1)} .
 \]
+The first bound holds for $\min_{1\le i\le k}f(x_i)-\fs$ too.
 A bound $G$ on all the subgradients over $X$ exists only if $X$ is bounded.
 \end{essmethod}
 
@@ -144,7 +145,8 @@ $\gamma(x)\in\subd f(x)$ at each $x$; a \emph{span method} starts at $x_0=0$
 and has $x_i\in\spn\{\gamma(x_0),\dots,\gamma(x_{i-1})\}$. Let $k\ge1$,
 $n\ge k+1$ and $R,G>0$. For
 \[
-  f(x)=G\max_{1\le j\le k+1}x_j ,\qquad X=\{x\in\R^n:\norm x\le R\} ,
+  f(x)=G\max_{1\le j\le k+1}x_j\ \text{ ($x_j$ the coordinates of $x$)},
+  \qquad X=\{x\in\R^n:\norm x\le R\} ,
 \]
 and the oracle $\gamma(x)=Ge_j$, with $j$ the smallest index where the maximum
 is attained: the subgradients of $f$ have norm at most $G$,
@@ -239,7 +241,8 @@ norm $\norm\cdot_1$).
 \begin{essmethod}[2]{mirror descent}
 \emph{Input:} $(f,X)$ with the standing hypotheses \bk{mirror:def:setting}; a
 mirror map $\Phi$ for $X$, $m$-strongly convex for $\norm\cdot$ on $X$, with
-(M4) (\bk{mirror:def:mirror-map}); $x_0\in X\cap U$; a number of steps $k$;
+(M4) (\bk{mirror:def:mirror-map}, \bk{mirror:def:mirror-descent});
+$x_0\in X\cap U$; a number of steps $k$;
 $B,G>0$ with $D_\Phi(\xs,x_0)\le B$ and $\dnorm{g_i}\le G$, where
 $\dnorm g=\max\{\inner gx:\norm x\le1\}$ is the dual norm.
 \begin{steps}
@@ -349,8 +352,8 @@ step $\frac1G\sqrt{\frac{2mB}k}$ gives
 \]
 even if $f_i$ is chosen after $x_i$ is known. With $n$ experts whose losses
 are in $[0,1]$, the exponentiated gradient update (called multiplicative
-weights, or Hedge) loses over $k$ rounds at most $\sqrt{2k\log n}$ more than
-the best expert.
+weights, or Hedge), started at equal weights with this step, loses over $k$
+rounds at most $\sqrt{2k\log n}$ more than the best expert.
 \end{essthm}
 
 \bookroom{20\baselineskip}
@@ -380,7 +383,7 @@ the best expert.
         not on the orthant: $D_\Phi(11,10)\approx0.048<\frac12$ in dimension
         $1$ (p.~\pageref*{book-mirror:pit:orthant} of the book).
   \item For exponentiated gradient, a coordinate that starts at $0$ stays at
-        $0$: start in the interior
+        $0$: start with positive coordinates
         (p.~\pageref*{book-mirror:pit:boundary} of the book).
   \item Comparing two upper bounds does not compare the errors on a given
         function (p.~\pageref*{book-mirror:pit:upper} of the book).
