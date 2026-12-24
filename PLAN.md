@@ -163,7 +163,7 @@ Statements, proofs, examples and exercises are our own.
 | Linear Programs | written | written | done | - |
 | Lagrangian Duality | written | written | done | - |
 | Fenchel Duality and Conic Programs | written | written | done | - |
-| Gradient Descent, Lower Bounds, Acceleration | written | written | in progress | - |
+| Gradient Descent, Lower Bounds, Acceleration | written | written | done | - |
 | Subgradient Methods and Mirror Descent | written | written | done | - |
 | Proximal Methods | written | written | done | - |
 | Newton's Method and Interior Points | written | written | done | - |
