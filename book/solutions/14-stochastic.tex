@@ -391,16 +391,26 @@ variance of their sum is $k\tau^2$ (\measure{Theorem~14.13}(i)) and
   =\frac{\tau^2}{2k} .
 \]
 
-\emph{(iv).} The empirical risk
-$\frac1N\sum_{i=0}^{N-1}\frac12(x-Z_i)^2$ has the derivative
-$x-\frac1N\sum_iZ_i$; its minimizer is the mean
-$\frac1N\sum_{i=0}^{N-1}Z_i$ of the samples, which is the point
-$x_N$ of (iii). So the expected excess risk is $\frac{\tau^2}{2N}$:
-for this loss, one pass with the steps $\frac1{i+1}$ already reaches
-the minimizer of the empirical risk, and no number of further passes
-over the same $N$ samples brings the expected excess risk below
-$\frac{\tau^2}{2N}$, whereas a pass over $k>N$ new samples gives
-$\frac{\tau^2}{2k}$.
+\emph{(iv).} The empirical risk $\frac1N\sum_{i=0}^{N-1}\frac12(x-Z_i)^2$
+has the derivative $x-\frac1N\sum_iZ_i$; its minimizer is the mean
+$\frac1N\sum_{i=0}^{N-1}Z_i$ of the samples, which is the point $x_N$ of
+(iii). So the expected excess risk is $\frac{\tau^2}{2N}$: for this loss,
+one pass with the steps $\frac1{i+1}$ already reaches the minimizer of the
+empirical risk. Further steps $x_{i+1}=x_i-\eta_i(x_i-Z_{J_i})$, $i\ge N$,
+with steps $\eta_i$ and indices $J_i\in\{0,\dots,N-1\}$ that do not depend
+on the values of the samples, do not improve the expected excess risk. By
+induction from $x_N=\frac1N\sum_lZ_l$, for a fixed sequence of indices
+$x_i=\sum_{l=0}^{N-1}c_lZ_l$ with $\sum_lc_l=1$, because a step multiplies
+all the $c_l$ by $1-\eta_i$ and adds $\eta_i$ to one of them. So
+$x_i-\mu=\sum_lc_l(Z_l-\mu)$, and by the Cauchy--Schwarz inequality
+$1=(\sum_lc_l)^2\le N\sum_lc_l^2$,
+\[
+  \tfrac12\,\E\bigl[(x_i-\mu)^2\bigr]=\frac{\tau^2}2\sum_{l=0}^{N-1}c_l^2
+  \ge\frac{\tau^2}{2N} .
+\]
+This holds for every sequence of indices, hence also on average over random
+indices that are independent of the samples. A pass over $k>N$ new samples
+gives the smaller value $\frac{\tau^2}{2k}$.
 
 % ---------------------------------------------------------------------
 \solution{stochastic:exr:svrg}

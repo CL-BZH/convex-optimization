@@ -5,8 +5,9 @@ gradient of an average of $N$ functions by the gradient of one of them,
 drawn at random: one step costs $N$ times less and is right on average. The
 guarantees bound expectations over the draws, not one run. For convex
 functions the rate $RG/\sqrt k$ of the subgradient method is kept; with a
-constant step, smooth functions reach a floor proportional to the step and
-to the variance. Mini-batches divide the variance; SVRG removes the floor.}
+constant step, the bounds for smooth functions have a floor proportional to
+the step and to the variance. Mini-batches divide the variance; SVRG removes
+the floor.}
 
 Letters of this chapter: $f_1,\dots,f_N$ are the components of a finite sum,
 $a_j$ and $b_j$ data points and labels, $i$ numbers the steps, $k$ is the
@@ -209,8 +210,10 @@ $f_j(x)=\frac12\norm{x-a_j}^2$ has $L=m=1$ and $\xs=\bar a$. Run
 $x_{i+1}=x_i-\eta_i(x_i-a_{I_i})$ with independent uniform indices $I_i$, and
 let $V_i=\E[\norm{x_i-\bar a}^2]$, the expectation being over the indices.
 \begin{tight}
-  \item Steps $\eta_i=\frac1{i+1}$: $x_k$ is the mean of the $k$ points drawn
-        and $V_k=\frac{\sigma^2}k$: the rate $1/k$ is the true one
+  \item Steps $\eta_i=\frac1{i+1}$: $x_k$ is the mean of the $k$ points
+        drawn and $V_k=\frac{\sigma^2}k$. The steps $\frac2{i+1}$ of
+        \bk{stochastic:thm:strong} give
+        $V_{k+1}=\frac{2(2k+1)}{3k(k+1)}\sigma^2$: also of the order $1/k$
         (\bk{stochastic:ex:running-mean}).
   \item Constant step $\eta\in(0,2)$: $V_{i+1}=(1-\eta)^2V_i+\eta^2\sigma^2$,
         so $V_k\to\frac{\eta\sigma^2}{2-\eta}$, which is positive when
@@ -273,8 +276,8 @@ $k\ge0$,
   +\frac{2\eta\sigma_\star^2}m .
 \]
 No bound on the variance at the other points is assumed (for least squares
-the variance is not bounded on $\R^n$); smoothness controls the variance
-through $\frac1N\sum_j\norm{\nabla f_j(x)-\nabla f_j(\xs)}^2\le
+the variance need not be bounded on $\R^n$); smoothness controls the
+variance through $\frac1N\sum_j\norm{\nabla f_j(x)-\nabla f_j(\xs)}^2\le
 2L(f(x)-\fs)$ (\bk{stochastic:lem:gradient-variance}). \emph{Interpolation:}
 if every $\nabla f_j(\xs)=0$, there is no floor: with a constant step
 $\eta\le\frac1{2L}$, $\E[\norm{x_k-\xs}^2]$ tends to $0$ linearly.
@@ -412,8 +415,9 @@ $L_f\le L$ a smoothness constant of $f$): a sum in the place of a product.
         example, a step $\eta$ gives $\E[f(x_{i+1})]=\fs+3\eta^2$. Hence
         averages as outputs, and no line search
         (p.~\pageref*{book-stochastic:pit:descent} of the book).
-  \item A constant step does not converge when the variance at the minimizer
-        is not $0$: the iterates keep moving in a cloud around $\xs$
+  \item With a constant step the iterates do not converge when the variance
+        at the minimizer is not $0$: they keep moving in a cloud around
+        $\xs$; only an average can converge, for some functions
         (p.~\pageref*{book-stochastic:pit:constant} of the book).
   \item A biased draw minimizes another function: with
         $\pi=(\frac12,\frac14,\frac14)$ and $g=x-a_I$, $a=(0,3,6)$, the method
