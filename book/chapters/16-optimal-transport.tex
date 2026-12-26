@@ -283,7 +283,7 @@ source sends half of its mass to each destination, and no rule
 The problem in which each source must go to a single destination
 (Monge's problem) may have no admissible solution; the problem with
 plans (Kantorovich's problem), which is the one of this chapter,
-always has one, as the next proposition shows.
+always has one, as \cref{transport:prop:lp}(ii) shows.
 \end{pitfall}
 
 \subsection{A linear program in standard form}
@@ -477,8 +477,9 @@ elsewhere, even on the expensive route to caf\'e~$3$.
 \bookroom{4cm}
 \begin{example}[Not every optimal plan is sparse]
 \label{transport:ex:not-sparse}
-Statement (iv) says that \emph{some} optimal plan has at most $m+n-1$
-positive entries. Let all the costs be equal, $C_{ij}=1$. Every plan
+\Cref{transport:prop:lp}(iv) says that \emph{some} optimal plan has at
+most $m+n-1$ positive entries. Let all the costs be equal, $C_{ij}=1$. Every
+plan
 has the cost $\sum_{i,j}P_{ij}=1$, so every plan is optimal, and for
 the bakeries the independent plan $ab\tp$ is an optimal plan with
 $9>5$ positive entries.
@@ -654,8 +655,9 @@ largest income and the least cost are the same number, $0.1$.}
 \label{transport:fig:offers}
 \end{figure}
 
-The theorem says that what \cref{transport:fig:offers} shows is true for
-all masses and all costs: the largest income is the least cost.
+\Cref{transport:thm:duality} says that what \cref{transport:fig:offers}
+shows is true for all masses and all costs: the largest income is the least
+cost.
 
 \begin{theorem}[Duality for the transport problem]
 \label{transport:thm:duality}
@@ -1390,8 +1392,8 @@ that the interval $[0,0.6]$ of this bakery and the interval $[0.5,1]$ of
 this caf\'e have in common: $\min(0.6,1)-\max(0,0.5)=0.1$. Bakery~$2$ and
 caf\'e~$1$ have the intervals $[0.6,1]$ and $[0,0.5]$, without common
 part: the difference $\min(1,0.5)-\max(0.6,0)=-0.1$ is negative, and the
-mass is $0$. The formula of the next proposition says this for any number
-of points.
+mass is $0$. The formula \eqref{transport:eq:monotone} below says this
+for any number of points.
 \end{example}
 
 \begin{figure}[H]
@@ -1862,9 +1864,9 @@ under $\nu$ cannot differ by more than the average length of the
 trips, for any plan. For two Dirac measures,
 $\int g\dd\delta_x-\int g\dd\delta_y=g(x)-g(y)\le\norm{x-y}
 =W_1(\delta_x,\delta_y)$, and there is equality for the function
-$g(z)=\norm{z-y}$, which is $1$-Lipschitz by the triangle inequality. The
-theorem says that in all cases there is equality for the best plan and
-the best function.
+$g(z)=\norm{z-y}$, which is $1$-Lipschitz by the triangle
+inequality. \Cref{transport:thm:kantorovich-rubinstein} says that in all
+cases there is equality for the best plan and the best function.
 
 \begin{theorem}[Kantorovich--Rubinstein]
 \label{transport:thm:kantorovich-rubinstein}
@@ -2298,8 +2300,8 @@ for
   e^{(\alpha_i+\beta_j-C_{ij})/\eps} .
 \end{equation}
 Substituting this matrix in the Lagrangian gives a function of the
-prices, the function $J_\eps$ of the theorem below. This computation
-is only a guide: the theorem is proved directly, from an identity
+prices, the function $J_\eps$ of \cref{transport:thm:entropic}. This
+computation is only a guide: the theorem is proved directly, from an identity
 that compares $F_\eps$ and $J_\eps$, without the general theorems of
 duality.
 
@@ -2344,8 +2346,8 @@ prices $\alpha=0$, $\beta=0$ (so $u=a$, $v=b$), the matrix
 instance $0.5\times0.2\times e^{-2}\approx\trGibbsEntry$ at the place
 $(1,1)$. Its entries sum to $\trGibbsMass$ only, so this matrix is not
 a plan: the prices have to be chosen so that the row sums are $a$ and
-the column sums are $b$. The theorem says that this is possible, and
-that the matrix obtained is the solution.
+the column sums are $b$. \Cref{transport:thm:entropic} says that this
+is possible, and that the matrix obtained is the solution.
 \end{example}
 
 \bookroom{9.2cm}
@@ -2935,15 +2937,16 @@ prices are equal to $\eps\log(2u_0)$; therefore, by
   \mathrm{OT}_\eps(a,b)=\inner a\alpha+\inner b\beta
   =2\eps\log(2u_0)=\eps\log(4u_0^2)=\eps\log\frac2{1+e^{-1/\eps}} .
 \]
-The quotient of the proposition is $\log2-\log(1+e^{-1/\eps})$. It tends
-to $\log2$ as $\eps\to0$, and $\log2=\KL{P_0}{ab\tp}$ for the optimal
+The quotient of \cref{transport:prop:excess} is
+$\log2-\log(1+e^{-1/\eps})$. It tends to $\log2$ as $\eps\to0$, and
+$\log2=\KL{P_0}{ab\tp}$ for the optimal
 plan $P_0=\frac12I$ (\cref{transport:ex:kl}).
 \end{example}
 
 \begin{remark}[The true speed]
 \label{transport:rem:exponential}
 For the cost and for the plan, the examples show a much faster
-convergence than the order $\eps$ of (i). In
+convergence than the order $\eps$ of \cref{transport:prop:limit}(i). In
 \cref{transport:ex:entropic-hand} it can be read on the formula:
 there
 \[
@@ -3011,7 +3014,8 @@ $\KL{P_\eps}{ab\tp}\approx\trBakKLB$ and
 $\KL{P_\star}{ab\tp}\approx\trBakKLstar$. The excess cost is much
 smaller than the bound: for $\eps=0.1$ it is about $\trGapCostTenthSci$.
 
-Statement (ii) is read in \cref{transport:ex:bakery-entropic}: as
+\Cref{transport:prop:limit}(ii) is read in
+\cref{transport:ex:bakery-entropic}: as
 $\eps$ decreases through $2$, $0.5$ and $0.1$, the costs
 $\trBakCostA$, $\trBakCostB$, $\trBakCostC$ decrease and the
 divergences $\trBakKLA$, $\trBakKLB$, $\trBakKLC$ increase. For
@@ -3493,7 +3497,7 @@ $\tau(K)=\frac{\sqrt6-1}{\sqrt6+1}\approx\trBirkExLam$. For
 $x=(1,4)$ and $y=(2,1)$, $d_H(x,y)=\log8\approx\trBirkExD$, while
 $Kx=(6,13)$ and $Ky=(5,5)$ give
 $d_H(Kx,Ky)=\log\frac{13/5}{6/5}=\log\frac{13}6\approx\trBirkExDK$.
-The lemma promises at most
+\Cref{transport:lem:hilbert}(iii) promises at most
 $\tau(K)\,d_H(x,y)\approx\trBirkExBound$. In
 \cref{transport:fig:hilbert} (left), the images $Kx$ and $Ky$ lie in
 the cone spanned by the two columns $(2,1)$ and $(1,3)$ of $K$, which
@@ -3806,7 +3810,7 @@ $\sum_i\abs{\rho^{(k)}_i-a_i}\le(e^\delta-1)\sum_ia_i=e^\delta-1$.
 \bookroom{10.5cm}
 \Cref{transport:fig:sinkhorn} compares the rate that the theorem
 promises with the rate observed on the bakeries, for three values of
-$\eps$; the example that follows gives the numbers.
+$\eps$; \cref{transport:ex:sinkhorn-bakery} gives the numbers.
 
 \begin{figure}[H]
 \centering

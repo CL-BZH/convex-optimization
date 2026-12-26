@@ -68,7 +68,10 @@ inequality (\cref{ch:mirror}); smooth and strongly convex functions
 (\cref{ch:subgradients}). From \measure{Chapters~13 to~16}:
 probability spaces, expectation, independence, conditional
 expectation given a $\sigma$-algebra and its rules. The statements
-that are used are recalled in \cref{stochastic:sec:probability}.}
+that are used are recalled in \cref{stochastic:sec:probability}. The
+proof of \cref{stochastic:prop:generalization} also uses Tonelli's
+theorem (\measure{Theorem~8.5}) and two results on independent vectors
+(\proba{Proposition~1.4} and \proba{Lemma~5.3}).}
 \end{chapterintro}
 
 \input{figures/stochastic-data}%
@@ -716,7 +719,7 @@ When $f_j$ is differentiable, $s_j=\nabla f_j$ is the only one; it is
 a Borel map, because each partial derivative is the limit, as the
 integer $q$ tends to infinity, of the continuous functions
 $y\mapsto q\bigl(f_j(y+\frac1qe_l)-f_j(y)\bigr)$, where $e_l$ is the
-$l$-th vector of the standard basis. For the median, the vector of
+$l$-th vector of the canonical basis. For the median, the vector of
 signs above is a selection.
 
 \bookroom{14\baselineskip}
@@ -828,8 +831,10 @@ $-g$ are
   a_1-x=(-2,-4),\qquad a_2-x=(4,-4),\qquad a_3-x=(-2,-1),
 \]
 and their average is $\frac13(0,-9)=(0,-3)=\bar a-x=-\nabla f(x)$:
-part (i) of the proposition. None of the three is the direction of
-$-\nabla f(x)$. Part (ii): $\frac13(20+32+5)=19$ is the mean
+this is \cref{stochastic:prop:sampling}(i). None of the three is the direction
+of
+$-\nabla f(x)$. For \cref{stochastic:prop:sampling}(ii):
+$\frac13(20+32+5)=19$ is the mean
 of the squared norms, $\norm{\nabla f(x)}^2=9$, and the variance is
 $\sigma^2(x)=\frac13\bigl(\norm{(2,1)}^2+\norm{(-4,1)}^2
 +\norm{(2,-2)}^2\bigr)=\frac13(5+17+8)=10$, the mean of the
@@ -1427,7 +1432,7 @@ $\stoSeeds$ runs (seeds $1$ to $\stoSeeds$). Blue: decreasing step;
 the mean of $f(\hat x_k)-\fs$ over the runs, the band from the $10\%$
 to the $90\%$ quantile of the $\stoSeeds$ values, and the bound of
 \cref{stochastic:thm:convex}(ii) (dashed). Orange: constant step
-$R/(G\sqrt k)$ for $k=100$, $1000$, $10000$; the means of
+$R/(G\sqrt k)$ for $k=100$, $1000$, $10\,000$; the means of
 $f(\bar x_k)-\fs$ with the same quantiles (dots with bars) and the
 bounds $RG/\sqrt k$ (circles).}
 \label{stochastic:fig:median}
@@ -1439,7 +1444,7 @@ $f(\hat x_k)-\fs$, which estimates $\E[f(\hat x_k)]-\fs$, and the
 band that contains the middle $80\%$ of the runs. After
 $k=\stoMedK$ steps the mean is $\stoMedErr$ (band from $\stoMedLo$
 to $\stoMedHi$) and the bound is $\stoMedBound$. With the constant
-step of (i), for $k=100$, $1000$ and $10000$, the means of
+step of (i), for $k=100$, $1000$ and $10\,000$, the means of
 $f(\bar x_k)-\fs$ are $\stoMedConstA$, $\stoMedConstB$ and
 $\stoMedConstC$, for the bounds $\stoMedConstBoundA$,
 $\stoMedConstBoundB$ and $\stoMedConstBoundC$. One exact subgradient
@@ -2126,7 +2131,8 @@ limit. For the subgradient method the same phenomenon came from the kinks of
 the function (the pitfall on p.~\pageref{mirror:pit:constant}), and
 smoothness removed the floor; for stochastic gradients smoothness does not
 help, because in general the noise does not vanish at the minimizer. Then,
-by the next proposition, the iterates can converge to the minimizer only if
+by \cref{stochastic:prop:no-convergence}, the iterates can converge to the
+minimizer only if
 the step tends to $0$ (as in
 \cref{stochastic:ex:running-mean,stochastic:exr:decreasing}); the other way
 is to remove the noise at the minimizer (\cref{stochastic:sec:svrg}).
@@ -2172,9 +2178,9 @@ contradiction. So $x_i\to\xs$ only for outcomes of the event of probability
 $0$ of Step~1.
 \end{proof}
 
-The pitfall and this proposition are about the iterates. Part (i) of the
-theorem bounds the value at their average $\bar x_k$, which can behave in
-another way.
+The pitfall and this proposition are about the iterates.
+\Cref{stochastic:thm:smooth}(i) bounds the value at their average
+$\bar x_k$, which can behave in another way.
 
 \begin{example}[The average of the iterates, with a constant step]
 \label{stochastic:ex:average-constant}
@@ -2331,8 +2337,8 @@ $\inner{\nabla f(\xs)}{x-\xs}$, and $\nabla f(\xs)=0$
 $f(x)-\fs\ge\frac1{2LN}\sum_j\norm{\nabla f_j(x)-\nabla f_j(\xs)}^2$.
 \end{proof}
 
-For the two components above, $L=2$, $\xs=0$ and
-$f(x)=\frac34x^2$: the left side is $\frac12(x^2+4x^2)=\frac52x^2$
+For the two components $f_1(x)=\frac12x^2$ and $f_2(x)=x^2$ above, $L=2$,
+$\xs=0$ and $f(x)=\frac34x^2$: the left side is $\frac12(x^2+4x^2)=\frac52x^2$
 and the right side is $2\cdot2\cdot\frac34x^2=3x^2$.
 
 \bookroom{12\baselineskip}
@@ -2411,8 +2417,9 @@ If $\sigma_\star=0$, that is, if every component has a vanishing gradient at
 $\xs$ (the model fits every data point: \emph{interpolation}), there is no
 floor: with a constant step $\eta\le\frac1{2L}$ the expected squared
 distance to $\xs$ tends to $0$ at a linear rate
-(\cref{stochastic:exr:kaczmarz}). For the two components above, $\nabla
-f_1(0)=\nabla f_2(0)=0$.
+(\cref{stochastic:exr:kaczmarz}). This is the case for the components
+$f_1(x)=\frac12x^2$ and $f_2(x)=x^2$, since
+$\nabla f_1(0)=\nabla f_2(0)=0$.
 
 \begin{example}[Least squares, three constant steps]
 \label{stochastic:ex:least-squares}
@@ -3361,7 +3368,8 @@ Let $f_j(x)=\log\bigl(1+e^{-b_j\inner{a_j}x}\bigr)
 $a_j\in\R^{\stoLogDim}$ of norm $1$ and labels $b_j\in\{-1,1\}$ drawn
 at random, and $\lambda=\stoLogLam$. The function
 $z\mapsto\log(1+e^{-z})$ is $\frac14$-smooth (the box ``Convex
-losses, ridge and the two constants'' of \cref{ch:functions}), so
+losses, ridge and the two constants'',
+p.~\pageref{functions:par:losses}), so
 each component is $L$-smooth with
 $L=\frac14\norm{a_j}^2+\lambda=\stoLogL$, and $f$ is $m$-strongly
 convex with $m=\lambda$ (\cref{functions:prop:strong}):

@@ -51,6 +51,13 @@ OUT = "book/figures/"
 SCRIPT = "stochastic_data.py"
 mac = {}
 
+
+def group(n):
+    """An integer in digits, with a thin space before each group of three
+    when it has five digits or more."""
+    return "%d" % n if n < 10000 else f"{n:,}".replace(",", "\\,")
+
+
 S = 50                                  # number of seeds
 SEEDS = list(range(1, S + 1))
 DATA_SEED_MEAN = 14
@@ -337,7 +344,7 @@ mac["stoMedRho"] = "%g" % RHO
 mac["stoMedR"] = "%.3f" % RD
 mac["stoMedG"] = "%.3f" % GD_
 mac["stoMedFstar"] = "%.3f" % fsD
-mac["stoMedK"] = "%d" % KD
+mac["stoMedK"] = group(KD)
 mac["stoMedErr"] = "%.4f" % np.mean(errD[KD])
 mac["stoMedLo"] = "%.4f" % np.quantile(errD[KD], 0.1)
 mac["stoMedHi"] = "%.4f" % np.quantile(errD[KD], 0.9)
@@ -476,7 +483,7 @@ mac["stoLsLf"] = "%.2f" % LfL
 mac["stoLsM"] = "%.3f" % mL
 mac["stoLsSigma"] = "%.3f" % sigsL
 mac["stoLsAzero"] = "%.2f" % a0L
-mac["stoLsK"] = "%d" % KL
+mac["stoLsK"] = group(KL)
 # ratio of the plateaus of two successive steps (the step is divided by 4)
 mac["stoLsRatioAB"] = "%.2f" % (np.mean(cols["a"][1][KL])
                                 / np.mean(cols["b"][1][KL]))
@@ -537,7 +544,7 @@ for B in (1, 2, 4, 5, 8, 10, 16, 20, 30, 40):
     rows.append((B, vw, vo, sw, so))
 write_dat("stochastic-batch-var.dat", "B with without simwith simwithout",
           rows)
-mac["stoBatchDraws"] = "%d" % DRAWS
+mac["stoBatchDraws"] = group(DRAWS)
 # exact check of the two formulas on the three points 0, 3, 6 (above), and
 # on the plane data for B = 2 by enumeration
 enum_w = np.mean([np.sum(((AM[j] + AM[l]) / 2 - abar) ** 2)
@@ -573,7 +580,7 @@ mac["stoBatchFloorOne"] = "%.3g" % np.mean(colsB[1][EVALS])
 mac["stoBatchFloorTen"] = "%.3g" % np.mean(colsB[10][EVALS])
 mac["stoBatchRatio"] = "%.1f" % (np.mean(colsB[1][EVALS])
                                  / np.mean(colsB[10][EVALS]))
-mac["stoBatchEvals"] = "%d" % EVALS
+mac["stoBatchEvals"] = group(EVALS)
 
 # =====================================================================
 # 5. One pass over a stream: Z = c + U, U uniform on [-1, 1]^n,
@@ -638,7 +645,7 @@ write_dat("stochastic-risk.dat", "k mean lo hi bound rmean rlo rhi", rows)
 # risk of the coordinatewise median of the first 20 samples
 med20 = np.median(streams[:, :NREUSE, :], axis=1)
 mac["stoRiskDim"] = "%d" % nR
-mac["stoRiskK"] = "%d" % KR
+mac["stoRiskK"] = group(KR)
 mac["stoRiskReuse"] = "%d" % NREUSE
 mac["stoRiskR"] = "%.3f" % RR
 mac["stoRiskG"] = "%.3f" % GR

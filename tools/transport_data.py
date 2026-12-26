@@ -45,6 +45,12 @@ WORDS = dict(zip("0123456789", ["zero", "one", "two", "three", "four",
                                 "five", "six", "seven", "eight", "nine"]))
 
 
+def group(n):
+    """An integer in digits, with a thin space before each group of three
+    when it has five digits or more."""
+    return "%d" % n if n < 10000 else f"{n:,}".replace(",", "\\,")
+
+
 def macro(name, value, digits=None):
     """A TeX macro \\tr<name>; digits in the name are spelled out, since
     TeX macro names contain letters only."""
@@ -544,7 +550,7 @@ for kk in (2, 3, 4, 5):
 G0 = np.outer(a3, b3) * np.exp(-C3)
 macro("GibbsEntry", G0[0, 0], 4)
 macro("GibbsMass", G0.sum(), 4)
-macro("ExpTen", "%.0f" % np.exp(10.0))
+macro("ExpTen", group(round(np.exp(10.0))))
 KLstar = kl(Pstar, np.outer(a3, b3))
 macro("BakKLstar", KLstar, 4)
 Ha = -np.sum(a3 * np.log(a3))
@@ -686,7 +692,7 @@ for trial in range(120):
     assert r > lam * (1 - 5e-3)               # the constant is approached
 assert viol == 0
 write_dat("transport-birkhoff.dat", "lam random worst size", rows)
-macro("BirkTests", ntests)
+macro("BirkTests", group(ntests))
 macro("BirkMatrices", len(rows))
 macro("BirkWorstMin", np.floor(1e4 * min(r[2] / r[0] for r in rows)) / 1e4,
       4)
@@ -1014,7 +1020,7 @@ assert slackc.min() > -1e-10
 assert np.abs(slackc[np.arange(NC), sig]).max() < 1e-10
 assert abs((alc.sum() + bec.sum()) / NC - best / NC) < 1e-10
 macro("CloudN", NC)
-macro("CloudPerms", 40320)
+macro("CloudPerms", group(40320))
 macro("CloudCost", best / NC, 4)
 macro("CloudSecond", second / NC, 4)
 macro("CloudWtwo", np.sqrt(best / NC), 4)
