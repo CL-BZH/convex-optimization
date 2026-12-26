@@ -11,9 +11,10 @@ outside, as the set of points that satisfy a family of linear
 inequalities. This chapter proves that the two descriptions agree, and
 the tool is one picture: a point outside a closed convex set can be cut
 off from the set by a hyperplane. Everything called \emph{duality} in
-this book is this picture applied to a well-chosen set: the multipliers
-of a constrained problem, the dual of a linear program, the conjugate of
-a function are all vectors normal to a separating hyperplane.
+this book is this picture applied to a well-chosen set. The solutions of
+the dual of a linear program (\cref{ch:linear}) and the multipliers of a
+constrained problem (\cref{ch:lagrangian}), both defined later, are read
+off a separating hyperplane.
 
 In $\R^n$ no heavy tool is needed: the hyperplane is drawn through the
 closest point of the set, and the closest point exists by the projection
@@ -28,8 +29,8 @@ You will learn:
         on one side; the normal cone at a point, which collects their
         normal vectors; and the polar of a cone, with the bipolar
         theorem;
-  \item Farkas' lemma, which decides whether a system of linear
-        inequalities has a solution by exhibiting a certificate;
+  \item Farkas' lemma: when a system of linear inequalities has no
+        solution, a single vector, called a certificate, proves it;
   \item extreme points (the corners of a polygon, all the points of a
         circle for a disc) and Minkowski's theorem: a compact convex set is
         the convex hull of its extreme points;
@@ -81,9 +82,10 @@ and the two \emph{closed half-spaces} that it bounds are
 The vector $a$ is orthogonal to the hyperplane: if $x$ and $y$ are two
 points of $H(a,\beta)$, then $\inner a{x-y}=\beta-\beta=0$. Moving from a
 point $x$ in the direction $a$ increases the level, because
-$\inner a{x+ta}=\inner ax+t\norm a^2$. In $\R^2$ a hyperplane is a line,
-in $\R^3$ a plane. A hyperplane and its half-spaces are closed sets,
-because $x\mapsto\inner ax$ is continuous, and convex sets
+$\inner a{x+ta}=\inner ax+t\norm a^2$. In $\R$ a hyperplane is the single
+point $\beta/a$ and its half-spaces are two half-lines; in $\R^2$ a
+hyperplane is a line, in $\R^3$ a plane. A hyperplane and its half-spaces
+are closed sets, because $x\mapsto\inner ax$ is continuous, and convex sets
 (\cref{sets:ex:first}(i), where the hyperplanes and the half-spaces
 first appeared).
 
@@ -359,9 +361,9 @@ $z$.
 
 \Cref{separation:thm:point} gives an outside description of a closed
 convex set: a point that is not in the set is excluded by some
-half-space that contains the set. The statement also covers sets that
-are not closed or not convex, through the closure of their convex hull;
-recall that the closure of a convex set is convex
+half-space that contains the set. Part (ii) of the next corollary also
+covers sets that are not closed or not convex, through the closure of
+their convex hull; recall that the closure of a convex set is convex
 (\cref{sets:prop:closure}).
 
 \begin{corollary}[Intersection of half-spaces]
@@ -442,7 +444,8 @@ with $\norm z>1$ violates the inequality of normal $a=z/\norm z$,
 since $\inner az=\norm z>1$, while every $x$ of
 the disc satisfies $\inner ax\le\norm a\norm x\le1$ by the
 Cauchy--Schwarz inequality. Finitely many of these half-spaces never
-suffice. Let $a_1,\dots,a_k$ be unit vectors and $u$ a unit vector
+suffice: we find a point outside the disc that is in all of them. Let
+$a_1,\dots,a_k$ be unit vectors and $u$ a unit vector
 different from all of them. For each $i$,
 $\norm{a_i-u}^2=2-2\inner{a_i}u>0$, so $\inner{a_i}u<1$. Let
 $\theta=\max(\frac12,\max_i\inner{a_i}u)$, a number with $0<\theta<1$.
@@ -477,11 +480,14 @@ $x\in\conv S$ (if $h=0$ the two points coincide with $x$).
 
 Two disjoint convex sets $C$ and $D$ are separated by looking at the
 set of differences $D-C=\{y-x:x\in C,\ y\in D\}$. The sets are disjoint
-exactly when $0\notin D-C$, and a strict separation of the point $0$
-from the set $D-C$ gives one normal $a$ with
-$\inner a{y-x}>0$, that is, $\inner ax<\inner ay$, for all $x\in C$ and
-$y\in D$. To apply \cref{separation:thm:point} the set $D-C$ must be
-closed, and this is where compactness enters.
+exactly when $0\notin D-C$. On the line, for $C=[0,1]$ and $D=[3,5]$, the
+set of differences is $D-C=[2,5]$; its point closest to $0$ is
+$2=3-1$, the difference of the two closest points of $D$ and $C$. In
+general, a strict separation of the point $0$ from the set $D-C$ gives one
+normal $a$ and one number $\gamma>0$ with $\inner a{y-x}\ge\gamma$, that
+is, $\inner ax+\gamma\le\inner ay$, for all $x\in C$ and $y\in D$: a gap
+between the two sets. To apply \cref{separation:thm:point} the set $D-C$
+must be closed, and this is where compactness enters.
 
 \begin{corollary}[Strict separation of a compact and a closed convex
 set]
@@ -559,9 +565,10 @@ $D=[2,3]\times[0,1]$, every $x\in C$ and $y\in D$ have
 $\norm{y-x}\ge y_1-x_1\ge2-1=1$, and the points $(1,s)\in C$ and
 $(2,s)\in D$ are at distance $1$ for every $s\in[0,1]$: each of these
 pairs is a pair of closest points. The vector $a$ does not depend on the
-pair. Indeed, if $c\in C$ and $d\in D$ are closest, then $d-c$ is a point
-of $E=D-C$ closest to $0$; the projection on the closed convex set $E$ is
-unique, so $d-c=\proj E(0)=a$. In the example, $a=(1,0)$ for every $s$.
+pair: if $c\in C$ and $d\in D$ are closest points, then $d-c$ is a point
+of $E=D-C$ closest to $0$. The closest point of the closed convex set $E$
+is unique; therefore $d-c=\proj E(0)=a$. In the example,
+$a=(1,0)$ for every $s$.
 
 \begin{intuition}
 The best separating hyperplane is found by a ruler: take two
@@ -610,7 +617,9 @@ and $D=\{y:y_1+y_2\ge4\}$, a closed half-plane
 $x\in C$, the Cauchy--Schwarz inequality gives
 $x_1+x_2=\inner{(1,1)}x\le\sqrt2\,\norm x\le\sqrt2<4$.
 
-\emph{The closest points.} Let $c_\star=(\frac1{\sqrt2},\frac1{\sqrt2})$
+\emph{The closest points.} Exchanging the two coordinates changes neither
+$C$ nor $D$, which suggests looking for the closest points on the line
+$x_1=x_2$. Let $c_\star=(\frac1{\sqrt2},\frac1{\sqrt2})$
 and $d_\star=(2,2)$, so that
 $a=d_\star-c_\star=\bigl(2-\frac1{\sqrt2}\bigr)(1,1)$. We check the
 chain (ii) of \cref{separation:cor:strict} directly, with
@@ -671,11 +680,10 @@ sets is $0$.}
 \begin{example*}[Two disjoint closed convex sets that cannot be strictly
 separated]
 \pagelabel{separation:ex:hyperbola}
-In $\R^2$ let
+In $\R^2$ let, as in \cref{separation:fig:hyperbola},
 \[
-  C=\{x\in\R^2:x_1>0,\ x_1x_2\ge1\},\qquad D=\{x\in\R^2:x_2\le0\}
+  C=\{x\in\R^2:x_1>0,\ x_1x_2\ge1\},\qquad D=\{x\in\R^2:x_2\le0\}.
 \]
-(\cref{separation:fig:hyperbola}).
 
 \emph{$C$ is closed and convex.} This set is the one of the pitfall
 ``The closure does not pass to images''
@@ -697,15 +705,19 @@ $y_k=(k,0)$ is in $D$, so
   \gamma\le\inner a{y_k}-\inner a{x_k}=\inner a{y_k-x_k}
   \le\norm a\,\norm{y_k-x_k}=\frac{\norm a}k .
 \]
-This is false as soon as $k>\norm a/\gamma$. The same computation with
-the roles of $C$ and $D$ exchanged (replace $a$ by $-a$) excludes
-$\sup_{y\in D}\inner ay<\inf_{x\in C}\inner ax$. So $C$ and $D$ are not
-strictly separated. They are separated, properly, by the hyperplane
+This is false as soon as $k>\norm a/\gamma$. The opposite order,
+$\sup_{y\in D}\inner ay<\inf_{x\in C}\inner ax$, is excluded too: changing
+the signs, this inequality reads
+$\sup_{x\in C}\inner{-a}x<\inf_{y\in D}\inner{-a}y$, which was just shown
+to be impossible for every non-zero normal, hence for $-a$. So $C$ and $D$
+are not strictly separated. They are separated, properly, by the hyperplane
 $x_2=0$: $x_2\le0$ on $D$ and $x_2>0$ on $C$.
 
-\emph{The weaker requirement fails too.} Suppose that $a\ne0$ and $\beta$
-satisfy $\inner ax<\beta<\inner ay$ for all $x\in C$ and $y\in D$ (for
-the opposite inequalities, replace $a$ by $-a$ and $\beta$ by $-\beta$).
+\emph{The weaker requirement $\inner ax<\beta<\inner ay$,} mentioned after
+\cref{separation:def:separation}, \emph{fails too.} Suppose that $a\ne0$
+and $\beta$ satisfy $\inner ax<\beta<\inner ay$ for all $x\in C$ and
+$y\in D$ (for the opposite inequalities, replace $a$ by $-a$ and $\beta$
+by $-\beta$).
 The points $(t,0)$, $t\in\R$, are in $D$, so $ta_1>\beta$ for every
 $t\in\R$, which forces $a_1=0$; and $t=0$ gives $\beta<0$. The points
 $(k,\frac1k)$ are in $C$, so $\frac{a_2}k<\beta$ for every $k\ge1$;
@@ -713,13 +725,19 @@ letting $k\to\infty$ gives $0\le\beta$, a contradiction.
 
 \emph{Where the proof of \cref{separation:cor:strict} breaks.} The
 points $y_k-x_k=(0,-\frac1k)$ of $D-C$ converge to $0$, which is not in
-$D-C$: the set of differences is not closed.
+$D-C$: the set of differences is not closed. In fact $D-C$ is the open
+half-plane $\{u:u_2<0\}$. A difference $u=y-x$ has $u_2=y_2-x_2<0$; and if
+$u_2<0$, choose $k$ with $\frac1k\le-u_2$: then $x_k\in C$,
+$x_k+u\in D$ because $\frac1k+u_2\le0$, and $u=(x_k+u)-x_k$.
 \end{example*}
 
 \bookroom{9\baselineskip}
 For finite sets of points, strict separation is the question asked of a
 linear classifier: is there a hyperplane with one class on each side?
-The answer is a statement about convex hulls.
+On the line, the threshold $2$ separates $X=\{0,1\}$ from $Y=\{3\}$, but no
+threshold separates $X=\{0,2\}$ from $Y=\{1\}$, because $1$ lies between
+the two points of $X$, that is, in $\conv X=[0,2]$. In $\R^n$ too the
+answer is a statement about convex hulls.
 
 \begin{proposition}[Linear separability of two finite sets]
 \label{separation:prop:separable}
@@ -962,8 +980,10 @@ is of the form $(1-t)x_0+t\bar x$ with $t=1+\frac1k$, so $z_k\in L$. Also
 $\norm{z_k-\bar x}=\frac1k\norm{\bar x-x_0}\to0$, so $z_k\to\bar x$.
 
 \emph{Step 2: $z_k\notin\cl C$.} Suppose $z_k\in\cl C$ for some $k$.
-Apply \cref{sets:prop:ri-segment} to $x_0\in\ri C$, $z_k\in\cl C$ and
-$t=\frac k{k+1}\in[0,1)$: the point $(1-t)x_0+tz_k$ is in $\ri C$. But
+The point $\bar x$ is then on the segment from $x_0$ to $z_k$. Apply
+\cref{sets:prop:ri-segment} to $x_0\in\ri C$, $z_k\in\cl C$ and
+$t=\frac k{k+1}\in[0,1)$, the value of $t$ that gives $\bar x$: the point
+$(1-t)x_0+tz_k$ is in $\ri C$. But
 \[
   (1-t)x_0+tz_k=\frac1{k+1}x_0+\frac k{k+1}\Bigl(\frac{k+1}k\bar
   x-\frac1kx_0\Bigr)=\frac1{k+1}x_0+\bar x-\frac1{k+1}x_0=\bar x,
@@ -1108,16 +1128,15 @@ dashed) has points of $S$ on both sides.}
 
 \begin{example*}[No proper support at a relative interior point]
 \pagelabel{separation:ex:ri-support}
-The hypothesis $\bar x\notin\ri C$ cannot be dropped. Let $C$ be a
-non-empty convex set and $\bar x\in\ri C$, and suppose that $a\ne0$
-satisfies $\inner ax\le\inner a{\bar x}$ for all $x\in C$. Then
-$\inner ax=\inner a{\bar x}$ for all $x\in C$: the hyperplane contains
-$C$. This is \cref{separation:lem:touch} below, with
-$\beta=\inner a{\bar x}$. For the segment
-$C=[-1,1]\times\{0\}$ of $\R^2$ and $\bar x=(0,0)$
-(\cref{separation:fig:supporting}, left): if $a=(a_1,a_2)$ supports
-$C$ at $\bar x$, then $\inner a{(\pm1,0)}=\pm a_1\le0$, so $a_1=0$, and
-the supporting line is $x_2=0$, which contains $C$.
+The hypothesis $\bar x\notin\ri C$ cannot be dropped. Let
+$C=[-1,1]\times\{0\}$ be a segment of $\R^2$ and $\bar x=(0,0)$
+(\cref{separation:fig:supporting}, left). If $a=(a_1,a_2)\ne0$ satisfies
+$\inner ax\le\inner a{\bar x}=0$ for all $x\in C$, then
+$\inner a{(\pm1,0)}=\pm a_1\le0$, so $a_1=0$, and the supporting line is
+$x_2=0$, which contains $C$. The same happens at every relative interior
+point $\bar x$ of every convex set $C$: a hyperplane that supports $C$ at
+$\bar x$ contains $C$. This is \cref{separation:lem:touch} below, with
+$\beta=\inner a{\bar x}$.
 \end{example*}
 
 \begin{example*}[No support without convexity]
@@ -1144,9 +1163,9 @@ When can two convex sets be separated by a hyperplane that does not
 contain both? Disjoint sets can; so can two sets that touch along their
 boundaries, like the disc and the rectangle of
 \cref{separation:fig:kinds}. The exact condition is that the relative
-interiors do not meet. One direction rests on the following fact, which
-says that a hyperplane cannot touch a convex set from one side at a
-relative interior point, except by containing the set.
+interiors do not meet. That this condition is necessary rests on the
+following fact, which says that a hyperplane cannot touch a convex set from
+one side at a relative interior point, except by containing the set.
 
 \begin{lemma}[Touching at a relative interior point]
 \label{separation:lem:touch}
@@ -1262,7 +1281,9 @@ Directly: suppose that $\inner ax\le\beta\le\inner ay$ for all $x\in C$
 and $y\in D$. The origin is in both sets, so $\beta=0$. The points
 $(\pm1,0)$ of $C$ give $\pm a_1\le0$, so $a_1=0$; the points $(0,\pm1)$ of
 $D$ give $\pm a_2\ge0$, so $a_2=0$. Hence $a=0$, which is not the normal
-of a hyperplane: no hyperplane separates $C$ and $D$.
+of a hyperplane: no hyperplane separates $C$ and $D$. The set $E$ of the
+proof shows the same: $E=C-D=\{(x_1,-y_2):\abs{x_1}\le1,\ \abs{y_2}\le1\}$
+is the square $[-1,1]^2$, and the origin is in its interior.
 \end{example*}
 
 \begin{corollary}[Disjoint convex sets]
@@ -1348,7 +1369,10 @@ interiors are $(-1,1)\times\{0\}$ and $\{0\}\times(0,1)$
 (\cref{sets:ex:ri-segment}): a common point
 would have $x_2=0$ and $x_2>0$. So they are properly separated; the
 line $x_2=0$ does it, with $x_2\le0$ on $C$, $x_2\ge0$ on $D$, and the
-point $(0,1)$ of $D$ off the line.
+point $(0,1)$ of $D$ off the line. Here the set
+$E=C-D=[-1,1]\times[-1,0]$ of the proof is a rectangle with the origin on
+its upper side: the origin is in $E$, not in $\ri E$, and the line $x_2=0$
+supports $E$ there.
 
 \emph{Two overlapping segments.} Let $C=[-1,1]\times\{0\}$ and
 $D=[0,2]\times\{0\}$. The point $(\frac12,0)$ is in
@@ -1376,13 +1400,12 @@ because for such sets $\ri C=\intr C$ and $\ri D=\intr D$
 \subsection{The normal cone}
 
 At a corner of a square there are many supporting hyperplanes
-(\cref{separation:ex:supporting}). Rather than choosing one, we collect
-all their normals in one set. This set is what replaces the condition
+(\cref{separation:ex:supporting}). We collect
+all their normals in one set. This set replaces the condition
 ``the gradient is zero'' when a function is minimized over a convex
 set: \cref{ch:subgradients} shows that $\bar x$ minimizes a
 differentiable convex function $f\colon\R^n\to\R$ over $C$ exactly
-when
-$-\nabla f(\bar x)$ is a normal of $C$ at $\bar x$.
+when $-\nabla f(\bar x)$ is a normal at $\bar x$.
 
 \begin{definition}[Normal cone]
 \label{separation:def:normal-cone}
@@ -1404,12 +1427,12 @@ $\ncone C1=\{0\}$.
 
 A vector $g$ is normal at $\bar x$ when it makes an obtuse or right
 angle with every direction $x-\bar x$ that points from $\bar x$ into
-the set. Comparing with \cref{separation:def:supporting}: a non-zero
+the set. By \cref{separation:def:supporting}, a non-zero
 $g$ is in $\ncone C{\bar x}$ exactly when the hyperplane
-$H(g,\inner g{\bar x})$ supports $C$ at $\bar x$. The name \emph{cone}
-is justified by the next proposition; recall from
-\cref{sets:def:cone} that a cone is a set $K$ with $tx\in K$ whenever
-$x\in K$ and $t\ge0$, so that a non-empty cone contains $0$.
+$H(g,\inner g{\bar x})$ supports $C$ at $\bar x$. The next
+proposition justifies the name \emph{cone}. A cone
+(\cref{sets:def:cone}) is a set $K$ with $tx\in K$ whenever $x\in K$ and
+$t\ge0$; if non-empty, it contains $0$.
 
 \begin{proposition}[Properties of the normal cone]
 \label{separation:prop:normal-cone}
@@ -1544,7 +1567,8 @@ takes a positive and a negative value and the condition is $g_1=0$:
   g_1\le0\ \text{ if }\bar x_1=0,\qquad
   g_1=0\ \text{ if }0<\bar x_1<1,
 \]
-and likewise for the second coordinate. This gives:
+and the condition on $g_2$ is $g_2\ge0$ if $\bar x_2=1$, $g_2\le0$ if
+$\bar x_2=0$, and $g_2=0$ if $0<\bar x_2<1$. This gives:
 \begin{itemize}
   \item at the corner $\bar x=(1,1)$:
         $\ncone C{\bar x}=\{g:g_1\ge0,\ g_2\ge0\}$, a quadrant;
@@ -1557,7 +1581,10 @@ and likewise for the second coordinate. This gives:
 For instance the point $z=(3,2)$ has $z-(1,1)=(2,1)$ in the quadrant,
 so its projection on the square is the corner $(1,1)$; the point
 $z=(3,\frac12)$ has $z-(1,\frac12)=(2,0)$, so its projection is
-$(1,\frac12)$.
+$(1,\frac12)$. The same vector $(2,1)$, read with
+\cref{separation:prop:normal-cone}(iv), says that the linear function
+$2x_1+x_2$ is maximized over the square at the corner $(1,1)$, with the
+value $3$.
 \end{example}
 
 \begin{example}[Normal cones of a half-space, of a subspace, of the
@@ -1570,8 +1597,9 @@ $\ncone C{\bar x}=\{0\}$. If $\inner a{\bar x}=\beta$, then
 $\ncone C{\bar x}=\{ta:t\ge0\}$. To see this, let $g=ta$ with $t\ge0$:
 for $x\in C$,
 $\inner g{x-\bar x}=t(\inner ax-\beta)\le0$, so $g$ is normal.
-Conversely, let $g$ be normal, and let $t=\inner ga/\norm a^2$ and
-$w=g-ta$, so that $g=ta+w$ and
+Conversely, let $g$ be normal. We split $g$ into a multiple of $a$ and a
+part $w$ orthogonal to $a$, and show that $w=0$. Let
+$t=\inner ga/\norm a^2$ and $w=g-ta$, so that $g=ta+w$ and
 $\inner wa=\inner ga-t\norm a^2=0$. The points $\bar x+w$ and
 $\bar x-a$ are in $C$, since
 $\inner a{\bar x+w}=\beta$ and $\inner a{\bar x-a}=\beta-\norm a^2\le
@@ -1600,9 +1628,12 @@ vector of the canonical basis. The point $\bar x+e_i$ is in $C$, so
 $\inner g{e_i}=g_i\le0$. The points $2\bar x$ and $0$ are in $C$, so
 $\inner g{\bar x}\le0$ and $\inner g{-\bar x}\le0$, that is,
 $\sum_ig_i\bar x_i=0$; each term $g_i\bar x_i$ is $\le0$, so each term
-is $0$. The condition $g_i\bar x_i=0$ is a \emph{complementarity}
-condition: for each $i$, either the constraint $x_i\ge0$ is active at
-$\bar x$, or the $i$-th component of the normal vanishes. Such
+is $0$. In $\R^2$, for instance, at $\bar x=(0,3)$ the second coordinate of
+$g$ must vanish: $\ncone{\R^2_+}{(0,3)}=\{(g_1,0):g_1\le0\}$; and at
+$\bar x=(0,0)$ the normal cone is the whole quadrant $\{g:g\le0\}$. The
+condition $g_i\bar x_i=0$ is a \emph{complementarity}
+condition: for each $i$, either the constraint $x_i\ge0$ holds with
+equality at $\bar x$, or the $i$-th component of the normal vanishes. Such
 conditions return with the multipliers of \cref{ch:lagrangian}.
 \end{example}
 
@@ -1931,15 +1962,17 @@ by $(0,1)$ and $(1,1)$, and its polar is defined by $y_2\le0$ and
 $y_1+y_2\le0$: the same set.
 \end{example*}
 
-The cones $K_1$ and $K_2$ must be closed. For
+In \cref{separation:cor:polar-intersection} the cones $K_1$ and $K_2$ must
+be closed. For
 $K_1=\{x\in\R^2:x_2>0\}\cup\{(0,0)\}$ and $K_2=-K_1$, the polar of
 $K_1\cap K_2=\{(0,0)\}$ is $\R^2$; but
 $\polar{K_1}=\{(0,y_2):y_2\le0\}$ (p.~\pageref{separation:ex:bipolar})
 and $\polar{K_2}=-\polar{K_1}$ have the sum $\{0\}\times\R$, a closed
 set different from $\R^2$.
 
-The closure cannot be removed: the sum of two closed convex cones is
-not always closed (\cref{separation:exr:sum-not-closed}). Cones
+The closure in the formula cannot be removed either: the sum of two
+closed convex cones is not always closed
+(\cref{separation:exr:sum-not-closed}). Cones
 generated by finitely many vectors are closed
 (\cref{sets:thm:fg-cone-closed}), and this is what makes the next
 section work.
@@ -1952,7 +1985,10 @@ section work.
 How can one be convinced that a linear system $Ax=b$ has no solution?
 One way is to exhibit a vector $y$ with $A\tp y=0$ and $\inner by\ne0$:
 a solution $x$ would give
-$\inner by=\inner{Ax}y=\inner x{A\tp y}=0$, a contradiction. Such a $y$
+$\inner by=\inner{Ax}y=\inner x{A\tp y}=0$, a contradiction. For the
+system $x_1+x_2=1$, $2x_1+2x_2=3$, the vector $y=(-2,1)$ does this:
+$A\tp y=(-2+2,-2+2)=(0,0)$ and $\inner by=-2+3=1$. In words, the second
+equation minus twice the first is $0=1$. Such a $y$
 is a \emph{certificate}: it proves in one line that the search for a
 solution is hopeless. Farkas' lemma says that, for systems with sign
 constraints or inequalities, a certificate of this kind always exists
@@ -2001,6 +2037,12 @@ $\polar{\{y:G\tp y\le0\}}=K^{\circ\circ}$. The cone $K$ is non-empty,
 convex, and closed by \cref{sets:thm:fg-cone-closed}; therefore, by
 \cref{separation:thm:bipolar}, $K^{\circ\circ}=K$.
 \end{proof}
+
+For the wedge $K$ of \cref{separation:ex:polar}, generated by $(1,0)$ and
+$(1,1)$, $G=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ and
+$G\tp y=(y_1,\,y_1+y_2)$: the first formula gives the two inequalities
+$y_1\le0$, $y_1+y_2\le0$ found there, and the second says that the polar of
+the set they define is the wedge again.
 
 The second formula, read with $G=A\tp$, is the form of Farkas' lemma
 used for optimality conditions.
@@ -2069,6 +2111,7 @@ $w\in\polar K$ with $\inner bw>0$. Let $y=-w$. Then
 $A\tp y=-A\tp w\ge0$ and $\inner by=-\inner bw<0$: this is (ii).
 \end{proof}
 
+\bookroom{30\baselineskip}
 \begin{example}[A certificate in the plane]
 \label{separation:ex:farkas}
 Let $A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$, whose columns $(1,0)$ and
@@ -2142,8 +2185,9 @@ $b$ on the other side.}
 
 Systems of inequalities $Ax\le b$ without sign constraints are brought
 to the form of the theorem by two standard devices: a \emph{slack}
-vector $s\ge0$ turns $Ax\le b$ into $Ax+s=b$, and a free vector $x$ is
-written as a difference $x=u-v$ of two non-negative vectors.
+vector $s\ge0$ turns $Ax\le b$ into $Ax+s=b$, and a vector $x$ without
+sign constraint is written as a difference $x=u-v$ of two non-negative
+vectors, for instance $(3,-2)=(3,0)-(0,2)$.
 
 \begin{corollary}[Farkas' lemma for inequalities]
 \label{separation:cor:gale}
@@ -2286,6 +2330,12 @@ $C$: whenever
 then $y=z=x$. The set of extreme points of $C$ is written $\ext C$.
 \end{definition}
 
+\Cref{ch:sets} has already found the extreme points of a simplex, without
+the name: the paragraph ``The vertices are determined by the set'', after
+\cref{sets:def:simplex}, shows that they are the vertices. So the extreme
+points of a segment are its two end points, and those of a triangle its
+three corners. \Cref{separation:fig:extreme} shows three other sets.
+
 \begin{figure}[H]
 \centering
 \noindent
@@ -2377,9 +2427,9 @@ $C$.
 The disc and the square are the convex hulls of their extreme points;
 the half-plane is not, having none. The difference is compactness.
 The proof of the general statement goes down in dimension through
-supporting hyperplanes, and needs to know that the part of a convex set
-inside a supporting hyperplane has no extreme points of its own
-invention.
+supporting hyperplanes. This works because the part of a convex set that
+lies in a supporting hyperplane brings no new extreme point: its extreme
+points are extreme points of the whole set.
 
 \begin{lemma}[Extreme points of a supported part]
 \label{separation:lem:face}
@@ -2410,7 +2460,8 @@ the set $F$ is the upper side $[0,1]\times\{1\}$. Its extreme points
 $(0,1)$ and $(1,1)$ are two of the four extreme points of the square.
 
 
-The induction runs on the dimension $\dim C$ of the set, the dimension
+The next theorem is proved by induction on the dimension $\dim C$ of the
+set, that is, the dimension
 of the direction $V$ of $\aff C$ (\cref{sets:def:affine-hull}). A set
 of dimension $0$ is a single point: if $V=\{0\}$, then
 $\aff C=\bar x+V=\{\bar x\}$ for any $\bar x\in C$.
@@ -2636,9 +2687,10 @@ this book.
 
 The sets of points allowed by the constraints of a linear program
 (\cref{ch:linear}), the regions (with their boundaries) in which the
-same units of a ReLU network are active, the unit balls
-$\{x:\sum_i\abs{x_i}\le1\}$ and $\{x:\max_i\abs{x_i}\le1\}$ of the $\ell^1$ and $\ell^\infty$ norms
-are all defined by finitely many linear inequalities. For these
+same units of a ReLU network are active (see the end of the section), the
+unit balls $\{x:\sum_i\abs{x_i}\le1\}$ and $\{x:\max_i\abs{x_i}\le1\}$ of
+the $\ell^1$ and $\ell^\infty$ norms are all defined by finitely
+many linear inequalities. For these
 sets every notion of the chapter becomes a finite computation: extreme
 points are found by solving linear systems, normal cones are generated
 by the rows of a matrix, and the inside and outside descriptions are
@@ -2856,7 +2908,8 @@ at $(3,1)$ three constraints are then active, since $3+2\cdot1=5$.
 
 \Cref{separation:cor:farkas-inequality} computes the normal cone of a
 polyhedron: the normals at $x$ are the non-negative combinations of the
-active rows. This is the geometric content of the multiplier rule for
+active rows, that is, of the rows $a_i$ with $i\in I(x)$. This is the
+geometric content of the multiplier rule of \cref{ch:lagrangian} for
 linear constraints.
 
 \begin{proposition}[Normal cone of a polyhedron]
@@ -2971,9 +3024,16 @@ of a polyhedron, by inequalities, is equivalent to an inside
 description, by finitely many points and directions. The engine is an
 elementary procedure, Fourier--Motzkin elimination, which removes one
 unknown from a system of linear inequalities, exactly as Gaussian
-elimination does for equations. Geometrically, it computes the shadow of
-a polyhedron on a coordinate hyperplane.
+elimination does for equations. Geometrically, the procedure computes the
+shadow of a polyhedron on a coordinate hyperplane.
 
+The idea is seen on two inequalities. For which $w\in\R$ is there a $t$
+with $t\ge w-1$ and $t\le3-2w$? The first inequality is a lower bound for
+$t$, the second an upper bound, and a number $t$ fits between them exactly
+when $w-1\le3-2w$, that is, $w\le\frac43$: the unknown $t$ is gone. With
+more inequalities, every lower bound must be at most every upper bound.
+
+\bookroom{9\baselineskip}
 \begin{lemma}[Fourier--Motzkin elimination]
 \label{separation:lem:elimination}
 Let $Q\subset\R^N\times\R$ be the polyhedron
@@ -3085,6 +3145,12 @@ coordinates $0$, $0$, $3$, $4$.
 \end{example}
 
 \subsection{Finitely generated cones are polyhedral cones}
+
+A cone can be given from the inside, by generators, or from the outside,
+by inequalities. The quadrant $\R^2_+$ is given in both ways: it is the
+cone generated by $(1,0)$ and $(0,1)$, and it is the set of solutions of
+$-x_1\le0$, $-x_2\le0$. The next theorem says that a finite description of
+one kind always gives a finite description of the other kind.
 
 \begin{theorem}[Weyl and Minkowski, for cones]
 \label{separation:thm:cone-weyl}
@@ -3453,6 +3519,13 @@ $s\ge\inner c{v_{j_0}}=M$. Hence $s=M$, attained at
 $\bar x=v_{j_0}$.
 \end{proof}
 
+For example, take the polyhedron of \cref{separation:ex:unbounded}, with
+$v_1=(0,0)$, $v_2=(0,1)$, $r_1=(1,0)$ and $r_2=(1,1)$. For $c=(-1,1)$,
+$\inner c{r_1}=-1$ and $\inner c{r_2}=0$ are $\le0$, and the maximum of
+$x_2-x_1$ is $\max(0,1)=1$, attained at $(0,1)$. For $c=(0,1)$,
+$\inner c{r_2}=1>0$: the function $x_2$ is not bounded above on this
+polyhedron, since its value at $(0,1)+t(1,1)$ is $1+t$.
+
 \begin{example*}[A bounded linear function with no maximizer on a
 closed convex set]
 \pagelabel{separation:ex:not-attained}
@@ -3629,6 +3702,9 @@ of the gap in the direction $u$ is
 $\gamma(u)=\inf_{y\in D}\inner uy-\sup_{x\in C}\inner ux$. Show that
 $\gamma(u)\le\norm{d_\star-c_\star}$ for every unit vector $u$, with
 equality for $u=(d_\star-c_\star)/\norm{d_\star-c_\star}$.
+\hint{Compare the infimum with the value at $d_\star$ and the supremum with
+the value at $c_\star$. For the equality, use
+\cref{separation:cor:strict}(iii).}
 \end{exercise}
 
 \begin{exercise}[Normal cone of a ball]
@@ -3654,6 +3730,9 @@ point $w$ of $S$ towards $z$ and stop at the last point $q$ of $S$.}
 \label{separation:exr:lorentz}
 Let $K=\{(x,t)\in\R^n\times\R:\norm x\le t\}$. Show that $K$ is a
 closed convex cone and that $\polar K=-K$; so $\dcone K=K$.
+\hint{For $-K\subset\polar K$, use the Cauchy--Schwarz inequality. For the
+other inclusion, let $(y,s)\in\polar K$ and test the definition of the
+polar on the point $(y/\norm y,1)$ of $K$ when $y\ne0$.}
 \end{exercise}
 
 \begin{exercise}[A sum of closed convex cones that is not closed]
@@ -3694,6 +3773,9 @@ Let $n\ge1$ and $P=\{x\in\R^n:\sum_{i=1}^n\abs{x_i}\le1\}$.
         $i=1,\dots,n$, where $e_i$ is the $i$-th vector of the
         canonical basis.
 \end{enumerate}
+\hint{For (i), choose for $\sigma_i$ the sign of $x_i$. For (ii), find
+first which rows $\sigma$ are active at $x$; if $x$ has two non-zero
+coordinates, find a vector $d\ne0$ orthogonal to all of these rows.}
 \end{exercise}
 
 \begin{exercise}[Polyhedra with an extreme point]
