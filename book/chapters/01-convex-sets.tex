@@ -35,7 +35,8 @@ You will learn:
   \item the cone of positive semidefinite matrices.
 \end{itemize}
 \prerequisites{Open, closed and compact subsets of $\R^n$, sequences and
-continuity (\topo{Chapters~3 to~5, 7 and~11}); linear independence, bases
+continuity (\topo{Chapters~3 to~5, 7 and~11}), and the intervals of $\R$
+(Chapter~19 of the same book); linear independence, bases
 and dimension (\linalg{Chapter~2}); the spectral theorem for real
 symmetric matrices (\linalg{Chapter~10}); affine subspaces and affine
 maps (\acml{Chapter~1}).}
@@ -43,6 +44,7 @@ maps (\acml{Chapter~1}).}
 
 \input{figures/sets-cara}%
 
+\pagelabel{sets:par:notation}%
 Throughout the book, $\inner xy=\sum_{i=1}^nx_iy_i$ is the inner product
 of $\R^n$ and $\norm x=\sqrt{\inner xx}$ the Euclidean norm. The
 \emph{open ball} of centre $x\in\R^n$ and radius $r>0$ is
@@ -371,7 +373,7 @@ and $y$). As $1-t>0$,
 \]
 so $(1-t)x+ty\in B(0,1)\subset C$. The
 closure of $C$ is the closed disc and the interior of $C$ is the open
-disc $B(0,1)$: both are convex, as the proposition says. The converse
+disc $B(0,1)$: both are convex, as \cref{sets:prop:closure} says. The converse
 is false: $\cl S=[0,1]$ is convex for
 $S=[0,1]\setminus\{\frac12\}\subset\R$, and $S$ is not.
 \end{example}
@@ -463,7 +465,8 @@ is a point of the segment $[y,x_k]$; therefore, by
 \cref{sets:def:convex}, $z\in C$.
 \end{proof}
 
-In the example with $x_1=(0,0)$, $x_2=(4,0)$, $x_3=(0,4)$ and the weights
+In \cref{sets:ex:weights}, with $x_1=(0,0)$, $x_2=(4,0)$, $x_3=(0,4)$ and
+the weights
 $\frac12,\frac14,\frac14$, the proof takes $s=\frac34$ and
 $y=\frac23x_1+\frac13x_2=\bigl(\frac43,0\bigr)$, a point of
 $[x_1,x_2]$, and then $\frac34y+\frac14x_3=(1,0)+(0,1)=(1,1)$, a point
@@ -553,7 +556,7 @@ Step 1, $\conv S=K$.
   \item $\conv\{x,y\}=\{\lambda_1x+\lambda_2y:\lambda_1,\lambda_2\ge0,\
         \lambda_1+\lambda_2=1\}$ is the segment $[x,y]$ (put
         $t=\lambda_2$).
-  \item Let $e_1,\dots,e_k$ be the standard basis of $\R^k$. A convex
+  \item Let $e_1,\dots,e_k$ be the canonical basis of $\R^k$. A convex
         combination $\sum_i\lambda_ie_i$ is the vector
         $(\lambda_1,\dots,\lambda_k)$ itself, so
         $\conv\{e_1,\dots,e_k\}=\simplex k$.
@@ -1550,7 +1553,8 @@ Let $C$ be a simplex with vertices in $S$. Every point of $C$ is a convex
 combination of these vertices; therefore, by
 \cref{sets:prop:hull-combinations}, $C\subset\conv S$.
 
-Conversely, let $x\in\conv S$. In Step~2 above,
+Conversely, let $x\in\conv S$. In Step~2 of the proof of
+\cref{sets:thm:caratheodory},
 \cref{sets:thm:conic-caratheodory} gives vectors
 $(x_1,1),\dots,(x_k,1)$ that are linearly independent, with
 $x_1,\dots,x_k\in S$, and by Step~3 the point $x$ is in
@@ -1769,7 +1773,8 @@ $(1,1-\frac1j)$, for $j=2,3,5,9$, are in the hull; their limit $(1,1)$
 \label{sets:fig:hull-not-closed}
 \end{figure}
 
-The set $S$ of this example is not bounded. A bounded set that is not
+The set $S$ of \cref{sets:ex:hull-not-closed} is not bounded. A bounded set that
+is not
 closed does not have a closed hull in general either: the open ball
 $B(0,1)$ is convex, so $\conv B(0,1)=B(0,1)$. For a closed and bounded
 set the hull is closed, and Carath\'eodory's theorem is what makes the
@@ -2125,16 +2130,32 @@ The set $\cl C\setminus\ri C$ is the \emph{relative boundary} of $C$,
 and $C$ is \emph{relatively open} if $\ri C=C$.
 \end{definition}
 
-For the empty set we put $\ri\varnothing=\varnothing$. Three remarks
-follow from the definition.
-\begin{itemize}
-  \item $\intr C\subset\ri C\subset C$: if $B(x,r)\subset C$ then
-        $B(x,r)\cap\aff C\subset C$.
-  \item If $\aff C=\R^n$, then $B(x,r)\cap\aff C=B(x,r)$ and
-        $\ri C=\intr C$.
-  \item An affine subspace $E$ is relatively open: $\aff E=E$, so
-        $B(x,r)\cap\aff E\subset E$ for every $x\in E$ and $r>0$.
-\end{itemize}
+For the empty set we put $\ri\varnothing=\varnothing$. Three facts follow
+from the definition.
+
+\begin{proposition}[Relative interior and interior]
+\label{sets:prop:ri-first}
+Let $C\subset\R^n$ be non-empty.
+\begin{enumerate}
+  \item $\intr C\subset\ri C\subset C$.
+  \item If $\aff C=\R^n$, then $\ri C=\intr C$.
+  \item An affine subspace $E$ of $\R^n$ is relatively open: $\ri E=E$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) By definition, $\ri C\subset C$. If $x\in\intr C$, there is $r>0$
+with $B(x,r)\subset C$; then $B(x,r)\cap\aff C\subset C$, so
+$x\in\ri C$.
+
+(ii) If $\aff C=\R^n$, then $B(x,r)\cap\aff C=B(x,r)$. The condition of
+\cref{sets:def:relative-interior} is then $B(x,r)\subset C$ for some
+$r>0$, that is, $x\in\intr C$.
+
+(iii) As $\aff E=E$, every $x\in E$ and every $r>0$ satisfy
+$B(x,r)\cap\aff E=B(x,r)\cap E\subset E$; so $x\in\ri E$. Hence
+$E\subset\ri E$, and $\ri E\subset E$ by (i).
+\end{proof}
 
 \bookroom{18\baselineskip}
 \Cref{sets:fig:ri-example} shows what the definition gives for a segment
@@ -2363,8 +2384,7 @@ this case $\ri C=\intr C$.
 \begin{proof}
 If $\intr C\ne\varnothing$, then $\aff C=\R^n$ by
 \cref{sets:ex:affine-hulls}(iii). Conversely, if $\aff C=\R^n$, then
-$\ri C=\intr C$ (second remark after
-\cref{sets:def:relative-interior}), and $\ri C\ne\varnothing$ by
+$\ri C=\intr C$ (\cref{sets:prop:ri-first}(ii)), and $\ri C\ne\varnothing$ by
 \cref{sets:thm:ri-nonempty}; therefore $\intr C\ne\varnothing$. The two
 conditions on $\aff C$ say the same: $\R^n$ has dimension $n$, and an
 affine subspace of $\R^n$ of dimension $n$ has a direction of dimension
@@ -2506,10 +2526,20 @@ two points of $C$ outside $\ri C$, every point $(t,0)$ of the segment
 $[x,y]$ has second coordinate $0$ and is outside $(0,1)^2$.
 \end{example}
 
-Two consequences. First, \emph{the relative interior of a convex set
-$C$ is convex}: for $x,y\in\ri C$ and $t\in[0,1)$,
-\cref{sets:prop:ri-segment} gives $(1-t)x+ty\in\ri C$, and for $t=1$
-the point is $y\in\ri C$. Second, a relative interior point $z$ can be
+The segment principle has two consequences. The first one is short.
+
+\begin{corollary}[The relative interior is convex]
+\label{sets:cor:ri-convex}
+If $C\subset\R^n$ is convex, then $\ri C$ is convex.
+\end{corollary}
+
+\begin{proof}
+Let $x,y\in\ri C$. For $t\in[0,1)$, $y\in C\subset\cl C$ and
+\cref{sets:prop:ri-segment} gives $(1-t)x+ty\in\ri C$. For $t=1$ the
+point $(1-t)x+ty$ is $y\in\ri C$.
+\end{proof}
+
+The second consequence is that a relative interior point $z$ can be
 recognized with segments, without any ball: a segment from a point $x$ of
 $C$ to $z$ can always be continued a little beyond $z$ without leaving
 $C$.
@@ -2658,8 +2688,8 @@ $s\in\R$, and let $F\colon\R^n\to\R^m$ be an affine map.
 If one of the sets involved is empty, both sides of the corresponding
 equality are empty; we suppose the sets non-empty. All the sets
 $F(C)$, $C\times D$, $C_1+C_2$, $sC$, $C_1\cap C_2$, $F^{-1}(D)$ are
-convex by \cref{sets:prop:operations}, and $\ri C$ is convex, as shown
-after \cref{sets:prop:ri-segment}. Two tools do most of the work: the
+convex by \cref{sets:prop:operations}, and $\ri C$ is convex
+(\cref{sets:cor:ri-convex}). Two tools do most of the work: the
 test (ii) of \cref{sets:lem:prolongation}, to show that a point is in a
 relative interior, and the fact that two convex sets with the same closure
 have the same relative interior (\cref{sets:prop:ri-closure}).
@@ -3130,10 +3160,10 @@ coordinates that the next example introduces.
   \draw[bookaccent, thick] (0,0,0)
     -- ({2*cos(-50.98)},{2*sin(-50.98)},2);
   \draw[bookaccent, thick] (0,0,0) -- ({2*cos(99.43)},{2*sin(99.43)},2);
-  \draw[->, black!60] (0,0,0) -- (2.6,0,0) node[left] {$p$};
-  \draw[->, black!60] (0,0,0) -- (0,3.2,0) node[right] {$q$};
-  \draw[->, black!60] (0,0,0) -- (0,0,2.9) node[above] {$w$};
-  % the three matrices of the example, in the plane p = 0
+  \draw[->, black!60] (0,0,0) -- (2.6,0,0) node[left] {$u_1$};
+  \draw[->, black!60] (0,0,0) -- (0,3.2,0) node[right] {$u_2$};
+  \draw[->, black!60] (0,0,0) -- (0,0,2.9) node[above] {$t$};
+  % the three matrices of the example, in the plane u_1 = 0
   \draw[black, thick, dashed] (0,0,0) -- (0,2,2);
   \fill[bookdef] (0,1,2) circle (1.5pt);
   \draw[bookdef, thin] (0,1,2) -- (0,1.5,2.75);
@@ -3144,11 +3174,11 @@ coordinates that the next example introduces.
   \node[bookpitfall, right=1pt] at (0,2,1) {\small$(0,2,1)$};
   \fill (0,0,1) circle (1.2pt) node[left=1pt] {$I$};
 \end{tikzpicture}
-\caption{The cone $\Sym_2^+$ in the coordinates $p=\frac{x-z}2$, $q=y$,
-$w=\frac{x+z}2$ of the matrix
-$\begin{psmallmatrix}x&y\\y&z\end{psmallmatrix}$, cut at height $w=2$
+\caption{The cone $\Sym_2^+$ in the coordinates $u_1=\frac{x-z}2$, $u_2=y$,
+$t=\frac{x+z}2$ of the matrix
+$\begin{psmallmatrix}x&y\\y&z\end{psmallmatrix}$, cut at height $t=2$
 (blue). The identity matrix $I$ is the point $(0,0,1)$ of the axis. The
-three matrices of \cref{sets:ex:psd2} lie in the plane $p=0$: $(0,1,2)$
+three matrices of \cref{sets:ex:psd2} lie in the plane $u_1=0$: $(0,1,2)$
 (green, labelled above the cone) is inside the cone, $(0,1,1)$ (orange)
 is on the surface, on the dashed generator through $(0,2,2)$, and
 $(0,2,1)$ (red) is outside.}
@@ -3167,23 +3197,24 @@ two numbers have the same sign or that one of them is $0$). Hence
 \[
   X\psd0\iff x+z\ge0\ \text{ and }\ xz-y^2\ge0 .
 \]
-Change coordinates: $p=\frac{x-z}2$, $q=y$, $w=\frac{x+z}2$, so that
-$x=w+p$, $z=w-p$ and $xz-y^2=w^2-p^2-q^2$. The condition becomes
-$w\ge0$ and $w^2\ge p^2+q^2$, that is,
+Change coordinates: $u_1=\frac{x-z}2$, $u_2=y$, $t=\frac{x+z}2$, so that
+$x=t+u_1$, $z=t-u_1$ and $xz-y^2=t^2-u_1^2-u_2^2$. The condition becomes
+$t\ge0$ and $t^2\ge u_1^2+u_2^2$, that is,
 \[
-  X\psd0\iff\sqrt{p^2+q^2}\le w .
+  X\psd0\iff\sqrt{u_1^2+u_2^2}\le t .
 \]
-In the coordinates $(p,q,w)$, the cone $\Sym_2^+$ is the second-order
-cone of \cref{sets:ex:cones}(iii), a solid circular cone with axis $w$
+In the coordinates $(u_1,u_2,t)$, the cone $\Sym_2^+$ is the second-order
+cone of \cref{sets:ex:cones}(iii), a solid circular cone whose axis is the third
+one
 (\cref{sets:fig:psd}). Two real numbers are both positive if and only if
 their sum and their product are positive; so $X\succ0$ if and only if
-$w>0$ and $w^2>p^2+q^2$, that is, $\sqrt{p^2+q^2}<w$: the positive
+$t>0$ and $t^2>u_1^2+u_2^2$, that is, $\sqrt{u_1^2+u_2^2}<t$: the positive
 definite matrices are the points inside the cone, in agreement with
 \cref{sets:prop:psd-cone}(ii). The
 points of the surface other than $0$ have $\det X=0$ and $\tr X>0$, so
 their eigenvalues are $0$ and $\tr X$: these are the matrices
-$\lambda\,uu\tp$ of rank one. Three matrices, with their coordinates
-$(p,q,w)$:
+$\lambda\,vv\tp$ of rank one. Three matrices, with their coordinates
+$(u_1,u_2,t)$:
 \[
   \begin{pmatrix}2&1\\1&2\end{pmatrix}:\ (0,1,2),\qquad
   \begin{pmatrix}1&1\\1&1\end{pmatrix}:\ (0,1,1),\qquad
@@ -3196,7 +3227,7 @@ semidefinite: the determinant of the third matrix is $1-4=-3$.
 
 An instance of \cref{sets:ex:lmi}: for $x\in\R^2$, the matrix
 $\begin{psmallmatrix}1+x_1&x_2\\x_2&1-x_1\end{psmallmatrix}$ has the
-coordinates $(p,q,w)=(x_1,x_2,1)$, so this matrix is positive
+coordinates $(u_1,u_2,t)=(x_1,x_2,1)$, so this matrix is positive
 semidefinite exactly when $\sqrt{x_1^2+x_2^2}\le1$: the set of
 \cref{sets:ex:lmi} is here the closed unit disc.
 \end{example}
@@ -3204,22 +3235,22 @@ semidefinite exactly when $\sqrt{x_1^2+x_2^2}\le1$: the set of
 \begin{mlthread}[Convex sets in machine learning]
 \emph{Probabilities and softmax.} A model that classifies into $k$
 classes outputs a point of the simplex $\simplex k$. The map
-$\operatorname{softmax}\colon\R^k\to\R^k$,
-$\operatorname{softmax}(z)_i=e^{z_i}/\sum_je^{z_j}$, has all its
+$\softmax\colon\R^k\to\R^k$,
+$\softmax(z)_i=e^{z_i}/\sum_je^{z_j}$, has all its
 values in $\ri\simplex k$, the probability vectors with positive
 coordinates (\cref{sets:ex:ri-simplex}), and every
 $\lambda\in\ri\simplex k$ is a value: at
 $z=(\log\lambda_1,\dots,\log\lambda_k)$,
-$\operatorname{softmax}(z)_i=\lambda_i/\sum_j\lambda_j=\lambda_i$. So a
+$\softmax(z)_i=\lambda_i/\sum_j\lambda_j=\lambda_i$. So a
 softmax layer parametrizes exactly the relative interior of the
 simplex. A one-hot label $e_i$ is on the relative boundary and is never
-an output: for $k\ge2$, $\operatorname{softmax}(z)_i<1$, so the
-cross-entropy loss $-\log\operatorname{softmax}(z)_i$ is positive for
+an output: for $k\ge2$, $\softmax(z)_i<1$, so the
+cross-entropy loss $-\log\softmax(z)_i$ is positive for
 every $z$.
 
 \emph{Attention and averaging.} An attention layer computes
 $\sum_j\alpha_jv_j$ with
-$\alpha=\operatorname{softmax}(\text{scores})\in\simplex k$: a
+$\alpha=\softmax(\text{scores})\in\simplex k$: a
 convex combination of the value vectors $v_j$, hence a point of
 $\conv\{v_1,\dots,v_k\}$ (\cref{sets:prop:hull-combinations}). The same
 holds for the mean of a data set, for the centroids of $k$-means, and

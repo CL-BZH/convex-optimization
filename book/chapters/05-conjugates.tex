@@ -276,12 +276,9 @@ an intersection of convex sets is convex
 convex. Thus $\cj f$ is closed
 (\cref{functions:def:closed}) and convex (\cref{functions:prop:epigraph}).
 
-\emph{Step 4: properness.} Let $f$ be proper and convex. The convex set
-$\dom f$ is not empty, so $\ri\dom f$ contains a point $x_0$
-(\cref{sets:thm:ri-nonempty}), and \cref{functions:prop:minorant} gives
-a vector $g_0$ with $f(x)\ge f(x_0)+\inner{g_0}{x-x_0}$ for every
-$x\in\R^n$: the function $f$ has an affine minorant, of slope $g_0$.
-Therefore, by \cref{conjugates:lem:minorants}, $\cj f$ is proper.
+\emph{Step 4: properness.} Let $f$ be proper and convex. Then $f$ has
+an affine minorant (\cref{functions:cor:minorant}). Therefore, by
+\cref{conjugates:lem:minorants}, $\cj f$ is proper.
 \end{proof}
 
 \begin{example}[A function without affine minorant]
@@ -641,8 +638,8 @@ $\cj f$ is proper (\cref{conjugates:lem:minorants}). The
 \]
 \end{definition}
 
-Every proper convex function has an affine minorant (Step~4 of the proof
-of \cref{conjugates:prop:closed-convex}), so its biconjugate is defined.
+Every proper convex function has an affine minorant
+(\cref{functions:cor:minorant}), so its biconjugate is defined.
 A proper function without affine minorant, such as $-x^2$
 (\cref{conjugates:ex:no-minorant}), has $\cj f\equiv+\infty$ and
 no biconjugate.
@@ -875,8 +872,7 @@ $c=-\gamma/\omega$.
 \]
 The first inequality fails at $x_0$, so $x_0\notin\dom f$, as announced.
 Since $f$ is proper and convex, $f$ has an affine minorant
-$a_0(x)=\inner{g_0}x-c_0$ (Step~4 of the proof of
-\cref{conjugates:prop:closed-convex}). For $t>0$
+$a_0(x)=\inner{g_0}x-c_0$ (\cref{functions:cor:minorant}). For $t>0$
 define the affine function
 \[
   a_t(x)=a_0(x)+t\bigl(\inner wx-\gamma\bigr).
@@ -930,8 +926,8 @@ Step~2.
 
 \emph{Step 5: proof of (ii).} Let $h$ be closed and convex with
 $h\le f$. Since $f$ is proper, $h$ is finite somewhere, so $h$ is
-proper; being proper and convex, $h$ has an affine minorant (Step~4 of
-the proof of \cref{conjugates:prop:closed-convex}), and $h^{**}=h$ by
+proper; being proper and convex, $h$ has an affine minorant
+(\cref{functions:cor:minorant}), and $h^{**}=h$ by
 Step~3. Rule (vi) of
 \cref{conjugates:prop:calculus}, applied to $h\le f$, gives
 $\cj f\le\cj h$; applied again to the proper functions
@@ -939,8 +935,8 @@ $\cj f\le\cj h$, the same rule gives $h^{**}\le f^{**}$. Hence
 $h=h^{**}\le f^{**}$.
 
 \emph{Step 6: the last sentence.} If $f$ is proper, closed and convex,
-then $f$ has an affine minorant (Step~4 of the proof of
-\cref{conjugates:prop:closed-convex}) and $f^{**}=f$ by (iii). Conversely, if
+then $f$ has an affine minorant (\cref{functions:cor:minorant}) and $f^{**}=f$
+by (iii). Conversely, if
 $f$ has a biconjugate equal to $f$, then $f$ is closed and convex by (iii).
 \end{proof}
 
@@ -957,33 +953,40 @@ $g\log g-g$ for $g\ge0$ and to $+\infty$ for $g<0$ is $e^x$, without any
 new computation.
 \end{intuition}
 
-\paragraph{What the affine minorant is for.}
-\pagelabel{conjugates:par:minorant-needed}
 The hypothesis ``with an affine minorant'' of
-\cref{conjugates:thm:biconjugate} is needed to define $f^{**}$, and it
-takes nothing away from (ii) and (iii), because for a proper function
-$f\colon\R^n\to\Rx$ the following are equivalent:
+\cref{conjugates:thm:biconjugate} is needed to define $f^{**}$. It
+takes nothing away from (ii) and (iii), for the following reason.
+
+\begin{proposition}[What the affine minorant is for]
+\label{conjugates:par:minorant-needed}
+For a proper function $f\colon\R^n\to\Rx$ the following are equivalent:
 \begin{enumerate}
-  \item[(a)] $f$ has an affine minorant;
-  \item[(b)] there is a closed convex function $h\colon\R^n\to\Rx$ with
+  \item $f$ has an affine minorant;
+  \item there is a closed convex function $h\colon\R^n\to\Rx$ with
         $h\le f$.
 \end{enumerate}
-\emph{(a) implies (b).} An affine function $a$ is convex, and $a$ is
+\end{proposition}
+
+\begin{proof}
+\emph{(i) implies (ii).} An affine function $a$ is convex, and $a$ is
 finite and continuous, hence lower semicontinuous, hence closed
 (\cref{functions:prop:closed}); so $h=a$ is a closed convex minorant.
-\emph{(b) implies (a).} Since $h\le f$ and $f$ is finite at some point,
+\emph{(ii) implies (i).} Since $h\le f$ and $f$ is finite at some point,
 $h$ is proper; a proper convex function has an affine minorant $a$
-(Step~4 of the proof of \cref{conjugates:prop:closed-convex}), and
+(\cref{functions:cor:minorant}), and
 $a\le h\le f$.
+\end{proof}
 
 So a proper function without affine minorant, such as $-x^2$, has no
 closed convex minorant with values in $\Rx$ at all: there is nothing for
-(ii) to describe. And in (iii) the hypothesis is automatic for the
+\cref{conjugates:thm:biconjugate}(ii) to describe. And in
+\cref{conjugates:thm:biconjugate}(iii) the hypothesis is automatic for the
 functions that matter, the closed convex ones; this is the last sentence
 of the theorem.
 
-The next two examples show that neither hypothesis of (iii) can be
-dropped. In the first one $f$ is closed but not convex, and the
+The next two examples show that neither hypothesis of
+\cref{conjugates:thm:biconjugate}(iii) can be dropped. In the first one $f$ is
+closed but not convex, and the
 biconjugate is computed from part (ii) of the theorem
 (\cref{conjugates:fig:biconjugate}); in the second one $f$ is convex but
 not closed.
@@ -1053,8 +1056,8 @@ $\kappa(x)\le(1-t)\kappa(-1)+t\kappa(1)\le(1-t)f(-1)+tf(1)=0=h(x)$.
 \cref{conjugates:thm:biconjugate}(i), $f^{**}$ is a convex minorant of
 $f$, so $f^{**}\le h$ by Step~2. Hence $f^{**}=h$.
 
-For instance $f^{**}(0)=0<1=f(0)$. A computation of $\cj f$ and
-$f^{**}$ on a grid (script \texttt{tools/conjugates\_data.py}) agrees
+For instance $f^{**}(0)=0<1=f(0)$. A numerical computation of
+$\cj f$ and $f^{**}$ on a grid agrees
 with $h$ to within $10^{-3}$ at the points marked in
 \cref{conjugates:fig:biconjugate}.
 \end{example}
@@ -1956,8 +1959,9 @@ $\lse(x)=\log(e+e^2+e^3)\approx\conjLse$ and
 $p=\softmax(x)\approx(\conjSoftA,\conjSoftB,\conjSoftC)$. Then
 $\inner xp\approx\conjInnerSoft$ and $\psi(p)\approx\conjNegentSoft$,
 and $\inner xp-\psi(p)=\lse(x)$, as Step~3 says: to four decimals,
-$\conjInnerSoft-(\conjNegentSoft)=\conjLseFour$ (the script checks the
-equality to twelve decimals). For the uniform vector
+$\conjInnerSoft-(\conjNegentSoft)=\conjLseFour$ (computed with more decimals,
+the two sides
+agree to twelve decimals). For the uniform vector
 $\bar p=(\frac13,\frac13,\frac13)$,
 $\inner x{\bar p}-\psi(\bar p)=2+\log3\approx\conjUnifValue$, which is smaller.
 \end{example}
@@ -2264,16 +2268,21 @@ gives $\cj{(f\infconv h)}(g)=\frac12\cdot\frac32g^2=\frac34g^2$ for
 $(f\infconv h)(x)=\frac13x^2$. This is the sum
 $\frac12g^2+\frac14g^2$, as (ii) says.
 
-\paragraph{What the common slope is for.}
-\pagelabel{conjugates:par:common-slope}
-The hypothesis $\dom\cj f\cap\dom\cj h\ne\varnothing$ says exactly that
-$f\infconv h$ has an affine minorant. Precisely, for proper functions
-$f,h$, a slope $g\in\R^n$ and $c\in\R$,
+The hypothesis $\dom\cj f\cap\dom\cj h\ne\varnothing$ of
+\cref{conjugates:prop:infconv} says exactly that $f\infconv h$ has an
+affine minorant.
+
+\begin{proposition}[What the common slope is for]
+\label{conjugates:par:common-slope}
+Let $f,h\colon\R^n\to\Rx$ be proper, $g\in\R^n$ and $c\in\R$. Then
 \[
   \inner gx-c\le(f\infconv h)(x)\ \text{ for every }x\in\R^n
   \qquad\Longleftrightarrow\qquad\cj f(g)+\cj h(g)\le c .
 \]
-\emph{Proof.} By the definition of the infimum, the left side says
+\end{proposition}
+
+\begin{proof}
+By the definition of the infimum, the left side says
 $\inner gx-c\le f(y)+h(x-y)$ for all $x,y\in\R^n$. This inequality holds
 when $y\notin\dom f$ or $x-y\notin\dom h$, its right side being
 $+\infty$; writing $z=x-y$, the left side therefore says
@@ -2283,17 +2292,21 @@ $+\infty$; writing $z=x-y$, the left side therefore says
 \]
 and by \cref{conjugates:lem:sup-sum} the supremum of the left side of
 this inequality over $(y,z)$ is $\cj f(g)+\cj h(g)$.
+\end{proof}
 
 Three consequences. First, without a common slope there is no formula
 to state between proper functions: $\cj f+\cj h\equiv+\infty$, and
 $f\infconv h$ has no affine minorant. Second, when $f$ and $h$ are
-convex, the hypothesis is also necessary for (i): if $f\infconv h$ takes
+convex, the hypothesis is also necessary for
+\cref{conjugates:prop:infconv}(i): if $f\infconv h$ takes
 its values in $\Rx$, then $f\infconv h$ is proper (its domain is
-$\dom f+\dom h$) and convex (Step~3 uses only that the values are real
-on the domain), so $f\infconv h$ has an affine minorant (Step~4 of the
-proof of \cref{conjugates:prop:closed-convex}), and the equivalence
+$\dom f+\dom h$) and convex (Step~3 of the proof of
+\cref{conjugates:prop:infconv} uses only that the values are real
+on the domain), so $f\infconv h$ has an affine minorant
+(\cref{functions:cor:minorant}), and the equivalence
 gives a slope $g$ with $\cj f(g)+\cj h(g)<+\infty$. Third, without
-convexity the hypothesis is sufficient for (i) but not necessary: on
+convexity the hypothesis is sufficient for
+\cref{conjugates:prop:infconv}(i) but not necessary: on
 $\R$, for $f(x)=-x^2$ and $h=\chf{\{0\}}$, the only $y$ with
 $h(x-y)<+\infty$ is $y=x$, so $f\infconv h=f$ has real values, although
 $\dom\cj f=\varnothing$ (\cref{conjugates:ex:no-minorant}).
@@ -2671,7 +2684,8 @@ otherwise, and $(\cj f\infconv\cj h)(g)=0$ for every $g$.
 Hence $\cj{(f+h)}(g)=-1<0=(\cj f\infconv\cj h)(g)$.
 \end{example}
 
-In this example the function $h$ is not closed. For closed functions
+In \cref{conjugates:ex:sum-fails} the function $h$ is not closed. For closed
+functions
 the formula can fail too: we saw it before \cref{conjugates:thm:sum} for
 $f=\supf C$ and $h=\supf D$. On $C$, each of $x_1,x_2$ can be
 as large as we wish while the other stays at most $1$, and
@@ -2692,8 +2706,9 @@ the domains meet only at $0$ (\cref{conjugates:fig:sum-counter}, left).
 \emph{The left side.} $(f+h)(0)=0$ and $(f+h)(x)=+\infty$ for $x\ne0$,
 so $\cj{(f+h)}(g)=0$ for every $g$.
 
-\emph{The right side.} The function $f$ is the one of the first
-counterexample: $\cj f(u)=0$ for $u\ge0$ and $+\infty$ for $u<0$. For
+\emph{The right side.} The function $f$ is the one of
+\cref{conjugates:ex:sum-fails}: $\cj f(u)=0$ for $u\ge0$ and $+\infty$ for
+$u<0$. For
 $w\ge0$, $wx+\sqrt x\to+\infty$ as $x\to+\infty$, so
 $\cj h(w)=+\infty$. For $w<0$, put $s=\sqrt x\ge0$:
 $wx+\sqrt x=ws^2+s$, a concave function of $s$ with derivative
@@ -2748,8 +2763,8 @@ has no subgradient at $0$ (\cref{subgradients:ex:sqrt}).
     (axis cs:2.2,0.3) {$\cj f(u)+\cj h(-u)=\frac1{4u}$};
 \end{axis}
 \end{tikzpicture}
-\caption{The second counterexample
-(\cref{conjugates:ex:sum-not-attained}). Left: $f$ is $0$ on $(-\infty,0]$
+\caption{\Cref{conjugates:ex:sum-not-attained}. Left: $f$ is $0$ on
+$(-\infty,0]$
 (thick blue segment on the axis) and $+\infty$ on the right;
 $h(x)=-\sqrt x$ on $[0,+\infty)$ (orange) and $+\infty$ on the left. The
 domains meet only at $0$ (black dot), where the graph of $h$ has a
@@ -3378,7 +3393,7 @@ $\KL pq=0.5\log2.5+0.2\log0.4\approx\conjPinskerKL$, while
 $\norm{p-q}_1=\conjPinskerLone$ and
 $\frac12\norm{p-q}_1^2=\conjPinskerBound$. For
 \eqref{conjugates:eq:softmax}, the largest ratio
-$\norm{\softmax(x)-\softmax(y)}_1/\norm{x-y}_\infty$ found by the script
+$\norm{\softmax(x)-\softmax(y)}_1/\norm{x-y}_\infty$ found
 over $20\,000$ random pairs in dimensions $2$ to $6$ is
 $\conjSoftmaxRatio$. The constant $1$ cannot be lowered: for $x=(s,-s)$,
 $s>0$, and $y=(0,0)$, the two coordinates of $\softmax(x)$ are
@@ -3641,6 +3656,8 @@ $\norm g_\beta=(\sum_i\abs{g_i}^\beta)^{1/\beta}$.
 \begin{enumerate}
   \item Show Hölder's inequality:
         $\inner gx\le\norm g_\beta\norm x_\alpha$ for all $g,x\in\R^n$.
+        (It is the inequality of \cref{functions:exr:young}(ii), with
+        other letters; here it follows from \cref{conjugates:ex:young}.)
   \item Show that for every $g$ there is $x$ with $\norm x_\alpha\le1$
         and $\inner gx=\norm g_\beta$, so that
         $\norm g_\beta=\max_{\norm x_\alpha\le1}\inner gx$. Deduce

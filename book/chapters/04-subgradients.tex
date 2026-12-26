@@ -381,11 +381,11 @@ For a square the normal cones can be drawn
     -- cycle;
   \draw[bookexample, thick] (1,1.55) -- (1,1) -- (1.75,1);
   \node[bookexample, font=\scriptsize, anchor=west] at (1.8,1.28)
-    {$(1,1)+\ncone C{(1,1)}$};
+    {$(1,1)+\ncone C{1,1}$};
   % normal cone at the edge point
   \draw[bookexample, very thick, -{Stealth}] (1,0.5) -- (1.75,0.5);
   \node[bookexample, font=\scriptsize, anchor=west] at (1.8,0.5)
-    {$(1,\frac12)+\ncone C{(1,\frac12)}$};
+    {$(1,\frac12)+\ncone C{1,\frac12}$};
   \fill (1,1) circle (0.6pt);
   \fill (1,0.5) circle (0.6pt);
   \fill (0.5,0.5) circle (0.6pt);
@@ -1109,7 +1109,7 @@ $\subd f(x)=\{g\}$,
 \]
 
 \emph{Step 3: from $2n$ directions to all directions.} Let
-$e_1,\dots,e_n$ be the standard basis of $\R^n$ and let $\eps>0$. By
+$e_1,\dots,e_n$ be the canonical basis of $\R^n$ and let $\eps>0$. By
 (c), applied to the $2n$ directions $e_1,\dots,e_n,-e_1,\dots,-e_n$,
 there is $\tau_0\in(0,r)$, the smallest of $2n$ positive numbers, one
 for each direction, such that
@@ -2251,7 +2251,7 @@ if $0\in\subd F(x)$:
   \item $x=0$ and $-a-c\le0\le-a+c$: this is $-c\le a\le c$.
 \end{itemize}
 The three cases cover all $a\in\R$ and exclude each other, so the
-minimizer exists, is unique, and is the \emph{soft-thresholding} of
+minimizer exists, is unique, and is the \emph{soft thresholding} of
 $a$ at level $c$:
 \[
   S_c(a)=
@@ -2373,7 +2373,7 @@ reads $f(z)\ge f(z_0)+\inner{v_1}{z-z_0}$ for all $z$: $v_1\in\subd
 f(z_0)$.
 
 \emph{Step 5: the subgradients of $H$.} By
-\cref{subgradients:prop:indicator}, $(u_2,v_2)\in\ncone M{(x,z_0)}$:
+\cref{subgradients:prop:indicator}, $(u_2,v_2)\in\ncone M{x,z_0}$:
 for all $y\in\R^n$, with $z=Ay+b$ and $z-z_0=A(y-x)$,
 \[
   0\ge\inner{u_2}{y-x}+\inner{v_2}{A(y-x)}=\inner{u_2+A\tp v_2}{y-x} .
@@ -3004,10 +3004,10 @@ $\lambda_{\max}$ is differentiable at $X$ with gradient $vv\tp$. For
 $X=\diag(2,1)$, $v=\pm e_1$ and the gradient is $e_1e_1\tp=\diag(1,0)$:
 for $H\in\Sym_2$, the derivative of $\lambda_{\max}$ at $X$ in the
 direction $H$ is $\inner{e_1e_1\tp}H=H_{11}$, whatever the other entries
-of $H$. (The
-script \texttt{tools/subgradients\_data.py} checks the inequality
-$\lambda_{\max}(Y)\ge\lambda_{\max}(X)+\inner{vv\tp}{Y-X}$ on
-\subgeigtrials{} random pairs of symmetric matrices.)
+of $H$. (As a numerical check, the inequality
+$\lambda_{\max}(Y)\ge\lambda_{\max}(X)+\inner{vv\tp}{Y-X}$ was tested on
+\subgeigtrials{} random pairs of symmetric matrices, and held for every
+pair.)
 \end{example}
 
 \begin{example}[The largest eigenvalue along a line of matrices]
@@ -3290,8 +3290,8 @@ $f(x)+\inner g{y-x}=-2+2(y_2+1)=2y_2\le\abs{y_1}+2y_2=f(y)$.
 \emph{The condition.} For $y\in C$,
 $\inner g{y-x}=2(y_2+1)\ge0$, because $y_2\ge-1$ on the disc. By
 \cref{subgradients:thm:constrained}(i), $x=(0,-1)$ minimizes $f$ over
-$C$, and the minimum is $-2$. (A search on a grid of the disc, in
-\texttt{tools/subgradients\_data.py}, finds the minimum $\subgdiscmin$
+$C$, and the minimum is $-2$. (A numerical search on a grid of the disc finds
+the minimum $\subgdiscmin$
 at the point with $\abs{y_1}=\subgdiscxone$, $y_2=\subgdiscxtwo$.)
 
 \emph{The subgradient must be chosen.} The vector $\tilde g=(1,2)$ is
@@ -3329,7 +3329,7 @@ characterization of the projection (\acml{Proposition~11.11}) and read
 here as an optimality condition: the displacement from the projection
 back to $z$ is normal to $C$. For the square $C=[0,1]^2$ and $z=(2,3)$:
 the point $x=(1,1)$ satisfies
-$z-x=(1,2)\in\ncone C{(1,1)}=\{g:g_1\ge0,g_2\ge0\}$
+$z-x=(1,2)\in\ncone C{1,1}=\{g:g_1\ge0,g_2\ge0\}$
 (\cref{subgradients:ex:square}), so $\proj C(2,3)=(1,1)$.
 \end{example}
 

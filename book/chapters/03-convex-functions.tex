@@ -85,6 +85,19 @@ for $a,b\in\Rx$ with $a\le b$, we have $a+c\le b+c$ for every
 $c\in\Rx$, and $ca\le cb$ for every real number $c\ge0$. The infimum of
 the empty set is $\inf\varnothing=+\infty$.
 
+\paragraph{Increasing and non-decreasing.}
+\pagelabel{functions:par:monotone}
+A function $h$ of one real variable, with values in $\Rx$, is
+\emph{non-decreasing} if $h(a)\le h(b)$ whenever $a\le b$, and
+\emph{increasing} if $h(a)<h(b)$ whenever $a<b$. It is
+\emph{non-increasing} if $h(a)\ge h(b)$ whenever $a\le b$, and
+\emph{decreasing} if $h(a)>h(b)$ whenever $a<b$. The four words are used
+in the same sense for sequences. So ``increasing'' and ``decreasing''
+always exclude equal values in this book; where this matters most, we
+write ``strictly increasing'', with the same meaning. For instance
+$x\mapsto\max\{x,0\}$ is non-decreasing on $\R$, and it is increasing on
+$[0,+\infty)$ only.
+
 \begin{definition}[Domain, proper function, convex function]
 \label{functions:def:convex}
 Let $f:\R^n\to\Rx$.
@@ -1083,9 +1096,7 @@ $x_0\in\ri\dom f$. There is a vector $g\in\R^n$ such that
 \bookroom{16\baselineskip}
 The right-hand side is an affine function of $x$ that is below $f$
 everywhere, a \emph{minorant} of $f$, and that has the value $f(x_0)$
-at $x_0$ (\cref{functions:fig:minorant}). Since $\ri\dom f$ is
-not empty when $f$ is proper and convex (\cref{sets:thm:ri-nonempty}),
-every proper convex function has an affine minorant.
+at $x_0$ (\cref{functions:fig:minorant}).
 
 \begin{figure}[H]
 \centering
@@ -1180,6 +1191,20 @@ $\inner a{x-x_0}\le-\beta\bigl(f(x)-f(x_0)\bigr)$. Dividing by
 $-\beta>0$ gives $\inner g{x-x_0}\le f(x)-f(x_0)$. For $x\notin\dom f$
 the inequality $f(x)\ge f(x_0)+\inner g{x-x_0}$ holds because
 $f(x)=+\infty$.
+\end{proof}
+
+\begin{corollary}[Every proper convex function has an affine minorant]
+\label{functions:cor:minorant}
+Let $f:\R^n\to\Rx$ be proper and convex. Then there are $g\in\R^n$ and
+$c\in\R$ with $f(x)\ge\inner gx-c$ for all $x\in\R^n$.
+\end{corollary}
+
+\begin{proof}
+The set $\dom f$ is non-empty and convex, so $\ri\dom f$ contains a point
+$x_0$ (\cref{sets:thm:ri-nonempty}). \Cref{functions:prop:minorant} gives
+$g$ with $f(x)\ge f(x_0)+\inner g{x-x_0}$ for all $x$. With
+$c=\inner g{x_0}-f(x_0)$, a real number, this is
+$f(x)\ge\inner gx-c$.
 \end{proof}
 
 \begin{example}[Minorants of the absolute value]
@@ -1351,7 +1376,8 @@ is not closed (\cref{functions:ex:indicator-closed}).
 
 \begin{example}[Building convex functions]
 \label{functions:ex:building}
-\leavevmode
+The rules (i) to (iv) used here are those of
+\cref{functions:prop:operations}.
 \begin{enumerate}
   \item \emph{Least squares with a penalty.} For a $p\times n$ matrix
         $A$, $b\in\R^p$ and $\lambda\ge0$, the function
@@ -1362,12 +1388,12 @@ is not closed (\cref{functions:ex:indicator-closed}).
         differentiable with the derivative $h'(s)=2\max\{s,0\}\ge0$,
         which is non-decreasing; so $h$ is non-decreasing and convex
         (\realan{Theorem~7.24}(i)). Since $h(\norm u)=\norm u^2$, the
-        function $u\mapsto\norm u^2$ is convex by (iv); then
-        $x\mapsto\norm{Ax-b}^2$ is convex by (ii),
-        and the sum with $\lambda\norm x_1$ by (i).
+        function $u\mapsto\norm u^2$ is convex by rule
+        (iv); then $x\mapsto\norm{Ax-b}^2$ is convex by rule (ii),
+        and the sum with $\lambda\norm x_1$ by rule (i).
   \item \emph{Piecewise affine functions.} A maximum of finitely many
         affine functions, $f(x)=\max_{1\le i\le k}(\inner{a_i}x+
-        \beta_i)$, is convex and closed by (iii) and
+        \beta_i)$, is convex and closed by rule (iii) and
         \cref{functions:lem:closed-continuous}
         (\cref{functions:fig:max}, left). For instance
         $\abs x=\max\{x,-x\}$, and the \emph{positive part}
@@ -1383,7 +1409,7 @@ is not closed (\cref{functions:ex:indicator-closed}).
         \eqref{sets:eq:quadratic-form}. So $\lambda_{\max}$ is a
         supremum of linear functions on the space $\Sym_n$ (identified
         with $\R^{n(n+1)/2}$ as in \cref{sets:sec:psd}): a convex
-        function of the matrix, by (iii). For
+        function of the matrix, by rule (iii). For
         $X=\bigl(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\bigr)$
         and $Y=\bigl(\begin{smallmatrix}1&0\\0&-1\end{smallmatrix}
         \bigr)$: $\lambda_{\max}(X)=3$, $\lambda_{\max}(Y)=1$, and the
@@ -1392,8 +1418,8 @@ is not closed (\cref{functions:ex:indicator-closed}).
         $1\pm\frac1{\sqrt2}$ (trace $2$, determinant $\frac12$), so
         $\lambda_{\max}=1+\frac1{\sqrt2}\approx1.71\le\frac12(3+1)=2$.
   \item \emph{Exponential of a convex function.} If $f$ is convex,
-        then $e^f$ (with $e^{+\infty}=+\infty$) is convex, by (iv) with
-        $h=\exp$.
+        then $e^f$ (with $e^{+\infty}=+\infty$) is convex, by rule (iv)
+        with $h=\exp$.
 \end{enumerate}
 \end{example}
 
@@ -2120,8 +2146,8 @@ is not convex, as $f''(0)=-4<0$.
 \emph{Convex, not strictly.} $f(x)=\max\{\abs x-1,0\}$ is convex
 (\cref{functions:ex:building}(ii) and
 \cref{functions:prop:operations}(iii)), with $\fs=0$ and
-$\argmin f=[-1,1]$: a whole segment of minimizers, convex as (ii)
-says.
+$\argmin f=[-1,1]$: a whole segment of minimizers, convex as
+\cref{functions:thm:local-global}(ii) says.
 \end{example}
 
 \subsection{Existence of a minimizer}
@@ -2359,14 +2385,38 @@ $\frac m2t(1-t)N(x-y)^2$ (green, dashed), an arc of parabola.}
 \label{functions:fig:strong}
 \end{figure}
 
-As for convexity (\cref{functions:prop:domain}), the inequality needs
-to be checked only for $x,y\in\dom f$ and $t\in(0,1)$: for $t\in\{0,1\}$
-the last term vanishes, and if $x$ or $y$ is outside $\dom f$ and
-$t\in(0,1)$ the right-hand side is $+\infty$. Since the subtracted term
-is non-negative, and positive when $x\ne y$ and $t\in(0,1)$, an
-$m$-strongly convex function is convex and strictly convex. If $f$ is
-$m$-strongly convex, $f$ is also $c$-strongly convex for every constant
-$c$ with $0<c<m$.
+Three facts follow from the definition.
+
+\begin{proposition}[First properties of strong convexity]
+\label{functions:prop:strong-first}
+Let $f:\R^n\to\Rx$, let $N$ be a norm on $\R^n$ and $m>0$.
+\begin{enumerate}
+  \item If the inequality \eqref{functions:eq:strong} holds for all
+        $x,y\in\dom f$ and all $t\in(0,1)$, then $f$ is $m$-strongly
+        convex for the norm $N$.
+  \item If $f$ is $m$-strongly convex for $N$, then $f$ is strictly
+        convex, hence convex.
+  \item If $f$ is $m$-strongly convex for $N$, then $f$ is $c$-strongly
+        convex for $N$, for every constant $c$ with $0<c<m$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) For $t\in\{0,1\}$ the last term of \eqref{functions:eq:strong} is
+$0$, and the two sides are equal by the rule $0\cdot(+\infty)=0$. If $x$
+or $y$ is outside $\dom f$ and $t\in(0,1)$, the right-hand side is
+$+\infty$.
+
+(ii) The subtracted term $\frac m2t(1-t)N(x-y)^2$ is non-negative, so
+\eqref{functions:eq:strong} implies \eqref{functions:eq:convex}: $f$ is
+convex. For $x\ne y$ in $\dom f$ and $t\in(0,1)$ the subtracted term is
+positive and the other terms are real numbers, so the inequality
+\eqref{functions:eq:convex} is strict.
+
+(iii) If $0<c<m$, then $\frac c2t(1-t)N(x-y)^2\le
+\frac m2t(1-t)N(x-y)^2$; so the inequality \eqref{functions:eq:strong}
+with the constant $m$ implies the one with $c$.
+\end{proof}
 
 \subsection{The Euclidean case}
 
@@ -2425,8 +2475,9 @@ cancel and the inequality becomes
 which is \eqref{functions:eq:strong}. Each step is an equivalence. So
 $h$ satisfies \eqref{functions:eq:convex} on its domain for
 $t\in(0,1)$ if and only if $f$ satisfies \eqref{functions:eq:strong}
-on its domain for $t\in(0,1)$; by \cref{functions:prop:domain} and the
-remark after \cref{functions:def:strong}, this is the statement.
+on its domain for $t\in(0,1)$; by
+\cref{functions:prop:domain} and
+\cref{functions:prop:strong-first}(i), this is the statement.
 \end{proof}
 
 \begin{example}[Strongly convex functions]
@@ -2703,8 +2754,8 @@ which is bounded: $f$ is coercive.
 
 \emph{Step 3: existence and uniqueness.} $f$ is proper, closed and
 coercive; therefore, by \cref{functions:thm:existence}, $f$ has a
-minimizer. Since $f$ is strictly convex (remark after
-\cref{functions:def:strong}), the minimizer is unique by
+minimizer. Since $f$ is strictly convex
+(\cref{functions:prop:strong-first}(ii)), the minimizer is unique by
 \cref{functions:thm:local-global}(iii). Call it $\xs$.
 
 \emph{Step 4: the growth inequality.} Since $\xs$ is a minimizer,
@@ -3190,6 +3241,7 @@ $f=\frac19$.}
 
 % =====================================================================
 \begin{mlthread}[Convex losses, ridge and the two constants]
+\pagelabel{functions:par:losses}
 Training a linear model on data $(a_i,y_i)$, $1\le i\le N$, with
 $a_i\in\R^n$, means minimizing over the weights $w\in\R^n$ an
 objective
@@ -3247,8 +3299,8 @@ $L=\frac cN\lambda_{\max}(A\tp A)+\lambda$. The square loss has
 $\ell_i''=1$, so $c=1$; the hinge loss is not differentiable, so this does
 not apply.
 The step size of gradient descent is set from $L$, and the bound
-$(1-\frac mL)^k$ of \acml{Theorem~8.26} on the gap $F(w_k)-F_*$
-between the value after $k$ steps and the minimum value $F_*$ is closer
+$(1-\frac mL)^k$ of \acml{Theorem~8.26} on the gap $F(w_k)-F_\star$
+between the value after $k$ steps and the minimum value $F_\star$ is closer
 to $1$ when the condition number $L/m$ is larger
 (\cref{ch:descent} returns to these rates): a small $\lambda$
 regularizes little and makes the problem badly conditioned.
