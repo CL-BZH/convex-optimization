@@ -72,6 +72,7 @@ listed in Appendix A with its statement.
 | `theorem`, `proposition`, `lemma`, `corollary` | results that are proved, or quoted with an attribution |
 | `definition` | definitions |
 | `example` | worked examples |
+| `proposition*` | a result added later, stated and proved like the others, without a number, with a title and a `\pagelabel`. A result that is stated and proved is always in a box, never in a run-in paragraph |
 | `example*` | unnumbered worked examples and counterexamples, with a title and a `\pagelabel`; used so that an example added later does not renumber the results that follow |
 | `remark` | side comments |
 | `intuition` | what a definition or result says, in words |

@@ -570,6 +570,21 @@ Step 1, $\conv S=K$.
 \end{enumerate}
 \end{example}
 
+\begin{example*}[The disc is the hull of a circle]
+\pagelabel{sets:ex:disc-hull}
+The set $S$ may be infinite; each convex combination still uses finitely
+many points of $S$. In $\R^2$ let $S$ be the circle $x_1^2+x_2^2=1$ and $D$
+the closed disc $x_1^2+x_2^2\le1$. Then $\conv S=D$. On the one hand, $D$ is
+convex and contains $S$, so $\conv S\subset D$. On the other hand, let
+$x\in D$ and $c=\sqrt{1-x_1^2}$. The points $(x_1,-c)$ and $(x_1,c)$ are on
+the circle, and $\abs{x_2}\le c$; so $x$ is on the segment that joins them,
+and $x\in\conv S$. For instance, $(0.6,0.4)=\frac14(0.6,-0.8)+
+\frac34(0.6,0.8)$. Two points of the circle are enough for each point of
+the disc, but the two points change with $x$: no finite part of the circle
+has the hull $D$, because the hull of a finite set of points of the plane is
+a polygon, a segment or a point.
+\end{example*}
+
 \bookroom{14\baselineskip}
 The convex hull of a finite set is called a \emph{polytope}.
 \Cref{sets:fig:hulls} shows a polytope of the plane and the hull of a
@@ -633,7 +648,7 @@ and $x_2-x_0$ is a multiple of the other).
 For example $(0,0),(4,0),(0,4)$ are affinely independent, since the
 differences $(4,0)$ and $(0,4)$ are linearly independent; the points
 $(0,0),(1,1),(3,3)$ are not, since $(3,3)=3\,(1,1)$.
- The order of
+The order of
 the points does not matter: \cref{sets:exr:affine-caratheodory}(i) gives
 a condition in which all the points play the same role.
 
@@ -644,6 +659,10 @@ Let $d\ge0$ be an integer. A \emph{$d$-dimensional simplex}, or
 points $x_0,\dots,x_d$ of $\R^n$. These points are its
 \emph{vertices}.
 \end{definition}
+
+In $\R^n$ a $d$-simplex exists only for $d\le n$, because the $d$ vectors
+$x_1-x_0,\dots,x_d-x_0$ are linearly independent in $\R^n$. So the
+simplices of $\R^2$ are the points, the segments and the triangles.
 
 \bookroom{15\baselineskip}
 \Cref{sets:fig:simplices} shows the simplices of dimension $0$, $1$, $2$ and
@@ -696,11 +715,21 @@ solid.}
 \label{sets:fig:simplices}
 \end{figure}
 
-\emph{In a simplex the weights are unique.} By
-\cref{sets:prop:hull-combinations}, every point of the simplex is
-$\sum_{i=0}^d\lambda_ix_i$ with $\lambda_i\ge0$ and
-$\sum_{i=0}^d\lambda_i=1$. Suppose that the weights $\alpha_0,\dots,
-\alpha_d$, also of sum $1$, give the same point. Since
+By \cref{sets:prop:hull-combinations}, every point of a simplex is a
+convex combination of the vertices. The next proposition says that there is
+only one such combination.
+
+\begin{proposition*}[In a simplex the weights are unique]
+\pagelabel{sets:par:unique-weights}
+Let $x_0,\dots,x_d\in\R^n$ be affinely independent. If
+$\sum_{i=0}^d\lambda_ix_i=\sum_{i=0}^d\alpha_ix_i$ for real numbers with
+$\sum_{i=0}^d\lambda_i=\sum_{i=0}^d\alpha_i=1$, then
+$\lambda_i=\alpha_i$ for every $i$. In particular, every point of the
+simplex with the vertices $x_0,\dots,x_d$ has exactly one list of weights.
+\end{proposition*}
+
+\begin{proof}
+Since
 $\sum_{i=0}^d(\lambda_i-\alpha_i)=1-1=0$,
 \[
   0=\sum_{i=0}^d(\lambda_i-\alpha_i)x_i
@@ -710,10 +739,13 @@ $\sum_{i=0}^d(\lambda_i-\alpha_i)=1-1=0$,
 \]
 The vectors $x_i-x_0$, $1\le i\le d$, are linearly independent, so
 $\lambda_i=\alpha_i$ for $i\ge1$; then
-$\lambda_0=1-\sum_{i\ge1}\lambda_i=\alpha_0$. In the square of
-\cref{sets:ex:hulls}(iii), which is not a simplex, the point $x$ has two
-different lists of weights. The proof did not use the signs of the
-weights: any two lists of sum $1$ that give the same point are equal.
+$\lambda_0=1-\sum_{i\ge1}\lambda_i=1-\sum_{i\ge1}\alpha_i=\alpha_0$.
+\end{proof}
+
+In the square of \cref{sets:ex:hulls}(iii), which is not a simplex, the
+point $x$ has two different lists of weights. The signs of the weights play
+no part in the proposition; this is useful to show that a point is
+\emph{outside} a simplex (\cref{sets:ex:triangle}(iii)).
 
 \bookroom{17\baselineskip}
 \Cref{sets:fig:triangle} shows a triangle and, for contrast, three points
@@ -785,20 +817,25 @@ $(1,2)$ and $(3,0)$. Right
 \end{enumerate}
 \end{example}
 
-\pagelabel{sets:par:vertices}%
-\emph{The vertices are determined by the set.} \Cref{sets:def:simplex}
-starts from a list of points, and calls these points \emph{the} vertices
-of the set $C=\conv\{x_0,\dots,x_d\}$. Could another list of affinely
-independent points have the same hull $C$? Then ``the vertices of $C$''
-would depend on the list chosen, and perhaps the number $d$ as well. We
-show that this cannot happen: the vertices can be recognized from the set
-$C$ alone, as the points of $C$ that are never between two other points
-of $C$.
+\Cref{sets:def:simplex} starts from a list of points, and calls these
+points \emph{the} vertices of the set $C=\conv\{x_0,\dots,x_d\}$. Could
+another list of affinely independent points have the same hull $C$? Then
+``the vertices of $C$'' would depend on the list chosen, and perhaps the
+number $d$ as well. This cannot happen, because the vertices can be
+recognized from the set $C$ alone. Say that a point $x$ is \emph{strictly
+inside a segment of $C$} if $x=(1-t)u+tv$ with $u\ne v$ in $C$ and
+$0<t<1$.
 
-Say that a point $x$ is \emph{strictly inside a segment of $C$} if
-$x=(1-t)u+tv$ with $u\ne v$ in $C$ and $0<t<1$. In the triangle of
-\cref{sets:fig:triangle}, the point $x=(2,1)$ is strictly inside a
-segment, the green one:
+\begin{proposition*}[The vertices are determined by the set]
+\pagelabel{sets:par:vertices}
+Let $C$ be a simplex. The vertices of $C$ are the points of $C$ that are
+not strictly inside a segment of $C$. Therefore two lists of affinely
+independent points with the same hull $C$ consist of the same points, up
+to the order.
+\end{proposition*}
+
+In the triangle of \cref{sets:fig:triangle}, the point $x=(2,1)$ is
+strictly inside a segment, the green one:
 \[
   (2,1)=\tfrac12(1,2)+\tfrac12(3,0).
 \]
@@ -810,11 +847,10 @@ not strictly inside a segment. Suppose $(0,0)=(1-t)u+tv$ with $u,v$ in the
 triangle and $0<t<1$; then $(1-t)u_1+tv_1=0$ and $(1-t)u_2+tv_2=0$. The
 points of the triangle have non-negative coordinates, and $1-t$ and $t$
 are positive; therefore the four coordinates $u_1,v_1,u_2,v_2$ are $0$,
-and $u=v$.
+and $u=v$. The proof does the same for every simplex.
 
-The two steps below do the same for every simplex. Together they show that
-the vertices of $C$ are exactly the points of $C$ that are not strictly
-inside a segment of $C$.
+\begin{proof}
+Let $x_0,\dots,x_d$ be affinely independent points with the hull $C$.
 
 \emph{Step 1: a vertex is not strictly inside a segment.} Let
 $x_j=(1-t)u+tv$ with $u,v\in C$ and $0<t<1$; we show $u=v$. Let
@@ -840,9 +876,14 @@ $\lambda_q+\eps$; the weights of $v$ are those of $x$, except
 $\lambda_p+\eps$ and $\lambda_q-\eps\ge0$. In both cases the sum is still
 $1$, so $u,v\in C$. As $x_p\ne x_q$, $u\ne v$; and $x=\frac12u+\frac12v$.
 
-Therefore two lists of affinely independent points with the same hull $C$
-consist of the same points, up to the order, and $d$ is their number minus
-one. (The points that are not strictly inside a segment of the set are
+\emph{Conclusion.} By the two steps, $x_0,\dots,x_d$ are the points of $C$
+that are not strictly inside a segment of $C$. This description uses the
+set $C$ only; therefore another list of affinely independent points with
+the hull $C$ consists of the same points.
+\end{proof}
+
+So the number $d$ also depends on the set $C$ only: $d+1$ is the number of
+vertices. (The points that are not strictly inside a segment of the set are
 studied in \cref{separation:sec:extreme}, for every convex set.)
 
 \emph{The probability simplex.} The set $\simplex k$ of
@@ -1447,10 +1488,50 @@ $x=\sum_{i=1}^k\lambda_ix_i$. So $x$ is a convex combination of
 $k\le n+1$ points of $S$.
 \end{proof}
 
+The proof gives more than the number of points: the points $x_1,\dots,x_k$
+that it finds are affinely independent. So the simplices are the pieces
+from which every convex hull is built.
+
+\begin{proposition*}[A convex hull is a union of simplices]
+\pagelabel{sets:par:union-simplices}
+Let $S\subset\R^n$. The set $\conv S$ is the union of all the simplices
+whose vertices are points of $S$.
+\end{proposition*}
+
+\begin{proof}
+Let $C$ be a simplex with vertices in $S$. Every point of $C$ is a convex
+combination of these vertices; therefore, by
+\cref{sets:prop:hull-combinations}, $C\subset\conv S$.
+
+Conversely, let $x\in\conv S$. In Step~2 above,
+\cref{sets:thm:conic-caratheodory} gives vectors
+$(x_1,1),\dots,(x_k,1)$ that are linearly independent, with
+$x_1,\dots,x_k\in S$, and by Step~3 the point $x$ is in
+$\conv\{x_1,\dots,x_k\}$. We show that $x_1,\dots,x_k$ are affinely
+independent, that is, that $x_2-x_1,\dots,x_k-x_1$ are linearly
+independent. Suppose $\sum_{i=2}^kc_i(x_i-x_1)=0$, and put
+$c_1=-\sum_{i=2}^kc_i$. Then $\sum_{i=1}^kc_ix_i=0$ and
+$\sum_{i=1}^kc_i=0$, that is, $\sum_{i=1}^kc_i\,(x_i,1)=0$. As these
+vectors are linearly independent, $c_i=0$ for every $i$. Therefore
+$\conv\{x_1,\dots,x_k\}$ is a simplex with vertices in $S$, and it
+contains $x$.
+\end{proof}
+
+Simplices play here a part similar to that of bases in linear algebra, with
+one difference. Inside one simplex the weights of a point are unique, like
+the coordinates of a vector in a basis; they are called the
+\emph{barycentric coordinates} of the point. But the simplices of the
+proposition overlap, and a point of $\conv S$ can be in several of them,
+with different weights in each: \cref{sets:ex:cara-reduction} finds a point
+of a square in two triangles, with the weights $0.3,0.4,0.3$ in one and
+$0.6,0.1,0.3$ in the other.
+
 \bookroom{16\baselineskip}
-In the plane the theorem says that the hull of a set $S$ is the union of
-the triangles (and segments, and points) with corners in $S$.
-\Cref{sets:fig:caratheodory} shows this for seven points.
+In the plane, $\conv S$ is the union of the triangles, segments and points
+with corners in $S$. A square is the union of two triangles. A disc is the union of the
+triangles with their corners on its circle, and infinitely many are needed.
+\Cref{sets:fig:caratheodory} shows seven points, with one triangle that
+contains a given point $x$ of the hull.
 
 \begin{figure}[H]
 \centering
@@ -1900,11 +1981,18 @@ of $(0.2,0.3,0.5)$ are $(0.3,0.5)$. Item (iii) of the lemma says that the
 coordinates $c=\Psi(y)$ are an affine, hence continuous, function of the
 point $y$; this is what the proof of \cref{sets:thm:ri-nonempty} needs.
 
-\emph{A $d$-simplex has dimension $d$.} Let $C$ be the simplex with
-vertices $x_0,\dots,x_d$. By \cref{sets:prop:affine-hull}(iii),
+\begin{proposition*}[Dimension of a simplex]
+\pagelabel{sets:par:simplex-dimension}
+A $d$-simplex has dimension $d$.
+\end{proposition*}
+
+\begin{proof}
+Let $C$ be the simplex with vertices $x_0,\dots,x_d$. By \cref{sets:prop:affine-hull}(iii),
 $\aff C=\aff\{x_0,\dots,x_d\}$, and by \cref{sets:prop:affine-hull}(i)
 the direction of this affine subspace is the span of the $d$ linearly
-independent vectors $x_1-x_0,\dots,x_d-x_0$.
+independent vectors $x_1-x_0,\dots,x_d-x_0$, a vector space of dimension
+$d$.
+\end{proof}
 
 \bookroom{11\baselineskip}
 % =====================================================================
