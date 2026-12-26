@@ -246,6 +246,9 @@ for k in range(1, 1001):
 for k in range(1, 1000):
     assert abs(ts[k + 1] ** 2 - ts[k + 1] - ts[k] ** 2) < 1e-6
     assert ts[k] >= (k + 1) / 2
+# the ratio of the bounds 2LR^2/(k+1)^2 and LR^2/(2 t_k^2) is largest at k = 4
+ratio_t = [4 * ts[k] ** 2 / (k + 1) ** 2 for k in range(1, 1001)]
+assert ratio_t.index(max(ratio_t)) == 3 and round(ratio_t[3], 2) == 1.21
 mac["descentTtwo"] = "%.3f" % ts[2]
 mac["descentTthree"] = "%.3f" % ts[3]
 mac["descentTfour"] = "%.3f" % ts[4]
@@ -394,9 +397,9 @@ assert lam_p / 2 * xk ** 2 <= 1 / (2 * k_p)
 fa = lambda y: np.logaddexp(0, y) + y * y / 10
 xa_ = 2.5
 ga_ = 1 / (1 + np.exp(-xa_)) + xa_ / 5
-mac["descentArmF"] = "%.3f" % fa(xa_)
-mac["descentArmG"] = "%.3f" % ga_
-mac["descentArmGsq"] = "%.3f" % ga_ ** 2
+mac["descentArmF"] = "%.4f" % fa(xa_)
+mac["descentArmG"] = "%.5f" % ga_
+mac["descentArmGsq"] = "%.4f" % ga_ ** 2
 accepted = None
 for eta_, name in ((6.0, "A"), (3.0, "B"), (1.5, "C")):
     lhs = fa(xa_ - eta_ * ga_)

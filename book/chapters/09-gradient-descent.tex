@@ -150,7 +150,7 @@ is made, and positive unless $\nabla f(x)=0$.
   \node[font=\small, anchor=north] at (axis cs:2.5,-0.08) {$x$};
   \node[font=\small, anchor=north] at (axis cs:-0.66476,-0.08)
     {$x-\frac1L f'(x)$};
-  \node[bookaccent, font=\small, anchor=north west] at (axis cs:3.45,3.9)
+  \node[bookaccent, font=\small, anchor=south] at (axis cs:-2.55,0.72)
     {$f$};
   \node[bookpitfall, font=\small, anchor=south west] at (axis cs:-3.55,2.95)
     {$M_x$};
@@ -445,7 +445,8 @@ of part~(ii).
     at (axis cs:-0.22,3.3) {saddle point};
   \node[bookdef, font=\small, anchor=west] at (axis cs:0.12,0.02)
     {minimizer};
-  \node[font=\small, anchor=north west] at (axis cs:0.22,2.98) {$x_3$};
+  \node[font=\small, anchor=north] at (axis cs:0.55,3.02) {$x_2$};
+  \node[font=\small, anchor=north] at (axis cs:0.28,2.98) {$x_3$};
   \node[font=\small, anchor=west] at (axis cs:0.08,1.92) {$x_7$};
 \end{axis}
 \end{tikzpicture}\hfill
@@ -858,9 +859,9 @@ iterates.
     \fill \p circle (0.22pt);
   \fill[bookdef] (xs) circle (0.25pt);
   \node[above left, font=\small] at (-0.005,0) {$x_0$};
-  \node[above, font=\small] at (0.3333,0.005) {$x_1$};
+  \node[above left, font=\small] at (0.338,0) {$x_1$};
   \node[below left, font=\small] at (0.428,-0.118) {$x_2$};
-  \node[right, font=\small] at (0.53,-0.172) {$x_3$};
+  \node[font=\small] at (0.568,-0.232) {$x_3$};
   \node[below right, font=\small, bookdef] at (0.67,-0.335) {$\xs$};
 \end{tikzpicture}
 \caption{The run of \cref{descent:ex:hand}: the iterates $x_0,\dots,x_3$
@@ -1121,7 +1122,8 @@ $m=1$, $L=3$, $\xs=(\frac23,-\frac13)$ and $\fs=-\frac13$. At
 $x=(0,0)$: $\norm{x-\xs}=\frac{\sqrt5}3\approx0.745$,
 $\norm{\nabla f(x)}=\norm{(-1,0)}=1$ and $f(x)-\fs=\frac13$.
 \begin{itemize}
-  \item (i) $1\cdot0.745\le1\le3\cdot0.745=2.236$;
+  \item (i) $1\cdot\frac{\sqrt5}3\approx0.745\le1\le
+        3\cdot\frac{\sqrt5}3=\sqrt5\approx2.236$;
   \item (ii) $\frac12\cdot\frac59\approx0.278\le\frac13\le
         \frac32\cdot\frac59\approx0.833$;
   \item (iii) $1\ge2\cdot1\cdot\frac13\approx0.667$.
@@ -1295,7 +1297,7 @@ the step size.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=11.5cm, height=5.6cm, xmin=0, xmax=0.245, ymin=0,
+\begin{axis}[width=11.5cm, height=5cm, xmin=0, xmax=0.245, ymin=0,
     ymax=1.3, xlabel={$\eta$}, tick label style={font=\scriptsize},
     label style={font=\small},
     xtick={0,0.1111,0.2,0.2222},
@@ -1326,7 +1328,9 @@ the step size.
 \end{tikzpicture}
 \caption{The factor $r(\eta)$ of \cref{descent:thm:strong} for $m=1$
 and $L=9$ (blue): the larger of $\abs{1-\eta m}$ (green, dashed) and
-$\abs{1-\eta L}$ (orange, dashed). It equals $\frac89\approx0.889$ at
+$\abs{1-\eta L}$ (orange, dashed). Up to $\eta=\frac2{m+L}$ the green
+line lies under the blue one, and after it the orange line does. The
+factor $r(\eta)$ equals $\frac89\approx0.889$ at
 $\eta=\frac1L$, is smallest at $\eta=\frac2{m+L}=0.2$, where it equals
 $\frac{L-m}{L+m}=0.8$, and reaches $1$ at $\eta=\frac2L$.}
 \label{descent:fig:factor}
@@ -1398,7 +1402,8 @@ choices of $\eta$.
         $\norm{x_k}=(\frac45)^kR$ exactly: after $10$ steps the
         distance is $\descentQuadBtenNorm$.
   \item $\eta=0.23>\frac2L\approx\descentQuadTwoOverL$: the factors are
-        $0.77$ and $\descentQuadCfact$. The second coordinate grows:
+        $0.77$ and $\descentQuadCfact$. The second coordinate grows in
+        absolute value:
         $x_{30,2}=(\descentQuadCfact)^{30}\approx\descentQuadCthirty$,
         and $f(x_{30})\approx\descentQuadCthirtyF$, more than
         $f(x_0)$. This is the pitfall ``Step sizes above $\frac2L$''
@@ -1450,7 +1455,8 @@ of the gradient method from $x_0=(9,1)$. With $\eta=\frac1L=\frac19$
 (green) the iterates reach the first axis in one step and then move
 along it. With $\eta=\frac2{m+L}=\frac15$ (orange) they zigzag across
 the axis and approach the minimizer $(0,0)$ faster. With
-$\eta=0.23>\frac2L$ (red) the second coordinate grows at each step.}
+$\eta=0.23>\frac2L$ (red) the second coordinate grows in absolute value
+at each step.}
 \label{descent:fig:paths}
 \end{figure}
 
@@ -1584,9 +1590,9 @@ function of one variable.
   \addplot[gray, densely dotted] coordinates {(2.2222,-0.6)
     (2.2222,4.3)};
   \addplot[only marks, mark=x, mark size=3.2pt, bookpitfall, thick]
-    coordinates {(6,3.65647) (3,0.47108)};
+    coordinates {(6,3.65639) (3,0.47108)};
   \addplot[only marks, mark=*, mark size=2pt, bookdef]
-    coordinates {(1.5,0.90482)};
+    coordinates {(1.5,0.90473)};
   \node[bookaccent, font=\small, anchor=south east]
     at (axis cs:5.5,2.95) {$f(x-\eta f'(x))$};
   \node[bookpitfall, font=\small, anchor=south west]
@@ -2321,8 +2327,9 @@ gradient method, $\eta=\frac1L$ & $\descentWorstGd$ &
 The conjugate gradient method attains \eqref{descent:eq:lower-run}:
 \cref{descent:thm:cg-finite} shows that its iterate $x_k$ minimizes
 $f$ over the set of all points that a first-order method can reach
-after $k$ gradients. The gradient method is ten times above the lower
-bound, the accelerated method three times. After $50$ steps none of
+after $k$ gradients. The gap of the gradient method is about ten times the lower
+bound \eqref{descent:eq:lower-run}, that of the accelerated method about
+three times. After $50$ steps none of
 the three methods has brought the squared distance to the minimizer
 below a quarter of its initial value.
 \end{example}
@@ -2576,9 +2583,9 @@ bound on the function of the theorem, for a larger condition number.
 \centering
 \begin{tikzpicture}
 \begin{semilogyaxis}[width=11.5cm, height=6.4cm, xmin=0, xmax=60,
-    ymin=1e-11, ymax=30, xlabel={$k$},
+    ymin=1e-14, ymax=30, xlabel={$k$},
     tick label style={font=\scriptsize}, label style={font=\small},
-    ytick={1e-10,1e-8,1e-6,1e-4,1e-2,1},
+    ytick={1e-12,1e-9,1e-6,1e-3,1},
     legend pos=south west, legend cell align=left,
     legend style={font=\small, draw=none, fill=none}]
   \addplot[bookaccent, very thick]
@@ -2598,7 +2605,7 @@ bound on the function of the theorem, for a larger condition number.
   \addplot[bookexample, thick, dashed, forget plot]
     table[x=k, y=bacc] {figures/descent-chain.dat};
   \addplot[gray, densely dotted, forget plot] coordinates
-    {(50,1e-11) (50,30)};
+    {(50,1e-14) (50,30)};
 \end{semilogyaxis}
 \end{tikzpicture}
 \caption{The function of \cref{descent:thm:lower-strong} with $m=1$,
@@ -2716,7 +2723,7 @@ whose coefficients add up to $1$, so $y_{k+1}\in S_k$.
   \begin{scope}
     \clip (-0.35,-0.75) rectangle (6.9,2.05);
     % level sets: semi-axes a, a/2; through x_k and y_{k+1}
-    \foreach \a in {1.3,2.5,3.7117,4.9396,6.8}
+    \foreach \a in {0.9,1.9,3.7117,4.9396,6.8}
       \draw[bookaccent!40] (0,0) ellipse ({\a} and {\a/2});
   \end{scope}
   \draw[->, black!60, thick] (6,1.6) -- (4.63,0.915);
@@ -2730,12 +2737,12 @@ whose coefficients add up to $1$, so $y_{k+1}\in S_k$.
   \fill[bookpitfall] (3.45,0) circle (1pt);
   \fill[bookdef] (0,0) circle (1.2pt);
   \node[font=\small, anchor=west] at (6.05,1.62) {$x_{k-1}$};
-  \node[font=\small, anchor=north west] at (4.6,0.9) {$x_k$};
-  \node[font=\small, bookexample, anchor=south east] at (3.62,0.43)
+  \node[font=\small, anchor=west] at (4.72,0.74) {$x_k$};
+  \node[font=\small, bookexample, anchor=east] at (3.5,0.5)
     {$y_{k+1}$};
-  \node[font=\small, bookexample, anchor=north east] at (2.72,-0.03)
+  \node[font=\small, bookexample, anchor=south east] at (2.74,0.02)
     {$x_{k+1}$};
-  \node[font=\small, bookpitfall, anchor=north] at (3.75,-0.05)
+  \node[font=\small, bookpitfall, anchor=north east] at (3.62,-0.04)
     {$x_k-\frac1L\nabla f(x_k)$};
   \node[font=\small, bookdef, anchor=north west] at (0.02,-0.02) {$\xs$};
 \end{tikzpicture}
@@ -3009,12 +3016,10 @@ the accelerated method.
     legend pos=north east, legend cell align=left,
     legend style={font=\small, draw=none, fill=none}]
   \addplot[gray, forget plot] coordinates {(0,0) (40,0)};
-  \addplot[bookaccent, thick, mark=*, mark size=0.9pt,
-    restrict x to domain=0:12]
-    table[x=k, y=x1] {figures/descent-paths-a.dat};
+  % x_{k,1} = 9 (8/9)^k, one mark for each k
+  \addplot[bookaccent, thick, mark=*, mark size=0.9pt, domain=0:40,
+    samples=41] {9*(8/9)^x};
   \addlegendentry{gradient}
-  \addplot[bookaccent, thick, domain=12:40, samples=29, forget plot]
-    {9*(8/9)^x};
   \addplot[bookexample, thick, mark=*, mark size=0.9pt]
     table[x=k, y=x1] {figures/descent-paths-acc.dat};
   \addlegendentry{accelerated}
@@ -3535,13 +3540,13 @@ $d_0\tp Qd_1=(1,0)\cdot(0,-\frac34)=0$
 \begin{tikzpicture}[scale=6.0, >=Stealth]
   \coordinate (xs) at (0.66667,-0.33333);
   \begin{scope}
-    \clip (-0.14,-0.62) rectangle (1.06,0.2);
+    \clip (-0.14,-0.51) rectangle (1.06,0.2);
     \foreach \c in {0.33333,0.08333}
       \draw[bookaccent!55, rotate around={-45:(xs)}] (xs)
         ellipse ({sqrt(2*\c)} and {sqrt(2*\c/3)});
   \end{scope}
   \draw[->, gray] (-0.14,0) -- (1.1,0) node[right, black] {$x_1$};
-  \draw[->, gray] (0,-0.62) -- (0,0.23) node[above, black] {$x_2$};
+  \draw[->, gray] (0,-0.51) -- (0,0.23) node[above, black] {$x_2$};
   \draw[bookpitfall, thick, ->] (0,0.012) -- (0.3333,0.012);
   \draw[bookpitfall, thick, ->] (0.3333,0.012) -- (0.4444,-0.1111);
   \draw[bookpitfall, thick, ->] (0.4444,-0.1111) -- (0.5185,-0.1852);
@@ -3565,9 +3570,10 @@ $d_0\tp Qd_1=(1,0)\cdot(0,-\frac34)=0$
 (green) reaches the minimizer in two steps; the gradient method with
 $\eta=\frac1L$ (red, the run of \cref{descent:fig:hand}) does not.
 The two blue ellipses are the level sets of $f$ through $x_0$ and
-through $x_1$. At $x_1$ the direction $-g_1$ of steepest descent
-(orange) does not point to the minimizer; the conjugate direction
-$d_1=-g_1+\frac14d_0$ does.}
+through $x_1$. The green arrows are the steps $\tau_0d_0=\frac12d_0$ and
+$\tau_1d_1=\frac23d_1$; the orange arrow is $\frac23(-g_1)$. At $x_1$ the
+direction $-g_1$ of steepest descent (orange) does not point to the
+minimizer; the conjugate direction $d_1=-g_1+\frac14d_0$ does.}
 \label{descent:fig:cg-hand}
 \end{figure}
 
