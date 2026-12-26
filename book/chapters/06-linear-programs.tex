@@ -35,8 +35,9 @@ You will learn:
         states of a primal--dual pair, and complementary slackness;
   \item one step of the simplex method (reduced costs, ratio test), and
         why the method stops;
-  \item dual solutions as \emph{shadow prices}: the rate at which the
-        optimal value changes with the right-hand sides;
+  \item dual solutions as \emph{shadow prices}: bounds on the change of
+        the optimal value with the right-hand sides, and its exact rate
+        near a non-degenerate solution;
   \item the minimax theorem for matrix games, as a consequence of
         strong duality.
 \end{itemize}
@@ -335,7 +336,7 @@ solution, with infinitely many, and without feasible point.
   \node[bookaccent] at (-1.3,-0.6) {$S$};
   \node[black!60, font=\small, anchor=south east] at (-1.2,1.2) {$0$};
   \node[black!60, font=\small, anchor=south east] at (-0.2,2.2) {$-2$};
-  \node[black!60, font=\small, anchor=south east] at (0.8,3.2) {$-4$};
+  \node[black!60, font=\small, anchor=south east] at (0.95,3.2) {$-4$};
   \node[black!60, font=\small, anchor=south east] at (1.8,4.2) {$-6$};
 \end{tikzpicture}
 \hfill
@@ -350,7 +351,7 @@ solution, with infinitely many, and without feasible point.
   \draw[black!60, densely dashed] (-3.3,-2.3) -- (2.7,3.7);
   \draw[bookpitfall, line width=2pt] (-3.8,-1.8) -- (3.1,5.1);
   \draw[->, bookdef, very thick] (2.5,1.8) -- (1.4,2.9);
-  \node[bookaccent] at (3.75,3.15) {$S$};
+  \node[bookaccent] at (3.6,4.65) {$S$};
   \node[black!60, font=\small, anchor=south west] at (3.25,3.25) {$0$};
   \node[black!60, font=\small, anchor=south west] at (2.65,3.65)
     {$-1$};
@@ -790,7 +791,7 @@ example, a triangle in $\R^3$, which the next example computes.
     {$+\frac14\delta$};
   \node[bookdef, font=\small, anchor=south] at (0.47,-0.07)
     {$-\frac14\delta$};
-  \node[bookaccent] at (-0.06,0.55) {$P$};
+  \node[bookaccent] at (0.2,0.58) {$P$};
 \end{tikzpicture}
 \caption{\Cref{linear:ex:triangle}. The feasible set $P$ of
 $x_1+x_2+x_3=1$, $x\ge0$ is the blue triangle. The three red corners
@@ -978,7 +979,7 @@ read with the complementary sets of indices.
   \clip (-2.6,-1.3) rectangle (10.1,9.0);
   \fill[bookaccent!22] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3) -- cycle;
   \draw[->, black!50] (-0.6,0) -- (8.6,0) node[below] {$x_1$};
-  \draw[->, black!50] (0,-0.8) -- (0,8.8) node[left] {$x_2$};
+  \draw[->, black!50] (0,-0.8) -- (0,8.8) node[right] {$x_2$};
   \draw[bookdef, thick] (-0.3,8.6) -- (4.4,-0.8);
   \draw[bookexample, thick] (-0.3,3.65) -- (8.2,-0.6);
   \draw[bookkey, line width=1.1pt] (-0.3,3) -- (5.2,3);
@@ -998,7 +999,7 @@ read with the complementary sets of indices.
   \node[font=\small, anchor=north west] at (0.1,2.5)
     {$\{x_1,x_2,s_1\}$};
   \draw[black!45, thin] (0.9,2.45) -- (0.98,2.88);
-  \node[font=\small, anchor=east] at (-0.1,2.7) {$\{x_2,s_1,s_2\}$};
+  \node[font=\small, anchor=east] at (-0.1,2.3) {$\{x_2,s_1,s_2\}$};
   \node[font=\small, anchor=south west] at (2.62,3.1)
     {$\{x_1,x_2,s_2\}$};
   \node[font=\small, anchor=west] at (0.15,8.0) {$\{x_2,s_2,s_3\}$};
@@ -1234,9 +1235,9 @@ one corner of the production polygon.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[scale=0.95]
-  \clip (-1.0,-0.9) rectangle (7.6,4.3);
+  \clip (-1.0,-0.9) rectangle (8.4,4.3);
   \fill[bookaccent!22] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3) -- cycle;
-  \draw[->, black!50] (-0.6,0) -- (7.3,0) node[below left] {$x_1$};
+  \draw[->, black!50] (-0.6,0) -- (8.1,0) node[below left] {$x_1$};
   \draw[->, black!50] (0,-0.6) -- (0,4.2) node[below left] {$x_2$};
   \draw[bookdef, thick] (1.9,4.2) -- (4.3,-0.6);
   \draw[bookexample, thick] (-0.6,3.8) -- (7.0,0);
@@ -1638,8 +1639,9 @@ production problem.
   \draw[->, black!50] (0,-0.6) -- (0,4.4) node[left] {$x_2$};
   \draw[bookaccent, very thick] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3)
     -- cycle;
-  \draw[bookpitfall, thick] (8.4,4.7) -- (3,2) -- (4.35,4.7);
-  \draw[->, bookdef, very thick, densely dashed] (3,2) -- (5,3);
+  \draw[bookpitfall, thick] (8.4,4.7) -- (5,3);
+  \draw[bookpitfall, thick] (3.5,3) -- (4.35,4.7);
+  \draw[->, bookdef, very thick, densely dashed] (4,2.5) -- (5,3);
   \draw[->, bookexample, very thick, densely dashed] (5,3) -- (5.5,4);
   \draw[->, bookdef, very thick] (3,2) -- (4,2.5);
   \draw[->, bookexample, very thick] (3,2) -- (3.5,3);
@@ -1653,7 +1655,7 @@ production problem.
     {$g_2$};
   \node[bookdef, font=\small, anchor=north west] at (4.7,2.85)
     {$2g_1$};
-  \node[bookexample, font=\small, anchor=north west] at (5.45,3.15)
+  \node[bookexample, font=\small, anchor=north west] at (5.28,3.12)
     {$1\,g_2$};
   \node[bookpitfall, font=\small, anchor=south east] at (4.45,3.25)
     {$-c$};
@@ -1665,10 +1667,10 @@ $g_2=(1,2)$ (solid orange arrow) of the two active constraints generate
 the normal cone of $P$ at $\bar x$, the light red wedge drawn from
 $\bar x$. The vector
 $-c=(5,4)$ (red arrow) lies in the wedge: it is the sum of $2g_1$
-(dashed green arrow, from $\bar x$) and $1\,g_2$ (dashed orange arrow,
-drawn from the tip of $2g_1$). The coefficients $2$ and $1$ are the
-multipliers $\bar\lambda_1$ and $\bar\lambda_2$ of the dual solution; the
-three others are $0$.}
+(green arrow from $\bar x$, dashed beyond the tip of $g_1$) and $1\,g_2$
+(dashed orange arrow, drawn from the tip of $2g_1$). The coefficients
+$2$ and $1$ are the multipliers $\bar\lambda_1$ and $\bar\lambda_2$ of the
+dual solution; the three others are $0$.}
 \label{linear:fig:multipliers}
 \end{figure}
 
@@ -2736,7 +2738,7 @@ feasible.
   \draw[bookkey, line width=1.1pt] (-0.6,3) -- (5.0,3);
   \draw[bookaccent, thick] (0,0) -- (4,0) -- (3,2) -- (1,3) -- (0,3)
     -- cycle;
-  \draw[bookdef, densely dashed, thick] (3,2) -- (-0.2,8.4);
+  \draw[bookdef, densely dashed, thick] (3,2) -- (0,8);
   \draw[->, bookpitfall, line width=1.6pt] (4,0) -- (3.04,1.92);
   \fill[bookpitfall] (4,0) circle (2.2pt);
   \fill[bookpitfall] (3,2) circle (2.2pt);
@@ -2832,12 +2834,38 @@ stops.
 
 Here one step of length zero was enough. In general a run of such
 steps can come back to a basis already met, and then repeats for ever:
-this is called \emph{cycling}. The rest of this paragraph is quoted,
-not proved in this book. Gallier--Quaintance (\S10.2) describe
-cycling as rare in practice, but it does occur: their Problem~10.3
-gives an example due to E.~M.~L.~Beale, which has seven unknowns once
-written in standard form. They state that suitable rules for the
-choice of $k$ and $\ell$ exclude cycling, for instance \emph{Bland's
+this is called \emph{cycling}. Here is an example due to
+E.~M.~L.~Beale: minimize
+$-\frac34x_1+150x_2-\frac1{50}x_3+6x_4$ subject to $x\ge0$ and
+\[
+  \tfrac14x_1-60x_2-\tfrac1{25}x_3+9x_4\le0,\qquad
+  \tfrac12x_1-90x_2-\tfrac1{50}x_3+3x_4\le0,\qquad x_3\le1 .
+\]
+In standard form, with slacks $s_1,s_2,s_3$, it has the seven unknowns
+$(x_1,x_2,x_3,x_4,s_1,s_2,s_3)$. Start from the basis of the slacks, let
+the most negative reduced cost enter and, when several ratios attain the
+minimum, let the variable that comes first in this list leave. The bases
+are
+\begin{align*}
+  &\{s_1,s_2,s_3\}\to\{x_1,s_2,s_3\}\to\{x_1,x_2,s_3\}
+  \to\{x_2,x_3,s_3\}\\
+  &\qquad\to\{x_3,x_4,s_3\}\to\{x_4,s_1,s_3\}\to\{s_1,s_2,s_3\} :
+\end{align*}
+after six steps, all of length zero at the corner $x=(0,0,0,0)$, the first
+basis is back (computed with exact fractions). Yet the program has an
+optimal solution, $x=(\frac1{25},0,1,0)$, of cost
+$-\frac3{100}-\frac1{50}=-\frac1{20}$: the multipliers
+$\nu=(0,\frac32,\frac1{20})$ have the same value $-\nu_3=-\frac1{20}$ and
+are dual feasible, since the coordinates of $A\tp\nu+c$ are
+$(0,15,0,\frac{21}2,0,\frac32,\frac1{20})$. The example is Problem~10.3
+of Gallier--Quaintance, where the coefficient $\frac12$ is printed
+$\frac14$; with $\frac14$ the program is unbounded, because the points
+$(240t,t,0,0)$, $t\ge0$, are feasible with cost $-180t+150t=-30t$.
+
+The rest of this paragraph is quoted, not proved in this book.
+Gallier--Quaintance (\S10.2) describe cycling as rare in practice.
+They state that suitable rules for the choice of $k$ and $\ell$ exclude
+cycling, for instance \emph{Bland's
 rule}: among the indices $k$ with $r_k<0$ choose the smallest, and
 among the indices $\ell$ that attain the minimum of the ratio test
 choose the smallest. With such a rule the simplex method, started from
@@ -2847,6 +2875,7 @@ to V.~Chv\'atal, \emph{Linear Programming} (1983), Chapter~3
 (pp.~37--38 for Bland's rule).
 \end{pitfall}
 
+\bookroom{2cm}
 \begin{remark}[Where the first basis comes from]
 \label{linear:rem:phase-one}
 For a program (S) of \cref{linear:prop:forms}(ii) with $h\ge0$, the
@@ -2883,8 +2912,8 @@ basis of phase one.
 In practice the number of changes of basis is far below the bound of
 \cref{linear:thm:simplex}: it is typically proportional to $q$. But V.~Klee
 and G.~J.~Minty (1972) found programs with $N$ unknowns $x_j\ge0$ and $N$
-other inequality constraints that take $2^N-1$ steps when the index $k$ of the most
-negative reduced cost enters. Both facts are quoted from
+other inequality constraints that take $2^N-1$ steps when the index $k$
+of the most negative reduced cost enters. Both facts are quoted from
 Gallier--Quaintance, \S10.5, not proved here. The methods of
 \cref{ch:interior} compute an approximate solution, and their number of
 steps has a proved bound; \cref{interior:rem:klee-minty} compares the two

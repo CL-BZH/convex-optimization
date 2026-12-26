@@ -316,6 +316,54 @@ for l in ((2, 1, 0, 0, 0, 0), (1, 0, 0, 3, 0, 0), (1.5, 0.5, 0, 1.5, 0, 0)):
     l = np.array(l, float)
     assert np.allclose(Gdg.T @ l + c, 0) and np.isclose(-hdg @ l, -23)
 
+# cycling (Beale): most negative reduced cost enters, and among the indices
+# that attain the smallest ratio the smallest leaves; exact fractions
+def solve_exact(M, v):
+    """Solution of the square system M x = v (Gauss-Jordan, Fractions)."""
+    m = len(M)
+    T = [[Fraction(t) for t in row] + [Fraction(w)] for row, w in zip(M, v)]
+    for j in range(m):
+        i = next(i for i in range(j, m) if T[i][j] != 0)
+        T[j], T[i] = T[i], T[j]
+        T[j] = [t / T[j][j] for t in T[j]]
+        for i in range(m):
+            if i != j:
+                T[i] = [s - T[i][j] * t for s, t in zip(T[i], T[j])]
+    return [row[-1] for row in T]
+
+
+F = Fraction
+Abe = [[F(1, 4), -60, F(-1, 25), 9, 1, 0, 0],
+       [F(1, 2), -90, F(-1, 50), 3, 0, 1, 0],
+       [0, 0, 1, 0, 0, 0, 1]]
+bbe = [0, 0, 1]
+cbe = [F(-3, 4), 150, F(-1, 50), 6, 0, 0, 0]
+B, path = [4, 5, 6], [(4, 5, 6)]
+for _ in range(6):
+    AB = [[row[j] for j in B] for row in Abe]
+    xB = solve_exact(AB, bbe)
+    nu = solve_exact([list(col) for col in zip(*AB)], [-cbe[j] for j in B])
+    r = [cbe[j] + sum(Abe[i][j] * nu[i] for i in range(3)) for j in range(7)]
+    k = r.index(min(r))
+    assert r[k] < 0
+    al = solve_exact(AB, [row[k] for row in Abe])
+    t, leave = min((xB[i] / al[i], B[i]) for i in range(3) if al[i] > 0)
+    assert t == 0
+    B = sorted([j for j in B if j != leave] + [k])
+    path.append(tuple(B))
+assert path == [(4, 5, 6), (0, 5, 6), (0, 1, 6), (1, 2, 6), (2, 3, 6),
+                (3, 4, 6), (4, 5, 6)]
+# its optimal solution (1/25, 0, 1, 0), slack s1 = 3/100, and the certificate
+xbe = [F(1, 25), 0, 1, 0, F(3, 100), 0, 0]
+nube = [0, F(3, 2), F(1, 20)]
+assert [sum(a * x for a, x in zip(row, xbe)) for row in Abe] == bbe
+assert sum(a * x for a, x in zip(cbe, xbe)) == F(-1, 20) == -nube[2]
+assert [cbe[j] + sum(Abe[i][j] * nube[i] for i in range(3))
+        for j in range(7)] == [0, 15, 0, F(21, 2), 0, F(3, 2), F(1, 20)]
+# with 1/4 in the place of 1/2: the points (240 t, t, 0, 0), cost -30 t
+assert F(1, 4) * 240 - 60 == 0 and F(1, 4) * 240 - 90 == -30
+assert F(-3, 4) * 240 + 150 == -30
+
 # ---------------------------------------------------------------------
 # 5. The four possible states of a primal-dual pair
 # ---------------------------------------------------------------------
