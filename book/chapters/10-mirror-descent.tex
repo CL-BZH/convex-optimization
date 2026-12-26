@@ -184,16 +184,21 @@ $x_0=(3,1)$ with the constant step $\eta_i=\frac12$:
 and $f(x_4)=1+3=4$.
 After $k=4$ steps, $f^{\mathrm{best}}_4=\min\{6,4,5,3\}=3$ and
 $\bar x_4=\frac14\bigl((3,1)+(2.5,-0.5)+(2,1)+(1.5,-0.5)\bigr)
-=\frac14(9,1)=(2.25,0.25)$, with $f(\bar x_4)=2.25+0.75=3$. The path
-is drawn in \cref{mirror:fig:planar}.
+=\frac14(9,1)=(2.25,0.25)$, with $f(\bar x_4)=2.25+0.75=3$.
 \end{example}
+
+\bookroom{7.2cm}
+\Cref{mirror:fig:planar} draws this path among the level sets of $f$. The
+values computed in the example can be read there: $x_0$ is on the level set
+$f=6$, $x_1$ on $f=4$, $x_2$ on $f=5$, $x_3$ on $f=3$ and $x_4$ on $f=4$;
+the average $\bar x_4$ is on $f=3$.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[scale=1.5]
   % level sets |y1| + 3|y2| = c
   \begin{scope}
-  \clip (-0.45,-1.0) rectangle (3.45,1.22);
+  \clip (-0.3,-1.0) rectangle (3.45,1.22);
   \foreach \c in {3,4,5,6}
     \draw[black!35, thin] (\c,0) -- (0,\c/3) -- (-\c,0) -- (0,-\c/3)
       -- cycle;
@@ -273,10 +278,14 @@ the minimizer are
 \end{align*}
 where $\inner{x_1}{\xs}=\frac2{\sqrt{10}}(3\sqrt2+\sqrt2)
 =\frac{8\sqrt2}{\sqrt{10}}=\frac8{\sqrt5}$. The projection has brought
-the point closer to $\xs$ (\cref{mirror:fig:ball}). This is no
-accident: a projection on $X$ never increases the distance to a point
-of $X$, and the proof of \cref{mirror:lem:step} begins with this fact.
+the point closer to $\xs$.
 \end{example*}
+
+\bookroom{8cm}
+\Cref{mirror:fig:ball} shows this step. That the projection brings the
+point closer to $\xs$ is no accident: a projection on $X$ never increases
+the distance to a point of $X$, and the proof of \cref{mirror:lem:step}
+begins with this fact.
 
 \begin{figure}[H]
 \centering
@@ -307,12 +316,13 @@ of $X$, and the proof of \cref{mirror:lem:step} begins with this fact.
     at (1.44,1.44) {$\xs$};
   \node[font=\scriptsize, bookdef!70!black] at (0.6,1.3) {$X$};
 \end{tikzpicture}
-\caption{The projected step of the example above, in the disc $X$
-(green; its upper right part is drawn). From $x_0=(2,0)$ (black dot)
+\caption{The projected step of the example ``The projection on a ball, and
+a projected step'', in the disc $X$ (green; only a part of the disc is
+drawn). From $x_0=(2,0)$ (black dot)
 the step $-\eta_0g$ (blue arrow) ends at $(3,1)$ (blue circle),
-outside $X$; the projection (orange arrow) brings this point back,
-along the dashed segment that joins it to the centre, to $x_1$ (orange
-dot). The red dot is the minimizer $\xs=(\sqrt2,\sqrt2)$.}
+outside $X$; the projection (orange arrow) brings this point back to $x_1$
+(orange dot), along the segment that joins the point $(3,1)$ to the centre
+(dashed inside $X$). The red dot is the minimizer $\xs=(\sqrt2,\sqrt2)$.}
 \label{mirror:fig:ball}
 \end{figure}
 
@@ -407,8 +417,8 @@ rates of the Euclidean part of the chapter come from it.
     {$\norm{x_i-\xs}$};
 \end{tikzpicture}
 \caption{One step of \cref{mirror:ex:planar}, from $x_i=(3,1)$ with
-$g_i=(1,3)$ (orange arrow). The shaded half-plane
-$\inner{g_i}{y-x_i}\le0$, bounded by the green line, contains every
+$g_i=(1,3)$ (orange arrow, drawn at half its length). The shaded
+half-plane $\inner{g_i}{y-x_i}\le0$, bounded by the green line, contains every
 $y$ with $f(y)\le f(x_i)$, in particular $\xs$ (red). The grey circle
 has the centre $\xs$ and passes through $x_i$. The step
 $\eta=\frac12$ (blue arrow) ends inside the circle; the dashed
@@ -779,7 +789,7 @@ value is $f(-\frac\eta2)=\frac\eta2$ for every $k\ge3$.
   \draw[bookaccent, thick, -{Stealth[length=4pt]}]
     (axis cs:0.45,0.56) to[bend right=25] (axis cs:-0.45,0.56);
   \draw[bookaccent, thick, -{Stealth[length=4pt]}]
-    (axis cs:-0.45,0.44) to[bend right=25] (axis cs:0.45,0.44);
+    (axis cs:-0.41,0.48) to[bend right=25] (axis cs:0.41,0.48);
   \node[font=\scriptsize, bookaccent, anchor=west]
     at (axis cs:0.55,0.45) {$x_0=x_2=\dots$};
   \node[font=\scriptsize, bookaccent, anchor=east]
@@ -829,6 +839,10 @@ $f^{\mathrm{best}}_k\approx\mirRatesBestB$ and
 $f(\hat x_k)\approx\mirRatesAvgB$. The third run uses the step of
 \cref{mirror:prop:polyak}.
 \end{example}
+
+\bookroom{10.5cm}
+In \cref{mirror:fig:rates} each solid curve stays below the dashed curve of
+the same colour, its proved bound.
 
 \begin{figure}[H]
 \centering
@@ -1360,7 +1374,8 @@ logarithmic. Blue: the error of the
 weighted average $\tilde x_k$ (solid) and the bound (i) of
 \cref{mirror:thm:subgradient-strong} (dashed). Orange: the squared
 distance of $x_{k+1}$ to the minimizer (solid) and the bound (ii)
-(dashed). The two dashed lines have the slope $-1$ of a rate $1/k$.}
+(dashed). For large $k$ the two dashed curves are close to lines of slope
+$-1$, the slope of a rate $1/k$.}
 \label{mirror:fig:strong}
 \end{figure}
 
@@ -1521,12 +1536,14 @@ negative (\cref{mirror:fig:lower}).
   \node[font=\scriptsize, anchor=west] at (1.1,1.2) {$X$};
 \end{tikzpicture}
 \caption{The hard function for $k=1$ in the plane:
-$f(x)=G\max\{x_1,x_2\}$ on the disc $X$ of radius $R$. The grey
+$f(x)=G\max\{x_1,x_2\}$, where $x_1,x_2$ are the coordinates of $x$, on the
+disc $X$ of radius $R$. The grey
 corners are level sets of $f$ (the level set $f=0$ is the union of
 the two negative half-axes), and $f<0$ in the green quarter of the
 disc, which has the minimizer $\xs$ (red) on
 its boundary. At $x_0=0$ the oracle returns $\gamma(x_0)=Ge_1$ (orange
-arrow), so $x_1$ is on the line $E_1$ (blue), where $f\ge0$.}
+arrow), so the next iterate is on the line $E_1=\spn\{e_1\}$ (blue), where
+$f\ge0$.}
 \label{mirror:fig:lower}
 \end{figure}
 
@@ -2247,10 +2264,10 @@ constant $m$ depends on the set $X$, not on $\Phi$ alone.
 \Cref{mirror:fig:balls} compares, in the simplex of $\R^3$, the sets of
 the points that are close to a point $y$ for the Kullback--Leibler
 divergence and for the squared Euclidean distance. The first ones are
-not round: near a face of the simplex, where a coordinate of $y$ is
-small, they are flattened in the direction of this face. Moving a
-small coordinate is expensive for the entropy, moving a large one is
-cheap.
+not round: when $y$ is near a face of the simplex, where a coordinate of
+$y$ is small, they are flattened against this face, narrow in the direction
+perpendicular to the face. Moving a small coordinate is expensive for the
+entropy, moving a large one is cheap.
 
 \begin{figure}[H]
 \noindent
@@ -2282,7 +2299,8 @@ $c=\mirLevelA$ (blue), $c=\mirLevelB$ (orange) and $c=\mirLevelC$
 (red). Right: the boundaries of the sets
 $\{p\in\simplex3:\frac12\norm{p-y}^2\le c\}$ for the same three values
 of $c$ and the same colours; they are discs cut by the triangle. Where
-a curve follows an edge of the triangle, the set reaches this edge.}
+a curve follows an edge of the triangle, the set reaches this edge; on the
+right, the red curve covers the two others along the edges.}
 \label{mirror:fig:balls}
 \end{figure}
 
@@ -3047,8 +3065,9 @@ the two new points, and how they move when the step size changes.
   \node[font=\scriptsize, anchor=north] at (\mirStepXx,0.155) {$x_i$};
   \node[font=\scriptsize, bookaccent, anchor=east] at (0.515,0.49)
     {entropy};
-  \node[font=\scriptsize, bookexample, anchor=east] at (0.4,0.86)
+  \node[font=\scriptsize, bookexample, anchor=west] at (0.79,0.74)
     {Euclidean};
+  \draw[black!60, thin] (0.79,0.745) -- (0.545,0.817);
   \node[font=\scriptsize, bookexample, anchor=west] at (0.92,1.04)
     {$x_i-g_i$};
 \end{tikzpicture}

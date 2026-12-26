@@ -402,23 +402,45 @@ def tri(p):
 
 
 def level_curve(dfun, y, c, num=181):
-    pts = []
-    for th in np.linspace(0, 2 * np.pi, num):
-        # a direction of the plane sum = 0
+    def ray(th):
+        # the last point of the set {dfun <= c} on the ray from y with the
+        # angle th, and the edge of the triangle it is on (-1: none)
         d = np.cos(th) * np.array([-1.0, 1.0, 0.0]) / np.sqrt(2) \
             + np.sin(th) * np.array([-1.0, -1.0, 2.0]) / np.sqrt(6)
-        tmax = min(-y[i] / d[i] for i in range(3) if d[i] < 0)
-        lo, hi = 0.0, tmax
-        if dfun(y + tmax * d) > c:
+        ts = [-y[i] / d[i] if d[i] < 0 else np.inf for i in range(3)]
+        edge = int(np.argmin(ts))
+        lo, hi = 0.0, ts[edge]
+        if dfun(y + hi * d) > c:
             for _ in range(60):
                 mid = (lo + hi) / 2
                 if dfun(y + mid * d) > c:
                     hi = mid
                 else:
                     lo = mid
+            edge = -1
         else:
-            lo = tmax
-        pts.append(tri(np.maximum(y + lo * d, 0)))
+            lo = hi
+        p = np.maximum(y + lo * d, 0)
+        p[p < 1e-12] = 0.0
+        return tri(p), edge
+
+    pts = []
+    ths = np.linspace(0, 2 * np.pi, num)
+    for i, th in enumerate(ths):
+        p, edge = ray(th)
+        if i > 0 and edge != last:
+            # the curve reaches, leaves or changes an edge between the two
+            # angles: the corner is added, found by bisection on the angle
+            lo, hi = ths[i - 1], th
+            for _ in range(50):
+                mid = (lo + hi) / 2
+                if ray(mid)[1] == last:
+                    lo = mid
+                else:
+                    hi = mid
+            pts.append(ray(lo)[0])
+        pts.append(p)
+        last = edge
     return pts
 
 
