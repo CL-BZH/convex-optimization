@@ -439,6 +439,19 @@ P2k = hist[2][0][:, None] * Kh * hist[2][1][None, :]
 macro("HandPB", P2k[0, 0], 4)
 P1k = hist[1][0][:, None] * Kh * hist[1][1][None, :]
 macro("HandPA", P1k[0, 0], 4)
+# the first iteration read on the tables: K, then diag(u) K (exact rows),
+# then P^(1) (exact columns)
+H1k = hist[1][0][:, None] * Kh
+assert np.allclose(H1k.sum(1), a2) and np.allclose(H1k.sum(0), KTu)
+for i in range(2):
+    for j in range(2):
+        macro("HandH%d%d" % (i + 1, j + 1), H1k[i, j], 4)
+        macro("HandP%d%d" % (i + 1, j + 1), P1k[i, j], 4)
+# an offer of prices of income 0, 0.05 and 0.1 on this problem
+for s_, inc in [(0.0, 0.0), (0.5, 0.05), (1.0, 0.1)]:
+    al, be = np.array([0.0, -s_]), np.array([0.0, s_])
+    assert (al[:, None] + be[None, :] <= C2).all()
+    assert abs(a2 @ al + b2 @ be - inc) < 1e-12
 assert abs(P2one[0, 0] - argmin2(1.0)) < 1e-12
 
 # =====================================================================
@@ -561,6 +574,14 @@ for eps, tag in [(0.5, "Half"), (0.1, "Tenth")]:
     macro("GapCost" + tag, np.sum(C3 * P) - OT3, 5)
     macro("GapBound" + tag, eps * np.log(3), 4)
     macro("GapSharp" + tag, eps * KLstar, 4)
+    quo = (entropic_value(P, a3, b3, C3, eps) - OT3) / eps
+    assert kl(P, np.outer(a3, b3)) <= quo <= KLstar
+    macro("GapQuot" + tag, quo, 4)
+# the value of the symmetric 2 x 2 problem in closed form
+for eps in (0.1, 0.5, 1.0, 3.0):
+    _, _, P, _ = sinkhorn_log(h2, h2, C2, eps)
+    assert abs(entropic_value(P, h2, h2, C2, eps)
+               - eps * np.log(2 / (1 + np.exp(-1 / eps)))) < 1e-10
 _, _, P = solve_eps(a3, b3, C3, 0.1)
 macro("GapPlanTenth", sci(np.abs(P - Pstar).max()))
 macro("GapCostTenthSci", sci(np.sum(C3 * P) - OT3))
@@ -780,6 +801,10 @@ for k in (1, 2, 3):
     macro("SinkDu%d" % k, rowsA[k - 1][1], 5)
     macro("SinkBd%d" % k, rowsA[k - 1][3], 5)
     macro("SinkLone%d" % k, rowsA[k - 1][4], 5)
+# the stopping test: the computable bound and the true distance
+for k in (3, 6):
+    macro("SinkStop%d" % k, rowsA[k - 1][5] / (1 - lamA ** 2), 4)
+    macro("SinkTrue%d" % k, rowsA[k - 1][1], 4)
 
 # number of iterations to reach an l1 marginal error 1e-8
 rows = []
@@ -845,6 +870,13 @@ macro("RoundMove", np.abs(Gone - Pone).sum(), 5)
 macro("RoundCostBefore", np.sum(C3 * Pone), 4)
 macro("RoundCostAfter", np.sum(C3 * Gone), 4)
 macro("RoundCostBound", 5 * np.abs(Pone.sum(1) - a3).sum(), 4)
+
+# the 2 x 2 example of the rounding, done by hand in the text
+P2r = np.array([[0.4, 0.1], [0.1, 0.4]])
+G2r = round_rows(P2r, a2)
+assert np.allclose(G2r, [[0.42, 0.18], [0.08, 0.32]])
+assert abs(np.abs(G2r - P2r).sum() - 0.2) < 1e-12
+assert abs(np.sum(C2 * P2r) - 0.2) + abs(np.sum(C2 * G2r) - 0.26) < 1e-12
 
 # =====================================================================
 # 6. Two histograms on the line: exact plan, entropic plans, underflow
