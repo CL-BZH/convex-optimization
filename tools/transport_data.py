@@ -839,9 +839,9 @@ u, v = hist[1]
 Pone = u[:, None] * K * v[None, :]
 Gone = round_rows(Pone, a3)
 for i in range(3):
-    macro("RoundR%d" % (i + 1), Pone.sum(1)[i], 4)
-macro("RoundErr", np.abs(Pone.sum(1) - a3).sum(), 4)
-macro("RoundMove", np.abs(Gone - Pone).sum(), 4)
+    macro("RoundR%d" % (i + 1), Pone.sum(1)[i], 5)
+macro("RoundErr", np.abs(Pone.sum(1) - a3).sum(), 5)
+macro("RoundMove", np.abs(Gone - Pone).sum(), 5)
 macro("RoundCostBefore", np.sum(C3 * Pone), 4)
 macro("RoundCostAfter", np.sum(C3 * Gone), 4)
 macro("RoundCostBound", 5 * np.abs(Pone.sum(1) - a3).sum(), 4)
