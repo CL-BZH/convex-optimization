@@ -342,7 +342,8 @@ $\cj h(-0.4)=0.08-0.8=-0.72$.
 \begin{tikzpicture}
 \begin{axis}[width=7.7cm, height=6.6cm, xmin=-1.3, xmax=3.6, ymin=-2.4,
     ymax=3.3, axis lines=middle, xlabel={$x$}, xtick={1,2,3},
-    ytick={-2,-1,1,2,3}, tick label style={font=\scriptsize},
+    xticklabels={,2,}, ytick={-2,-1,1,2,3}, yticklabels={,,1,2,3},
+    tick label style={font=\scriptsize},
     label style={font=\small}, samples=61, clip=true]
   \addplot[bookaccent, very thick, domain=-1.3:2.55] {0.5*x^2};
   \addplot[bookexample, very thick, domain=-0.15:3.6] {-0.5*(x-2)^2};
@@ -357,15 +358,21 @@ $\cj h(-0.4)=0.08-0.8=-0.72$.
     {$f$};
   \node[font=\scriptsize, bookexample, anchor=west] at
     (axis cs:2.75,-1.75) {$-h$};
-  \draw[thin, bookpitfall] (axis cs:1.03,0.05) -- (axis cs:1.75,-1.9);
+  \draw[thin, bookpitfall] (axis cs:1.03,-0.12) -- (axis cs:1.75,-1.9);
   \node[font=\scriptsize, bookpitfall, anchor=north] at
     (axis cs:1.75,-1.9) {$p_\star=1$};
+  \begin{scope}[font=\scriptsize, inner sep=1pt]
+    \node[anchor=south west] at (axis cs:1.04,0.02) {$1$};
+    \node[anchor=south] at (axis cs:3,0.08) {$3$};
+    \node[anchor=west] at (axis cs:0.06,-0.93) {$-1$};
+    \node[anchor=west] at (axis cs:0.09,-2.1) {$-2$};
+  \end{scope}
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
 \begin{axis}[width=7.2cm, height=6.6cm, xmin=-0.6, xmax=2.5, ymin=-1.3,
     ymax=1.6, axis lines=middle, xlabel={$y$}, xtick={0.4,1,2},
-    ytick={-1,0.64}, tick label style={font=\scriptsize},
+    xticklabels={0.4,1,}, ytick={-1,0.64}, tick label style={font=\scriptsize},
     label style={font=\small}, samples=61, clip=true]
   \addplot[bookdef, very thick, domain=-0.45:2.45] {2*x-x^2};
   \addplot[bookpitfall, thick, dashed, domain=-0.6:2.5] {1};
@@ -373,6 +380,8 @@ $\cj h(-0.4)=0.08-0.8=-0.72$.
     -- (axis cs:0,0.64);
   \fill[bookkey] (axis cs:0.4,0.64) circle (1.5pt);
   \fill[black] (axis cs:1,1) circle (1.5pt);
+  \node[font=\scriptsize, inner sep=1pt, anchor=south west] at
+    (axis cs:2.03,0.03) {$2$};
   \node[font=\scriptsize, bookdef, anchor=west] at (axis cs:1.05,-0.9)
     {$\psi(y)=2y-y^2$};
   \node[font=\scriptsize, bookpitfall, anchor=south west] at
@@ -720,7 +729,7 @@ $\subd h(Mx)=\{-y\}$ (\cref{subgradients:prop:differentiable}).
   \node[bookpitfall, right] at (1.55,2.1) {$\sqrt5$};
   \draw[->, bookdef, very thick] (0,0) -- (-0.447,0.894);
   \node[bookdef, left] at (-0.42,0.95) {$y$};
-  \fill (0,0) circle (1.2pt) node[below left=-1pt] {$0$};
+  \fill (0,0) circle (1.2pt) node[below right=-1pt] {$0$};
 \end{tikzpicture}
 \caption{Norm minimization in the plane (\cref{conic:ex:norm-plane}),
 with the Euclidean norm. The blue line is the subspace $\Img M$, spanned
@@ -1830,8 +1839,8 @@ second-order cone whose optimal value is finite and not attained.
     (axis cs:-2.5,4.8) {feasible set};
   \node[font=\scriptsize, bookexample, anchor=west] at
     (axis cs:2.6,1.6) {$t-u_1=0$};
-  \node[font=\scriptsize, anchor=south east] at (axis cs:-0.08,1.05)
-    {$1$};
+  \node[font=\scriptsize, inner sep=1pt, anchor=north west] at
+    (axis cs:0.06,0.9) {$1$};
   \node[font=\scriptsize, anchor=south east] at (axis cs:1.0,1.5)
     {$0.4$};
   \node[font=\scriptsize, anchor=south east] at (axis cs:2.95,3.2)
@@ -2208,9 +2217,9 @@ guess with the dual.
   \draw[bookaccent, thick, rotate around={45:(4,0)}]
     (4,0) ellipse [x radius=1.633, y radius=2.828];
   \fill[bookdef!22] (0,0) -- (2,0) -- (0,2) -- cycle;
-  \draw[bookdef, very thick] (0,0) -- (2,0) -- (0,2) -- cycle;
   \draw[->, black!45] (-0.8,0) -- (7.2,0) node[below left] {$x_1$};
   \draw[->, black!45] (0,-2.3) -- (0,2.6) node[left] {$x_2$};
+  \draw[bookdef, very thick] (0,0) -- (2,0) -- (0,2) -- cycle;
   \draw[->, bookexample, thick] (2,0) -- (3,1);
   \draw[->, bookexample, thick] (2,0) -- (2,-0.5);
   \draw[->, bookpitfall, very thick] (2,0) -- (3,0.5);
@@ -2223,7 +2232,7 @@ guess with the dual.
   \node[bookexample, anchor=north] at (2.0,-0.55) {\small$2g_2$};
   \node[bookpitfall, anchor=west] at (3.05,0.48)
     {\small$-\nabla f_0(\xs)$};
-  \node[bookaccent, anchor=west] at (5.25,1.35) {\small$f_0=-12$};
+  \node[bookaccent, anchor=west] at (5.33,1.38) {\small$f_0=-12$};
 \end{tikzpicture}
 \caption{The quadratic program of \cref{conic:ex:qp}. The feasible set
 $P$ is the green triangle. The blue ellipse is the level curve
@@ -2477,11 +2486,11 @@ is $\bigl(\frac6{11},\frac8{11}\bigr)$ (the uniqueness is checked after
   \fill[bookdef!30] (0,0) -- plot[domain=0:65.71, samples=40,
     variable=\t] ({cos(\t)/(cos(\t)+0.5)},{sin(\t)/(cos(\t)+0.5)})
     -- (0,1) -- cycle;
+  \draw[->, black!45] (-0.15,0) -- (1.6,0) node[below] {$x_1$};
+  \draw[->, black!45] (0,-0.15) -- (0,1.3) node[left] {$x_2$};
   \draw[bookaccent, thick] (0,0) rectangle (1,1);
   \draw[bookdef, very thick] plot[domain=0:65.71, samples=40,
     variable=\t] ({cos(\t)/(cos(\t)+0.5)},{sin(\t)/(cos(\t)+0.5)});
-  \draw[->, black!45] (-0.15,0) -- (1.6,0) node[below] {$x_1$};
-  \draw[->, black!45] (0,-0.15) -- (0,1.3) node[left] {$x_2$};
   \draw[bookexample, thick, dashed] (0.4,1.2) -- (0.81,-0.1325);
   \draw[bookexample, thick, dashed] (0.938,1.2) -- (1.348,-0.1325);
   \fill (0.5455,0.7273) circle (0.5pt);
@@ -2724,7 +2733,7 @@ The first example is the linear matrix inequality met in
   \fill (0.6,0.8) circle (1.2pt) node[above right=-1pt]
     {\small$(0.6,0.8)$};
   \node[bookaccent] at (-0.45,-0.5) {\small$S\psd0$};
-  \node[bookexample, right] at (1.2,0.42) {\small$3y_1+4y_2=5$};
+  \node[bookexample, right] at (1.24,0.44) {\small$3y_1+4y_2=5$};
   \node[bookexample, anchor=east] at (-1.22,0.92) {\small$3y_1+4y_2=0$};
 \end{tikzpicture}
 \caption{The inequality form of \cref{conic:ex:sdp-disc}: the set of
@@ -3113,7 +3122,7 @@ triangle the best vectors are spread as far apart as possible.
   \draw[->, bookdef, very thick] (0,0) -- (210:1.5);
   \draw[->, bookdef, very thick] (0,0) -- (330:1.5);
   \draw[black!60] (90:0.45) arc (90:210:0.45);
-  \node[black!70] at (150:0.75) {\small$120^\circ$};
+  \node[black!70] at (150:0.87) {\small$120^\circ$};
   \node[above] at (90:1.55) {$z_1$};
   \node[below left] at (210:1.5) {$z_2$};
   \node[below right] at (330:1.5) {$z_3$};
@@ -3402,7 +3411,7 @@ $\norm x_1\le t$ & $-r\le x\le r$,\ \ $\sum_ir_i\le t$ & linear\\
 $\max_i(\inner{a_i}x+\beta_i)\le t$ &
   $\inner{a_i}x+\beta_i\le t$ for all $i$ & linear\\
 $\norm x_\infty\le t$ & $-t\le x_i\le t$ for all $i$ & linear\\
-$\norm x_2\le t$ & $(x,t)\in\mathcal Q_{k+1}$ & second-order cone\\
+$\norm x_2\le t$ & $(x,t)\in\mathcal Q_{k+1}$ & second-order cone\\[2pt]
 $\norm x_2^2\le st$,\ $s,t\ge0$ & $\norm{(2x,s-t)}_2\le s+t$ &
   second-order cone\\
 $\frac12\inner x{Qx}+\inner cx\le t$ &
