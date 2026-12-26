@@ -120,7 +120,8 @@ or $-\infty$, and $\varphi(x)$ is a real number or $+\infty$. The
 letters $p_\star$ and $d_\star$ are used in the whole chapter for the
 optimal values of a primal and of a dual problem.
 
-\begin{example*}[A square and an absolute value]
+\begin{example}[A square and an absolute value]
+\label{conic:ex:square-absolute}
 On $\R$ let $f(x)=\frac12x^2$, $h(z)=\abs{z-3}$ and $M=1$. The primal
 problem is to minimize $\varphi(x)=\frac12x^2+\abs{x-3}$. For $x<3$,
 $\varphi'(x)=x-1$, negative for $x<1$ and positive for $x>1$, and for
@@ -135,7 +136,7 @@ is $3w$ if $\abs w\le1$ and $+\infty$ otherwise. So
 On $[-1,1]$ this function increases, since its derivative $3-y$ is
 positive; so the dual solution is $y=1$, and
 $d_\star=-\frac12+3=\frac52=p_\star$.
-\end{example*}
+\end{example}
 
 \bookroom{15\baselineskip}
 \begin{theorem}[Fenchel--Rockafellar duality]
@@ -287,13 +288,13 @@ for every $y$ gives $\psi\equiv-\infty$.
 In machine learning the function $h$ is often a loss with a real value at
 every point of $\R^m$. Then there is no condition to check.
 
-\begin{proposition*}[A function with real values needs no condition]
-\pagelabel{conic:par:real-valued}
+\begin{proposition}[A function with real values needs no condition]
+\label{conic:prop:real-valued}
 In the setting of \cref{conic:def:fenchel}, assume that $\dom h=\R^m$.
 Then the qualification condition of \cref{conic:thm:fenchel}(ii) holds.
 Therefore $d_\star=p_\star<+\infty$, and the dual problem has a solution
 when $p_\star$ is finite.
-\end{proposition*}
+\end{proposition}
 
 \begin{proof}
 The function $f$ is proper and convex, so $\dom f$ is a non-empty convex
@@ -422,21 +423,21 @@ condition: by (i), $\psi(y)\le d_\star\le p_\star$ for every $y$; so
 $p_\star=-\infty$ always forces $\psi(y)=-\infty$ for every $y$, that is,
 a dual problem without any feasible point.
 
-\begin{example*}[An unbounded primal problem]
-\pagelabel{conic:ex:unbounded}
+\begin{example}[An unbounded primal problem]
+\label{conic:ex:unbounded}
 On $\R$, let $f(x)=x$, $h=0$ and $M=1$. Then $\varphi(x)=x$ and
 $p_\star=-\infty$. By \cref{conjugates:ex:first}(iii),
 $\cj f=\chf{\{1\}}$ and $\cj h=\chf{\{0\}}$; so
 $\psi(y)=-\chf{\{1\}}(y)-\chf{\{0\}}(-y)$, and no $y$ satisfies both
 $y=1$ and $-y=0$: $\psi(y)=-\infty$ for every $y$.
-\end{example*}
+\end{example}
 
 Part (i) of the theorem needs only that $f$ and $h$ are proper: the proof
 of (i) is the Fenchel--Young inequality. In (ii) the convexity cannot be
 dropped.
 
-\begin{example*}[Without convexity, a duality gap]
-\pagelabel{conic:ex:not-convex}
+\begin{example}[Without convexity, a duality gap]
+\label{conic:ex:not-convex}
 On $\R$ let $f(x)=(x^2-1)^2$, which is not convex, $h=\chf{\{0\}}$ and
 $M=1$. The point $\tilde x=0$ is in $\ri\dom f=\R$ and in
 $\ri\dom h=\{0\}$, and the only primal feasible point is $0$; so
@@ -448,7 +449,7 @@ The value of the bracket at $x=1$ is $-y$ and at $x=-1$ is $y$; so
 $\psi(y)\le-\abs y\le0$ for every $y$. For $y=0$ the bracket is
 non-negative and vanishes at $x=1$; so $\psi(0)=0$. Hence
 $d_\star=0<1=p_\star$.
-\end{example*}
+\end{example}
 
 \begin{pitfall}[Without the qualification condition]
 \pagelabel{conic:pit:qualification}
@@ -483,17 +484,15 @@ $y$: \emph{the dual problem has no solution}. For $y=-10$, $-100$,
 $-1000$ the lower bounds are $-0.025$, $-0.0025$, $-0.00025$.
 
 This problem was already met: it is ``minimize $-\sqrt x$ subject to
-$x\le0$'', the example ``The relative interior of the domain matters''
-(p.~\pageref{lagrangian:ex:ri-matters}), whose Lagrangian dual
+$x\le0$'', \cref{lagrangian:ex:ri-matters}, whose Lagrangian dual
 function $-\frac1{4\lambda}$ is $\psi$ with $y=-\lambda$. What was
 missing there was a Slater point; here it is the qualification
 condition. \Cref{conic:prop:lagrange-fenchel} below shows that this is
 no accident: the two dual problems, and the two conditions, correspond
 to each other.
 
-Without the condition, the two optimal values can also differ: the
-example ``A semidefinite program with a duality gap''
-(p.~\pageref{conic:ex:gap}) has $p_\star=1$ and $d_\star=0$.
+Without the condition, the two optimal values can also differ:
+\cref{conic:ex:gap} has $p_\star=1$ and $d_\star=0$.
 \end{pitfall}
 
 \paragraph{Optimality conditions.} When is a pair $(x,y)$ optimal? The
@@ -665,8 +664,8 @@ $d_\star=\psi(0)=-\cj f(0)$. The hypothesis $-\tilde y\in\ri\dom\cj h=\{0\}$
 leaves only $\tilde y=0$, and the other hypothesis then reads
 $0\in\ri\dom\cj f$.
 
-\begin{example*}[A function that is not closed]
-\pagelabel{conic:ex:not-closed}
+\begin{example}[A function that is not closed]
+\label{conic:ex:not-closed}
 Let $f(x)=x$ for $0<x\le1$ and $f(x)=+\infty$ otherwise. This function is
 convex and not closed: the points $(x,x)$ with $0<x\le1$ are in $\epi f$,
 and their limit $(0,0)$ as $x\to0$ is not, since $f(0)=+\infty$.
@@ -681,17 +680,17 @@ every $g$, $\dom\cj f=\R$, and $0\in\ri\dom\cj f$.
 $d_\star=-\cj f(0)=0$, but $f(x)>0$ for every $x$. With $f(0)=0$ instead
 of $f(0)=+\infty$ the function would be closed, and $x=0$ would be the
 solution.
-\end{example*}
+\end{example}
 
-\begin{example*}[A slope on the boundary of the domain]
-\pagelabel{conic:ex:boundary-slope}
+\begin{example}[A slope on the boundary of the domain]
+\label{conic:ex:boundary-slope}
 Let $f(x)=e^x$, a closed function. By \cref{conjugates:ex:first}(i),
 $\dom\cj f=[0,+\infty)$ and $\cj f(0)=0$. So $0$ is in $\dom\cj f$, but
 $\ri\dom\cj f=(0,+\infty)$ does not contain $0$: the hypothesis fails.
 The values are $p_\star=\inf_xe^x=0$ and $d_\star=-\cj f(0)=0$, and
 $e^x>0$ for every $x$: there is no primal solution. The graph of $f$ has
 tangents of all the slopes $g>0$, and none of slope $0$.
-\end{example*}
+\end{example}
 
 \bookroom{7\baselineskip}
 \begin{example}[Norm minimization]
@@ -804,8 +803,8 @@ This is a Fenchel primal problem with $f=\lambda R$ and
 $h(z)=\sum_{i=1}^N\ell_i(z_i)$ on $\R^N$. The dual problem has one
 variable $y_i$ for each data point $a_i$.
 
-\begin{proposition*}[The dual of a regularized risk]
-\pagelabel{conic:par:erm}
+\begin{proposition}[The dual of a regularized risk]
+\label{conic:prop:erm}
 Let $\ell_1,\dots,\ell_N$, $R$, $\lambda$ and $M$ be as above. The Fenchel
 dual of the regularized empirical risk problem is
 \begin{equation}
@@ -821,7 +820,7 @@ point $y\in\R^N$ is a dual solution if and only if
   \frac{M\tp y}\lambda\in\subd R(x),\qquad
   -y_i\in\subd\ell_i(\inner{a_i}x)\quad(i=1,\dots,N).
 \]
-\end{proposition*}
+\end{proposition}
 
 \begin{proof}
 \emph{Step 1: the dual.} By \cref{conjugates:prop:calculus}(iv),
@@ -832,8 +831,7 @@ $\psi(y)=-\cj f(M\tp y)-\cj h(-y)$ is the function of
 \eqref{conic:eq:erm-dual}.
 
 \emph{Step 2: equal values.} The functions $\ell_i$ have real values, so
-$\dom h=\R^N$; therefore, by the proposition ``A function with real values
-needs no condition'' (p.~\pageref{conic:par:real-valued}),
+$\dom h=\R^N$; therefore, by \cref{conic:prop:real-valued},
 $d_\star=p_\star$, and the dual problem has a solution when $p_\star$ is
 finite.
 
@@ -980,8 +978,8 @@ written out as an infimum of the Lagrangian.
 \end{enumerate}
 \end{proposition}
 
-\begin{example*}[The two constructions on small problems]
-\pagelabel{conic:ex:two-constructions}
+\begin{example}[The two constructions on small problems]
+\label{conic:ex:two-constructions}
 \emph{Part (i).} For the pair of \cref{conic:ex:fenchel-first}, the
 problem is to minimize $\frac12x^2+\frac12(z-2)^2$ subject to $x-z=0$, and
 the Lagrangian is $\frac12x^2+\frac12(z-2)^2+\nu(x-z)$. The part in $x$ is
@@ -992,8 +990,8 @@ $-2\nu-\nu^2=\psi(-\nu)$, for the function $\psi(y)=2y-y^2$ of that
 example.
 
 \emph{Part (ii).} Take the problem ``minimize $x^2$ subject to
-$1-x\le0$'' on $\R$, without equality. This is the example ``One variable,
-one constraint'' of \cref{ch:lagrangian}: the optimal value is $1$ and
+$1-x\le0$'' on $\R$, without equality. This is
+\cref{lagrangian:ex:one-variable}: the optimal value is $1$ and
 the Lagrangian dual function is $\lambda-\frac14\lambda^2$ for
 $\lambda\ge0$. Here
 \[
@@ -1046,7 +1044,7 @@ the orange point the pair $(2,-\frac12)$.
     {$(2,-\frac12)$};
 \end{tikzpicture}
 \end{center}
-\end{example*}
+\end{example}
 
 \begin{proof}
 \emph{Step 1: (i).} A pair $(x,z)$ satisfies $Mx-z=0$ exactly when
@@ -1198,8 +1196,8 @@ dual problem.
 
 The first statement of (iii) has a converse.
 
-\begin{proposition*}[The qualification condition gives a Slater point]
-\pagelabel{conic:par:slater-converse}
+\begin{proposition}[The qualification condition gives a Slater point]
+\label{conic:prop:slater-converse}
 Let $F$, $H$ and $M$ be as in \cref{conic:prop:lagrange-fenchel}(ii). If
 $(x,u)\in\ri\dom F$ and $M(x,u)=(u,Ax)\in\ri\dom H$, then $x$ is a Slater
 point of \eqref{conic:eq:constrained}: $x\in\ri\dom f_0$, $f_i(x)<0$ for
@@ -1207,7 +1205,7 @@ $i=1,\dots,p$, and $Ax=b$. Therefore, with
 \cref{conic:prop:lagrange-fenchel}(iii), the triple $(F,H,M)$ satisfies
 the qualification condition if and only if \eqref{conic:eq:constrained}
 has a Slater point.
-\end{proposition*}
+\end{proposition}
 
 \begin{proof}
 \emph{Step 1: the set $\ri\dom H$.} We have $\dom H=N\times\{b\}$ with
@@ -1238,8 +1236,7 @@ statement is $\pi(x,u)$ with $(x,u)\in\ri\dom F$; hence
 $x\in\ri\dom f_0$.
 \end{proof}
 
-In part (ii) of the example ``The two constructions on small problems''
-(p.~\pageref{conic:ex:two-constructions}), the pairs $(x,u)$ of the
+In part (ii) of \cref{conic:ex:two-constructions}, the pairs $(x,u)$ of the
 proposition are those with $1-x<u<0$. Their first coordinates are the
 numbers $x>1$, which are the Slater points of the problem.
 
@@ -1410,8 +1407,8 @@ these can be mixed with other cones in a product.
 Both hypotheses on the cone, closed and convex, are needed for
 $\dcone{(\dcone K)}=K$.
 
-\begin{example*}[Two cones that are not their double dual]
-\pagelabel{conic:ex:double-dual}
+\begin{example}[Two cones that are not their double dual]
+\label{conic:ex:double-dual}
 \emph{A convex cone that is not closed.} In $\R^2$ let
 $K=\{x:x_1>0\}\cup\{(0,0)\}$, the open right half-plane together with the
 origin. A vector $y$ is in $\dcone K$ if and only if
@@ -1427,7 +1424,7 @@ half-lines $\{(t,0):t\ge0\}$ and $\{(0,t):t\ge0\}$. A vector $y$ is in
 $\dcone K$ if and only if $y_1\ge0$ and $y_2\ge0$; so
 $\dcone K=\R^2_+$ and $\dcone{(\dcone K)}=\R^2_+$. The double dual
 contains the point $(1,1)$, which is not in $K$.
-\end{example*}
+\end{example}
 
 \paragraph{Three cones.} The conic programs of this book, and many of
 those met in practice, use three cones and their products: the orthant
@@ -1639,14 +1636,15 @@ $\lambda\in\ri\dcone K$ in (ii). In (i), the vector $s=c-A\tp y$ is
 called the \emph{slack} of $y$.
 \end{definition}
 
-\begin{example*}[The smallest of two costs]
+\begin{example}[The smallest of two costs]
+\label{conic:ex:smallest-cost}
 Let $K=\R^2_+$, $A=(1\ \ 1)$, $b=1$ and $c=(1,2)$. The standard form
 program is to minimize $x_1+2x_2$ subject to $x_1+x_2=1$ and $x\ge0$:
 since $x_1+2x_2=1+x_2\ge1$, $p_\star=1$, attained at $x=(1,0)$. The dual
 is to maximize $y$ subject to $c-A\tp y=(1-y,\,2-y)\ge0$, that is,
 $y\le1$ and $y\le2$: $d_\star=1$, attained at $y=1$, with the slack
 $s=(0,1)$.
-\end{example*}
+\end{example}
 
 For $K=\R^n_+=\dcone K$, the dual (ii) is the dual of a linear program
 in inequality form (\cref{linear:def:dual}(ii)), and the dual (i) is
@@ -1667,8 +1665,8 @@ problem \eqref{conic:eq:constrained} with the objective
 $f_0=\inner c\cdot+\chf K$, whose domain is $K$, no inequality, and the
 equalities $Ax=b$.
 
-\begin{proposition*}[The conic dual is a Lagrangian dual]
-\pagelabel{conic:par:conic-lagrangian}
+\begin{proposition}[The conic dual is a Lagrangian dual]
+\label{conic:prop:conic-lagrangian}
 Let $K\subset\R^n$ be a non-empty closed convex cone. For the problem
 ``minimize $\inner cx+\chf K(x)$ subject to $Ax=b$'', the Lagrangian is
 $\Lag(x,\nu)=\inner cx+\inner\nu{Ax-b}$ for $x\in K$ and $\nu\in\R^q$, and
@@ -1679,7 +1677,7 @@ $\Lag(x,\nu)=\inner cx+\inner\nu{Ax-b}$ for $x\in K$ and $\nu\in\R^q$, and
 \]
 Therefore the Lagrangian dual of this problem is, with $y=-\nu$, the dual
 of \cref{conic:def:dual}(i).
-\end{proposition*}
+\end{proposition}
 
 \begin{proof}
 Since $\inner\nu{Ax}=\inner{A\tp\nu}x$, for $x\in K$,
@@ -1697,7 +1695,7 @@ $\inner by$, and the condition $c+A\tp\nu\in\dcone K$ is
 $c-A\tp y\in\dcone K$.
 \end{proof}
 
-On the example ``The smallest of two costs'' above,
+On \cref{conic:ex:smallest-cost},
 $\Lag(x,\nu)=(1+\nu)x_1+(2+\nu)x_2-\nu$. The infimum over $x\ge0$ is
 finite, and equal to $-\nu$, exactly when $1+\nu\ge0$ and $2+\nu\ge0$,
 that is, $\nu\ge-1$. The largest value of $-\nu$ is then $1$, at
@@ -2054,8 +2052,8 @@ second-order cone whose optimal value is finite and not attained.
     {$\conicUnattThree$};
 \end{axis}
 \end{tikzpicture}
-\caption{The conic program of the example ``A conic program whose value
-is not attained'', in the plane $u_2=1$. The feasible set (light blue)
+\caption{The conic program of \cref{conic:ex:soc-unattained}, in the plane
+$u_2=1$. The feasible set (light blue)
 lies above the branch of hyperbola $t=\sqrt{u_1^2+1}$ (blue). The three
 black dots are the feasible points with $u_1=0$, $1.05$ and $3$; next
 to each dot is the value $t-u_1$ of the objective there: $1$, $0.4$ and
@@ -2065,8 +2063,8 @@ feasible set.}
 \label{conic:fig:soc-unattained}
 \end{figure}
 
-\begin{example*}[A conic program whose value is not attained]
-\pagelabel{conic:ex:soc-unattained}
+\begin{example}[A conic program whose value is not attained]
+\label{conic:ex:soc-unattained}
 In $\R^3$, with $x=(u_1,u_2,t)$ and $K=\mathcal Q_3$, take
 $c=(-1,0,1)$, $A=(0\ \ 1\ \ 0)$ and $b=1$:
 \[
@@ -2097,18 +2095,16 @@ the dual has a solution (\cref{conic:thm:strong}(i)): this is what we
 found. The dual is not strictly feasible: its only slack $(-1,0,1)$
 has $\norm{(-1,0)}=1$, on the boundary of $\mathcal Q_3$. So (ii) does
 not apply, and indeed its conclusion fails.
-\end{example*}
+\end{example}
 
 \begin{pitfall}[What strict feasibility gives, and what it does not]
 \pagelabel{conic:pit:strict}
 Strict feasibility of \emph{one} problem gives the equality of the
 values and, when this common value is finite, a solution of the
-\emph{other} problem. The example ``A conic program whose value is not
-attained'' (p.~\pageref{conic:ex:soc-unattained}) shows
+\emph{other} problem. \Cref{conic:ex:soc-unattained} shows
 that the strictly feasible problem itself may have no solution.
 When neither problem is strictly feasible, the two values can differ:
-the example ``A semidefinite program with a duality gap''
-(p.~\pageref{conic:ex:gap}) has $p_\star=1$ and $d_\star=0$, both
+\cref{conic:ex:gap} has $p_\star=1$ and $d_\star=0$, both
 attained. Linear programs are the exception: for $K=\R^n_+$, a
 feasible point of the primal is enough in \cref{conic:thm:strong}(i),
 and a feasible point of the dual is enough in (ii)
@@ -2159,8 +2155,7 @@ optimal, then (iii) holds, hence (i). Conversely (i) implies (iii).
 \end{proof}
 
 In the last statement the equality $p_\star=d_\star$ cannot be dropped.
-In the example ``A semidefinite program with a duality gap''
-(p.~\pageref{conic:ex:gap}), the primal solution $X=C$ and the dual
+In \cref{conic:ex:gap}, the primal solution $X=C$ and the dual
 solution $y=(0,0)$, of slack $S=C$, are both optimal, and
 $\inner SX=\inner CC=1\ne0$.
 
@@ -2255,8 +2250,8 @@ $\lambda\in\R^p$ and $\nu\in\R^q$ put
 \end{enumerate}
 \end{proposition}
 
-\begin{example*}[The dual of a quadratic program on the line]
-\pagelabel{conic:ex:qp-line}
+\begin{example}[The dual of a quadratic program on the line]
+\label{conic:ex:qp-line}
 Minimize $\frac12x^2$ subject to $x\ge1$, that is, $-x\le-1$. Here
 $Q=1$, $c=0$, $G=-1$, $e=-1$, and there is no equality. So
 $w(\lambda)=-\lambda$ and
@@ -2267,7 +2262,7 @@ $w(\lambda)=-\lambda$ and
 The largest value over $\lambda\ge0$ is $\frac12$, at $\lambda=1$. The
 formula of (iii) gives $\xs=-Q^{-1}w(1)=1$, the solution, with the value
 $\frac12\xs^2=\frac12$.
-\end{example*}
+\end{example}
 
 \begin{proof}
 The idea. For fixed multipliers the Lagrangian is a quadratic function of
@@ -2667,8 +2662,8 @@ the infinitely many constraints become the single constraint
 $x+\frac12\abs x\le1$. In $\R^n$ the absolute value becomes a Euclidean
 norm.
 
-\begin{proposition*}[A robust linear constraint]
-\pagelabel{conic:par:robust}
+\begin{proposition}[A robust linear constraint]
+\label{conic:prop:robust}
 Let $\bar a\in\R^n$, let $P$ be an $n\times k$ matrix, and let
 \[
   \mathcal E=\{\bar a+Pu:\ u\in\R^k,\ \norm u\le1\},
@@ -2681,7 +2676,7 @@ than $n$). For $x\in\R^n$ and $\beta\in\R$,
   \quad\Longleftrightarrow\quad
   \inner{\bar a}x+\norm{P\tp x}\le\beta .
 \end{equation}
-\end{proposition*}
+\end{proposition}
 
 \begin{proof}
 The left side says $\sup_{a\in\mathcal E}\inner ax\le\beta$, and
@@ -2853,7 +2848,8 @@ Let $C,A_1,\dots,A_q\in\Sym_n$ and $b\in\R^q$.
 The matrix $S=C-\sum_iy_iA_i$ is the \emph{slack matrix} of $y$.
 \end{definition}
 
-\begin{example*}[Diagonal data in $\Sym_2$]
+\begin{example}[Diagonal data in $\Sym_2$]
+\label{conic:ex:diagonal-data}
 Let $n=2$, $q=1$, $C=\begin{psmallmatrix}1&0\\0&2\end{psmallmatrix}$,
 $A_1=I$ and $b=1$. The standard form is to minimize
 $\inner CX=X_{11}+2X_{22}$ over the matrices $X\psd0$ with
@@ -2863,7 +2859,7 @@ $X=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$. The inequality form is
 to maximize $y$ subject to
 $\begin{psmallmatrix}1-y&0\\0&2-y\end{psmallmatrix}\psd0$, that is,
 $y\le1$: the value is $1$ as well, the smallest eigenvalue of $C$.
-\end{example*}
+\end{example}
 
 The constraint of (ii) is a \emph{linear matrix inequality}: the
 feasible set $\{y\in\R^q:C-\sum_iy_iA_i\psd0\}$ is a set of the form
@@ -3121,8 +3117,8 @@ it is not always exact, is the last example of this section; before it, the
 two counterexamples announced in \cref{conic:sec:strong}.
 
 \bookroom{12\baselineskip}
-\begin{example*}[A semidefinite program with a duality gap]
-\pagelabel{conic:ex:gap}
+\begin{example}[A semidefinite program with a duality gap]
+\label{conic:ex:gap}
 Let $n=3$, $q=2$, $b=(0,1)$ and
 \[
   C=\begin{pmatrix}0&0&0\\0&0&0\\0&0&1\end{pmatrix},\qquad
@@ -3167,13 +3163,12 @@ one a solver may stop with an error, or return a number that is
 neither $p_\star$ nor $d_\star$. The next example gives another
 reason for caution: an arbitrarily small change of the data changes
 the optimal value.
-\end{example*}
+\end{example}
 
 \bookroom{30\baselineskip}
-\begin{example*}[Where the gap comes from]
-\pagelabel{conic:par:gap-origin}
-In the example ``A semidefinite program with a duality gap''
-(p.~\pageref{conic:ex:gap}), replace the right-hand side $b_1=0$ by
+\begin{example}[Where the gap comes from]
+\label{conic:ex:gap-origin}
+In \cref{conic:ex:gap}, replace the right-hand side $b_1=0$ by
 a number $\eps$, and let $v(\eps)$ be the optimal value of the standard
 form with the constraint $X_{22}=\eps$. For $\eps<0$ there is no
 feasible point (a diagonal entry of a positive semidefinite matrix is
@@ -3196,7 +3191,7 @@ negative value $X_{33}$; so $v(\eps)=0$. Altogether
 An arbitrarily small change of the data makes the optimal value jump
 from $1$ to $0$, at the price of an entry $\frac1{4\eps}$ that tends to
 infinity: for $\eps=0.01$ this entry is $25$.
-\end{example*}
+\end{example}
 
 \begin{figure}[H]
 \centering
@@ -3213,8 +3208,8 @@ infinity: for $\eps=0.01$ this entry is $25$.
   \node[bookpitfall, fill=white, inner sep=1.5pt] at (-0.85,0.8)
     {\small$v=+\infty$};
 \end{tikzpicture}
-\caption{The value $v(\eps)$ of the standard form program of the
-example ``A semidefinite program with a duality gap'' when the
+\caption{The value $v(\eps)$ of the standard form program of
+\cref{conic:ex:gap} when the
 constraint $X_{22}=0$ is replaced by $X_{22}=\eps$: $v(\eps)=+\infty$
 for $\eps<0$ (hatched red region), $v(0)=1$ (blue dot), and
 $v(\eps)=0$ for $\eps>0$ (thick blue half-line; the white dot at the
@@ -3238,8 +3233,8 @@ equalities. The function $v$ jumps at the origin as in
 $(0,+\infty)$; by continuity its value at the origin is at most
 $0=d_\star$, although $v(0)=1$.
 
-\begin{example*}[A semidefinite program whose value is not attained]
-\pagelabel{conic:ex:unattained}
+\begin{example}[A semidefinite program whose value is not attained]
+\label{conic:ex:unattained}
 Let $n=2$, $q=1$, $C=E_{11}=\begin{psmallmatrix}1&0\\0&0
 \end{psmallmatrix}$, $A_1=\begin{psmallmatrix}0&1/2\\1/2&0
 \end{psmallmatrix}$ and $b_1=1$, so that $\inner CX=X_{11}$ and
@@ -3274,10 +3269,9 @@ image $\{(X_{11},X_{12}):X\psd0\}$ without being in the image
 $p=\frac{X_{11}-X_{22}}2$, $q=X_{12}$, $w=\frac{X_{11}+X_{22}}2$ of
 \cref{sets:ex:psd2}, the cone $\Sym_2^+$ is the second-order cone
 $\{\sqrt{p^2+q^2}\le w\}$ and the program reads: minimize $w+p$ subject
-to $q=1$; this is the example ``A conic program whose value is not
-attained'' (p.~\pageref{conic:ex:soc-unattained}) with $u_1=-p$, drawn
+to $q=1$; this is \cref{conic:ex:soc-unattained} with $u_1=-p$, drawn
 in \cref{conic:fig:soc-unattained}.
-\end{example*}
+\end{example}
 
 \bookroom{20\baselineskip}
 \begin{example}[The maximum cut of a graph and its semidefinite
@@ -3753,12 +3747,12 @@ $Ax=b$''. By \cref{conic:prop:epigraph}(ii), the linear program
 ``minimize $\sum_ir_i$ subject to $-r_i\le x_i\le r_i$ for all $i$,
 $Ax=b$'' represents (P), with $z=r$.
 
-\begin{proposition*}[A representation keeps the value and the solutions]
-\pagelabel{conic:par:representation}
+\begin{proposition}[A representation keeps the value and the solutions]
+\label{conic:prop:representation}
 Let (P$'$) represent (P), both with objectives that have real values. Then
 the two problems have the same optimal value, and $x$ is a solution of (P)
 if and only if there is $z$ such that $(x,z)$ is a solution of (P$'$).
-\end{proposition*}
+\end{proposition}
 
 \begin{proof}
 \emph{Step 1: the values.} The optimal value of (P) is the infimum of the
@@ -3854,8 +3848,7 @@ makes $(x,t)$ feasible with $t+\inner cx\le\alpha$. Conversely, if
 $(x,t)$ is feasible with $t+\inner cx\le\alpha$, then
 $\frac12\inner x{Qx}+\inner cx\le t+\inner cx\le\alpha$. So the
 second-order cone program represents the quadratic program; therefore, by
-the proposition ``A representation keeps the value and the solutions''
-(p.~\pageref{conic:par:representation}), the two programs have the same
+\cref{conic:prop:representation}, the two programs have the same
 optimal value, and $x$ is a solution of the first if and only if some
 $(x,t)$ is a solution of the second. The linear inequality
 $\inner{g_i}x\le e_i$ is the second-order cone constraint
@@ -3915,7 +3908,7 @@ duality either: a feasible linear program has no duality gap
 (\cref{linear:thm:strong}), a feasible quadratic program has none
 (\cref{conic:prop:qp-dual,conic:rem:qp-semidefinite}), and a
 feasible semidefinite program can have one
-(p.~\pageref{conic:ex:gap}).
+(\cref{conic:ex:gap}).
 \end{pitfall}
 
 \begin{mlthread}[Fenchel duality and conic programs in machine
@@ -4010,10 +4003,10 @@ duality from the Lagrangian of a problem with generalized inequalities.
         (\cref{conic:thm:strong}). \emph{Complementary slackness:}
         $\inner sx=0$; for semidefinite programs, $XS=0$.
   \item When neither problem is strictly feasible, a semidefinite
-        program can have a duality gap (p.~\pageref{conic:ex:gap}).
+        program can have a duality gap (\cref{conic:ex:gap}).
         When the dual is not strictly feasible, the optimal value of the
         primal may be finite and not attained
-        (p.~\pageref{conic:ex:unattained}). In both examples the cause is
+        (\cref{conic:ex:unattained}). In both examples the cause is
         an image of the cone that is not closed.
   \item \emph{Quadratic programs} with $Q\succ0$ have a dual quadratic
         program, with no gap and solutions on both sides as soon as the
@@ -4161,8 +4154,7 @@ Let $n=2$, $q=1$, $C=I$, $A_1=\begin{psmallmatrix}0&1/2\\1/2&0
   \item Solve the inequality form program, and check that
         $p_\star=d_\star$ and $XS=0$ for the solutions.
   \item Both programs have solutions here, while the standard form
-        program of the example ``A semidefinite program whose value is
-        not attained'' (p.~\pageref{conic:ex:unattained}), which has
+        program of \cref{conic:ex:unattained}, which has
         the same constraints, has none. Which hypothesis of
         \cref{conic:prop:sdp-dual} makes the difference?
 \end{enumerate}

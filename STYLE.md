@@ -69,11 +69,9 @@ listed in Appendix A with its statement.
 
 | Environment | Use |
 |---|---|
-| `theorem`, `proposition`, `lemma`, `corollary` | results that are proved, or quoted with an attribution |
+| `theorem`, `proposition`, `lemma`, `corollary` | results that are proved, or quoted with an attribution. A result that is stated and proved is always in a box, never in a run-in paragraph |
 | `definition` | definitions |
-| `example` | worked examples |
-| `proposition*` | a result added later, stated and proved like the others, without a number, with a title and a `\pagelabel`. A result that is stated and proved is always in a box, never in a run-in paragraph |
-| `example*` | unnumbered worked examples and counterexamples, with a title and a `\pagelabel`; used so that an example added later does not renumber the results that follow |
+| `example` | worked examples and counterexamples, numbered, with a title and a `\label` |
 | `remark` | side comments |
 | `intuition` | what a definition or result says, in words |
 | `pitfall` | common mistakes |
@@ -86,8 +84,8 @@ listed in Appendix A with its statement.
 ## Unnumbered items and citations
 
 An unnumbered item that is cited elsewhere (a `pitfall`, an `intuition`
-box, an `example*`, a run-in paragraph) gets a title and
-`\pagelabel{prefix:kind:name}` (kinds: `pit`, `ex`, `par`, `rem`), and
+box, a run-in paragraph) gets a title and
+`\pagelabel{prefix:kind:name}` (kinds: `pit`, `par`, `rem`), and
 is cited by its title and page, never by its position:
 
 ```latex

@@ -161,12 +161,12 @@ The penalty acts like a bound on $\norm x_1$: a solution of the lasso also
 has the smallest least-squares cost among all the points of a ball of the
 norm $\norm\cdot_1$, the ball whose radius is the norm of the solution.
 
-\begin{proposition*}[The lasso and the ball of $\norm\cdot_1$]
-\pagelabel{models:prop:ball}
+\begin{proposition}[The lasso and the ball of $\norm\cdot_1$]
+\label{models:prop:ball}
 Let $x_\star$ be a solution of the lasso. Then
 $\norm{Ax_\star-b}\le\norm{Ax-b}$ for every $x\in\R^n$ with
 $\norm x_1\le\norm{x_\star}_1$.
-\end{proposition*}
+\end{proposition}
 
 \begin{proof}
 Let $\norm x_1\le\norm{x_\star}_1$. Then $F(x)\ge F(x_\star)$, because
@@ -176,20 +176,19 @@ $\frac12\norm{Ax-b}^2=F(x)-\lambda\norm x_1
 \ge F(x_\star)-\lambda\norm{x_\star}_1=\frac12\norm{Ax_\star-b}^2$.
 \end{proof}
 
-\begin{example*}[A corner of the $\ell^1$ ball]
-\pagelabel{models:ex:corner}
+\begin{example}[A corner of the $\ell^1$ ball]
+\label{models:ex:corner}
 Take $n=N=2$, $A=I$, $b=(2,\frac12)$ and $\lambda=1$. Here
 $F(x)=\bigl(\frac12(x_1-2)^2+\abs{x_1}\bigr)
 +\bigl(\frac12(x_2-\frac12)^2+\abs{x_2}\bigr)$ is a sum of a function
 of $x_1$ and a function of $x_2$, each minimized by a soft-thresholding
 (\cref{subgradients:ex:soft}): $x_\star=(S_1(2),S_1(\frac12))=(1,0)$,
 and $\norm{x_\star}_1=1$. Since $A=I$, the least-squares cost is
-$\frac12\norm{x-b}^2$; so, by the proposition ``The lasso and the ball of
-$\norm\cdot_1$'' (p.~\pageref{models:prop:ball}), $(1,0)$ is the point
+$\frac12\norm{x-b}^2$; so, by \cref{models:prop:ball}, $(1,0)$ is the point
 of the ball
 $B_1=\{x:\norm x_1\le1\}$ nearest to $b$: a corner of the square $B_1$
 (\cref{models:fig:corner}, left).
-\end{example*}
+\end{example}
 
 \begin{figure}[H]
 \noindent
@@ -227,8 +226,7 @@ $B_1=\{x:\norm x_1\le1\}$ nearest to $b$: a corner of the square $B_1$
   \fill[bookexample] (1,0) circle (1.2pt);
   \node[bookdef] at (-0.3,0.25) {$B_2$};
 \end{tikzpicture}
-\caption{The example ``A corner of the $\ell^1$ ball''
-(p.~\pageref{models:ex:corner}). Left: the ball $B_1$ of the norm
+\caption{\Cref{models:ex:corner}. Left: the ball $B_1$ of the norm
 $\norm\cdot_1$ (blue square), the point $b=(2,\frac12)$ and its nearest
 point $x_\star=(1,0)$ in $B_1$ (red), joined by a black segment of
 length $\modelsCornerRadius$; the dashed red circle of centre $b$
@@ -240,8 +238,8 @@ $(1,0)$ form the orange half-line only.}
 \label{models:fig:corner}
 \end{figure}
 
-\begin{example*}[Which points are sent to the corner]
-\pagelabel{models:ex:corner-points}
+\begin{example}[Which points are sent to the corner]
+\label{models:ex:corner-points}
 That $b$ is sent to a corner in \cref{models:fig:corner} is not a coincidence
 of the numbers. By \eqref{separation:eq:projection}, the points $z$ whose
 nearest point in $B_1$ is $e_1=(1,0)$ are those with
@@ -261,7 +259,7 @@ zero coordinate. The maximum of $\inner gx$ over this ball is $\norm g$,
 and $\norm g\le g_1$ holds only when $g_2=0$ and $g_1\ge0$: the points sent
 to $(1,0)$ are those of the half-line $\{(1+t,0):t\ge0\}$ only
 (\cref{models:fig:corner}, right).
-\end{example*}
+\end{example}
 
 \subsection{Optimality conditions}
 
@@ -516,8 +514,8 @@ the gap can be computed without knowing a solution, and it bounds the error
 of $x$.
 
 \bookroom{13\baselineskip}
-\begin{example*}[The dual on a line]
-\pagelabel{models:ex:dual-line}
+\begin{example}[The dual on a line]
+\label{models:ex:dual-line}
 Take $N=n=1$, $A=(1)$ and $b=2$, as after \cref{models:def:lasso}. The dual
 feasible set $Y_\lambda=\{y\in\R:\abs y\le\lambda\}$ is the interval
 $[-\lambda,\lambda]$; the dual solution $y_\star$ is the point of this
@@ -558,7 +556,7 @@ interval, $y_\star=2$ and $x_\star=0$. The dual splits the response into
 $b=x_\star+y_\star$: the part $y_\star$, at most $\lambda$ in absolute
 value, is what the penalty takes away, and $x_\star=S_\lambda(b)$ is what is
 left.
-\end{example*}
+\end{example}
 
 \begin{remark}[The dual as a Fenchel dual]
 \label{models:rem:fenchel}
@@ -821,8 +819,8 @@ with $N=50$ observations and $n=200$ features there is a solution with
 at most $50$ non-zero coefficients, whatever the data.
 
 \bookroom{0.56\textheight}
-\begin{example*}[A duplicated feature: a segment of solutions]
-\pagelabel{models:ex:duplicate}
+\begin{example}[A duplicated feature: a segment of solutions]
+\label{models:ex:duplicate}
 Let $N=1$, $n=2$, $A=(1\ \ 1)$, $b=2$ and $\lambda=1$: the two features
 are equal, $A_1=A_2=1$, and $F(x)=\frac12(x_1+x_2-2)^2+\abs{x_1}
 +\abs{x_2}$. Here $Y_1=\{y\in\R:\abs y\le1\}=[-1,1]$, whose point
@@ -841,7 +839,7 @@ segment are the solutions with one non-zero coordinate promised by
 (iv), with $\rank A=1$. A point of the line $x_1+x_2=1$ outside the
 segment, such as $(\frac32,-\frac12)$, has the same fitted value but
 the norm $\norm x_1=2$, and is not a solution.
-\end{example*}
+\end{example}
 
 \begin{figure}[H]
 \centering
@@ -864,8 +862,7 @@ the norm $\norm x_1=2$, and is not a solution.
     {$\norm x_1\le1$};
   \draw[bookaccent, thin] (ball.east) -- (-0.45,-0.35);
 \end{tikzpicture}
-\caption{The example ``A duplicated feature''
-(p.~\pageref{models:ex:duplicate}). The solutions of the lasso form
+\caption{\Cref{models:ex:duplicate}. The solutions of the lasso form
 the thick red segment from $(1,0)$ to $(0,1)$, a side of the ball
 $\{\norm x_1\le1\}$ (blue). The dashed grey line is the set of the
 points with the fitted value $x_1+x_2=1$; its point
@@ -894,8 +891,8 @@ penalty disappears. In between, when the solution is unique for every
 $\lambda$, it describes a curve in $\R^n$, called the \emph{path}.
 
 \bookroom{12\baselineskip}
-\begin{example*}[The path with one feature]
-\pagelabel{models:ex:path-one}
+\begin{example}[The path with one feature]
+\label{models:ex:path-one}
 For $N=n=1$, $A=(1)$ and $b=2$, the solution is $S_\lambda(2)$
 (\cref{subgradients:ex:soft}): $x(\lambda)=2-\lambda$ for
 $0<\lambda\le2$ and $x(\lambda)=0$ for $\lambda\ge2=\lambda_{\max}$. The
@@ -914,7 +911,7 @@ speed~$1$, reaches $0$ and stays there: two straight pieces.
     node[left, font=\scriptsize] {$\t$};
 \end{tikzpicture}
 \end{center}
-\end{example*}
+\end{example}
 
 In general too the path is made of finitely many straight pieces, which can
 be computed one after the other. The reason is the following. Suppose that
@@ -1100,8 +1097,8 @@ at $\lambda=1$, the values at which, when $\lambda$ decreases, a feature
 enters the support.
 \end{example}
 
-\begin{example*}[A path with eight features]
-\pagelabel{models:ex:path-eight}
+\begin{example}[A path with eight features]
+\label{models:ex:path-eight}
 Draw at random a matrix $A$ with
 $N=\modelsPathN$ rows and $n=\modelsPathDim$ columns of independent
 standard Gaussian entries, and let
@@ -1129,7 +1126,7 @@ and at
 $\lambda=0$ the path ends at the least-squares solution, whose
 coefficients $1$, $4$, $6$ are $\modelsPathLsOne$, $\modelsPathLsFour$
 and $\modelsPathLsSix$. In this run no index leaves $E$.
-\end{example*}
+\end{example}
 
 \bookroom{6.6cm}
 \Cref{models:fig:path} shows the paths of the last two examples.
@@ -1176,8 +1173,8 @@ and $\modelsPathLsSix$. In this run no index leaves $E$.
 \caption{Paths of the lasso: the coordinates of the solution as
 functions of $\lambda$. Left, \cref{models:ex:path-two}: $x_1(\lambda)$
 (blue) and $x_2(\lambda)$ (orange), with kinks at $\lambda=1$ and
-$\lambda=3$ (dashed grey lines). Right, the example ``A path with
-eight features'' (p.~\pageref{models:ex:path-eight}): the coefficients
+$\lambda=3$ (dashed grey lines). Right, \cref{models:ex:path-eight}: the
+coefficients
 $x_1$ (blue), $x_4$ (red) and $x_6$ (green) of the three features used
 to build $b$, and the five other coefficients (grey), which stay at
 $0$ until $\lambda\approx\modelsPathFourth$ and remain small.}
@@ -1189,8 +1186,8 @@ $\lambda_{\max}$, there are finitely many of them, and they fit together
 without a jump. This is always so when the solution is unique.
 
 \bookroom{13\baselineskip}
-\begin{proposition*}[The path is continuous and has finitely many pieces]
-\pagelabel{models:prop:pieces}
+\begin{proposition}[The path is continuous and has finitely many pieces]
+\label{models:prop:pieces}
 Let $A$ be a real $N\times n$ matrix and $b\in\R^N$ with
 $\lambda_{\max}=\norm{A\tp b}_\infty>0$. Suppose that for every
 $\lambda>0$ the lasso with the data $(A,b,\lambda)$ has exactly one
@@ -1201,7 +1198,7 @@ function $\lambda\mapsto x(\lambda)$ is affine on $(0,\lambda_1]$ and on
 each interval $[\lambda_{i-1},\lambda_i]$, $i=2,\dots,K$; and
 $x(\lambda)=0$ for $\lambda\ge\lambda_{\max}$. In particular
 $\lambda\mapsto x(\lambda)$ is continuous on $(0,+\infty)$.
-\end{proposition*}
+\end{proposition}
 
 \begin{proof}
 The idea: every solution $x(\lambda)\ne0$ is one of the finitely many
@@ -1264,9 +1261,9 @@ the right are both the value of the function; therefore
 $\lambda\mapsto x(\lambda)$ is continuous on $(0,+\infty)$.
 \end{proof}
 
-\begin{example*}[Least squares, ridge and lasso for orthonormal
+\begin{example}[Least squares, ridge and lasso for orthonormal
 features]
-\pagelabel{models:ex:orthonormal}
+\label{models:ex:orthonormal}
 Let $A\tp A=I_n$ and $c=A\tp b$. Least squares gives $x=c$ (the
 gradient $A\tp(Ax-b)=x-c$ vanishes). The \emph{ridge} problem,
 minimize $\frac12\norm{Ax-b}^2+\frac\lambda2\norm x^2$, has the
@@ -1277,7 +1274,7 @@ $(2,0)$. Ridge multiplies every coefficient by the same factor
 $\frac1{1+\lambda}$ and gives a $0$ only where $c_j=0$ already; the
 lasso subtracts the same amount $\lambda$ from the absolute value of
 every coefficient with $\abs{c_j}>\lambda$ and sets the others to $0$.
-\end{example*}
+\end{example}
 
 % =====================================================================
 \section{Safe screening}
@@ -1412,8 +1409,8 @@ are the terms of the sequence for all large $k$.
 \end{proof}
 
 \bookroom{16\baselineskip}
-\begin{example*}[The rule on a line]
-\pagelabel{models:ex:screening-line}
+\begin{example}[The rule on a line]
+\label{models:ex:screening-line}
 Take $N=n=1$, $A=(1)$, $b=2$, $\lambda=3$ and $x=\frac12$. The residual
 $\frac32$ is at most $\lambda$, so $y=\frac32$, and
 \[
@@ -1454,7 +1451,7 @@ $\abs{\inner{A_j}u}$ for $u$ in the closed ball of centre $y$ and radius
 $\sqrt{2G}$; when $A_j\ne0$ it is attained at one of the two points
 $u=y\pm\sqrt{2G}\,A_j/\norm{A_j}$. So the test asks that the whole ball lie
 strictly between the two hyperplanes $\inner{A_j}u=\pm\lambda$.
-\end{example*}
+\end{example}
 
 \bookroom{0.72\textheight}
 \begin{example}[The rule by hand]
@@ -1623,12 +1620,12 @@ precaution, not a theorem. It has been tried on $\modelsRoundTests$
 random lassos, at their solutions and at points whose distance to the
 solution is of an order between $10^{-16}$ and $10^{-7}$: it never
 eliminated a feature of the support. In the run of
-p.~\pageref{models:ex:run} the gap stays above $\modelsRunGapMin$, far from
+\cref{models:ex:run} the gap stays above $\modelsRunGapMin$, far from
 this regime.
 \end{pitfall}
 
-\begin{example*}[A run: FISTA, the duality gap and the safe rule]
-\pagelabel{models:ex:run}
+\begin{example}[A run: FISTA, the duality gap and the safe rule]
+\label{models:ex:run}
 Take a lasso with $N=\modelsRunN$ observations and
 $n=\modelsRunDim$ features, whose data are drawn at random: the entries of
 $A$ are independent
@@ -1690,7 +1687,7 @@ $A\tp A+\rho I$ and a soft-thresholding, is run on all the
 $\modelsRunDim$ columns with $\rho=30$: it gives after $300$
 iterations a point whose coordinates differ from those of $x_\star$ by
 at most $\modelsRunAdmmErr$.
-\end{example*}
+\end{example}
 
 \Cref{models:fig:run} shows the run.
 
@@ -1729,7 +1726,7 @@ at most $\modelsRunAdmmErr$.
     at (axis cs:158,7) {size of the support};
 \end{axis}
 \end{tikzpicture}
-\caption{The run of p.~\pageref{models:ex:run}. Left, on logarithmic
+\caption{The run of \cref{models:ex:run}. Left, on logarithmic
 scales: the error $F(x^{(k)})-\min F$ of FISTA (blue), the duality gap
 $G_k$ of the pair
 $(x^{(k)},y^{(k)})$ (green), which is above the error by weak duality,
@@ -2126,8 +2123,8 @@ is no minimizer.}
 What does the gradient method do when there is no minimizer? Its iterates
 go to infinity, and the values of $J$ along them tend to $\inf J$.
 
-\begin{proposition*}[The gradient method without a minimizer]
-\pagelabel{models:prop:no-minimizer}
+\begin{proposition}[The gradient method without a minimizer]
+\label{models:prop:no-minimizer}
 Suppose that the data of \cref{models:def:logistic} are weakly
 separable. Then $A\ne0$, so that $L=\frac1{4N}\lambda_{\max}(A\tp A)>0$.
 Let $x^{(0)}\in\R^n$ and
@@ -2142,7 +2139,7 @@ $x^{(k+1)}=x^{(k)}-\frac1L\nabla J(x^{(k)})$ for $k=0,1,2,\dots$ Then
         and $J(x^{(k)})\to\inf J$. If the data are separable, this limit
         is $0$.
 \end{enumerate}
-\end{proposition*}
+\end{proposition}
 
 \begin{proof}
 Some $d\in\R^n$ has $\inner{z_i}d>0$ for at least one $i$, so $z_i\ne0$
@@ -2186,9 +2183,9 @@ $J_\infty\le\inf J$. Therefore $J_\infty=\inf J$, which is $0$ for
 separable data (\cref{models:thm:logistic}(iv)).
 \end{proof}
 
-\begin{example*}[A run: the gradient method with and without a
+\begin{example}[A run: the gradient method with and without a
 minimizer]
-\pagelabel{models:ex:logistic-run}
+\label{models:ex:logistic-run}
 Points of the plane are drawn at random, with independent standard Gaussian
 coordinates; $N=\modelsLogN$ of them are kept, all at a distance
 larger than $0.15$ from the line $\{a:\inner ad=0\}$, for a fixed unit
@@ -2207,9 +2204,8 @@ $k=100$ and to $\modelsLogSepValLast$ at $k=10^5$, and the iterates do
 not converge: $\norm{x^{(k)}}$ is $\modelsLogSepNormHundred$ at
 $k=100$, $\modelsLogSepNormTenK$ at $k=10^4$ and
 $\modelsLogSepNormLast$ at $k=10^5$. \Cref{descent:thm:convex} does not
-apply, since its hypothesis that a minimizer exists fails. By the
-proposition ``The gradient method without a minimizer''
-(p.~\pageref{models:prop:no-minimizer}), neither the growth
+apply, since its hypothesis that a minimizer exists fails. By
+\cref{models:prop:no-minimizer}, neither the growth
 of $\norm{x^{(k)}}$ nor the decrease of the values to $0$ is an accident
 of the run: $\norm{x^{(k)}}\to+\infty$ and $J(x^{(k)})\to\inf J=0$.
 
@@ -2219,7 +2215,7 @@ $\modelsLogMixNorm$ at $k=10^5$, where the gradient has a norm below
 $10^{-10}$, and $J(x^{(k)})$ decreases to
 $\min J\approx\modelsLogMixVal$. Here \cref{descent:thm:convex}
 applies, and the minimizer is unique because $\rank A=2$.
-\end{example*}
+\end{example}
 
 \bookroom{7cm}
 \Cref{models:fig:logistic-run} shows the two runs.
@@ -2254,7 +2250,7 @@ applies, and the minimizer is unique because $\rank A=2$.
     at (axis cs:300,0.26) {not weakly separable};
 \end{axis}
 \end{tikzpicture}
-\caption{The run of p.~\pageref{models:ex:logistic-run}: gradient
+\caption{The run of \cref{models:ex:logistic-run}: gradient
 method on logistic regression for separable data (red) and for data
 that are not weakly separable (blue). Left: the norm
 $\norm{x^{(k)}}$ of the iterate, which grows without bound in the
@@ -2349,8 +2345,8 @@ points with the label $-1$, $Y$ the set of the points with the label
 $1$, and the pair written $(a,\beta)$ there is our pair $(x,-\beta)$.
 
 \bookroom{15\baselineskip}
-\begin{example*}[Two thresholds on a line]
-\pagelabel{models:ex:threshold}
+\begin{example}[Two thresholds on a line]
+\label{models:ex:threshold}
 Take $n=1$, the points $0$ and $1$ with the label $-1$, and the points $3$
 and $4$ with the label $1$. A hyperplane of $\R$ is a single point, the
 threshold $-\frac\beta x$. The pair $x=1$, $\beta=-\frac52$ has the threshold
@@ -2381,11 +2377,11 @@ margin $\frac22=1$.
     font=\scriptsize] {$1$};
 \end{tikzpicture}
 \end{center}
-\end{example*}
+\end{example}
 
 \bookroom{0.5\textheight}
-\begin{example*}[Four points and two separating lines]
-\pagelabel{models:ex:four}
+\begin{example}[Four points and two separating lines]
+\label{models:ex:four}
 In the plane take the points $a_1=(2,0)$, $a_2=(0,2)$, $a_3=(3,2)$
 with the label $1$ and $a_4=(0,0)$ with the label $-1$. The pair
 $x=(1,2)$, $\beta=-\frac32$ gives
@@ -2402,7 +2398,7 @@ separates the data with the margin
 $\frac1{\sqrt2}\approx\modelsHardMargin$, more than three times larger
 (\cref{models:fig:four}, right). \Cref{models:ex:hard-hand} shows that
 no pair does better.
-\end{example*}
+\end{example}
 
 \begin{figure}[H]
 \noindent
@@ -2453,7 +2449,7 @@ no pair does better.
   \node[font=\small, anchor=north east] at (3.66,2.78)
     {$x=(1,1)$, $\beta=-1$};
 \end{tikzpicture}
-\caption{The four points of p.~\pageref{models:ex:four}: label $1$
+\caption{The four points of \cref{models:ex:four}: label $1$
 (blue discs), label $-1$ (green square). In both panels the red line
 is the hyperplane $\inner xa+\beta=0$, the dashed red lines are at the
 distance $\gamma(x,\beta)$ from it on both sides (pink band), and the
@@ -2506,7 +2502,7 @@ $x\ne0$; the soft-margin problem can have a solution with $x=0$, for which
 the classifier is constant).
 \end{definition}
 
-For the four points of p.~\pageref{models:ex:four}, the pair
+For the four points of \cref{models:ex:four}, the pair
 $((1,1),-1)$ is feasible for the hard-margin problem (the values
 $b_i(\inner{a_i}x+\beta)$ are $1,1,4,1$) with the cost $\frac12\cdot2=1$;
 the pair $((1,2),-\frac32)$ is not feasible (the first value is
@@ -2614,7 +2610,7 @@ $\gamma(tx_\star,t\beta_\star)=\gamma(x_\star,\beta_\star)$ for $t>0$.
 
 \begin{example}[The hard-margin problem by hand]
 \label{models:ex:hard-hand}
-For the four points of p.~\pageref{models:ex:four}, the constraints of
+For the four points of \cref{models:ex:four}, the constraints of
 $a_1=(2,0)$, $a_2=(0,2)$ (labels $1$) and $a_4=(0,0)$ (label $-1$) are
 \[
   2x_1+\beta\ge1,\qquad 2x_2+\beta\ge1,\qquad -\beta\ge1 .
@@ -2718,7 +2714,7 @@ $\sum_i\chi_i$ is convex, and the identity of Step~2 of the proof of
 So $x=\tilde x$.
 \end{proof}
 
-For the four points of p.~\pageref{models:ex:four} and the pair
+For the four points of \cref{models:ex:four} and the pair
 $((1,2),-\frac32)$, the numbers $b_i(\inner{a_i}x+\beta)$ are
 $\frac12,\frac52,\frac{11}2,\frac32$; the hinge terms are
 $\frac12,0,0,0$ and $\Psi=\frac52+\frac C2$, the cost found after
@@ -3246,8 +3242,8 @@ problem remains valid, not that no other one appears.
 \end{pitfall}
 
 \bookroom{0.48\textheight}
-\begin{example*}[Deleting a support vector changes the solution]
-\pagelabel{models:ex:delete}
+\begin{example}[Deleting a support vector changes the solution]
+\label{models:ex:delete}
 Parts~(iii) and~(iv) of \cref{models:thm:support-vectors} allow the
 deletion of points whose multiplier is $0$, and of no others. In the
 hard-margin problem of \cref{models:ex:hard-dual}, delete the support
@@ -3266,7 +3262,7 @@ with the cost $\frac12$: it is the solution
 from the line $a_{(1)}+a_{(2)}=1$ to the line $a_{(2)}=1$, and the
 margin has grown from $\frac1{\sqrt2}$ to $1$
 (\cref{models:fig:delete}).
-\end{example*}
+\end{example}
 
 \begin{figure}[H]
 \centering
@@ -3292,8 +3288,7 @@ margin has grown from $\frac1{\sqrt2}$ to $1$
   \node[bookpitfall, font=\small, anchor=south west] at (2.2,1.0)
     {$a_{(2)}=1$};
 \end{tikzpicture}
-\caption{The example ``Deleting a support vector changes the
-solution'' (p.~\pageref{models:ex:delete}). Without $a_1$ (grey
+\caption{\Cref{models:ex:delete}. Without $a_1$ (grey
 circle), the solution of the hard-margin problem for $a_2$, $a_3$
 (blue discs) and $a_4$ (green square) is the horizontal red line
 $a_{(2)}=1$, with the margin hyperplanes $a_{(2)}=2$ and $a_{(2)}=0$
@@ -3303,8 +3298,8 @@ support vectors.}
 \label{models:fig:delete}
 \end{figure}
 
-\begin{example*}[On a margin hyperplane with the multiplier $0$]
-\pagelabel{models:ex:zero-multiplier}
+\begin{example}[On a margin hyperplane with the multiplier $0$]
+\label{models:ex:zero-multiplier}
 In the hard-margin problem for $a_2$, $a_3$, $a_4$ just solved, with
 $x=(0,1)$ and $\beta=-1$, the vector $\alpha=(\frac12,0,\frac12)$ of
 multipliers of $a_2,a_3,a_4$ is a solution of the dual: it is
@@ -3315,7 +3310,7 @@ value of the primal problem, so $\alpha$ is optimal by weak duality
 hyperplane, $\inner{a_3}x+\beta=1$, and yet its multiplier is $0$:
 the implication ``$\alpha_i>0$ implies $t_i=1$'' of
 \cref{models:thm:support-vectors}(iv) cannot be reversed.
-\end{example*}
+\end{example}
 
 \begin{remark}[The multipliers need not be unique either]
 \label{models:rem:alpha}
@@ -3522,14 +3517,14 @@ $\nu$ is replaced by $\nu+\rho(\alpha-u)$. A
 quadratic problem in one block, a projection on a simple set in the
 other: this is the splitting announced in \cref{ch:splitting}.
 
-\begin{proposition*}[ADMM converges to a solution of the dual]
-\pagelabel{models:prop:admm}
+\begin{proposition}[ADMM converges to a solution of the dual]
+\label{models:prop:admm}
 Let $C>0$ and $\rho>0$, and let both labels occur. For all starting
 points $u^{(0)},\nu^{(0)}\in\R^N$, the iteration just described is well
 defined, its iterates $\alpha^{(k)}$ and $u^{(k)}$ converge to the same
 solution of \eqref{models:eq:soft-dual}, and
 $Z\tp u^{(k)}\to x_\star$, the vector of \cref{models:thm:svm-dual}(ii).
-\end{proposition*}
+\end{proposition}
 
 \begin{proof}
 \emph{Step 1: the hypotheses of \cref{splitting:thm:admm} on the
@@ -3560,8 +3555,8 @@ $Z\tp u^{(k)}\to Z\tp\alpha=x_\star$.
 \end{proof}
 
 \bookroom{0.63\textheight}
-\begin{example*}[A run: forty points]
-\pagelabel{models:ex:svm-run}
+\begin{example}[A run: forty points]
+\label{models:ex:svm-run}
 Draw at random $N=\modelsSvmN$ points in the plane, twenty around
 $(0.9,0.6)$ with the label $1$ and twenty around $(-0.9,-0.6)$ with
 the label $-1$; the two clouds overlap, and the soft-margin problem is
@@ -3586,7 +3581,7 @@ them are misclassified). When the $\modelsSvmZero$
 points with $\alpha_i=0$ are deleted and the problem is solved again with the
 $\modelsSvmSupport$ remaining points, the computation gives the same
 $x_\star$ and $\beta_\star$, as \cref{models:thm:support-vectors}(iii) says.
-\end{example*}
+\end{example}
 
 \begin{figure}[H]
 \noindent
@@ -3626,7 +3621,7 @@ $x_\star$ and $\beta_\star$, as \cref{models:thm:support-vectors}(iii) says.
     at (axis cs:250,2e-6) {$\norm{\alpha^{(k)}-u^{(k)}}$};
 \end{axis}
 \end{tikzpicture}
-\caption{The run of p.~\pageref{models:ex:svm-run}. Left: the
+\caption{The run of \cref{models:ex:svm-run}. Left: the
 $\modelsSvmN$ points, label $1$ (blue discs) and label $-1$ (green
 squares), the hyperplane $\inner{x_\star}a+\beta_\star=0$ (red line)
 and the two margin hyperplanes (dashed red); the support vectors, the
@@ -3647,7 +3642,7 @@ above $10^{-9}$.}
 \paragraph{Motivation.} Take the four points
 $(1,1)$, $(-1,-1)$ with the label $1$ and $(1,-1)$, $(-1,1)$ with the
 label $-1$: the \emph{exclusive or} configuration of
-p.~\pageref{separation:ex:xor}, up to the change of variable
+\cref{separation:ex:xor}, up to the change of variable
 $a\mapsto2a-(1,1)$. The convex hulls of the two classes meet at the
 origin, so no hyperplane separates them, and the soft-margin problem
 gives nothing useful: for every $C>0$ the multipliers
@@ -3673,8 +3668,8 @@ formula that does not go through $\Phi$. In this section the letter $k$
 is always a kernel, a function of two points; no iteration is counted.
 
 \bookroom{17\baselineskip}
-\begin{example*}[Points of the line lifted to a parabola]
-\pagelabel{models:ex:parabola}
+\begin{example}[Points of the line lifted to a parabola]
+\label{models:ex:parabola}
 On the line take the points $-2$ and $2$ with the label $1$, and $-1$ and $1$
 with the label $-1$. No threshold separates the two classes, because the
 points $-1$ and $1$ lie between $-2$ and $2$. Give each point $t$ the two
@@ -3709,7 +3704,7 @@ $k(s,t)=\inner{\Phi(s)}{\Phi(t)}=st+s^2t^2$; for instance
 $k(2,1)=\inner{(2,4)}{(1,1)}=6=2+4$. The dual of the support vector machine
 for the lifted points needs the labels and the sixteen numbers $k(a_i,a_j)$,
 and nothing else.
-\end{example*}
+\end{example}
 
 \paragraph{Kernels and their spaces.}\pagelabel{models:par:rkhs}
 The following notions and facts are those of \funcan{Chapter~9},
@@ -3748,8 +3743,8 @@ The map $t\mapsto k_t$ is thus a feature map with values in
 $\mathcal H_k$: $k(s,t)=\inner{k_s}{k_t}$. For the Gaussian kernel on $\R$
 with $\sigma=1$, $k_t$ is the bump $s\mapsto e^{-(s-t)^2/2}$ centred at $t$.
 
-\begin{example*}[The space of the linear kernel]
-\pagelabel{models:ex:linear-kernel}
+\begin{example}[The space of the linear kernel]
+\label{models:ex:linear-kernel}
 Take first $k(s,t)=st$ on $\R$. The function $k_t$ is $a\mapsto ta$: its
 graph is the line through the origin with the slope $t$. The space
 $\mathcal H_k$ is made of all the functions $f_x\colon a\mapsto xa$, $x\in\R$,
@@ -3765,7 +3760,7 @@ $f_x(t)=\inner xt=\inner{f_x}{f_t}$, which is the reproducing property
 with $k_t=f_t$ and $k(s,t)=f_s(t)=\inner st$; therefore, by the uniqueness in
 the Moore--Aronszajn theorem, this space is $\mathcal H_k$. The norm
 $\norm{f_x}_{\mathcal H_k}$ is $\norm x$.
-\end{example*}
+\end{example}
 
 For the
 kernel $k(s,t)=(1+st)^2$ on $\R$ and the points $-1,0,1$, the Gram
@@ -3848,8 +3843,8 @@ $\norm f^2=\sum_{i,j}c_ic_j\inner{k_{a_i}}{k_{a_j}}
 =\sum_{i,j}c_ic_jk(a_i,a_j)=c\tp Kc$.
 \end{proof}
 
-\begin{example*}[A projection that keeps two values]
-\pagelabel{models:ex:representer}
+\begin{example}[A projection that keeps two values]
+\label{models:ex:representer}
 On $\mathcal X=\R$ take the Gaussian kernel
 $k(s,t)=e^{-(s-t)^2/2}$ and the points $a_1=0$, $a_2=1$. Their Gram
 matrix is
@@ -3888,7 +3883,7 @@ to $f$.
 The drawing shows $f$ (blue) and $f_M$ (orange), which meet at the two marked
 points; away from these points the two functions are different, and no cost of
 this kind sees the difference.
-\end{example*}
+\end{example}
 
 For the linear kernel on $\R^n$, $M$ is the set of the functions $f_x$
 with $x\in\spn\{a_1,\dots,a_N\}$, and
@@ -4115,8 +4110,8 @@ the four points.}
 
 
 \bookroom{0.62\textheight}
-\begin{example*}[A run with the Gaussian kernel]
-\pagelabel{models:ex:kernel-run}
+\begin{example}[A run with the Gaussian kernel]
+\label{models:ex:kernel-run}
 Draw at random $\modelsKerN$ points in the plane: twenty in the disc
 of radius $1$ around the origin, with the label $1$, and twenty in the
 ring of radii $1.6$ and $2.6$, with the label $-1$. One class surrounds
@@ -4144,7 +4139,7 @@ hyperplanes and pass through the support vectors. Far from the data the
 bumps tend to $0$ and $f_\star(a)+\beta_\star$ to $\beta_\star>-1$: the
 value $-1$ is taken again on a second curve, outside the frame of the
 figure, at distances between $4$ and $5$ from the origin.
-\end{example*}
+\end{example}
 
 \begin{figure}[H]
 \centering
@@ -4170,7 +4165,7 @@ figure, at distances between $4$ and $5$ from the origin.
     table[x=a1, y=a2] {figures/models-kernel-points.dat};
 \end{axis}
 \end{tikzpicture}
-\caption{The run of p.~\pageref{models:ex:kernel-run} with the
+\caption{The run of \cref{models:ex:kernel-run} with the
 Gaussian kernel: label $1$ (blue discs), label $-1$ (green squares),
 support vectors circled. The red curve is the set
 $f_\star(a)+\beta_\star=0$, which separates the two classes; the
@@ -4228,7 +4223,7 @@ iteration. The
 equal features receive equal coefficients, because exchanging these two
 coefficients does not change the cost, whose minimizer is unique; the
 lasso leaves the distribution between them undetermined
-(p.~\pageref{models:ex:duplicate}; see also \emph{Gallier--Quaintance},
+(\cref{models:ex:duplicate}; see also \emph{Gallier--Quaintance},
 §19.6).
 
 \textbf{Losses.} The hinge loss $\max(0,1-t)$ and the logistic loss
@@ -4265,7 +4260,7 @@ the last layer of a neural network that classifies in two classes, and
 its extension to several classes is the cross-entropy of the softmax
 (\cref{ch:conjugates}). On separable data the objective $J$ has no minimizer
 (\cref{models:thm:logistic}), and the iterates of the gradient method go
-to infinity (p.~\pageref{models:prop:no-minimizer}); for the same reason
+to infinity (\cref{models:prop:no-minimizer}); for the same reason
 the weights of the last layer of a network that classifies its training
 set perfectly can grow during training, unless a penalty or an early
 stop prevents it. The hinge loss is
@@ -4363,7 +4358,7 @@ statements and the proofs of this chapter are self-contained.
         $x_E=(A_E\tp A_E)^{-1}(A_E\tp b-\lambda s)$
         (\cref{models:prop:path}), finitely many, which form a
         continuous path when the solution is unique for every $\lambda$
-        (p.~\pageref{models:prop:pieces}).
+        (\cref{models:prop:pieces}).
   \item Safe rule: for $x\in\R^n$, $y\in Y_\lambda$ and
         $G=F(x)-D(y)$, $\norm{y-y_\star}\le\sqrt{2G}$, and
         $\abs{\inner{A_j}y}+\norm{A_j}\sqrt{2G}<\lambda$ proves that
@@ -4396,7 +4391,7 @@ statements and the proofs of this chapter are self-contained.
         $\alpha_i=C\Rightarrow t_i\le1$. The pair $(x_\star,\beta_\star)$
         remains a solution when the points with $\alpha_i=0$ are deleted
         (\cref{models:thm:support-vectors}); deleting a point with
-        $\alpha_i>0$ can change it (p.~\pageref{models:ex:delete}).
+        $\alpha_i>0$ can change it (\cref{models:ex:delete}).
   \item Kernels: a minimizer, with a finite value, of a cost that is the
         sum of a function of the values $f(a_i)$ and of a strictly
         increasing function of $\norm f_{\mathcal H}$ lies in
@@ -4481,7 +4476,7 @@ $F_c(x)=\frac12\norm{Ax-b}^2+\lambda\norm x_1+\frac c2\norm x^2$.
   \item For orthonormal features ($A\tp A=I_n$), show that the
         minimizer is $x_j=\frac1{1+c}S_\lambda(\inner{A_j}b)$.
   \item For the duplicated feature of
-        p.~\pageref{models:ex:duplicate} ($A=(1\ \ 1)$, $b=2$,
+        \cref{models:ex:duplicate} ($A=(1\ \ 1)$, $b=2$,
         $\lambda=1$), compute the minimizer, and its limit as $c\to0$.
         Which solution of the lasso does the elastic net select?
 \end{enumerate}
@@ -4592,7 +4587,7 @@ minimization over $f\in\mathcal H$ of
         $f_\star(a)=\inner{x_\star}a$ with
         $x_\star=A\tp(AA\tp+\lambda I)^{-1}b$, and that $x_\star$ is
         also $(A\tp A+\lambda I)^{-1}A\tp b$, the solution of the ridge
-        problem of p.~\pageref{models:ex:orthonormal} written for a
+        problem of \cref{models:ex:orthonormal} written for a
         general matrix $A$.
 \end{enumerate}
 \hint{In (i), the function of $c$ is convex: compute its gradient. In
