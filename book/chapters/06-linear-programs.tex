@@ -12,11 +12,11 @@ finitely many corners; once the problem is written in a suitable form,
 an optimal solution, if there is one, sits at one of them; and
 optimality is proved by a finite list of multipliers, one per
 constraint. These multipliers solve a second linear program, the
-\emph{dual}, and the two programs have the same value. This is the
-first duality theorem of the book; its proof is one application of
-Farkas' lemma (\cref{ch:separation}), and the general theory of
-\cref{ch:lagrangian,ch:conic} extends it to convex problems, where it
-needs a hypothesis that linear programs do without.
+\emph{dual}, and the two programs have the same value as soon as one of
+them is feasible. This is the first duality theorem of the book; its
+proof rests on Farkas' lemma (\cref{ch:separation}), and the general
+theory of \cref{ch:lagrangian,ch:conic} extends it to convex problems,
+where it needs a hypothesis that linear programs do without.
 
 One small problem, a workshop that makes two products from three
 resources, is followed through the whole chapter: it is solved by
@@ -656,7 +656,9 @@ are in $C$; but no point of $C$ has $x_2=0$. This is the example of
 p.~\pageref{separation:ex:not-attained}, read as a minimization: the
 problem ``minimize $x_2$ subject to $x\in C$'' has the finite value
 $0$ and no optimal solution. The constraint $x_1x_2\ge1$ is not
-linear, and \cref{linear:thm:existence} does not apply.
+linear, and \cref{linear:thm:existence} does not apply. The theorem even
+shows that $C$ is not a polyhedron: no finite list of linear equalities
+and inequalities describes $C$.
 \end{example*}
 
 % =====================================================================
@@ -665,9 +667,9 @@ linear, and \cref{linear:thm:existence} does not apply.
 % =====================================================================
 
 In the production problem the optimal plan is a corner of the feasible
-polygon. To prove that this is the rule, and to compute with corners,
-we need an algebraic description of the extreme points of a feasible
-set. In inequality form \cref{separation:thm:polyhedron-extreme} gives
+polygon. To prove that this is the rule in standard form, and to compute
+with corners, we need an algebraic description of the extreme points of a
+feasible set. In inequality form \cref{separation:thm:polyhedron-extreme} gives
 one: $n$ linearly independent active rows. In standard form the
 description is even simpler, and it is the one that the simplex method
 uses: an extreme point is obtained by choosing some columns of $A$,
@@ -688,12 +690,13 @@ of its positive coordinates,
 
 \subsection{Extreme points and columns}
 
-At a point of $P$ the coordinates outside the support are stuck at
-zero: they cannot decrease, and they cannot increase on one side
-without decreasing on the other side of a segment. The point can only
-move by changing the coordinates of its support, and such a move must
-keep $Ax$ equal to $b$. It is impossible exactly when the columns of
-the support are linearly independent.
+A point $x$ of $P$ is extreme when it cannot move back and forth in $P$
+along a segment that has $x$ strictly inside. In such a move the
+coordinates outside the support stay at zero: a coordinate that is zero
+at $x$ and increases on one side of $x$ would be negative on the other
+side. So the move changes only the coordinates of the support, and it
+must keep $Ax$ equal to $b$. Such a move is impossible exactly when the
+columns of the support are linearly independent.
 
 \begin{lemma}[Extreme points in standard form]
 \label{linear:lem:support}
@@ -908,7 +911,10 @@ others:
 $\inner{\rho_i}x=\sum_{k\in R}\gamma_{ik}\inner{\rho_k}x
 =\sum_{k\in R}\gamma_{ik}b_k=b_i$. Deleting the equations outside $R$
 does not change the feasible set, and leaves a matrix with $r$ rows and
-rank $r$.
+rank $r$. (If $r=0$, all the rows are $0$ and no equation is left: the
+feasible set is $\{x\in\R^n:x\ge0\}$, whose only extreme point is $0$,
+by \cref{linear:lem:support} for the matrix $A=0$, since a non-empty
+family of zero columns is dependent.)
 \end{remark}
 
 \begin{example}[The basic solutions of the production problem]
@@ -1137,12 +1143,14 @@ only on $A$ and $b$).
 
 \bookroom{3.2cm}
 \begin{intuition}
-In standard form, ``corner'' and ``basic feasible solution'' are two
-names for the same points: the first is geometric, the second is a
-recipe (choose $q$ independent columns, set the other variables to
-$0$, solve). A solvable program in standard form can be solved by
-trying the finitely many bases. The simplex method
-(\cref{linear:sec:simplex}) tries them in a clever order.
+In standard form with $\rank A=q$, ``corner'' and ``basic feasible
+solution'' are two names for the same points: the first is geometric,
+the second is a recipe (choose $q$ independent columns, set the other
+variables to $0$, solve, and keep the result if it is $\ge0$). A program
+of this kind that is known to be solvable can be solved by trying the
+finitely many bases. The simplex method (\cref{linear:sec:simplex}) does
+not try them all: it goes from one feasible basis to the next without
+ever increasing the cost.
 \end{intuition}
 
 \bookroom{4.5cm}
@@ -1332,7 +1340,7 @@ $x$ is zero. If $c+G\tp\lambda+A\tp\nu=0$, then
 \eqref{linear:eq:bound} reads
 $\inner cx\ge-\inner h\lambda-\inner b\nu$ for every feasible $x$: the
 number $-\inner h\lambda-\inner b\nu$ is a lower bound of the optimal
-value. The dual program looks for the best lower bound.
+value. The dual program looks for the best of these bounds.
 
 \bookroom{11.5cm}
 \begin{definition}[Dual program]
@@ -1380,7 +1388,8 @@ $q\times n$ matrix and $b\in\R^q$.
 \end{enumerate}
 \end{definition}
 
-The dual \eqref{linear:eq:dual} is itself a linear program: a linear
+The dual \eqref{linear:eq:dual} is itself a linear program (when
+$p+q\ge1$, so that it has at least one unknown): a linear
 function of $(\lambda,\nu)$ is maximized under linear equalities and
 inequalities. The rule that builds it is: one multiplier for each
 constraint of the primal ($\lambda_i\ge0$ for an inequality, $\nu_k$ of
@@ -1579,8 +1588,10 @@ $\bar\lambda=(2,1,0,0,0)$ is dual feasible with value $-23$
 \cref{linear:cor:weak}(iii), $\bar x$ is an optimal solution,
 $\bar\lambda$ is a dual optimal solution, and $p_\star=d_\star=-23$.
 The vector $\bar\lambda$ is a \emph{certificate}: with it, the
-optimality of $\bar x$ is checked by two multiplications of a matrix by
-a vector, without looking at any other feasible point. The duality gap
+optimality of $\bar x$ is checked by computing $G\bar x$,
+$G\tp\bar\lambda$ and the two values $\inner c{\bar x}$ and
+$-\inner h{\bar\lambda}$, without looking at any other feasible point.
+The duality gap
 \eqref{linear:eq:gap} of the pair is
 \[
   \sum_{i=1}^5\bar\lambda_i\bigl(h_i-\inner{g_i}{\bar x}\bigr)
@@ -1602,9 +1613,11 @@ $h-Gx=(8-6,\ 7-6,\ 3-2,\ 2,\ 2)=(2,1,1,2,2)$:
 \subsection{Strong duality}
 
 Weak duality says that every dual feasible pair gives a lower bound of
-$p_\star$. Strong duality says that the best of these bounds is exact:
-there is no hidden reason for optimality other than a non-negative
-combination of the constraints. The proof looks at an optimal solution
+$p_\star$. Strong duality says that, as soon as one of the two programs
+is feasible, the best of these bounds is exact:
+there is no hidden reason for optimality other than a combination of the
+constraints, with non-negative coefficients for the inequalities. The
+proof looks at an optimal solution
 $\bar x$. Minimizing $\inner c\cdot$ over the polyhedron $P$ means that
 $-c$ belongs to the normal cone of $P$ at $\bar x$, and Farkas' lemma,
 in the form of \cref{separation:prop:polyhedron-normal}, says that this
@@ -1649,11 +1662,13 @@ production problem.
 corner $\bar x=(3,2)$ of the blue polygon $P$; all the arrows are drawn
 with half their length. The rows $g_1=(2,1)$ (solid green arrow) and
 $g_2=(1,2)$ (solid orange arrow) of the two active constraints generate
-the normal cone of $P$ at $\bar x$, the light red wedge. The vector
+the normal cone of $P$ at $\bar x$, the light red wedge drawn from
+$\bar x$. The vector
 $-c=(5,4)$ (red arrow) lies in the wedge: it is the sum of $2g_1$
 (dashed green arrow, from $\bar x$) and $1\,g_2$ (dashed orange arrow,
 drawn from the tip of $2g_1$). The coefficients $2$ and $1$ are the
-dual solution.}
+multipliers $\bar\lambda_1$ and $\bar\lambda_2$ of the dual solution; the
+three others are $0$.}
 \label{linear:fig:multipliers}
 \end{figure}
 
@@ -1823,7 +1838,8 @@ $d_\star$ is finite only when $c=0$. The results below that rest on
 \cref{linear:thm:strong}
 (\cref{linear:prop:cases,linear:thm:slackness,linear:cor:optimality,%
 linear:prop:sensitivity}) repeat the hypothesis $p+q\ge1$ for the same
-reason, and are checked in the same way when $p=q=0$.
+reason, and are checked in the same way when $p=q=0$ (of the four cases
+of \cref{linear:prop:cases}, only (a) and (b) then occur).
 
 \begin{example}[Step~1 on the production problem]
 \label{linear:ex:strong}
@@ -1845,15 +1861,18 @@ zeros for the inactive rows, $\lambda=(2,1,0,0,0)$, the certificate of
 
 \begin{pitfall}[Strong duality is special to linear constraints]
 \pagelabel{linear:pit:strong}
-The proof used twice that the constraints are finitely many linear
-inequalities: for the existence of $\bar x$
+\Cref{linear:thm:strong} needs no hypothesis besides feasibility. Its
+proof used in every step that the constraints are finitely many linear
+inequalities: in Step~1 for the existence of $\bar x$
 (\cref{linear:thm:existence}) and for the description of the normal
 cone by the active rows (\cref{separation:prop:polyhedron-normal},
-which rests on Farkas' lemma). Both fail for general convex
-constraints: the example on p.~\pageref{linear:ex:not-attained} has no
+which rests on Farkas' lemma), in Steps~2 and~3 for Farkas' lemma
+itself. For general convex constraints these tools can fail: the
+example on p.~\pageref{linear:ex:not-attained} has a finite value and no
 optimal solution, and the pitfall ``Farkas' lemma needs finitely many
-generators'' (p.~\pageref{separation:pit:farkas-psd}) shows a cone of
-constraints for which no certificate exists. For convex problems,
+generators'' (p.~\pageref{separation:pit:farkas-psd}) shows a system
+without solution, for the cone of positive semidefinite matrices, whose
+infeasibility has no certificate. For convex problems,
 \cref{ch:lagrangian} proves strong duality under an extra hypothesis
 (Slater's condition), and \cref{ch:conic} gives a semidefinite program
 whose primal and dual values differ.
@@ -1954,7 +1973,8 @@ minimization in general form, it has a dual of its own.
 
 \begin{proposition}[The dual of the dual is the primal]
 \label{linear:prop:dual-dual}
-Write the dual \eqref{linear:eq:dual} as the linear program in general
+Suppose that $p+q\ge1$, so that the dual \eqref{linear:eq:dual} has at
+least one unknown. Write this dual as the linear program in general
 form, with unknown $(\lambda,\nu)\in\R^p\times\R^q$,
 \begin{equation}
 \label{linear:eq:dual-min}
@@ -2132,11 +2152,19 @@ three properties.
 \bookroom{2.8cm}
 \begin{intuition}
 A resource that is not used up has price zero; a resource with a
-positive price is used up. For a given feasible $x$, the conditions of
+positive price is used up. The converse is false. In the example ``A
+degenerate corner has several bases''
+(p.~\pageref{linear:ex:degenerate}) the plan $(3,2)$ uses up the fourth
+resource, $x_1+x_2=5$, but the multipliers $(2,1,0,0)$ of the four
+resources (with $0$ for the sign constraints) still have the value $-23$:
+they are dual optimal, with the price $0$ for the fourth resource.
+
+For a given feasible $x$, the conditions of
 \cref{linear:cor:optimality} are a \emph{linear system} in
-$(\lambda,\nu)$: the multipliers of the inactive constraints are set to
-zero, and the others must reproduce $-c$. Solving this system either
-yields a certificate of optimality or shows that $x$ is not optimal.
+$(\lambda,\nu)$, with $\lambda\ge0$: the multipliers
+of the inactive constraints are zero, and the others must
+reproduce $-c$. A solution with $\lambda\ge0$ is a certificate of
+optimality; if there is none, $x$ is not optimal.
 \end{intuition}
 
 \begin{example}[The dual of the production problem solved by
@@ -2224,7 +2252,7 @@ is $23$, at $(2,1,0)$: the optimal value of
 in \cref{linear:ex:certificate}.
 \end{example}
 
-\bookroom{12.5cm}
+\bookroom{12.1cm}
 \Cref{linear:fig:dual} shows the dual problem
 \eqref{linear:eq:production-dual} of the production problem. It has
 three unknowns; since its optimal solution has $\lambda_3=0$, the
@@ -2234,7 +2262,7 @@ $(\lambda_1,\lambda_2)$. Three of the four extreme points of
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=0.92]
+\begin{tikzpicture}[scale=0.85]
   \clip (-3.4,-1.25) rectangle (8.6,6.4);
   \fill[bookdef!18] (0,6.4) -- (0,5) -- (2,1) -- (4,0) -- (8.6,0)
     -- (8.6,6.4) -- cycle;
@@ -2262,8 +2290,9 @@ $(\lambda_1,\lambda_2)$. Three of the four extreme points of
   \node[bookdef] at (5.4,3.4) {dual feasible, $\lambda_3=0$};
 \end{tikzpicture}
 \caption{The dual \eqref{linear:eq:production-dual} of the production
-problem, in the plane $\lambda_3=0$. The green region is the feasible
-set: the points of the quadrant $\lambda_1,\lambda_2\ge0$ above the
+problem, in the plane $\lambda_3=0$. The green region is the part
+$\lambda_3=0$ of the feasible set: the points of the quadrant
+$\lambda_1,\lambda_2\ge0$ above the
 lines $2\lambda_1+\lambda_2=5$ and $\lambda_1+2\lambda_2=4$ (the thin
 green lines continue the two sloping edges and carry their equations);
 it is unbounded. The dashed lines are the level lines
@@ -2279,14 +2308,21 @@ the corner $(0,5)$ costs $35$.}
 % =====================================================================
 
 \Cref{linear:thm:vertices} reduces a solvable program in standard form
-to a finite search among basic feasible solutions, but there can be
-$\binom nq$ of them. The simplex method, due to G.~B.~Dantzig, usually
-visits only a few (\cref{linear:rem:steps}): it walks from a corner to a
-neighbouring corner of smaller cost, and stops when a certificate of
-optimality appears. A neighbouring corner is obtained by exchanging one index of the basis.
+to a finite search among basic feasible solutions, but there can be a
+huge number of them: the cube $\{x\in\R^d:0\le x_j\le1\}$, written with
+the slack equations $x_j+s_j=1$, has only $q=d$ equations and $n=2d$
+unknowns, and it has $2^d$ corners, more than $10^{15}$ for $d=50$. The
+simplex method, due to G.~B.~Dantzig, usually
+visits only a few (\cref{linear:rem:steps}). It walks from a corner to a
+neighbouring corner of smaller cost, obtained by exchanging one index of
+the basis (at a degenerate corner the exchange can leave the point where
+it is). It stops when a certificate of optimality appears, or when it
+finds a half-line of feasible points along which the cost tends to
+$-\infty$.
 This section describes one step exactly, proves what each test of the
-step means, and shows why the walk ends. In spite of its name, the
-method works for every program in standard form: the feasible set need
+step means, and shows why the walk ends when no basic feasible solution
+is degenerate. In spite of its name, the method is not restricted to
+simplices: the feasible set of a program in standard form need
 not be a simplex (\cref{sets:def:simplex}).
 
 Throughout the section the program is in standard form
@@ -2479,13 +2515,16 @@ $t_\star>0$ and $t_\star r_k<0$.
 \end{proof}
 
 \begin{intuition}
-The vector $\delta$ is an edge of the feasible set leaving the corner
-$x$: one non-basic variable grows, the others stay at $0$. The reduced
+At a non-degenerate corner $x$ the vector $\delta$ is the direction of an
+edge of the feasible set that leaves $x$: one non-basic variable grows,
+the others stay at $0$. The reduced
 cost $r_k$ is the slope of the cost along this edge. The ratio test
 follows the edge until the first basic variable hits $0$; that
 variable leaves the basis, and the point reached is the next corner.
 If no basic variable ever decreases, the edge is a half-line along
-which the cost falls for ever.
+which the cost falls for ever. At a degenerate corner $\delta$ can point
+out of the feasible set; then $t_\star=0$, the basis changes and the
+point does not move (p.~\pageref{linear:pit:degenerate-step}).
 \end{intuition}
 
 With the basis of the three slack variables of the production problem,
@@ -2552,7 +2591,8 @@ cannot execute step~5 for ever: it stops at step~2 or at step~4, and
 means.
 \end{proof}
 
-For a program all of whose basic feasible solutions are
+For a program in standard form with $\rank A=q$, all of whose basic
+feasible solutions are
 non-degenerate, \cref{linear:thm:simplex} is a second, constructive
 proof of strong duality: when $p_\star$ is finite, the program is
 feasible, so it has a feasible basis to start from
@@ -2639,8 +2679,12 @@ with value $-\inner b\nu=-(16+7+0)=-23$.
 In the second pass, the numbers $r_3=\frac52$ and $r_2=-\frac32$ are
 the multipliers $\lambda_1=\frac52$ and $\lambda_5=-\frac32$ found when
 testing the corner $(4,0)$ in \cref{linear:ex:slackness}: the simplex
-method computes, at each corner, the only multipliers compatible with
-complementary slackness, and reads their signs.
+method computes, at each non-degenerate corner, the only multipliers
+compatible with complementary slackness, and reads their signs. (At a
+non-degenerate corner $x_j>0$ for every $j\in B$, so complementary
+slackness imposes $A_B\tp\nu=-c_B$, which has one solution. At a
+degenerate corner each basis can give another $\nu$:
+p.~\pageref{linear:pit:degenerate-step}.)
 \end{example}
 
 \bookroom{11.5cm}
@@ -2820,16 +2864,18 @@ $\ge0$ on the feasible set. If $x$ is feasible for the original
 program, $(x,0)$ is feasible for the auxiliary one, with cost $0$.
 Conversely a feasible $(x,z)$ of cost $0$ has $z=0$ (a sum of
 non-negative numbers is $0$ only if each is $0$), so $Ax=b$ and
-$x\ge0$. Hence the original program is feasible if and only if the
-auxiliary program has optimal value $0$. The simplex method applied
+$x\ge0$. The optimal value of the auxiliary program is finite, hence
+attained (\cref{linear:thm:existence}); so this value is $0$ if and only
+if some feasible $(x,z)$ has cost $0$, that is, if and only if the
+original program is feasible. The simplex method applied
 to the auxiliary program (``phase one''), with a rule that excludes
 cycling, stops at step~2, because the auxiliary program is not
 unbounded; its last point $(x,z)$ is optimal, so it tells which case
 holds: the cost of $(x,z)$ is $0$ in the first case, and then $x$ is a
 feasible point of the original program. Gallier--Quaintance,
 \S10.2 (Proposition~10.1), give the details, including how to obtain a
-feasible basis of the original program from the last basis of phase
-one.
+feasible basis of the original program, when $\rank A=q$, from the last
+basis of phase one.
 \end{remark}
 
 \begin{remark}[How many steps]
@@ -2903,10 +2949,15 @@ $(\bar\lambda,\bar\nu)$ be an optimal solution of the dual
 \end{enumerate}
 \end{proposition}
 
-The vector $\bar\lambda$ (or $-\bar\nu$) is called the vector of
-\emph{shadow prices} of the constraints: relaxing the inequality $i$
-by $u_i>0$ lowers the optimal cost by at most $\bar\lambda_iu_i$, and
-in the situation of (ii) the change is exactly linear. The function $v$
+The number $\bar\lambda_i$ is called the \emph{shadow price} of the
+inequality $i$: relaxing this inequality
+by $u_i>0$ lowers the optimal cost by at most $\bar\lambda_iu_i$. For an
+equality $k$ the multiplier $\bar\nu_k$ plays the same part, with any
+sign: in the situation of (ii), and for small $w_k$, replacing $b_k$ by
+$b_k+w_k$ lowers the optimal cost by exactly $\bar\nu_kw_k$ (raises it,
+if this number is negative). When the equality is a resource constraint
+completed by a slack variable, $\bar\nu_k$ is the shadow price of the
+resource (\cref{linear:rem:dual-forms}). The function $v$
 is studied for all convex problems in \cref{lagrangian:sec:value}, where
 the same prices are read as slopes of $v$.
 
@@ -3035,12 +3086,12 @@ is valid between $8-3=5$ and $8+6=14$ machine hours.
 Outside the interval $5\le h_1\le14$ only the bound of
 \cref{linear:prop:sensitivity}(i) remains: the best profit is at most
 $23+2w_1$. \Cref{linear:fig:sensitivity} shows the best profit for
-every number $h_1=8+w_1$ of machine hours between $0$ and $18$,
-computed by solving the linear program for each value. The graph is
-made of four segments, of slopes $4$, $\frac52$, $2$ and $0$, and lies
-below the line of slope $2$ through the point $(8,23)$: the more
-machine hours there are, the less an extra hour is worth. Beyond $14$
-hours, machine time is no longer scarce and its price is $0$.
+$h_1=8+w_1$ machine hours, computed by solving the linear program for
+$h_1=0,\,0.1,\,\dots,\,18$. The graph is made of four segments, of slopes
+$4$, $\frac52$, $2$ and $0$, and is nowhere above the line of slope $2$
+through the point $(8,23)$. The slopes decrease: an extra hour is never
+worth more when there are more hours. Beyond $14$ hours, machine time is
+no longer scarce and its price is $0$.
 
 \begin{figure}[H]
 \centering
@@ -3152,7 +3203,7 @@ $j$, both without knowing the choice of the other, and the first player
 pays the amount $M_{ij}$ to the second (a negative $M_{ij}$ means that
 the second pays). The row player wants a small entry, the column
 player a large one. If a player always makes the same choice, the
-other will exploit it; so the players choose at random. A \emph{mixed
+other can often exploit it; so the players may choose at random. A \emph{mixed
 strategy} of the row player is a probability vector
 $x\in\simplex m$ ($x_i$ is the probability of choosing the row $i$),
 and one of the column player is $y\in\simplex n$, where
@@ -3164,19 +3215,21 @@ independent, with laws $x$ and $y$, the expected payment is
   =\inner{M\tp x}y .
 \]
 If the row player must announce the strategy $x$ first, the column
-player answers with the $y$ that maximizes $\inner x{My}$, and the row
+player answers with a $y$ that maximizes $\inner x{My}$, and the row
 player should choose $x$ to minimize $\max_y\inner x{My}$. If the
 column player announces first, the roles are exchanged and the
-payment is $\max_y\min_x\inner x{My}$. Announcing first can only be a
-disadvantage: for all $\tilde x\in\simplex m$ and $\tilde y\in\simplex n$,
+payment is $\max_y\min_x\inner x{My}$. (That these minima and maxima are
+attained is part of the theorem below.) Announcing first is never an
+advantage: for all $\tilde x\in\simplex m$ and $\tilde y\in\simplex n$,
 \[
   \min_{x\in\simplex m}\inner x{M\tilde y}\le\inner{\tilde x}{M\tilde y}
   \le\max_{y\in\simplex n}\inner{\tilde x}{My},
 \]
 and taking the maximum of the left side over $\tilde y$ and the minimum of
 the right side over $\tilde x$ gives
-$\max_y\min_x\inner x{My}\le\min_x\max_y\inner x{My}$. The minimax theorem says that, with mixed strategies, it
-is none.
+$\max_y\min_x\inner x{My}\le\min_x\max_y\inner x{My}$. The minimax
+theorem says that the two numbers are equal: with mixed strategies,
+announcing first is not a disadvantage either.
 
 \begin{theorem}[Minimax theorem for matrix games]
 \label{linear:thm:minimax}
@@ -3427,11 +3480,11 @@ $y_1=\frac27$.}
 \label{linear:fig:game}
 \end{figure}
 
-\begin{pitfall}[Without mixed strategies the two values differ]
+\begin{pitfall}[Without mixed strategies the two values can differ]
 \pagelabel{linear:pit:pure}
 \Cref{linear:thm:minimax} is about the simplices
 $\simplex m$ and $\simplex n$, which are convex. Over the finite sets
-of rows and columns the equality fails: in \cref{linear:ex:game},
+of rows and columns the equality can fail: in \cref{linear:ex:game},
 $\min_i\max_jM_{ij}=1$ and $\max_j\min_iM_{ij}=-1$. Only the inequality
 $\max_j\min_iM_{ij}\le\min_i\max_jM_{ij}$ holds for every matrix: for
 all $i_0$ and $j_0$,
@@ -3448,8 +3501,9 @@ non-zero coordinates, where $q$ is the number of equations
 (\cref{linear:def:basic}), and a solvable program in standard form has
 an optimal solution of this kind (\cref{linear:thm:vertices}(iii),
 for $A$ of rank $q$).
-Minimizing the $\ell^1$ norm $\sum_j\abs{x_j}$ under linear equations
-is a linear program, and so it has a solution with at most $q$
+Minimizing the $\ell^1$ norm $\sum_j\abs{x_j}$ under $q$ linearly
+independent linear equations can be written as a linear program in
+standard form, and so there is a solution with at most $q$
 non-zero coordinates (\cref{linear:exr:sparse}); this is one reason
 why $\ell^1$ penalties select few variables, a subject taken up in
 \cref{ch:models}.
@@ -3486,7 +3540,7 @@ generative adversarial networks) is a min-max problem. The matrix game
 is the model case, in which the order of ``min'' and ``max'' does not
 matter (\cref{linear:thm:minimax}). For other min-max problems the two
 orders can give different values, as the pitfall ``Without mixed
-strategies the two values differ'' (p.~\pageref{linear:pit:pure})
+strategies the two values can differ'' (p.~\pageref{linear:pit:pure})
 shows; \cref{lagrangian:thm:minimax} gives conditions under which they
 agree.
 
@@ -3500,8 +3554,9 @@ $\inner cx-p_\star\le\inner cx-d_\star$, which is at most the gap.
 
 \begin{sources}
 \emph{Forms and geometry.} Boyd--Vandenberghe, \S4.3, define the
-general, standard and inequality forms with the same letters as here
-($G$, $h$ for inequalities, $A$, $b$ for equalities) and the
+general, standard and inequality forms, the first two with the same
+letters as here ($G$, $h$ for inequalities, $A$, $b$ for equalities; the
+inequality form is written with $A$ and $b$), and the
 conversion by slack variables. Gallier--Quaintance, \S9.1, give the
 existence of an optimal solution in standard form (Proposition~9.1)
 and, \S9.2, basic feasible solutions: an optimal one exists
@@ -3687,7 +3742,8 @@ Let $A$ be a $q\times n$ matrix of rank $q$ and $b\in\R^q$.
         Step~3 of the proof of \cref{linear:thm:vertices} (with the
         cost $c=0$), compute from it a solution with at most two
         positive coordinates.
-  \item Suppose that $Ax=b$ has a solution (of any sign). Show that
+  \item The system $Ax=b$ has solutions (with coordinates of any sign),
+        because the columns of $A$ span $\R^q$. Show that
         the problem ``minimize $\sum_{j=1}^n\abs{x_j}$ subject to
         $Ax=b$'' has the same optimal value as the linear program
         \[
