@@ -1159,8 +1159,7 @@ $\prox_{\gamma h}$ is cheap to compute. This section collects functions that
 serve as penalties or as constraints in machine learning and for which
 the proximal operator has a closed form, or is computed by sorting.
 Several of them are functions
-of one variable, extended to $\R^n$ by the separable-sum rule;
-\cref{proximal:fig:scalar} shows their proximal operators.
+of one variable, extended to $\R^n$ by the separable-sum rule.
 
 \begin{example}[Three closed forms]
 \label{proximal:ex:closed-forms}
@@ -1240,15 +1239,21 @@ of one variable, extended to $\R^n$ by the separable-sum rule;
 \end{enumerate}
 \end{example}
 
+\bookroom{10cm}
+\Cref{proximal:fig:scalar} shows the graphs of the proximal operators of
+four functions of one variable: $\abs x$, $\chf{[-1,1]}$ and
+$\frac12x^2$ (left), and $-\log x$ (right).
+
 \begin{figure}[H]
 \noindent
 \begin{tikzpicture}
-\begin{axis}[width=7.6cm, height=6.1cm, xmin=-3.4, xmax=3.6, ymin=-2.6,
+\begin{axis}[width=7.6cm, height=5.9cm, xmin=-3.4, xmax=3.6, ymin=-2.6,
     ymax=2.9, axis lines=middle, xlabel={$z$}, xtick={-3,-2,-1,1,2,3},
+    xticklabels={$-3$,$-2$,,$1$,$2$,$3$},
     ytick={-2,-1,1,2}, tick label style={font=\scriptsize},
     label style={font=\small}, clip=true,
     legend style={font=\scriptsize, draw=none, fill=none,
-      at={(0.02,1.0)}, anchor=north west, row sep=-2pt},
+      at={(0.02,1.0)}, anchor=north west, row sep=1pt},
     legend cell align=left]
   \addplot[bookaccent, very thick] coordinates
     {(-3.4,-2.4) (-1,0) (1,0) (3.4,2.4)};
@@ -1260,15 +1265,16 @@ of one variable, extended to $\R^n$ by the separable-sum rule;
   \addlegendentry{$z\mapsto\frac z2$}
   \addplot[black!45, thin, dashed] coordinates {(-2.6,-2.6) (2.9,2.9)};
   \addlegendentry{identity}
+  \node[font=\scriptsize, anchor=south] at (axis cs:-1.1,0.06) {$-1$};
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
-\begin{axis}[width=7.6cm, height=6.1cm, xmin=-3.4, xmax=3.6, ymin=-0.5,
+\begin{axis}[width=7.6cm, height=5.9cm, xmin=-3.4, xmax=3.6, ymin=-0.5,
     ymax=4.3, axis lines=middle, xlabel={$z$}, xtick={-3,-2,-1,1,2,3},
     ytick={1,2,3,4}, tick label style={font=\scriptsize},
     label style={font=\small}, samples=141, clip=true,
     legend style={font=\scriptsize, draw=none, fill=none,
-      at={(0.02,1.0)}, anchor=north west, row sep=-2pt},
+      at={(0.02,1.0)}, anchor=north west, row sep=0pt},
     legend cell align=left]
   \addplot[bookexample, very thick, domain=-3.4:3.2]
     {(x+sqrt(x^2+8))/2};
@@ -1947,7 +1953,7 @@ and their derivatives, computed in the first part of the next example.
     tick label style={font=\scriptsize},
     label style={font=\small}, clip=true,
     legend style={font=\scriptsize, draw=none, fill=none,
-      at={(0.98,0.04)}, anchor=south east, row sep=-2pt},
+      at={(0.98,0.02)}, anchor=south east, row sep=0pt},
     legend cell align=left]
   \addplot[bookdef, thick] coordinates
     {(-3.6,-1) (-0.5,-1) (0.5,1) (3.6,1)};
@@ -2322,8 +2328,10 @@ on the graph of $f$ and on the graph of its envelope.
 \end{tikzpicture}
 \caption{The proximal point method with $\gamma=2$ from $x_0=5$
 (\cref{proximal:ex:ppm}). The function $f$ is in black and its envelope
-$\env2f$ in blue, with the iterates marked on both graphs; the orange
-arrows at the bottom are the steps. Left: $f=\abs{\,\cdot\,}$; the
+$\env2f$ in blue, with the iterates marked by dots on both graphs (in each
+panel the last iterate drawn has one dot only, on the graph of $f$, since the two
+graphs meet or almost meet there); the orange arrows at the bottom are the
+steps. Left: $f=\abs{\,\cdot\,}$; the
 steps $5\to3\to1\to0$ reach the minimizer at the third step. Right:
 $f(x)=\frac12x^2$, whose envelope is $\env2f(x)=\frac16x^2$; each step
 divides $x$ by $3$: $5\to\frac53\to\frac59$.}
@@ -2416,8 +2424,8 @@ multiple of $e_1$, the subgradient that this oracle returns at $0$.
 The proximal step with $\gamma=\sqrt3\approx1.732$ goes from $0$ to
 $\xs=-\frac1{\sqrt3}(1,1,1)\approx(-0.577,-0.577,-0.577)$. Its
 displacement is $-\gamma u$ with $u=\frac13(1,1,1)$, a subgradient
-taken at the \emph{arrival} point (the box ``An implicit step'',
-p.~\pageref{proximal:rem:backward}). The same vector is a subgradient
+taken at the \emph{arrival} point (the box ``In words: an
+implicit step'', p.~\pageref{proximal:rem:backward}). The same vector is a subgradient
 at the starting point $0$ too: the pitfall ``What the lower bound does
 not say'' (p.~\pageref{mirror:pit:lower}) gave it as an answer with
 which an oracle would make the problem easy. A span method must take the subgradient that it is given at the point
@@ -2549,8 +2557,8 @@ the minimizer in one step.
 
 Each iteration costs one gradient of $f$ and one proximal operator of
 $h$. The gradient step is called the \emph{forward} step and the
-proximal step the \emph{backward} step (see the box ``An implicit
-step'', p.~\pageref{proximal:rem:backward}), which gives the method its other
+proximal step the \emph{backward} step (see the box ``In words: an
+implicit step'', p.~\pageref{proximal:rem:backward}), which gives the method its other
 name, \emph{forward-backward splitting}.
 
 Here is the first step of the run with $\eta=\frac12$ in detail. At
@@ -3043,7 +3051,8 @@ two problems of the plane treated next: an $\ell^1$ penalty
 \begin{tikzpicture}
 \begin{axis}[scale only axis, width=6.9cm, height=5.94cm, xmin=-0.6,
     xmax=3.7, ymin=-1.25, ymax=2.45, axis lines=middle, xlabel={$x_1$},
-    ylabel={$x_2$}, xtick={1,3}, ytick={-1,1},
+    ylabel={$x_2$}, xtick={1,3}, xticklabels={,$3$},
+    ytick={-1,1},
     tick label style={font=\scriptsize}, label style={font=\small},
     clip=true]
   \addplot[black!35, thin] table[x=x, y=y] {figures/proximal-level-a.dat};
@@ -3065,8 +3074,8 @@ two problems of the plane treated next: an $\ell^1$ penalty
   \node[font=\scriptsize, anchor=east] at (axis cs:-0.06,2.0) {$x_0$};
   \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:0.6,0.9)
     {$x_1$};
-  \node[font=\scriptsize, bookaccent, anchor=north east] at
-    (axis cs:1.2,0.42) {$x_2$};
+  \node[font=\scriptsize, bookaccent, anchor=north east, fill=white,
+    inner sep=1pt] at (axis cs:1.17,0.4) {$x_2$};
   \node[font=\scriptsize, bookexample!85!black, anchor=west,
     fill=white, inner sep=1pt] at
     (axis cs:1.1,1.43) {$x_0-\frac13\nabla f(x_0)$};
@@ -3074,12 +3083,15 @@ two problems of the plane treated next: an $\ell^1$ penalty
     inner sep=1pt] at (axis cs:2.04,0.07) {$\xs$};
   \node[font=\scriptsize, anchor=north, fill=white, inner sep=1pt] at
     (axis cs:2.75,-0.44) {$Q^{-1}c$};
+  \node[font=\scriptsize, anchor=north, fill=white, inner sep=1pt] at
+    (axis cs:1,-0.09) {$1$};
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
 \begin{axis}[scale only axis, width=5.9cm, height=4.99cm, xmin=-0.35,
     xmax=2.25, ymin=-0.45, ymax=1.75, axis lines=middle,
-    xlabel={$x_1$}, ylabel={$x_2$}, xtick={1,2}, ytick={1},
+    xlabel={$x_1$}, ylabel={$x_2$}, xtick={1,2}, xticklabels={,$2$},
+    ytick={1},
     tick label style={font=\scriptsize}, label style={font=\small},
     clip=true]
   \fill[bookaccent!10] (axis cs:0,0) rectangle (axis cs:1,1);
@@ -3102,13 +3114,15 @@ two problems of the plane treated next: an $\ell^1$ penalty
     coordinates {(1,0.5)};
   \node[font=\scriptsize, anchor=south west] at (axis cs:0.02,1.03)
     {$x_0$};
-  \node[font=\scriptsize, bookaccent, anchor=south] at (axis cs:0.9,1.04)
-    {$x_1$};
-  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:0.95,0.69)
-    {$x_2$};
-  \node[font=\scriptsize, bookpitfall, anchor=east] at
-    (axis cs:0.95,0.44) {$\xs$};
+  \node[font=\scriptsize, bookaccent, anchor=south, fill=white,
+    inner sep=1pt] at (axis cs:1.03,1.06) {$x_1$};
+  \node[font=\scriptsize, bookaccent, anchor=east, fill=bookaccent!10,
+    inner sep=1pt] at (axis cs:0.95,0.69) {$x_2$};
+  \node[font=\scriptsize, bookpitfall, anchor=east, fill=bookaccent!10,
+    inner sep=1pt] at (axis cs:0.94,0.47) {$\xs$};
   \node[font=\scriptsize, bookaccent] at (axis cs:0.4,0.25) {$C$};
+  \node[font=\scriptsize, anchor=north, fill=white, inner sep=1pt] at
+    (axis cs:1,-0.06) {$1$};
 \end{axis}
 \end{tikzpicture}
 \caption{The proximal gradient method with $\eta=\frac13$ for the
@@ -3120,9 +3134,9 @@ soft thresholding to $x_1=(\frac23,1)$ (solid orange arrow). The
 iterates (blue dots) reach the horizontal axis at the fourth step and
 then move along it to $\xs=(2,0)$ (red dot). Right: $h=\chf C$ with
 $C=[0,1]^2$ (blue square), from $x_0=(0,1)$: the projected gradient
-method (p.~\pageref{proximal:ex:box}). The forward steps (dashed orange
-arrows) leave the square at the orange circles; the first one is
-projected back to $x_1=(1,1)$, the second one to $x_2=(1,\frac23)$
+method (p.~\pageref{proximal:ex:box}). The first two forward steps (dashed
+orange arrows) end outside the square, at the orange circles; the first
+circle is projected on $x_1=(1,1)$, the second one on $x_2=(1,\frac23)$
 (solid orange arrow), and the iterates move down the right side to
 $\xs=(1,\frac12)$ (red dot).}
 \label{proximal:fig:plane}
@@ -3688,7 +3702,7 @@ rate of \cref{proximal:thm:proximal-gradient}(v) on a second problem
 \noindent
 \begin{tikzpicture}
 \begin{loglogaxis}[width=8.0cm, height=6.6cm, xmin=1, xmax=1000,
-    ymin=1e-6, ymax=2e3, xlabel={iteration $k$},
+    ymin=1e-7, ymax=2e3, xlabel={iteration $k$},
     tick label style={font=\scriptsize}, label style={font=\small},
     legend style={font=\scriptsize, draw=none, fill=none,
       at={(0.03,0.03)}, anchor=south west, row sep=-2pt},
@@ -3848,7 +3862,7 @@ the computed minimizer $\xs$, do not decrease at every step.
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
 \begin{semilogyaxis}[width=7.8cm, height=4.9cm, xmin=0, xmax=400,
-    ymin=1e-3, ymax=1e2, xlabel={iteration $k$},
+    ymin=1e-4, ymax=1e2, xlabel={iteration $k$},
     tick label style={font=\scriptsize}, label style={font=\small},
     legend style={font=\scriptsize, draw=none, fill=none,
       at={(0.04,0.05)}, anchor=south west, row sep=-1pt},
@@ -3928,9 +3942,8 @@ by a projection after each gradient step
 the negative eigenvalues (\cref{proximal:ex:cones}).
 
 \textbf{The squared norm as a penalty.} Adding
-$\frac c2\norm x^2$ to a loss is Tikhonov regularization, or ridge
-regression when the loss is a least-squares one
-(\emph{Boyd--Vandenberghe}, §6.3.2); in the training of neural
+$\frac c2\norm x^2$ to a least-squares loss is Tikhonov regularization
+(\emph{Boyd--Vandenberghe}, §6.3.2), also called ridge regression; in the training of neural
 networks the same penalty goes by the name of \emph{weight decay}. Its
 proximal step multiplies the parameters by $\frac1{1+\eta c}$
 (\cref{proximal:ex:calculus}(ii)), while the gradient step on the
@@ -3980,9 +3993,9 @@ proximal point method), §10.6 (Theorem~10.29, the linear rate) and
 §10.7 (FISTA: Lemma~10.33 and Theorem~10.34, whose proof by a
 non-increasing quantity is followed here, with the two inequalities
 combined through \cref{proximal:lem:identity}; Remark~10.35 for other
-sequences $t_k$; Theorem~10.42 for strongly convex $f$). According to Beck's bibliographic notes, the
-proximal operator and its main properties go back to a paper of Moreau
-of 1965, and FISTA is due to Beck and Teboulle (2009).
+sequences $t_k$; Theorem~10.42 for strongly convex $f$). According to Beck's bibliographic notes, a
+paper of Moreau of 1965 already contains many of the properties of the
+proximal operator, and FISTA is due to Beck and Teboulle (2009).
 \emph{Bubeck}, §5.1 (ISTA and FISTA, stated without proofs).
 \emph{Nesterov}, §6.1.3 (a fast gradient method for composite
 problems, by another technique). \emph{Gallier--Quaintance}, §16.6
