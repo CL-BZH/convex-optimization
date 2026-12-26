@@ -57,7 +57,7 @@ $\frac32$ and $2$, so $x$ is a solution, with $F(x)=\frac94$; the
 least-squares solution is $(1,1)$ (\bk{models:ex:two}).}
 \end{essthm}
 
-\bookroom{15\baselineskip}
+\bookroom{7\baselineskip}
 \begin{essthm}[2]{Dual of the lasso}{models:prop:lasso-dual}
 Let $F(x)=\frac12\norm{Ax-b}^2+\lambda\norm x_1$ be the lasso objective ($A$ a
 real $N\times n$ matrix of columns $A_j$, $b\in\R^N$, $\lambda>0$). The dual
@@ -99,7 +99,8 @@ $N\times n$ matrix of columns $A_j$, $b\in\R^N$, $\lambda>0$):
 \begin{tight}
   \item $x=0$ is a solution, and then the only one, if and only if
         $\lambda\ge\lambda_{\max}=\max_j\abs{\inner{A_j}b}$
-        (\bk{models:prop:lambda-max}).
+        (\bk{models:prop:lambda-max}); below $\lambda_{\max}$, every solution
+        has $\norm{A\tp(b-Ax)}_\infty=\lambda$.
   \item If $A\tp A=I_n$, the solution is unique, with
         $x_j=S_\lambda(\inner{A_j}b)$, $S_\lambda(t)=\sign(t)\max(\abs
         t-\lambda,0)$. Ridge, with the penalty $\frac\lambda2\norm x^2$, gives
@@ -123,7 +124,7 @@ $1\le\lambda\le3$, $(1-\lambda,1)$ for $0<\lambda\le1$
 (\bk{models:ex:path-two}).}
 \end{essthm}
 
-\bookroom{9\baselineskip}
+\bookroom{11\baselineskip}
 \begin{essthm}[1]{Uniqueness and number of non-zero coefficients}{models:prop:lasso-uniqueness}
 For the lasso $\min_x\frac12\norm{Ax-b}^2+\lambda\norm x_1$ ($A$ a real
 $N\times n$ matrix of columns $A_j$, $b\in\R^N$, $\lambda>0$) with the dual
@@ -190,6 +191,7 @@ $\modelsRunKeptHundred$ features, those of the support
 (Example~\bk{models:ex:run} of the book).}
 \end{essmethod}
 
+\bookroom{11\baselineskip}
 \esssection{Logistic regression}
 
 \begin{essthm}[3]{Logistic regression: smooth, convex, sometimes without a minimizer}{models:thm:logistic}
@@ -212,14 +214,16 @@ least one $i$, separable if some $x$ has $b_i\inner{a_i}x>0$ for all $i$
         attained.
 \end{tight}
 Adding $\frac\lambda2\norm x^2$, $\lambda>0$, gives exactly one minimizer
-whatever the data (\bk{models:rem:logistic-penalty}).
+whatever the data. Adding $\lambda\norm x_1$ gives at least one; $x$ is one if
+and only if, for every $j$, $\partial_jJ(x)=-\lambda\sign(x_j)$ when
+$x_j\ne0$ and $\abs{\partial_jJ(x)}\le\lambda$ when $x_j=0$
+(\bk{models:rem:logistic-penalty}).
 \innumbers{on the line ($n=1$), with $z_i=b_ia_i$: $z=(1,-2)$ gives the
 minimizer $\approx\modelsLineMin$; $z=(1,2)$ gives $\inf J=0$, not attained;
 $z=(1,0)$ gives $\inf J=\frac12\log2$, not attained
 (\bk{models:ex:logistic-line}).}
 \end{essthm}
 
-\bookroom{20\baselineskip}
 \esssection{Support vector machines}
 
 \begin{essdef}[3]{Margin; hard-margin and soft-margin problems}{models:def:svm}
@@ -228,7 +232,8 @@ $(x,\beta)\in\R^n\times\R$, with the classifier
 $a\mapsto\sign(\inner xa+\beta)$, separates the data if
 $b_i(\inner{a_i}x+\beta)>0$ for all $i$; when both labels occur, the margin
 $\min_ib_i(\inner{a_i}x+\beta)/\norm x$ is the smallest distance from a data
-point to the hyperplane $\{a:\inner xa+\beta=0\}$ (\bk{models:def:margin}).
+point to the hyperplane $\{a:\inner xa+\beta=0\}$ (\bk{models:lem:distance},
+\bk{models:def:margin}).
 \begin{tight}
   \item \emph{Hard margin:} minimize $\frac12\norm x^2$ over $(x,\beta)$
         subject to $b_i(\inner{a_i}x+\beta)\ge1$ for all $i$.
@@ -264,6 +269,7 @@ with the label $-1$ (\bk{models:prop:hulls}),
 a right angle; the margin is half the distance between the hulls.}
 \end{essthm}
 
+\bookroom{4\baselineskip}
 \begin{essthm}[3]{Dual of the support vector machine}{models:thm:svm-dual}
 Let $a_1,\dots,a_N\in\R^n$ have labels $b_i\in\{-1,1\}$, both occurring, and
 for $\alpha\in\R^N$ (one multiplier per data point) let
@@ -286,7 +292,6 @@ the optimal values are then equal, and every dual solution gives
 The data enter the dual only through the inner products $\inner{a_i}{a_j}$.
 \end{essthm}
 
-\bookroom{13\baselineskip}
 \begin{essproof}[2]{Minimize the Lagrangian variable by variable}{models:thm:svm-dual}
 The setting is that of \bk{models:thm:svm-dual}, soft margin. With multipliers
 $\alpha_i\ge0$ for $1-\xi_i-b_i(\inner{a_i}x+\beta)\le0$ and $\kappa_i\ge0$
@@ -331,6 +336,7 @@ $t_i=b_i(\inner{a_i}{\xs}+\beta_\star)$. For every $i$,
 hyperplane, or misclassified, count with the largest weight allowed, $C$.}
 \end{essthm}
 
+\bookroom{6\baselineskip}
 \begin{essex}[2]{Support vector machines by hand}{models:ex:soft-hand}
 In the plane, $a_1=(2,0)$, $a_2=(0,2)$, $a_3=(3,2)$ have the label $1$ and
 $a_4=(0,0)$ the label $-1$. Put $t_i=b_i(\inner{a_i}{\xs}+\beta_\star)$ and
@@ -355,7 +361,6 @@ $W(\alpha)=\sum_i\alpha_i-\frac12\norm{\sum_i\alpha_ib_ia_i}^2$.
 \end{tight}
 \end{essex}
 
-\bookroom{15\baselineskip}
 \begin{essmethod}[2]{solve a small support vector machine by hand}
 Input: data points $a_1,\dots,a_N\in\R^n$ with labels $b_i\in\{-1,1\}$, both
 occurring, and $C>0$ (or a hard margin for separable data).
@@ -371,8 +376,8 @@ occurring, and $C>0$ (or a hard margin for separable data).
         guess was wrong.
 \end{steps}
 On a computer, the dual is a quadratic problem in $N$ unknowns, for an
-interior-point method or ADMM (p.~\pageref*{book-models:par:admm} of the
-book).
+interior-point method or ADMM, whose iterates converge to a dual solution
+(\bk{models:prop:admm}).
 \end{essmethod}
 
 \esssection{Kernels}
@@ -399,6 +404,7 @@ functions becomes a problem in $N$ (or $N+1$) real unknowns.
 $f(a_i)$ and only adds to the norm.}
 \end{essthm}
 
+\bookroom{8\baselineskip}
 \begin{essthm}[2]{Kernel support vector machine}{models:prop:kernel-svm}
 Let $k$ be a positive definite kernel on a set $\mathcal X$ with reproducing
 kernel Hilbert space $\mathcal H$, $a_1,\dots,a_N\in\mathcal X$ data points
@@ -412,16 +418,15 @@ over $(f,\beta)\in\mathcal H\times\R$ and the dual, maximize
 have solutions and equal optimal values. All the solutions have the same
 $f_\star=\sum_i\alpha_ib_ik(a_i,\cdot)$, for every dual solution $\alpha$. The
 three implications and the certificate of \bk{models:thm:support-vectors} hold
-with $t_i=b_i(f_\star(a_i)+\beta_\star)$. Kernels on $\R^n$: $\inner st$,
-$(c+\inner st)^p$ with $c\ge0$ and $p$ a positive integer,
-$e^{-\norm{s-t}^2/(2\sigma^2)}$ with $\sigma>0$.
+with $t_i=b_i(f_\star(a_i)+\beta_\star)$. Kernels on $\R^n$: $\inner st$;
+$(c+\inner st)^p$, $c\ge0$, $p\ge1$ an integer;
+$e^{-\norm{s-t}^2/(2\sigma^2)}$, $\sigma>0$.
 \innumbers{exclusive or: $(1,1),(-1,-1)$ with the label $1$, $(1,-1),(-1,1)$
 with the label $-1$, no separating line. With $k(s,t)=(1+\inner st)^2$ and
 $C>\frac18$: $\alpha_i=\frac18$, $\beta_\star=0$, and $f_\star(a)$ is the
 product of the two coordinates of $a$ (\bk{models:ex:xor}).}
 \end{essthm}
 
-\bookroom{18\baselineskip}
 \esssection{Pitfalls and exercises}
 
 \begin{esspitfall}
@@ -432,14 +437,15 @@ product of the two coordinates of $a$ (\bk{models:ex:xor}).}
         screening test is safe only at a dual feasible point
         (p.~\pageref*{book-models:pit:unsafe} of the book).
   \item On separable data, the gradient method for logistic regression does
-        not converge: the norms of the iterates tend to infinity while $J$
-        tends to $0$ (Proposition~\bk{models:prop:no-minimizer} of the book).
-        Add a penalty.
-  \item One mislabelled point can leave the hard-margin problem without a
-        feasible point (p.~\pageref*{book-models:pit:infeasible} of the book).
+        not converge: its iterates have $\norm{x_k}\to\infty$ and $J(x_k)\to0$
+        (Proposition~\bk{models:prop:no-minimizer} of the book). Add a
+        penalty.
+  \item One mislabelled point can make the hard-margin problem infeasible
+        (p.~\pageref*{book-models:pit:infeasible} of the book).
   \item Deleting a support vector can change the solution; and a point on its
         margin hyperplane can have the multiplier $0$: $t_i=1$ does not imply
-        $\alpha_i>0$ (Example~\bk{models:ex:delete} of the book).
+        $\alpha_i>0$ (Examples~\bk{models:ex:delete}
+        and~\bk{models:ex:zero-multiplier} of the book).
   \item The offset $\beta_\star$ (soft margin) and the multipliers $\alpha$
         need not be unique; $\xs$ is.
   \item A kernel machine needs the $N\times N$ Gram matrix, and one kernel
@@ -475,11 +481,10 @@ product of the two coordinates of $a$ (\bk{models:ex:xor}).}
         =(1,0)$ for the hard margin, $\xs=\min(2C,1)$ for the soft one
         (\stars{3}).
   \item \exr{models:exr:hull-dual}: the hard-margin dual is the closest-point
-        problem of the two hulls; its value is $2/\delta^2$, $\delta$ the
-        distance between the hulls (\stars{2}).
-  \item \exr{models:exr:kernel-line}: $-1,0,1$ with the labels $1,-1,1$ and
-        the kernel $(1+st)^2$: $f_\star(t)+\beta_\star=2t^2-1$ for $C>2$
-        (\stars{2}).
+        problem of the two hulls, of value $2/\delta^2$, $\delta$ their
+        distance (\stars{2}).
+  \item \exr{models:exr:kernel-line}: $-1,0,1$ with labels $1,-1,1$, kernel
+        $(1+st)^2$: $f_\star(t)+\beta_\star=2t^2-1$ for $C>2$ (\stars{2}).
   \item \exr{models:exr:kernel-ridge}: kernel ridge regression, minimize
         $\frac12\sum_i(f(a_i)-b_i)^2+\frac\lambda2\norm f_{\mathcal H}^2$: the
         only solution is $f=\sum_jc_jk(a_j,\cdot)$ with

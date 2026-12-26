@@ -48,7 +48,7 @@ $0.1\le t\le0.5$, and both ends have $3=2+2-1$ positive entries
 (\bk{transport:ex:segment}).}
 \end{essthm}
 
-\bookroom{13\baselineskip}
+\bookroom{15\baselineskip}
 \begin{essthm}[3]{Duality: prices, and the routes used}{transport:thm:duality}
 Let $a\in\simplex m$, $b\in\simplex n$ be masses and $C\in\R^{m\times n}$
 costs. Prices $(\alpha,\beta)\in\R^m\times\R^n$ are feasible if
@@ -66,7 +66,11 @@ optimal if and only if $\alpha_i+\beta_j=C_{ij}$ for all $i,j$ with
 $P_{ij}>0$.
 The prices $(\alpha+t\mathbf1,\beta-t\mathbf1)$, $t\in\R$, have the same value.
 For fixed $\beta$ the best response is $\alpha_i=\min_j(C_{ij}-\beta_j)$
-(\bk{transport:rem:best-response}).
+(\bk{transport:rem:best-response}). Optimal prices are shadow prices: for
+other masses $\tilde a\in\simplex m$, $\tilde b\in\simplex n$,
+$\mathrm{OT}(\tilde a,\tilde b)\ge\mathrm{OT}(a,b)
++\inner\alpha{\tilde a-a}+\inner\beta{\tilde b-b}$
+(\bk{transport:prop:shadow}).
 \inwords{$\alpha_i$ to pick up and $\beta_j$ to deliver a unit; optimal prices
 add up to $C_{ij}$ on every route used.}
 \end{essthm}
@@ -106,19 +110,23 @@ distinct points $y_j$. The Wasserstein distance of order $p$ is
 \]
 the $p$-th root of the least transport cost for $C_{ij}=\norm{x_i-y_j}^p$. It
 is a distance on the discrete probability measures: $W_p(\mu,\nu)=0$ only for
-$\mu=\nu$, symmetry, triangle inequality (\bk{transport:thm:metric}). For
-$x\ne y$, $W_p(\delta_x,\delta_y)=\norm{x-y}$ is small when $x$ and $y$ are
-close, while their total variation distance is $1$. Moreover $W_1\le W_p$, and
-$W_p(\mu,\nu)=\norm h$ if $\nu$ is $\mu$ translated by $h$
-(\exr{transport:exr:means}).
+$\mu=\nu$, symmetry, triangle inequality (\bk{transport:thm:metric}). More
+generally, the least cost for $C_{ij}=\varrho(x_i,y_j)$, $\varrho$ a distance on
+$\R^r$, is a distance between measures, without any root
+(\bk{transport:prop:ground}). For $x\ne y$, $W_p(\delta_x,\delta_y)=\norm{x-y}$
+is small when $x$ and $y$ are close, while their total variation distance is
+$1$. Moreover $W_1\le W_p$, and $W_p(\mu,\nu)=\norm h$ if $\nu$ is $\mu$
+translated by $h$ (\exr{transport:exr:means}).
 \innumbers{$\mu=\frac12\delta_0+\frac12\delta_2$,
 $\nu=\frac12\delta_1+\frac12\delta_5$: $W_1=2$, $W_2=\sqrt5$
 (\bk{transport:ex:two-points}).}
 \end{essdef}
 
+\bookroom{7\baselineskip}
 \begin{essproof}[1]{The triangle inequality by gluing}{transport:thm:metric}
 Write three discrete probability measures $\mu,\nu,\omega$ on the same points
-$z_1,\dots,z_N$, with the weights $a,b,w\in\simplex N$; let $P\in\Pi(a,b)$ and
+$z_1,\dots,z_N$, with the weights $a,b,w\in\simplex N$ (points of weight $0$
+change no cost, \bk{transport:rem:support}); let $P\in\Pi(a,b)$ and
 $Q\in\Pi(b,w)$ be optimal for the cost $\norm{z_i-z_j}^p$, $p\ge1$. Send each
 piece of mass through its intermediate stop:
 $T_{ijk}=P_{ij}Q_{jk}/b_j$ if $b_j>0$, $T_{ijk}=0$ if $b_j=0$. Summing over $k$
@@ -139,14 +147,15 @@ $\hat a_0=\hat b_0=0$, the monotone plan
   P_{ij}=\max\bigl(0,\ \min(\hat a_i,\hat b_j)-\max(\hat a_{i-1},
   \hat b_{j-1})\bigr)
 \]
-is optimal: the leftmost mass goes to the leftmost place. For $n$ points on
+is optimal: the leftmost mass goes to the leftmost place. It uses at most
+$m+n-1$ routes (\bk{transport:prop:mon-sparse}). For $n$ points on
 each side with equal masses $\frac1n$,
-$W_p=\bigl(\frac1n\sum_i\abs{x_i-y_i}^p\bigr)^{1/p}$ for the sorted points:
-the cost of a sort, of the order of $n\log n$ operations. For two measures
-with the weights $a,b\in\simplex N$ on the same points $z_1<\dots<z_N$,
-$W_1=\sum_{k=1}^{N-1}\abs{\hat a_k-\hat b_k}(z_{k+1}-z_k)$
-(\exr{transport:exr:cumulative}). Convexity of $h$ is needed: for the cost
-$\sqrt{\abs{x-y}}$ a plan with a crossing can be cheaper
+$W_p=\bigl(\frac1n\sum_i\abs{x_i-y_i}^p\bigr)^{1/p}$ for the sorted points, also
+with repeated values (\bk{transport:prop:ties}): the cost of a sort, of the
+order of $n\log n$ operations. For two measures with the weights $a,b\in\simplex
+N$ on the same points $z_1<\dots<z_N$, $W_1=\sum_{k=1}^{N-1}\abs{\hat a_k-\hat
+b_k}(z_{k+1}-z_k)$ (\exr{transport:exr:cumulative}). Convexity of $h$ is needed:
+for the cost $\sqrt{\abs{x-y}}$ a plan with a crossing can be cheaper
 (Example~\bk{transport:ex:concave} of the book).
 \end{essthm}
 
@@ -233,7 +242,10 @@ $\mathrm{OT}_\eps(a,b)$.
         $\mathrm{OT}(a,b)\le\inner C{P_\eps}\le\mathrm{OT}_\eps(a,b)\le
         \mathrm{OT}(a,b)+\eps\log\min(m,n)$, because
         $0\le\KL P{ab\tp}\le\log\min(m,n)$ for every plan $P$
-        (\bk{transport:lem:kl}).
+        (\bk{transport:lem:kl}). The excess
+        $\mathrm{OT}_\eps(a,b)-\mathrm{OT}(a,b)$, divided by $\eps$, tends to
+        $\KL{P_0}{ab\tp}$ as $\eps\to0$, where $P_0=\lim_{\eps\to0}P_\eps$ is
+        the plan of the last item (\bk{transport:prop:excess}).
   \item \emph{Monotonicity.} When $\eps$ decreases, $\inner C{P_\eps}$ does not
         increase and $\KL{P_\eps}{ab\tp}$ does not decrease.
   \item \emph{Limits.} As $\eps\to0$, $P_\eps$ tends to the optimal plan of
@@ -278,7 +290,6 @@ $J_\eps$ of \bk{transport:thm:entropic} alternately in $\alpha$ and in $\beta$
 (\exr{transport:exr:alternate}).
 \end{essmethod}
 
-\bookroom{14\baselineskip}
 \begin{essthm}[1]{Hilbert's metric and Birkhoff's contraction}{transport:lem:hilbert}
 For $x,y\in\R^n$ with positive coordinates, Hilbert's metric is
 $d_H(x,y)=\log\frac{\max_sx_s/y_s}{\min_sx_s/y_s}$
@@ -338,7 +349,7 @@ $d_H(u^{(k+1)},u_\star)\le\tau^2d_H(u^{(k)},u_\star)$ by the triangle
 inequality.
 \end{essproof}
 
-\bookroom{13\baselineskip}
+\bookroom{3\baselineskip}
 \begin{essthm}[1]{Rounding an iterate to a plan}{transport:prop:rounding}
 Let $a\in\simplex m$, $b\in\simplex n$ be masses and $P\in\R^{m\times n}$ a
 non-negative matrix with the column sums $b$ and positive row sums $\rho$, for
@@ -359,7 +370,6 @@ may be below: for the bakeries
 the rounded plan $\trRoundCostAfter$ (\bk{transport:ex:rounding}).
 \end{essthm}
 
-\bookroom{18\baselineskip}
 \esssection{Pitfalls and exercises}
 
 \begin{esspitfall}
