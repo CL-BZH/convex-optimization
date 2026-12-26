@@ -57,7 +57,9 @@ put("EllUpper", np.log(2.0) + 1 + 0.125 * 4)
 put("EllGradGap", sig(2.0) - 0.5)
 put("EllGradGapSq", (sig(2.0) - 0.5) ** 2)
 put("EllCoco", 4 * (sig(2.0) - 0.5) ** 2)
-put("EllLower", np.log(2.0) + 1 + 2 * (sig(2.0) - 0.5) ** 2)
+# three digits: 1.6931 + 2 * 0.3808^2, with the rounded numbers of the text,
+# is 1.98312, and the exact value is 1.98316
+put("EllLower", np.log(2.0) + 1 + 2 * (sig(2.0) - 0.5) ** 2, 3)
 assert ell(2.0) >= np.log(2.0) + 1
 assert ell(2.0) <= np.log(2.0) + 1 + 0.125 * 4
 assert ell(2.0) >= np.log(2.0) + 1 + 2 * (sig(2.0) - 0.5) ** 2
