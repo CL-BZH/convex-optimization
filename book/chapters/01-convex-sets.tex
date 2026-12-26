@@ -124,9 +124,12 @@ of the set and $t\in[0,1]$, and check that $z=(1-t)x+ty$ is in the set.
           \inner az=(1-t)\inner ax+t\inner ay\le(1-t)\beta+t\beta
           =\beta .
         \]
-        The same computation with $<$, or with $=$, shows that the
-        \emph{open half-space} $\{x:\inner ax<\beta\}$ and the
-        \emph{hyperplane} $\{x:\inner ax=\beta\}$ are convex.
+        The \emph{open half-space} $\{x:\inner ax<\beta\}$ is convex:
+        if $\inner ax<\beta$ and $\inner ay<\beta$, the same
+        computation gives $\inner az<\beta$, because at least one of
+        the weights $1-t$ and $t$ is positive. The \emph{hyperplane}
+        $\{x:\inner ax=\beta\}$ is convex: if $\inner ax=\inner
+        ay=\beta$, then $\inner az=(1-t)\beta+t\beta=\beta$.
   \item \emph{Balls.} Let $\norm\cdot_\bullet$ be any norm on $\R^n$,
         $x_0\in\R^n$ and $r>0$. If $\norm{x-x_0}_\bullet\le r$ and
         $\norm{y-x_0}_\bullet\le r$, then
@@ -136,8 +139,10 @@ of the set and $t\in[0,1]$, and check that $z=(1-t)x+ty$ is in the set.
           \norm{z-x_0}_\bullet\le(1-t)\norm{x-x_0}_\bullet
           +t\norm{y-x_0}_\bullet\le(1-t)r+tr=r .
         \]
-        So the closed ball $\{x:\norm{x-x_0}_\bullet\le r\}$ is convex;
-        with strict inequalities, so is the open ball.
+        So the closed ball $\{x:\norm{x-x_0}_\bullet\le r\}$ is convex.
+        If $\norm{x-x_0}_\bullet<r$ and $\norm{y-x_0}_\bullet<r$, the
+        last inequality is strict, because $1-t$ or $t$ is positive; so
+        the open ball $\{x:\norm{x-x_0}_\bullet<r\}$ is convex as well.
   \item \emph{Intervals.} A subset $I$ of $\R$ is convex if and only if
         every number between two points of $I$ is in $I$, that is, if
         and only if $I$ is an interval.
@@ -172,7 +177,8 @@ $t\in\R$,
 \begin{proposition}[Operations that keep convexity]
 \label{sets:prop:operations}
 Let $C,C_1,C_2\subset\R^n$ and $D\subset\R^m$ be convex sets, let
-$(C_i)_{i\in I}$ be any family of convex subsets of $\R^n$, let
+$(C_i)_{i\in I}$ be any family of convex subsets of $\R^n$ (when $I$ is
+empty, $\bigcap_{i\in I}C_i$ is $\R^n$ by convention), let
 $s\in\R$, and let $F\colon\R^n\to\R^m$ be an affine map.
 \begin{enumerate}
   \item \emph{Intersection.} $\bigcap_{i\in I}C_i$ is convex.
@@ -678,6 +684,36 @@ $\lambda_0=1-\sum_{i\ge1}\lambda_i=\alpha_0$. In the square of
 different lists of weights. The proof did not use the signs of the
 weights: any two lists of sum $1$ that give the same point are equal.
 
+\emph{The vertices are determined by the set.} \Cref{sets:def:simplex}
+calls $x_0,\dots,x_d$ \emph{the} vertices of the simplex
+$C=\conv\{x_0,\dots,x_d\}$. This is justified if no other list of affinely independent points has the same
+hull $C$. We show that the vertices are exactly the points of $C$ that
+are not strictly inside a segment of $C$, that is, not of the form
+$(1-t)y+tz$ with $y\ne z$ in $C$ and $0<t<1$; this description uses the
+set $C$ only.
+
+Suppose first that a vertex is $x_j=(1-t)y+tz$ with $y,z\in C$ and
+$0<t<1$, and let $\alpha_i$ and $\beta_i$ be the weights of $y$ and of
+$z$. The numbers $(1-t)\alpha_i+t\beta_i$ have the sum $1$ and give the
+point $x_j$; the weights of $x_j$ are $1$ for the index $j$ and $0$ for
+the others. As the weights are unique, $(1-t)\alpha_i+t\beta_i=0$ for
+every $i\ne j$. Both terms are non-negative and $1-t$ and $t$ are
+positive, so $\alpha_i=\beta_i=0$ for every $i\ne j$, and $y=x_j=z$. So
+$x_j$ is not strictly inside a segment of $C$.
+
+Let now $x=\sum_i\lambda_ix_i$ be a point of $C$ that is not a vertex.
+Then at least two weights are positive, say $\lambda_p$ and $\lambda_q$
+(if only one weight were positive, this weight would be $1$ and $x$ a
+vertex). Put $\eps=\min(\lambda_p,\lambda_q)>0$, $y=x-\eps(x_p-x_q)$ and
+$z=x+\eps(x_p-x_q)$. The weights of $y$ and $z$ are those of $x$, except
+$\lambda_p\mp\eps\ge0$ and $\lambda_q\pm\eps\ge0$, and their sum is still
+$1$; so $y,z\in C$. As $x_p\ne x_q$, $y\ne z$; and
+$x=\frac12y+\frac12z$ is strictly inside the segment $[y,z]$.
+
+So the set $C$ determines the vertices, and also $d$, their number minus
+one. (Points that are not strictly inside a segment of the set are
+studied in \cref{separation:sec:extreme}, for every convex set.)
+
 \bookroom{17\baselineskip}
 \Cref{sets:fig:triangle} shows a triangle and, for contrast, three points
 that do not give one; the example computes with both.
@@ -764,10 +800,10 @@ $(0.2,0.3,0.5)=0.2\,e_1+0.3\,e_2+0.5\,e_3$.
 
 The constraint ``all the coordinates of $x$ are non-negative'' has a
 property that balls and simplices do not have: if $x$ satisfies the
-constraint, so does $tx$ for every $t\ge0$. Sets with this property are
-unions of half-lines starting at the origin. They describe sign
-constraints, and in \cref{ch:separation} the directions in which one can
-leave a point of a convex set without leaving the set.
+constraint, so does $tx$ for every $t\ge0$. Apart from $\{0\}$, the
+non-empty sets with this property are unions of half-lines starting at
+the origin. They describe sign constraints, and in \cref{ch:separation}
+the directions normal to a convex set at one of its points.
 
 \begin{definition}[Cone, convex cone]
 \label{sets:def:cone}
@@ -812,7 +848,7 @@ is convex.
         if $x_i\ge0$, $y_i\ge0$ and $t\ge0$, then $tx_i\ge0$ and
         $x_i+y_i\ge0$.
   \item \emph{Linear subspaces} are convex cones, and so is the
-        half-space $\{x:\inner ax\le0\}$ for $a\in\R^n$: if
+        half-space $\{x:\inner ax\le0\}$ for $a\ne0$ in $\R^n$: if
         $\inner ax\le0$, $\inner ay\le0$ and $t\ge0$, then
         $\inner a{tx}=t\inner ax\le0$ and
         $\inner a{x+y}=\inner ax+\inner ay\le0$.
@@ -1071,6 +1107,9 @@ vectors of $\R^n$ has at most $n$ elements
 Step 2 is a procedure: starting from any conic combination with positive
 coefficients, as long as the vectors used are linearly dependent, one
 step of the procedure removes at least one of them.
+
+The point $x=0$ is excluded in the theorem because a combination of
+linearly independent vectors with positive coefficients is never $0$.
 
 \bookroom{22\baselineskip}
 \Cref{sets:fig:reduction} shows the procedure on three vectors of the
@@ -1395,6 +1434,13 @@ points of $[(0,0),(0,1)]$ have first coordinate $0$, and the points
 $(1-t,t)$ of $[(1,0),(0,1)]$ have coordinates of sum $1$, while the
 coordinates of $x$ are non-zero and have sum $\frac23$. So in $\R^2$ the
 number $n+1=3$ of points is needed.
+
+The same happens in $\R^n$ for every $n\ge1$. Let $S$ be the set of the
+$n+1$ vertices of an $n$-simplex, for instance $0,e_1,\dots,e_n$, and let
+$x$ be the point with all the weights equal to $\frac1{n+1}$. In a
+simplex the weights of a point are unique, and none of the weights of
+$x$ is $0$; so $x$ is not a convex combination of fewer than $n+1$
+points of $S$.
 \end{example*}
 
 \bookroom{26\baselineskip}
@@ -1447,7 +1493,9 @@ $(1,1-\frac1j)$, for $j=2,3,5,9$, are in the hull; their limit $(1,1)$
 \label{sets:fig:hull-not-closed}
 \end{figure}
 
-The set $S$ of this example is not bounded. For a closed and bounded
+The set $S$ of this example is not bounded. A bounded set that is not
+closed does not have a closed hull in general either: the open ball
+$B(0,1)$ is convex, so $\conv B(0,1)=B(0,1)$. For a closed and bounded
 set the hull is closed, and Carath\'eodory's theorem is what makes the
 proof work. With no bound on the number of points, the hull is a union
 of infinitely many pieces, and nothing can be said about a limit of
@@ -1521,7 +1569,7 @@ chapter needs.
 An \emph{affine combination} of points $x_1,\dots,x_k\in\R^n$ is a
 point $\sum_{i=1}^k\lambda_ix_i$ with $\lambda_i\in\R$ and
 $\sum_{i=1}^k\lambda_i=1$: the weights add up to $1$ as in a convex
-combination, and their signs are free. For two points, the affine
+combination, and their signs are free. For two points $x\ne y$, the affine
 combinations $(1-t)x+ty$, $t\in\R$, form the whole line through $x$ and
 $y$, while the convex combinations form the segment. An \emph{affine
 subspace} of $\R^n$ is a set $E=x_0+V=\{x_0+v:v\in V\}$, with
@@ -1892,7 +1940,9 @@ $\lambda\notin\ri\simplex k$.
 For instance $(0.2,0.3,0.5)\in\ri\simplex3$, with $r=0.2$, and
 $(0,0.5,0.5)$ is on the relative boundary. In terms of probabilities,
 the relative interior of the simplex is the set of the probability
-vectors that give a positive probability to every outcome.
+vectors that give a positive probability to every outcome. (The formula
+also holds for $k=1$: $\simplex1=\{1\}$ is a point, so
+$\ri\simplex1=\simplex1$.)
 \end{example}
 
 \begin{pitfall}[A smaller set can have a relative interior that is not
@@ -2040,7 +2090,9 @@ $s=\min\bigl(\frac12,\frac r{2\norm{b-a}}\bigr)$ is in
 $B(a,r)\cap\aff S$ and is neither $a$ (as $s\ne0$) nor $b$ (as
 $s\ne1$); so $a\notin\ri S$. The point $b+s(a-b)$, with the same $s$,
 is in $B(b,r)\cap\aff S$ and is neither $b$ (as $s\ne0$) nor $a$ (as
-$s\ne1$); so $b\notin\ri S$. Hence $\ri S=\varnothing$.
+$s\ne1$); so $b\notin\ri S$. Hence $\ri S=\varnothing$. For $n=1$,
+$\aff S=\R$ and $\intr S=\varnothing$: \cref{sets:cor:interior} needs
+convexity too.
 \end{example*}
 
 \subsection*{Segments from a relative interior point}
@@ -2208,6 +2260,13 @@ and $\eps>0$. Solving for $z$: $(1+\eps)z=y+\eps x$, so
 \]
 Therefore, by \cref{sets:prop:ri-segment}, $z\in\ri C$.
 \end{proof}
+
+Both hypotheses on $C$ are needed. For $C=\varnothing$, condition (ii)
+holds for every $z$, since there is no $x$ to test, and (i) for no $z$.
+For the set $\Q\subset\R$, which is not convex, (ii) holds for every
+$z\in\Q$ (with $\eps=1$, the number $z+(z-x)$ is rational when $x$ is),
+and yet $\ri\Q=\intr\Q=\varnothing$, because $\aff\Q=\R$ and every open
+interval contains irrational numbers.
 
 \subsection*{Closure and relative interior}
 
@@ -2433,7 +2492,8 @@ by (i),
 \label{sets:ex:ri-computed}
 \begin{enumerate}
   \item \emph{A sum.} In $\R^2$ let $C_1=[(0,0),(1,0)]$ and
-        $C_2=[(0,0),(0,1)]$. Then $C_1+C_2=\{(s,0)+(0,t)\}=[0,1]^2$. By
+        $C_2=[(0,0),(0,1)]$. Then
+        $C_1+C_2=\{(s,0)+(0,t):0\le s\le1,\ 0\le t\le1\}=[0,1]^2$. By
         \cref{sets:ex:ri-segment}, $\ri C_1=\{(s,0):0<s<1\}$ and
         $\ri C_2=\{(0,t):0<t<1\}$; so
         \cref{sets:prop:ri-operations}(iii) gives
@@ -2453,8 +2513,7 @@ by (i),
 \end{example}
 
 \bookroom{19\baselineskip}
-\begin{example*}[The hypothesis of
-\cref{sets:prop:ri-operations}(iv)]
+\begin{example*}[The hypotheses of \cref{sets:prop:ri-operations}]
 \pagelabel{sets:ex:ri-intersection}
 In $\R^2$ let $C_1=[0,1]^2$ and $C_2=\{x:x_2=0\}$, a line through one
 side of the square (\cref{sets:fig:ri-intersection}). Then
@@ -2470,6 +2529,14 @@ $C_3=\{0\}\cup\{x\in\R^2:x_2>0\}$, the convex cone of
 $\ri C_3=\intr C_3$ (\cref{sets:cor:interior}), and $\ri C_3$ does not
 meet $\ri C_2=C_2$. Here $C_3\cap C_2=\{0\}$, so $\cl(C_3\cap C_2)=\{0\}$, while
 $\cl C_3\cap\cl C_2=\{x:x_2\ge0\}\cap C_2=C_2$ is the whole line.
+
+The hypothesis of (v) cannot be dropped either. Let $F\colon\R\to\R^2$,
+$F(u)=(u,0)$, and $D=C_1=[0,1]^2$. Then $F^{-1}(D)=[0,1]$ has the
+relative interior $(0,1)$, while $F^{-1}(\ri D)=\varnothing$, because
+the points of $\ri D=(0,1)^2$ have a positive second coordinate. And (i)
+fails without convexity: for $S=\{0,1\}\subset\R$ and the constant map
+$F(u)=0$, $\ri F(S)=\ri\{0\}=\{0\}$, while $F(\ri S)=F(\varnothing)
+=\varnothing$ (p.~\pageref{sets:ex:ri-empty}).
 \end{example*}
 
 \begin{figure}[H]
@@ -2795,8 +2862,11 @@ $w\ge0$ and $w^2\ge p^2+q^2$, that is,
 \]
 In the coordinates $(p,q,w)$, the cone $\Sym_2^+$ is the second-order
 cone of \cref{sets:ex:cones}(iii), a solid circular cone with axis $w$
-(\cref{sets:fig:psd}). By \cref{sets:prop:psd-cone}(ii), the positive
-definite matrices are the points inside, $\sqrt{p^2+q^2}<w$; the
+(\cref{sets:fig:psd}). Two real numbers are both positive if and only if
+their sum and their product are positive; so $X\succ0$ if and only if
+$w>0$ and $w^2>p^2+q^2$, that is, $\sqrt{p^2+q^2}<w$: the positive
+definite matrices are the points inside the cone, in agreement with
+\cref{sets:prop:psd-cone}(ii). The
 points of the surface other than $0$ have $\det X=0$ and $\tr X>0$, so
 their eigenvalues are $0$ and $\tr X$: these are the matrices
 $\lambda\,uu\tp$ of rank one. Three matrices, with their coordinates
@@ -2907,8 +2977,9 @@ same section.
         (\cref{sets:prop:ri-segment}). Hence $\cl(\ri C)=\cl C$ and
         $\ri(\cl C)=\ri C$ (\cref{sets:prop:ri-closure}).
   \item The relative interior passes to affine images, products and
-        sums; to intersections and preimages when the relative
-        interiors meet (\cref{sets:prop:ri-operations}).
+        sums; to the intersection $C_1\cap C_2$ when $\ri C_1$ and
+        $\ri C_2$ meet, and to the preimage $F^{-1}(D)$ when
+        $F^{-1}(\ri D)$ is not empty (\cref{sets:prop:ri-operations}).
   \item $\Sym_n^+$ is a closed convex cone, generated by the matrices
         $vv\tp$, with interior $\Sym_n^{++}$; and $X\psd0$ if and only
         if $\inner XY\ge0$ for all $Y\psd0$
@@ -2942,7 +3013,7 @@ $s=t=1$.
 
 \begin{exercise}[The hull of a sum]
 \label{sets:exr:hull-sum}
-Let $S,T\subset\R^n$ be non-empty. Show that
+Let $S,T\subset\R^n$. Show that
 $\conv(S+T)=\conv S+\conv T$.
 \hint{For $\supset$, first fix $y\in T$ and show
 $\conv S+y\subset\conv(S+T)$.}
@@ -2958,6 +3029,7 @@ Let $S\subset\R^n$.
 \end{enumerate}
 \end{exercise}
 
+\bookroom{7\baselineskip}
 \begin{exercise}[Carath\'eodory with affinely independent points]
 \label{sets:exr:affine-caratheodory}
 \begin{enumerate}
