@@ -389,7 +389,8 @@ $\R$. We show that $\cj f(g)=\frac1\beta\abs g^\beta$.
 
 Fix $g$ and let $\theta(x)=gx-\frac1\alpha\abs x^\alpha$. Since
 $\alpha>1$, the function $\theta$ is differentiable on $\R$, with
-$\theta'(x)=g-\sign(x)\abs x^{\alpha-1}$. The function
+$\theta'(x)=g-\sign(x)\abs x^{\alpha-1}$, where $\sign(x)$ is $1$ for
+$x>0$, $-1$ for $x<0$, and $\sign(0)=0$. The function
 $x\mapsto\sign(x)\abs x^{\alpha-1}$ is increasing and continuous, and
 takes the value $g$ at the single point
 $x_g=\sign(g)\abs g^{1/(\alpha-1)}$. So $\theta'>0$ on the left of $x_g$
@@ -656,7 +657,7 @@ A function that is finite at two points only shows the lemma at work
   \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:1.2,1.6)
     {$\cj f$};
   \node[font=\scriptsize, bookexample, anchor=west] at
-    (axis cs:0.15,-0.9) {$g\mapsto2g-1$};
+    (axis cs:0.3,-1.05) {$g\mapsto2g-1$};
   \node[font=\scriptsize, bookexample, anchor=south] at
     (axis cs:1.15,0.04) {$g\mapsto0$};
 \end{axis}
@@ -979,7 +980,7 @@ with $h$ to within $10^{-3}$ at the points marked in
 \begin{tikzpicture}
 \begin{axis}[width=10cm, height=5cm, xmin=-1.75, xmax=1.75, ymin=-0.3,
     ymax=2.7, axis lines=middle, xlabel={$x$}, xtick={-1,1},
-    ytick={1,2}, tick label style={font=\scriptsize},
+    ytick={1,2}, yticklabels={,$2$}, tick label style={font=\scriptsize},
     label style={font=\small}, samples=121, clip=true]
   \addplot[bookaccent, thick, domain=-1.65:1.65] {(x^2-1)^2};
   \addplot[bookexample, very thick, domain=-1.65:-1] {(x^2-1)^2};
@@ -987,10 +988,11 @@ with $h$ to within $10^{-3}$ at the points marked in
   \addplot[bookexample, very thick, domain=1:1.65] {(x^2-1)^2};
   \addplot[only marks, mark=o, mark size=1.5pt, black]
     table[x=x, y=fss] {figures/conjugates-biconjugate.dat};
-  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:0.08,1.12)
+  \node[font=\scriptsize, anchor=south east] at (axis cs:-0.01,1.02) {$1$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:0.1,1.25)
     {$f(x)=(x^2-1)^2$};
   \node[font=\scriptsize, bookexample, anchor=south] at
-    (axis cs:0.5,0.1) {$f^{**}$};
+    (axis cs:0.2,0.1) {$f^{**}$};
 \end{axis}
 \end{tikzpicture}
 \caption{The double well $f(x)=(x^2-1)^2$ (blue) and its biconjugate
@@ -1156,13 +1158,14 @@ segment where $\subd\cj f=\{0\}$.
 \begin{tikzpicture}
 \begin{axis}[width=7.4cm, height=5.6cm, xmin=-2.6, xmax=2.6, ymin=-3.4,
     ymax=3.4, axis lines=middle, xlabel={$x$}, ylabel={$g$},
-    xtick={-2,-1,1,2}, ytick={-3,-1,1,3},
+    xtick={-2,-1,1,2}, ytick={-3,-1,1,3}, yticklabels={$-3$,,$1$,$3$},
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[bookaccent, very thick, domain=-2.4:0] {x-1};
   \addplot[bookaccent, very thick, domain=0:2.4] {x+1};
   \draw[bookaccent, line width=2.4pt] (axis cs:0,-1) -- (axis cs:0,1);
   \addplot[only marks, mark=*, mark size=1.6pt, black]
     coordinates {(2,3)};
+  \node[font=\scriptsize, anchor=west] at (axis cs:0.05,-1) {$-1$};
   \node[font=\scriptsize, anchor=west] at (axis cs:0.75,3.05) {$(2,3)$};
   \node[font=\scriptsize, bookaccent, anchor=west] at
     (axis cs:0.4,-2.4) {graph of $\subd f$};
@@ -1935,8 +1938,8 @@ one variable.
 $g\mapsto g\log g+(1-g)\log(1-g)$ on $[0,1]$ (blue), with the value $0$
 at both ends (blue dots). Right: its
 conjugate, the softplus function $x\mapsto\log(1+e^x)$ (blue), which
-lies above $\max(0,x)$ (dashed black: the horizontal axis for $x\le0$
-and the line of slope $1$ for $x\ge0$). The black dots are the pair
+lies above $\max(0,x)$ (the horizontal axis for $x\le0$ and the dashed
+black line of slope $1$ for $x\ge0$). The black dots are the pair
 $x=1$, $g=e/(1+e)\approx\conjSigmoid$: the orange tangent to the
 softplus at $x=1$ has slope $\conjSigmoid$, and the orange tangent to
 the entropy at $g\approx\conjSigmoid$ has slope $1$. The values there
@@ -2942,7 +2945,10 @@ let
   f(x)=+\infty\ \text{ otherwise.}
 \]
 At every $x\in\dom f$, $f(x)\ge\frac12\norm x^2$, since
-$\frac12x_1^2\le\frac12<1$ when $x_2=0$.
+$\frac12x_1^2\le\frac12<1$ when $x_2=0$. The function $f$ is not closed:
+the points $(0,\frac1k)$ tend to $(0,0)$ and
+$f(0,\frac1k)=\frac1{2k^2}\to0<1=f(0,0)$, so $f$ is not lower
+semicontinuous (\cref{functions:prop:closed}).
 
 The function $f$ is convex. Let $x,y\in\dom f$, $t\in(0,1)$ and
 $z=(1-t)x+ty$. If $z_2>0$, then
@@ -3040,8 +3046,8 @@ makes $\nabla\cj f$ constant, not discontinuous.
     coordinates {(0,0)};
   \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:-1.2,3.3)
     {$f$};
-  \node[font=\scriptsize, bookexample, anchor=west] at
-    (axis cs:0.12,3.3) {lower parabola};
+  \node[font=\scriptsize, bookexample, anchor=north west, align=left] at
+    (axis cs:0.12,3.55) {lower\\parabola};
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
