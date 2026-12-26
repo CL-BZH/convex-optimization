@@ -578,6 +578,24 @@ assert 1 / (2 * etamin_e * 2) == Fr(25, 162) < vals_e[2]
 bound_e = (1 + s_e * (1 - 2 * c_e) / c_e * vals_e[0]) / (2 * etamin_e * 2)
 assert bound_e == Fr(205, 162) and vals_e[2] <= bound_e
 
+# the example "The order 1/k is attained": Huber function with the change of
+# formula at alpha = 1/(2k+1), x_0 = 1, eta = 1/L = 1, in exact fractions
+for k_h in (1, 2, 7, 50):
+    al = Fr(1, 2 * k_h + 1)
+    f_h = lambda x: x * x / 2 if abs(x) <= al else al * abs(x) - al * al / 2
+    x_h = Fr(1)
+    for _ in range(k_h):
+        x_h = x_h - max(-al, min(x_h, al))
+    assert x_h == 1 - k_h * al and f_h(x_h) == Fr(1, 4 * k_h + 2)
+
+# the limit is not the nearest minimizer: f = (x1)_+^2/2 + (x1+x2)_+^2/2,
+# x_0 = (1, 0), eta = 1/3, x_k = ((2/3)^(k-1)/3, -1/3)
+p_, q_ = Fr(1), Fr(0)
+for k_h in range(1, 20):
+    s_, t_ = max(p_, Fr(0)), max(p_ + q_, Fr(0))
+    p_, q_ = p_ - (s_ + t_) / 3, q_ - t_ / 3
+    assert (p_, q_) == (Fr(1, 3) * Fr(2, 3) ** (k_h - 1), Fr(-1, 3))
+
 # ---- 5. Nesterov's quadratic ---------------------------------------------------
 
 

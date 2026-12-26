@@ -4,11 +4,11 @@
 an $L$-smooth function, the step $x-\frac1L\nabla f(x)$ decreases $f$ by a
 known amount. Repeated, this step gives the rate $\frac{LR^2}{2k}$ for convex
 functions and the factor $1-\frac mL$ per step for $m$-strongly convex ones.
-No method that only combines gradients can guarantee an order better than
-$\frac{LR^2}{k^2}$ in the first case, nor a number of steps that grows more
-slowly than $\sqrt{L/m}$ in the second one. Nesterov's momentum reaches both
-limits, and the conjugate gradient method is the best such method for
-quadratic functions.}
+In large dimension, no method that only combines gradients can guarantee an
+order better than $\frac{LR^2}{k^2}$ in the first case, nor a number of steps
+that grows more slowly than $\sqrt{L/m}$ in the second one. Nesterov's
+momentum reaches both limits, and the conjugate gradient method is the best
+such method for quadratic functions.}
 
 In this chapter $f\colon\R^n\to\R$ is differentiable. It is
 \emph{$L$-smooth} ($L>0$) if $\norm{\nabla f(x)-\nabla f(y)}\le L\norm{x-y}$
@@ -26,7 +26,8 @@ $\eta>0$. Then
   f\bigl(x-\eta\nabla f(x)\bigr)\le f(x)-\eta\Bigl(1-\frac{L\eta}2\Bigr)
   \norm{\nabla f(x)}^2 .
 \]
-The guaranteed decrease is positive exactly for $0<\eta<\frac2L$, and largest
+For $\nabla f(x)\ne0$ the guaranteed decrease is positive exactly for
+$0<\eta<\frac2L$, and largest
 for $\eta=\frac1L$, where it is $\frac1{2L}\norm{\nabla f(x)}^2$. The point
 $x-\frac1L\nabla f(x)$ is the minimizer of the quadratic model
 $y\mapsto f(x)+\inner{\nabla f(x)}{y-x}+\frac L2\norm{y-x}^2$, which lies
@@ -205,17 +206,20 @@ methods. Newton's method is not, because Newton's method multiplies the
 gradient by a matrix.
 \end{essdef}
 
-\begin{essthm}[3]{Lower bound, smooth convex functions}{descent:thm:lower-convex}
-Let $L>0$, $k\ge1$, $n\ge2k+1$ and $x_0\in\R^n$. There is a convex,
-$L$-smooth quadratic function $f$ on $\R^n$ with a minimizer $\xs$ such that,
-with $R=\norm{x_0-\xs}$, for \emph{every} first-order method started at $x_0$,
+\begin{essthm}[3]{Lower bound, smooth convex
+functions}{descent:thm:lower-convex} Let $L>0$, $k\ge1$, $n\ge2k+1$ and
+$x_0\in\R^n$. There is a convex, $L$-smooth quadratic function $f$ on $\R^n$
+with a minimizer $\xs$ such that, with $R=\norm{x_0-\xs}$, for \emph{every}
+first-order method started at $x_0$,
 \[
   f(x_k)-\fs\ge\frac{3LR^2}{32(k+1)^2}\qquad\text{and}\qquad
   \norm{x_k-\xs}^2\ge\frac18R^2 .
 \]
 So no such method guarantees a better order than $\frac{LR^2}{k^2}$, nor any
 rate for the distance, as long as the dimension exceeds $2k$. The rate
-$\frac{LR^2}{2k}$ of the gradient method does not match this bound; the rate
+$\frac{LR^2}{2k}$ of the gradient method does not match this bound, and its
+order is attained: with $\eta=\frac1L$ the gap is $\frac{LR^2}{4k+2}$ on some
+functions (p.~\pageref*{book-descent:ex:rate-attained} of the book). The rate
 $\frac{2LR^2}{(k+1)^2}$ of the accelerated method (next box) does, up to the
 factor $\frac{64}3\approx21$.
 \end{essthm}
@@ -252,8 +256,8 @@ $W_1\le\frac L2R^2$ and $t_k\ge\frac{k+1}2$,
 $f(x_k)-\fs\le\frac{LR^2}{2t_k^2}\le\frac{2LR^2}{(k+1)^2}$.
 \end{essproof}
 
-\begin{essthm}[2]{Lower bound, strongly convex functions}{descent:thm:lower-strong}
-Let $0<m<L$, $\kappa=\frac Lm$,
+\begin{essthm}[2]{Lower bound, strongly convex
+functions}{descent:thm:lower-strong} Let $0<m<L$, $\kappa=\frac Lm$,
 $\varrho=\frac{\sqrt\kappa-1}{\sqrt\kappa+1}$, $n\ge2$ and $x_0\in\R^n$. There
 is a quadratic function $f$ on $\R^n$, $m$-strongly convex and $L$-smooth,
 with minimizer $\xs$, such that for every first-order method started at $x_0$
@@ -262,9 +266,9 @@ and every $1\le k\le\frac n2$,
   \norm{x_k-\xs}^2\ge\frac12\varrho^{2k}\norm{x_0-\xs}^2\qquad\text{and}\qquad
   f(x_k)-\fs\ge\frac m4\varrho^{2k}\norm{x_0-\xs}^2 .
 \]
-The number of gradients needed for a given accuracy therefore grows at least
-like $\sqrt\kappa$, against $\kappa$ for the gradient method. The next two
-methods reach $\sqrt\kappa$.
+In large dimension the number of gradients needed for a given accuracy
+therefore grows at least like $\sqrt\kappa$, against $\kappa$ for the gradient
+method. The next two methods reach $\sqrt\kappa$.
 \end{essthm}
 
 \bookroom{15\baselineskip}
