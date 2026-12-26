@@ -1540,7 +1540,8 @@ $\stoStrongDist$ for the bound $\stoStrongDistBound$.
     {figures/stochastic-strong.dat};
   \addplot[name path=dhi, draw=none, forget plot] table[x=k, y=dhi]
     {figures/stochastic-strong.dat};
-  \addplot[bookexample!30, forget plot] fill between[of=dlo and dhi];
+  \addplot[bookexample, fill opacity=0.3, forget plot]
+    fill between[of=dlo and dhi];
   \addplot[bookexample, thick, dashed] table[x=k, y=dbound]
     {figures/stochastic-strong.dat};
   \addlegendentry{bound (ii): $4G^2/(m^2(k+1))$}
@@ -1566,9 +1567,13 @@ in the same colours.}
 \end{figure}
 
 On these scales the bounds are close to straight lines of slope $-1$, the
-slope of $1/k$. The mean of the squared distance follows this slope; the
-mean of $f(\tilde x_k)-\fs$ is further below its bound and decreases a
-little more slowly than $1/k$ over this range.
+slope of $1/k$. The two means are well below them: at $k=\stoMedK$, the mean
+of $f(\tilde x_k)-\fs$ is about $\stoStrongFactor$ times smaller than its
+bound and the mean of $\norm{x_{k+1}-\xs}^2$ about $\stoStrongDistFactor$
+times. The straight lines fitted to the means for $k\ge\stoStrongFitFrom$ have
+the slope $\stoStrongDistSlope$ for the squared distance and
+$\stoStrongSlope$ for $f(\tilde x_k)-\fs$, which decreases a little more
+slowly than $1/k$ over this range.
 
 
 \begin{example}[Steps $\frac1{i+1}$ on mean estimation: the running
@@ -1940,7 +1945,8 @@ $\sigma^2/k$ gives $\stoMeanExactD$.
     {figures/stochastic-mean-err.dat};
   \addplot[name path=dhi, draw=none, forget plot] table[x=k, y=dhi]
     {figures/stochastic-mean-err.dat};
-  \addplot[bookexample!30, forget plot] fill between[of=dlo and dhi];
+  \addplot[bookexample, fill opacity=0.3, forget plot]
+    fill between[of=dlo and dhi];
   \addplot[bookaccent, thick, dashed] table[x=k, y=cbound]
     {figures/stochastic-mean-err.dat};
   \addlegendentry{bound (ii), $\eta=\stoMeanEta$}
@@ -2241,12 +2247,14 @@ The runs are shown in \cref{stochastic:fig:ls}.
     {figures/stochastic-ls.dat};
   \addplot[name path=bhi, draw=none, forget plot] table[x=k, y=bhi]
     {figures/stochastic-ls.dat};
-  \addplot[bookexample!25, forget plot] fill between[of=blo and bhi];
+  \addplot[bookexample, fill opacity=0.25, forget plot]
+    fill between[of=blo and bhi];
   \addplot[name path=clo, draw=none, forget plot] table[x=k, y=clo]
     {figures/stochastic-ls.dat};
   \addplot[name path=chi, draw=none, forget plot] table[x=k, y=chi]
     {figures/stochastic-ls.dat};
-  \addplot[bookdef!25, forget plot] fill between[of=clo and chi];
+  \addplot[bookdef, fill opacity=0.25, forget plot]
+    fill between[of=clo and chi];
   \addplot[bookaccent, very thick] table[x=k, y=amean]
     {figures/stochastic-ls.dat};
   \addlegendentry{$\eta=\frac1{2L}$}
@@ -2281,7 +2289,12 @@ reaches a floor about four times lower (the means at $k=\stoLsK$ are
 $\stoLsFloorA$, $\stoLsFloorB$ and $\stoLsFloorC$; the floors
 $2\eta\sigma_\star^2/m$ of the proposition are $\stoLsFloorBoundA$,
 $\stoLsFloorBoundB$ and $\stoLsFloorBoundC$), and takes between four and
-five times more steps to come close to this floor.
+five times more steps to come close to this floor. Here
+$\E[\norm{x_k-\xs}^2]$ can be computed without random draws, because
+$x_{i+1}-\xs$ is an affine function of $x_i-\xs$ for each index: the script
+finds that this expectation comes within $20\%$ of its limit after
+$\stoLsNearA$, $\stoLsNearB$ and $\stoLsNearC$ steps, in the order of the
+three step sizes.
 
 
 % =====================================================================
@@ -2460,7 +2473,8 @@ batch sizes that is discussed below.
     {figures/stochastic-batch-run.dat};
   \addplot[name path=thi, draw=none, forget plot] table[x=evals, y=thi]
     {figures/stochastic-batch-run.dat};
-  \addplot[bookdef!25, forget plot] fill between[of=tlo and thi];
+  \addplot[bookdef, fill opacity=0.25, forget plot]
+    fill between[of=tlo and thi];
   \addplot[bookaccent, very thick] table[x=evals, y=omean]
     {figures/stochastic-batch-run.dat};
   \addlegendentry{$B=1$}
@@ -2709,7 +2723,8 @@ the two experiments.
     {figures/stochastic-risk.dat};
   \addplot[name path=rhi, draw=none, forget plot] table[x=k, y=rhi]
     {figures/stochastic-risk.dat};
-  \addplot[bookexample!30, forget plot] fill between[of=rlo and rhi];
+  \addplot[bookexample, fill opacity=0.3, forget plot]
+    fill between[of=rlo and rhi];
   \addplot[bookaccent, thick, dashed] table[x=k, y=bound]
     {figures/stochastic-risk.dat};
   \addlegendentry{bound}
@@ -2762,8 +2777,11 @@ bound $\stoRiskBound$ of \cref{stochastic:prop:generalization}. In the
 second one, only the first $\stoRiskReuse$ samples of the stream are kept,
 and each step draws one of them uniformly: this is a stochastic gradient
 method for the empirical risk of $\stoRiskReuse$ points. Its expected risk
-stops decreasing after a few hundred steps: after $\stoRiskK$ steps the mean
-of $F(\hat x_k)-F(\bar z)$ is $\stoRiskReused$. For comparison, an exact
+stops decreasing after a few hundred steps: the smallest of the plotted means
+of $F(\hat x_k)-F(\bar z)$ is $\stoRiskReusedMin$, at
+$k=\stoRiskReusedMinK$, and after $\stoRiskK$ steps the mean is
+$\stoRiskReused$, above the number $\stoRiskBound$, which bounds the first
+experiment only. For comparison, an exact
 minimizer of this empirical risk, the vector of the medians of the
 $\stoRiskReuse$ points (for each coordinate, the middle of the two central
 values), has the mean excess risk $\stoRiskMedian$, and one pass over the
@@ -3129,7 +3147,8 @@ $\stoLogGdEnd$.
     {figures/stochastic-svrg.dat};
   \addplot[name path=shi, draw=none, forget plot] table[x=passes, y=shi]
     {figures/stochastic-svrg.dat};
-  \addplot[bookexample!30, forget plot] fill between[of=slo and shi];
+  \addplot[bookexample, fill opacity=0.3, forget plot]
+    fill between[of=slo and shi];
   \addplot[bookaccent, thick, dashed] table[x=passes, y=vbound]
     {figures/stochastic-svrg.dat};
   \addlegendentry{bound $\theta^r(f(w_0)-\fs)$ for SVRG}

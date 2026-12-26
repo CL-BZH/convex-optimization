@@ -409,6 +409,18 @@ mac["stoStrongErr"] = "%.5f" % np.mean(errS[KS])
 mac["stoStrongBound"] = "%.4f" % (2 * GS ** 2 / (MS * (KS + 1)))
 mac["stoStrongDist"] = "%.5f" % np.mean(distS[KS])
 mac["stoStrongDistBound"] = "%.4f" % (4 * GS ** 2 / (MS ** 2 * (KS + 1)))
+# the bound divided by the mean at k = KS, and the slopes of the straight
+# lines fitted to the plotted means (logarithms, least squares) for k >= KFIT
+mac["stoStrongFactor"] = "%.0f" % (
+    2 * GS ** 2 / (MS * (KS + 1)) / np.mean(errS[KS]))
+mac["stoStrongDistFactor"] = "%.0f" % (
+    4 * GS ** 2 / (MS ** 2 * (KS + 1)) / np.mean(distS[KS]))
+KFIT = 100
+fit = [k for k in gridS if k >= KFIT]
+for name, d in (("stoStrongSlope", errS), ("stoStrongDistSlope", distS)):
+    mac[name] = "%.2f" % np.polyfit(
+        np.log(fit), [np.log(np.mean(d[k])) for k in fit], 1)[0]
+mac["stoStrongFitFrom"] = "%d" % KFIT
 
 # =====================================================================
 # 3. Least squares: f_j(x) = (<a_j, x> - b_j)^2 / 2
@@ -470,6 +482,40 @@ mac["stoLsRatioAB"] = "%.2f" % (np.mean(cols["a"][1][KL])
                                 / np.mean(cols["b"][1][KL]))
 mac["stoLsRatioBC"] = "%.2f" % (np.mean(cols["b"][1][KL])
                                 / np.mean(cols["c"][1][KL]))
+
+# The expectations themselves, without random draws.  With d = x - x_star
+# and the residual r_j at x_star, a step is d <- d - eta (<a_j, d> + r_j) a_j,
+# so E d and E d d^T satisfy a linear recursion.  First k at which
+# E||x_k - x_star||^2 is at most 1.2 times its limit:
+
+
+def ls_exact(eta, K):
+    mu = -xsL
+    M = np.outer(mu, mu)
+    tr = [np.trace(M)]
+    for _ in range(K):
+        # q_j = E (<a_j, d> + r_j)^2
+        q = np.sum((AL @ M) * AL, axis=1) + 2 * resL * (AL @ mu) \
+            + resL ** 2
+        M = M - eta * (HL @ M + M @ HL) \
+            + eta ** 2 * (AL * q[:, None]).T @ AL / NL
+        mu = mu - eta * HL @ mu
+        tr.append(np.trace(M))
+    return np.array(tr)
+
+
+near = []
+for tag, KE in (("a", 2000), ("b", 8000), ("c", 32000)):
+    eta, d = cols[tag]
+    ex = ls_exact(eta, KE)
+    assert abs(ex[-1] / ex[KE // 2] - 1) < 1e-6          # the limit
+    for k in gridL:                      # the simulation agrees with it
+        if k <= KE:
+            assert abs(np.mean(d[k]) - ex[k]) \
+                < 5 * np.std(d[k]) / np.sqrt(S) + 1e-12
+    near.append(int(np.argmax(ex <= 1.2 * ex[-1])))
+    mac["stoLsNear" + tag.upper()] = "%d" % near[-1]
+assert 4 < near[1] / near[0] < 5 and 4 < near[2] / near[1] < 5
 
 # =====================================================================
 # 4. Mini-batches
@@ -600,6 +646,10 @@ mac["stoRiskStream"] = "%.5f" % np.mean(outR["stream"][KR])
 mac["stoRiskBound"] = "%.4f" % (RR * GR * (2 + np.log(KR))
                                 / (4 * (np.sqrt(KR + 1) - 1)))
 mac["stoRiskReused"] = "%.4f" % np.mean(outR["reuse"][KR])
+# the smallest of the plotted means of the second experiment
+kmin = min(gridR, key=lambda k: np.mean(outR["reuse"][k]))
+mac["stoRiskReusedMin"] = "%.4f" % np.mean(outR["reuse"][kmin])
+mac["stoRiskReusedMinK"] = "%d" % kmin
 mac["stoRiskMedian"] = "%.4f" % np.mean(risk(med20) - FsR)
 mac["stoRiskStreamTwenty"] = "%.4f" % np.mean(outR["stream"][NREUSE])
 
