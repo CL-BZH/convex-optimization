@@ -165,11 +165,15 @@ proper exactly when this set is not empty.
 
 \begin{intuition}
 $\cj f(g)$ is the smallest $c$ for which the affine function
-$x\mapsto\inner gx-c$ lies below $f$. On the picture: slide a hyperplane
-of slope $g$ upwards from far below until it touches the graph of $f$;
-it then cuts the vertical axis at the height $-\cj f(g)$. Equivalently,
-$\cj f(g)$ is the largest amount by which the linear function
-$x\mapsto\inner gx$ exceeds $f$.
+$x\mapsto\inner gx-c$ lies below $f$, and $+\infty$ if there is no such
+$c$. On the picture: slide a hyperplane of slope $g$ upwards from far
+below, as long as the hyperplane stays below the graph of $f$; in its
+last position the hyperplane cuts the vertical axis at the height
+$-\cj f(g)$. If the supremum that defines $\cj f(g)$ is attained, the
+last hyperplane touches the graph; if not, the hyperplane only comes as
+close to the graph as we wish, as for $f(x)=e^x$ and $g=0$ in the next
+example. Equivalently, $\cj f(g)$ is the supremum of the differences
+$\inner gx-f(x)$ between the linear function $x\mapsto\inner gx$ and $f$.
 \end{intuition}
 
 \begin{example}[First conjugates]
@@ -403,8 +407,9 @@ The Fenchel--Young inequality for this $f$ is \emph{Young's inequality}:
   \qquad(x,g\in\R),
 \]
 with equality if and only if $g=f'(x)=\sign(x)\abs x^{\alpha-1}$, since
-$\subd f(x)=\{f'(x)\}$ for the convex differentiable function $f$
-(\cref{subgradients:prop:differentiable}).
+$\subd f(x)=\{f'(x)\}$ for the differentiable function $f$
+(\cref{subgradients:prop:differentiable}), which is convex because $f'$
+is increasing (\cref{functions:prop:differentiable}(iii)).
 
 \emph{With numbers.} Take $\alpha=3$, so $\beta=\frac32$, and $x=2$.
 For $g=1.5$: $xg=3$, while $\frac{2^3}3+\frac{1.5^{3/2}}{3/2}
@@ -454,8 +459,9 @@ than $\frac54$.
 
 \begin{proposition}[Calculus of conjugates]
 \label{conjugates:prop:calculus}
-Let $f\colon\R^n\to\Rx$ be proper. In each item, $h$ is a proper function
-built from $f$, and the formula holds for every slope $g\in\R^n$.
+Let $f\colon\R^n\to\Rx$ be proper. In items (i) to (v) the function $h$
+built from $f$ is again proper. The formulas hold for every slope
+$g\in\R^n$.
 \begin{enumerate}
   \item \emph{Adding a constant.} If $h(x)=f(x)+c$ with $c\in\R$, then
         $\cj h(g)=\cj f(g)-c$.
@@ -528,9 +534,12 @@ over $(x,y)$ is $\cj{f_1}(g)+\cj{f_2}(u)$.
 
 \begin{pitfall}[The order is reversed, and $tf$ is not $f(t\,\cdot)$]
 \pagelabel{conjugates:pit:rules}
-Rule (vi) \emph{reverses} inequalities: a larger function has fewer
-affine minorants, hence a smaller domain of slopes and a smaller
-conjugate. Rules (iv) and (v) are different: for
+Rule (vi) \emph{reverses} inequalities. If $f\le h$, every affine
+minorant of $f$ is also an affine minorant of $h$. So the larger function
+$h$ has more affine minorants: its conjugate has a larger domain,
+$\dom\cj f\subset\dom\cj h$, and smaller values, $\cj h\le\cj f$. For
+instance, for $f=0\le h=\abs\cdot$ on $\R$, $\cj f=\chf{\{0\}}$ and
+$\cj h=\chf{[-1,1]}\le\cj f$. Rules (iv) and (v) are different: for
 $f(x)=\frac12\norm x^2$ and $t>0$, the function $tf$ has conjugate
 $t\cdot\frac12\norm{g/t}^2=\frac1{2t}\norm g^2$ by (iv), while
 $x\mapsto f(tx)=\frac{t^2}2\norm x^2$ has conjugate
@@ -607,6 +616,7 @@ $c\ge\cj f(g)$ is $\inner gx-\cj f(g)$, obtained for $c=\cj f(g)$.
 Taking then the supremum over $g\in\dom\cj f$ gives $f^{**}(x)$.
 \end{proof}
 
+\bookroom{18\baselineskip}
 A function that is finite at two points only shows the lemma at work
 (\cref{conjugates:fig:two-values}).
 
@@ -709,67 +719,7 @@ hyperplane is the graph of the affine function we want. If the
 hyperplane is vertical, which can happen only when $x_0\notin\dom f$, we
 tilt the hyperplane with the help of one affine minorant of $f$.
 
-\emph{Step 1: separation.} The set $\epi f$ is non-empty ($f$ is
-proper), convex (\cref{functions:prop:epigraph}) and closed
-(\cref{functions:def:closed}), and $(x_0,r_0)\notin\epi f$ because
-$r_0<f(x_0)$. Therefore, by \cref{separation:thm:point} applied in
-$\R^{n+1}=\R^n\times\R$, there is a vector $(w,\omega)\in\R^n\times\R$
-such that
-\[
-  \sup_{(x,r)\in\epi f}\bigl(\inner wx+\omega r\bigr)
-  <\inner w{x_0}+\omega r_0 .
-\]
-Choose a number $\gamma$ strictly between the two sides. Then
-\begin{equation}
-\label{conjugates:eq:separation}
-  \inner wx+\omega r<\gamma\ \text{ for every }(x,r)\in\epi f,
-  \qquad\text{and}\qquad \inner w{x_0}+\omega r_0>\gamma .
-\end{equation}
-
-\emph{Step 2: $\omega\le0$.} Fix $x_1\in\dom f$. For every $t\ge0$ the
-point $(x_1,f(x_1)+t)$ is in $\epi f$, so by
-\eqref{conjugates:eq:separation},
-$\inner w{x_1}+\omega f(x_1)+\omega t<\gamma$ for every $t\ge0$. If
-$\omega$ were positive, the left side would tend to $+\infty$ as
-$t\to+\infty$. Hence $\omega\le0$.
-
-\emph{Step 3: the case $\omega<0$.} Define the affine function
-\[
-  a(x)=\frac{\gamma-\inner wx}{\omega}
-  =\Bigl\langle-\frac w\omega,\,x\Bigr\rangle+\frac\gamma\omega .
-\]
-For $x\in\dom f$, the point $(x,f(x))$ is in $\epi f$, so
-\eqref{conjugates:eq:separation} gives
-$\omega f(x)<\gamma-\inner wx$; dividing by the negative number $\omega$
-reverses the inequality: $f(x)>a(x)$. For $x\notin\dom f$,
-$f(x)=+\infty\ge a(x)$. So $a\le f$ on $\R^n$. At $x_0$, the second
-inequality of \eqref{conjugates:eq:separation} reads
-$\omega r_0>\gamma-\inner w{x_0}$; dividing by $\omega<0$ gives
-$r_0<a(x_0)$. The theorem holds with $g=-w/\omega$ and
-$c=-\gamma/\omega$.
-
-\emph{Step 4: the case $\omega=0$.} Now
-\eqref{conjugates:eq:separation} reads
-\[
-  \inner wx<\gamma\ \text{ for every }x\in\dom f,
-  \qquad\text{and}\qquad\inner w{x_0}>\gamma .
-\]
-Since $f$ is proper and convex, $f$ has an affine minorant
-$a_0(x)=\inner{g_0}x-c_0$ (\cref{functions:prop:minorant}). For $t>0$
-define the affine function
-\[
-  a_t(x)=a_0(x)+t\bigl(\inner wx-\gamma\bigr).
-\]
-For $x\in\dom f$, $\inner wx-\gamma<0$, so $a_t(x)\le a_0(x)\le f(x)$;
-for $x\notin\dom f$, $a_t(x)\le+\infty=f(x)$. So each $a_t$ is an affine
-minorant of $f$. At $x_0$, the number $\delta=\inner w{x_0}-\gamma$ is
-positive and $a_t(x_0)=a_0(x_0)+t\delta$. Choose
-$t>\max\bigl(0,(r_0-a_0(x_0))/\delta\bigr)$; then
-$a_t(x_0)>a_0(x_0)+(r_0-a_0(x_0))=r_0$. The theorem holds with
-$g=g_0+tw$ and $c=c_0+t\gamma$.
-\end{proof}
-
-\begin{figure}[ht]
+\begin{figure}[!t]
 \noindent
 \begin{tikzpicture}[x=1.75cm,y=1.25cm]
   \begin{scope}
@@ -827,6 +777,67 @@ $a_5(-0.5)=1.25>r_0$.}
 \label{conjugates:fig:envelope}
 \end{figure}
 
+\emph{Step 1: separation.} The set $\epi f$ is non-empty ($f$ is
+proper), convex (\cref{functions:prop:epigraph}) and closed
+(\cref{functions:def:closed}), and $(x_0,r_0)\notin\epi f$ because
+$r_0<f(x_0)$. Therefore, by \cref{separation:thm:point} applied in
+$\R^{n+1}=\R^n\times\R$, there is a vector $(w,\omega)\in\R^n\times\R$
+such that
+\[
+  \sup_{(x,r)\in\epi f}\bigl(\inner wx+\omega r\bigr)
+  <\inner w{x_0}+\omega r_0 .
+\]
+Choose a number $\gamma$ strictly between the two sides. Then
+\begin{equation}
+\label{conjugates:eq:separation}
+  \inner wx+\omega r<\gamma\ \text{ for every }(x,r)\in\epi f,
+  \qquad\text{and}\qquad \inner w{x_0}+\omega r_0>\gamma .
+\end{equation}
+
+\emph{Step 2: $\omega\le0$.} Fix $x_1\in\dom f$. For every $t\ge0$ the
+point $(x_1,f(x_1)+t)$ is in $\epi f$, so by
+\eqref{conjugates:eq:separation},
+$\inner w{x_1}+\omega f(x_1)+\omega t<\gamma$ for every $t\ge0$. If
+$\omega$ were positive, the left side would tend to $+\infty$ as
+$t\to+\infty$. Hence $\omega\le0$.
+
+\emph{Step 3: the case $\omega<0$.} Define the affine function
+\[
+  a(x)=\frac{\gamma-\inner wx}{\omega}
+  =\Bigl\langle-\frac w\omega,\,x\Bigr\rangle+\frac\gamma\omega .
+\]
+For $x\in\dom f$, the point $(x,f(x))$ is in $\epi f$, so
+\eqref{conjugates:eq:separation} gives
+$\omega f(x)<\gamma-\inner wx$; dividing by the negative number $\omega$
+reverses the inequality: $f(x)>a(x)$. For $x\notin\dom f$,
+$f(x)=+\infty\ge a(x)$. So $a\le f$ on $\R^n$. At $x_0$, the second
+inequality of \eqref{conjugates:eq:separation} reads
+$\omega r_0>\gamma-\inner w{x_0}$; dividing by $\omega<0$ gives
+$r_0<a(x_0)$. The theorem holds with $g=-w/\omega$ and
+$c=-\gamma/\omega$.
+
+\emph{Step 4: the case $\omega=0$.} Now
+\eqref{conjugates:eq:separation} reads
+\[
+  \inner wx<\gamma\ \text{ for every }x\in\dom f,
+  \qquad\text{and}\qquad\inner w{x_0}>\gamma .
+\]
+Since $f$ is proper and convex, $f$ has an affine minorant
+$a_0(x)=\inner{g_0}x-c_0$ (Step~4 of the proof of
+\cref{conjugates:prop:closed-convex}). For $t>0$
+define the affine function
+\[
+  a_t(x)=a_0(x)+t\bigl(\inner wx-\gamma\bigr).
+\]
+For $x\in\dom f$, $\inner wx-\gamma<0$, so $a_t(x)\le a_0(x)\le f(x)$;
+for $x\notin\dom f$, $a_t(x)\le+\infty=f(x)$. So each $a_t$ is an affine
+minorant of $f$. At $x_0$, the number $\delta=\inner w{x_0}-\gamma$ is
+positive and $a_t(x_0)=a_0(x_0)+t\delta$. Choose
+$t>\max\bigl(0,(r_0-a_0(x_0))/\delta\bigr)$; then
+$a_t(x_0)>a_0(x_0)+(r_0-a_0(x_0))=r_0$. The theorem holds with
+$g=g_0+tw$ and $c=c_0+t\gamma$.
+\end{proof}
+
 \bookroom{13\baselineskip}
 \begin{theorem}[Biconjugate theorem; Fenchel--Moreau]
 \label{conjugates:thm:biconjugate}
@@ -867,17 +878,18 @@ Step~2.
 
 \emph{Step 5: proof of (ii).} Let $h$ be closed and convex with
 $h\le f$. Since $f$ is proper, $h$ is finite somewhere, so $h$ is
-proper; being proper and convex, $h$ has an affine minorant
-(\cref{functions:prop:minorant}), and $h^{**}=h$ by Step~3. Rule (vi) of
+proper; being proper and convex, $h$ has an affine minorant (Step~4 of
+the proof of \cref{conjugates:prop:closed-convex}), and $h^{**}=h$ by
+Step~3. Rule (vi) of
 \cref{conjugates:prop:calculus}, applied to $h\le f$, gives
 $\cj f\le\cj h$; applied again to the proper functions
 $\cj f\le\cj h$, the same rule gives $h^{**}\le f^{**}$. Hence
 $h=h^{**}\le f^{**}$.
 
 \emph{Step 6: the last sentence.} If $f$ is proper, closed and convex,
-then $f$ has an affine minorant (\cref{functions:prop:minorant}) and
-$f^{**}=f$ by (iii). Conversely, if $f$ has a biconjugate equal to $f$,
-then $f$ is closed and convex by (iii).
+then $f$ has an affine minorant (Step~4 of the proof of
+\cref{conjugates:prop:closed-convex}) and $f^{**}=f$ by (iii). Conversely, if
+$f$ has a biconjugate equal to $f$, then $f$ is closed and convex by (iii).
 \end{proof}
 
 \begin{intuition}
@@ -912,15 +924,18 @@ closed convex minorant with values in $\Rx$ at all: there is nothing for
 functions that matter, the closed convex ones; this is the last sentence
 of the theorem.
 
-The first example computes a biconjugate from part (ii) of the theorem
-(\cref{conjugates:fig:biconjugate}); the two examples after it show
-that neither hypothesis of (iii) can be dropped.
+The next two examples show that neither hypothesis of (iii) can be
+dropped. In the first one $f$ is closed but not convex, and the
+biconjugate is computed from part (ii) of the theorem
+(\cref{conjugates:fig:biconjugate}); in the second one $f$ is convex but
+not closed.
 
 \begin{example}[The biconjugate of a double well]
 \label{conjugates:ex:double-well}
-Let $f(x)=(x^2-1)^2$ on $\R$, which is not convex: $f(\pm1)=0$ and
-$f(0)=1$. Since $f\ge0$, the zero function is an affine minorant of $f$.
-We show that (\cref{conjugates:fig:biconjugate})
+Let $f(x)=(x^2-1)^2$ on $\R$. This function is closed, because $f$ is
+finite and continuous, but not convex: $f(\pm1)=0$ and $f(0)=1$. Since
+$f\ge0$, the zero function is an affine minorant of $f$. We show that
+(\cref{conjugates:fig:biconjugate})
 \[
   f^{**}(x)=h(x),\qquad\text{where}\qquad
   h(x)=\begin{cases}0&\text{if }\abs x\le1,\\
@@ -1094,13 +1109,15 @@ symmetric in the pairs $(f,x)$ and $(\cj f,g)$.
 
 Two consequences are used constantly. First, with $g=0$:
 $\subd\cj f(0)$ is the set of minimizers of $f$, by (iii)$\iff$(iv).
-Second, when $f$ and $\cj f$ are differentiable, (i)$\iff$(iii) says
-that $g=\nabla f(x)$ if and only if $x=\nabla\cj f(g)$: the maps
-$\nabla f$ and $\nabla\cj f$ are inverse to each other. For the
-quadratic function of \cref{conjugates:ex:quadratic},
-$\nabla f(x)=Qx+b$ and $\nabla\cj f(g)=Q^{-1}(g-b)$, and indeed
-$g=Qx+b$ if and only if $x=Q^{-1}(g-b)$. For $f(x)=e^x$,
-$f'(x)=e^x$ and $(\cj f)'(g)=\log g+1-1=\log g$ for $g>0$.
+Second, when $f$ and $\cj f$ are finite and differentiable on $\R^n$,
+(i)$\iff$(iii) says that $g=\nabla f(x)$ if and only if $x=\nabla\cj f(g)$:
+the maps $\nabla f$ and $\nabla\cj f$ are inverse to each other. For the
+quadratic function of \cref{conjugates:ex:quadratic}, $\nabla f(x)=Qx+b$ and
+$\nabla\cj f(g)=Q^{-1}(g-b)$, and indeed $g=Qx+b$ if and only if
+$x=Q^{-1}(g-b)$. For $f(x)=e^x$ the conjugate is finite only for $g\ge0$ and
+differentiable only for $g>0$, with $(\cj f)'(g)=\log g+1-1=\log g$; the maps
+$f'=\exp$, from $\R$ onto $(0,+\infty)$, and $(\cj f)'=\log$, from
+$(0,+\infty)$ onto $\R$, are again inverse to each other.
 
 \begin{example}[A kink becomes a flat piece]
 \label{conjugates:ex:kink}
@@ -1113,24 +1130,28 @@ $x<0$, $[-1,1]$ for $x=0$, and $\{1\}$ for $x>0$
   \subd f(x)=\{x-1\}\ (x<0),\qquad \subd f(0)=[-1,1],\qquad
   \subd f(x)=\{x+1\}\ (x>0).
 \]
-By \cref{conjugates:cor:inverse}, $\subd\cj f(g)$ is the set of the
+The function $f$ is finite and continuous, hence closed
+(\cref{functions:prop:closed}); therefore, by
+\cref{conjugates:cor:inverse}, $\subd\cj f(g)$ is the set of the
 points $x$ with $g\in\subd f(x)$. Reading the three cases backwards:
 \[
   \subd\cj f(g)=\{g+1\}\ (g<-1),\qquad
   \subd\cj f(g)=\{0\}\ (\abs g\le1),\qquad
   \subd\cj f(g)=\{g-1\}\ (g>1).
 \]
-The graph of $\subd\cj f$ is the graph of $\subd f$ with the two axes
-exchanged (\cref{conjugates:fig:inverse}): the vertical segment of
-$\subd f$ above the kink $x=0$ becomes the horizontal segment where
-$\subd\cj f=\{0\}$.
 
 \emph{With numbers.} For $g=3$: $\subd\cj f(3)=\{2\}$, so by
 (iv) the supremum defining $\cj f(3)$ is attained at $x=2$, and
 $\cj f(3)=3\cdot2-f(2)=6-(2+2)=2$.
 \end{example}
 
-\begin{figure}[ht]
+\bookroom{20\baselineskip}
+In \cref{conjugates:ex:kink} the graph of $\subd\cj f$ is the graph of
+$\subd f$ with the two axes exchanged (\cref{conjugates:fig:inverse}): the
+vertical segment of $\subd f$ above the kink $x=0$ becomes the horizontal
+segment where $\subd\cj f=\{0\}$.
+
+\begin{figure}[H]
 \noindent
 \begin{tikzpicture}
 \begin{axis}[width=7.4cm, height=5.6cm, xmin=-2.6, xmax=2.6, ymin=-3.4,
@@ -1172,17 +1193,27 @@ black dots are the pair $x=2$, $g=3$.}
 \label{conjugates:fig:inverse}
 \end{figure}
 
-\begin{example*}[The inversion rule needs a closed function]
+\begin{example*}[The inversion rule needs a closed convex function]
 \pagelabel{conjugates:ex:inverse-closed}
-Take again $f=\chf{(-1,1)}$, with $\cj f(g)=\abs g$
-(p.~\pageref{conjugates:ex:not-closed}). At $g=1$ the function $\cj f$
-is differentiable with derivative $1$, so $\subd\cj f(1)=\{1\}$
-(\cref{subgradients:prop:differentiable}): statement (iii) of
-\cref{conjugates:cor:inverse} holds for $x=1$, $g=1$. But
-$1\notin\dom f$, so $\subd f(1)=\varnothing$ and (i) fails. The
-implication (i)$\Rightarrow$(iii) holds for every proper function
+\emph{Convex, not closed.} Take again $f=\chf{(-1,1)}$, with
+$\cj f(g)=\abs g$ (p.~\pageref{conjugates:ex:not-closed}). At $g=1$ the
+function $\cj f$ is differentiable with derivative $1$, so $\subd\cj
+f(1)=\{1\}$ (\cref{subgradients:prop:differentiable}): statement (iii) of
+\cref{conjugates:cor:inverse} holds for $x=1$, $g=1$. But $1\notin\dom f$, so
+$\subd f(1)=\varnothing$ and (i) fails.
+
+\emph{Closed, not convex.} Take the double well $f(x)=(x^2-1)^2$ of
+\cref{conjugates:ex:double-well}, at $x=0$ and $g=0$. Here
+$\cj f(0)=\sup_y(-f(y))=0$ and $f^{**}(0)=0$, so
+$\cj f(0)+f^{**}(0)=0=0\cdot0$; therefore, by
+\cref{conjugates:prop:fenchel-young} applied to $\cj f$,
+$0\in\subd\cj f(0)$: statement (iii) holds. But $f(1)=0<1=f(0)$, so
+$0\notin\subd f(0)$ and (i) fails.
+
+The implication (i)$\Rightarrow$(iii) holds for every proper function
 (\cref{conjugates:exr:half-inverse}); the implication
-(iii)$\Rightarrow$(i) needs $f^{**}=f$.
+(iii)$\Rightarrow$(i) uses the equality $f^{**}(x)=f(x)$, which fails
+at the point $x$ of both examples.
 \end{example*}
 
 % =====================================================================
@@ -1196,10 +1227,11 @@ is the intersection of the closed half-spaces that contain it
 Fix a normal vector $g\ne0$. The half-space
 $\{x:\inner gx\le c\}$ contains a set $C$ exactly when
 $c\ge\inner gx$ for every $x\in C$, that is, when
-$c\ge\sup_{x\in C}\inner gx$. So for each $g$ there is a smallest
-half-space of normal $g$ containing $C$, and it is given by one number,
-this supremum (\cref{conjugates:fig:support}). As a function of $g$,
-this number is the conjugate of the indicator function $\chf C$, because
+$c\ge\sup_{x\in C}\inner gx$. So when this supremum is finite there is a
+smallest half-space of normal $g$ containing $C$, given by one number,
+the supremum (\cref{conjugates:fig:support}); when the supremum is
+$+\infty$, no half-space of normal $g$ contains $C$. As a function of
+$g$, the supremum is the conjugate of the indicator function $\chf C$, because
 $\sup_{x\in C}\inner gx=\sup_{x\in\dom\chf C}(\inner gx-\chf C(x))$.
 
 \begin{definition}[Support function]
@@ -1285,7 +1317,9 @@ $\supf C(g)/\norm g$.}
         points $tx$, $t>0$, are in $K$, and
         $\inner g{tx}=t\inner gx\to+\infty$ as $t\to+\infty$. Hence
         $\supf K=\chf{\polar K}$. For a linear
-        subspace $V$, $\polar V$ is the orthogonal complement of $V$.
+        subspace $V$, $\polar V$ is the orthogonal complement of $V$: if
+        $g\in\polar V$ and $x\in V$, then $-x\in V$ too, so
+        $\inner gx\le0$ and $-\inner gx\le0$, that is, $\inner gx=0$.
   \item \emph{An ellipsoid with axes along the coordinates.} Let
         $q_1,\dots,q_n>0$ and $C=\{x:\sum_ix_i^2/q_i\le1\}$. Then
         $\supf C(g)=\bigl(\sum_iq_ig_i^2\bigr)^{1/2}$. Proof: the
@@ -1303,7 +1337,8 @@ $\supf C(g)/\norm g$.}
 
 In these examples $\supf C(tg)=t\,\supf C(g)$ for $t>0$: doubling the
 normal vector doubles the level of the supporting hyperplane. This
-property, with convexity, characterizes support functions.
+property, together with convexity and closedness, characterizes support
+functions (\cref{conjugates:thm:support} below).
 
 \begin{definition}[Sublinear function with values in $\Rx$]
 \label{conjugates:def:sublinear}
@@ -1331,12 +1366,11 @@ asked: the function equal to $+\infty$ everywhere is positively
 homogeneous and subadditive, and we do not call it sublinear. So
 \cref{conjugates:def:sublinear} extends the definition of
 \cref{ch:subgradients} to functions that can take the value $+\infty$,
-such as the indicator function of a cone. A sublinear function is convex
-and proper:
-for $t\in(0,1)$,
-$\sigma((1-t)g+tu)\le\sigma((1-t)g)+\sigma(tu)=(1-t)\sigma(g)+t\sigma(u)$,
-and $\sigma(0)=0$ is finite. Norms are sublinear; so are linear
-functions and $g\mapsto\max_ig_i$.
+such as the indicator function of a non-empty convex cone. A sublinear
+function is convex and proper: for $t\in(0,1)$,
+$\sigma((1-t)g+tu)\le\sigma((1-t)g)+\sigma(tu)=(1-t)\sigma(g)+t\sigma(u)$, and
+$\sigma(0)=0$ is finite. Norms are sublinear; so are linear functions and
+$g\mapsto\max_ig_i$.
 
 \begin{proposition}[Properties of support functions]
 \label{conjugates:prop:support-basic}
@@ -1440,7 +1474,8 @@ $+\infty$, we get $\chf C(x)=0$, that is, $x\in C$.
 $\supf C\le\supf D$ by \cref{conjugates:prop:support-basic}(ii).
 Conversely, assume $\supf C\le\supf D$ and let $x\in C$. For every $g$,
 $\inner gx\le\supf C(g)\le\supf D(g)$; therefore, by (i) applied to $D$,
-$x\in D$. So $C\subset D$. The statement about equality follows by
+$x\in D$. So $C\subset D$. (Only $D$ has to be closed and convex here.)
+The statement about equality follows by
 using this twice: $C=D$ if and only if $C\subset D$ and $D\subset C$.
 
 \emph{Step 3: the conjugate of $\sigma$.} Let $\sigma$ be sublinear and
@@ -2305,7 +2340,7 @@ $\chf C$ and $\chf D$ are closed.
 \end{pitfall}
 
 \paragraph{The conjugate of a sum.} Let $f$ and $h$ be proper, closed
-and convex, both finite at some point. Then $\cj f$ and $\cj h$ are
+and convex, with a common point in their domains. Then $\cj f$ and $\cj h$ are
 proper, and their conjugates are $f^{**}=f$ and $h^{**}=h$
 (\cref{conjugates:thm:biconjugate}). So
 \cref{conjugates:prop:infconv}(ii), applied to $\cj f$ and $\cj h$,
@@ -2507,10 +2542,21 @@ otherwise, and $(\cj f\infconv\cj h)(g)=0$ for every $g$.
 Hence $\cj{(f+h)}(g)=-1<0=(\cj f\infconv\cj h)(g)$.
 \end{example*}
 
-In this first counterexample $h$ is not closed. For closed functions
-the formula can fail too (the functions $\supf C$ and $\supf D$ above),
-and even when the formula holds the infimum may not be attained; this
-second counterexample is drawn in \cref{conjugates:fig:sum-counter}.
+The convexity of $f$ and $h$ is needed too: take on $\R$ the double well
+$f(x)=(x^2-1)^2$ of \cref{conjugates:ex:double-well}, which is not
+convex, and $h=\chf{\{0\}}$. The relative interiors of the domains $\R$
+and $\{0\}$ meet at $0$. Since $f+h$ is $f(0)=1$ at $0$ and $+\infty$
+elsewhere, $\cj{(f+h)}(g)=-1$ for every $g$; but $\cj h=0$, so
+$(\cj f\infconv\cj h)(g)=\inf_u\cj f(u)=-\sup_u(-\cj f(u))
+=-f^{**}(0)=0$.
+
+In the example ``Without the condition on the relative interiors: the
+formula fails'' the function $h$ is not closed. For closed functions
+the formula can fail too: for the functions $\supf C$ and $\supf D$
+above, the domains $\{g:g_1\le0,\ g_2\le0\}$ and $\{g:g_1\ge0\}$ meet,
+but their relative interiors do not. And even when the formula holds the
+infimum may not be attained; this second counterexample is drawn in
+\cref{conjugates:fig:sum-counter}.
 
 \begin{example*}[Without the condition on the relative interiors: the
 infimum is not attained]
@@ -2618,8 +2664,8 @@ $\norm\cdot$} if for all $x,y\in\dom f$ and $t\in[0,1]$,
 \end{equation}
 A strongly convex function satisfies a quadratic lower bound at every
 point where it has a subgradient (\cref{subgradients:prop:strong}). For
-closed functions the converse holds, and this is the form of strong
-convexity that conjugation produces.
+proper closed convex functions the converse holds, and this is the form
+of strong convexity that conjugation produces.
 
 \begin{lemma}[Strong convexity through subgradients]
 \label{conjugates:lem:strong}
@@ -2885,6 +2931,54 @@ $y\mapsto f(y)-\inner vy$ of that exercise is the maximizer of
 $y\mapsto\inner vy-f(y)$, that is, $x(v)=\nabla\cj f(v)$, and the
 exercise shows $\norm{x(v)-x(w)}\le\frac1m\norm{v-w}$.
 
+\begin{example*}[Strong convexity and smoothness: $f$ must be closed]
+\pagelabel{conjugates:ex:strong-not-closed}
+\emph{In \cref{conjugates:lem:strong} and in part (ii) of
+\cref{conjugates:thm:strong-smooth}.} On $\R^2$, with the Euclidean norm,
+let
+\[
+  f(x)=\tfrac12\norm x^2\ \text{ if }x_2>0,\qquad
+  f(x)=1\ \text{ if }x_2=0\text{ and }\abs{x_1}\le1,\qquad
+  f(x)=+\infty\ \text{ otherwise.}
+\]
+At every $x\in\dom f$, $f(x)\ge\frac12\norm x^2$, since
+$\frac12x_1^2\le\frac12<1$ when $x_2=0$.
+
+The function $f$ is convex. Let $x,y\in\dom f$, $t\in(0,1)$ and
+$z=(1-t)x+ty$. If $z_2>0$, then
+$f(z)=\frac12\norm z^2\le(1-t)\frac12\norm x^2+t\frac12\norm y^2
+\le(1-t)f(x)+tf(y)$. If $z_2=0$, then $x_2=y_2=0$ and
+$\abs{z_1}\le1$, so $f(z)=1=(1-t)f(x)+tf(y)$.
+
+Statement (ii) of the lemma holds with $m=1$. At a point $x$ with
+$x_2>0$, $\subd f(x)=\{\nabla f(x)\}=\{x\}$
+(\cref{subgradients:prop:differentiable}), and for every $y\in\dom f$,
+$f(y)\ge\frac12\norm y^2=f(x)+\inner x{y-x}+\frac12\norm{y-x}^2$. At a
+point $x\in\dom f$ with $x_2=0$ there is no subgradient: a subgradient
+$g$ would give $\frac12(x_1^2+s^2)=f(x_1,s)\ge1+g_2s$ for every $s>0$,
+and $s\to0$ would give $\frac12x_1^2\ge1$, which is false.
+
+But $f$ is not $m$-strongly convex, for any $m>0$: $f=1$ on the whole
+segment from $x=(-1,0)$ to $y=(1,0)$, while \eqref{conjugates:eq:strong}
+with $t=\frac12$ would give $1\le1-\frac m8\cdot4$.
+
+The conjugate does not see this defect. Let $h(x)=\frac12\norm x^2$ if
+$x_2\ge0$ and $h(x)=+\infty$ if $x_2<0$. The function $h$ is closed, and
+$1$-strongly convex because $h-\frac12\norm\cdot^2$ is the indicator
+function of a half-plane (\cref{functions:prop:strong}). Since $h\le f$,
+$\cj f\le\cj h$. Conversely, for $x_2\ge0$,
+$\inner gx-h(x)$ is the limit as $s\to0^+$ of the numbers
+$g_1x_1+g_2(x_2+s)-f(x_1,x_2+s)\le\cj f(g)$; so $\cj h\le\cj f$. Hence
+$\cj f=\cj h$, which is $1$-smooth by
+\cref{conjugates:thm:strong-smooth}(iii) applied to $h$, although $f$ is
+not strongly convex.
+
+\emph{In part (i).} On $\R$ let $f(x)=\frac12x^2$ for $0<x\le1$ and
+$f(x)=+\infty$ elsewhere: $f$ is $1$-strongly convex and not closed. For
+$g=0$, $\cj f(0)=\sup_{0<x\le1}(-\frac12x^2)=0$, and no $x$ attains this
+supremum: there is no maximizer to be the gradient of $\cj f$ at $0$.
+\end{example*}
+
 \begin{intuition}
 The maximizer $x_g$ of $\inner gx-f(x)$ is where the graph of $f$ has
 the slope $g$. If $f$ is strongly curved, a small change of the slope
@@ -3068,9 +3162,13 @@ $\frac12\norm{p-q}_1^2=\conjPinskerBound$. For
 \eqref{conjugates:eq:softmax}, the largest ratio
 $\norm{\softmax(x)-\softmax(y)}_1/\norm{x-y}_\infty$ found by the script
 over $20\,000$ random pairs in dimensions $2$ to $6$ is
-$\conjSoftmaxRatio$; the constant $1$ cannot be lowered, since for
-$x=(s,-s)$ and $y=(0,0)$ with $s=10^{-3}$ the ratio is
-$\conjSoftmaxSmall$ to four decimals.
+$\conjSoftmaxRatio$. The constant $1$ cannot be lowered: for $x=(s,-s)$,
+$s>0$, and $y=(0,0)$, the two coordinates of $\softmax(x)$ are
+$\frac12\pm\frac12\tanh s$, where
+$\tanh s=\frac{e^s-e^{-s}}{e^s+e^{-s}}$, and those of $\softmax(y)$ are
+$\frac12$; so the ratio is $\frac{\tanh s}s$, which tends to $1$ as
+$s\to0$ (for $s=10^{-3}$ the ratio is $\conjSoftmaxSmall$ to four
+decimals).
 \end{example}
 
 \bookroom{9\baselineskip}
@@ -3138,9 +3236,12 @@ $\lse$, $\psi$ at the vertex $e_j$ of the simplex, where $\psi(e_j)=0$,
 this loss is $\lse(x)+\psi(e_j)-\inner{e_j}x\ge0$, and it measures how
 far $e_j$ is from being $\nabla\lse(x)$. The function $\lse$ is the
 log-partition function of the categorical family
-(\proba{Proposition~9.4}), and
-$\max_ix_i\le\tau\lse(x/\tau)\le\max_ix_i+\tau\log n$ is the reason why
-a low temperature $\tau$ turns the softmax into an argmax.
+(\proba{Proposition~9.4}). A low temperature $\tau>0$ turns the softmax
+into an argmax: $p=\softmax(x/\tau)$ maximizes $\inner xp-\tau\psi(p)$
+over the simplex, with the value
+$\inner xp-\tau\psi(p)=\tau\lse(x/\tau)\ge\max_ix_i$, and
+$-\tau\psi(p)\le\tau\log n$; hence $\inner xp\ge\max_ix_i-\tau\log n$, and
+as $\tau\to0^+$ the probabilities concentrate on the largest scores.
 
 \emph{Dual problems.} A regularized empirical risk
 $\sum_i\ell_i(\inner{a_i}x)+\lambda R(x)$ has a dual problem written
