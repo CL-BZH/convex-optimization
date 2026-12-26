@@ -47,8 +47,14 @@ def macro(name, value, digits=3):
     macros.append(f"\\newcommand{{\\prx{name}}}{{{text}}}")
 
 
+def group(n):
+    """An integer in digits, with a thin space before each group of three
+    when it has five digits or more."""
+    return "%d" % n if n < 10000 else f"{n:,}".replace(",", "\\,")
+
+
 def macro_int(name, value):
-    macros.append(f"\\newcommand{{\\prx{name}}}{{{int(value)}}}")
+    macros.append(f"\\newcommand{{\\prx{name}}}{{{group(int(value))}}}")
 
 
 def macro_sci(name, value, digits=1):

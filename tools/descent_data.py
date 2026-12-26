@@ -38,6 +38,12 @@ mac = {}
 TOL = 1 + 1e-9
 
 
+def group(n):
+    """An integer in digits, with a thin space before each group of three
+    when it has five digits or more."""
+    return "%d" % n if n < 10000 else f"{n:,}".replace(",", "\\,")
+
+
 def sci(v, d):
     """v as mantissa \\cdot 10^{exponent}, for use in math mode."""
     mant, ex = ("%%.%de" % d % v).split("e")
@@ -763,7 +769,7 @@ for kp, name in ((100, "Hundred"), (10000, "TenThousand")):
     eps = 1e-6
     k_gd = int(np.ceil(np.log(1 / eps) / -np.log(1 - 1 / kp)))
     k_ac = int(np.ceil(np.log(1 / eps) / -np.log(1 - 1 / np.sqrt(kp))))
-    mac["descentStepsGd" + name] = "%d" % k_gd
+    mac["descentStepsGd" + name] = group(k_gd)
     mac["descentStepsAcc" + name] = "%d" % k_ac
     # conjugate gradient, bound 4 rho^(2k) on the gap: smallest k by search
     rho_k = (np.sqrt(kp) - 1) / (np.sqrt(kp) + 1)

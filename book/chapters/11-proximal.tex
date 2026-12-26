@@ -47,8 +47,9 @@ You will learn:
 \prerequisites{Closed, strongly convex and smooth functions
 (\cref{ch:functions}); subgradients, the sum rule and Fermat's rule
 (\cref{ch:subgradients}); conjugates, the inversion rule and the
-infimal convolution (\cref{ch:conjugates}); the projections on a closed
-convex set (\acml{Proposition~11.11}) and on the simplex
+infimal convolution (\cref{ch:conjugates}); the projections on a closed convex
+set (\acml{Proposition~11.11}), on a
+ball (\cref{mirror:prop:ball}) and on the simplex
 (\cref{lagrangian:prop:simplex}). The gradient method of
 \cref{ch:descent} is the model, with \cref{descent:lem:sequence} for
 FISTA and \cref{descent:lem:coercive} for a better factor.}
@@ -472,7 +473,8 @@ $\norm{T(z)-T(w)}\le\norm{z-w}$ for all $z,w\in\R^n$, that is, if $T$ is
 Lipschitz with the constant $1$; and \emph{firmly non-expansive} if
 $\inner{T(z)-T(w)}{z-w}\ge\norm{T(z)-T(w)}^2$ for all $z,w\in\R^n$. The
 second property implies the first one, by the Cauchy--Schwarz inequality
-(Step~3 of the next proof), and says more: it also controls the angle
+(Step~3 of the proof of \cref{proximal:prop:firm}), and says more: it also
+controls the angle
 between the displacement $z-w$ of the inputs and the displacement
 $T(z)-T(w)$ of the outputs. Every proximal operator has both properties.
 
@@ -992,9 +994,9 @@ Let $f\colon\R^n\to\Rx$ be proper, closed and convex, $\gamma>0$ and
 $z\in\R^n$. In each item the function $h$ is proper, closed and convex.
 \begin{enumerate}
   \item \emph{Separable sum.} Let $f_1\colon\R^n\to\Rx$ and
-        $f_2\colon\R^k\to\Rx$ be proper, closed and convex, and
-        $h(x,y)=f_1(x)+f_2(y)$ on $\R^n\times\R^k$. Then, for
-        $(z,w)\in\R^n\times\R^k$,
+        $f_2\colon\R^l\to\Rx$ be proper, closed and convex, and
+        $h(x,y)=f_1(x)+f_2(y)$ on $\R^n\times\R^l$. Then, for
+        $(z,w)\in\R^n\times\R^l$,
         \[
           \prox_{\gamma h}(z,w)=\bigl(\prox_{\gamma f_1}(z),\,
           \prox_{\gamma f_2}(w)\bigr).
@@ -1044,7 +1046,7 @@ hence convex and closed (\cref{functions:prop:operations}(ii)), and so
 is their sum $h$ (\cref{functions:prop:operations}(i)); and
 $\dom h=\dom f_1\times\dom f_2\ne\varnothing$.
 
-\emph{Step 2: (i).} With the Euclidean norm of $\R^n\times\R^k$,
+\emph{Step 2: (i).} With the Euclidean norm of $\R^n\times\R^l$,
 $\norm{(x,y)-(z,w)}^2=\norm{x-z}^2+\norm{y-w}^2$, so
 \[
   \varphi_h(x,y)=\underbrace{f_1(x)+\frac1{2\gamma}\norm{x-z}^2}_{
@@ -2034,7 +2036,7 @@ if $\nabla M(z)=0$, that is, by (iii), $z=\prox_{\gamma f}(z)$. By
 \end{proof}
 
 \Cref{proximal:fig:envelope} shows the envelopes of the absolute value
-and their derivatives, computed in the first part of the next example.
+and their derivatives, computed in \cref{proximal:ex:huber}(i).
 
 \begin{figure}[H]
 \noindent
@@ -2556,8 +2558,8 @@ wanted by increasing $\gamma$: with a huge $\gamma$ a single step almost
 solves the problem. There is no miracle. Computing
 $\prox_{\gamma f}(x_k)$ is itself a minimization problem, with the
 objective $f+\frac1{2\gamma}\norm{\,\cdot\,-x_k}^2$, and the larger
-$\gamma$ is, the closer this problem is to minimizing $f$. In the
-example above, the single step that beats the lower bound is the
+$\gamma$ is, the closer this problem is to minimizing $f$. In
+\cref{proximal:ex:span}, the single step that beats the lower bound is the
 minimization of $G\max_jz_j+\frac1{2\gamma}\norm z^2$ over a ball,
 which we solved only because we knew the answer. The method
 is mainly used in two situations: when $\prox_{\gamma f}$ has a closed form,
@@ -2728,8 +2730,7 @@ For $y<0$ its derivative $-3+2y-1$ is negative, and for $y>0$ its
 derivative $-3+2y+1$ vanishes at $y=1$ only; so the minimizer of $\psi$
 is $x_1=1$, as found above. Since
 $F(y)=\frac92-3y+\frac12y^2+\abs y$, the difference
-$\psi(y)-F(y)=\frac12y^2$ is $\ge0$, as statement (ii) of that proposition
-says for
+$\psi(y)-F(y)=\frac12y^2$ is $\ge0$, as \cref{proximal:prop:model}(ii) says for
 $\eta=\frac12\le\frac1L=1$. The
 value $\psi(1)=3.5$ is therefore an upper bound of $F(x_1)$, which is
 $2+1=3$ (\cref{proximal:fig:model}).
@@ -3373,8 +3374,9 @@ From the step $k=\prxPlaneZeroStep$ on, the second coordinate is
 \emph{exactly} $0$: the soft thresholding sets to zero every coordinate
 that the forward step leaves in $[-\frac13,\frac13]$, and in this run
 the method finds after finitely many steps, and not only in the limit,
-which coordinate of the solution vanishes. (This is not automatic: the
-next example shows a zero that is reached only in the limit.) Once $x_k=(s,0)$
+which coordinate of the solution vanishes. (This is not automatic:
+\cref{proximal:ex:limit-zero} shows a zero that is reached only in the limit.)
+Once $x_k=(s,0)$
 with
 $\abs{s-2}\le1$, we have $\nabla f(x_k)=(2s-5,\,s-2)$, and the next
 iterate is
@@ -3461,30 +3463,30 @@ $1-\frac mL$, and the backward step does not move them apart. By
 Step~5 of the proof of \cref{proximal:thm:proximal-gradient}, $m\le L$
 and the minimizer $\xs$ exists and is unique.
 
-\emph{Step 1: the forward step.} Let $x,y\in\R^n$, $e=x-y$ and $d=\nabla
+\emph{Step 1: the forward step.} Let $x,y\in\R^n$, $w=x-y$ and $d=\nabla
 f(x)-\nabla f(y)$. By
 \cref{descent:lem:coercive},
-$\inner de\ge\frac{mL}{m+L}\norm e^2+\frac1{m+L}\norm d^2$. With
+$\inner dw\ge\frac{mL}{m+L}\norm w^2+\frac1{m+L}\norm d^2$. With
 \eqref{proximal:eq:square},
 \[
-  \Bigl\|e-\frac1Ld\Bigr\|^2
-  =\norm e^2-\frac2L\inner de+\frac1{L^2}\norm d^2
-  \le\Bigl(1-\frac{2m}{m+L}\Bigr)\norm e^2
+  \Bigl\|w-\frac1Ld\Bigr\|^2
+  =\norm w^2-\frac2L\inner dw+\frac1{L^2}\norm d^2
+  \le\Bigl(1-\frac{2m}{m+L}\Bigr)\norm w^2
   -\frac{L-m}{L^2(m+L)}\norm d^2 ,
 \]
 because $\frac1{L^2}-\frac2{L(m+L)}=\frac{(m+L)-2L}{L^2(m+L)}
 =-\frac{L-m}{L^2(m+L)}$. By \cref{subgradients:prop:strong}(ii) and
 the Cauchy--Schwarz inequality,
-$m\norm e^2\le\inner de\le\norm d\norm e$, so $\norm d\ge m\norm e$.
+$m\norm w^2\le\inner dw\le\norm d\norm w$, so $\norm d\ge m\norm w$.
 The coefficient of $\norm d^2$ is $\le0$, since $m\le L$; so
-$\norm d^2$ may be replaced by the smaller number $m^2\norm e^2$:
+$\norm d^2$ may be replaced by the smaller number $m^2\norm w^2$:
 \[
-  \Bigl\|e-\frac1Ld\Bigr\|^2
-  \le\frac{L-m}{m+L}\Bigl(1-\frac{m^2}{L^2}\Bigr)\norm e^2
-  =\frac{L-m}{m+L}\cdot\frac{(L-m)(L+m)}{L^2}\,\norm e^2
-  =\Bigl(1-\frac mL\Bigr)^2\norm e^2 .
+  \Bigl\|w-\frac1Ld\Bigr\|^2
+  \le\frac{L-m}{m+L}\Bigl(1-\frac{m^2}{L^2}\Bigr)\norm w^2
+  =\frac{L-m}{m+L}\cdot\frac{(L-m)(L+m)}{L^2}\,\norm w^2
+  =\Bigl(1-\frac mL\Bigr)^2\norm w^2 .
 \]
-Since $e-\frac1Ld=\bigl(x-\frac1L\nabla f(x)\bigr)
+Since $w-\frac1Ld=\bigl(x-\frac1L\nabla f(x)\bigr)
 -\bigl(y-\frac1L\nabla f(y)\bigr)$ and $1-\frac mL\ge0$, the map
 $x\mapsto x-\frac1L\nabla f(x)$ is Lipschitz with the constant
 $1-\frac mL$.
@@ -3509,7 +3511,8 @@ needs \cref{proximal:lem:prox-grad}.
 
 \begin{pitfall}[The step size, and the existence of a minimizer]
 \pagelabel{proximal:pit:step}
-\emph{A step that is too long.} The theorem assumes $\eta\le\frac1L$, and
+\emph{A step that is too long.} \Cref{proximal:thm:proximal-gradient} assumes
+$\eta\le\frac1L$, and
 without this hypothesis the conclusions can fail. On $\R$ let
 $f(x)=\frac12x^2$, with $L=1$, and $h=\chf{[-1,1]}$; the
 minimizer is $0$ and $F_\star=0$. With $\eta=3$,
@@ -3997,7 +4000,7 @@ $\prxIstaErrThousand$ after $\prxLassoIters$ iterations
 $\prxLassoIters$, the error of ISTA is between $\prxIstaRatioLo$ and
 $\prxIstaRatioHi$ times smaller than its bound: the slow decrease is real
 there, and not a weakness of the analysis. Later the decrease is
-geometric, for the reason given in the next proposition: from
+geometric, for the reason given in \cref{proximal:prop:signs}: from
 $k=\prxIstaSignStep$ on, the coordinates of $x_k$ have the signs of those
 of $\xs$, and at $k=\prxIstaLong$ the error is $\prxIstaErrLong$, against
 the bound $\prxIstaBoundLong$.
@@ -4092,7 +4095,8 @@ convex on $\R^n$. Three runs:
         $(1-\frac{m_J}L)^2\approx\prxLassoRateJ$: the decrease is geometric,
         and slow, because $m_J$ is small compared with $L\approx\prxLassoL$.
 \end{itemize}
-The bound of the theorem is a guarantee for the worst case; a run can only be
+The bound of \cref{proximal:thm:proximal-gradient} is a guarantee for the worst
+case; a run can only be
 better.
 
 \Cref{proximal:fig:fista} shows one more feature of the run of

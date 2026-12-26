@@ -829,7 +829,7 @@ arrows show, and the value stays equal to $\frac\eta2$.}
 \label{mirror:ex:rates}
 Let $A$ be a matrix with $\mirRatesM$ rows $a_1,\dots,a_{\mirRatesM}$
 and $n=\mirRatesN$ columns, with independent standard normal entries
-drawn by the script \texttt{tools/mirror\_data.py}, let
+drawn at random, let
 the coordinates of $\tilde x\in\R^n$ be drawn from the same normal
 distribution, let $b=A\tilde x$, and
 \[
@@ -1443,7 +1443,7 @@ $f(\tilde x_3)-\fs=\frac{61}{72}-\frac{36}{72}=\frac{25}{72}
 \begin{example}[A run in dimension $\mirStrongN$]
 \label{mirror:ex:strong-run}
 Let $f(y)=\frac12\norm y^2+\norm{y-a}_1$ on $\R^{\mirStrongN}$, with a
-vector $a$ drawn by the script, and let $X$ be the closed ball of
+vector $a$ drawn at random, and let $X$ be the closed ball of
 centre $0$ and radius $\rho=\norm a\approx\mirStrongRho$. As in
 \cref{mirror:ex:strong}, $m=1$. The function $f$ is a sum of functions of one
 coordinate each,
@@ -1452,9 +1452,10 @@ minimizes $f$ over $\R^{\mirStrongN}$. By the computation of
 \cref{mirror:ex:strong} with $a_j$ in the place of $1$, $(\xs)_j=a_j$
 if $\abs{a_j}\le1$ (then $0\in a_j+[-1,1]$), and $(\xs)_j=\sign(a_j)$
 if $\abs{a_j}>1$ (then the derivative
-$(\xs)_j+\sign((\xs)_j-a_j)=\sign(a_j)-\sign(a_j)$ vanishes); the
-script checks that this point is in $X$, so it is the minimizer over
-$X$. The run starts at the point $x_0$ of $X$ whose coordinates are
+$(\xs)_j+\sign((\xs)_j-a_j)=\sign(a_j)-\sign(a_j)$ vanishes).
+This point is in $X$, because $\abs{(\xs)_j}\le\abs{a_j}$ for every $j$
+and hence $\norm{\xs}\le\norm a=\rho$; so it is the minimizer over $X$. The run
+starts at the point $x_0$ of $X$ whose coordinates are
 all equal to $\rho/\sqrt{\mirStrongN}$. A subgradient at $y$ is
 $y+s$ with $s_j=\sign(y_j-a_j)$, of norm at most
 $G=\rho+\sqrt{\mirStrongN}\approx\mirStrongG$ on $X$.
@@ -2260,8 +2261,10 @@ is the right side of the statement.
 The identity will be used with $y=x_{i+1}$ and $z=x_i$, two successive points
 of a method: it compares the divergences from $x$ to the old point and to the
 new one, as the expansion of a square does in the proof of
-\cref{mirror:lem:step}. The first example below checks it on numbers; the
-second one shows that it is a known identity in the Euclidean case.
+\cref{mirror:lem:step}. \Cref{mirror:ex:three-points-entropy} checks it on
+numbers;
+\cref{mirror:ex:three-points} shows that it is a known identity in the
+Euclidean case.
 
 \begin{example}[The identity for the entropy]
 \label{mirror:ex:three-points-entropy}
@@ -2591,8 +2594,8 @@ simplex is $z=(z_1,1-z_1)$ and, by \cref{mirror:ex:bregman}(c),
   h(z)=z_1+z_1\log(2z_1)+(1-z_1)\log\bigl(2(1-z_1)\bigr) .
 \]
 At the vertex $(0,1)$ this is $\log2\approx\mirProxValE$; at $a$ it is
-$\frac12$; and the minimum over the simplex, located by the script on
-a fine grid, is $\mirProxVal$, at
+$\frac12$; and the minimum over the simplex, located by a
+numerical search on a fine grid, is $\mirProxVal$, at
 $z\approx(\mirProxQ,\mirProxQc)$. \Cref{mirror:prop:entropy-step}
 gives this point in closed form: $z_1=e^{-1}/(e^{-1}+1)$.
 \end{example}
@@ -3509,18 +3512,18 @@ $\frac\eta4\approx\mirPitEuDrop$ per step from the value $\frac14$
 the same number $\frac34\eta$ to every coordinate of $x_i-\eta c$, so
 that the sum is $1$ again, and $-\eta+\frac34\eta=-\frac\eta4$), and
 the projection sets them to $0$ as soon as
-$i\ge\frac1\eta\approx\mirPitInvStep$: the script finds
+$i\ge\frac1\eta\approx\mirPitInvStep$: the computation gives
 $x_{\mirPitFirst}=e_1=\xs$, so $f^{\mathrm{best}}_{\mirPitK}-\fs=0$.
 The exponentiated gradient method keeps all its coordinates positive
-(\cref{mirror:exr:linear}), so its error is never $0$; the script
-finds $f^{\mathrm{best}}_{\mirPitK}-\fs\approx\mirPitEntBest$.
+(\cref{mirror:exr:linear}), so its error is never $0$; the run
+gives $f^{\mathrm{best}}_{\mirPitK}-\fs\approx\mirPitEntBest$.
 \end{pitfall}
 
 \begin{example}[A matrix game in dimension $\mirSimplexN$]
 \label{mirror:ex:game}
 Let $n=\mirSimplexN$ and let $A$ be a real $n\times n$ matrix with
 $A\tp=-A$, whose entries above the diagonal are $+1$ or $-1$ (drawn at
-random by the script) and whose diagonal is $0$. Let
+random) and whose diagonal is $0$. Let
 \[
   f(x)=\max_{1\le j\le n}(Ax)_j,\qquad X=\simplex n .
 \]

@@ -67,7 +67,8 @@ You will learn:
 \end{itemize}
 \prerequisites{Lagrangian duality: dual function, weak duality,
 Lagrange multipliers, saddle points (\cref{ch:lagrangian}); Fenchel
-duality for the last section (\cref{ch:conic}); subgradients and their
+duality for \cref{splitting:sec:primal-dual} (\cref{ch:conic}); subgradients and
+their
 sum rule (\cref{ch:subgradients}); conjugate functions, in particular
 the link between strong convexity and smoothness
 (\cref{ch:conjugates}); the rate of gradient descent
@@ -76,6 +77,7 @@ the link between strong convexity and smoothness
 
 \input{figures/splitting-data}%
 
+\pagelabel{splitting:par:notation}%
 Throughout the chapter, $\inner xy$ is the inner product of $\R^n$ and
 $\norm x$ the Euclidean norm. The index $k$ of an iteration is written
 as a subscript: $x_k$, $z_k$, $\nu_k$ are the points number $k$ of the
@@ -108,16 +110,18 @@ the problem at hand, as in \cref{ch:lagrangian,ch:conic}.
 variables are the multipliers $\nu$ of \cref{ch:lagrangian}, with the
 sign of that chapter: the Lagrangian contains $+\inner\nu{Ax-b}$. (The
 dual variable $y$ of \cref{ch:conic} is $-\nu$, by
-\cref{conic:prop:lagrange-fenchel}(i); the last section says how its own
-variable $y$ is related to both.) Three letters have a meaning of their
+\cref{conic:prop:lagrange-fenchel}(i); \cref{splitting:sec:primal-dual}
+says how its own variable $y$ is related to both.) Three letters have a meaning
+of their
 own in this chapter: $\rho$ is the penalty parameter of the augmented
 Lagrangian (not the threshold of \cref{interior:thm:damped}), and $\tau$
 and $\sigma$ are the two step sizes of the primal--dual method. A step
 size of a gradient step is $\eta$, as before.
 
-A sequence
-$(a_k)$ of real numbers is \emph{non-increasing} if $a_{k+1}\le a_k$ for
-every $k$, and \emph{non-decreasing} if $a_{k+1}\ge a_k$ for every $k$.
+A sequence $(a_k)$ of real numbers is \emph{non-increasing} if
+$a_{k+1}\le a_k$ for every $k$, and \emph{non-decreasing} if
+$a_{k+1}\ge a_k$ for every $k$, as for functions
+(p.~\pageref{functions:par:monotone}).
 
 % =====================================================================
 \section{Dual ascent}
@@ -1041,8 +1045,9 @@ $\nu\mapsto F(\nu)+\frac1{2\gamma}\norm{\nu-w}^2$, and that
 The proximal point method minimizes $F$ by the iteration
 $w_{k+1}=\prox_{\gamma F}(w_k)$; its convergence is
 \cref{proximal:thm:proximal-point}. When every step has a minimizer,
-parts (ii) to (iv) of the next
-theorem contain that theorem for $F=-\varphi$ (for the decrease of the
+parts (ii) to (iv) of
+\cref{splitting:thm:multipliers} contain that theorem for $F=-\varphi$ (for the
+decrease of the
 values of $F$, from the first computed point $\nu_1$ on); they are proved
 again here, because the same computation also controls the residuals
 $Ax_k-b$ and the values $f(x_k)$, which the general theorem does not
@@ -1097,8 +1102,8 @@ defined. Let $r_k=Ax_k-b$ for $k\ge1$. Then:
 The idea: by \cref{splitting:lem:multiplier-step}, each multiplier
 $\nu_{k+1}$ comes with a subgradient of $-\varphi$ at $\nu_{k+1}$. The
 subgradient inequality at $\nu_\star$ shows that the distance to
-$\nu_\star$ decreases, by an amount that controls both the residual and
-the dual error; summing these amounts gives the rates.
+$\nu_\star$ does not increase, and decreases by an amount that controls
+both the residual and the dual error; summing these amounts gives the rates.
 
 \emph{Step 1: the function $-\varphi$.} By
 \cref{lagrangian:prop:concave}, $-\varphi:\R^q\to\Rx$ is convex and
@@ -1147,7 +1152,7 @@ Multiplying by $2\rho>0$ and inserting in the first display,
 which is the last inequality of (ii). By Step~1,
 $p_\star-\varphi(\nu_{k+1})\ge0$.
 
-\emph{Step 4: the dual values increase.} Let $k\ge1$. Then
+\emph{Step 4: the dual values do not decrease.} Let $k\ge1$. Then
 $\varphi(\nu_k)$ is a real number
 (\cref{splitting:lem:multiplier-step}(ii), for the step that produced
 $\nu_k$). The inequality \eqref{splitting:eq:dual-subgradient} at
@@ -1158,7 +1163,7 @@ $\nu_k-\nu_{k+1}=-\rho r_{k+1}$, this is
 $-\varphi(\nu_k)\ge-\varphi(\nu_{k+1})+\rho\norm{r_{k+1}}^2$, that is,
 $\varphi(\nu_{k+1})\ge\varphi(\nu_k)+\rho\norm{r_{k+1}}^2$.
 
-\emph{Step 5: the residuals decrease.} Let $k\ge1$. By
+\emph{Step 5: the residuals do not increase.} Let $k\ge1$. By
 \eqref{splitting:eq:dual-subgradient}, written for the indices $k+1$
 and $k$, $-r_{k+1}\in\subd(-\varphi)(\nu_{k+1})$ and
 $-r_k\in\subd(-\varphi)(\nu_k)$. The subdifferential is monotone
@@ -1600,8 +1605,9 @@ $u_1=u_0+x_1-z_1=1=\nu_1$: the same numbers as in the example.
 
 \paragraph{When the two steps can be carried out.} The theorem below
 assumes that the method is well defined. This is not automatic, even
-for closed functions and a problem with a solution (see the example
-after the lemma). The next lemma covers most uses. In its statement,
+for closed functions and a problem with a solution
+(\cref{splitting:ex:no-minimizer}). The next lemma covers most uses. In its
+statement,
 $\Ker A=\{x\in\R^n:Ax=0\}$ is the kernel of the matrix $A$; the
 condition $\Ker A=\{0\}$ says that $Ax\ne0$ for every $x\ne0$.
 
@@ -1669,7 +1675,7 @@ $G(x)=\abs x+x+\frac12(x-3)^2=\abs x+\frac12(x-2)^2+\frac52$, because
 $x+\frac12(x-3)^2=\frac12x^2-2x+\frac92=\frac12(x-2)^2+\frac52$. By
 \cref{subgradients:ex:soft}, the minimizer of
 $\abs x+\frac12(x-2)^2$ exists, is unique, and is the
-soft-thresholding $S_1(2)=1$. In the proof, $\alpha=1$ and $G$ is
+soft thresholding $S_1(2)=1$. In the proof, $\alpha=1$ and $G$ is
 $1$-strongly convex.
 \end{example}
 
@@ -1907,7 +1913,7 @@ lost by minimizing in $x$ before $z$ is updated; it is called the
 
 \begin{intuition}
 A convergence proof needs a number that measures how far the method is
-from a saddle point and that each iteration decreases. For the method
+from a saddle point and that no iteration increases. For the method
 of multipliers this number was $\norm{\nu_k-\nu_\star}^2$
 (\cref{splitting:thm:multipliers}(ii)). For ADMM, the points number $k+1$
 are computed from the pair $(z_k,\nu_k)$ alone: the point $x_k$ is not
@@ -1934,7 +1940,7 @@ $\nu_0\in\R^q$, is well defined. For $k\ge0$ let
 \]
 and for $k\ge1$ let $r_k=Ax_k+Bz_k-c$ and $F_k=f(x_k)+h(z_k)$.
 \begin{enumerate}
-  \item \emph{A decreasing quantity.} For every $k\ge0$,
+  \item \emph{A non-increasing quantity.} For every $k\ge0$,
         $V_{k+1}\le V_k-\rho\norm{Ax_{k+1}+Bz_k-c}^2$, and for every
         $k\ge1$,
         \[
@@ -1970,7 +1976,8 @@ The idea: the saddle point gives a lower bound of the values $F_{k+1}$
 and the optimality conditions of the two steps give an upper bound.
 Adding the two bounds, the values cancel and an inequality between
 inner products remains; written with squares, this inequality says that
-$V_k$ decreases, by an amount that controls the residuals. Throughout,
+$V_k$ does not increase, and decreases by an amount that controls the
+residuals. Throughout,
 $k\ge0$ and $\Delta_{k+1}=B(z_{k+1}-z_k)\in\R^q$.
 
 \emph{Step 1: a lower bound of the value.} The points $x_{k+1}$ and
@@ -2177,8 +2184,8 @@ $[x]_1-z=0$. The first line of \eqref{splitting:eq:admm} minimizes
 $\nu_k[x]_1+\frac\rho2([x]_1-z_k)^2$, which does not depend on
 $[x]_2$; a method that returns the minimizer with $[x]_2=k$ at the
 iteration $k$ satisfies every hypothesis, and $\norm{x_k}\to\infty$.
-The next corollary gives conditions under which the points do
-converge.
+\Cref{splitting:cor:admm-iterates} gives conditions under which the
+points do converge.
 \end{pitfall}
 
 \begin{corollary}[Convergence of the iterates]
@@ -2201,7 +2208,8 @@ Under the hypotheses of \cref{splitting:thm:admm}:
 The idea: a limit of a subsequence satisfies the optimality conditions
 of \cref{splitting:lem:admm-step} with a zero residual, so this limit
 is a saddle point; and the quantity $V_k$ built with \emph{this}
-saddle point decreases and has a subsequence that tends to $0$.
+saddle point does not increase and has a subsequence that tends to
+$0$.
 
 \emph{Step 1: a convergent subsequence, under (i).} By
 \cref{splitting:thm:admm}(i), $\frac1\rho\norm{\nu_k-\nu_\star}^2\le
@@ -2379,7 +2387,7 @@ can compute.
 \begin{example}[The lasso in one variable, by hand]
 \label{splitting:ex:scalar-lasso}
 On $\R$, minimize $\frac12(x-3)^2+\abs x$. By
-\cref{subgradients:ex:soft}, the solution is the soft-thresholding
+\cref{subgradients:ex:soft}, the solution is the soft thresholding
 $S_1(3)=2$, where, for $\kappa\ge0$ and $s\in\R$,
 \[
   S_\kappa(s)=s-\kappa\ \text{ if }s>\kappa,\qquad
@@ -2548,7 +2556,7 @@ $\lambda\norm z_1-\inner{\nu_k}z+\frac\rho2\norm{x_{k+1}-z}^2
 $v=x_{k+1}+\frac1\rho\nu_k$. This is a sum over the coordinates of the
 functions
 $\rho\bigl(\frac12([z]_i-[v]_i)^2+\frac\lambda\rho\abs{[z]_i}\bigr)$,
-each minimized by the soft-thresholding of
+each minimized by the soft thresholding of
 \cref{splitting:ex:scalar-lasso} (it is the proximal operator of a
 multiple of $\norm\cdot_1$, \cref{proximal:tab:prox}):
 \[
@@ -2568,8 +2576,9 @@ multiplications once, to compute and factorize $M\tp M+\rho I$, and then
 about $n^2$ per iteration (up to constant factors); no step size and no
 constant $L$ are needed, but $\rho$ has to be chosen. For the
 lasso both methods are used. The next problems of this chapter are less
-favourable to the proximal gradient method: the consensus problem below
-would need smooth losses, and the penalty $\lambda\norm{Dx}_1$ of
+favourable to the proximal gradient method: the consensus problem
+of \cref{splitting:ex:consensus} would need smooth losses, and the penalty
+$\lambda\norm{Dx}_1$ of
 \cref{splitting:ex:tv}, with a matrix $D$, has no closed formula for its
 proximal operator.
 
@@ -2804,8 +2813,9 @@ each line in the following ones, the new vector
 $(x^{(2)}_{k+1},x^{(3)}_{k+1},u_{k+1})\in\R^5$ is a linear function of the
 old one, $(x^{(2)}_k,x^{(3)}_k,u_k)$: at each iteration this vector is
 multiplied by
-a fixed $5\times5$ matrix $T$, in which $\rho$ does not appear. The next
-proposition shows that some starting points give an unbounded sequence.
+a fixed $5\times5$ matrix $T$, in which $\rho$ does not appear.
+\Cref{splitting:prop:three-blocks} shows that some starting points give an
+unbounded sequence.
 \end{pitfall}
 
 \begin{proposition}[Three blocks: an unbounded run]
@@ -2822,11 +2832,11 @@ to find an eigenvalue of $T$ of modulus larger than $1$; the trace of one
 power of $T$ shows that there is one.
 
 \emph{Step 1: the computation.}
-The script \texttt{tools/splitting\_data.py} computes $T$ in exact
-rational arithmetic. Numerically, the largest modulus of its
+The matrix $T$ was computed in exact rational arithmetic. Numerically, the
+largest modulus of its
 eigenvalues is $\splitThreeRadius$. To have a proof that does not
-rest on rounded eigenvalues, the script also computes, exactly, the
-trace of $T^{\splitThreeCertK}$: it is $\splitThreeCertTrace$ (rounded),
+rest on rounded eigenvalues, the trace of $T^{\splitThreeCertK}$ was also
+computed exactly: it is $\splitThreeCertTrace$ (rounded),
 larger than $5$ (the trace of a square matrix is the sum of its
 diagonal entries).
 
@@ -3058,7 +3068,7 @@ $\sup_y\Phi(x,y)=\frac12(x-3)^2+\abs x$, the cost. \emph{(ii)} At
 $(\xs,y_\star)=(2,1)$: $-M\tp y_\star=-1=f'(2)$, and
 $y_\star=1\in\subd\abs\cdot(2)=\{1\}$. \emph{(iii)}
 $\Phi(2,1)=\frac52=\frac12(2-3)^2+\abs2$, and $2$ is the solution: it
-is the soft-thresholding $S_1(3)$ of \cref{subgradients:ex:soft}.
+is the soft thresholding $S_1(3)$ of \cref{subgradients:ex:soft}.
 
 The two conditions of (ii) can be drawn. For a given $y$, the minimizer of
 $x\mapsto\Phi(x,y)$ is $x=3-y$, the point where $(x-3)+y=0$: this is the
@@ -3100,7 +3110,8 @@ exactly one, $(2,1)$.
 The variable $y$ of this section is thus the \emph{opposite} of the
 dual variable of \cref{ch:conic}; the sign is chosen so that the
 bilinear term of $\Phi$ is $+\inner{Mx}y$. With this sign, $y$ is the
-multiplier $\nu$ of the preceding sections, by the following proposition.
+multiplier $\nu$ of the preceding sections, by
+\cref{splitting:prop:saddle-lagrangian}.
 
 \begin{proposition}[The saddle function and the Lagrangian]
 \label{splitting:prop:saddle-lagrangian}
@@ -3569,7 +3580,7 @@ point is $(0,0)$, the gap $\Phi(X,0)-\Phi(0,Y)$ is $0$ for
 pairs $(x,y)$ at once, with a right side that grows only like the
 squared distance to the starting point. Taking the supremum over the
 pairs of a bounded set turns it into a statement about values, as in
-the next corollary.
+\cref{splitting:cor:primal-dual}.
 \end{remark}
 
 \begin{corollary}[Rate for the values]
@@ -3639,7 +3650,8 @@ The idea: with a strict inequality, the argument of
 \cref{splitting:thm:primal-dual} leaves a margin, which shows that the
 moves $x_{k+1}-x_k$ and $y_{k+1}-y_k$ tend to $0$. A limit of a
 subsequence is then a fixed point of the method, that is, a saddle
-point; and a quantity built with this saddle point decreases to $0$.
+point; and a quantity built with this saddle point does not increase and
+tends to $0$.
 
 \emph{Step 1: the inequality with a margin.} Let
 $\theta=\sqrt{\tau\sigma}\,\norm M\in[0,1)$. Then
@@ -3783,7 +3795,8 @@ at each iteration.
 compute measure how far an iterate is from satisfying the conditions of a
 saddle point. These conditions are $-M\tp y\in\subd f(x)$ and
 $Mx\in\subd\cj h(y)$ (\cref{splitting:lem:saddle-function}(ii)). The first
-step of the next proof shows that the iterates satisfy
+step of the proof of \cref{splitting:prop:pd-residuals} shows that the
+iterates satisfy
 \[
   -M\tp y_{k+1}+g_{k+1}\in\subd f(x_{k+1})\qquad\text{and}\qquad
   Mx_{k+1}+e_{k+1}\in\subd\cj h(y_{k+1})
@@ -4006,7 +4019,7 @@ The second term, the
 \emph{total variation} of $x$, is the sum of the heights of all the jumps
 of $x$. It is large for a noisy signal, which moves up and down at every
 sample; and,
-like the $\ell_1$ norm in the lasso, it can make many differences exactly
+like the $\ell^1$ norm in the lasso, it can make many differences exactly
 $0$. This is the problem \eqref{splitting:eq:composite} with
 $f(x)=\frac12\norm{x-a}^2$, $h=\lambda\norm\cdot_1$ on $\R^{n-1}$ and
 $M=D$.
@@ -4183,8 +4196,8 @@ solution has several more jumps, most of them small. The four values of the
 solution are $\splitTvLevelA$, $\splitTvLevelB$, $\splitTvLevelC$ and
 $\splitTvLevelD$, not $1$, $3$, $2$, $0.5$: the penalty charges the height of
 every jump, so the solution has lower jumps than the means of the noisy
-samples on the four pieces; the example after this discussion computes by
-how much. A smaller $\lambda$ pulls less and removes
+samples on the four pieces; \cref{splitting:ex:tv-levels} computes by how
+much. A smaller $\lambda$ pulls less and removes
 less noise: for $\lambda=0.5$ the solution has $\splitTvJumpsSmall$ jumps.
 
 \emph{The right panel} shows a common situation: from the iteration
@@ -4277,7 +4290,7 @@ learning.
 \textbf{Sparse models.} For the lasso and its relatives
 (\cref{ch:models}), ADMM alternates a regularized least-squares
 problem, for which every numerical library has a solver, and a
-soft-thresholding (\cref{splitting:ex:lasso}). The same splitting
+soft thresholding (\cref{splitting:ex:lasso}). The same splitting
 handles the support vector machine: a quadratic problem in one block
 and the projection on a simple set in the other.
 
@@ -4380,8 +4393,8 @@ verification by the trace is ours.
         closed and convex, a saddle point
         exists and the steps have minimizers, the quantity
         $V_k=\frac1\rho\norm{\nu_k-\nu_\star}^2
-        +\rho\norm{B(z_k-z_\star)}^2$ decreases, the residuals tend to
-        $0$ and the values to $p_\star$ (\cref{splitting:thm:admm}).
+        +\rho\norm{B(z_k-z_\star)}^2$ does not increase, the residuals
+        tend to $0$ and the values to $p_\star$ (\cref{splitting:thm:admm}).
         The iterates converge when $A$ and $B$ have trivial kernels
         (\cref{splitting:cor:admm-iterates}), not in general
         (p.~\pageref{splitting:pit:admm}).
@@ -4570,7 +4583,7 @@ subtract the formula for $z_{k+1}$ from (i).}
         $\sigma>0$. Compute $\prox_{\sigma\cj h}$ directly, and then
         by the formula
         $\prox_{\sigma\cj h}(v)=v-\sigma\prox_{\sigma^{-1}h}(v/\sigma)$,
-        using the soft-thresholding of
+        using the soft thresholding of
         \cref{splitting:ex:scalar-lasso}. Check that the two results
         agree.
   \item Let $b\in\R^d$ and $h=\chf{\{b\}}$, so that the problem

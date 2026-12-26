@@ -94,9 +94,7 @@ matrix $Q$, ``$Q$ is positive definite'' means $v\tp Qv>0$ for every
 $v\ne0$, and ``positive semidefinite'' means $v\tp Qv\ge0$ for every
 $v$.
 
-Two tools of one-variable calculus are used many times. In this chapter
-\emph{increasing} is meant in the wide sense: a real function $a$ is
-increasing if $s\le\tilde s$ implies $a(s)\le a(\tilde s)$.
+Two tools of one-variable calculus are used many times.
 
 \begin{proposition}[Restriction to a line]
 \label{interior:prop:line}
@@ -149,7 +147,7 @@ $s$.
 
 \begin{proof}
 If $a'\le b'$, the function $b-a$ has the derivative $b'-a'\ge0$; therefore, by
-\realan{Corollary~7.12}(ii), $b-a$ is increasing. Since $b-a$ vanishes
+\realan{Corollary~7.12}(ii), $b-a$ is non-decreasing. Since $b-a$ vanishes
 at $0$, $b(s)-a(s)\ge0$ for every $s\ge0$: this is the last statement.
 If $\abs{a'}\le b'$, then $a'\le b'$ and $-a'\le b'$; so the last
 statement applies to $a$, $b$ and to $-a$, $b$, and gives $a(s)\le b(s)$
@@ -376,8 +374,8 @@ $\inner gv=30+40=70\le14.14\cdot5=70.7$. The maximum of $\inner gv$
 over $\norm v_Q=1$ is attained at
 $\hat v=Q^{-1}g/\norm g_{Q,*}=(10,1)/\sqrt{200}$, where
 $\inner g{\hat v}=200/\sqrt{200}=\sqrt{200}$. (iv): here $m=1$ and
-$L=100$, $\norm g^2=10100$, and indeed
-$\frac{10100}{100}=101\le200\le10100$. By contrast, the Euclidean
+$L=100$, $\norm g^2=10\,100$, and indeed
+$\frac{10\,100}{100}=101\le200\le10\,100$. By contrast, the Euclidean
 Cauchy--Schwarz inequality gives only
 $\inner gv\le\norm g\norm v\approx100.5\cdot3.03\approx304$.
 \end{example}
@@ -807,8 +805,8 @@ $f(x_k+d_k)=f(x_k)-\frac12\delta_k^2$, and \eqref{interior:eq:armijo}
 with $\eta_k=1$ holds if and only if $\alpha\le\frac12$; the value
 $\alpha=\frac12$ is excluded because of the terms of $f$ that the model
 does not contain, as \cref{interior:ex:half} shows. That the list contains
-a number satisfying \eqref{interior:eq:armijo} is part of the next
-theorem. The method uses only $f(x_k+\eta d_k)$, $f(x_k)$ and
+a number satisfying \eqref{interior:eq:armijo} is part of
+\cref{interior:thm:damped}. The method uses only $f(x_k+\eta d_k)$, $f(x_k)$ and
 $\delta_k$; therefore, by \cref{interior:prop:runs}, its points are the same
 in all affine
 coordinates.
@@ -1139,8 +1137,8 @@ $\min\{1,3(1-2\alpha)\}=1$,
 
 \bookroom{9.5cm}
 \Cref{interior:fig:damped} shows the run of Newton's method with
-backtracking on this function; the numbers are in the example that
-follows the figure.
+backtracking on this function; the numbers are in
+\cref{interior:ex:logistic-run}.
 
 \begin{figure}[H]
 \centering
@@ -1210,7 +1208,8 @@ $mx+\sum_i\ell'(\inner{b_i}x)\,b_i$ costs $Nn$. One Newton step costs in
 addition $Nn^2$ to form the Hessian $mI+\sum_iw_ib_ib_i\tp$, with
 $w_i=\ell''(\inner{b_i}x)$, and $n^3$ to
 solve the linear system by elimination; since $N\ge n$, a Newton step
-costs about as much as $n$ gradients. In the run above ($n=2$),
+costs about as much as $n$ gradients. In \cref{interior:ex:logistic-run},
+where $n=2$,
 $\intlognsteps$ Newton steps replace the $\intloggdsteps$ steps that
 gradient descent with the step size $\frac1L$ needs to bring the gradient
 to the same size: Newton's method wins easily. The balance changes with
@@ -1486,7 +1485,8 @@ By \cref{interior:lem:closed}, condition (c) says that
 $f(x_k)\to+\infty$ along every sequence of $D$ that converges to a
 point outside $D$. The factor $2$ is a normalization: it is the
 constant for which the function $-\log x$ satisfies
-\eqref{interior:eq:sc} with equality, as the next example shows.
+\eqref{interior:eq:sc} with equality, as
+\cref{interior:ex:first}(ii) shows.
 Nesterov calls these functions \emph{standard} self-concordant and
 includes closedness in the definition, as here; Boyd and Vandenberghe
 state closedness separately.
@@ -1852,7 +1852,7 @@ which this maximum is attained and put $c=\inner uv\in[-1,1]$.
 \emph{Step 2: $T[w,v,v]=\bar M\inner uw$ for every $w$.} The map
 $w\mapsto T[w,v,v]$ is linear, so there is a vector $a\in\R^n$ with
 $T[w,v,v]=\inner aw$ for every $w$ (its coordinates are
-$a_i=T[e_i,v,v]$, with $e_i$ the vectors of the standard basis). By
+$a_i=T[e_i,v,v]$, with $e_i$ the vectors of the canonical basis). By
 \eqref{interior:eq:mu} with $\norm v=1$,
 $\inner aw\le\bar M\norm w$ for every $w$; with $w=a$ this gives
 $\norm a\le\bar M$. Since $\inner au=T[u,v,v]=\bar M$ and $\norm u=1$,
@@ -2202,7 +2202,7 @@ $\chi_1(s)=(1-rs)^2\chi(s)$ and $\chi_2(s)=(1-rs)^{-2}\chi(s)$. By
   \chi_2'(s)&=(1-rs)^{-2}\chi'(s)+2r(1-rs)^{-3}\chi(s)
    \ge-(1-rs)^{-2}\frac{2r}{1-rs}\chi(s)+2r(1-rs)^{-3}\chi(s)=0 .
 \end{align*}
-So $\chi_1$ is decreasing and $\chi_2$ is increasing
+So $\chi_1$ is non-increasing and $\chi_2$ is non-decreasing
 (\realan{Corollary~7.12}(ii)): $\chi_1(1)\le\chi_1(0)$ and
 $\chi_2(1)\ge\chi_2(0)$, that is,
 \[
@@ -2338,7 +2338,7 @@ Let
   \omega(r)=r-\log(1+r)\quad(r\ge0),\qquad
   \Omega(r)=-r-\log(1-r)\quad(0\le r<1).
 \end{equation}
-Both functions vanish at $0$ and are strictly increasing; so they are
+Both functions vanish at $0$ and are increasing; so they are
 $\ge0$. Moreover $\omega(r)\le\frac12r^2$ for $r\ge0$, and
 $\frac12r^2\le\Omega(r)$ for $0\le r<1$.
 \end{proposition}
@@ -2347,7 +2347,7 @@ $\frac12r^2\le\Omega(r)$ for $0\le r<1$.
 The derivatives are $\omega'(r)=1-\frac1{1+r}=\frac r{1+r}$ and
 $\Omega'(r)=-1+\frac1{1-r}=\frac r{1-r}$, which are positive for $r>0$;
 therefore, by \realan{Corollary~7.12}(ii) on $(0,+\infty)$ and on
-$(0,1)$ and the continuity at $0$, both functions are strictly
+$(0,1)$ and the continuity at $0$, both functions are
 increasing. Since $\frac r{1+r}\le r$ for $r\ge0$ and
 $r\le\frac r{1-r}$ for $0\le r<1$, and since $r$ is the derivative of
 $\frac12r^2$, the comparison rule \eqref{interior:eq:comparison} gives
@@ -2629,7 +2629,7 @@ $(1-\delta)r\le\log(1+r)$. Now $\log(1+r)\le\sqrt r$ for $r\ge0$: the
 function $\tau\mapsto\tau-\log(1+\tau^2)$ vanishes at $\tau=0$ and has
 the derivative
 $1-\frac{2\tau}{1+\tau^2}=\frac{(1-\tau)^2}{1+\tau^2}\ge0$, so this
-function is increasing on $[0,+\infty)$
+function is non-decreasing on $[0,+\infty)$
 (\realan{Corollary~7.12}(ii)) and $\log(1+\tau^2)\le\tau$ for
 $\tau\ge0$; take $\tau=\sqrt r$. Hence $(1-\delta)r\le\sqrt r$. If
 $r>0$, dividing by $\sqrt r$ gives $(1-\delta)\sqrt r\le1$, so
@@ -2734,7 +2734,8 @@ a smaller decrement only when
 $\bigl(\frac\delta{1-\delta}\bigr)^2<\delta$, that is,
 $\delta<(1-\delta)^2$, or $\delta^2-3\delta+1>0$: for
 $\delta<\frac{3-\sqrt5}2\approx0.382$. Any threshold below this number
-would do, with other constants in the next statement.
+would do, with other constants in
+\cref{interior:cor:newton-steps}.
 
 \begin{corollary}[Number of steps]
 \label{interior:cor:newton-steps}
@@ -2932,7 +2933,7 @@ $F:\intr C\to\R$ such that
 
 The interior of $C$ is convex: here $\intr C=\ri C$
 (\cref{sets:cor:interior}), and a point of the segment between two
-points of $\ri C$ is in $\ri C$ (\cref{sets:prop:ri-segment}). So
+points of $\ri C$ is in $\ri C$ (\cref{sets:cor:ri-convex}). So
 $D=\intr C$ is a non-empty open convex set, as
 \cref{interior:def:self-concordant} requires. By (a) and
 \cref{interior:lem:closed}, $F(x_k)\to+\infty$ when $x_k\in\intr C$
@@ -3284,8 +3285,10 @@ $\det(X+sV)=2-s^2=2(1-\frac{s^2}2)=2(1+\frac s{\sqrt2})
 of $S^{-1}VS^{-1}=\begin{psmallmatrix}0&1/\sqrt2\\1/\sqrt2&0
 \end{psmallmatrix}$. This barrier contains the two others: on diagonal
 matrices, $-\log\det\diag(x_1,\dots,x_n)=-\sum_i\log x_i$ is the barrier
-of the orthant; and for $n=2$, in the coordinates $(p,q,w)$ of
-\cref{sets:ex:psd2}, $\det X=w^2-p^2-q^2$, so that $-\log\det X$ is the
+of the orthant; and for $n=2$, with
+$z=(\frac{X_{11}-X_{22}}2,X_{12})$ and $\tau=\frac{X_{11}+X_{22}}2$, the
+coordinates of \cref{sets:ex:psd2}, $\det X=\tau^2-\norm z^2$, so that
+$-\log\det X$ is the
 barrier of the second-order cone $\mathcal Q_3$.
 \end{example}
 
@@ -3383,7 +3386,8 @@ $v\tp\nabla^2\Phi(y)v=(Av)\tp\nabla^2F(Ay+b)(Av)$. So
         barrier $F(x)=-\sum_{i=1}^p\log(h_i-\inner{g_i}x)$ of
         \cref{interior:ex:barriers} is a barrier with the parameter
         $p$, the number of inequalities, for $P$; and
-        $\intr P=\{x:Gx<h\}$, by Step~2 of the proof above.
+        $\intr P=\{x:Gx<h\}$, by Step~2 of the
+        proof of \cref{interior:prop:barrier-operations}.
   \item \emph{The unit ball.} $\{x\in\R^n:\norm x\le1\}$ is the
         preimage of $\mathcal Q_{n+1}$ by $x\mapsto(x,1)$, and $(0,1)$
         is in the interior of the cone. So
@@ -3449,7 +3453,7 @@ which is convex. By \eqref{interior:eq:line} and
 \]
 If $\varphi'(0)\le0$, then $\inner{\nabla F(x)}{y-x}\le0<\theta$.
 Assume $\varphi'(0)>0$. Since $\varphi''\ge0$, the function
-$\varphi'$ is increasing, so $\varphi'(s)\ge\varphi'(0)>0$ on $[0,1]$,
+$\varphi'$ is non-decreasing, so $\varphi'(s)\ge\varphi'(0)>0$ on $[0,1]$,
 and the function $\chi(s)=-1/\varphi'(s)$ is differentiable with
 \[
   \chi'(s)=\frac{\varphi''(s)}{\varphi'(s)^2}\ge\frac1\theta .
@@ -3649,8 +3653,9 @@ Let $C$, $F$, $\theta$, $c$ and $p_\star$ be as in
           x'(t)=-\nabla^2F(x(t))^{-1}c,\qquad
           \frac{\dd}{\dd t}\inner c{x(t)}=-\norm c_{x(t),*}^2\le0 :
         \]
-        the cost decreases along the central path, strictly if
-        $c\ne0$ (at $t=0$ the derivatives are derivatives from the
+        the cost does not increase along the central path, and
+        it decreases if $c\ne0$ (at $t=0$ the derivatives are derivatives from
+        the
         right).
 \end{enumerate}
 \end{proposition}
@@ -3710,7 +3715,7 @@ the stated derivative. Then
 $\frac{\dd}{\dd t}\inner c{x(t)}=\inner c{x'(t)}
 =-c\tp\nabla^2F(x(t))^{-1}c=-\norm c_{x(t),*}^2$, which is negative if
 $c\ne0$; therefore, by \realan{Corollary~7.12}(ii), the cost is
-strictly decreasing if $c\ne0$. If $c=0$, the cost is $0$ everywhere.
+decreasing if $c\ne0$. If $c=0$, the cost is $0$ everywhere.
 \end{proof}
 
 Part (ii) says that the \emph{cost} converges, and that every limit
@@ -4196,7 +4201,8 @@ $\intonedecc$.}
 
 The constants of the method fit together. The increase of $t$ takes the
 decrement from at most $\frac19$ to at most $\frac14$ (Step~1 of the proof
-of the next theorem), and by \cref{interior:thm:newton}(ii) the full Newton
+of \cref{interior:thm:barrier-method}), and by \cref{interior:thm:newton}(ii)
+the full Newton
 step brings the decrement back to at most
 $\bigl(\frac{1/4}{1-1/4}\bigr)^2=\frac19$.
 

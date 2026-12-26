@@ -864,9 +864,10 @@ the graph, and $f(x_3)=\frac1{14}$ at $x_3=\frac47$.
 \end{center}
 \end{example}
 
-The function of this example depends on $k$, and must: for the function
-drawn above, $x_6=\frac17$ and $x_7=0$, and all later gaps are $0$. The
-theorem is a bound for all functions at once; for each function taken
+The function of \cref{descent:ex:rate-attained} depends on $k$, and must:
+for the function drawn in that example, $x_6=\frac17$ and $x_7=0$, and all later
+gaps are $0$. \Cref{descent:thm:convex} is a bound for all functions at once;
+for each function taken
 alone, the gap is in the end much smaller than $\frac1k$.
 
 \bookroom{6\baselineskip}
@@ -1003,18 +1004,18 @@ $y_1,\dots,y_N\in\{-1,1\}$, and let
   \qquad(w\in\R^n) ,
 \]
 the objective of the box ``Convex losses, ridge and the two
-constants'' of \cref{ch:functions} with $\lambda=0$. That box shows
+constants'' (p.~\pageref{functions:par:losses}) with $\lambda=0$. That box shows
 that $F$ is convex and $L$-smooth with
 $L=\frac1{4N}\lambda_{\max}(A\tp A)$, where $A$ is the matrix with
 rows $a_i\tp$. The data used here are $N=\descentLogN$ points in
-dimension $n=\descentLogDim$, drawn at random by the script
-\texttt{tools/descent\_data.py}, with labels that no vector separates:
+dimension $n=\descentLogDim$, drawn at random, with labels that no vector
+separates:
 there is no $w$ with $y_i\inner{a_i}w>0$ for every $i$. (For such a $w$,
 $F(tw)\to0$ as $t\to+\infty$ while $F>0$, and $F$ would have no
 minimizer, like the function $\log(1+e^{-x})$ of
 \cref{descent:ex:small-gradient}.)
-For these data $L\approx\descentLogL$. The script computes a
-point $\xs$ where $\nabla F$ vanishes by Newton's method
+For these data $L\approx\descentLogL$. A point $\xs$ where
+$\nabla F$ vanishes is computed by Newton's method
 (\acml{Corollary~9.16}); since $F$ is convex, $\xs$ is a minimizer
 (\cref{functions:thm:local-global}(iv)), and
 $\fs=F(\xs)\approx\descentLogFstar$.
@@ -1322,32 +1323,32 @@ $1-\eta m$ and $1-\eta L$ lie in $(-1,1)$, so their absolute values
 are smaller than $1$.
 
 \emph{Step 2: one step.} Let $x\in\R^n$, $g=\nabla f(x)$,
-$x^+=x-\eta g$ and $e=x-\xs$. We prove
+$x^+=x-\eta g$ and $h=x-\xs$. We prove
 \begin{equation}
 \label{descent:eq:contraction}
   \norm{x^+-\xs}\le r(\eta)\norm{x-\xs} .
 \end{equation}
-Since $x^+-\xs=e-\eta g$,
+Since $x^+-\xs=h-\eta g$,
 \[
-  \norm{x^+-\xs}^2=\norm e^2-2\eta\inner ge+\eta^2\norm g^2 .
+  \norm{x^+-\xs}^2=\norm h^2-2\eta\inner gh+\eta^2\norm g^2 .
 \]
 By \cref{descent:lem:coercive} for the points $x$ and $\xs$, where
-$\nabla f(\xs)=0$: $\inner ge\ge\frac{mL}{m+L}\norm e^2+\frac1{m+L}
+$\nabla f(\xs)=0$: $\inner gh\ge\frac{mL}{m+L}\norm h^2+\frac1{m+L}
 \norm g^2$. Since $-2\eta<0$,
 \begin{equation}
 \label{descent:eq:one-step-strong}
-  \norm{x^+-\xs}^2\le\Bigl(1-\frac{2\eta mL}{m+L}\Bigr)\norm e^2+
+  \norm{x^+-\xs}^2\le\Bigl(1-\frac{2\eta mL}{m+L}\Bigr)\norm h^2+
   \eta\Bigl(\eta-\frac2{m+L}\Bigr)\norm g^2 .
 \end{equation}
 
 \emph{Case $\eta\le\frac2{m+L}$.} The coefficient of $\norm g^2$ is
 non-positive, so $\norm g^2$ may be replaced by the smaller number
-$m^2\norm e^2$ (\cref{descent:lem:gradient-bounds}(i)):
+$m^2\norm h^2$ (\cref{descent:lem:gradient-bounds}(i)):
 \begin{align*}
   \norm{x^+-\xs}^2&\le\Bigl(1-\frac{2\eta mL}{m+L}+\eta^2m^2-
-  \frac{2\eta m^2}{m+L}\Bigr)\norm e^2\\
-  &=\Bigl(1-\frac{2\eta m(L+m)}{m+L}+\eta^2m^2\Bigr)\norm e^2
-  =(1-\eta m)^2\norm e^2 .
+  \frac{2\eta m^2}{m+L}\Bigr)\norm h^2\\
+  &=\Bigl(1-\frac{2\eta m(L+m)}{m+L}+\eta^2m^2\Bigr)\norm h^2
+  =(1-\eta m)^2\norm h^2 .
 \end{align*}
 In this case $\eta(m+L)\le2$, so $1-\eta m\ge\eta L-1$; and
 $1-\eta m\ge1-\eta L$ because $m\le L$. Hence
@@ -1356,12 +1357,12 @@ square roots gives \eqref{descent:eq:contraction}.
 
 \emph{Case $\eta\ge\frac2{m+L}$.} The coefficient of $\norm g^2$ is
 non-negative, so $\norm g^2$ may be replaced by the larger number
-$L^2\norm e^2$ (\cref{descent:lem:gradient-bounds}(i)):
+$L^2\norm h^2$ (\cref{descent:lem:gradient-bounds}(i)):
 \begin{align*}
   \norm{x^+-\xs}^2&\le\Bigl(1-\frac{2\eta mL}{m+L}+\eta^2L^2-
-  \frac{2\eta L^2}{m+L}\Bigr)\norm e^2\\
-  &=\Bigl(1-\frac{2\eta L(m+L)}{m+L}+\eta^2L^2\Bigr)\norm e^2
-  =(1-\eta L)^2\norm e^2 .
+  \frac{2\eta L^2}{m+L}\Bigr)\norm h^2\\
+  &=\Bigl(1-\frac{2\eta L(m+L)}{m+L}+\eta^2L^2\Bigr)\norm h^2
+  =(1-\eta L)^2\norm h^2 .
 \end{align*}
 In this case $\eta(m+L)\ge2$, so $\eta L-1\ge1-\eta m$; and
 $\eta L-1\ge\eta m-1$. Hence $\eta L-1\ge\abs{1-\eta m}\ge0$, so
@@ -1812,7 +1813,7 @@ $1.5$ & $\descentArmPhiC$ & $\descentArmLineC$ & holds\\
 \end{center}
 The accepted step is $1.5$. It is larger than the lower bound
 $\min\{s,\frac{2\beta(1-c)}L\}=\frac{2\cdot\frac12\cdot\frac12}{9/20}
-\approx\descentArmFloor$ of the next proposition, and here it is
+\approx\descentArmFloor$ of \cref{descent:prop:backtracking}(i), and here it is
 smaller than $\frac1L\approx2.222$.
 \end{example}
 
@@ -2157,7 +2158,7 @@ holds for all of them.
 \subsection{A function that reveals itself one coordinate at a time}
 
 The function that defeats all first-order methods is a quadratic
-function built on a chain. Let $e_1,\dots,e_n$ be the standard basis
+function built on a chain. Let $e_1,\dots,e_n$ be the canonical basis
 of $\R^n$, and for $0\le i\le n$ let
 \[
   E_i=\spn\{e_1,\dots,e_i\}=\{u\in\R^n:u_{i+1}=\dots=u_n=0\} ,
@@ -2754,7 +2755,7 @@ without the factor $\frac12$ and without a limit on $k$. In $\R^n$ a
 limit on $k$ is unavoidable for a quadratic function, since the
 conjugate gradient method reaches the minimizer of a quadratic
 function with a positive definite matrix in at most $n$ steps
-(\cref{descent:thm:cg-finite}). The theorem above is the
+(\cref{descent:thm:cg-finite}). \Cref{descent:thm:lower-strong} is the
 finite-dimensional statement that the same chain gives once its last
 link is corrected; its proof is complete in $\R^n$.
 \end{remark}
@@ -3556,7 +3557,7 @@ function $F$ of \cref{descent:ex:logistic}, and call the sum
 $F_\lambda$, with the minimizer $\xs$ and the minimum value $\fs$. The
 function $F_\lambda$ is $m$-strongly convex with $m=\lambda$ and $L$-smooth with
 $L\approx\descentRidgeL$ (the box ``Convex losses, ridge and the two
-constants'' of \cref{ch:functions}), so $\kappa\approx
+constants'', p.~\pageref{functions:par:losses}), so $\kappa\approx
 \descentRidgeKappa$ and $\sqrt\kappa\approx\descentRidgeSqrtKappa$.
 The factors per step are $1-\frac1\kappa\approx\descentRidgeFactGd$
 for the gradient method and
@@ -3821,7 +3822,7 @@ gradients.
 \emph{Where the two coefficients come from.} Along the direction $d_k$,
 $f(x_k+td_k)=f(x_k)+t\inner{g_k}{d_k}+\frac12t^2\,d_k\tp Qd_k$, a
 quadratic function of the number $t$ that is smallest at
-$t=-\inner{g_k}{d_k}/(d_k\tp Qd_k)$. The proof of the theorem below
+$t=-\inner{g_k}{d_k}/(d_k\tp Qd_k)$. The proof of \cref{descent:thm:cg-finite}
 shows that $\inner{g_k}{d_k}=-\norm{g_k}^2$, so this value of $t$ is
 $\tau_k$: each step goes to the lowest point of $f$ in its direction.
 The coefficient $\omega_k$ is the one that makes the new direction
@@ -3835,14 +3836,14 @@ for all numbers $c_0,\dots,c_k$
 because the products $c_ic_j\,d_i\tp Qd_j$ with $i\ne j$ vanish. Each
 coefficient $c_i$ can then be chosen best on its own, and a later step
 never has to correct an earlier one. The choices of $\tau_k$ and of
-$\omega_k$ look only one step back; the theorem says that, for a
-quadratic function,
+$\omega_k$ look only one step back; that theorem says that, for a quadratic
+function,
 this is enough for $x_{k+1}$ to be the best point of the whole subspace
 $x_0+\mathcal K_{k+1}$.
 
 Besides the matrix $Q$, an iteration keeps four vectors: $x_k$,
 $g_k$, $d_k$ and the product $Qd_k$. The memory used does not grow
-with $k$, although, as the next theorem shows, $x_k$ is the best
+with $k$, although, as \cref{descent:thm:cg-finite} shows, $x_k$ is the best
 point of a subspace whose dimension grows with $k$.
 
 \bookroom{31\baselineskip}
@@ -4201,23 +4202,23 @@ each of them, and in a basis of eigenvectors the size of
 $\varphi(Q)(x_0-\xs)$ is controlled by the values of $\varphi$ at the
 eigenvalues.
 
-Let $e_0=x_0-\xs$. Since $b=Q\xs$, $g_0=Qx_0-b=Qe_0$.
+Let $h_0=x_0-\xs$. Since $b=Q\xs$, $g_0=Qx_0-b=Qh_0$.
 
 \emph{Step 1: polynomials give points of $x_0+\mathcal K_k$.} Let
 $\varphi(\lambda)=1+\sum_{j=1}^kc_j\lambda^j$, and
 $\varphi(Q)=I+\sum_{j=1}^kc_jQ^j$. Then
 \[
-  \varphi(Q)e_0=e_0+\sum_{j=1}^kc_jQ^{j-1}(Qe_0)=e_0+
+  \varphi(Q)h_0=h_0+\sum_{j=1}^kc_jQ^{j-1}(Qh_0)=h_0+
   \sum_{j=1}^kc_jQ^{j-1}g_0 ,
 \]
-so the point $x=\xs+\varphi(Q)e_0=x_0+\sum_{j=1}^kc_jQ^{j-1}g_0$
+so the point $x=\xs+\varphi(Q)h_0=x_0+\sum_{j=1}^kc_jQ^{j-1}g_0$
 belongs to $x_0+\mathcal K_k$.
 
 \emph{Step 2: comparison.} Let $k\le K$. By
 \cref{descent:thm:cg-finite}(v), $f(x_k)\le f(x)$ for the point $x$
 of Step~1; by \eqref{descent:eq:q-norm} this reads
 \[
-  \norm{x_k-\xs}_Q\le\norm{x-\xs}_Q=\norm{\varphi(Q)e_0}_Q .
+  \norm{x_k-\xs}_Q\le\norm{x-\xs}_Q=\norm{\varphi(Q)h_0}_Q .
 \]
 For $k>K$ the left-hand side is $0$ and the inequality holds too.
 
@@ -4227,13 +4228,13 @@ $u_1,\dots,u_n$ of $\R^n$ with $Qu_i=\lambda_iu_i$, where
 $\lambda_1,\dots,\lambda_n$ are the eigenvalues of $Q$. For a vector
 $v=\sum_ia_iu_i$: $Qv=\sum_i\lambda_ia_iu_i$, so
 $\norm v_Q^2=\inner v{Qv}=\sum_i\lambda_ia_i^2$. Write
-$e_0=\sum_ia_iu_i$. Since $Q^ju_i=\lambda_i^ju_i$,
-$\varphi(Q)e_0=\sum_i\varphi(\lambda_i)a_iu_i$, and with
+$h_0=\sum_ia_iu_i$. Since $Q^ju_i=\lambda_i^ju_i$,
+$\varphi(Q)h_0=\sum_i\varphi(\lambda_i)a_iu_i$, and with
 $M=\max_i\abs{\varphi(\lambda_i)}$,
 \[
-  \norm{\varphi(Q)e_0}_Q^2=\sum_{i=1}^n\lambda_i\,
+  \norm{\varphi(Q)h_0}_Q^2=\sum_{i=1}^n\lambda_i\,
   \varphi(\lambda_i)^2a_i^2\le M^2\sum_{i=1}^n\lambda_ia_i^2=
-  M^2\norm{e_0}_Q^2 .
+  M^2\norm{h_0}_Q^2 .
 \]
 With Step~2 this proves (i).
 
@@ -4357,7 +4358,7 @@ the gradient method with $\eta=\frac2{m+L}$ on the first matrix
 \bookroom{14\baselineskip}
 \begin{example}[Conjugate gradient in dimension $\descentCgN$]
 \label{descent:ex:cg-run}
-The script uses two diagonal matrices of size $n=\descentCgN$, that
+Take two diagonal matrices of size $n=\descentCgN$, that
 is, two positive definite matrices written in a basis of
 eigenvectors, with smallest eigenvalue $m=1$ and largest eigenvalue
 $L=100$, so that $\kappa=100$ and
@@ -4470,8 +4471,8 @@ and gives a large $\kappa$: this is the trade-off announced in
 \cref{ch:functions}. Without the penalty the theorems of this chapter give
 no linear rate, only $\frac{LR^2}{2k}$ or $\frac{2LR^2}{(k+1)^2}$, and only
 if a minimizer exists, which fails for separable data (the box
-``Convex losses, ridge and the two constants'' of
-\cref{ch:functions}; compare the function $\log(1+e^{-x})$ of
+``Convex losses, ridge and the two constants'',
+p.~\pageref{functions:par:losses}; compare the function $\log(1+e^{-x})$ of
 \cref{descent:ex:small-gradient}).
 
 \emph{Momentum.} The optimizers called ``gradient descent with
