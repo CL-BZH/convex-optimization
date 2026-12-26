@@ -3389,8 +3389,36 @@ $(\xs,(\lambda_\star,\nu_\star))$ of $\Lag$ on
 $X=\dom f_0$ and $Y=\{(\lambda,\nu)\in\R^p\times\R^q:\lambda\ge0\}$.
 \end{definition}
 
-For example, $(0,0)$ is a saddle point of $K(x,y)=x^2-y^2$ on
-$\R\times\R$: $K(0,y)=-y^2\le0=K(0,0)\le x^2=K(x,0)$.
+\bookroom{9.5cm}
+\begin{example*}[The saddle that gives the name]
+\pagelabel{lagrangian:ex:saddle-surface}
+The point $(0,0)$ is a saddle point of $K(x,y)=x^2-y^2$ on $\R\times\R$:
+$K(0,y)=-y^2\le0=K(0,0)\le x^2=K(x,0)$. The surface below is the graph of
+$K$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=9cm, height=6.2cm, view={24}{30}, domain=-1:1, y domain=-1:1,
+    samples=21, samples y=21, axis lines=box, xlabel={$x$}, ylabel={$y$},
+    zlabel={$K$}, zlabel style={rotate=-90}, ylabel style={rotate=-90}, xtick={-1,0,1}, ytick={-1,0,1},
+    ztick={-1,0,1}, tick label style={font=\scriptsize},
+    label style={font=\small},
+    colormap={saddle}{color=(bookaccent!55) color=(bookaccent!4)}]
+  \addplot3[surf, shader=faceted interp, faceted color=bookaccent!35,
+    line width=0.2pt] {x^2-y^2};
+  \addplot3[bookdef, very thick, samples y=1, domain=-1:1] (x,0,x^2);
+  \addplot3[bookexample, very thick, samples y=1, domain=-1:0.3]
+    (0,x,-x^2);
+  \addplot3[bookexample, thick, dashed, samples y=1, domain=0.3:1]
+    (0,x,-x^2);
+  \addplot3[only marks, mark=*, mark size=1.8pt, black] coordinates {(0,0,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Along the green curve, where $y=0$, only $x$ changes, and the black point
+$(0,0)$ is the lowest: the player who chooses $x$ cannot get less. Along the
+orange curve (dashed behind the surface), where $x=0$, only $y$ changes, and the black point is the
+highest: the player who chooses $y$ cannot get more.
+\end{example*}
 
 At a saddle point, $\xs$ minimizes $K(\,\cdot\,,y_\star)$ and $y_\star$
 maximizes $K(\xs,\,\cdot\,)$: neither player gains by changing alone;
