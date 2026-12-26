@@ -937,6 +937,18 @@ for level, name in [(0.0, "zero"), (1.0, "plus"), (-1.0, "minus")]:
                 hi = mid
         curve.append(list(centre + 0.5 * (lo + hi) * d))
     write_dat(f"models-kernel-{name}.dat", "a1 a2", curve)
+# far away f tends to 0 and f + beta to beta > -1: the level -1 is met
+# once more on every ray, outside the frame of the figure
+assert -1.0 < beta_g < 0.0
+far = np.linspace(3.4, 12.0, 4301)
+frame = 3.1
+for theta in np.linspace(0.0, 2 * np.pi, 181):
+    d = np.array([np.cos(theta), np.sin(theta)])
+    vals = decision(centre + far[:, None] * d)
+    changes = np.flatnonzero((vals[:-1] + 1) * (vals[1:] + 1) < 0)
+    assert len(changes) == 1 and np.all(vals < 0)
+    assert 4.0 < far[changes[0]] < 5.0
+    assert np.max(np.abs(far[changes[0]] * d)) > frame
 macro_text("KerN", str(Ng))
 macro_text("KerFree", str(int(np.sum(kind_g == 1))))
 macro_text("KerBound", str(int(np.sum(kind_g == 2))))

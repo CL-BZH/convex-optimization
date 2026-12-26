@@ -159,7 +159,8 @@ $\lambda=3$ the minimizer is $S_3(2)=0$.
 
 \begin{proposition*}[The lasso and the ball of $\norm\cdot_1$]
 \pagelabel{models:prop:ball}
-Let $x_\star$ be a solution of the lasso. Then $\norm{Ax_\star-b}\le\norm{Ax-b}$ for every $x\in\R^n$ with
+Let $x_\star$ be a solution of the lasso. Then
+$\norm{Ax_\star-b}\le\norm{Ax-b}$ for every $x\in\R^n$ with
 $\norm x_1\le\norm{x_\star}_1$.
 \end{proposition*}
 
@@ -179,7 +180,8 @@ of $x_1$ and a function of $x_2$, each minimized by a soft-thresholding
 (\cref{subgradients:ex:soft}): $x_\star=(S_1(2),S_1(\frac12))=(1,0)$,
 and $\norm{x_\star}_1=1$. Since $A=I$, the least-squares cost is
 $\frac12\norm{x-b}^2$; so, by the proposition ``The lasso and the ball of
-$\norm\cdot_1$'' (p.~\pageref{models:prop:ball}), $(1,0)$ is the point of the ball
+$\norm\cdot_1$'' (p.~\pageref{models:prop:ball}), $(1,0)$ is the point
+of the ball
 $B_1=\{x:\norm x_1\le1\}$ nearest to $b$: a corner of the square $B_1$
 (\cref{models:fig:corner}, left).
 
@@ -239,8 +241,8 @@ point $x_\star=(1,0)$ in $B_1$ (red), joined by a black segment of
 length $\modelsCornerRadius$; the dashed red circle of centre $b$
 through $x_\star$ meets the square at this corner only. Every point of
 the orange quarter-plane has the same nearest point $(1,0)$. Right: the
-Euclidean unit ball $B_2$ (green disc); the nearest point to $b$ (red)
-has two non-zero coordinates, and the points whose nearest point is
+Euclidean unit ball $B_2$ (green disc); the dashed circle touches the disc
+at the point nearest to $b$ (red); the points whose nearest point is
 $(1,0)$ form the orange half-line only.}
 \label{models:fig:corner}
 \end{figure}
@@ -777,7 +779,7 @@ the norm $\norm x_1=2$, and is not a solution.
   \draw[bookpitfall, line width=2.2pt] (1,0) -- (0,1);
   \fill[bookpitfall] (1,0) circle (1.5pt) (0,1) circle (1.5pt);
   \fill (1.5,-0.5) circle (1.3pt);
-  \node[font=\small, anchor=south west] at (1.6,-0.47)
+  \node[font=\small, anchor=north east] at (1.47,-0.5)
     {$(\frac32,-\frac12)$};
   \node[bookpitfall, font=\small, anchor=south west] at (0.5,0.52)
     {solutions};
@@ -1330,7 +1332,7 @@ $\norm{y-y_\star}\approx\modelsScreenDist\le\modelsScreenRadius$
 \begin{tikzpicture}[scale=0.8]
   \clip (-3.3,-2.0) rectangle (3.9,2.9);
   \draw[gray!60, ->] (-3.2,0) -- (3.3,0) node[below left] {$y_1$};
-  \draw[gray!60, ->] (0,-2.3) -- (0,3.1) node[below left] {$y_2$};
+  \draw[gray!60, ->] (0,-2.3) -- (0,2.8) node[below right] {$y_2$};
   \draw[bookaccent, thick, fill=bookaccent!14]
     (2,0) -- (2,-4) -- (-2,0) -- (-2,4) -- cycle;
   \node[bookaccent] at (-0.7,0.8) {$Y_2$};
@@ -1360,8 +1362,8 @@ $\norm{y-y_\star}\approx\modelsScreenDist\le\modelsScreenRadius$
   \fill (2,1) circle (0.28pt) node[left] {$b$};
   \node[bookaccent, font=\small, anchor=east] at (1.98,0.8)
     {line $y_1=2$};
-  \path (1,1) -- (2,0) node[bookaccent, font=\scriptsize, pos=0.77,
-    sloped, above] {side $y_1+y_2=2$};
+  \path (1,1) -- (2,0) node[bookaccent, font=\scriptsize, pos=0.75,
+    sloped, above] {$y_1+y_2=2$};
   \draw[black] (1.0,0.0) rectangle (2.15,1.1);
 \end{tikzpicture}
 \caption{\Cref{models:ex:screening-hand} in the plane of the dual
@@ -1484,6 +1486,8 @@ iterations a point whose coordinates differ from those of $x_\star$ by
 at most $\modelsRunAdmmErr$.
 \end{example*}
 
+\Cref{models:fig:run} shows the run.
+
 \begin{figure}[H]
 \noindent
 \begin{tikzpicture}
@@ -1520,13 +1524,14 @@ at most $\modelsRunAdmmErr$.
 \end{axis}
 \end{tikzpicture}
 \caption{The run of p.~\pageref{models:ex:run}. Left, on logarithmic
-scales: the error $F(x^{(k)})-\min F$ of FISTA (blue, drawn as long as
-it is above $10^{-9}$), the duality gap $G_k$ of the pair
+scales: the error $F(x^{(k)})-\min F$ of FISTA (blue), the duality gap
+$G_k$ of the pair
 $(x^{(k)},y^{(k)})$ (green), which is above the error by weak duality,
 and the bound of \cref{proximal:thm:fista} (dashed red). Right: the
 number of features that the safe rule of \cref{models:thm:screening}
 does not eliminate at the iteration $k$ (orange); the dashed grey line
-is the size $\modelsRunSupport$ of the support of the solution.}
+is the size $\modelsRunSupport$ of the support of the solution. The
+curves of both panels stop where the error falls below $10^{-9}$.}
 \label{models:fig:run}
 \end{figure}
 
@@ -1861,10 +1866,10 @@ the other point alone is separable.
   \addplot[bookexample, very thick] {0.5*ln(1+exp(-x))+0.5*ln(2)};
   \addplot[gray, dashed, domain=-4:6] {0.3466};
   \fill[bookaccent] (axis cs:-0.4196,0.6420) circle (2pt);
-  \node[bookaccent, font=\small, anchor=west] at (axis cs:1.05,1.3)
+  \node[bookaccent, font=\small, anchor=west] at (axis cs:1.3,1.25)
     {(a)};
-  \node[bookdef, font=\small, anchor=south west]
-    at (axis cs:1.6,0.1) {(b)};
+  \node[bookdef, font=\small, anchor=west, inner sep=1pt]
+    at (axis cs:1.75,0.21) {(b)};
   \node[bookexample, font=\small, anchor=south west]
     at (axis cs:3.2,0.36) {(c)};
 \end{axis}
@@ -2130,10 +2135,10 @@ no pair does better.
 \noindent
 \begin{tikzpicture}[scale=1.12]
   \clip (-1.25,-1.2) rectangle (3.7,2.8);
-  \draw[gray!60, ->] (-1.2,0) -- (3.6,0);
-  \draw[gray!60, ->] (0,-1.15) -- (0,2.7);
   \fill[bookpitfall!12] (-1.3,1.65) -- (4.0,-1.0) -- (4.0,-1.5)
     -- (-1.3,1.15) -- cycle;
+  \draw[gray!60, ->] (-1.2,0) -- (3.6,0);
+  \draw[gray!60, ->] (0,-1.15) -- (0,2.7);
   \draw[bookpitfall, thick] (-1.3,1.4) -- (4.0,-1.25);
   \draw[bookpitfall, dashed] (-1.3,1.65) -- (4.0,-1.0);
   \draw[bookpitfall, dashed] (-1.3,1.15) -- (4.0,-1.5);
@@ -2151,10 +2156,10 @@ no pair does better.
 \end{tikzpicture}\hfill
 \begin{tikzpicture}[scale=1.12]
   \clip (-1.25,-1.2) rectangle (3.7,2.8);
-  \draw[gray!60, ->] (-1.2,0) -- (3.6,0);
-  \draw[gray!60, ->] (0,-1.15) -- (0,2.7);
   \fill[bookpitfall!12] (-1.3,3.3) -- (3.3,-1.3) -- (1.3,-1.3)
     -- (-1.3,1.3) -- cycle;
+  \draw[gray!60, ->] (-1.2,0) -- (3.6,0);
+  \draw[gray!60, ->] (0,-1.15) -- (0,2.7);
   \draw[bookpitfall, thick] (-1.3,2.3) -- (2.3,-1.3);
   \draw[bookpitfall, dashed] (-1.3,3.3) -- (3.3,-1.3);
   \draw[bookpitfall, dashed] (-1.3,1.3) -- (1.3,-1.3);
@@ -2831,10 +2836,10 @@ $0<\alpha_1<C$ gives the same offset for the four remaining points.
 \noindent
 \begin{tikzpicture}[scale=1.38]
   \clip (-1.25,-1.2) rectangle (3.7,3.0);
-  \draw[gray!60, ->] (-1.2,0) -- (3.6,0);
-  \draw[gray!60, ->] (0,-1.15) -- (0,2.9);
   \fill[bookpitfall!12] (-1.3,3.3) -- (3.3,-1.3) -- (1.3,-1.3)
     -- (-1.3,1.3) -- cycle;
+  \draw[gray!60, ->] (-1.2,0) -- (3.6,0);
+  \draw[gray!60, ->] (0,-1.15) -- (0,2.9);
   \draw[bookpitfall, thick] (-1.3,2.3) -- (2.3,-1.3);
   \draw[bookpitfall, dashed] (-1.3,3.3) -- (3.3,-1.3);
   \draw[bookpitfall, dashed] (-1.3,1.3) -- (1.3,-1.3);
@@ -2925,7 +2930,8 @@ offset has made a choice.
 Deleting points with the multiplier $0$ can enlarge the set of the
 offsets. Without $a_3$, the condition $\beta\ge-\frac32$ disappears;
 here it was implied by the others, and nothing changes. The
-situation is different for the points $-1$ (label $-1$), $1$ and $3$ (label $1$) of
+situation is different for the points $-1$ (label $-1$), $1$ and $3$
+(label $1$) of
 the line and $C=\frac18$: by \cref{models:exr:svm-hand}(iii) the offsets
 are the numbers of $[\frac14,\frac34]$; without the point $3$, whose
 multiplier is $0$, they are those of $[-\frac34,\frac34]$.
@@ -3127,10 +3133,10 @@ $\alpha_1,\alpha_2$ divided by their sum, and
 \centering
 \begin{tikzpicture}[scale=1.2]
   \clip (-1.25,-1.2) rectangle (3.7,3.0);
-  \draw[gray!60, ->] (-1.2,0) -- (3.6,0);
-  \draw[gray!60, ->] (0,-1.15) -- (0,2.9);
   \fill[bookpitfall!12] (-1.3,3.3) -- (3.3,-1.3) -- (1.3,-1.3)
     -- (-1.3,1.3) -- cycle;
+  \draw[gray!60, ->] (-1.2,0) -- (3.6,0);
+  \draw[gray!60, ->] (0,-1.15) -- (0,2.9);
   \fill[bookaccent!18] (2,0) -- (0,2) -- (3,2) -- cycle;
   \draw[bookaccent] (2,0) -- (0,2) -- (3,2) -- cycle;
   \draw[bookpitfall, thick] (-1.3,2.3) -- (2.3,-1.3);
@@ -3661,7 +3667,7 @@ $a\mapsto\sign(a_{(1)}a_{(2)})$ labels the four points correctly
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=0.74]
+\begin{tikzpicture}[scale=0.7]
   \clip (-2.6,-2.6) rectangle (2.6,2.6);
   \fill[bookaccent!12] (0,0) rectangle (2.6,2.6);
   \fill[bookaccent!12] (0,0) rectangle (-2.6,-2.6);
@@ -3727,13 +3733,16 @@ is a sum of $\modelsKerFree$ Gaussian bumps centred at the support
 vectors; the curve $f_\star(a)+\beta_\star=0$ is drawn in
 \cref{models:fig:kernel}, with the curves
 $f_\star(a)+\beta_\star=\pm1$, which play the role of the margin
-hyperplanes and pass through the support vectors.
+hyperplanes and pass through the support vectors. Far from the data the
+bumps tend to $0$ and $f_\star(a)+\beta_\star$ to $\beta_\star>-1$: the
+value $-1$ is taken again on a second curve, outside the frame of the
+figure, at distances between $4$ and $5$ from the origin.
 \end{example*}
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=5.8cm, height=5.8cm, xmin=-3.1, xmax=3.1,
+\begin{axis}[width=5.6cm, height=5.6cm, xmin=-3.1, xmax=3.1,
     ymin=-3.1, ymax=3.1, axis equal image,
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[bookpitfall, thick] table[x=a1, y=a2]
@@ -3756,10 +3765,10 @@ hyperplanes and pass through the support vectors.
 \caption{The run of p.~\pageref{models:ex:kernel-run} with the
 Gaussian kernel: label $1$ (blue discs), label $-1$ (green squares),
 support vectors circled. The red curve is the set
-$f_\star(a)+\beta_\star=0$, which separates the two classes, and the
-dashed red curves are the sets $f_\star(a)+\beta_\star=1$ (inner) and
-$f_\star(a)+\beta_\star=-1$ (outer), on which the $\modelsKerFree$
-support vectors lie.}
+$f_\star(a)+\beta_\star=0$, which separates the two classes; the
+dashed red curves are the set $f_\star(a)+\beta_\star=1$ (inner) and the
+part in the frame of the set $f_\star(a)+\beta_\star=-1$ (outer); the
+$\modelsKerFree$ support vectors lie on them.}
 \label{models:fig:kernel}
 \end{figure}
 
@@ -3865,9 +3874,10 @@ notes of Chapter~6), §7.1.1 (logistic regression as a maximum
 likelihood problem), §8.6.1 (linear discrimination: the robust
 problem, whose optimal value is half the distance between the convex
 hulls, which is \cref{models:prop:hulls}, and the support vector
-classifier), §8.6.2 (nonlinear discrimination). The duals of the lasso
-and of the support vector machine, the path and the screening rule are
-not treated there.
+classifier), §8.6.2 (nonlinear discrimination). The dual of the robust
+problem is computed in §8.6.1; the duals of the lasso and of the
+soft-margin problem, the path and the screening rule are not treated
+there.
 \emph{Gallier--Quaintance}: §§14.5--14.6 and §14.10 (hard-margin
 machines and their dual), §16.7 (the hard margin by ADMM), Chapter~17
 (positive definite kernels, §§17.1--17.3), Chapter~18 (soft-margin
@@ -3877,7 +3887,8 @@ $K$), §19.4 (lasso) and §19.6 (elastic net).
 in machine learning). \emph{Beck}, §10.2 (ISTA) and §10.7 (FISTA),
 the methods run on the lasso. \emph{Shalev-Shwartz--Ben-David},
 Chapters~15 and~16 (support vector machines, kernels and the
-representer theorem) and \emph{Mohri et al.}, Chapters~5 and~6, for
+representer theorem) and \emph{Mohri et al.} (second edition),
+Chapters~5 and~6 (support vector machines, kernel methods), for
 the statistical side, which is not treated here.
 
 The kernel material is that of \funcan{Chapter~9}
