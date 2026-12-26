@@ -157,6 +157,10 @@ $S_{1/2}(2)=1.5$ (\cref{subgradients:ex:soft}): the penalty has moved
 the least-squares solution $2$ towards $0$ by $\lambda$. With
 $\lambda=3$ the minimizer is $S_3(2)=0$.
 
+The penalty acts like a bound on $\norm x_1$: a solution of the lasso also
+has the smallest least-squares cost among all the points of a ball of the
+norm $\norm\cdot_1$, the ball whose radius is the norm of the solution.
+
 \begin{proposition*}[The lasso and the ball of $\norm\cdot_1$]
 \pagelabel{models:prop:ball}
 Let $x_\star$ be a solution of the lasso. Then
@@ -165,8 +169,9 @@ $\norm x_1\le\norm{x_\star}_1$.
 \end{proposition*}
 
 \begin{proof}
-Since $F(x)\ge F(x_\star)$, $\lambda>0$ and
-$\norm x_1\le\norm{x_\star}_1$,
+Let $\norm x_1\le\norm{x_\star}_1$. Then $F(x)\ge F(x_\star)$, because
+$x_\star$ is a solution, and $-\lambda\norm x_1\ge-\lambda\norm{x_\star}_1$,
+because $\lambda>0$. Adding,
 $\frac12\norm{Ax-b}^2=F(x)-\lambda\norm x_1
 \ge F(x_\star)-\lambda\norm{x_\star}_1=\frac12\norm{Ax_\star-b}^2$.
 \end{proof}
@@ -184,35 +189,21 @@ $\norm\cdot_1$'' (p.~\pageref{models:prop:ball}), $(1,0)$ is the point
 of the ball
 $B_1=\{x:\norm x_1\le1\}$ nearest to $b$: a corner of the square $B_1$
 (\cref{models:fig:corner}, left).
-
-This is not a coincidence of the numbers. By
-\eqref{separation:eq:projection}, the points $z$ whose nearest point in
-$B_1$ is $e_1=(1,0)$ are those with $\inner{z-e_1}{x-e_1}\le0$ for all
-$x\in B_1$. For $g=z-e_1$ this reads
-$\max_{x\in B_1}\inner gx\le\inner g{e_1}=g_1$; the maximum is
-$\norm g_\infty=\max(\abs{g_1},\abs{g_2})$
-(\cref{subgradients:ex:dual-norms}(b)), so the condition is
-$\abs{g_2}\le g_1$. The points sent to the corner are those of the
-quarter-plane $\{(1+t,u):\abs u\le t\}$, which has a non-empty
-interior: moving $b$ a little does not change the fact that the second
-coordinate of the solution is $0$. For the Euclidean unit ball, the
-nearest point to $b$ is
-$b/\norm b\approx(\modelsCornerRidgeA,\modelsCornerRidgeB)$, with no
-zero coordinate, and the points sent to $(1,0)$ are those of the
-half-line $\{(1+t,0):t\ge0\}$ only (\cref{models:fig:corner}, right).
 \end{example*}
 
 \begin{figure}[H]
 \noindent
 \begin{tikzpicture}[scale=1.0]
-  \clip (-1.35,-1.45) rectangle (3.25,1.75);
-  \fill[bookexample!18] (1,0) -- (3.3,2.3) -- (3.3,-2.3) -- cycle;
-  \draw[gray!60, ->] (-1.3,0) -- (3.2,0);
-  \draw[gray!60, ->] (0,-1.4) -- (0,1.7);
+  \clip (-1.35,-1.45) rectangle (3.6,1.75);
+  \fill[bookexample!18] (1,0) -- (3.7,2.7) -- (3.7,-2.7) -- cycle;
+  \draw[gray!60, ->] (-1.3,0) -- (3.55,0) node[black!60, font=\small,
+    below left=-1pt] {$x_1$};
+  \draw[gray!60, ->] (0,-1.4) -- (0,1.7) node[black!60, font=\small,
+    below right=-1pt] {$x_2$};
   \draw[bookaccent, thick, fill=bookaccent!14]
     (1,0) -- (0,1) -- (-1,0) -- (0,-1) -- cycle;
-  \draw[bookexample, thick] (1,0) -- (3.3,2.3);
-  \draw[bookexample, thick] (1,0) -- (3.3,-2.3);
+  \draw[bookexample, thick] (1,0) -- (3.7,2.7);
+  \draw[bookexample, thick] (1,0) -- (3.7,-2.7);
   \draw[bookpitfall, dashed] (2,0.5) circle (1.118);
   \draw[black, thick] (2,0.5) -- (1,0);
   \fill (2,0.5) circle (1.3pt) node[above right=-1pt] {$b$};
@@ -222,11 +213,13 @@ half-line $\{(1+t,0):t\ge0\}$ only (\cref{models:fig:corner}, right).
   \node[bookaccent] at (-0.3,0.25) {$B_1$};
 \end{tikzpicture}\hfill
 \begin{tikzpicture}[scale=1.0]
-  \clip (-1.35,-1.45) rectangle (3.25,1.75);
-  \draw[gray!60, ->] (-1.3,0) -- (3.2,0);
-  \draw[gray!60, ->] (0,-1.4) -- (0,1.7);
+  \clip (-1.35,-1.45) rectangle (3.6,1.75);
+  \draw[gray!60, ->] (-1.3,0) -- (3.55,0) node[black!60, font=\small,
+    below left=-1pt] {$x_1$};
+  \draw[gray!60, ->] (0,-1.4) -- (0,1.7) node[black!60, font=\small,
+    below right=-1pt] {$x_2$};
   \draw[bookdef, thick, fill=bookdef!14] (0,0) circle (1);
-  \draw[bookexample, very thick] (1,0) -- (3.3,0);
+  \draw[bookexample, very thick] (1,0) -- (3.7,0);
   \draw[bookpitfall, dashed] (2,0.5) circle (1.0616);
   \draw[black, thick] (2,0.5) -- (0.970,0.243);
   \fill (2,0.5) circle (1.3pt) node[above right=-1pt] {$b$};
@@ -246,6 +239,29 @@ at the point nearest to $b$ (red); the points whose nearest point is
 $(1,0)$ form the orange half-line only.}
 \label{models:fig:corner}
 \end{figure}
+
+\begin{example*}[Which points are sent to the corner]
+\pagelabel{models:ex:corner-points}
+That $b$ is sent to a corner in \cref{models:fig:corner} is not a coincidence
+of the numbers. By \eqref{separation:eq:projection}, the points $z$ whose
+nearest point in $B_1$ is $e_1=(1,0)$ are those with
+$\inner{z-e_1}{x-e_1}\le0$ for all
+$x\in B_1$. For $g=z-e_1$ this reads
+$\max_{x\in B_1}\inner gx\le\inner g{e_1}=g_1$; the maximum is
+$\norm g_\infty=\max(\abs{g_1},\abs{g_2})$
+(\cref{subgradients:ex:dual-norms}(b)), so the condition is
+$\max(\abs{g_1},\abs{g_2})\le g_1$, that is, $\abs{g_2}\le g_1$.
+The points sent to the corner are those of the
+quarter-plane $\{(1+t,u):\abs u\le t\}$, which has a non-empty
+interior: moving $b$ a little does not change the fact that the second
+coordinate of the solution is $0$. For the Euclidean unit ball, the
+nearest point to $b$ is
+$b/\norm b\approx(\modelsCornerRidgeA,\modelsCornerRidgeB)$, with no
+zero coordinate. The maximum of $\inner gx$ over this ball is $\norm g$,
+and $\norm g\le g_1$ holds only when $g_2=0$ and $g_1\ge0$: the points sent
+to $(1,0)$ are those of the half-line $\{(1+t,0):t\ge0\}$ only
+(\cref{models:fig:corner}, right).
+\end{example*}
 
 \subsection{Optimality conditions}
 
@@ -417,10 +433,7 @@ of $Y_\lambda$ is called \emph{dual feasible}.
 \begin{proof}
 The idea: the identity (i) is a computation; it shows that, for a dual
 feasible $y$, the number $F(x)-D(y)$ is a sum of two non-negative terms,
-and everything else follows by asking when both terms vanish. In this
-chapter this number is called the \emph{duality gap} of the pair $(x,y)$;
-it is the gap of a pair of \cref{ch:lagrangian}, and not the difference of
-the two optimal values, which is $0$ by (ii).
+and everything else follows by asking when both terms vanish.
 
 \emph{Step 1: (i).} Expanding the square,
 $\frac12\norm{(Ax-b)+y}^2=\frac12\norm{Ax-b}^2+\inner{Ax-b}y
@@ -490,6 +503,62 @@ $\inner{A_j}{y_\star}=\lambda\abs{x_j}/x_j=\lambda\,\sign(x_j)$.
 $\abs{\inner{A_j}{y_\star}}=\lambda$. By contraposition,
 $\abs{\inner{A_j}{y_\star}}<\lambda$ implies $x_j=0$.
 \end{proof}
+
+For $x\in\R^n$ and $y\in Y_\lambda$, the number $F(x)-D(y)\ge0$ is called in
+this chapter the \emph{duality gap} of the pair $(x,y)$. It is the gap of a
+pair of \cref{ch:lagrangian}, and not the difference of the two optimal
+values, which is $0$ by (ii). By (i), $D(y)\le F(\tilde x)$ for every
+$\tilde x\in\R^n$, so $D(y)\le\min F$ and
+\[
+  F(x)-\min F\le F(x)-D(y) :
+\]
+the gap can be computed without knowing a solution, and it bounds the error
+of $x$.
+
+\bookroom{13\baselineskip}
+\begin{example*}[The dual on a line]
+\pagelabel{models:ex:dual-line}
+Take $N=n=1$, $A=(1)$ and $b=2$, as after \cref{models:def:lasso}. The dual
+feasible set $Y_\lambda=\{y\in\R:\abs y\le\lambda\}$ is the interval
+$[-\lambda,\lambda]$; the dual solution $y_\star$ is the point of this
+interval nearest to $2$, and by (iii) the solution of the lasso is
+$x_\star=2-y_\star$.
+\begin{center}
+\begin{tikzpicture}[scale=1.45]
+  \draw[->, black!60] (-1,0) -- (2.7,0);
+  \draw[bookaccent, line width=2.4pt] (-0.5,0) -- (0.5,0);
+  \foreach \t in {-0.5,0.5} \draw[bookaccent, thick] (\t,-0.08) -- (\t,0.08);
+  \node[bookaccent, font=\scriptsize, anchor=north] at (-0.5,-0.08)
+    {$-\frac12$};
+  \fill[bookpitfall] (0.5,0) circle (1.4pt);
+  \node[bookpitfall, font=\scriptsize, anchor=north] at (0.5,-0.08)
+    {$y_\star=\frac12$};
+  \fill (2,0) circle (1.4pt) node[font=\scriptsize, below=3pt] {$b=2$};
+  \draw[<->, black!70] (0.5,0.22) -- (2,0.22) node[midway, above,
+    font=\scriptsize] {$x_\star=\frac32$};
+  \node[bookaccent, font=\scriptsize, anchor=south] at (-0.15,0.06)
+    {$Y_{1/2}$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=0.8]
+  \draw[->, black!60] (-3.6,0) -- (3.9,0);
+  \draw[bookaccent, line width=2.4pt] (-3,0) -- (3,0);
+  \foreach \t in {-3,3} \draw[bookaccent, thick] (\t,-0.14) -- (\t,0.14)
+    node[below=8pt, font=\scriptsize] {$\t$};
+  \fill[bookpitfall] (2,0) circle (2.4pt);
+  \node[font=\scriptsize, anchor=north] at (1.75,-0.14)
+    {$y_\star=b=2$};
+  \node[bookaccent, font=\scriptsize, anchor=south] at (-1,0.1) {$Y_3$};
+  \node[font=\scriptsize, anchor=south] at (2,0.16) {$x_\star=0$};
+\end{tikzpicture}
+\end{center}
+For $\lambda=\frac12$ (left), $y_\star=\frac12$ and $x_\star=\frac32$, with
+the equal values $F(\frac32)=\frac18+\frac34=\frac78$ and
+$D(\frac12)=1-\frac18=\frac78$. For $\lambda=3$ (right), $b$ is in the
+interval, $y_\star=2$ and $x_\star=0$. The dual splits the response into
+$b=x_\star+y_\star$: the part $y_\star$, at most $\lambda$ in absolute
+value, is what the penalty takes away, and $x_\star=S_\lambda(b)$ is what is
+left.
+\end{example*}
 
 \begin{remark}[The dual as a Fenchel dual]
 \label{models:rem:fenchel}
@@ -730,17 +799,23 @@ the rank of $A$, which is at most $\min(N,n)$.
 Part~(ii) is an exact description of the set of the solutions: it is
 the set of the points that satisfy finitely many linear equations and
 inequalities, a polyhedron, and it is bounded because all its points
-have the same norm $\norm x_1$ by (i). In \cref{models:ex:two-dual},
+have the same norm $\norm x_1$ by (i).
+
+In \cref{models:ex:two-dual},
 $\inner{A_1}{y_\star}=\frac32$ and
 $\inner{A_2}{y_\star}=2=\lambda$: $E=\{2\}$, $s_2=1$, and (ii) describes
 the solutions as the points $(0,x_2)$ with $x_2\ge0$ and
-$x_2A_2=b-y_\star=(\frac12,\frac12)$: only $x_2=\frac12$. The condition
+$x_2A_2=b-y_\star=(\frac12,\frac12)$: only $x_2=\frac12$.
+
+The condition
 of (iii) is sufficient for uniqueness and not necessary: for $N=1$,
 $A=(1\ \ 1)$, $b=1$ and $\lambda=1=\lambda_{\max}$, the dual solution is
 $y_\star=b=1$ (since $b\in Y_1=[-1,1]$), both correlations
 $A_jy_\star=1$ equal $\lambda$, so $E=\{1,2\}$ with the linearly
 dependent columns $A_1=A_2$; yet (ii) reads $x_1\ge0$, $x_2\ge0$,
-$x_1+x_2=b-y_\star=0$, and $0$ is the only solution. Part~(iv)
+$x_1+x_2=b-y_\star=0$, and $0$ is the only solution.
+
+Part~(iv)
 is one reason why the lasso is used when $n$ is much larger than $N$:
 with $N=50$ observations and $n=200$ features there is a solution with
 at most $50$ non-zero coefficients, whatever the data.
@@ -816,10 +891,45 @@ used in this book: the runs of this chapter check
 For $\lambda\ge\lambda_{\max}$ the solution is $0$
 (\cref{models:prop:lambda-max}), and as $\lambda$ decreases to $0$ the
 penalty disappears. In between, when the solution is unique for every
-$\lambda$, it describes a curve in $\R^n$, called the \emph{path}. Two
-special cases have a closed form, and in general the path is made of
-finitely many straight pieces, which can be computed one after the
-other.
+$\lambda$, it describes a curve in $\R^n$, called the \emph{path}.
+
+\bookroom{12\baselineskip}
+\begin{example*}[The path with one feature]
+\pagelabel{models:ex:path-one}
+For $N=n=1$, $A=(1)$ and $b=2$, the solution is $S_\lambda(2)$
+(\cref{subgradients:ex:soft}): $x(\lambda)=2-\lambda$ for
+$0<\lambda\le2$ and $x(\lambda)=0$ for $\lambda\ge2=\lambda_{\max}$. The
+solution starts near the least-squares solution $2$, decreases at the
+speed~$1$, reaches $0$ and stays there: two straight pieces.
+\begin{center}
+\begin{tikzpicture}[xscale=1.7, yscale=0.75]
+  \draw[->, black!60] (0,0) -- (3.6,0) node[right, font=\small]
+    {$\lambda$};
+  \draw[->, black!60] (0,0) -- (0,2.5) node[right, font=\small]
+    {$x(\lambda)$};
+  \draw[bookaccent, very thick] (0,2) -- (2,0) -- (3.45,0);
+  \foreach \t in {1,2,3} \draw[black!60] (\t,0.08) -- (\t,-0.08)
+    node[below, font=\scriptsize] {$\t$};
+  \foreach \t in {1,2} \draw[black!60] (0.035,\t) -- (-0.035,\t)
+    node[left, font=\scriptsize] {$\t$};
+\end{tikzpicture}
+\end{center}
+\end{example*}
+
+In general too the path is made of finitely many straight pieces, which can
+be computed one after the other. The reason is the following. Suppose that
+the set $E$ of the indices with $x_j\ne0$ is known, with the signs $s_j$ of
+these coordinates; let $A_E$ be the matrix of the columns $A_j$, $j\in E$,
+and $x_E$ the vector of the coordinates $x_j$, $j\in E$, so that
+$Ax=A_Ex_E$. The optimality conditions of the indices of $E$ are then linear
+equations:
+\[
+  A_E\tp(b-A_Ex_E)=\lambda s,\qquad\text{that is,}\qquad
+  A_E\tp A_E\,x_E=A_E\tp b-\lambda s ,
+\]
+and their solution is an affine function of $\lambda$. This gives a
+candidate for each choice of $E$ and $s$; part~(iii) of the next proposition
+says for which $\lambda$ the candidate is the solution.
 
 \bookroom{25\baselineskip}
 \begin{proposition}[The path of the lasso]
@@ -924,76 +1034,13 @@ intersection of finitely many intervals with $(0,+\infty)$ is an
 interval, which may be empty.
 \end{proof}
 
-Part~(iii) describes one piece. The next statement says that the pieces
-cover every $\lambda$ between $0$ and $\lambda_{\max}$, that there are
-finitely many of them, and that they fit together.
-
-\begin{proposition*}[The path is continuous and has finitely many pieces]
-\pagelabel{models:prop:pieces}
-Let $A$ be a real $N\times n$ matrix and $b\in\R^N$ with
-$\lambda_{\max}=\norm{A\tp b}_\infty>0$. Suppose that for every
-$\lambda>0$ the lasso with the data $(A,b,\lambda)$ has exactly one
-solution, written $x(\lambda)$; this is the case, for instance, when
-$\rank A=n$. Then there are finitely many numbers
-$0=\lambda_0<\lambda_1<\dots<\lambda_K=\lambda_{\max}$ such that the
-function $\lambda\mapsto x(\lambda)$ is affine on $(0,\lambda_1]$ and on
-each interval $[\lambda_{i-1},\lambda_i]$, $i=2,\dots,K$; and
-$x(\lambda)=0$ for $\lambda\ge\lambda_{\max}$. In particular
-$\lambda\mapsto x(\lambda)$ is continuous on $(0,+\infty)$.
-\end{proposition*}
-
-\begin{proof}
-For a pair $(E,s)$ as in \cref{models:prop:path}(iii), let $I_{E,s}$ be
-the interval of the $\lambda>0$ for which the point of that statement is
-a solution. By uniqueness this point is then $x(\lambda)$; therefore
-$\lambda\mapsto x(\lambda)$ is affine on $I_{E,s}$.
-
-\emph{Step 1: the intervals $I_{E,s}$ cover $(0,\lambda_{\max})$.} Let
-$0<\lambda<\lambda_{\max}$, let $E$ be the support of $x(\lambda)$ and
-$s_j=\sign(x_j(\lambda))$ for $j\in E$. By
-\cref{models:prop:lambda-max}(ii), $x(\lambda)\ne0$, so
-$E\ne\varnothing$. The columns $A_j$, $j\in E$, are linearly
-independent: by \cref{models:prop:lasso-uniqueness}(iv) some solution
-has this property, and $x(\lambda)$ is the only solution. By
-\cref{models:thm:lasso-optimality}(ii),
-$\inner{A_j}{b-Ax(\lambda)}=\lambda s_j$ for $j\in E$, that is,
-$A_E\tp\bigl(b-A_Ex_E(\lambda)\bigr)=\lambda s$. Hence
-$x_E(\lambda)=(A_E\tp A_E)^{-1}(A_E\tp b-\lambda s)$: the solution
-$x(\lambda)$ is the point of \cref{models:prop:path}(iii) for the pair
-$(E,s)$, and $\lambda\in I_{E,s}$.
-
-\emph{Step 2: the numbers $\lambda_i$.} There are finitely many pairs
-$(E,s)$. Let $\lambda_1<\dots<\lambda_{K-1}$ be the end points of the
-non-empty intervals $I_{E,s}$ that lie in $(0,\lambda_{\max})$, and put
-$\lambda_0=0$ and $\lambda_K=\lambda_{\max}$. Let $1\le i\le K$. By
-Step~1 the midpoint of $(\lambda_{i-1},\lambda_i)$ belongs to some
-$I_{E,s}$. This interval has no end point in
-$(\lambda_{i-1},\lambda_i)$, so it contains the whole of
-$(\lambda_{i-1},\lambda_i)$. The conditions that define $I_{E,s}$ are
-finitely many non-strict inequalities between affine functions of
-$\lambda$, so the limit of a sequence of points of $I_{E,s}$ belongs to
-$I_{E,s}$ if this limit is positive. Thus $I_{E,s}$ contains
-$\lambda_i$, and also $\lambda_{i-1}$ if $i\ge2$; therefore
-$\lambda\mapsto x(\lambda)$ is affine on $(0,\lambda_1]$ if $i=1$ and on
-$[\lambda_{i-1},\lambda_i]$ if $i\ge2$.
-
-\emph{Step 3: continuity.} For $\lambda\ge\lambda_{\max}$,
-$x(\lambda)=0$ (\cref{models:prop:lambda-max}(i)). So
-$\lambda\mapsto x(\lambda)$ is affine, hence continuous, on each of the
-intervals $(0,\lambda_1]$, $[\lambda_1,\lambda_2]$, \dots,
-$[\lambda_{K-1},\lambda_K]$, $[\lambda_K,+\infty)$. Two consecutive
-intervals share an end point, at which the limits from the left and from
-the right are both the value of the function; therefore
-$\lambda\mapsto x(\lambda)$ is continuous on $(0,+\infty)$.
-\end{proof}
-
 \begin{example}[The path of \cref{models:ex:two}]
 \label{models:ex:path-two}
 For $A_1=(1,0)$, $A_2=(1,1)$, $b=(2,1)$:
 $\inner{A_1}{A_1}=1$, $\inner{A_1}{A_2}=1$, $\inner{A_2}{A_2}=2$,
 $A\tp b=(2,3)$ and $\lambda_{\max}=3$.
 
-\emph{The piece $E=\{2\}$, $s_2=1$.} Part~(iii) gives
+\emph{The piece $E=\{2\}$, $s_2=1$.} \Cref{models:prop:path}(iii) gives
 $x_2(\lambda)=\frac{3-\lambda}2$ and $x_1(\lambda)=0$. The first
 condition is $\frac{3-\lambda}2\ge0$, that is, $\lambda\le3$. The
 residual is $b-x_2(\lambda)A_2$, and
@@ -1024,26 +1071,52 @@ two conditions say whether the candidate is a solution.
 
 The path (\cref{models:fig:path}, left) is $0$ for $\lambda\ge3$,
 then $(0,\frac{3-\lambda}2)$, then $(1-\lambda,1)$, and tends to the
-least-squares solution $(1,1)$ as $\lambda\to0$. It is continuous, with the
-$K=2$ pieces $(0,1]$ and $[1,3]$ between $0$ and $\lambda_{\max}=3$, and it
-has a \emph{kink}, a point where its direction changes, at $\lambda=3$ and
+least-squares solution $(1,1)$ as $\lambda\to0$. The two pieces cover
+$(0,\lambda_{\max}]=(0,3]$, one after the other, and they agree at the common
+end point $\lambda=1$:
+\begin{center}
+\begin{tikzpicture}[xscale=2.7, yscale=0.75]
+  \draw[->, black!60] (0,0) -- (3.75,0) node[right, font=\small]
+    {$\lambda$};
+  \foreach \t in {0,1,2,3} \draw[black!60] (\t,0.12) -- (\t,-0.12)
+    node[below, font=\scriptsize] {$\t$};
+  \draw[gray, dashed] (1,0) -- (1,2.5) (3,0) -- (3,2.5);
+  \draw[bookaccent, line width=2.4pt] (0.04,2) -- (1,2);
+  \draw[bookexample, line width=2.4pt] (1,1) -- (3,1);
+  \draw[bookaccent, thick, fill=white] (0,2) circle[x radius=0.028,
+    y radius=0.107];
+  \fill[bookaccent] (1,2) circle[x radius=0.032, y radius=0.122];
+  \fill[bookexample] (1,1) circle[x radius=0.032, y radius=0.122]
+    (3,1) circle[x radius=0.032, y radius=0.122];
+  \node[bookaccent, font=\scriptsize, anchor=west] at (1.05,2)
+    {$E=\{1,2\}$, $s=(1,1)$: $x(\lambda)=(1-\lambda,1)$};
+  \node[bookexample, font=\scriptsize, anchor=south] at (2,1.02)
+    {$E=\{2\}$, $s_2=1$: $x(\lambda)=(0,(3-\lambda)/2)$};
+\end{tikzpicture}
+\end{center}
+The path has a \emph{kink}, a point where its direction changes, at
+$\lambda=3$ and
 at $\lambda=1$, the values at which, when $\lambda$ decreases, a feature
 enters the support.
 \end{example}
 
 \begin{example*}[A path with eight features]
 \pagelabel{models:ex:path-eight}
-The script \texttt{tools/models\_data.py} draws a matrix $A$ with
+Draw at random a matrix $A$ with
 $N=\modelsPathN$ rows and $n=\modelsPathDim$ columns of independent
-standard Gaussian entries, and
-$b=2A_1-1.5A_4+A_6+{}$noise. It follows the path piece by piece with
-\cref{models:prop:path}(iii): on the current piece $(E,s)$, each
-condition of (iii) is an affine inequality in $\lambda$; the script
-computes the largest $\lambda$ below the current one at which one of
-them becomes an equality, and there removes from $E$ the index whose
-coefficient has reached $0$, or adds to $E$ the index whose correlation
-has reached $\pm\lambda$. Each kink, and the midpoint of each piece,
-is then checked against \cref{models:thm:lasso-optimality}(ii). The
+standard Gaussian entries, and let
+$b=2A_1-1.5A_4+A_6+\eps$, where the $\modelsPathN$ coordinates of the noise
+$\eps\in\R^{\modelsPathN}$ are independent standard Gaussian numbers too. The
+path is computed piece by piece with
+\cref{models:prop:path}(iii), from $\lambda_{\max}$ down. On the current piece
+$(E,s)$, each
+condition of (iii) is an affine inequality in $\lambda$. The piece ends at
+the largest $\lambda$ below the current one at which one of
+these inequalities becomes an equality. There the index whose
+coefficient has reached $0$ is removed from $E$, or the index whose
+correlation has reached $\pm\lambda$ is added to $E$, and the next piece
+begins. Each kink, and the midpoint of each piece,
+has been checked against \cref{models:thm:lasso-optimality}(ii). The
 result is drawn in \cref{models:fig:path} (right). Here
 $\lambda_{\max}\approx\modelsPathLamMax$; the features enter in the
 order \modelsPathOrder{} at $\lambda\approx\modelsPathLamMax$,
@@ -1111,6 +1184,86 @@ $0$ until $\lambda\approx\modelsPathFourth$ and remain small.}
 \label{models:fig:path}
 \end{figure}
 
+In both examples the pieces cover every $\lambda$ between $0$ and
+$\lambda_{\max}$, there are finitely many of them, and they fit together
+without a jump. This is always so when the solution is unique.
+
+\bookroom{13\baselineskip}
+\begin{proposition*}[The path is continuous and has finitely many pieces]
+\pagelabel{models:prop:pieces}
+Let $A$ be a real $N\times n$ matrix and $b\in\R^N$ with
+$\lambda_{\max}=\norm{A\tp b}_\infty>0$. Suppose that for every
+$\lambda>0$ the lasso with the data $(A,b,\lambda)$ has exactly one
+solution, written $x(\lambda)$; this is the case, for instance, when
+$\rank A=n$. Then there are finitely many numbers
+$0=\lambda_0<\lambda_1<\dots<\lambda_K=\lambda_{\max}$ such that the
+function $\lambda\mapsto x(\lambda)$ is affine on $(0,\lambda_1]$ and on
+each interval $[\lambda_{i-1},\lambda_i]$, $i=2,\dots,K$; and
+$x(\lambda)=0$ for $\lambda\ge\lambda_{\max}$. In particular
+$\lambda\mapsto x(\lambda)$ is continuous on $(0,+\infty)$.
+\end{proposition*}
+
+\begin{proof}
+The idea: every solution $x(\lambda)\ne0$ is one of the finitely many
+candidates of \cref{models:prop:path}(iii), and each candidate is valid on an
+interval of $\lambda$. Cut $(0,\lambda_{\max})$ at all the end points of these
+intervals, as in the drawing of \cref{models:ex:path-two}. Between two
+consecutive cuts no interval begins or ends, so one single candidate is valid
+there from one cut to the next.
+
+For a pair $(E,s)$ as in \cref{models:prop:path}(iii), let $I_{E,s}$ be
+the interval of the $\lambda>0$ for which the point of that statement is
+a solution. By uniqueness this point is then $x(\lambda)$; therefore
+$\lambda\mapsto x(\lambda)$ is affine on $I_{E,s}$.
+
+\emph{Step 1: the intervals $I_{E,s}$ cover $(0,\lambda_{\max})$.} Let
+$0<\lambda<\lambda_{\max}$, let $E$ be the support of $x(\lambda)$ and
+$s_j=\sign(x_j(\lambda))$ for $j\in E$. By
+\cref{models:prop:lambda-max}(ii), $x(\lambda)\ne0$, so
+$E\ne\varnothing$. The columns $A_j$, $j\in E$, are linearly
+independent: by \cref{models:prop:lasso-uniqueness}(iv) some solution
+has this property, and $x(\lambda)$ is the only solution. By
+\cref{models:thm:lasso-optimality}(ii),
+$\inner{A_j}{b-Ax(\lambda)}=\lambda s_j$ for $j\in E$, that is,
+$A_E\tp\bigl(b-A_Ex_E(\lambda)\bigr)=\lambda s$. Hence
+$x_E(\lambda)=(A_E\tp A_E)^{-1}(A_E\tp b-\lambda s)$: the solution
+$x(\lambda)$ is the point of \cref{models:prop:path}(iii) for the pair
+$(E,s)$, and $\lambda\in I_{E,s}$.
+
+\emph{Step 2: a number $\bar\lambda>0$ that is a limit of points of
+$I_{E,s}$ belongs to $I_{E,s}$.} The
+conditions that define $I_{E,s}$ are finitely many inequalities, with $\le$
+or $\ge$, between affine functions of $\lambda$. Each of them holds at the
+points of a sequence of $I_{E,s}$ that converges to $\bar\lambda$; since
+affine functions are continuous, each of them holds at $\bar\lambda$.
+Therefore $\bar\lambda\in I_{E,s}$.
+
+\emph{Step 3: the numbers $\lambda_i$.} There are finitely many pairs
+$(E,s)$, so the intervals $I_{E,s}$ have finitely many end points. Let
+$\lambda_1<\dots<\lambda_{K-1}$ be those that lie in $(0,\lambda_{\max})$
+(there may be none, and then $K=1$), and put $\lambda_0=0$ and
+$\lambda_K=\lambda_{\max}$. Let $1\le i\le K$, and let $\mu$ be the midpoint
+of $(\lambda_{i-1},\lambda_i)$. By Step~1, $\mu\in I_{E,s}$ for some pair
+$(E,s)$. This interval contains all of $(\lambda_{i-1},\lambda_i)$: if a
+point $\tilde\mu$ of $(\lambda_{i-1},\lambda_i)$ were not in $I_{E,s}$, the
+interval $I_{E,s}$ would have an end point between $\mu$ and $\tilde\mu$,
+hence strictly between $\lambda_{i-1}$ and $\lambda_i$, where there is none.
+So $\lambda_i$ is a limit of points of $I_{E,s}$ and, by Step~2,
+$\lambda_i\in I_{E,s}$. If $i\ge2$, then $\lambda_{i-1}>0$ is also a limit of
+points of $I_{E,s}$, and $\lambda_{i-1}\in I_{E,s}$ by Step~2. Therefore
+$\lambda\mapsto x(\lambda)$ is affine on $(0,\lambda_1]$ if $i=1$ and on
+$[\lambda_{i-1},\lambda_i]$ if $i\ge2$.
+
+\emph{Step 4: continuity.} For $\lambda\ge\lambda_{\max}$,
+$x(\lambda)=0$ (\cref{models:prop:lambda-max}(i)). So
+$\lambda\mapsto x(\lambda)$ is affine, hence continuous, on each of the
+intervals $(0,\lambda_1]$, $[\lambda_1,\lambda_2]$, \dots,
+$[\lambda_{K-1},\lambda_K]$, $[\lambda_K,+\infty)$. Two consecutive
+intervals share an end point, at which the limits from the left and from
+the right are both the value of the function; therefore
+$\lambda\mapsto x(\lambda)$ is continuous on $(0,+\infty)$.
+\end{proof}
+
 \begin{example*}[Least squares, ridge and lasso for orthonormal
 features]
 \pagelabel{models:ex:orthonormal}
@@ -1125,7 +1278,6 @@ $\frac1{1+\lambda}$ and gives a $0$ only where $c_j=0$ already; the
 lasso subtracts the same amount $\lambda$ from the absolute value of
 every coefficient with $\abs{c_j}>\lambda$ and sets the others to $0$.
 \end{example*}
-
 
 % =====================================================================
 \section{Safe screening}
@@ -1259,33 +1411,50 @@ $\abs{\inner{A_j}{y^{(k)}}}+\norm{A_j}\sqrt{2G_k}\to
 are the terms of the sequence for all large $k$.
 \end{proof}
 
-\begin{pitfall}[Two rules that are not safe]
-\pagelabel{models:pit:unsafe}
-\emph{The correlation with the response.} For orthonormal features,
-$x_j=0$ exactly when $\abs{\inner{A_j}b}\le\lambda$
-(\cref{models:prop:path}(i)). For general features this test is wrong.
-Take $A_1=(1,0)$, $A_2=(1,1)$ as before, but $b=(0,3)$ and
-$\lambda=\frac12$. Then $\inner{A_1}b=0$: the first feature is
-orthogonal to the response. Yet the solution is
-$x_\star=(-\frac32,2)$: indeed
-$b-Ax_\star=(0,3)-(\frac12,2)=(-\frac12,1)$, with the correlations
-$\inner{A_1}{b-Ax_\star}=-\frac12=\lambda\,\sign(-\frac32)$ and
-$\inner{A_2}{b-Ax_\star}=\frac12=\lambda\,\sign(2)$, and the solution
-is unique because $\rank A=2$. A feature can be needed to correct what
-another feature does, without being correlated with the response.
+\bookroom{16\baselineskip}
+\begin{example*}[The rule on a line]
+\pagelabel{models:ex:screening-line}
+Take $N=n=1$, $A=(1)$, $b=2$, $\lambda=3$ and $x=\frac12$. The residual
+$\frac32$ is at most $\lambda$, so $y=\frac32$, and
+\[
+  F(x)=\tfrac12\cdot\tfrac94+\tfrac32=\tfrac{21}8,\qquad
+  D(y)=3-\tfrac98=\tfrac{15}8,\qquad G=\tfrac34,\qquad
+  \sqrt{2G}=\sqrt{\tfrac32}\approx1.225 .
+\]
+By part~(i), $y_\star$ is in the interval
+$[y-\sqrt{2G},\,y+\sqrt{2G}]\approx[0.275,\,2.725]$, drawn in green, which
+lies strictly between $-\lambda$ and $\lambda$. Wherever $y_\star$ is in it,
+$\abs{\inner{A_1}{y_\star}}=\abs{y_\star}<\lambda$, and the coefficient is
+$0$. The test of part~(ii) says this in one line:
+$\frac32+1.225=2.725<3$. (In fact $y_\star=2$.)
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+  \draw[->, black!60] (-3.4,0) -- (3.6,0);
+  \draw[bookdef, line width=2.4pt] (0.275,0) -- (2.725,0);
+  \foreach \t in {0.275,2.725} \draw[bookdef, thick]
+    (\t,-0.09) -- (\t,0.09);
+  \foreach \t/\l in {-3/{-\lambda=-3},3/{\lambda=3}}
+    \draw[bookaccent, thick] (\t,-0.16) -- (\t,0.16)
+    node[above, font=\scriptsize] {$\l$};
+  \draw[black!60] (0,-0.06) -- (0,0.06) node[above, font=\scriptsize] {$0$};
+  \fill[bookdef] (1.5,0) circle (1.4pt) node[font=\scriptsize, below=3pt]
+    {$y$};
+  \fill[bookpitfall] (2,0) circle (1.4pt) node[font=\scriptsize, below=3pt]
+    {$y_\star$};
+  \draw[<->, black!70] (0.275,0.24) -- (1.5,0.24) node[midway, above,
+    font=\scriptsize] {$\sqrt{2G}$};
+\end{tikzpicture}
+\end{center}
+From $x=1$ the rule does not decide: $y=1$, $F(x)=\frac72$,
+$D(y)=\frac32$, $G=2$, and the test reads $1+2<3$, which is false.
 
-\emph{A point that is not dual feasible.} In
-\cref{models:thm:screening} the point $y$ must be in $Y_\lambda$.
-With the same data, take $x=0$ and the residual $y=b$ without the
-factor $\theta$: $\norm{A\tp b}_\infty=3>\frac12$, so $b\notin
-Y_\lambda$. The ``gap'' is $F(0)-D(b)=\frac92-(9-\frac92)=0$, the
-``radius'' is $0$, and the test $\abs{\inner{A_1}b}+0=0<\frac12$
-would eliminate the feature $1$, whose coefficient is $-\frac32$. With
-the feasible point of part~(iv), $\theta=\frac16$, $y=(0,\frac12)$,
-$D(y)=\frac32-\frac18=\frac{11}8$, $G=\frac92-\frac{11}8=\frac{25}8$
-and $\sqrt{2G}=\frac52$: the test reads $0+\frac52<\frac12$, which is
-false, and nothing is eliminated.
-\end{pitfall}
+In general, by the Cauchy--Schwarz inequality,
+$\abs{\inner{A_j}y}+\norm{A_j}\sqrt{2G}$ is the largest value of
+$\abs{\inner{A_j}u}$ for $u$ in the closed ball of centre $y$ and radius
+$\sqrt{2G}$; when $A_j\ne0$ it is attained at one of the two points
+$u=y\pm\sqrt{2G}\,A_j/\norm{A_j}$. So the test asks that the whole ball lie
+strictly between the two hyperplanes $\inner{A_j}u=\pm\lambda$.
+\end{example*}
 
 \bookroom{0.72\textheight}
 \begin{example}[The rule by hand]
@@ -1379,6 +1548,35 @@ side $y_1+y_2=2$: the feature $2$ is kept.}
 \label{models:fig:screening}
 \end{figure}
 
+\begin{pitfall}[Two rules that are not safe]
+\pagelabel{models:pit:unsafe}
+\emph{The correlation with the response.} For orthonormal features,
+$x_j=0$ exactly when $\abs{\inner{A_j}b}\le\lambda$
+(\cref{models:prop:path}(i)). For general features this test is wrong.
+Take $A_1=(1,0)$, $A_2=(1,1)$ as in \cref{models:ex:screening-hand}, but
+$b=(0,3)$ and
+$\lambda=\frac12$. Then $\inner{A_1}b=0$: the first feature is
+orthogonal to the response. Yet the solution is
+$x_\star=(-\frac32,2)$: indeed
+$b-Ax_\star=(0,3)-(\frac12,2)=(-\frac12,1)$, with the correlations
+$\inner{A_1}{b-Ax_\star}=-\frac12=\lambda\,\sign(-\frac32)$ and
+$\inner{A_2}{b-Ax_\star}=\frac12=\lambda\,\sign(2)$, and the solution
+is unique because $\rank A=2$. A feature can be needed to correct what
+another feature does, without being correlated with the response.
+
+\emph{A point that is not dual feasible.} In
+\cref{models:thm:screening} the point $y$ must be in $Y_\lambda$.
+With the same data, take $x=0$ and the residual $y=b$ without the
+factor $\theta$: $\norm{A\tp b}_\infty=3>\frac12$, so $b\notin
+Y_\lambda$. The ``gap'' is $F(0)-D(b)=\frac92-(9-\frac92)=0$, the
+``radius'' is $0$, and the test $\abs{\inner{A_1}b}+0=0<\frac12$
+would eliminate the feature $1$, whose coefficient is $-\frac32$. With
+the feasible point of part~(iv), $\theta=\frac16$, $y=(0,\frac12)$,
+$D(y)=\frac32-\frac18=\frac{11}8$, $G=\frac92-\frac{11}8=\frac{25}8$
+and $\sqrt{2G}=\frac52$: the test reads $0+\frac52<\frac12$, which is
+false, and nothing is eliminated.
+\end{pitfall}
+
 \begin{pitfall}[Rounding errors: a computed gap of $0$ proves nothing]
 \pagelabel{models:pit:rounding}
 \Cref{models:thm:screening} is a statement about real numbers. A
@@ -1421,20 +1619,23 @@ than the rounding errors made on $F(x)$ and $D(y)$, as long as these
 are not far above $10^{-16}\abs{F(x)}$ and $10^{-16}\abs{D(y)}$. In the example
 the radius
 becomes $\modelsRoundRadiusSafe$ and the feature is kept. This is a
-precaution, not a theorem: the script checks it on $\modelsRoundTests$
+precaution, not a theorem. It has been tried on $\modelsRoundTests$
 random lassos, at their solutions and at points whose distance to the
-solution is of an order between $10^{-16}$ and $10^{-7}$, where it never
-eliminates a feature of the support. In the run of
+solution is of an order between $10^{-16}$ and $10^{-7}$: it never
+eliminated a feature of the support. In the run of
 p.~\pageref{models:ex:run} the gap stays above $\modelsRunGapMin$, far from
 this regime.
 \end{pitfall}
 
 \begin{example*}[A run: FISTA, the duality gap and the safe rule]
 \pagelabel{models:ex:run}
-The script builds a lasso with $N=\modelsRunN$ observations and
-$n=\modelsRunDim$ features: the entries of $A$ are independent
-standard Gaussian numbers, $b$ is a combination of five columns plus a
-small noise, $\lambda_{\max}\approx\modelsRunLamMax$ and
+Take a lasso with $N=\modelsRunN$ observations and
+$n=\modelsRunDim$ features, whose data are drawn at random: the entries of
+$A$ are independent
+standard Gaussian numbers, and $b$ is a combination of five columns, with
+coefficients between $1$ and $3$ in absolute value, plus a noise whose
+coordinates are independent Gaussian numbers of standard deviation $0.1$. Here
+$\lambda_{\max}\approx\modelsRunLamMax$ and
 $\lambda=0.2\,\lambda_{\max}\approx\modelsRunLam$. The reference
 solution $x_\star$ is certified by the conditions of
 \cref{models:thm:lasso-optimality}(ii), which are checked for each of
@@ -1449,16 +1650,21 @@ $x\mapsto S_{\eta\lambda}\bigl(x+\eta A\tp(b-Ax)\bigr)$ of
 extrapolated from the last two iterates. It is run from $x^{(0)}=0$ with
 $L=\lambda_{\max}(A\tp A)\approx\modelsRunL$; here
 $\norm{x^{(0)}-x_\star}^2\approx\modelsRunRsq$. At each iteration $k$
-the script forms the dual feasible point $y^{(k)}=y(x^{(k)})$ of
-\cref{models:thm:screening}(iv), the gap $G_k$, and counts the
+one computes the dual feasible point $y^{(k)}=y(x^{(k)})$ of
+\cref{models:thm:screening}(iv), the gap $G_k$ of the pair
+$(x^{(k)},y^{(k)})$, and the number of
 features that do \emph{not} satisfy the inequality of
-\cref{models:thm:screening}(ii). The error $F(x^{(k)})-\min F$ is
+\cref{models:thm:screening}(ii).
+
+The error $F(x^{(k)})-\min F$ is
 $\modelsRunErrTen$ at $k=10$ and $\modelsRunErrHundred$ at $k=100$,
 below the bound $\frac{2L\norm{x^{(0)}-x_\star}^2}{(k+1)^2}$ of
 \cref{proximal:thm:fista}, which is $\modelsRunBoundHundred$ at
 $k=100$; the gap, which is computed without knowing $x_\star$, is
 $\modelsRunGapTen$ and $\modelsRunGapHundred$
-(\cref{models:fig:run}, left). The number of features that the rule
+(\cref{models:fig:run}, left).
+
+The number of features that the rule
 keeps is $\modelsRunKeptTen$ at $k=10$, $\modelsRunKeptThirty$ at
 $k=30$ and $\modelsRunKeptHundred$ at $k=100$. The gap of FISTA is not
 monotone, so this number goes up again at some iterations; from
@@ -1469,14 +1675,14 @@ feature outside the support (\cref{models:fig:run}, right).
 $x^{(k)}\to x_\star$: the values $F(x^{(k)})$ tend to $\min F$, so the
 sequence $(x^{(k)})$ is bounded ($F$ is coercive), and the limit of every
 convergent subsequence is a minimizer of the continuous function $F$, that
-is, $x_\star$. At no iteration does the rule eliminate a feature of the
-support (the script checks this).
+is, $x_\star$. At no iteration of the run does the rule eliminate a feature
+of the support.
 
 After the elimination the problem has $\modelsRunKeptHundred$ columns
 instead of $\modelsRunDim$, and its constant $L$ is
 $\modelsRunLReduced$ instead of $\modelsRunL$: the steps $\frac1L$ are
-almost seven times longer. The script solves this reduced problem and
-finds the non-zero coordinates of $x_\star$ again, as
+almost seven times longer. Solving this reduced problem gives
+the non-zero coordinates of $x_\star$ again, as
 \cref{models:thm:screening}(iii) says. As a last check with a method
 of another family, ADMM in the form of \cref{splitting:ex:lasso}, which
 alternates the solution of a linear system with the matrix
@@ -1796,28 +2002,60 @@ impossible. Hence $Ah=0$ and $\tilde x\in x_\star+\Ker A$. Finally
 $\Ker A=\{0\}$ if and only if $\rank A=n$.
 \end{proof}
 
-\begin{remark}[Penalties]
+For separable data, and more generally for weakly separable data, $J$ has no
+minimizer. A common way to avoid this is to add a penalty to $J$.
+
+\bookroom{14\baselineskip}
+\begin{proposition}[Logistic regression with a penalty]
 \label{models:rem:logistic-penalty}
-Adding $\frac\lambda2\norm x^2$ with $\lambda>0$ to $J$ gives a
-$\lambda$-strongly convex continuous function, which has exactly one
-minimizer whatever the data (\cref{functions:thm:strong-min}); this
-is a common way to avoid the absence of a minimizer for separable
-data. Adding $\lambda\norm x_1$ instead gives a coercive function
-($J\ge0$, so the sum is at least $\lambda\norm x$ by
-\eqref{models:eq:holder}), which has a minimizer by
-\cref{functions:thm:existence}. As in Step~2 of the proof of
-\cref{models:thm:lasso-optimality}, the sum rule gives the
-subdifferential $\{\nabla J(x)\}+\lambda\,\subd\norm\cdot_1(x)$ for
-this sum. By Fermat's rule, $x$ is a minimizer if and only if
-$-\frac1\lambda\nabla J(x)\in\subd\norm\cdot_1(x)$; by
-\cref{subgradients:ex:l1}, this means that, for every $j$, the partial
-derivative $\partial_jJ(x)$ equals $-\lambda\,\sign(x_j)$ when
-$x_j\ne0$ and lies in $[-\lambda,\lambda]$ when $x_j=0$. As for the
-lasso, $x_j=0$ is compatible with a whole interval of values of
-$\partial_jJ(x)$, which is why solutions can be sparse; and the proximal
-gradient method of \cref{proximal:def:proximal-gradient} applies with
-the soft-thresholding as proximal step.
-\end{remark}
+Let $J$ be the function of \cref{models:def:logistic}, for any data
+$a_i\in\R^n$, $b_i\in\{-1,1\}$, and let $\lambda>0$.
+\begin{enumerate}
+  \item The function $x\mapsto J(x)+\frac\lambda2\norm x^2$ has exactly one
+        minimizer.
+  \item The function $x\mapsto J(x)+\lambda\norm x_1$ has at least one
+        minimizer. A point $x\in\R^n$ is a minimizer if and only if, for
+        every $j=1,\dots,n$, the partial derivative $\partial_jJ(x)$
+        satisfies
+        \[
+          \partial_jJ(x)=-\lambda\,\sign(x_j)\quad\text{if }x_j\ne0,
+          \qquad
+          \abs{\partial_jJ(x)}\le\lambda\quad\text{if }x_j=0 .
+        \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: (i).} Let $f(x)=J(x)+\frac\lambda2\norm x^2$. The function
+$f-\frac\lambda2\norm\cdot^2=J$ is convex
+(\cref{models:thm:logistic}(i)); therefore, by \cref{functions:prop:strong},
+$f$ is $\lambda$-strongly convex. It is finite and continuous, hence proper
+and closed; therefore, by \cref{functions:thm:strong-min}, $f$ has exactly
+one minimizer.
+
+\emph{Step 2: (ii), existence.} Let $h(x)=\lambda\norm x_1$. The function
+$J+h$ is finite and continuous, hence proper and closed. Since $J\ge0$ and
+by \eqref{models:eq:holder}, $J(x)+h(x)\ge\lambda\norm x_1\ge\lambda\norm x$,
+which tends to $+\infty$ as $\norm x\to\infty$: $J+h$ is coercive. Therefore,
+by \cref{functions:thm:existence}, $J+h$ has a minimizer.
+
+\emph{Step 3: (ii), the condition.} The functions $J$ and $h$ are convex and
+finite on $\R^n$, and $J$ is differentiable. As in Step~2 of the proof of
+\cref{models:thm:lasso-optimality}, the sum rule
+(\cref{subgradients:thm:sum}(ii)) gives
+$\subd(J+h)(x)=\{\nabla J(x)\}+\lambda\,\subd\norm\cdot_1(x)$. By
+\cref{subgradients:prop:optimality}, $x$ is a minimizer if and only if
+$0\in\subd(J+h)(x)$, that is, if and only if
+$-\frac1\lambda\nabla J(x)\in\subd\norm\cdot_1(x)$. By
+\cref{subgradients:ex:l1}, this means that, for every $j$,
+$-\frac1\lambda\partial_jJ(x)$ equals $\sign(x_j)$ when $x_j\ne0$ and lies in
+$[-1,1]$ when $x_j=0$. Multiplying by $-\lambda$ gives the statement.
+\end{proof}
+
+As for the lasso, $x_j=0$ is compatible with a whole interval of values of
+$\partial_jJ(x)$, which is why the minimizers in (ii) can be sparse; and the
+proximal gradient method of \cref{proximal:def:proximal-gradient} applies,
+with the soft-thresholding as proximal step.
 
 \bookroom{0.6\textheight}
 \begin{example}[Three data sets on the line]
@@ -1951,12 +2189,12 @@ separable data (\cref{models:thm:logistic}(iv)).
 \begin{example*}[A run: the gradient method with and without a
 minimizer]
 \pagelabel{models:ex:logistic-run}
-The script draws points in the plane with independent standard Gaussian
-coordinates, keeps $N=\modelsLogN$ of them that are at a distance
+Points of the plane are drawn at random, with independent standard Gaussian
+coordinates; $N=\modelsLogN$ of them are kept, all at a distance
 larger than $0.15$ from the line $\{a:\inner ad=0\}$, for a fixed unit
-vector $d$, and labels them by the sign of $\inner{a_i}d$: these data
+vector $d$, and each is labelled by the sign of $\inner{a_i}d$: these data
 are separable. A second data set has the same points, with
-$\modelsLogFlipped$ labels changed; the script checks that these data
+$\modelsLogFlipped$ labels changed, and a computation shows that these data
 are not weakly separable. For both, $A$ is the same and
 $L=\frac1{4N}\lambda_{\max}(A\tp A)\approx\modelsLogL$. The gradient
 method (\cref{descent:def:gradient-method}),
@@ -2110,6 +2348,41 @@ convex hulls of the two classes are disjoint: this is
 points with the label $-1$, $Y$ the set of the points with the label
 $1$, and the pair written $(a,\beta)$ there is our pair $(x,-\beta)$.
 
+\bookroom{15\baselineskip}
+\begin{example*}[Two thresholds on a line]
+\pagelabel{models:ex:threshold}
+Take $n=1$, the points $0$ and $1$ with the label $-1$, and the points $3$
+and $4$ with the label $1$. A hyperplane of $\R$ is a single point, the
+threshold $-\frac\beta x$. The pair $x=1$, $\beta=-\frac52$ has the threshold
+$\frac52$; the four numbers $b_i(xa_i+\beta)$ are
+$\frac52,\frac32,\frac12,\frac32$, and the margin is $\frac12$, the distance
+from the threshold to the point $3$. The pair $x=1$, $\beta=-2$ has the
+threshold $2$, the numbers $2,1,1,2$ and the margin $1$. No threshold has a
+larger margin: it lies between $1$ and $3$, and one of these two points is at
+a distance at most $1$ from it. The best threshold is halfway between
+the two nearest points of opposite labels, and the points $0$ and $4$ play no
+role. The pair $x=2$, $\beta=-4$ has the same threshold $2$ and the same
+margin $\frac22=1$.
+\begin{center}
+\begin{tikzpicture}[scale=1.7]
+  \fill[bookpitfall!12] (1,-0.14) rectangle (3,0.14);
+  \draw[->, black!60] (-0.7,0) -- (4.8,0) node[right, font=\small] {$a$};
+  \draw[bookpitfall, thick] (2,-0.24) -- (2,0.24)
+    node[above, font=\scriptsize] {$2$};
+  \draw[black!60, thick, dashed] (2.5,-0.24) -- (2.5,0.24)
+    node[above, font=\scriptsize] {$\frac52$};
+  \foreach \t in {0,1} {\fill[bookdef] (\t-0.045,-0.045) rectangle
+    (\t+0.045,0.045); \node[font=\scriptsize, below=4pt] at (\t,0) {$\t$};}
+  \foreach \t in {3,4} {\fill[bookaccent] (\t,0) circle (1.3pt);
+    \node[font=\scriptsize, below=4pt] at (\t,0) {$\t$};}
+  \draw[<->, bookpitfall] (1,-0.42) -- (2,-0.42) node[midway, below,
+    font=\scriptsize] {$1$};
+  \draw[<->, bookpitfall] (2,-0.42) -- (3,-0.42) node[midway, below,
+    font=\scriptsize] {$1$};
+\end{tikzpicture}
+\end{center}
+\end{example*}
+
 \bookroom{0.5\textheight}
 \begin{example*}[Four points and two separating lines]
 \pagelabel{models:ex:four}
@@ -2137,8 +2410,10 @@ no pair does better.
   \clip (-1.25,-1.2) rectangle (3.7,2.8);
   \fill[bookpitfall!12] (-1.3,1.65) -- (4.0,-1.0) -- (4.0,-1.5)
     -- (-1.3,1.15) -- cycle;
-  \draw[gray!60, ->] (-1.2,0) -- (3.6,0);
-  \draw[gray!60, ->] (0,-1.15) -- (0,2.7);
+  \draw[gray!60, ->] (-1.2,0) -- (3.6,0)
+    node[black!60, font=\small, above left=-1pt] {$a_{(1)}$};
+  \draw[gray!60, ->] (0,-1.15) -- (0,2.7)
+    node[black!60, font=\small, below right=-1pt] {$a_{(2)}$};
   \draw[bookpitfall, thick] (-1.3,1.4) -- (4.0,-1.25);
   \draw[bookpitfall, dashed] (-1.3,1.65) -- (4.0,-1.0);
   \draw[bookpitfall, dashed] (-1.3,1.15) -- (4.0,-1.5);
@@ -2158,8 +2433,10 @@ no pair does better.
   \clip (-1.25,-1.2) rectangle (3.7,2.8);
   \fill[bookpitfall!12] (-1.3,3.3) -- (3.3,-1.3) -- (1.3,-1.3)
     -- (-1.3,1.3) -- cycle;
-  \draw[gray!60, ->] (-1.2,0) -- (3.6,0);
-  \draw[gray!60, ->] (0,-1.15) -- (0,2.7);
+  \draw[gray!60, ->] (-1.2,0) -- (3.6,0)
+    node[black!60, font=\small, above left=-1pt] {$a_{(1)}$};
+  \draw[gray!60, ->] (0,-1.15) -- (0,2.7)
+    node[black!60, font=\small, below right=-1pt] {$a_{(2)}$};
   \draw[bookpitfall, thick] (-1.3,2.3) -- (2.3,-1.3);
   \draw[bookpitfall, dashed] (-1.3,3.3) -- (3.3,-1.3);
   \draw[bookpitfall, dashed] (-1.3,1.3) -- (1.3,-1.3);
@@ -2289,7 +2566,9 @@ feasible pair with $x=0$ would satisfy $\beta\ge1$ and $-\beta\ge1$.
 \emph{Step 2: $x_\star$ is unique.} Let $(x,\beta)$ and
 $(\tilde x,\tilde\beta)$ be two solutions, with the common cost
 $p_\star=\frac12\norm x^2=\frac12\norm{\tilde x}^2$. Their midpoint is
-feasible, because the constraints are affine, and
+feasible, because the constraints are affine, and by the parallelogram
+identity $\norm{x+\tilde x}^2+\norm{x-\tilde x}^2
+=2\norm x^2+2\norm{\tilde x}^2$, divided by $8$,
 \[
   \tfrac12\Bigl\|\frac{x+\tilde x}2\Bigr\|^2
   =\tfrac14\norm x^2+\tfrac14\norm{\tilde x}^2
@@ -2454,7 +2733,7 @@ $\frac12,0,0,0$ and $\Psi=\frac52+\frac C2$, the cost found after
 convex problems in the sense of \cref{lagrangian:def:problem}, with a
 quadratic cost and affine constraints, one for each data point. Their
 Lagrangian duals have one multiplier per data point, and three
-features: the dual is a concave quadratic problem with very simple
+useful properties: the dual is a concave quadratic problem with very simple
 constraints; the solution $x_\star$ is a combination of the data
 points whose coefficients are the multipliers; and the data enter the
 dual only through the inner products $\inner{a_i}{a_j}$. The
@@ -2823,7 +3102,30 @@ $\alpha=(\frac32,\frac32,0,1,2)$. The conditions of
 \end{itemize}
 So $(x,\beta)$ is a solution, with the slacks $\xi=(0,0,0,0,2)$ and
 the value $\frac12\cdot2+2\cdot2=5$; the dual value is
-$W(\alpha)=6-\frac12\cdot2=5$ as well. The hyperplane is the one of
+$W(\alpha)=6-\frac12\cdot2=5$ as well. The three implications say that each
+pair $(t_i,\alpha_i)$ lies on the broken line drawn here for $C=2$, with the
+five pairs of this example:
+\begin{center}
+\begin{tikzpicture}[xscale=1.15, yscale=0.85]
+  \draw[->, black!60] (-2.4,0) -- (4.9,0) node[right, font=\small]
+    {$t_i$};
+  \draw[->, black!60] (0,-0.1) -- (0,2.75) node[right, font=\small]
+    {$\alpha_i$};
+  \draw[bookaccent, very thick] (-2.3,2) -- (1,2) -- (1,0) -- (4.7,0);
+  \foreach \t in {-1,1,4} \draw[black!60] (\t,0.07) -- (\t,-0.07)
+    node[below, font=\scriptsize] {$\t$};
+  \node[font=\scriptsize, anchor=south east] at (0,2) {$C=2$};
+  \fill (-1,2) circle[x radius=0.055, y radius=0.074]
+    (1,1.5) circle[x radius=0.055, y radius=0.074]
+    (1,1) circle[x radius=0.055, y radius=0.074]
+    (4,0) circle[x radius=0.055, y radius=0.074];
+  \node[font=\scriptsize, anchor=south] at (-1,2.05) {$a_5$};
+  \node[font=\scriptsize, anchor=west] at (1.06,1.5) {$a_1$, $a_2$};
+  \node[font=\scriptsize, anchor=west] at (1.06,1) {$a_4$};
+  \node[font=\scriptsize, anchor=south] at (4,0.05) {$a_3$};
+\end{tikzpicture}
+\end{center}
+The hyperplane is the one of
 \cref{models:ex:hard-hand}: the mislabelled point $a_5$ is on the
 wrong side, at the price $C\xi_5=4$, and its multiplier is at the
 bound $C$ (\cref{models:fig:soft}, left). The support vectors are
@@ -2838,8 +3140,10 @@ $0<\alpha_1<C$ gives the same offset for the four remaining points.
   \clip (-1.25,-1.2) rectangle (3.7,3.0);
   \fill[bookpitfall!12] (-1.3,3.3) -- (3.3,-1.3) -- (1.3,-1.3)
     -- (-1.3,1.3) -- cycle;
-  \draw[gray!60, ->] (-1.2,0) -- (3.6,0);
-  \draw[gray!60, ->] (0,-1.15) -- (0,2.9);
+  \draw[gray!60, ->] (-1.2,0) -- (3.6,0)
+    node[black!60, font=\small, above left=-1pt] {$a_{(1)}$};
+  \draw[gray!60, ->] (0,-1.15) -- (0,2.9)
+    node[black!60, font=\small, below left=-1pt] {$a_{(2)}$};
   \draw[bookpitfall, thick] (-1.3,2.3) -- (2.3,-1.3);
   \draw[bookpitfall, dashed] (-1.3,3.3) -- (3.3,-1.3);
   \draw[bookpitfall, dashed] (-1.3,1.3) -- (1.3,-1.3);
@@ -2864,8 +3168,10 @@ $0<\alpha_1<C$ gives the same offset for the four remaining points.
     -- (-1.3,0.3) -- cycle;
   \fill[gray!35] (-1.3,3.3) -- (3.3,-1.3) -- (1.3,-1.3)
     -- (-1.3,1.3) -- cycle;
-  \draw[gray!60, ->] (-1.2,0) -- (3.6,0);
-  \draw[gray!60, ->] (0,-1.15) -- (0,2.9);
+  \draw[gray!60, ->] (-1.2,0) -- (3.6,0)
+    node[black!60, font=\small, above left=-1pt] {$a_{(1)}$};
+  \draw[gray!60, ->] (0,-1.15) -- (0,2.9)
+    node[black!60, font=\small, below left=-1pt] {$a_{(2)}$};
   \draw[bookpitfall, thick] (-1.3,2.3) -- (2.3,-1.3);
   \draw[bookpitfall, dashed] (-1.3,4.3) -- (4.3,-1.3);
   \draw[bookpitfall, dashed] (-1.3,0.3) -- (0.3,-1.3);
@@ -2939,7 +3245,7 @@ multiplier is $0$, they are those of $[-\frac34,\frac34]$.
 problem remains valid, not that no other one appears.
 \end{pitfall}
 
-\bookroom{0.5\textheight}
+\bookroom{0.48\textheight}
 \begin{example*}[Deleting a support vector changes the solution]
 \pagelabel{models:ex:delete}
 Parts~(iii) and~(iv) of \cref{models:thm:support-vectors} allow the
@@ -2959,27 +3265,21 @@ with the cost $\frac12$: it is the solution
 (\cref{models:prop:max-margin}(i)). The hyperplane has turned
 from the line $a_{(1)}+a_{(2)}=1$ to the line $a_{(2)}=1$, and the
 margin has grown from $\frac1{\sqrt2}$ to $1$
-(\cref{models:fig:delete}). The vector $\alpha=(\frac12,0,\frac12)$ of
-multipliers of $a_2,a_3,a_4$ is a solution of the dual: it is
-feasible, since $\frac12+0-\frac12=0$, and
-$W(\alpha)=1-\frac12\norm{\frac12a_2}^2=1-\frac12=\frac12$ is the
-value of the primal problem, so $\alpha$ is optimal by weak duality
-(\cref{models:thm:svm-dual}(iii)). The point $a_3$ is on its margin
-hyperplane, $\inner{a_3}x+\beta=1$, and yet its multiplier is $0$:
-the implication ``$\alpha_i>0$ implies $t_i=1$'' of
-\cref{models:thm:support-vectors}(iv) cannot be reversed.
+(\cref{models:fig:delete}).
 \end{example*}
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=1.2]
-  \clip (-1.25,-1.0) rectangle (3.9,2.75);
-  \fill[bookpitfall!12] (-1.3,0) rectangle (4.0,2);
-  \draw[gray!60, ->] (0,-0.95) -- (0,2.7);
+\begin{tikzpicture}[scale=1.0]
+  \clip (-1.25,-0.62) rectangle (4.2,2.72);
+  \fill[bookpitfall!12] (-1.3,0) rectangle (4.2,2);
+  \draw[gray!60, ->] (0,-0.95) -- (0,2.7)
+    node[black!60, font=\small, below left=-1pt] {$a_{(2)}$};
+  \node[black!60, font=\small, above left=-1pt] at (3.85,0) {$a_{(1)}$};
   \draw[gray, thin, dashed] (-1.2,2.2) -- (2.0,-1.0);
-  \draw[bookpitfall, thick] (-1.3,1) -- (4.0,1);
-  \draw[bookpitfall, dashed] (-1.3,2) -- (4.0,2);
-  \draw[bookpitfall, dashed] (-1.3,0) -- (4.0,0);
+  \draw[bookpitfall, thick] (-1.3,1) -- (4.2,1);
+  \draw[bookpitfall, dashed] (-1.3,2) -- (4.2,2);
+  \draw[bookpitfall, dashed] (-1.3,0) -- (4.2,0);
   \draw[gray] (2,0) circle (1.7pt);
   \fill[bookaccent] (0,2) circle (1.7pt) (3,2) circle (1.7pt);
   \fill[bookdef] (-0.07,-0.07) rectangle (0.07,0.07);
@@ -2999,10 +3299,23 @@ circle), the solution of the hard-margin problem for $a_2$, $a_3$
 $a_{(2)}=1$, with the margin hyperplanes $a_{(2)}=2$ and $a_{(2)}=0$
 (dashed red, bordering the pink band); the dashed grey line is the
 solution with $a_1$. The circled points $a_2$ and $a_4$ are the
-support vectors of $\alpha=(\frac12,0,\frac12)$; the point $a_3$ is on
-a margin hyperplane with the multiplier $0$.}
+support vectors.}
 \label{models:fig:delete}
 \end{figure}
+
+\begin{example*}[On a margin hyperplane with the multiplier $0$]
+\pagelabel{models:ex:zero-multiplier}
+In the hard-margin problem for $a_2$, $a_3$, $a_4$ just solved, with
+$x=(0,1)$ and $\beta=-1$, the vector $\alpha=(\frac12,0,\frac12)$ of
+multipliers of $a_2,a_3,a_4$ is a solution of the dual: it is
+feasible, since $\frac12+0-\frac12=0$, and
+$W(\alpha)=1-\frac12\norm{\frac12a_2}^2=1-\frac12=\frac12$ is the
+value of the primal problem, so $\alpha$ is optimal by weak duality
+(\cref{models:thm:svm-dual}(iii)). The point $a_3$ is on its margin
+hyperplane, $\inner{a_3}x+\beta=1$, and yet its multiplier is $0$:
+the implication ``$\alpha_i>0$ implies $t_i=1$'' of
+\cref{models:thm:support-vectors}(iv) cannot be reversed.
+\end{example*}
 
 \begin{remark}[The multipliers need not be unique either]
 \label{models:rem:alpha}
@@ -3102,7 +3415,10 @@ $\frac12\norm{\hat x}^2=\frac2{\delta^2}$.
 feasible. The point $u_\star$ is a convex combination
 $\sum_{i:b_i=1}\pi_ia_i$ (\cref{sets:prop:hull-combinations}), so
 $\inner x{u_\star}+\beta=\sum_i\pi_i(\inner x{a_i}+\beta)\ge
-\sum_i\pi_i=1$; in the same way $\inner x{v_\star}+\beta\le-1$.
+\sum_i\pi_i=1$. The point $v_\star$ is a convex combination
+$\sum_{i:b_i=-1}\pi_ia_i$ of the points with the label $-1$, for which
+$\inner x{a_i}+\beta\le-1$, so
+$\inner x{v_\star}+\beta=\sum_i\pi_i(\inner x{a_i}+\beta)\le-1$.
 Subtracting, $\inner x{u_\star-v_\star}\ge2$, and by the
 Cauchy--Schwarz inequality $\norm x\,\delta\ge2$: every feasible pair
 has the cost $\frac12\norm x^2\ge\frac2{\delta^2}$. So
@@ -3115,7 +3431,7 @@ $\inner{\hat x}a+\hat\beta=0$, and $\hat x$ is a multiple of
 $u_\star-v_\star$.
 \end{proof}
 
-\bookroom{0.47\textheight}
+\bookroom{0.42\textheight}
 For the four points of \cref{models:ex:hard-hand}, $P$ is the triangle
 with the vertices $a_1,a_2,a_3$ and $Q=\{a_4\}=\{(0,0)\}$. The point of
 $P$ nearest to the origin is $u_\star=(1,1)$, on the side from $a_1$ to
@@ -3135,8 +3451,10 @@ $\alpha_1,\alpha_2$ divided by their sum, and
   \clip (-1.25,-1.2) rectangle (3.7,3.0);
   \fill[bookpitfall!12] (-1.3,3.3) -- (3.3,-1.3) -- (1.3,-1.3)
     -- (-1.3,1.3) -- cycle;
-  \draw[gray!60, ->] (-1.2,0) -- (3.6,0);
-  \draw[gray!60, ->] (0,-1.15) -- (0,2.9);
+  \draw[gray!60, ->] (-1.2,0) -- (3.6,0)
+    node[black!60, font=\small, above left=-1pt] {$a_{(1)}$};
+  \draw[gray!60, ->] (0,-1.15) -- (0,2.9)
+    node[black!60, font=\small, below right=-1pt] {$a_{(2)}$};
   \fill[bookaccent!18] (2,0) -- (0,2) -- (3,2) -- cycle;
   \draw[bookaccent] (2,0) -- (0,2) -- (3,2) -- cycle;
   \draw[bookpitfall, thick] (-1.3,2.3) -- (2.3,-1.3);
@@ -3169,6 +3487,7 @@ are those with a positive multiplier in \cref{models:ex:hard-dual}.}
 \label{models:fig:hard}
 \end{figure}
 
+\bookroom{0.3\textheight}
 \paragraph{Solving the dual by ADMM.}\pagelabel{models:par:admm}
 The dual \eqref{models:eq:soft-dual} is put in the form
 \eqref{splitting:eq:two-blocks} with two copies of the unknown:
@@ -3177,18 +3496,28 @@ $f(\alpha)=\frac12\norm{Z\tp\alpha}^2-\sum_i\alpha_i$ if
 $\sum_i\alpha_ib_i=0$ and $f(\alpha)=+\infty$ otherwise, and $h$ is the
 indicator function of the box $[0,C]^N$. In ADMM
 (\cref{splitting:def:admm}, with the multiplier $\nu$ and the
-parameter $\rho$), the step in $\alpha$ minimizes a strongly convex
-quadratic function on the hyperplane $\sum_i\alpha_ib_i=0$: by
-\cref{lagrangian:thm:kkt}(iii) its solution is given by the linear
+parameter $\rho$), the step in $\alpha$ minimizes
+\[
+  \tfrac12\norm{Z\tp\alpha}^2-\sum_{i=1}^N\alpha_i+\inner\nu\alpha
+  +\tfrac\rho2\norm{\alpha-u}^2
+  \qquad\text{subject to}\qquad\inner b\alpha=\sum_{i=1}^N\alpha_ib_i=0 .
+\]
+This function is quadratic and strongly convex, with the gradient
+$ZZ\tp\alpha-\mathbf 1+\nu+\rho(\alpha-u)$, where $\mathbf 1=(1,\dots,1)$.
+With a multiplier $\tau\in\R$ for the equality constraint,
+\cref{lagrangian:thm:kkt}(iii) says that the solution is given by the linear
 system
 \[
   (ZZ\tp+\rho I)\,\alpha+\tau b=\mathbf 1-\nu+\rho u,\qquad
   \inner b\alpha=0 ,
 \]
-in the unknowns $\alpha\in\R^N$ and $\tau\in\R$, where
-$\mathbf 1=(1,\dots,1)$; the matrix is the same at every iteration.
-The step in $u$ is the projection of $\alpha+\frac1\rho\nu$ on the
-box, which replaces each coordinate $t$ by $\min(\max(t,0),C)$. Then
+in the unknowns $\alpha\in\R^N$ and $\tau\in\R$; the matrix is the same at
+every iteration.
+The step in $u$ minimizes $-\inner\nu u+\frac\rho2\norm{\alpha-u}^2$ over the
+box $[0,C]^N$. Up to a constant, this function of $u$ is
+$\frac\rho2\norm{u-(\alpha+\frac1\rho\nu)}^2$: the solution is the projection
+of $\alpha+\frac1\rho\nu$ on the box, which replaces each
+coordinate $t$ by $\min(\max(t,0),C)$. Then
 $\nu$ is replaced by $\nu+\rho(\alpha-u)$. A
 quadratic problem in one block, a projection on a simple set in the
 other: this is the splitting announced in \cref{ch:splitting}.
@@ -3233,7 +3562,7 @@ $Z\tp u^{(k)}\to Z\tp\alpha=x_\star$.
 \bookroom{0.63\textheight}
 \begin{example*}[A run: forty points]
 \pagelabel{models:ex:svm-run}
-The script draws $N=\modelsSvmN$ points in the plane, twenty around
+Draw at random $N=\modelsSvmN$ points in the plane, twenty around
 $(0.9,0.6)$ with the label $1$ and twenty around $(-0.9,-0.6)$ with
 the label $-1$; the two clouds overlap, and the soft-margin problem is
 solved with $C=1$ through its dual, by the ADMM iteration of
@@ -3253,18 +3582,17 @@ multipliers, $\modelsSvmZero$ are $0$, $\modelsSvmFree$ are strictly
 between $0$ and $C$ (their points are on the margin hyperplanes, and
 any of them gives $\beta_\star$) and $\modelsSvmBound$ are equal to
 $C$ (points inside the margin or misclassified; $\modelsSvmErrors$ of
-them are misclassified). The script deletes the $\modelsSvmZero$
-points with $\alpha_i=0$, solves the problem again with the
-$\modelsSvmSupport$ remaining points, and finds the same $x_\star$ and
-$\beta_\star$,
-as \cref{models:thm:support-vectors}(iii) says.
+them are misclassified). When the $\modelsSvmZero$
+points with $\alpha_i=0$ are deleted and the problem is solved again with the
+$\modelsSvmSupport$ remaining points, the computation gives the same
+$x_\star$ and $\beta_\star$, as \cref{models:thm:support-vectors}(iii) says.
 \end{example*}
 
 \begin{figure}[H]
 \noindent
 \begin{tikzpicture}
 \begin{axis}[width=7.6cm, height=6.0cm, xmin=-3.6, xmax=3.6,
-    ymin=-3.3, ymax=3.3, 
+    ymin=-3.3, ymax=3.3, xlabel={$a_{(1)}$}, ylabel={$a_{(2)}$},
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[bookpitfall, thick] coordinates
     {(-3.6,\modelsSvmLineMidA) (3.6,\modelsSvmLineMidB)};
@@ -3344,6 +3672,45 @@ is a \emph{kernel}, and for many useful feature maps it has a simple
 formula that does not go through $\Phi$. In this section the letter $k$
 is always a kernel, a function of two points; no iteration is counted.
 
+\bookroom{17\baselineskip}
+\begin{example*}[Points of the line lifted to a parabola]
+\pagelabel{models:ex:parabola}
+On the line take the points $-2$ and $2$ with the label $1$, and $-1$ and $1$
+with the label $-1$. No threshold separates the two classes, because the
+points $-1$ and $1$ lie between $-2$ and $2$. Give each point $t$ the two
+features $\Phi(t)=(t,t^2)$: the points move to a parabola of the plane, at
+the heights $4$, $4$, $1$, $1$, and the horizontal line at the height
+$\frac52$ separates them. On the line this is the classifier
+$t\mapsto\sign(t^2-\frac52)$.
+\begin{center}
+\begin{tikzpicture}[xscale=1.05, yscale=0.44]
+  \fill[bookaccent!10] (-2.75,2.5) rectangle (2.75,4.9);
+  \draw[->, black!60] (-2.9,0) -- (3.1,0) node[right, font=\small] {$t$};
+  \draw[->, black!60] (0,0) -- (0,5.2) node[right, font=\small] {$t^2$};
+  \draw[black!50, domain=-2.2:2.2, samples=60] plot (\x,{\x*\x});
+  \draw[bookpitfall, thick] (-2.75,2.5) -- (2.75,2.5);
+  \node[bookpitfall, font=\scriptsize, anchor=west] at (2.8,2.5)
+    {height $\frac52$};
+  \foreach \t in {-2,2} {
+    \draw[bookaccent, densely dotted] (\t,0) -- (\t,4);
+    \fill[bookaccent] (\t,4) circle[x radius=0.07, y radius=0.167];
+    \draw[bookaccent, fill=white] (\t,0) circle[x radius=0.07,
+      y radius=0.167];
+    \node[font=\scriptsize, below=3pt] at (\t,0) {$\t$};}
+  \foreach \t in {-1,1} {
+    \draw[bookdef, densely dotted] (\t,0) -- (\t,1);
+    \fill[bookdef] (\t-0.065,0.845) rectangle (\t+0.065,1.155);
+    \draw[bookdef, fill=white] (\t-0.065,-0.155) rectangle (\t+0.065,0.155);
+    \node[font=\scriptsize, below=3pt] at (\t,0) {$\t$};}
+\end{tikzpicture}
+\end{center}
+The kernel of these features is
+$k(s,t)=\inner{\Phi(s)}{\Phi(t)}=st+s^2t^2$; for instance
+$k(2,1)=\inner{(2,4)}{(1,1)}=6=2+4$. The dual of the support vector machine
+for the lifted points needs the labels and the sixteen numbers $k(a_i,a_j)$,
+and nothing else.
+\end{example*}
+
 \paragraph{Kernels and their spaces.}\pagelabel{models:par:rkhs}
 The following notions and facts are those of \funcan{Chapter~9},
 where they are proved. Let $\mathcal X$ be a non-empty set.
@@ -3378,13 +3745,29 @@ where they are proved. Let $\mathcal X$ be a non-empty set.
         space, written $\mathcal H_k$, in which $k_t=k(t,\cdot)$.
 \end{itemize}
 The map $t\mapsto k_t$ is thus a feature map with values in
-$\mathcal H_k$: $k(s,t)=\inner{k_s}{k_t}$. For the linear kernel on
-$\R^n$, $\mathcal H_k$ is the space of the linear functions
-$f_x\colon a\mapsto\inner xa$, $x\in\R^n$, with the inner product
-$\inner{f_x}{f_{\tilde x}}=\inner x{\tilde x}$: in this space
+$\mathcal H_k$: $k(s,t)=\inner{k_s}{k_t}$. For the Gaussian kernel on $\R$
+with $\sigma=1$, $k_t$ is the bump $s\mapsto e^{-(s-t)^2/2}$ centred at $t$.
+
+\begin{example*}[The space of the linear kernel]
+\pagelabel{models:ex:linear-kernel}
+Take first $k(s,t)=st$ on $\R$. The function $k_t$ is $a\mapsto ta$: its
+graph is the line through the origin with the slope $t$. The space
+$\mathcal H_k$ is made of all the functions $f_x\colon a\mapsto xa$, $x\in\R$,
+with $\inner{f_x}{f_{\tilde x}}=x\tilde x$, so that the norm of $f_x$ is
+$\abs x$, the size of its slope. The reproducing property reads
+$f_x(t)=xt=\inner{f_x}{f_t}$.
+
+More generally, on $\R^n$, $\mathcal H_k$ is the space of the linear
+functions $f_x\colon a\mapsto\inner xa$, $x\in\R^n$, with the inner product
+$\inner{f_x}{f_{\tilde x}}=\inner x{\tilde x}$. Indeed this is a Hilbert space
+of functions of dimension $n$, a copy of $\R^n$, and in this space
 $f_x(t)=\inner xt=\inner{f_x}{f_t}$, which is the reproducing property
-with $k_t=f_t$ and $k(s,t)=f_s(t)=\inner st$, and by the uniqueness in
-the Moore--Aronszajn theorem this space is $\mathcal H_k$. For the
+with $k_t=f_t$ and $k(s,t)=f_s(t)=\inner st$; therefore, by the uniqueness in
+the Moore--Aronszajn theorem, this space is $\mathcal H_k$. The norm
+$\norm{f_x}_{\mathcal H_k}$ is $\norm x$.
+\end{example*}
+
+For the
 kernel $k(s,t)=(1+st)^2$ on $\R$ and the points $-1,0,1$, the Gram
 matrix has the entries $k(-1,-1)=k(1,1)=4$, $k(0,\cdot)=1$ and
 $k(-1,1)=0$.
@@ -3484,6 +3867,27 @@ $\norm{f_M}^2=c\tp Kc\approx\modelsRepNorm<1=\norm f^2$; in
 particular $f\ne f_M$, so $f$ is not in $M$. Any cost that looks at
 $f$ only through $f(0)$, $f(1)$ and penalizes $\norm f$ prefers $f_M$
 to $f$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=10.6cm, height=6.2cm, xmin=-3, xmax=5, ymin=-0.35,
+    ymax=1.15, xlabel={$t$}, xtick={-2,-1,0,1,2,3,4}, ytick={0,0.5,1},
+    domain=-3:5, samples=121,
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \draw[black!30] (axis cs:-3,0) -- (axis cs:5,0);
+  \addplot[bookaccent, thick] {exp(-(x-2)^2/2)};
+  \addplot[bookexample, very thick]
+    {\modelsRepCa*exp(-x^2/2)+\modelsRepCb*exp(-(x-1)^2/2)};
+  \addplot[only marks, mark=*, mark size=1.7pt] coordinates
+    {(0,\modelsRepVa) (1,\modelsRepQ)};
+  \node[bookaccent, font=\small, anchor=west] at (axis cs:2.6,0.9) {$f$};
+  \node[bookexample, font=\small, anchor=north east]
+    at (axis cs:2.1,0.42) {$f_M$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The drawing shows $f$ (blue) and $f_M$ (orange), which meet at the two marked
+points; away from these points the two functions are different, and no cost of
+this kind sees the difference.
 \end{example*}
 
 For the linear kernel on $\R^n$, $M$ is the set of the functions $f_x$
@@ -3655,19 +4059,22 @@ $f_\star=f$ by part~(ii), and since $0<\alpha_1<C$, part~(iii) gives
 $b_1(f(a_1)+\beta_\star)=1$, that is, $1+\beta_\star=1$. The common
 value of the two problems is
 $W_K(\alpha)=\frac12-\frac12\cdot\frac1{64}\sum_{i,j}b_ib_jK_{ij}
-=\frac12-\frac12\cdot\frac{32}{64}=\frac14$ (the sum is
-$4\cdot9+12\cdot1\cdot(\pm1)$, with four pairs $i\ne j$ of equal
-labels and eight of opposite labels: $36+4-8=32$). The classifier
+=\frac12-\frac12\cdot\frac{32}{64}=\frac14$ (in the
+sum, the four terms $i=j$ are $9$, the four terms $i\ne j$ with equal labels
+are $1$ and the eight terms with opposite labels are $-1$: $36+4-8=32$).
+The classifier
 $a\mapsto\sign(a_{(1)}a_{(2)})$ labels the four points correctly
 (\cref{models:fig:xor}), and all four are support vectors.
 \end{example}
 
-\bookroom{6.8cm}
+\bookroom{6.1cm}
 \Cref{models:fig:xor} shows the sign of $f_\star$ and its level sets.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=0.7]
+\begin{tikzpicture}[scale=0.56]
+  \node[bookpitfall, font=\small, anchor=west] at (2.6,0) {$a_{(1)}$};
+  \node[bookpitfall, font=\small, anchor=south] at (0,2.55) {$a_{(2)}$};
   \clip (-2.6,-2.6) rectangle (2.6,2.6);
   \fill[bookaccent!12] (0,0) rectangle (2.6,2.6);
   \fill[bookaccent!12] (0,0) rectangle (-2.6,-2.6);
@@ -3710,7 +4117,7 @@ the four points.}
 \bookroom{0.62\textheight}
 \begin{example*}[A run with the Gaussian kernel]
 \pagelabel{models:ex:kernel-run}
-The script draws $\modelsKerN$ points in the plane: twenty in the disc
+Draw at random $\modelsKerN$ points in the plane: twenty in the disc
 of radius $1$ around the origin, with the label $1$, and twenty in the
 ring of radii $1.6$ and $2.6$, with the label $-1$. One class surrounds
 the other, and no line separates them: the linear soft-margin machine
@@ -3742,8 +4149,9 @@ figure, at distances between $4$ and $5$ from the origin.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=5.6cm, height=5.6cm, xmin=-3.1, xmax=3.1,
-    ymin=-3.1, ymax=3.1, axis equal image,
+\begin{axis}[width=5.1cm, height=5.1cm, xmin=-3.1, xmax=3.1,
+    ymin=-3.1, ymax=3.1, axis equal image, xlabel={$a_{(1)}$},
+    ylabel={$a_{(2)}$},
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[bookpitfall, thick] table[x=a1, y=a2]
     {figures/models-kernel-zero.dat};
@@ -3827,7 +4235,28 @@ lasso leaves the distribution between them undetermined
 divided by $\log2$, $\ell(t)/\log2$, are convex functions above the
 function that counts the errors (it is $1$ for $t<0$ and $0$ for
 $t\ge0$, and it is not convex): both are non-negative, non-increasing
-and equal to $1$ at $t=0$. Minimizing them is a convex substitute for
+and equal to $1$ at $t=0$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=9.0cm, height=4.8cm, xmin=-2, xmax=3, ymin=-0.1,
+    ymax=3.1, xlabel={$t$}, xtick={-2,-1,0,1,2,3}, ytick={0,1,2,3},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[black, thick] coordinates {(-2,1) (0,1)};
+  \addplot[black, thick] coordinates {(0,0) (3,0)};
+  \addplot[only marks, mark=*, mark size=1.4pt, black] coordinates {(0,0)};
+  \addplot[bookaccent, very thick] coordinates {(-2,3) (1,0) (3,0)};
+  \addplot[bookexample, very thick, domain=-2:3, samples=81]
+    {ln(1+exp(-x))/ln(2)};
+  \node[bookaccent, font=\scriptsize, anchor=west]
+    at (axis cs:-1.25,2.5) {hinge loss};
+  \node[bookexample, font=\scriptsize, anchor=west]
+    at (axis cs:0.75,0.95) {logistic loss$\,/\log2$};
+  \node[font=\scriptsize, anchor=north] at (axis cs:-1.1,0.93)
+    {error: $1$ or $0$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Minimizing them is a convex substitute for
 minimizing the number of errors. (The division matters for the
 comparison only: $\ell(0)=\log2<1$, so $\ell(t)<1$ for the $t<0$ close to
 $0$.) The logistic
@@ -4035,6 +4464,8 @@ Consider a lasso with $b\ne0$ and $0<\lambda<\lambda_{\max}$.
         the $\lambda$ for which the first coefficient of the solution
         is $0$ (\cref{models:ex:path-two}).
 \end{enumerate}
+\hint{In (i), write $D(\theta b)$ as a multiple of $\norm b^2$; then
+divide the inequality of \cref{models:thm:screening}(ii) by $\theta$.}
 \end{exercise}
 
 \begin{exercise}[Elastic net]
@@ -4054,6 +4485,9 @@ $F_c(x)=\frac12\norm{Ax-b}^2+\lambda\norm x_1+\frac c2\norm x^2$.
         $\lambda=1$), compute the minimizer, and its limit as $c\to0$.
         Which solution of the lasso does the elastic net select?
 \end{enumerate}
+\hint{For (i), $F_c-\frac c2\norm\cdot^2$ is the convex function $F$;
+then follow the proof of \cref{models:thm:lasso-optimality}(ii). For (iii),
+the minimizer is unique and the two features are equal: try $x_1=x_2$.}
 \end{exercise}
 
 \begin{exercise}[Logistic regression on the line]
@@ -4072,6 +4506,9 @@ Take $n=1$.
   \item In (ii), show that
         $x(\lambda)\le\log\frac1\lambda$ for $0<\lambda\le e^{-1}$.
 \end{enumerate}
+\hint{In (ii), suppose that $x(\lambda)$ stays bounded along a sequence
+$\lambda_k\to0$, and look at the equation. In (iii), compute the sign of
+$J_\lambda'$ at $\log\frac1\lambda$.}
 \end{exercise}
 
 \begin{exercise}[Support vector machines on the line]
@@ -4111,6 +4548,9 @@ $\varsigma=\sum_{i:b_i=1}\alpha_i$.
         $P$ and $Q$.
   \item Check (ii) on \cref{models:ex:hard-dual}.
 \end{enumerate}
+\hint{For (i), separate the two classes in $Z\tp\alpha$. For (ii),
+maximize $2\varsigma-\frac12\varsigma^2\norm{u-v}^2$ over $\varsigma$ first,
+then use $\norm{u-v}\ge\delta$.}
 \end{exercise}
 
 \begin{exercise}[A kernel on the line]
@@ -4127,6 +4567,8 @@ labels $1$, $-1$, $1$, and the kernel $k(s,t)=(1+st)^2$.
         every $C>2$, and the set of the points $t\in\R$ that the
         classifier labels $-1$.
 \end{enumerate}
+\hint{In (i), $0$ is the midpoint of $-1$ and $1$. In (iii), use the
+certificate of \cref{models:prop:kernel-svm}(iii).}
 \end{exercise}
 
 \begin{exercise}[Kernel ridge regression]
@@ -4153,4 +4595,9 @@ minimization over $f\in\mathcal H$ of
         problem of p.~\pageref{models:ex:orthonormal} written for a
         general matrix $A$.
 \end{enumerate}
+\hint{In (i), the function of $c$ is convex: compute its gradient. In
+(ii), use \cref{models:thm:representer}(ii) and, for two minimizers with the
+coefficient vectors $c$ and $c_\star$, compute
+$(c-c_\star)\tp K(c-c_\star)$. In (iii), start from
+$(A\tp A+\lambda I)A\tp=A\tp(AA\tp+\lambda I)$.}
 \end{exercise}
