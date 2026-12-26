@@ -2,7 +2,7 @@
 \input{figures/proximal-data}%
 \esschapter{ch:proximal}{Proximal Methods}{The proximal operator of $f$
 decreases $f$ without going far from the current point; it exists for every
-closed convex function, smooth or not. It is a projection for an indicator
+proper closed convex function, smooth or not. It is a projection for an indicator
 function and a soft thresholding for the absolute value. For a sum of a smooth
 function and a function with a computable proximal operator, a gradient step
 followed by a proximal step has the rate $\frac{LR^2}{2k}$ of the smooth case,
@@ -170,7 +170,7 @@ on $\R^n$, and:
         $f-\frac{\gamma G^2}2\le\env\gamma f\le f$
         (\bk{proximal:prop:approximation});
   \item $\cj{(\env\gamma f)}=\cj f+\frac\gamma2\norm\cdot^2$
-        (Section~\bk{proximal:sec:envelope}).
+        (p.~\pageref*{book-proximal:prop:env-conjugate} of the book).
 \end{tight}
 Examples (\bk{proximal:ex:huber}): the envelope of $\abs{\,\cdot\,}$ is the
 \emph{Huber function}, $\frac{z^2}{2\gamma}$ for $\abs z\le\gamma$ and
@@ -303,8 +303,8 @@ $m=1$. The minimizer is $\xs=(2,0)$, since $c-Q\xs=(1,0)$ is in
 $\subd\norm\cdot_1(\xs)=\{1\}\times[-1,1]$; without the penalty it would be
 $Q^{-1}c=(\frac83,-\frac13)$. With $\eta=\frac13$ and $x_0=(0,2)$, the forward
 step gives $(1,\frac43)$ and $S_{1/3}$ gives $x_1=(\frac23,1)$. From $k=4$ on
-the second coordinate is \emph{exactly} $0$: soft thresholding finds the zero
-coordinates of the solution in finitely many steps.
+the second coordinate is \emph{exactly} $0$: here soft thresholding finds the
+zero of the solution in finitely many steps.
 \end{essex}
 
 \bookroom{48\baselineskip}
@@ -445,12 +445,13 @@ at the arrival point and no positive term remains, so the step is constant
   \item The hypotheses of the proximal problem matter: $\chf{(0,1)}$, not
         closed, gives no minimizer at $z=2$; $\chf{\{-1,1\}}$, not convex, gives
         two at $z=0$ (p.~\pageref*{book-proximal:ex:hypotheses} of the book).
-  \item The step must satisfy $\eta\le\frac1L$ in the theorem: for
+  \item The theorem assumes $\eta\le\frac1L$, and a longer step can fail: for
         $f(x)=\frac12x^2$, $h=\chf{[-1,1]}$ and $\eta=3$, the iterates from
         $x_0=1$ are $1,-1,1,\dots$
         (p.~\pageref*{book-proximal:pit:step} of the book).
-  \item FISTA is not a descent method: values and distances to the minimizer can
-        increase
+  \item A zero coordinate of $\xs$ may be reached only in the limit
+        (p.~\pageref*{book-proximal:ex:limit-zero} of the book).
+  \item FISTA is not a descent method: values and distances to $\xs$ can increase
         (p.~\pageref*{book-proximal:pit:monotone} of the book).
   \item The proximal point method can beat the lower bound for span methods in
         one step, but that step is as hard as the problem

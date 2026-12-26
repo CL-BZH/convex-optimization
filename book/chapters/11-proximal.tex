@@ -11,8 +11,8 @@ and a constraint $x\in C$ is expressed by the indicator function
 $\chf C$, equal to $0$ on $C$ and to $+\infty$ outside. The
 \emph{proximal operator} of a function $f$ replaces the gradient step
 by a small minimization problem, ``decrease $f$ without going far from
-where you are'', which has exactly one solution for every closed convex
-function, smooth or not. For the indicator function of a set this
+where you are'', which has exactly one solution for every proper, closed
+and convex function, smooth or not. For the indicator function of a set this
 solution is the projection on the set; for the absolute value, it is
 the \emph{soft thresholding}, which moves a number towards $0$ by a
 fixed amount and stops at $0$, and so produces \emph{sparse} solutions:
@@ -346,11 +346,16 @@ line).}
 \label{proximal:fig:prox}
 \end{figure}
 
-The right panel of \cref{proximal:fig:prox} shows why the solution
-exists and is unique without any computation: the subdifferential of a
-convex function of one variable is a non-decreasing staircase without
-gaps, and a line of negative slope $-\frac1\gamma$ crosses it exactly
-once. The vertical part of the staircase, a whole interval of slopes at
+The right panel of \cref{proximal:fig:prox} shows without any
+computation why the solution exists and is unique for the absolute value:
+the graph of $\subd f$ is a non-decreasing staircase without gaps, and a
+line of negative slope $-\frac1\gamma$ crosses the staircase exactly
+once. By \cref{proximal:thm:prox}(iii), such a line crosses the graph of
+$\subd f$ exactly once for every proper, closed and convex function $f$
+of one variable. Closedness matters: a function that is not closed can
+have a graph with gaps, which some of the lines miss (first case of the
+example of p.~\pageref{proximal:ex:hypotheses}). The vertical part of the
+staircase, a whole interval of slopes at
 the kink, is what catches the lines coming from all $z$ in
 $[-\gamma,\gamma]$ and sends these $z$ to $0$.
 
@@ -395,8 +400,8 @@ $[-\gamma,\gamma]$ and sends these $z$ to $0$.
         \]
         Compare with the explicit gradient step
         $z-\gamma\nabla f(z)=(1-\gamma c)z$. For $c=1$ and $\gamma=3$,
-        the explicit step sends $z$ to $-2z$, further from the
-        minimizer $0$ than $z$ was, and repeating it diverges; the
+        the explicit step sends a point $z\ne0$ to $-2z$, further from
+        the minimizer $0$ than $z$ was, and repeating it diverges; the
         proximal step sends $z$ to $\frac z4$. The proximal step moves
         towards the minimizer for every $\gamma>0$, however large.
 \end{enumerate}
@@ -410,7 +415,10 @@ The three hypotheses of \cref{proximal:thm:prox} are needed.
 and convex but not closed (\cref{functions:ex:indicator-closed}), and
 $z=2$, $\gamma=1$. On $(0,1)$ the function $\frac12(x-2)^2$ is
 decreasing, with infimum $\frac12$ as $x\to1$, and the value $\frac12$
-is not attained in $(0,1)$: there is no minimizer.
+is not attained in $(0,1)$: there is no minimizer. On the graph of
+$\subd f$: $\subd f(x)=\{0\}$ for $x\in(0,1)$ and
+$\subd f(x)=\varnothing$ for the other points, and the line $g=2-x$ meets
+the horizontal axis at $x=2$ only, outside $(0,1)$.
 
 \emph{Not convex: two minimizers.} Let $f=\chf{\{-1,1\}}$ on $\R$,
 proper and closed but not convex, and $z=0$, $\gamma=1$. The function
@@ -589,8 +597,10 @@ The constant $1$ in $\norm{p-q}\le\norm{z-w}$ cannot be lowered in
 general. For $f=0$ the proximal operator is the identity. For
 $f=\abs{\,\cdot\,}$ and two points $z,w>\gamma$:
 $S_\gamma(z)-S_\gamma(w)=(z-\gamma)-(w-\gamma)=z-w$. So a proximal
-operator is not a contraction in the sense of the fixed point theorem
-of \acml{Theorem~4.36}, and the convergence of the iteration
+operator need not be a contraction in the sense of the fixed point
+theorem of \acml{Theorem~4.36} (it is one when $f$ is strongly convex:
+\cref{proximal:exr:ppm-strong}(i)), and in general the convergence of the
+iteration
 $x_{k+1}=\prox_{\gamma f}(x_k)$ to a fixed point, proved in
 \cref{proximal:thm:proximal-point}, needs another argument.
 \end{pitfall}
@@ -606,7 +616,8 @@ projections on the two subspaces, $z=\proj V(z)+\proj{V^\perp}(z)$, so
 that one projection gives the other for free. The projection on $V$ is
 the proximal operator of $\chf V$, and the conjugate of $\chf V$ is
 $\chf{V^\perp}$ (\cref{conjugates:ex:support}(v)). The decomposition
-below extends this to every closed convex function and its conjugate:
+below extends this to every proper, closed and convex function and its
+conjugate:
 whoever can compute $\prox_f$ can compute $\prox_{\cj f}$, and
 conversely.
 
@@ -736,8 +747,11 @@ $0$), convex and closed: $N_*$ is a norm
 (\cref{subgradients:lem:dual-norm}(i)), hence a finite convex function
 (\cref{functions:ex:first}(ii)), which is continuous
 (\cref{functions:thm:continuity}); so its sublevel set $B_*$ is convex
-and closed. By \cref{proximal:thm:moreau} applied to $f=N$, exactly as in
-Step~2, $z=\prox_{\gamma N}(z)+\gamma\,\proj{B_*}(z/\gamma)$, and
+and closed. The norm $N$ is itself a finite convex function, hence
+proper, continuous and closed (\cref{functions:lem:closed-continuous}).
+By \cref{proximal:thm:moreau} applied to $f=N$, and since the proximal
+operator of $\chf{B_*}$ is $\proj{B_*}$ for every parameter, $z=\prox_{\gamma
+N}(z)+\gamma\,\proj{B_*}(z/\gamma)$, and
 $\gamma\,\proj{B_*}(z/\gamma)=\proj{\gamma B_*}(z)$ by (i). Finally
 $g\in\gamma B_*$ means $N_*(g/\gamma)\le1$, that is, $N_*(g)\le\gamma$.
 \end{proof}
@@ -1118,10 +1132,19 @@ $\abs x+\abs{x-1}+\frac12(x-1.5)^2=1+\frac12(x-1.5)^2$ decreases, on
 $[1,+\infty)$ the function $2x-1+\frac12(x-1.5)^2$ has the derivative
 $2+x-1.5>0$, and on $(-\infty,0]$ the function
 $1-2x+\frac12(x-1.5)^2$ has the derivative $-2+x-1.5<0$. One order
-gives the right value here, by accident. In the same way there is no
-formula for the proximal operator of $x\mapsto f(Ax)$ with a general
-matrix $A$: rules (ii) and (v) cover only multiples of orthogonal
-matrices. Minimizing $f+h$ or $f(Ax)+h(x)$ when only $\prox_f$ and
+gives the right value here, by accident: at $z=0.5$ both orders are
+wrong. There $\prox_h(\prox_f(0.5))=\prox_h(0)=1+S_1(-1)=1$ and
+$\prox_f(\prox_h(0.5))=\prox_f(1)=0$, while $\prox_{f+h}(0.5)=0.5$: the
+function $\abs x+\abs{x-1}$ is smallest, equal to $1$, at every point of
+$[0,1]$, and $\frac12(x-0.5)^2$ is smallest at $0.5$, a point of
+$[0,1]$.
+
+The chapter has no rule either that gives the proximal operator of
+$x\mapsto f(Ax)$ from $\prox_f$ for a general matrix $A$. Rules (ii) and (v)
+cover the multiples of orthogonal matrices; for the other matrices,
+computing this proximal operator is itself a minimization problem, which
+usually needs an iterative method. Minimizing $f+h$ or $f(Ax)+h(x)$ when only
+$\prox_f$ and
 $\prox_h$ are known is the subject of the splitting methods of
 \cref{ch:splitting}.
 \end{pitfall}
@@ -1646,8 +1669,9 @@ $\begin{psmallmatrix}1&0\\0&1\end{psmallmatrix}$ has squared Frobenius
 norm $2$), less than its value $\norm Z_{\mathrm{nuc}}=4$ at $Z$
 itself. Statement (i) with $G=Y=Z$:
 $\inner ZZ=4+1+1+4=10\le3\cdot4$. As the $\ell^1$ norm sets small
-coordinates to zero, the nuclear norm sets small singular values to
-zero, and so lowers the rank.
+coordinates to zero, the proximal operator of the nuclear norm sets
+small singular values (those at most $\gamma$) to zero, and so can lower
+the rank.
 \end{example}
 
 \Cref{proximal:tab:prox} collects the proximal operators of the
@@ -2022,24 +2046,39 @@ its value $\frac12$ at $0$ is larger than its value $0$ at $\pm1$.
 
 \paragraph{The envelope and the conjugate.} Since
 $\env\gamma f=f\infconv q_\gamma$, the conjugate of the envelope is
-given by \cref{conjugates:prop:infconv}. The conjugate of
+given by \cref{conjugates:prop:infconv}: passing from $f$ to its envelope
+adds a multiple of the squared norm to the conjugate.
+
+\begin{proposition*}[The conjugate of the envelope]
+\pagelabel{proximal:prop:env-conjugate}
+Let $f\colon\R^n\to\Rx$ be proper, closed and convex, and $\gamma>0$.
+Then
+\begin{equation}
+\label{proximal:eq:env-conjugate}
+  \cj{(\env\gamma f)}(g)=\cj f(g)+\frac\gamma2\norm g^2
+  \qquad(g\in\R^n),
+\end{equation}
+and $\cj{(\env\gamma f)}$ is $\gamma$-strongly convex.
+\end{proposition*}
+
+\begin{proof}
+The conjugate of
 $q_\gamma=\frac1\gamma\cdot\frac12\norm\cdot^2$ is
 $\cj{q_\gamma}(g)=\frac1\gamma\cdot\frac12\norm{\gamma g}^2
 =\frac\gamma2\norm g^2$, by rule (iv) of
 \cref{conjugates:prop:calculus} and \cref{conjugates:ex:first}(iv); it
 is finite everywhere, and $\cj f$ is proper
 (\cref{conjugates:prop:closed-convex}), so
-$\dom\cj f\cap\dom\cj{q_\gamma}=\dom\cj f\ne\varnothing$, and
-\cref{conjugates:prop:infconv}(ii) gives
-\begin{equation}
-\label{proximal:eq:env-conjugate}
-  \cj{(\env\gamma f)}(g)=\cj f(g)+\frac\gamma2\norm g^2
-  \qquad(g\in\R^n).
-\end{equation}
-Passing from $f$ to its envelope adds $\frac\gamma2\norm\cdot^2$ to the
-conjugate, which makes the conjugate $\gamma$-strongly convex
-(\cref{functions:prop:strong}: subtracting $\frac\gamma2\norm\cdot^2$
-leaves the convex function $\cj f$). The envelope is finite, and convex
+$\dom\cj f\cap\dom\cj{q_\gamma}=\dom\cj f\ne\varnothing$; therefore, by
+\cref{conjugates:prop:infconv}(ii),
+$\cj{(\env\gamma f)}=\cj f+\cj{q_\gamma}$, which is
+\eqref{proximal:eq:env-conjugate}. Subtracting
+$\frac\gamma2\norm\cdot^2$ from $\cj{(\env\gamma f)}$ leaves the convex
+function $\cj f$; therefore, by \cref{functions:prop:strong},
+$\cj{(\env\gamma f)}$ is $\gamma$-strongly convex.
+\end{proof}
+
+The envelope is finite, and convex
 by \cref{conjugates:prop:infconv}(iii); and by the last sentence of
 \cref{conjugates:thm:strong-smooth}(iii), a finite convex function
 whose conjugate is $\frac1L$-strongly convex is $L$-smooth. With
@@ -2052,7 +2091,8 @@ $\chf{[-1,1]}(g)+\frac12g^2$ of \cref{conjugates:ex:huber}.
 
 \paragraph{How far is the envelope from the function?} The envelope
 replaces a function with kinks by a smooth one. The price is an error,
-which is small when $\gamma$ is small and $f$ is Lipschitz.
+which is at most proportional to $\gamma$, with the same constant at
+every point, when $f$ is Lipschitz.
 
 \begin{proposition}[The envelope of a Lipschitz function]
 \label{proximal:prop:approximation}
@@ -2084,10 +2124,23 @@ For $f=\abs{\,\cdot\,}$, with $G=1$, the bound is attained:
 $\abs z-\env\gamma f(z)=\frac\gamma2$ for every $\abs z\ge\gamma$
 (\cref{proximal:ex:huber}(i)); for $\gamma=2$ and $z=3$,
 $3-\env2f(3)=3-2=1=\frac{\gamma G^2}2$. The proposition shows a trade-off: to
-approximate $f$ within $\eps$ by $\env\gamma f$ one takes
+approximate $f$ within $\eps>0$ by $\env\gamma f$, for $G>0$, one takes
 $\gamma=\frac{2\eps}{G^2}$, and the envelope then has the smoothness
 constant $\frac1\gamma=\frac{G^2}{2\eps}$, which grows as the accuracy
 improves.
+
+Without the Lipschitz hypothesis such a bound can fail. For
+$f(x)=\frac12x^2$ on $\R$, $\prox_{\gamma f}(z)=\frac z{1+\gamma}$
+(\cref{proximal:ex:first}(ii)), and
+\[
+  \env\gamma f(z)=\frac{z^2}{2(1+\gamma)^2}
+  +\frac1{2\gamma}\Bigl(\frac{\gamma z}{1+\gamma}\Bigr)^2
+  =\frac{(1+\gamma)\,z^2}{2(1+\gamma)^2}=\frac{z^2}{2(1+\gamma)}.
+\]
+So $f(z)-\env\gamma f(z)=\frac\gamma{1+\gamma}\cdot\frac{z^2}2$:
+for each $\gamma>0$ the error is unbounded in $z$. At a fixed point $z$
+the error still tends to $0$ with $\gamma$
+(\cref{proximal:exr:limit}).
 
 % =====================================================================
 \section{The proximal point method}
@@ -2383,7 +2436,7 @@ $\gamma$ is, the closer this problem is to minimizing $f$. In the
 example above, the single step that beats the lower bound is the
 minimization of $G\max_jz_j+\frac1{2\gamma}\norm z^2$ over a ball,
 which we solved only because we knew the answer. The method
-is useful in two situations: when $\prox_{\gamma f}$ has a closed form,
+is mainly used in two situations: when $\prox_{\gamma f}$ has a closed form,
 as in \cref{proximal:tab:prox}; and as a way of analysing other
 methods, which turn out to be the proximal point method in disguise:
 the method of multipliers of \cref{ch:splitting} is the proximal point
@@ -2494,9 +2547,14 @@ gives $x_1=S_{1/2}(1.5)=1$, $x_2=S_{1/2}(2)=1.5$, $x_3=S_{1/2}(2.25)
 $T_1(x)=S_1(x-(x-3))=S_1(3)=2$ for every $x$, and the method reaches
 the minimizer in one step.
 
-\bookroom{13.8cm}
-\Cref{proximal:fig:model} shows the first step of the run with
-$\eta=\frac12$. At $x_0=0$, where $f(0)=\frac92$ and $f'(0)=-3$, the
+Each iteration costs one gradient of $f$ and one proximal operator of
+$h$. The gradient step is called the \emph{forward} step and the
+proximal step the \emph{backward} step (see the box ``An implicit
+step'', p.~\pageref{proximal:rem:backward}), which gives the method its other
+name, \emph{forward-backward splitting}.
+
+Here is the first step of the run with $\eta=\frac12$ in detail. At
+$x_0=0$, where $f(0)=\frac92$ and $f'(0)=-3$, the
 function that the step minimizes is
 \[
   M(y)=f(0)+f'(0)\,y+\frac1{2\eta}\,y^2+\abs y
@@ -2509,6 +2567,10 @@ $\frac1\eta=2$ is larger than $L=1$: indeed
 $F(y)=\frac92-3y+\frac12y^2+\abs y$, so $M(y)-F(y)=\frac12y^2\ge0$. The
 value $M(1)=3.5$ is therefore an upper bound of $F(x_1)$, which is
 $2+1=3$.
+
+\bookroom{9.6cm}
+\Cref{proximal:fig:model} shows $F$ and its upper bound $M$, the function
+that the first step minimizes.
 
 \begin{figure}[H]
 \centering
@@ -2548,19 +2610,14 @@ $2+1=3$.
 \end{tikzpicture}
 \caption{The first step of the proximal gradient method with
 $\eta=\frac12$ on the problem of \cref{proximal:ex:line}, from $x_0=0$.
-The function $M$ (red, dashed) is above $F$ (blue) and equal to $F$ at
-$x_0$ (black dot). The kink of $F$ at $0$ is also a kink of $M$, since
+The function $M$ that the step minimizes (red, dashed) is above $F$
+(blue) and equal to $F$ at $x_0$ (black dot). The kink of $F$ at $0$ is also a
+kink of $M$, since
 the term $\abs y$ is kept as it is. The minimizer of $M$ is the next
 iterate $x_1=1$ (red dot, value $3.5$), and $F(x_1)=3$ (upper blue dot)
 is smaller still; the minimizer of $F$ is $\xs=2$ (lower blue dot).}
 \label{proximal:fig:model}
 \end{figure}
-
-Each iteration costs one gradient of $f$ and one proximal operator of
-$h$. The gradient step is called the \emph{forward} step and the
-proximal step the \emph{backward} step (see the box ``An implicit
-step'', p.~\pageref{proximal:rem:backward}), which gives the method its other
-name, \emph{forward-backward splitting}.
 
 \begin{example}[Four special cases]
 \label{proximal:ex:special}
@@ -2587,7 +2644,9 @@ name, \emph{forward-backward splitting}.
         this section do not apply to it, because they use the
         smoothness of $f$.
   \item \emph{$f=0$: the proximal point method.} The zero function is
-        convex and $L$-smooth for every $L>0$, and
+        convex and $L$-smooth for every $L>0$ (so every step size
+        $\eta>0$ satisfies $\eta\le\frac1L$ for the choice
+        $L=\frac1\eta$), and
         $x_{k+1}=\prox_{\eta h}(x_k)$ is the method of
         \cref{proximal:def:proximal-point} with $\gamma=\eta$.
   \item \emph{The lasso: iterative soft thresholding.} Let $A$ be an
@@ -2878,6 +2937,14 @@ $F(x_{k+1})-F_\star\le\frac{1-\eta m}{2\eta}(1-\eta m)^kR^2$, which is
 the bound on the values at the index $k+1\ge1$.
 \end{proof}
 
+In \cref{proximal:ex:line} with $\eta=\frac12$ and $x_0=0$, the iterates
+are $x_k=2-2^{1-k}$ (each step halves the distance to $\xs=2$), $R=2$ and
+$m=1$. For $x\ge0$, $F(x)-F_\star=\frac12(x-3)^2+x-\frac52
+=\frac12(x-2)^2$; so the errors for $k=1,2,3$ are $\frac12$, $\frac18$,
+$\frac1{32}$, below the bounds $\frac{R^2}{2\eta k}=\frac4k$, that is, $4$,
+$2$, $\frac43$; and the squared distances $1$, $\frac14$, $\frac1{16}$ are
+below $(1-\eta m)^kR^2=4\cdot2^{-k}$, that is, $2$, $1$, $\frac12$.
+
 \begin{intuition}
 With the step $\frac1L$, the proximal gradient method has the rate
 $\frac{LR^2}{2k}$ of the gradient method for smooth convex functions
@@ -2894,7 +2961,7 @@ $\eta=\gamma$, statement (iii) is the rate of the proximal point method
 \bookroom{21.5cm}
 \begin{keyidea}[One family of steps]
 \pagelabel{proximal:rem:family}
-The steps of \cref{ch:descent,ch:mirror,ch:proximal} minimize functions
+Five steps of \cref{ch:descent,ch:mirror,ch:proximal} minimize functions
 of one form. From the current point $x$, with a step size $\eta>0$,
 the next point is
 \[
@@ -2965,6 +3032,7 @@ function with kinks by an affine minorant. A term that is kept, or a
 smooth term with a step $\eta\le\frac1L$, costs nothing.
 \end{keyidea}
 
+\bookroom{11.5cm}
 \Cref{proximal:fig:plane} shows the iterates of the method on the
 two problems of the plane treated next: an $\ell^1$ penalty
 (\cref{proximal:ex:plane}), and a constraint
@@ -3123,9 +3191,11 @@ $10$ & $(\prxPlaneXaTen,\,\prxPlaneXbTen)$ & $\prxPlaneErrTen$
 \end{center}
 From the step $k=\prxPlaneZeroStep$ on, the second coordinate is
 \emph{exactly} $0$: the soft thresholding sets to zero every coordinate
-that the forward step leaves in $[-\frac13,\frac13]$, so the method
-finds which coordinates of the solution vanish after finitely many
-steps, and not only in the limit. Once $x_k=(s,0)$ with
+that the forward step leaves in $[-\frac13,\frac13]$, and in this run
+the method finds after finitely many steps, and not only in the limit,
+which coordinate of the solution vanishes. (This is not automatic: the
+next example shows a zero that is reached only in the limit.) Once $x_k=(s,0)$
+with
 $\abs{s-2}\le1$, we have $\nabla f(x_k)=(2s-5,\,s-2)$, and the next
 iterate is
 \[
@@ -3140,6 +3210,23 @@ factor $\frac23$ (\cref{proximal:fig:plane}, left), and also faster
 than the better factor $\frac49$ proved on
 p.~\pageref{proximal:par:factor}.
 \end{example}
+
+\begin{example*}[A zero reached only in the limit]
+\pagelabel{proximal:ex:limit-zero}
+On $\R$ let $f(x)=\frac12(x-1)^2$, with $L=1$, and $h(x)=\abs x$. The
+minimizer of $F=f+h$ is $\xs=S_1(1)=0$ (\cref{subgradients:ex:soft} with
+$a=c=1$). For $\eta=\frac12$ and $x>0$, the forward step goes to
+$x-\frac12(x-1)=\frac x2+\frac12$, which is larger than $\frac12$, so
+$T_{1/2}(x)=S_{1/2}\bigl(\frac x2+\frac12\bigr)=\frac x2$. From $x_0=3$
+the iterates are $1.5$, $0.75$, $0.375$, and in general
+$x_k=3\cdot2^{-k}>0$: they tend to $0$ and are never equal to $0$. Here
+$-f'(\xs)=1$ is an end point of $\subd\abs{\,\cdot\,}(0)=[-1,1]$. In
+\cref{proximal:ex:plane} the second coordinate of $-\nabla f(\xs)$ is
+$0$, an interior point of $[-1,1]$, and this leaves a margin: every
+forward step from a point close enough to $\xs$ has its second coordinate
+in $[-\frac13,\frac13]$, and the soft thresholding sends this coordinate
+to $0$.
+\end{example*}
 
 \begin{example*}[The projected gradient method as a special case]
 \pagelabel{proximal:ex:box}
@@ -3160,29 +3247,42 @@ the forward step goes to $(\frac53,\frac23)$ and the projection gives
 $x_2=(1,\frac23)$ (\cref{proximal:fig:plane}, right).
 
 \Cref{proximal:thm:proximal-gradient} applies to every non-empty
-closed convex set $C$ and every convex $L$-smooth $f$, with the rate
-$\frac{LR^2}{2k}$: this is the result announced in
+closed convex set $C$ and every convex $L$-smooth $f$ that has a
+minimizer over $C$, with the rate $\frac{LR^2}{2k}$: this is the result
+announced in
 \cref{descent:rem:projected}.
 \end{example*}
 
-\paragraph{A better factor for the distance.}
-\pagelabel{proximal:par:factor}
-For $\eta=\frac1L$, statement (v) of
+\paragraph{A better factor for the distance.} For $\eta=\frac1L$, statement
+(v) of
 \cref{proximal:thm:proximal-gradient} multiplies the \emph{squared}
 distance to the minimizer by $1-\frac mL$ at each step. Without the
 term $h$, \cref{descent:thm:strong} has the factor $1-\frac mL$ for the
 distance itself, and \acml{Theorem~11.15} obtains the same for the
-projected gradient method when $f$ is of class $C^2$. This is true for
-every composite problem in which $f$ is $m$-strongly convex: for
-$\eta=\frac1L$ and every $k\ge0$,
+projected gradient method when $f$ is of class $C^2$. The same is true for
+every composite problem in which $f$ is $m$-strongly convex.
+
+\begin{proposition*}[A better factor for the distance]
+\pagelabel{proximal:par:factor}
+Consider a composite problem (\cref{proximal:def:composite}) in which $f$
+is $m$-strongly convex with $m>0$; let $\xs$ be its minimizer,
+$x_0\in\R^n$, $R=\norm{x_0-\xs}$ and $x_{k+1}=T_{1/L}(x_k)$. Then the map
+$x\mapsto x-\frac1L\nabla f(x)$ is Lipschitz with the constant
+$1-\frac mL\in[0,1)$, and for every $k\ge0$
 \begin{equation}
 \label{proximal:eq:factor}
   \norm{x_k-\xs}\le\Bigl(1-\frac mL\Bigr)^kR .
 \end{equation}
-The idea: the forward step brings any two points closer by the factor
-$1-\frac mL$, and the backward step does not move them apart.
+\end{proposition*}
 
-\emph{The forward step.} Let $x,y\in\R^n$, $e=x-y$ and $d=\nabla f(x)-\nabla f(y)$. By
+\begin{proof}
+The idea: the forward step brings any two points closer by the factor
+$1-\frac mL$, and the backward step does not move them apart. By
+Step~5 of the proof of \cref{proximal:thm:proximal-gradient}, $m\le L$
+and the minimizer $\xs$ exists and is unique.
+
+\emph{Step 1: the forward step.} Let $x,y\in\R^n$, $e=x-y$ and $d=\nabla
+f(x)-\nabla f(y)$. By
 \cref{descent:lem:coercive},
 $\inner de\ge\frac{mL}{m+L}\norm e^2+\frac1{m+L}\norm d^2$. With
 \eqref{proximal:eq:square},
@@ -3209,7 +3309,7 @@ Since $e-\frac1Ld=\bigl(x-\frac1L\nabla f(x)\bigr)
 $x\mapsto x-\frac1L\nabla f(x)$ is Lipschitz with the constant
 $1-\frac mL$.
 
-\emph{The backward step.} The proximal operator $\prox_{L^{-1}h}$ is
+\emph{Step 2: the backward step.} The proximal operator $\prox_{L^{-1}h}$ is
 Lipschitz with the constant $1$ (\cref{proximal:prop:firm}(ii)), and
 $\xs=T_{1/L}(\xs)$ (\cref{proximal:prop:stationary}); therefore
 \begin{align*}
@@ -3218,23 +3318,35 @@ $\xs=T_{1/L}(\xs)$ (\cref{proximal:prop:stationary}); therefore
   -\Bigl(\xs-\frac1L\nabla f(\xs)\Bigr)\Bigr\|
   \le\Bigl(1-\frac mL\Bigr)\norm{x_k-\xs} ,
 \end{align*}
-and \eqref{proximal:eq:factor} follows by induction on $k$. In
-\cref{proximal:ex:plane}, where $\frac mL=\frac13$, this gives
+and \eqref{proximal:eq:factor} follows by induction on $k$.
+\end{proof}
+
+In \cref{proximal:ex:plane}, where $\frac mL=\frac13$, this gives
 $\norm{x_k-\xs}^2\le(\frac23)^{2k}R^2=(\frac49)^kR^2$ in the place of
-$(\frac23)^kR^2$. The computation says nothing for $m=0$, where the
-factor is $1$: the rate $\frac{LR^2}{2k}$ without strong convexity
+$(\frac23)^kR^2$. For $m=0$ the factor would be $1$, which gives no
+rate: the rate $\frac{LR^2}{2k}$ without strong convexity
 needs \cref{proximal:lem:prox-grad}.
 
 \begin{pitfall}[The step size, and the existence of a minimizer]
 \pagelabel{proximal:pit:step}
-\emph{A step that is too long.} The theorem needs $\eta\le\frac1L$. On
-$\R$ let $f(x)=\frac12x^2$, with $L=1$, and $h=\chf{[-1,1]}$; the
+\emph{A step that is too long.} The theorem assumes $\eta\le\frac1L$, and
+without this hypothesis the conclusions can fail. On $\R$ let
+$f(x)=\frac12x^2$, with $L=1$, and $h=\chf{[-1,1]}$; the
 minimizer is $0$ and $F_\star=0$. With $\eta=3$,
 $T_3(x)=\proj{[-1,1]}(x-3x)=\proj{[-1,1]}(-2x)$, and from $x_0=1$:
 $x_1=-1$, $x_2=1$, $x_3=-1$, and so on. The values $F(x_k)=\frac12$ do
 not decrease, and the iterates do not converge. (With $h=0$ and
 $\eta=3$ the iterates $x_k=(-2)^k$ even diverge.) With $\eta=1$ the
 first step gives $x_1=\proj{[-1,1]}(0)=0$.
+
+\emph{Between $\frac1L$ and $\frac2L$.} For $\eta\le\frac2L$ the
+distances to a minimizer still do not increase
+(\cref{proximal:exr:nonexpansive}), but the bound (iii) can fail. For the
+same $f$, $h=0$, $\eta=1.9$ and $x_0=1$: $T_\eta(x)=x-1.9x=-0.9x$, and
+the iterates $x_k=(-0.9)^k$ tend to $0$; but
+$F(x_1)=\frac12(0.9)^2=0.405$ is larger than
+$\frac{R^2}{2\eta}=\frac1{3.8}\approx0.263$. For $\eta=2=\frac2L$ the
+iterates $x_k=(-1)^k$ do not converge.
 
 \emph{No minimizer.} The rates are stated with $R=\norm{x_0-\xs}$, and
 say nothing when $F$ has no minimizer. On $\R$ let $f(x)=-x$, which is
@@ -3281,12 +3393,16 @@ $t_1=1$. For $k=1,2,3,\dots$ compute
 The cost of an iteration is the same as for the proximal gradient
 method: one gradient of $f$ and one proximal operator of $h$, both at
 the point $y_k$. The only change is the point where they are computed:
+for $k\ge2$ and $x_k\ne x_{k-1}$, the point
 $y_{k+1}$ lies beyond $x_k$ on the line from $x_{k-1}$ to $x_k$, so
 the method keeps part of its last displacement, like a ball that
 keeps its momentum. The coefficients $\frac{t_k-1}{t_{k+1}}$ start at
 $0$ (so $y_2=x_1$): with $t_2\approx\prxTtwo$, $t_3\approx\prxTthree$
 and $t_4\approx\prxTfour$, the first ones are $0$, $\prxCoefTwo$ and
-$\prxCoefThree$.
+$\prxCoefThree$. The iterates $x_k$ are in $\dom h$, but the extrapolated
+points $y_k$ need not be: for $h=\chf C$ they can leave the set $C$. This
+is why $f$ must be defined and smooth on the whole of $\R^n$, and not
+only on $C$.
 
 The two properties of the numbers $t_k$ that the proof uses are the
 following.
@@ -3487,9 +3603,9 @@ For $k=1$ the bound is $\frac{LR^2}2$, the bound of
 \cref{proximal:thm:proximal-gradient}(iii) for the same point
 $x_1=T_{1/L}(x_0)$. For $k\ge2$ the bound of FISTA is smaller:
 $\frac2{(k+1)^2}<\frac1{2k}$ is the inequality $4k<(k+1)^2$, that is,
-$(k-1)^2>0$. To guarantee an error at most $\eps$, the proximal
-gradient method needs $k\ge\frac{LR^2}{2\eps}$ iterations and FISTA
-needs $k+1\ge\sqrt{2LR^2/\eps}$: for $LR^2=100$ and $\eps=10^{-2}$,
+$(k-1)^2>0$. For an error at most $\eps$, the bound of the proximal
+gradient method asks for $k\ge\frac{LR^2}{2\eps}$ iterations and the
+bound of FISTA for $k+1\ge\sqrt{2LR^2/\eps}$: for $LR^2=100$ and $\eps=10^{-2}$,
 $5000$ iterations against $141$.
 
 \paragraph{Relation with \cref{ch:descent}.} For $h=0$ the proximal
@@ -3509,18 +3625,45 @@ the numbers $t_k$, namely $t_1=1$, $t_{k+1}\ge1$ and
 $t_{k+1}^2-t_{k+1}\le t_k^2$, and the simpler choice
 $t_k=\frac{k+1}2$ has them (\cref{proximal:exr:simple-t}).
 
-The lower bound carries over too. For $h=0$ the points $y_k$ and $x_k$
-are obtained from $x_0$ by adding multiples of the gradients
-$\nabla f(y_1),\dots,\nabla f(y_k)$, so the method is a first-order
-method in the sense of \cref{descent:def:first-order}, and the lower
-bound of \cref{descent:thm:lower-convex} applies to it: for every
-$k\ge1$ and every dimension $n\ge2k+1$ there is a convex $L$-smooth
-function for which $F(x_k)-F_\star\ge\frac{3LR^2}{32(k+1)^2}$. So a
-bound valid for all composite problems (which include the problems
-with $h=0$) and all dimensions cannot be smaller than
-$\frac{3LR^2}{32(k+1)^2}$: the bound of \cref{proximal:thm:fista} has
-the best possible order in $k$, and only its constant $2$ could be
-lowered, not below $\frac3{32}$.
+The lower bound of \cref{descent:thm:lower-convex} carries over too.
+
+\begin{proposition*}[No better order for FISTA]
+\pagelabel{proximal:prop:fista-order}
+Let $k\ge1$ and $c>0$ be such that the iterates of FISTA satisfy
+\[
+  F(x_k)-F_\star\le\frac{c\,L\norm{x_0-\xs}^2}{(k+1)^2}
+\]
+for every composite problem with a minimizer $\xs$, in every dimension,
+and for every starting point $x_0$. Then $c\ge\frac3{32}$.
+\end{proposition*}
+
+\begin{proof}
+Let $n=2k+1$, $L>0$ and $x_0\in\R^n$, and let $f$ be the convex
+$L$-smooth function of \cref{descent:thm:lower-convex}, with its
+minimizer $\xs$, which is different from $x_0$ (by that theorem,
+$\xs-x_0=\bar u^{[2k+1]}$, whose coordinates are the numbers
+$1-\frac i{2k+2}>0$, $1\le i\le2k+1$). Take $h=0$: the problem of
+minimizing $F=f$ is a
+composite problem, and $\prox_{L^{-1}h}$ is the identity. So $y_1=x_0$
+and, for $j\ge1$, $x_j=y_j-\frac1L\nabla f(y_j)$, while $y_{j+1}$ is
+$x_j$ plus a multiple of $x_j-x_{j-1}$; by induction on $j$, the points
+$x_j$ and $y_{j+1}$ are in
+$x_0+\spn\{\nabla f(y_1),\dots,\nabla f(y_j)\}$. This is the condition of
+\cref{descent:def:first-order} for the query points $z_j=y_{j+1}$,
+$j\ge0$: FISTA with $h=0$ is a first-order method. Therefore, by
+\cref{descent:thm:lower-convex} and by the hypothesis on $c$,
+\[
+  \frac{3L\norm{x_0-\xs}^2}{32(k+1)^2}\le F(x_k)-F_\star
+  \le\frac{c\,L\norm{x_0-\xs}^2}{(k+1)^2},
+\]
+and dividing by $\frac{L\norm{x_0-\xs}^2}{(k+1)^2}>0$ gives
+$\frac3{32}\le c$.
+\end{proof}
+
+By \cref{proximal:thm:fista} the number $c=2$ is allowed for every $k$.
+So the bound of the theorem has the best possible order in $k$ among the
+bounds valid for all composite problems in all dimensions; its constant
+$2$ could perhaps be lowered, but not below $\frac3{32}$.
 
 The second accelerated method of \cref{ch:descent}, the one with a
 constant momentum for strongly convex functions
@@ -3639,9 +3782,14 @@ Every error is below its bound, at each of the $\prxLassoIters$
 iterations (the script checks all of them). FISTA reaches the error
 $10^{-2}$ at the iteration $\prxFistaToTol$; ISTA is still at
 $\prxIstaErrThousand$ after $\prxLassoIters$ iterations
-(\cref{proximal:fig:rates}, left). From $k=100$ on, ISTA stays about
-ten times below its bound: on this problem its slow decrease, of the
-order $\frac1k$, is real and not a weakness of the analysis.
+(\cref{proximal:fig:rates}, left). For $k$ between $100$ and
+$\prxLassoIters$, the error of ISTA is between $\prxIstaRatioLo$ and
+$\prxIstaRatioHi$ times smaller than its bound: the slow decrease is real
+there, and not a weakness of the analysis. Later the decrease is
+geometric, for the reason explained below on a second problem: from
+$k=\prxIstaSignStep$ on, the coordinates of $x_k$ have the signs of those
+of $\xs$, and at $k=\prxIstaLong$ the error is $\prxIstaErrLong$, against
+the bound $\prxIstaBoundLong$.
 \end{example}
 
 
@@ -3679,7 +3827,7 @@ guarantee for the worst case; a run can only be better.
 
 One more feature of the run of \cref{proximal:ex:lasso} is visible in
 \cref{proximal:fig:fista}: the errors of FISTA, and its distances to
-the minimizer, do not decrease at every step.
+the computed minimizer $\xs$, do not decrease at every step.
 
 \begin{figure}[H]
 \noindent
@@ -3749,7 +3897,7 @@ that the method has converged, is therefore not justified for FISTA.
 \textbf{Sparsity.} The lasso and its relatives add $\lambda\norm x_1$
 to a smooth loss. The proximal gradient method handles the penalty by
 soft thresholding (\cref{proximal:ex:special}(iv)), and its iterates
-have coordinates that are exactly zero, not merely small
+can have coordinates that are exactly zero, not merely small
 (\cref{proximal:ex:plane}); a subgradient step $x-\eta g$ sets the
 coordinate $i$ to zero only when $x_i=\eta g_i$ exactly. \Cref{ch:models}
 studies the lasso itself: which coordinates vanish, and how the
@@ -3762,12 +3910,12 @@ separable-sum rule (\cref{proximal:prop:calculus}(i)) and
 \cref{proximal:ex:closed-forms}(i), its proximal operator shortens each
 block $z_{B_j}$ by $\gamma$ and sets the block to zero when
 $\norm{z_{B_j}}\le\gamma$: all the coordinates of a block vanish
-together. This is the penalty to choose when the coordinates come in
+together. This penalty is used when the coordinates come in
 groups that should be kept or dropped as a whole, for instance the
 coefficients attached to one feature. For a matrix of parameters, the
 nuclear norm plays the role of the $\ell^1$ norm, and its proximal
 operator, the soft thresholding of the singular values
-(\cref{proximal:prop:nuclear}), lowers the rank. A low rank is what
+(\cref{proximal:prop:nuclear}), can lower the rank. A low rank is what
 one asks of the solution in the \emph{matrix completion} problem,
 where a matrix is to be recovered from some of its entries
 (\emph{Bubeck}, §1.1).
@@ -3794,13 +3942,15 @@ gradient step then changes the sign of every parameter.
 
 \textbf{Smooth losses from non-smooth ones.} The Huber function,
 used as a penalty on the residuals in robust least squares
-(\emph{Boyd--Vandenberghe}, §6.1.2), is the Moreau envelope of the
+(\emph{Boyd--Vandenberghe}, §6.1.2, where the function is multiplied by
+$2\gamma$), is the Moreau envelope of the
 absolute value (\cref{proximal:ex:huber}): quadratic for small
 residuals, linear for large ones, with a derivative that stays in
-$[-1,1]$, so that a very large residual (an outlier) weighs on the
-fit no more than a residual equal to $\gamma$.
-More generally a Moreau envelope replaces a loss with kinks by a
-$\frac1\gamma$-smooth one at a distance at most $\frac{\gamma G^2}2$
+$[-1,1]$, so that a very large residual (an outlier) has in the
+derivative of the loss no more weight than a residual equal to $\gamma$.
+More generally a Moreau envelope replaces a convex $G$-Lipschitz loss
+with kinks by a $\frac1\gamma$-smooth one at a distance at most $\frac{\gamma
+G^2}2$
 (\cref{proximal:prop:approximation}).
 
 \textbf{Building block of other methods.} The splitting methods of
@@ -3866,12 +4016,14 @@ not treat proximal methods.
         $\prox_{\gamma f}(z)=z-\gamma\nabla\env\gamma f(z)$
         (\cref{proximal:thm:envelope}); its conjugate is
         $\cj f+\frac\gamma2\norm\cdot^2$.
-  \item Proximal point method $x_{k+1}=\prox_{\gamma f}(x_k)$:
+  \item Proximal point method $x_{k+1}=\prox_{\gamma f}(x_k)$, for $f$
+        with a minimizer $\xs$:
         $f(x_k)-\fs\le\frac{\norm{x_0-\xs}^2}{2\gamma k}$, and the
         iterates converge to a minimizer
         (\cref{proximal:thm:proximal-point}).
   \item Proximal gradient method for $F=f+h$, $f$ convex and
-        $L$-smooth, $h$ proper closed convex:
+        $L$-smooth, $h$ proper closed convex, when $F$ has a minimizer
+        $\xs$, with $R=\norm{x_0-\xs}$:
         $x_{k+1}=\prox_{\eta h}(x_k-\eta\nabla f(x_k))$ with
         $\eta=\frac1L$ gives $F(x_k)-F_\star\le\frac{LR^2}{2k}$,
         convergence of the iterates, and
@@ -3880,6 +4032,7 @@ not treat proximal methods.
         $\norm{x_k-\xs}\le(1-\frac mL)^kR$, by
         \eqref{proximal:eq:factor}.
   \item FISTA, the same step taken at an extrapolated point, gives
+        under the same hypotheses
         $F(x_k)-F_\star\le\frac{2LR^2}{(k+1)^2}$
         (\cref{proximal:thm:fista}); the values $F(x_k)$ need not
         decrease.
