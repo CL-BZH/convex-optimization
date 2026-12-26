@@ -512,7 +512,7 @@ A continuous function on a compact set attains its smallest value
 continuity is too much to ask: the indicator function of a closed ball
 jumps from $0$ to $+\infty$ on the sphere, and yet the function has
 minimizers. What a minimization needs is less than continuity: the
-function must not jump \emph{downwards} at the limit of a sequence. If
+function must not jump \emph{upwards} at the limit of a sequence. If
 $x_k\to x$ and the values $f(x_k)$ decrease towards the infimum of $f$,
 the value $f(x)$ must not be larger than what the sequence promised.
 
@@ -536,8 +536,8 @@ For example, let $f(x)=0$ for $x<0$ and $f(x)=1$ for $x>0$. With the value
 $f(0)=0$, $f$ is lower semicontinuous at $0$: for $\alpha<0$, all the
 values of $f$ are larger than $\alpha$. With the value $f(0)=1$, $f$ is
 not: for $\alpha=\frac12<f(0)$, each ball $B(0,r)$ contains
-$y=-\frac r2$, where $f(y)=0<\alpha$. At a jump, the value has to be the
-lower one.
+$y=-\frac r2$, where $f(y)=0<\alpha$. At a jump, the value must not be
+above the lower of the two sides.
 
 \begin{intuition}
 Lower semicontinuity at $x$: near $x$, the values of $f$ are never much
@@ -790,9 +790,9 @@ regularity, forces continuity, and even a local Lipschitz bound.
 \bookroom{8\baselineskip}
 The domain may be a flat set, a segment in the plane for instance, with
 no interior in $\R^n$. The right notion of ``inside'' is then the
-relative interior of \cref{sets:def:relative-interior}: $x_0$ is in
-$\ri C$ when there is $\rho>0$ such that $B(x_0,\rho)\cap\aff C\subset
-C$, where $\aff C$ is the affine hull of $C$
+relative interior of \cref{sets:def:relative-interior}: a point $x_0$
+of $C$ is in $\ri C$ when there is $\rho>0$ such that
+$B(x_0,\rho)\cap\aff C\subset C$, where $\aff C$ is the affine hull of $C$
 (\cref{sets:def:affine-hull}), the smallest affine subspace that
 contains $C$.
 
@@ -1039,7 +1039,7 @@ epigraph.
 
 \begin{proposition}[Affine minorant]
 \label{functions:prop:minorant}
-Let $f:\R^n\to\Rx$ be a proper convex function and let
+Let $f:\R^n\to\Rx$ be a convex function and let
 $x_0\in\ri\dom f$. There is a vector $g\in\R^n$ such that
 \[
   f(x)\ge f(x_0)+\inner g{x-x_0}\qquad\text{for all }x\in\R^n .
@@ -1123,7 +1123,7 @@ point $p_1=(x_0,f(x_0)+1)$ of $E$: $\inner a{x_0}+\beta(f(x_0)+1)\le
 $x\in\dom f$, reads
 \begin{equation}
 \label{functions:eq:vertical}
-  \inner a{x-x_0}\le0\qquad\text{for all }x\in\dom f .
+  \inner a{x-x_0}\le0\qquad\text{for all }x\in\dom f ,
 \end{equation}
 that is, $\inner ax\le\inner a{x_0}$ on the convex set $\dom f$, with
 equality at the point $x_0$, which is in $\ri\dom f$. A linear function
@@ -1167,7 +1167,8 @@ for $x\ge0$ and $f(x)=+\infty$ for $x<0$
 (\cref{functions:fig:minorant-boundary}). On $(0,\infty)$ the second
 derivative of $-\sqrt x$ is $\frac14x^{-3/2}>0$, and for $x=0$, $y>0$,
 $t\in(0,1)$: $f(ty)=-\sqrt t\sqrt y\le-t\sqrt y=tf(y)$ because
-$\sqrt t\ge t$; so $f$ is convex. Its domain is $[0,\infty)$, and
+$\sqrt t\ge t$ (for $x>0$ and $y=0$, exchange the names of the two points,
+and $t$ with $1-t$); so $f$ is convex. Its domain is $[0,\infty)$, and
 $x_0=0$ is not in $\ri\dom f=(0,\infty)$. Suppose that some $g\in\R$
 satisfies $f(x)\ge f(0)+g(x-0)$, that is, $-\sqrt x\ge gx$, for all
 $x>0$. Dividing by $x>0$ gives $g\le-1/\sqrt x$ for all $x>0$. With
@@ -1305,6 +1306,12 @@ $z=(1-t)x+ty$ and $s=(1-t)f(x)+tf(y)\in\R$. Then
   &=(1-t)F(x)+tF(y). &&\qedhere
 \end{align*}
 \end{proof}
+
+Rule (iv) says nothing about closedness. The function $-\log$ of
+\cref{functions:ex:first}(iv) and the zero function $h=0$ on $\R$ are
+closed, but $h(-\log x)$ is $0$ for $x>0$ and $h(+\infty)=+\infty$ for
+$x\le0$: the composition is the indicator function of $(0,\infty)$, which
+is not closed (\cref{functions:ex:indicator-closed}).
 
 \begin{example}[Building convex functions]
 \label{functions:ex:building}
@@ -1484,6 +1491,15 @@ midpoint $2$ of $0$ and $4$, $\dist(2,C)=0\le\frac12\cdot1+
 
 \begin{pitfall}[What partial minimization can lose]
 \pagelabel{functions:pit:partial-min}
+\emph{Convexity, when $F$ is not convex in the pair.} Let $F(x,y)=xy$ for
+$\abs y\le1$ and $F(x,y)=+\infty$ for $\abs y>1$, on $\R\times\R$. For a
+fixed $y$, $F$ is linear in $x$ or equal to $+\infty$ for every $x$; for a
+fixed $x$, $F$ is linear in $y$ on $[-1,1]$ and $+\infty$ outside. So $F$
+is convex in each variable alone. But $\varphi(x)=\inf_{\abs y\le1}xy=
+-\abs x$ is not convex: $\varphi(0)=0>\frac12\bigl(\varphi(-1)+
+\varphi(1)\bigr)=-1$. By \cref{functions:prop:partial-min}, $F$ is not
+convex in the pair.
+
 \emph{The value $-\infty$.} For $F(x,y)=y$ on $\R\times\R$, a linear
 function, $\inf_yF(x,y)=-\infty$ for every $x$: the result is not a
 function with values in $\Rx$. The hypothesis $\varphi>-\infty$
@@ -1501,8 +1517,8 @@ $(x,1/x)$ is in $D$, so $\varphi(x)=0$; for $x\le0$ no point $(x,y)$
 is in $D$, so $\varphi(x)=+\infty$. Hence $\varphi=\chf{(0,\infty)}$,
 which is convex but not closed (\cref{functions:ex:indicator-closed}).
 The shadow of the closed set $D$ on the first axis is the open
-half-line $(0,\infty)$: the infimum over $y$ is attained for each
-$x>0$, but at points $y=1/x$ that escape to infinity as $x\to0$.
+half-line $(0,\infty)$: for each $x>0$ the infimum over $y$ is attained,
+but only at the points $y\ge1/x$, which escape to infinity as $x\to0^+$.
 \end{pitfall}
 
 \subsection{The perspective}
@@ -1629,6 +1645,11 @@ closed in general. Take $P(x,u)=x^2/u$ ($u>0$) from
 \cref{functions:ex:perspective}(i), and let $\bar P$ be equal to $P$
 except at the origin, where $\bar P(0,0)=0$
 (\cref{functions:fig:perspective}).
+
+\emph{$P$ is not closed.} The points $(0,\frac1k)$ converge to the origin
+and $P(0,\frac1k)=0$ for every $k\ge1$, while $P(0,0)=+\infty$. So, by
+\cref{functions:lem:liminf}, $P$ is not lower semicontinuous at the
+origin; therefore, by \cref{functions:prop:closed}, $P$ is not closed.
 
 \emph{$\bar P$ is convex.} The only new pairs of points of the domain
 are the origin with a point $(y,v)$, $v>0$. For $t\in(0,1)$,
@@ -1993,7 +2014,11 @@ $y\in\dom f$, and for $y\notin\dom f$, $f(y)=+\infty$.
 \end{proof}
 
 \bookroom{17\baselineskip}
-Without convexity, (i) fails; without strict convexity, (iii) fails.
+In (iv) the point $\bar x$ has to be in the interior of the domain: the
+function equal to $x$ on $[0,1]$ and to $+\infty$ outside is convex and has
+the minimizer $0$, a boundary point of the domain, where its slope is $1$
+and not $0$. Without convexity, (i) and (iv) fail; without strict
+convexity, (iii) fails.
 \Cref{functions:fig:not-global} shows the function of the first part of
 the next example.
 
@@ -2028,7 +2053,8 @@ $f''(\bar x)\ge12\cdot0.81-4=5.72>0$: $\bar x$ is a local minimizer
 (\acml{Theorem~8.15}), and $f(\bar x)\ge\min_{[0.9,1]}(x^4-2x^2)+
 \frac12\cdot0.9=-1+0.45=-0.55$ (the function $x^4-2x^2$ has derivative
 $4x(x^2-1)\le0$ on $[0.9,1]$, so its minimum there is at $x=1$). But
-$f(-1)=1-2-0.5=-1.5<-0.55$: $\bar x$ is not a minimizer. The function
+$f(-1)=1-2-0.5=-1.5<-0.55$: $\bar x$ is not a minimizer, although
+$\bar x$ is a local minimizer and $f'(\bar x)=0$. The function
 is not convex, as $f''(0)=-4<0$.
 
 \emph{Convex, not strictly.} $f(x)=\max\{\abs x-1,0\}$ is convex
@@ -2116,9 +2142,12 @@ $\argmin f$ is convex by \cref{functions:thm:local-global}(ii).
 \end{proof}
 
 The theorem does not use convexity. Each of its three hypotheses is
-needed, and convexity does not replace any of them:
-\cref{functions:fig:no-minimizer} shows the three convex functions of
-the next example.
+needed, and convexity does not replace any of them. The hypothesis that $f$
+is proper excludes one function only, the function equal to $+\infty$
+everywhere: this function is convex, closed and coercive, and has no
+minimizer, since a minimizer is a point of the domain. For the two other
+hypotheses, \cref{functions:fig:no-minimizer} shows the three convex
+functions of the next example.
 
 \begin{figure}[H]
 \noindent
@@ -2341,8 +2370,8 @@ remark after \cref{functions:def:strong}, this is the statement.
         convex, by \cref{functions:prop:strong}: $f-\frac\lambda2
         \norm\cdot^2=h$. Adding a multiple of $\norm x^2$ to a convex
         loss makes the objective strongly convex.
-  \item \emph{Quadratic functions.} Let $Q\in\Sym_n$ and
-        $f(x)=\frac12x\tp Qx+\inner bx$. Then
+  \item \emph{Quadratic functions.} Let $Q\in\Sym_n$, $b\in\R^n$ and
+        $f(x)=\frac12x\tp Qx+\inner bx$. For $m>0$,
         $f(x)-\frac m2\norm x^2=\frac12x\tp(Q-mI)x+\inner bx$, which
         is convex if and only if $Q-mI\psd0$
         (\cref{functions:ex:hessians}(i)), that is, if and only if all
@@ -2402,9 +2431,10 @@ $m>0$. Give $f$ the value $+\infty$ outside $U$.
 \end{enumerate}
 \end{proposition}
 
-So the $m$-strongly convex functions of \acml{Definition~8.22}, defined
-there for $C^2$ functions by the condition on the Hessian, are the
-$m$-strongly convex functions of \cref{functions:def:strong}.
+\acml{Definition~8.22} defines the $m$-strongly convex functions among the
+functions of class $C^2$ only, by the condition on the Hessian matrix. By
+(ii), a function of class $C^2$ is $m$-strongly convex in that sense if
+and only if it satisfies \cref{functions:def:strong}.
 
 \begin{proof}
 (i) \emph{Strong convexity gives the inequality.} Let $x,y\in U$ and
@@ -2956,7 +2986,10 @@ cannot be dropped.
 and differentiable, so by the gradient inequality for $-f$
 (\cref{functions:prop:differentiable}),
 $f(y)\le f(x)+f'(x)(y-x)$: statement (ii) holds for every $L>0$. But
-$f'(x)=-4x^3$ is not Lipschitz (\cref{functions:ex:smooth}(iv)).
+$f'(x)=-4x^3$ is not Lipschitz (\cref{functions:ex:smooth}(iv)). The same
+function shows that convexity cannot be dropped in
+\cref{functions:cor:smooth-hessian}: $f''(x)=-12x^2\le L$ for every $x$
+and every $L>0$.
 
 \emph{(i) without (iv).} Let $f(x)=-\frac12x^2$. Then $f'(x)=-x$ is
 Lipschitz with the constant $1$: (i) holds with $L=1$. But
@@ -2976,17 +3009,19 @@ touch its graph at any chosen point $x$:
   \frac L2\norm{y-x}^2\qquad\text{for all }x,y\in\R^n .
 \end{equation}
 Taking any $y\ne x$ shows that $m\le L$. The ratio $\kappa=L/m\ge1$ is
-the \emph{condition number} of $f$. For the quadratic function of
-\cref{functions:ex:smooth}(i), $\kappa=\lambda_{\max}(Q)/
-\lambda_{\min}(Q)=3$. A function with $\kappa=1$ satisfies
+the \emph{condition number} of $f$ for the constants $m$ and $L$. The value
+of $\kappa$ is the smallest for the largest possible $m$ and the smallest
+possible $L$; these two constants are meant when none are given. For the
+quadratic function of \cref{functions:ex:smooth}(i), $\kappa=
+\lambda_{\max}(Q)/\lambda_{\min}(Q)=3$. A function with $\kappa=1$ satisfies
 \eqref{functions:eq:sandwich} with equalities, so that
 $f(y)=f(x)+\inner{\nabla f(x)}{y-x}+\frac L2\norm{y-x}^2$: it is a
 quadratic function whose level sets are spheres. The larger $\kappa$,
 the more elongated the level sets can be, and the weaker the guarantee
 for gradient descent with the step $\frac1L$: the bound of
-\acml{Theorem~8.26} on the gap $f(x_k)-\fs$ after $k$ steps is
-$(1-\frac1\kappa)^k$ times the initial gap $f(x_0)-\fs$. \Cref{ch:descent}
-returns to these rates.
+\acml{Theorem~8.26}, proved there for functions of class $C^2$, on the gap
+$f(x_k)-\fs$ after $k$ steps is $(1-\frac1\kappa)^k$ times the initial
+gap $f(x_0)-\fs$. \Cref{ch:descent} returns to these rates.
 
 \bookroom{18\baselineskip}
 \Cref{functions:fig:sandwich} shows the two paraboloids of
@@ -3059,9 +3094,11 @@ satisfies $F(\tau w_0)=\frac1N\sum_i\log(1+e^{-\tau y_i
 \inner{a_i}{w_0}})\to0$ as $\tau\to+\infty$, while $F(w)>0$ for every
 $w$: the infimum $0$ is not attained, exactly as for $e^x$ in the
 example ``Convex functions bounded below with no minimizer''
-(p.~\pageref{functions:ex:no-minimizer}). The weights of an
-unregularized logistic regression on separable data grow without
-bound.
+(p.~\pageref{functions:ex:no-minimizer}). So the weights of an
+unregularized logistic regression on separable data grow without bound
+when $F$ is minimized: a sequence $(w_k)$ with $F(w_k)\to0$ has no bounded
+subsequence, because a bounded subsequence would itself have a subsequence
+with a limit $w$, and $F(w)=0$ by the continuity of $F$.
 
 \emph{The two constants.} For the logistic loss,
 $\ell_i''(z)=y_i^2\,\ell''(-y_iz)\le\frac14$, because $y_i^2=1$ and
