@@ -577,12 +577,16 @@ many points of $S$. In $\R^2$ let $S$ be the circle $x_1^2+x_2^2=1$ and $D$
 the closed disc $x_1^2+x_2^2\le1$. Then $\conv S=D$. On the one hand, $D$ is
 convex and contains $S$, so $\conv S\subset D$. On the other hand, let
 $x\in D$ and $c=\sqrt{1-x_1^2}$. The points $(x_1,-c)$ and $(x_1,c)$ are on
-the circle, and $\abs{x_2}\le c$; so $x$ is on the segment that joins them,
-and $x\in\conv S$. For instance, $(0.6,0.4)=\frac14(0.6,-0.8)+
-\frac34(0.6,0.8)$. Two points of the circle are enough for each point of
-the disc, but the two points change with $x$: no finite part of the circle
-has the hull $D$, because the hull of a finite set of points of the plane is
-a polygon, a segment or a point.
+the circle, and $\abs{x_2}\le c$; so $x$ is on the segment that joins them
+(for $c=0$ both points are $x$), and $x\in\conv S$. For instance,
+$(0.6,0.4)=\frac14(0.6,-0.8)+\frac34(0.6,0.8)$.
+
+Two points of the circle are enough for each point of the disc, but the two
+points change with $x$: no finite set $T\subset S$ has the hull $D$. Let
+$z\in S$ with $z\notin T$. For $y\in T$, $0<\norm{z-y}^2=2-2\inner zy$, so
+$\inner zy<1$. If $z=\sum_i\lambda_iy_i$ were a convex combination of points
+of $T$, then $1=\inner zz=\sum_i\lambda_i\inner z{y_i}<\sum_i\lambda_i=1$,
+which is impossible; so $z\notin\conv T$.
 \end{example*}
 
 \bookroom{14\baselineskip}
@@ -716,8 +720,10 @@ solid.}
 \end{figure}
 
 By \cref{sets:prop:hull-combinations}, every point of a simplex is a
-convex combination of the vertices. The next proposition says that there is
-only one such combination.
+convex combination $\sum_{i=0}^d\lambda_ix_i$ of the vertices (a vertex that
+is not used gets the weight $0$, and the weights of a vertex used several
+times are added). The next proposition says that there is only one such
+combination.
 
 \begin{proposition*}[In a simplex the weights are unique]
 \pagelabel{sets:par:unique-weights}
@@ -850,7 +856,9 @@ are positive; therefore the four coordinates $u_1,v_1,u_2,v_2$ are $0$,
 and $u=v$. The proof does the same for every simplex.
 
 \begin{proof}
-Let $x_0,\dots,x_d$ be affinely independent points with the hull $C$.
+Let $x_0,\dots,x_d$ be affinely independent points with the hull $C$. These
+points are distinct, because a repeated point would have two lists of
+weights.
 
 \emph{Step 1: a vertex is not strictly inside a segment.} Let
 $x_j=(1-t)u+tv$ with $u,v\in C$ and $0<t<1$; we show $u=v$. Let
@@ -879,7 +887,7 @@ $1$, so $u,v\in C$. As $x_p\ne x_q$, $u\ne v$; and $x=\frac12u+\frac12v$.
 \emph{Conclusion.} By the two steps, $x_0,\dots,x_d$ are the points of $C$
 that are not strictly inside a segment of $C$. This description uses the
 set $C$ only; therefore another list of affinely independent points with
-the hull $C$ consists of the same points.
+the hull $C$ consists of the same points, again without repetition.
 \end{proof}
 
 So the number $d$ also depends on the set $C$ only: $d+1$ is the number of
@@ -1499,6 +1507,9 @@ whose vertices are points of $S$.
 \end{proposition*}
 
 \begin{proof}
+If $S$ is empty, there is no such simplex, and both sets are empty. Let
+$S\ne\varnothing$.
+
 Let $C$ be a simplex with vertices in $S$. Every point of $C$ is a convex
 combination of these vertices; therefore, by
 \cref{sets:prop:hull-combinations}, $C\subset\conv S$.
@@ -1517,19 +1528,25 @@ $\conv\{x_1,\dots,x_k\}$ is a simplex with vertices in $S$, and it
 contains $x$.
 \end{proof}
 
-Simplices play here a part similar to that of bases in linear algebra, with
-one difference. Inside one simplex the weights of a point are unique, like
-the coordinates of a vector in a basis; they are called the
-\emph{barycentric coordinates} of the point. But the simplices of the
-proposition overlap, and a point of $\conv S$ can be in several of them,
-with different weights in each: \cref{sets:ex:cara-reduction} finds a point
-of a square in two triangles, with the weights $0.3,0.4,0.3$ in one and
-$0.6,0.1,0.3$ in the other.
+Simplices play here a part similar to that of bases in linear algebra.
+Inside one simplex the weights of a point are unique, like the coordinates
+of a vector in a basis; they are called the \emph{barycentric coordinates}
+of the point in this simplex. A point can be in several simplices, with
+different weights in each, as a vector has different coordinates in
+different bases: \cref{sets:ex:cara-reduction} finds a point of a square in
+two triangles, with the weights $0.3,0.4,0.3$ in one and $0.6,0.1,0.3$ in
+the other. There is one difference. A single basis is enough for all the
+vectors of the space, but a single simplex with vertices in $S$ is in
+general not enough for all the points of $\conv S$: each of these two
+triangles covers only one half of the square.
+
+In the plane, $\conv S$ is the union of the triangles, segments and points
+with corners in $S$. A square is the union of two triangles. A disc is the
+union of the triangles with their corners on its circle. Infinitely many are
+needed: such a triangle contains no other point of the circle (example ``The
+disc is the hull of a circle'', p.~\pageref{sets:ex:disc-hull}).
 
 \bookroom{16\baselineskip}
-In the plane, $\conv S$ is the union of the triangles, segments and points
-with corners in $S$. A square is the union of two triangles. A disc is the union of the
-triangles with their corners on its circle, and infinitely many are needed.
 \Cref{sets:fig:caratheodory} shows seven points, with one triangle that
 contains a given point $x$ of the hull.
 
@@ -1987,11 +2004,12 @@ A $d$-simplex has dimension $d$.
 \end{proposition*}
 
 \begin{proof}
-Let $C$ be the simplex with vertices $x_0,\dots,x_d$. By \cref{sets:prop:affine-hull}(iii),
-$\aff C=\aff\{x_0,\dots,x_d\}$, and by \cref{sets:prop:affine-hull}(i)
-the direction of this affine subspace is the span of the $d$ linearly
-independent vectors $x_1-x_0,\dots,x_d-x_0$, a vector space of dimension
-$d$.
+Let $C$ be the simplex with vertices $x_0,\dots,x_d$. By
+\cref{sets:prop:affine-hull}(iii), $\aff C=\aff\{x_0,\dots,x_d\}$, and by
+\cref{sets:prop:affine-hull}(i) the direction of this affine subspace is the
+span of the $d$ linearly independent vectors $x_1-x_0,\dots,x_d-x_0$, a
+vector space of dimension $d$ (for $d=0$, the subspace $\{0\}$). Therefore,
+by \cref{sets:def:affine-hull}, the dimension of $C$ is $d$.
 \end{proof}
 
 \bookroom{11\baselineskip}
