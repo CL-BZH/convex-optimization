@@ -41,6 +41,13 @@ OUT = "book/figures/"
 SCRIPT = "lagrangian_data.py"
 mac = {}
 
+
+def group(n):
+    """An integer in digits, with a thin space before each group of three
+    when it has five digits or more."""
+    return "%d" % n if n < 10000 else f"{n:,}".replace(",", "\\,")
+
+
 # ---- running example ------------------------------------------------------
 g = np.linspace(-1.0, 3.0, 801)
 X1, X2 = np.meshgrid(g, g)
@@ -121,7 +128,7 @@ mac["lagsimx"] = ",\\,".join("%.2f" % t for t in x)
 mac["lagsimlam"] = ",\\,".join("%.2f" % t for t in lm)
 mac["lagsimdist"] = "%.4f" % (0.5 * ((x - z) ** 2).sum())
 mac["lagsimsearch"] = "%.4f" % (0.5 * d2.min())
-mac["lagsimtrials"] = "%d" % len(P)
+mac["lagsimtrials"] = group(len(P))
 
 # ---- water-filling --------------------------------------------------------
 alpha = np.array([1.0, 2.0, 5.0])
@@ -146,7 +153,7 @@ assert vals.max() <= best + 1e-12
 mac["lagwaterbest"] = "%.4f" % best
 mac["lagwateruniform"] = "%.4f" % np.log(alpha + 1).sum()
 mac["lagwatersearch"] = "%.4f" % vals.max()
-mac["lagwatertrials"] = "%d" % len(P)
+mac["lagwatertrials"] = group(len(P))
 
 # ---- entropy maximisation: a die of mean 4.5 ---------------------------------
 a = np.arange(1.0, 7.0)
@@ -202,7 +209,7 @@ mac["lagdieuniform"] = "%.4f" % np.log(6)
 mac["lagdieneguniform"] = "%.4f" % (-np.log(6))
 mac["lagdieratio"] = "%.3f" % np.exp(-nus)
 mac["lagdiesearch"] = "%.4f" % (-worst)
-mac["lagdietrials"] = "%d" % count
+mac["lagdietrials"] = group(count)
 nug = np.linspace(-1.2, 0.6, 181)
 lines = ["nu dual"]
 for t in nug:

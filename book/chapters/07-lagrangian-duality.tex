@@ -45,7 +45,8 @@ convex sets and normal cones (\cref{ch:separation}), convex functions
 (\cref{ch:functions}), subgradients and their calculus
 (\cref{ch:subgradients}), conjugate functions for one remark, for entropy
 maximization and for one exercise (\cref{ch:conjugates}). Linear programs
-(\cref{ch:linear}) are used for comparison only.}
+(\cref{ch:linear}) are used for comparison, and for one inequality
+between a max--min and a min--max (\cref{linear:prop:order}).}
 \end{chapterintro}
 
 \input{figures/lagrangian-data}%
@@ -193,8 +194,8 @@ $2(x_1^2+x_2^2)-(x_1+x_2)^2=x_1^2+x_2^2-2x_1x_2=(x_1-x_2)^2\ge0$, so
 where the second inequality uses $x_1+x_2\ge2>0$. The point $(1,1)$ is
 in $C$ and $f_0(1,1)=2$. Hence $p_\star=2$, and $\xs=(1,1)$ is a
 solution; the constraint is active at $\xs$, since $f_1(1,1)=0$. (A
-search on a grid of the feasible set, in
-\texttt{tools/lagrangian\_data.py}, finds the minimum $\lagrunprimal$.)
+numerical search on a grid of the feasible set finds the minimum
+$\lagrunprimal$.)
 \end{example}
 
 \paragraph{Prices.} Here is the idea of the chapter on the running example.
@@ -519,8 +520,8 @@ $\varphi(3)=6-\frac92=\frac32$ as well.
 $\varphi(\lambda)=2-\frac12(\lambda-2)^2$, the maximum of $\varphi$ over
 $\lambda\ge0$ is attained at $\lambda=2$ only, and $d_\star=2$. So
 $d_\star=p_\star$: there is no duality gap, and $\lambda_\star=2$ is the
-Lagrange multiplier (on a grid of $\lambda$, the script finds the
-maximum $\lagrundual$ at $\lambda=\lagrundualarg$). The
+Lagrange multiplier (a numerical search on a grid of $\lambda$ finds
+the maximum $\lagrundual$ at $\lambda=\lagrundualarg$). The
 minimizer $x(2)=(1,1)$ for this price is the primal solution. In general
 (\cref{lagrangian:sec:kkt}), a primal solution minimizes the Lagrangian for
 a Lagrange multiplier, but such a minimizer need not be a solution.
@@ -1167,7 +1168,8 @@ $\cj v(-\lambda)=-\lambda+\frac12\lambda^2-\frac14\lambda^2
 
 \begin{remark}[What the conjugate explains]
 \label{lagrangian:rem:conjugate}
-Assume, as in the proposition above, that some pair is dual feasible. The
+Assume, as in \cref{lagrangian:prop:conjugate}, that some pair is dual
+feasible. The
 formula $\varphi(\lambda,\nu)=-\cj v(-\lambda,-\nu)$ explains the sign
 condition $\lambda\ge0$ of \cref{lagrangian:def:dual}: an affine minorant of
 $v$ cannot have a slope $-\lambda$ in $u$ with some $\lambda_i<0$, because
@@ -1302,7 +1304,8 @@ at the origin.
   \node[bookaccent, font=\small] at (axis cs:1.5,1.1) {$\mathcal E$};
 \end{axis}
 \end{tikzpicture}
-\caption{The example with a duality gap. Left: the constraint set
+\caption{\Cref{lagrangian:ex:gap}, with its duality gap. Left: the constraint
+set
 $C$ is the blue half-line; the sets $\{f_1\le u\}$ of the points
 admissible for $u=\frac15$ (dark orange, labelled $u=\frac15$) and
 for $u=1$ (light and dark orange together, labelled $u=1$) are the
@@ -1414,7 +1417,8 @@ non-vertical line below $\mathcal E$ passes through $(0,0)$.}
 \label{lagrangian:sec:slater}
 % =====================================================================
 
-In the two examples above, the constraint set has no room: the
+In \cref{lagrangian:ex:gap,lagrangian:ex:no-multiplier}, the constraint
+set has no room: the
 constraint function is nowhere negative. The next theorem says that,
 for a cost that is finite on $\R^n$ and an optimal value that is
 finite, this is the only obstruction: if some point satisfies the
@@ -1426,7 +1430,8 @@ The reason can be seen on the picture of duality: when the constraints
 can be tightened a little and still be satisfied, $v$ is finite on both
 sides of the origin (in the running example,
 $v(-\frac12)=\frac12(\frac52)^2=\frac{25}8$), and a convex function has a
-non-vertical supporting line at such a point; in the two examples above,
+non-vertical supporting line at such a point; in
+\cref{lagrangian:ex:gap,lagrangian:ex:no-multiplier},
 $v=+\infty$ on the left of the origin. For constraints that are affine,
 strictness is not needed.
 
@@ -1678,7 +1683,7 @@ fact an equality on the feasible set; turn it into an equality
 constraint, which needs no strictness, and repair the sign of its
 multiplier afterwards. (For the two constraints $x\le0$ and $-x\le0$ on
 $\R$, the feasible set is $\{0\}$, and both constraints are equalities
-there; the example after the proof follows the argument on them.)
+there; \cref{lagrangian:ex:induction} follows the argument on them.)
 
 Let $r$ be the number of elements of $J$. We prove by induction on $r$
 the statement $\mathcal S(r)$: \emph{every convex problem
@@ -2166,9 +2171,9 @@ $\lambda=1$ is
   \Lag(x,1)=\abs{x_1}+2x_2+x_1^2+x_2^2-1
   =\abs{x_1}+x_1^2+(x_2+1)^2-2\ge-2,
 \]
-with equality exactly at $x=(0,-1)$: so $\varphi(1)=-2=p_\star$ (the
-script finds the minimum $\lagdiscdual$ of $\Lag(\,\cdot\,,1)$ on a
-grid).
+with equality exactly at $x=(0,-1)$: so $\varphi(1)=-2=p_\star$ (a
+numerical search on a grid finds the minimum $\lagdiscdual$ of
+$\Lag(\,\cdot\,,1)$).
 
 \emph{No other solution.} At a feasible point with $f_1(x)<0$,
 complementary slackness gives $\lambda=0$, and stationarity would be
@@ -2347,8 +2352,8 @@ same contrast in $\R^2$.
   \node[bookaccent, font=\scriptsize] at (1.15,-0.5) {$f_1\le0$};
   \node[bookaccent, font=\scriptsize] at (-1.15,-0.5) {$f_2\le0$};
 \end{tikzpicture}
-\caption{\Cref{lagrangian:ex:lens} and the counterexample that follows
-it. Left: the set $C$ (light blue) is the intersection of two discs of
+\caption{\Cref{lagrangian:ex:lens,lagrangian:ex:normal-fails}. Left: the set $C$
+(light blue) is the intersection of two discs of
 radius $\sqrt2$ (blue circles, with their centres as small dots). At
 the corner $x=(0,1)$ the normal cone, drawn from $x$, is the orange
 angle generated by the two gradients (orange arrows, at half their
@@ -2376,7 +2381,7 @@ constraints are active, $f_1(x)=f_2(x)=1+1-2=0$, with the gradients
   \nabla f_2(x)=\bigl(2(x_1+1),2x_2\bigr)=(2,2).
 \]
 Hence
-$\ncone C{(0,1)}=\{\lambda_1(-2,2)+\lambda_2(2,2):\lambda_1,\lambda_2
+$\ncone C{0,1}=\{\lambda_1(-2,2)+\lambda_2(2,2):\lambda_1,\lambda_2
 \ge0\}=\{\xi:\xi_2\ge\abs{\xi_1}\}$, a right angle. (Indeed
 $\xi=\lambda_1(-2,2)+\lambda_2(2,2)$ has
 $\xi_2=2(\lambda_1+\lambda_2)$ and $\xi_1=2(\lambda_2-\lambda_1)$, so
@@ -2503,8 +2508,9 @@ and \acml{Theorem~11.9} does not apply. The point $-1$ is a Slater point, so
 $-1+\lambda_1+2\lambda_2=0$, and the multipliers are the points $\lambda\ge0$ of
 this line, the segment from $(1,0)$ to $(0,\frac12)$.
 
-(b) \emph{A regular point and a cost with a kink.} In part (ii) of the
-proposition the cost must be differentiable. For ``minimize $\abs x$ subject
+(b) \emph{A regular point and a cost with a kink.} In
+\cref{lagrangian:prop:regular}(ii) the cost must be differentiable. For
+``minimize $\abs x$ subject
 to $x\le0$'' on $\R$, the solution is $0$ and $p_\star=0$; the only constraint
 is active, with the derivative $1\ne0$, so $0$ is a regular point.
 Stationarity is $0\in\subd\abs{\,\cdot\,}(0)+\lambda=[-1,1]+\lambda$
@@ -2739,7 +2745,7 @@ $\lambda=(\lagsimlam)$. The two small coordinates are set to $0$, and
 the two others are lowered by the same amount $\nu_\star$. One half of
 the squared distance is
 $\frac12(0.15^2+0.15^2+0.1^2+0.2^2)=\lagsimdist$; among $\lagsimtrials$
-random points of the simplex, the script finds none closer to $z$ (the
+points of the simplex drawn at random, none is closer to $z$ (the
 smallest value found is $\lagsimsearch$).
 \end{example}
 
@@ -2824,7 +2830,7 @@ So
 The optimal rate is $\log3+\log3+\log5=\log45\approx\lagwaterbest$,
 while the uniform allocation $(1,1,1)$ gives
 $\log2+\log3+\log6=\log36\approx\lagwateruniform$. (Among
-$\lagwatertrials$ random allocations, the script finds none better; the
+$\lagwatertrials$ allocations drawn at random, none is better; the
 best value found is $\lagwatersearch$.)
 \end{example}
 
@@ -3007,7 +3013,7 @@ the observed mean is $m=4.5$. Since $1<4.5<6$,
 \cref{lagrangian:prop:entropy} applies: the distribution of largest
 entropy with this mean is $x_i\propto e^{-\nu_\star i}$, where
 $\nu_\star$ maximizes $\varphi(\nu)=-\log\sum_{i=1}^6e^{-\nu i}-4.5\,\nu$.
-The script solves $\varphi'(\nu)=0$ by bisection and finds
+Solving $\varphi'(\nu)=0$ numerically, by bisection, gives
 \[
   \nu_\star\approx\lagdienu,\qquad
   \xs\approx(\lagdiepa,\ \lagdiepb,\ \lagdiepc,\ \lagdiepd,\
@@ -3020,8 +3026,9 @@ The multiplier is negative because the mean must be raised above
 $3.5$: each face is $e^{-\nu_\star}\approx\lagdieratio$ times as likely as
 the previous one. The dual value is
 $\varphi(\nu_\star)\approx\lagdiedual=\psi(\xs)$: no duality gap. As a
-check, the script draws $\lagdietrials$ random distributions with mean
-$4.5$; their largest entropy is $\lagdiesearch$, below $\lagdieentropy$.
+check, $\lagdietrials$ distributions with mean $4.5$ were drawn at
+random; their largest entropy is $\lagdiesearch$, below
+$\lagdieentropy$.
 \end{example}
 
 \bookroom{21\baselineskip}
@@ -3336,27 +3343,16 @@ A point that violates a constraint is punished by an infinite cost when
 the prices are chosen after the point. Weak duality,
 $d_\star\le p_\star$, is thus an instance of a general fact about the
 order of a minimization and a maximization, in which no convexity is
-involved.
-
-\begin{lemma}[Max--min inequality]
-\label{lagrangian:lem:maxmin}
-Let $X$ and $Y$ be non-empty sets and $K:X\times Y\to\R$ a function.
-Then
+involved. It was proved for the games of \cref{ch:linear}
+(\cref{linear:prop:order}): if $X$ and $Y$ are non-empty sets and
+$K:X\times Y\to\R$ is a function, then
 \[
   \sup_{y\in Y}\ \inf_{x\in X}K(x,y)\le\inf_{x\in X}\ \sup_{y\in Y}K(x,y),
 \]
-as elements of $[-\infty,+\infty]$.
-\end{lemma}
-
-\begin{proof}
-Let $x_0\in X$ and $y_0\in Y$. Then
-$\inf_{x\in X}K(x,y_0)\le K(x_0,y_0)\le\sup_{y\in Y}K(x_0,y)$. The left
-side does not depend on $x_0$, so it is a lower bound of the numbers
-$\sup_{y}K(x_0,y)$, $x_0\in X$:
-$\inf_xK(x,y_0)\le\inf_{x_0}\sup_yK(x_0,y)$. The right side of this
-inequality does not depend on $y_0$; taking the supremum over
-$y_0\in Y$ gives the claim.
-\end{proof}
+as elements of $[-\infty,+\infty]$. The reason is that
+$\inf_{x\in X}K(x,\tilde y)\le K(\tilde x,\tilde y)
+\le\sup_{y\in Y}K(\tilde x,y)$ for all $\tilde x\in X$ and
+$\tilde y\in Y$.
 
 The inequality can be strict. Let $X=Y=\{1,2\}$, $K(x,y)=1$ if $x=y$ and
 $K(x,y)=0$ if $x\ne y$. For each $y$ the smallest value over $x$ is $0$,
@@ -3451,7 +3447,7 @@ definition of a saddle point:
   \le K(\xs,y_\star)\le\inf_{x\in X}K(x,y_\star)
   \le\sup_{y\in Y}\ \inf_{x\in X}K(x,y).
 \]
-By \cref{lagrangian:lem:maxmin}, the last number is at most the first one.
+By \cref{linear:prop:order}, the last number is at most the first one.
 Hence the five numbers are equal, which is (i).
 
 \emph{Step 2: (ii).} For all $x\in X$ and $y\in Y$,
@@ -3578,7 +3574,7 @@ attain their maximum and their minimum (\topo{Corollary~11.9}). Let
   \underline K(y)=\min_{x\in X}K(x,y),\qquad
   \gamma=\sup_{y\in Y}\underline K(y).
 \]
-By \cref{lagrangian:lem:maxmin},
+By \cref{linear:prop:order},
 $\gamma\le\inf_{x\in X}\overline K(x)$; in particular $\gamma$ is a
 real number.
 
@@ -3712,8 +3708,9 @@ $K(0,y)=-y^2\le0=K(0,0)\le x^2=K(x,0)$.
 \end{example}
 
 \bookroom{18\baselineskip}
-\Cref{lagrangian:fig:minimax} draws the two functions of this example
-on the same axis: the first player's worst cases $\overline K$, and the
+\Cref{lagrangian:fig:minimax} draws the two functions of
+\cref{lagrangian:ex:minimax} on the same axis: the first player's worst cases
+$\overline K$, and the
 second player's worst cases $\underline K$.
 
 \begin{figure}[H]
@@ -3751,7 +3748,8 @@ $\underline K(y)=0$. So
 \[
   \max_y\min_xK=0<\tfrac14=\min_x\max_yK
 \]
-(on a grid the script finds $\lagmmmaxmin$ and $\lagmmminmax$). There
+(a numerical search on a grid finds $\lagmmmaxmin$ and
+$\lagmmminmax$). There
 is no saddle point: the
 player who moves second, knowing the other's choice, has a real
 advantage.
@@ -3776,8 +3774,9 @@ solution, which Slater's condition does not give.
 \end{example}
 
 \bookroom{18\baselineskip}
-\Cref{lagrangian:fig:minimax-fails} shows the two functions of part (a)
-of this example: they do not meet.
+\Cref{lagrangian:fig:minimax-fails} shows the two functions of
+\cref{lagrangian:ex:minimax-fails}(a): they do
+not meet.
 
 \begin{figure}[H]
 \centering
@@ -3800,7 +3799,8 @@ of this example: they do not meet.
     at (axis cs:0.82,0.02) {$\underline K(y)=0$};
 \end{axis}
 \end{tikzpicture}
-\caption{Part (a) of the example: for $K(x,y)=(x-y)^2$ on $[0,1]^2$,
+\caption{\Cref{lagrangian:ex:minimax-fails}(a): for $K(x,y)=(x-y)^2$ on
+$[0,1]^2$,
 which is not concave in $y$, the function
 $\overline K(x)=\max_yK(x,y)$ (blue) has the minimum $\frac14$ (black
 dot), while $\underline K(y)=\min_xK(x,y)$ (orange) is $0$ for every

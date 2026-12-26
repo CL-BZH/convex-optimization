@@ -43,7 +43,9 @@ the conjugate of a sum (\cref{ch:conjugates}); subgradients
 (\cref{ch:subgradients}); relative interiors and the cone of positive
 semidefinite matrices (\cref{ch:sets}); polar cones and the bipolar
 theorem (\cref{ch:separation}). The statements of
-\cref{ch:linear,ch:lagrangian} are used only for comparison.}
+\cref{ch:linear,ch:lagrangian} are used for comparison, and once in a
+proof (Slater's condition for affine constraints, in
+\cref{conic:rem:qp-semidefinite}).}
 \end{chapterintro}
 
 \input{figures/conic-data}%
@@ -237,7 +239,7 @@ $u+M\tp w=0$, the number is $0$ for every $x$. Writing $y=-w$:
 \cref{sets:prop:ri-operations}(ii),
 $\ri\dom F=\ri\dom f\times\ri\dom h$, which contains
 $(\tilde x,M\tilde x)$. The subspace $\Gamma$ is relatively open
-(third remark after \cref{sets:def:relative-interior}), so
+(\cref{sets:prop:ri-first}(iii)), so
 $\ri\dom\chf\Gamma=\Gamma$, which contains $(\tilde x,M\tilde x)$ as
 well. Hence $\ri\dom F\cap\ri\dom\chf\Gamma\ne\varnothing$. In
 particular $F+\chf\Gamma$ is finite at $(\tilde x,M\tilde x)$: this
@@ -657,8 +659,9 @@ $\varphi(-\bar x)=d_\star=p_\star$: the point $-\bar x$ is a primal
 solution.
 \end{proof}
 
-Both hypotheses are needed for the primal solution. The two examples
-below show this on $\R$, with $h=0$ and $M=1$. Then $\varphi=f$ and
+Both hypotheses are needed for the primal solution.
+\Cref{conic:ex:not-closed,conic:ex:boundary-slope} show this on $\R$,
+with $h=0$ and $M=1$. Then $\varphi=f$ and
 $\cj h=\chf{\{0\}}$; so $\psi(y)=-\infty$ for $y\ne0$, and
 $d_\star=\psi(0)=-\cj f(0)$. The hypothesis $-\tilde y\in\ri\dom\cj h=\{0\}$
 leaves only $\tilde y=0$, and the other hypothesis then reads
@@ -1149,9 +1152,9 @@ The set $\{u\in\R^p:u\le0\}$ contains the ball $B(\tilde u,\delta)$: if
 $\norm{u-\tilde u}<\delta$, then
 $u_i<\tilde u_i+\delta\le-2\delta+\delta<0$. So $\tilde u$ is an
 interior point of this set, hence a point of its relative interior
-(first remark after \cref{sets:def:relative-interior}). The set $\{b\}$
-is an affine subspace, equal to its relative interior (third remark
-after \cref{sets:def:relative-interior}). By
+(\cref{sets:prop:ri-first}(i)). The set $\{b\}$
+is an affine subspace, equal to its relative interior
+(\cref{sets:prop:ri-first}(iii)). By
 \cref{sets:prop:ri-operations}(ii),
 $(\tilde u,b)\in\ri\{u\le0\}\times\ri\{b\}=\ri\dom H$, and
 $M(\tilde x,\tilde u)=(\tilde u,A\tilde x)=(\tilde u,b)$.
@@ -1208,16 +1211,16 @@ has a Slater point.
 \end{proposition}
 
 \begin{proof}
-\emph{Step 1: the set $\ri\dom H$.} We have $\dom H=N\times\{b\}$ with
-$N=\{u\in\R^p:u\le0\}$. (For $p=0$ there is no variable $u$, and only
-what concerns $b$ and $\dom f_0$ remains below.) If all the coordinates of
-$u$ are negative, the ball of centre $u$ and radius $\min_i\abs{u_i}$ is
-contained in $N$. If $u\in N$ has a coordinate $u_j=0$, every ball of
-centre $u$ contains points whose $j$-th coordinate is positive, which are
-not in $N$. So the
-interior of $N$ is $\{u:u_i<0\text{ for every }i\}$. This interior is not
-empty; therefore, by \cref{sets:cor:interior}, $\ri N$ is the interior of
-$N$. With $\ri\{b\}=\{b\}$, \cref{sets:prop:ri-operations}(ii) gives
+\emph{Step 1: the set $\ri\dom H$.} We have $\dom H=(-\R^p_+)\times\{b\}$
+with $-\R^p_+=\{u\in\R^p:u\le0\}$. (For $p=0$ there is no variable $u$, and
+only what concerns $b$ and $\dom f_0$ remains below.) If all the
+coordinates of $u$ are negative, the ball of centre $u$ and radius
+$\min_i\abs{u_i}$ is contained in $-\R^p_+$. If $u\in-\R^p_+$ has a
+coordinate $u_j=0$, every ball of centre $u$ contains points whose $j$-th
+coordinate is positive, which are not in $-\R^p_+$. So the interior of
+$-\R^p_+$ is $\{u:u_i<0\text{ for every }i\}$. This interior is not empty;
+therefore, by \cref{sets:cor:interior}, it is equal to $\ri(-\R^p_+)$.
+With $\ri\{b\}=\{b\}$, \cref{sets:prop:ri-operations}(ii) gives
 \[
   \ri\dom H=\{u\in\R^p:u_i<0\text{ for every }i\}\times\{b\}.
 \]
@@ -1244,8 +1247,8 @@ numbers $x>1$, which are the Slater points of the problem.
 \cref{conic:prop:lagrange-fenchel}(iii) is a Slater point in the sense of
 \cref{lagrangian:def:slater}. When the common value is finite, part
 (iii) is \cref{lagrangian:thm:slater}(i); when the common value is
-$-\infty$, it is the remark that follows that theorem (weak duality
-alone). The two proofs are different. In \cref{ch:lagrangian}, the set
+$-\infty$, weak duality alone gives it (\cref{lagrangian:thm:weak}). The two
+proofs are different. In \cref{ch:lagrangian}, the set
 $\mathcal E$ of the achievable triples (\cref{lagrangian:def:value}) is
 separated by a hyperplane from the half-line below the point
 $(0,0,p_\star)$, and the Slater point shows that this hyperplane is not
@@ -3112,9 +3115,9 @@ $\inner\Sigma X=\frac12(2+2)=2$.
 The second equality of \eqref{conic:eq:eigenvalue} replaces the
 maximization of $u\tp\Sigma u$ over the unit sphere, which is not a
 convex set, by the maximization of a linear function over the convex
-set $\{X\psd0,\ \tr X=1\}$. The same idea, applied to a problem where
-it is not always exact, is the last example of this section; before it, the
-two counterexamples announced in \cref{conic:sec:strong}.
+set $\{X\psd0,\ \tr X=1\}$. \Cref{conic:ex:maxcut} applies the same idea
+to a problem where it is not always exact. Before it come the two
+counterexamples announced in \cref{conic:sec:strong}.
 
 \bookroom{12\baselineskip}
 \begin{example}[A semidefinite program with a duality gap]
@@ -3266,11 +3269,12 @@ same matrices $X_\eps$: a solution would be a matrix $X\psd0$ with
 $(X_{11},X_{12})=(0,1)$, and the point $(0,1)$ is in the closure of the
 image $\{(X_{11},X_{12}):X\psd0\}$ without being in the image
 (\cref{separation:fig:farkas-psd}). In the coordinates
-$p=\frac{X_{11}-X_{22}}2$, $q=X_{12}$, $w=\frac{X_{11}+X_{22}}2$ of
-\cref{sets:ex:psd2}, the cone $\Sym_2^+$ is the second-order cone
-$\{\sqrt{p^2+q^2}\le w\}$ and the program reads: minimize $w+p$ subject
-to $q=1$; this is \cref{conic:ex:soc-unattained} with $u_1=-p$, drawn
-in \cref{conic:fig:soc-unattained}.
+$u_1=\frac{X_{22}-X_{11}}2$, $u_2=X_{12}$, $t=\frac{X_{11}+X_{22}}2$,
+which are those of \cref{sets:ex:psd2} up to the sign of the first one,
+the cone $\Sym_2^+$ is the second-order cone
+$\mathcal Q_3=\{\sqrt{u_1^2+u_2^2}\le t\}$, and the program reads:
+minimize $t-u_1$ subject to $u_2=1$. This is
+\cref{conic:ex:soc-unattained}, drawn in \cref{conic:fig:soc-unattained}.
 \end{example}
 
 \bookroom{20\baselineskip}
@@ -3688,14 +3692,14 @@ $\norm x_1\le t$ & $-r\le x\le r$,\ \ $\sum_ir_i\le t$ & linear\\
 $\max_i(\inner{a_i}x+\beta_i)\le t$ &
   $\inner{a_i}x+\beta_i\le t$ for all $i$ & linear\\
 $\norm x_\infty\le t$ & $-t\le x_i\le t$ for all $i$ & linear\\
-$\norm x_2\le t$ & $(x,t)\in\mathcal Q_{k+1}$ & second-order cone\\[2pt]
-$\norm x_2^2\le st$,\ $s,t\ge0$ & $\norm{(2x,s-t)}_2\le s+t$ &
+$\norm x\le t$ & $(x,t)\in\mathcal Q_{k+1}$ & second-order cone\\[2pt]
+$\norm x^2\le st$,\ $s,t\ge0$ & $\norm{(2x,s-t)}\le s+t$ &
   second-order cone\\
 $\frac12\inner x{Qx}+\inner cx\le t$ &
-  $\norm{(2Rx,1-\tau)}_2\le1+\tau$,\ \ $\tau=2(t-\inner cx)$ &
+  $\norm{(2Rx,1-\tau)}\le1+\tau$,\ \ $\tau=2(t-\inner cx)$ &
   second-order cone\\
 $\lambda_{\max}(X)\le t$ & $tI-X\psd0$ & matrix inequality\\
-$\norm x_2\le t$ &
+$\norm x\le t$ &
   $\begin{psmallmatrix}tI&x\\x\tp&t\end{psmallmatrix}\psd0$ &
   matrix inequality\\[2pt]
 $x>0$,\ \ $\frac1x\le t$ &
