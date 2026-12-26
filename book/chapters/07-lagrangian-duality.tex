@@ -14,8 +14,10 @@ whose variables are the prices. For linear programs the two values are
 equal as soon as one of them is finite (\cref{ch:linear}). This chapter
 treats convex problems: the two values can differ, and one condition on
 the constraints, Slater's condition, makes them equal. The best prices
-then have a meaning: they are the rates at which the optimal value
-changes when the constraints are moved.
+then have a meaning: they bound the change of the optimal value when the
+constraints are moved, and, when there is only one vector of best prices,
+these prices are, up to the sign, the rates at which the optimal value
+changes.
 
 You will learn:
 \begin{itemize}
@@ -41,9 +43,9 @@ You will learn:
 \prerequisites{Relative interiors (\cref{ch:sets}), separation of
 convex sets and normal cones (\cref{ch:separation}), convex functions
 (\cref{ch:functions}), subgradients and their calculus
-(\cref{ch:subgradients}), conjugate functions for one example and one
-remark (\cref{ch:conjugates}). Linear programs (\cref{ch:linear}) are
-used for comparison only.}
+(\cref{ch:subgradients}), conjugate functions for one remark, for entropy
+maximization and for one exercise (\cref{ch:conjugates}). Linear programs
+(\cref{ch:linear}) are used for comparison only.}
 \end{chapterintro}
 
 \input{figures/lagrangian-data}%
@@ -149,18 +151,19 @@ sets; therefore, by \cref{sets:prop:operations}(i) and
 
 \begin{remark}[What the form \eqref{lagrangian:eq:problem} covers]
 \label{lagrangian:rem:form}
-(a) \emph{A constraint $x\in X$.} To minimize a convex function $f$
-over the points of a convex set $X$ that satisfy the constraints, take
-$f_0=f+\chf X$, where $\chf X$ is the indicator function of $X$
-(\cref{functions:ex:first}(iii)): then $\dom f_0=X\cap\dom f$, and the
-feasible points are the points of $X\cap\dom f$ that are in $C$. This is
-why $f_0$ is allowed the value $+\infty$.
+(a) \emph{A constraint $x\in X$.} To minimize a convex function
+$f:\R^n\to\Rx$ over the points of a convex set $X$ that satisfy the
+constraints, where $X\cap\dom f\ne\varnothing$, take $f_0=f+\chf X$, where
+$\chf X$ is the indicator function of $X$ (\cref{functions:ex:first}(iii)):
+then $\dom f_0=X\cap\dom f$, so $f_0$ is proper, and the feasible points are
+the points of $X\cap\dom f$ that are in $C$. This is why $f_0$ is allowed
+the value $+\infty$.
 
-(b) \emph{Other inequalities.} A constraint $r(x)\le c$ is $f_i(x)\le0$
-with $f_i=r-c$, and $r(x)\ge c$ with $r$ concave is $f_i(x)\le0$ with
-$f_i=c-r$. An equality constraint must be affine: the set
-$\{x:r(x)=0\}$ is not convex for a general convex function $r$ (for
-$r(x)=x^2-1$ on $\R$ this set is $\{-1,1\}$).
+(b) \emph{Other inequalities.} Let $r:\R^n\to\R$ and $c\in\R$. A constraint
+$r(x)\le c$ with $r$ convex is $f_i(x)\le0$ with $f_i=r-c$, and $r(x)\ge c$
+with $r$ concave is $f_i(x)\le0$ with $f_i=c-r$. An equality constraint must
+be affine: the set $\{x:r(x)=0\}$ is not convex for a general convex
+function $r$ (for $r(x)=x^2-1$ on $\R$ this set is $\{-1,1\}$).
 
 (c) \emph{Maximization.} To maximize a concave function $r$ is to
 minimize the convex function $-r$; the optimal value changes sign.
@@ -229,8 +232,10 @@ $f_1(x)\le0$ and pays at most $f_0(x)$; so the smallest cost over all
 points is at most the smallest value of $f_0$ over $C$, that is
 $p_\star$. A price thus gives a lower bound of $p_\star$, obtained by
 solving a problem \emph{without constraint}. For an equality
-constraint, both signs of the violation must be charged, and the price
-can have any sign.
+constraint, such as $x_1-x_2=0$, the violation $x_1-x_2$ can have both
+signs, and its price $\nu\in\R$ can have both signs too: a point that
+satisfies the constraint pays $\nu\cdot0=0$ whatever $\nu$ is, so the
+smallest cost is a lower bound for every $\nu\in\R$.
 
 \bookroom{10\baselineskip}
 \begin{definition}[Lagrangian, dual function, dual problem]
@@ -424,12 +429,12 @@ gap, and one without gap and without Lagrange multiplier.
 \pagelabel{lagrangian:pit:multiplier}
 In \cref{lagrangian:def:dual}, the \emph{multipliers} are the
 variables $\lambda_i$ and $\nu_j$ of the Lagrangian; as in
-\cref{linear:sec:dual}, each choice of their values gives a lower
-bound. \emph{A Lagrange multiplier of the problem} is a particular value of these variables, one for which the
-lower bound $\varphi(\lambda,\nu)$ is exact. In the example ``One
-variable, one constraint'' above, $\lambda=1$ is a multiplier, with
-$\varphi(1)=\frac34<1=p_\star$; the only Lagrange multiplier is
-$\lambda=2$.
+\cref{linear:sec:dual}, each choice of their values with $\lambda\ge0$ gives
+a lower bound. \emph{A Lagrange multiplier of the problem} is a particular
+value of these variables, one for which the lower bound
+$\varphi(\lambda,\nu)$ is exact. In the example ``One variable, one
+constraint'' above, $\lambda=1$ is a multiplier, with
+$\varphi(1)=\frac34<1=p_\star$; the only Lagrange multiplier is $\lambda=2$.
 
 The word \emph{gap} also has two uses. The duality gap
 $p_\star-d_\star$ of \cref{lagrangian:def:gap} is a number attached to
@@ -448,9 +453,11 @@ the number $\varphi(\lambda,\nu)$ is a proven lower bound of the
 optimal value, and it is computed by a minimization without
 constraints. If a feasible point $x$ and a pair $(\lambda,\nu)$ satisfy
 $f_0(x)=\varphi(\lambda,\nu)$, then both are optimal, since
-$\varphi(\lambda,\nu)\le d_\star\le p_\star\le f_0(x)$. More generally the gap of $x$ and $(\lambda,\nu)$ bounds the error of
-$x$: $f_0(x)-p_\star\le f_0(x)-\varphi(\lambda,\nu)$. The algorithms of
-\cref{ch:interior,ch:splitting} stop on this criterion.
+$\varphi(\lambda,\nu)\le d_\star\le p_\star\le f_0(x)$. More generally the
+gap of a feasible point $x$ and a dual feasible pair $(\lambda,\nu)$ bounds
+the error of $x$: $f_0(x)-p_\star\le f_0(x)-\varphi(\lambda,\nu)$. The
+stopping rule of \cref{ch:interior}, and some of those of
+\cref{ch:splitting}, rest on such bounds.
 \end{intuition}
 
 \begin{example}[The dual of the running example]
@@ -481,10 +488,10 @@ $\varphi(\lambda)=2-\frac12(\lambda-2)^2$, the maximum of $\varphi$ over
 $\lambda\ge0$ is attained at $\lambda=2$ only, and $d_\star=2$. So
 $d_\star=p_\star$: there is no duality gap, and $\lambda_\star=2$ is the
 Lagrange multiplier (on a grid of $\lambda$, the script finds the
-maximum $\lagrundual$ at $\lambda=\lagrundualarg$). Moreover the
-minimizer of the Lagrangian for the optimal price is $x(2)=(1,1)$, the
-primal solution: \cref{lagrangian:sec:kkt} shows that this is a general
-fact.
+maximum $\lagrundual$ at $\lambda=\lagrundualarg$). The
+minimizer $x(2)=(1,1)$ for this price is the primal solution. In general
+(\cref{lagrangian:sec:kkt}), a primal solution minimizes the Lagrangian for
+a Lagrange multiplier, but such a minimizer need not be a solution.
 \end{example}
 
 \bookroom{20\baselineskip}
@@ -494,7 +501,7 @@ the lower bounds $\varphi(\lambda)$ as a function of the price.
 
 \begin{figure}[H]
 \noindent
-\begin{tikzpicture}[scale=1.5]
+\begin{tikzpicture}[scale=1.4]
   \clip (-0.85,-0.85) rectangle (3.05,3.05);
   \fill[bookaccent!12] (-1,3) -- (3.2,-1.2) -- (3.2,3.2) -- (-1,3.2)
     -- cycle;
@@ -515,7 +522,7 @@ the lower bounds $\varphi(\lambda)$ as a function of the price.
   \node[bookaccent, font=\small] at (2.3,2.6) {$C$};
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
-\begin{axis}[width=7.2cm, height=6.4cm, xmin=0, xmax=4.3, ymin=-0.2,
+\begin{axis}[width=7.2cm, height=5.8cm, xmin=0, xmax=4.3, ymin=-0.2,
     ymax=2.6, xlabel={$\lambda$}, xtick={0,1,2,3,4},
     ytick={0,1,1.5,2}, tick label style={font=\scriptsize},
     label style={font=\small}, samples=101]
@@ -587,7 +594,11 @@ $A\xs=AA\tp(AA\tp)^{-1}b=b$, so $\xs$ is feasible, and
 $\frac12\norm{\xs}^2=\frac12\norm{A\tp\nu_\star}^2
 =-\frac12\inner b{\nu_\star}=d_\star$. By weak duality,
 $d_\star\le p_\star\le f_0(\xs)=d_\star$: the point $\xs$ is a
-solution, and there is no duality gap.
+solution, and there is no duality gap. The solution is unique: a solution
+$x$ is feasible, so
+$\Lag(x,\nu_\star)=f_0(x)+\inner{\nu_\star}{Ax-b}=p_\star
+=\varphi(\nu_\star)$, that is, $x$ minimizes $\Lag(\,\cdot\,,\nu_\star)$,
+whose only minimizer is $x(\nu_\star)=\xs$.
 
 \emph{With numbers.} Let
 $A=\begin{pmatrix}1&1&0\\0&1&1\end{pmatrix}$ and $b=(3,3)$. Then
@@ -974,15 +985,19 @@ lower boundary is the graph of $v$. The primal value $p_\star=v(0)$ is
 the height at which this boundary crosses the vertical axis $u=0$. For
 a price $\lambda\ge0$, the lines $s+\lambda u=\text{constant}$ have the
 slope $-\lambda$, and such a line crosses the vertical axis at the
-height of its constant. By (iii), $\varphi(\lambda)$ is the largest
-constant for which $\mathcal E$ is above the line: \emph{the dual
-function at $\lambda$ is the height at which the line of slope
-$-\lambda$, pushed up from below until it touches $\mathcal E$, crosses
-the vertical axis}. Weak duality is visible: a line below the graph of
-$v$ crosses the axis below $v(0)$. There is no duality gap when lines
-below $\mathcal E$ cross the axis arbitrarily close to $v(0)$, and
-there is a Lagrange multiplier when one of them passes through the
-point $(0,v(0))$: its slope is then a subgradient of $v$ at $0$.
+height of its constant. By (iii) of \cref{lagrangian:prop:value},
+$\varphi(\lambda)$ is the largest constant for which no point of
+$\mathcal E$ is below the line: \emph{the dual function at $\lambda$ is
+the height at which the line of slope $-\lambda$, pushed up from below as
+far as $\mathcal E$ allows, crosses the vertical axis} ($-\infty$ if no
+line of this slope is below $\mathcal E$). The highest line touches
+$\mathcal E$ if the infimum in (iii) is attained, as in the figure;
+otherwise it only comes as close as one wishes. Weak duality is visible: a
+line that is nowhere above the graph of $v$ crosses the axis at the height
+$v(0)$ or below. If $v(0)$ is finite, there is no duality gap when such
+lines cross the axis arbitrarily close to $v(0)$, and there is a Lagrange
+multiplier when one of them passes through $(0,v(0))$: its slope is then a
+subgradient of $v$ at $0$.
 \end{intuition}
 
 \begin{example}[The value function of the running example]
@@ -1045,8 +1060,8 @@ cases
   \text{for all }(\lambda,\nu)\in\R^p\times\R^q .
 \]
 This explains the sign condition $\lambda\ge0$ of
-\cref{lagrangian:def:dual}: it is the condition for $-\lambda$ to be the
-slope of an affine minorant of a function that is non-increasing in
+\cref{lagrangian:def:dual}: an affine minorant of $v$ cannot have a slope
+$-\lambda$ in $u$ with some $\lambda_i<0$, because $v$ is non-increasing in
 $u$. Taking the supremum over $(\lambda,\nu)$, with $g=-(\lambda,\nu)$,
 \[
   d_\star=\sup_g\bigl(\inner g0-\cj v(g)\bigr)=v^{**}(0,0):
@@ -1054,12 +1069,14 @@ $u$. Taking the supremum over $(\lambda,\nu)$, with $g=-(\lambda,\nu)$,
 the dual value is the value at the origin of the biconjugate of $v$
 (\cref{conjugates:def:biconjugate}; $v$ has an affine minorant by
 \eqref{lagrangian:eq:global}), which is the largest closed convex
-minorant of $v$ (\cref{conjugates:thm:biconjugate}). There is no duality
+minorant of $v$ (\cref{conjugates:thm:biconjugate}). If moreover the
+problem is feasible, $p_\star=v(0,0)$ is finite, and there is no duality
 gap exactly when $v^{**}(0,0)=v(0,0)$.
 \end{remark}
 
 The two examples that follow show the two ways in which a convex
-problem can fail to have a Lagrange multiplier. In the first one, $v$
+problem with a finite optimal value can fail to have a Lagrange
+multiplier: a gap, or no gap and no dual solution. In the first one, $v$
 is not closed at the origin, and $v^{**}(0)<v(0)$: a gap. In the second
 one, $v$ is closed but its graph leaves the origin vertically: no gap,
 and no subgradient.
@@ -1189,10 +1206,10 @@ regions above the parabolas $x_2=\frac{x_1^2-u^2}{2u}$, which
 contain points with $x_1$ as large as one wishes. Right: the value
 function $v$ (black): the value $1$ at $u=0$ (black dot), $0$ for $u>0$
 (thick line; the circle marks the excluded endpoint) and $+\infty$ for
-$u<0$. The set $\mathcal E$ is the blue region together with the part
-of the axis $u=0$ above the black dot. The best line below
-$\mathcal E$ is horizontal at the height $d_\star=0$ (the dashed red
-line shows its part on the left of the axis).}
+$u<0$. The set $\mathcal E$ is the blue region without its edges $s=0$ and
+$u=0$, together with the part $s\ge1$ of the axis $u=0$. No line below
+$\mathcal E$ crosses this axis above $d_\star=0$, a height reached by the
+horizontal line (dashed red on the left of the axis).}
 \label{lagrangian:fig:gap}
 \end{figure}
 
@@ -1359,16 +1376,16 @@ that its optimal value $p_\star$ is finite.
 \end{enumerate}
 \end{theorem}
 
-If $p_\star=-\infty$, weak duality gives $d_\star=-\infty$: there is no
-gap either, and no pair is dual feasible. In the language of the value
-function, the theorem says that $v$ has a subgradient at the origin
-(\cref{lagrangian:prop:value}(iv)). The proof does not use the
+If $p_\star=-\infty$, weak duality gives $d_\star=-\infty$: the two values
+are equal in this case too, and no pair is dual feasible. In the language of
+the value function, the theorem says that $v$ has a subgradient at the
+origin (\cref{lagrangian:prop:value}(iv)). The proof does not use the
 existence theorem for subgradients (\cref{subgradients:thm:existence}),
-which would require to know beforehand that $v$ has no value $-\infty$
-and that the origin is in the relative interior of $\dom v$. The proof
-of (i) works with the set $\mathcal E$ of the achievable triples, and
-separates it from a half-line; the proof of (ii) reduces to (i) by
-induction on the number of elements of $J$.
+which would require to know beforehand that $v$ has no value $-\infty$ and
+that the origin is in the relative interior of $\dom v$. The proof of (i)
+works with the set $\mathcal E$ of the achievable triples, and separates it
+from a half-line; the proof of (ii) reduces to (i) by induction on the
+number of elements of $J$.
 
 \bookroom{28\baselineskip}
 \begin{proof}[Proof of (i)]
@@ -1670,6 +1687,14 @@ cases the original problem has a Lagrange multiplier: $\mathcal S(r)$
 holds.
 \end{proof}
 
+The theorem gives a dual solution; it says nothing on the existence of a
+\emph{primal} solution. For ``minimize $e^{-x}$ subject to $-x\le0$'' on
+$\R$, the point $1$ is a Slater point and $p_\star=0=\varphi(0)$, so
+$\lambda=0$ is a Lagrange multiplier, but $e^{-x}>0$ for every $x$: the
+primal problem has no solution. Nor is Slater's condition necessary: for
+``minimize $x^2$ subject to $x^2\le0$'', which has no Slater point,
+$\varphi(0)=\inf_xx^2=0=p_\star$, and $\lambda=0$ is a Lagrange multiplier.
+
 \begin{example}[Slater's condition on the examples]
 \label{lagrangian:ex:slater}
 (a) \emph{The running example.} The point $\tilde x=(2,2)$ has
@@ -1693,10 +1718,15 @@ the proof of the strong duality theorem of linear programming
 polyhedron, that is, from Farkas' lemma. So the book now has two
 proofs of it, one special to polyhedra and one by separation of
 convex sets. \Cref{linear:thm:strong} says more, and what it adds is
-special to linear programs and is not given by
-\cref{lagrangian:thm:slater}: a linear program with a finite value has
-a primal solution (\cref{linear:thm:existence}), and when the primal
-is infeasible and the dual feasible, $d_\star=+\infty$.
+not given by \cref{lagrangian:thm:slater}: a linear program with a finite
+value has a primal solution (\cref{linear:thm:existence}), and when the
+primal is infeasible and the dual feasible, $d_\star=+\infty$. For convex
+problems in general both statements are false. The problem ``minimize
+$e^{-x}$ subject to $-x\le0$'', seen just above, has the finite value
+$0$ and no solution. The problem ``minimize $0$ subject to $e^{-x}\le0$''
+is infeasible, so $p_\star=+\infty$, while
+$\varphi(\lambda)=\inf_x\lambda e^{-x}=0$ for every $\lambda\ge0$: every $\lambda\ge0$ is dual feasible, and
+$d_\star=0$.
 
 Part (i) of \cref{lagrangian:thm:slater}, without the refined
 condition of part (ii), would not give even the common statement: the
@@ -1922,7 +1952,10 @@ $(x,\lambda,\nu)$ satisfies the KKT conditions.
 \begin{intuition}
 Complementary slackness says that a constraint that is not active has
 the price $0$: $f_i(x)<0$ forces $\lambda_i=0$, and $\lambda_i>0$
-forces $f_i(x)=0$. Stationarity then says that some subgradient of the
+forces $f_i(x)=0$. An active constraint can have the price $0$ as well:
+for ``minimize $x^2$ subject to $x\le0$'' the solution is $0$, the
+constraint is active, and stationarity $2\cdot0+\lambda=0$ gives
+$\lambda=0$. Stationarity then says that some subgradient of the
 cost at $x$ is balanced by a combination, with non-negative
 coefficients, of subgradients of the \emph{active} constraints, and by a
 vector $A\tp\nu$ orthogonal to the kernel of $A$, that is, to the
@@ -2224,19 +2257,25 @@ For convex problems, \cref{lagrangian:thm:kkt} contains and extends
 both statements. Part (i) is \acml{Theorem~11.10} without
 differentiability, gradients being replaced by subgradients. Part
 (iii) gives the necessity of the conditions under Slater's condition
-in the place of regularity. Slater's condition is a property of the
-problem, which can be checked at any convenient point, whereas
-regularity is a property of the unknown minimizer. And Slater's
-condition can hold where regularity fails: the linear program
-``minimize $-x$ subject to $x\le0$ and $2x\le0$'' on $\R$ has the
-solution $0$, where both constraints are active with the derivatives
-$1$ and $2$, which are not linearly independent; so $0$ is not a
-regular point and \acml{Theorem~11.9} does not apply. The constraints
-are affine, so the refined Slater condition holds and
-\cref{lagrangian:thm:kkt}(iii) applies: stationarity reads
+in the place of regularity, and this is a weaker requirement. Let the
+functions be finite and convex, let $f_1,\dots,f_p$ be differentiable, and
+let $a$ be a regular feasible point. The gradients $\nabla f_i(a)$, $i\in
+I(a)$, and the rows of $A$ are linearly independent, so there is $d\in\R^n$
+with $Ad=0$ and $\inner{\nabla f_i(a)}d=-1$ for every $i\in I(a)$. For
+$t>0$, $A(a+td)=b$; for $i\in I(a)$, $f_i(a+td)=f_i(a)-t+o(t)=-t+o(t)$ is
+negative for small $t$; and for $i\notin I(a)$, $f_i(a)<0$, so $f_i(a+td)<0$
+for small $t$ by continuity. Therefore $a+td$ is a Slater point for $t$
+small enough: regularity implies Slater's condition. Slater's condition is a
+property of the problem, which can be checked at any convenient point,
+whereas regularity is a property of the unknown minimizer. And Slater's
+condition can hold where regularity fails: the linear program ``minimize
+$-x$ subject to $x\le0$ and $2x\le0$'' on $\R$ has the solution $0$, where
+both constraints are active with the derivatives $1$ and $2$, which are not
+linearly independent; so $0$ is not a regular point and \acml{Theorem~11.9}
+does not apply. The constraints are affine, so the refined Slater condition
+holds and \cref{lagrangian:thm:kkt}(iii) applies: stationarity reads
 $-1+\lambda_1+2\lambda_2=0$, and the multipliers are the points
-$\lambda\ge0$ of this line, a whole segment from $(1,0)$ to
-$(0,\frac12)$.
+$\lambda\ge0$ of this line, a whole segment from $(1,0)$ to $(0,\frac12)$.
 
 At a regular point, on the contrary, the multipliers of
 \acml{Theorem~11.9} are unique. Complementary slackness gives the
@@ -2272,11 +2311,13 @@ stationarity, $0\in\subd\abs{\,\cdot\,}(0)+\lambda=[-1,1]+\lambda$
 The KKT conditions are a system of equations and inequalities. When the
 system can be solved by hand, part (i) of \cref{lagrangian:thm:kkt}
 certifies the answer, with no need to know in advance that a solution
-exists. The three problems of this section have the same structure, a
-separable cost, sign constraints and one linear equality, and the same
-kind of answer: each coordinate is given by a formula with one unknown
-number, the multiplier of the equality, which is found by solving one
-equation in one variable.
+exists. The first two problems of this section have the same structure, a
+separable cost, sign constraints and one linear equality. The third one
+has two linear equalities; the sign constraints and one of the equalities
+are put in the domain of the cost, and the problem is solved through its
+dual function. The three answers are of the same kind: each coordinate is
+given by a formula with one unknown number, the multiplier of the equality
+that is left, which is found by solving one equation in one variable.
 
 \subsection*{Projection on the simplex}
 
@@ -2323,12 +2364,12 @@ by this constraint.
 $\nu\mapsto\max\{z_i-\nu,0\}$ is continuous and non-increasing, so $S$
 is continuous and non-increasing. For $\nu\ge z_{\max}$ every term is
 $0$: $S(\nu)=0$. Let $i_0$ be an index with $z_{i_0}=z_{\max}$. For
-$\nu<\nu'\le z_{\max}$, the term of index $i_0$ is
+$\nu<\tilde\nu\le z_{\max}$, the term of index $i_0$ is
 $\max\{z_{\max}-\nu,0\}=z_{\max}-\nu$ at $\nu$ and
-$\max\{z_{\max}-\nu',0\}=z_{\max}-\nu'$ at $\nu'$, and
-$z_{\max}-\nu>z_{\max}-\nu'$; each of the other terms is at $\nu'$ at
-most what it is at $\nu$. Adding the $n$ terms gives
-$S(\nu)>S(\nu')$: $S$ is strictly decreasing on $(-\infty,z_{\max}]$.
+$\max\{z_{\max}-\tilde\nu,0\}=z_{\max}-\tilde\nu$ at $\tilde\nu$, and
+$z_{\max}-\nu>z_{\max}-\tilde\nu$; each of the other terms is at $\tilde\nu$
+at most what it is at $\nu$. Adding the $n$ terms gives
+$S(\nu)>S(\tilde\nu)$: $S$ is strictly decreasing on $(-\infty,z_{\max}]$.
 
 \emph{Step 2: (i).} The term of index $i_0$ gives
 $S(z_{\max}-1)\ge z_{\max}-(z_{\max}-1)=1$, and $S(z_{\max})=0$. If
@@ -2547,7 +2588,11 @@ $\alpha_i\ge\ell_\star$: $x_i=0$ and
 $\lambda_i=\nu-\frac1{\alpha_i}\ge0$. In both cases
 $-\frac1{\alpha_i+x_i}-\lambda_i+\nu=0$ and $\lambda_ix_i=0$; and
 $\sum_ix_i=W(\ell_\star)=B$. The KKT conditions hold; therefore, by
-\cref{lagrangian:thm:kkt}(i), $x$ is an optimal allocation.
+\cref{lagrangian:thm:kkt}(i), $x$ is an optimal allocation. It is the only
+one. The point $(\frac Bn,\dots,\frac Bn)$ is a Slater point; therefore, by
+\cref{lagrangian:thm:kkt}(iii), every optimal allocation satisfies the KKT
+conditions with some multipliers, and we have seen that its coordinates are
+then $\max\{\ell-\alpha_i,0\}$ with $W(\ell)=B$, that is, $\ell=\ell_\star$.
 
 \emph{With numbers.} Let $\alpha=(1,2,5)$ and $B=3$. If the level is
 between $2$ and $5$, $W(\ell)=(\ell-1)+(\ell-2)=2\ell-3$, and
@@ -2710,7 +2755,12 @@ minimizer of $\Lag(\,\cdot\,,\nu_\star)$; by (i), $y=\xs$.
 The solution has the form $x_i\propto e^{-\nu a_i}$: an
 \emph{exponential family}, or Gibbs distribution, in which the
 multiplier $\nu$ of the mean constraint plays the role of an inverse
-temperature. The dual problem has one variable whatever $n$ is.
+temperature. The dual problem has one variable whatever $n$ is, and its
+solution $\nu_\star$ is unique: if $\nu$ and $\tilde\nu$ are two dual
+solutions, then $\softmax(-\nu a)=\xs=\softmax(-\tilde\nu a)$ by (iii).
+Dividing the coordinates $i$ and $j$ of these equal vectors,
+$e^{-\nu(a_i-a_j)}=e^{-\tilde\nu(a_i-a_j)}$; with $a_i=\max_ka_k$ and
+$a_j=\min_ka_k$, where $a_i-a_j>0$, this gives $\nu=\tilde\nu$.
 
 \begin{example}[A die with mean $4.5$]
 \label{lagrangian:ex:die}
@@ -2728,12 +2778,11 @@ The script solves $\varphi'(\nu)=0$ by bisection and finds
 \]
 with mean $\lagdiemean$ and entropy $-\psi(\xs)\approx\lagdieentropy$.
 The multiplier is negative because the mean must be raised above
-$3.5$: each face is $e^{-\nu_\star}\approx\lagdieratio$ times more likely than
+$3.5$: each face is $e^{-\nu_\star}\approx\lagdieratio$ times as likely as
 the previous one. The dual value is
-$\varphi(\nu_\star)\approx\lagdiedual=\psi(\xs)$: no duality gap. As
-a check, the script draws
-$\lagdietrials$ random distributions with mean $4.5$; their largest
-entropy is $\lagdiesearch$, below $\lagdieentropy$.
+$\varphi(\nu_\star)\approx\lagdiedual=\psi(\xs)$: no duality gap. As a
+check, the script draws $\lagdietrials$ random distributions with mean
+$4.5$; their largest entropy is $\lagdiesearch$, below $\lagdieentropy$.
 \end{example}
 
 \bookroom{21\baselineskip}
@@ -2810,9 +2859,10 @@ $\ri\simplex6$.
 % =====================================================================
 
 A Lagrange multiplier was introduced as a price. The value function
-makes the word precise: $\lambda_i$ is the rate at which the optimal
-value decreases when the constraint $i$ is relaxed. This is what one
-needs to decide whether a constraint is worth relaxing, and it costs
+makes the word precise: $\lambda_i$ bounds the rate at which the optimal
+value decreases when the constraint $i$ is relaxed, and is equal to this
+rate when the value function is differentiable at the origin. This is what
+one needs to decide whether a constraint is worth relaxing, and it costs
 nothing: the multipliers come with the solution.
 
 \bookroom{18\baselineskip}
@@ -2872,6 +2922,12 @@ $\subd v(0,0)=\{\nabla v(0,0)\}$. By (ii) the only Lagrange multiplier
 is $(\lambda,\nu)=-\nabla v(0,0)$, which is the formula of (iii).
 \end{proof}
 
+The converse of (iii) is true as well: if the Lagrange multiplier is
+unique, then $v$ is differentiable at $(0,0)$. The set $\subd v(0,0)$ has
+then one element, so it is bounded, and $(0,0)\in\intr\dom v$ by (ii);
+therefore, by \cref{subgradients:prop:differentiable}(ii), $v$ is
+differentiable at $(0,0)$.
+
 \begin{intuition}
 Read (i) with $w=0$ and one coordinate of $u$ at a time.
 \emph{Tightening} the constraint $i$ by $t>0$ ($u_i=-t$) increases the
@@ -2879,13 +2935,16 @@ optimal value by at least $\lambda_it$: a large multiplier marks a
 constraint that is expensive to tighten. \emph{Relaxing} the constraint
 by $t>0$ ($u_i=t$) decreases the optimal value by at most
 $\lambda_it$: a small multiplier marks a constraint whose relaxation
-brings little, and a constraint with $\lambda_i=0$ brings nothing to
-first order. By complementary slackness, the constraints that are not
+brings little, and relaxing a constraint with $\lambda_i=0$, alone, brings
+nothing at all. By complementary slackness, the constraints that are not
 active at a solution are of this kind. The bound (i) is global but
-one-sided; (iii) is two-sided but local. In economic terms $\lambda_i$
-is the \emph{shadow price} of the resource $i$: the largest price worth
-paying for one more unit of right-hand side.
-\Cref{linear:prop:sensitivity} is the case of linear programs.
+one-sided; (iii) is two-sided but local. In economic terms $\lambda_i$ is
+the \emph{shadow price} of the resource $i$: more right-hand side is never
+worth more than $\lambda_i$ per unit, and, when $v$ is differentiable at the
+origin, a small amount is worth nearly $\lambda_i$ per unit. A whole unit
+can be worth less: in the running example $\lambda_\star=2$, and one more
+unit brings $v(0)-v(1)=2-\frac12=\frac32$. \Cref{linear:prop:sensitivity} is
+the case of linear programs.
 \end{intuition}
 
 \begin{example}[Sensitivity of the running example]
@@ -3051,7 +3110,7 @@ inequality the first player moves first and the second one answers
 knowing $x$; on the left side the order is reversed. Moving second can
 only help: the player who minimizes gets a value that is smaller or
 equal when moving second. Equality means that the order does not
-matter, and this happens exactly when the game has an equilibrium.
+matter, as at a saddle point (defined below).
 \end{intuition}
 
 \bookroom{10\baselineskip}
@@ -3074,7 +3133,21 @@ For example, $(0,0)$ is a saddle point of $K(x,y)=x^2-y^2$ on
 $\R\times\R$: $K(0,y)=-y^2\le0=K(0,0)\le x^2=K(x,0)$.
 
 At a saddle point, $\xs$ minimizes $K(\,\cdot\,,y_\star)$ and $y_\star$
-maximizes $K(\xs,\,\cdot\,)$: neither player gains by changing alone.
+maximizes $K(\xs,\,\cdot\,)$: neither player gains by changing alone;
+the game is in equilibrium. The order of the players then does not matter:
+the definition says that
+\[
+  \inf_{x\in X}\ \sup_{y\in Y}K(x,y)\le\sup_{y\in Y}K(\xs,y)
+  \le K(\xs,y_\star)\le\inf_{x\in X}K(x,y_\star)
+  \le\sup_{y\in Y}\ \inf_{x\in X}K(x,y),
+\]
+and with \cref{lagrangian:lem:maxmin} all these numbers are equal. The
+converse is false: the two values can be equal without a saddle point, when
+one of the players has no best choice. For the Lagrangian $x+\lambda x^2$ of
+the example ``No duality gap, and no Lagrange multiplier''
+(p.~\pageref{lagrangian:ex:no-multiplier}), both values are $0$; but a
+saddle point would contain a Lagrange multiplier, by the next theorem, and
+there is none.
 
 \begin{theorem}[Saddle points of the Lagrangian]
 \label{lagrangian:thm:saddle}
@@ -3374,12 +3447,16 @@ $\sup_y\inf_xK=-\infty<+\infty=\inf_x\sup_yK$.
 (c) \emph{Lagrangians.} The Lagrangian of a convex problem is convex in
 $x$ (for $\lambda\ge0$) and affine, hence concave, in $(\lambda,\nu)$,
 but the set of the multipliers $\{(\lambda,\nu):\lambda\ge0\}$ is not
-compact. \Cref{lagrangian:thm:minimax} does not apply, and the example
+compact (unless $p=q=0$), and $\dom f_0$ need not be compact either.
+\Cref{lagrangian:thm:minimax} does not apply, and the example
 ``A convex problem with a duality gap'' (p.~\pageref{lagrangian:ex:gap})
 shows that its conclusion can fail:
 $\sup\inf\Lag=d_\star=0<1=p_\star=\inf\sup\Lag$
-(\cref{lagrangian:lem:penalty}). For Lagrangians, Slater's condition
-plays the part of compactness.
+(\cref{lagrangian:lem:penalty}). For Lagrangians with a finite
+$p_\star$, Slater's condition plays the part of compactness on the side of
+the multipliers: the two values are equal and the best multiplier exists
+(\cref{lagrangian:thm:slater}). A saddle point needs in addition a primal
+solution, which Slater's condition does not give.
 \end{example*}
 
 \bookroom{18\baselineskip}
@@ -3433,18 +3510,22 @@ point. All the constraints are affine, so the refined Slater condition
 holds as soon as the data are separable, and the KKT conditions
 characterize the solution (\cref{lagrangian:thm:kkt}(iii)).
 Complementary slackness says that only the points whose constraint is
-active, the \emph{support vectors}, have a non-zero multiplier; and the
-dual problem involves the data only through inner products, which is
-what makes kernels possible. \Cref{ch:models} carries this out.
+active can have a non-zero multiplier; the points that have one are the
+\emph{support vectors}. And the dual problem involves the data only through
+inner products, which is what makes kernels possible. \Cref{ch:models}
+carries this out.
 
 \textbf{Softmax and exponential families.} The solution of the
 entropy problem is $x_i\propto e^{-\nu a_i}$
 (\cref{lagrangian:prop:entropy}). With several linear constraints
-$\inner{a^{(k)}}x=m_k$ the same computation gives
-$x=\softmax\bigl(-\sum_k\nu_ka^{(k)}\bigr)$: the softmax layer of a
-classifier is the distribution of largest entropy among those that
-reproduce given averages of the features, and the weights of the layer
-are Lagrange multipliers.
+$\inner{a^{(k)}}x=m_k$, satisfied by some probability vector with positive
+coordinates (a Slater point), the same computation gives
+$x=\softmax\bigl(-\sum_k\nu_ka^{(k)}\bigr)$. Conversely, an output
+$\softmax\bigl(-\sum_k\nu_ka^{(k)}\bigr)$ is the distribution of largest
+entropy among those that give the same mean as this output to each
+$a^{(k)}$, and the coefficients $\nu_k$ of the scores are Lagrange
+multipliers: this output minimizes the Lagrangian for $\nu$ and is feasible,
+so its cost is $\varphi(\nu)$.
 
 \textbf{Constraints and penalties.} A model can be regularized by a
 constraint, $\norm x_1\le\tau$, or by a penalty, $+\lambda\norm x_1$.
@@ -3459,17 +3540,18 @@ the training loss decreases when the budget $\tau$ grows.
 \textbf{Minimax training.} Adversarial training and generative
 adversarial networks minimize over the parameters of one model a
 maximum over a perturbation or over a second model. When the function
-is convex--concave on compact convex sets,
-\cref{lagrangian:thm:minimax} guarantees an equilibrium and the order
-of the two players is irrelevant. For networks the function is neither
-convex nor concave, the theorem does not apply, and the two orders can
-give different values, as in the example ``Without concavity, or without
-compactness'' (p.~\pageref{lagrangian:ex:minimax-fails}).
+is continuous and convex--concave on compact convex sets,
+\cref{lagrangian:thm:minimax} guarantees an equilibrium and the order of the
+two players is irrelevant. For networks the function is in general neither
+convex in the first variable nor concave in the second, the theorem does not
+apply, and the two orders can give different values, as in the example
+``Without concavity, or without compactness''
+(p.~\pageref{lagrangian:ex:minimax-fails}).
 
 \textbf{Algorithms.} The dual function is concave whatever the primal
 problem is, and its value gives a certificate of the quality of a
 point. Dual ascent, the method of multipliers and ADMM
-(\cref{ch:splitting}) maximize it; interior-point methods
+(\cref{ch:splitting}) are methods to maximize it; interior-point methods
 (\cref{ch:interior}) follow a path of approximate KKT points.
 \end{mlthread}
 
@@ -3493,24 +3575,23 @@ constraints, Slater's condition) and quotes the strong duality theorem
 with affine constraints and relative interiors, Theorem~A.1 of his
 Appendix~A, from Bertsekas, Nedi\'c and Ozdaglar, \emph{Convex Analysis
 and Optimization} (Proposition~6.4.4, as cited by Beck); the projection
-on the simplex is his Corollary~6.29. Nesterov, Theorem~3.1.26, gives the KKT theorem
-under Slater's condition, and Section~3.1.8 several minimax theorems
-(Theorems~3.1.29 and~3.1.30). Gallier--Quaintance treats the
-differentiable case in Sections~14.3 (KKT conditions, Theorem~14.2),
-14.7 (saddle points, Theorem~14.4), 14.8 (weak and strong duality) and
-14.9 (equality constraints, Theorem~14.6). Krantz, Section~6.1, proves
-the statement of \cref{lagrangian:thm:minimax} (his Theorem~6.1, for a
+on the simplex is his Corollary~6.29. Nesterov, Theorem~3.1.26, gives the
+KKT theorem under Slater's condition, and Section~3.1.8 several minimax
+theorems (Theorems~3.1.29 and~3.1.30). Gallier--Quaintance treats the
+differentiable case in Sections~14.3 (KKT conditions, Theorem~14.2), 14.7
+(saddle points, Theorem~14.4), 14.8 (weak and strong duality) and 14.9
+(equality constraints, Theorem~14.6). Krantz, Section~6.1, proves the
+statement of \cref{lagrangian:thm:minimax} (his Theorem~6.1, for a
 continuous function; he presents it as Sion's version of von Neumann's
 theorem, with a proof due to Kindler). Moklyachuk, Section~6.6, calls the
-Lagrange multipliers Kuhn--Tucker vectors and discusses the value
-function (Section~6.6.4) and its economic interpretation
-(Section~6.6.5). The proofs given here are organized differently: the
-value function comes first; strong duality is proved with the proper
-separation theorem of \cref{ch:separation}, which avoids the
-assumptions on the interior of the domain and on the rank of $A$; the
-refinement for affine constraints is proved by induction on their
-number; the KKT conditions are obtained from the sum rule of
-\cref{ch:subgradients}; and the minimax theorem is proved by
+Lagrange multipliers Kuhn--Tucker vectors and discusses the value function
+(Section~6.6.4) and its economic interpretation (Section~6.6.5). The proofs
+given here are organized differently: the value function comes first; strong
+duality is proved with the proper separation theorem of
+\cref{ch:separation}, which avoids the assumptions on the interior of the
+domain and on the rank of $A$; the refinement for affine constraints is
+proved by induction on their number; the KKT conditions are obtained from
+the sum rule of \cref{ch:subgradients}; and the minimax theorem is proved by
 separation in $\R^k$ and the finite intersection property.
 \end{sources}
 
@@ -3522,10 +3603,11 @@ separation in $\R^k$ and the finite intersection property.
         $\lambda\ge0$, so $d_\star\le p_\star$
         (\cref{lagrangian:def:dual,lagrangian:prop:concave,%
 lagrangian:thm:weak}).
-  \item The value function $v(u,w)$ is convex and non-increasing in
-        $u$; $\varphi(\lambda,\nu)$ is the height at which the
-        hyperplane of slope $-(\lambda,\nu)$ below the achievable
-        triples crosses the vertical axis; the Lagrange multipliers are
+  \item The value function $v(u,w)$ is non-increasing in $u$, and
+        convex if it never takes the value $-\infty$; for $\lambda\ge0$,
+        $\varphi(\lambda,\nu)$ is the height at which the highest hyperplane
+        of slope $-(\lambda,\nu)$ below the achievable triples crosses the
+        vertical axis; if $p_\star$ is finite, the Lagrange multipliers are
         the vectors $(\lambda,\nu)$ with $-(\lambda,\nu)\in\subd v(0,0)$
         (\cref{lagrangian:def:value,lagrangian:prop:value}).
   \item A convex problem can have a duality gap, or no gap and no
@@ -3547,18 +3629,20 @@ lagrangian:thm:weak}).
         (\cref{lagrangian:prop:normal-cone}).
   \item Projection on the simplex: $x_i=\max\{z_i-\nu_\star,0\}$;
         water-filling: $x_i=\max\{\ell_\star-\alpha_i,0\}$; maximum
-        entropy with a given mean: $x=\softmax(-\nu_\star a)$
+        entropy with a given mean $m$, $\min_ia_i<m<\max_ia_i$:
+        $x=\softmax(-\nu_\star a)$
         (\cref{lagrangian:prop:simplex,lagrangian:ex:water,%
 lagrangian:prop:entropy}).
   \item Multipliers are sensitivities:
-        $v(u,w)\ge p_\star-\inner\lambda u-\inner\nu w$, and
-        $(\lambda,\nu)=-\nabla v(0,0)$ when $v$ is differentiable at the
-        origin (\cref{lagrangian:prop:sensitivity}).
+        $v(u,w)\ge p_\star-\inner\lambda u-\inner\nu w$ for every Lagrange
+        multiplier $(\lambda,\nu)$, and $(\lambda,\nu)=-\nabla v(0,0)$ when
+        $v$ is differentiable at the origin
+        (\cref{lagrangian:prop:sensitivity}).
   \item $(\xs,\lambda_\star,\nu_\star)$ is a saddle point of the
         Lagrangian if and only if $\xs$ is a primal solution and
         $(\lambda_\star,\nu_\star)$ a Lagrange multiplier. A function
-        that is convex--concave and continuous on a product of compact
-        convex sets has a saddle point, and
+        that is convex--concave and continuous on a product of non-empty
+        compact convex sets has a saddle point, and
         $\min_x\max_yK=\max_y\min_xK$
         (\cref{lagrangian:thm:saddle,lagrangian:thm:minimax}).
 \end{itemize}
