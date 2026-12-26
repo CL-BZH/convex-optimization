@@ -1561,22 +1561,75 @@ $\conv\{x_1,\dots,x_k\}$ is a simplex with vertices in $S$, and it
 contains $x$.
 \end{proof}
 
-Simplices play here a part similar to that of bases in linear algebra.
-Inside one simplex the weights of a point are unique, like the coordinates
-of a vector in a basis; they are called the \emph{barycentric coordinates}
-of the point in this simplex. A point can be in several simplices, with
-different weights in each, as a vector has different coordinates in
-different bases: \cref{sets:ex:cara-reduction} finds a point of a square in
-two triangles, with the weights $0.3,0.4,0.3$ in one and $0.6,0.1,0.3$ in
-the other. There is one difference. A single basis is enough for all the
-vectors of the space, but a single simplex with vertices in $S$ is in
-general not enough for all the points of $\conv S$: each of these two
-triangles covers only one half of the square.
+Simplices are the building blocks of convex hulls: points, segments and
+triangles in the plane, and also tetrahedra in $\R^3$. There is only one
+block in each dimension, up to an affine map: by the uniqueness of the
+weights (p.~\pageref{sets:par:unique-weights}), the map
+$(\lambda_0,\dots,\lambda_d)\mapsto\sum_{i=0}^d\lambda_ix_i$ sends the
+probability simplex $\simplex{d+1}$ one-to-one onto the simplex with the
+vertices $x_0,\dots,x_d$.
 
-In the plane, $\conv S$ is the union of the triangles, segments and points
-with corners in $S$. A square is the union of two triangles. A disc is the
-union of the triangles with their corners on its circle. Infinitely many are
-needed: such a triangle contains no other point of the circle (example ``The
+\bookroom{17\baselineskip}
+\begin{example*}[Building a polygon with triangles]
+\pagelabel{sets:ex:building-blocks}
+Let $v_0,v_1,\dots,v_m$, $m\ge2$, be the corners of a convex polygon, in
+the order in which they are met around the polygon. The $m-1$ triangles with
+the corners $v_0,v_i,v_{i+1}$, $1\le i\le m-1$, cover the polygon: for a point
+$x\ne v_0$ of the polygon, the half-line from $v_0$ through $x$ leaves the
+polygon at a point of a side $[v_i,v_{i+1}]$ with $1\le i\le m-1$, and $x$ is
+in the triangle of this side.
+
+\smallskip
+\noindent
+\begin{tikzpicture}[scale=0.95]
+  \coordinate (a) at (0,0.5); \coordinate (b) at (1.6,0);
+  \coordinate (c) at (3.1,0.9); \coordinate (d) at (2.5,2.4);
+  \coordinate (e) at (0.7,2.3);
+  \fill[bookaccent!10] (a) -- (b) -- (c) -- cycle;
+  \fill[bookaccent!26] (a) -- (c) -- (d) -- cycle;
+  \fill[bookaccent!16] (a) -- (d) -- (e) -- cycle;
+  \draw[bookaccent, thick] (a) -- (b) -- (c) -- (d) -- (e) -- cycle;
+  \draw[bookaccent, dashed] (a) -- (c) (a) -- (d);
+  \foreach \p in {a,b,c,d,e} \fill (\p) circle (1.5pt);
+  \node[font=\small, left] at (a) {$v_0$};
+  \node[font=\small, below] at (b) {$v_1$};
+  \node[font=\small, right] at (c) {$v_2$};
+  \node[font=\small, above right=-1pt] at (d) {$v_3$};
+  \node[font=\small, above left=-1pt] at (e) {$v_4$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=0.56]
+  \foreach \s/\u/\v/\w in {0/{(4,0)}/{(0,4)}/{(0,0)},
+      6.6/{(0,0)}/{(4,4)}/{(4,0)}} {
+    \begin{scope}[xshift=\s cm]
+      \fill[bookexample!22] \w -- \u -- \v -- cycle;
+      \draw[bookaccent, thick] (0,0) rectangle (4,4);
+      \draw[bookaccent, dashed] \u -- \v;
+      \foreach \p in {(0,0),(4,0),(4,4),(0,4)} \fill \p circle (2.6pt);
+      \fill[bookpitfall] (1.6,1.2) circle (3pt);
+      \node[bookpitfall, font=\small, below right=-1pt] at (1.6,1.2) {$x$};
+      \node[font=\small, below] at (0,0) {$a_1$};
+      \node[font=\small, below] at (4,0) {$a_2$};
+      \node[font=\small, above] at (4,4) {$a_3$};
+      \node[font=\small, above] at (0,4) {$a_4$};
+    \end{scope}}
+\end{tikzpicture}
+
+\smallskip
+\noindent
+Left: a polygon with five corners is built with three triangles. Right: the
+square of \cref{sets:ex:hulls}(iii) is built with two triangles, in two ways.
+The point $x=(1.6,1.2)$ is in one triangle of each (orange), with the weights
+$0.3,0.4,0.3$ at $a_1,a_2,a_4$ in the first and $0.6,0.1,0.3$ at $a_1,a_2,a_3$
+in the second.
+\end{example*}
+
+Inside one block the weights of a point are unique; they are called the
+\emph{barycentric coordinates} of the point in this simplex. They change with
+the block, as the coordinates of a vector change with the basis. But the
+comparison with a basis stops there: one basis is enough for all the vectors
+of a space, whereas it takes in general several blocks to build $\conv S$.
+A disc even needs infinitely many triangles with their corners on its circle,
+because such a triangle contains no other point of the circle (example ``The
 disc is the hull of a circle'', p.~\pageref{sets:ex:disc-hull}).
 
 \bookroom{16\baselineskip}
@@ -1661,7 +1714,6 @@ $x$ is $0$; so $x$ is not a convex combination of fewer than $n+1$
 points of $S$.
 \end{example*}
 
-\bookroom{26\baselineskip}
 The first use of the theorem is topological: is the convex hull of a
 closed set closed? Not always.
 
@@ -1687,6 +1739,9 @@ $\lambda_1=1-s$ and $u_1=v/(1-s)$. Hence
 This set is not closed: the points $(1,1-\frac1j)$, $j\ge1$, are in
 $\conv S$, and their limit $(1,1)$ is not.
 \end{example*}
+
+\bookroom{12\baselineskip}
+\Cref{sets:fig:hull-not-closed} shows $S$ and its hull.
 
 \begin{figure}[H]
 \centering
@@ -1834,6 +1889,7 @@ smallest affine subspace containing $S$'' of Chapter~1). In particular,
 $\aff E=E$ for an affine subspace $E$, and $\aff S\subset\aff T$ when
 $S\subset T$.
 
+\bookroom{17\baselineskip}
 \Cref{sets:fig:affine-hull} shows two affine hulls;
 \cref{sets:ex:affine-hulls} computes them.
 
