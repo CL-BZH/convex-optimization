@@ -96,9 +96,24 @@ h = np.array([1.0, 0.0, -1.0])
 assert abs(h @ H @ h - 5 / 9) < 1e-12
 assert np.linalg.eigvalsh(H).min() > -1e-12
 
+# --- the partial minimum of x^2 + xy + y^2 -----------------------------------
+for xx in np.linspace(-3, 3, 13):
+    yy = np.linspace(-4, 4, 80001)
+    assert abs(np.min(xx ** 2 + xx * yy + yy ** 2) - 0.75 * xx ** 2) < 1e-7
+
 # --- the quadratic with Q = [[2, 1], [1, 2]] ---------------------------------
 Q = np.array([[2.0, 1.0], [1.0, 2.0]])
 assert np.allclose(np.linalg.eigvalsh(Q), [1, 3])
+# figure of the level curves: one gradient step with the step size 1/L
+x0 = np.array([1.0, 0.0])
+x1 = x0 - Q @ x0 / 3
+assert np.allclose(-Q @ x0, [-2, -1]) and np.allclose(x1, [1 / 3, -1 / 3])
+assert abs(0.5 * x0 @ Q @ x0 - 1) < 1e-12
+assert abs(0.5 * x1 @ Q @ x1 - 1 / 9) < 1e-12
+for lev in (1 / 9, 4 / 9, 1, 16 / 9):
+    for axis, lam in (([1.0, -1.0], 1.0), ([1.0, 1.0], 3.0)):
+        e = np.array(axis) / np.sqrt(2) * np.sqrt(2 * lev / lam)
+        assert abs(0.5 * e @ Q @ e - lev) < 1e-12
 
 # --- ridge exercise -----------------------------------------------------------
 A = np.array([[1.0, 1.0], [1.0, -1.0], [0.0, 1.0]])

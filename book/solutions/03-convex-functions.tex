@@ -281,11 +281,12 @@ $f(x)=\frac12x\tp(A\tp A+I)x-\inner{A\tp b}x+\frac12\norm b^2$, with
 \]
 So $\nabla f(x)=(A\tp A+I)x-A\tp b=(3x_1-2,\,4x_2-3)$ and
 $\nabla^2f(x)=A\tp A+I=\diag(3,4)$, with the eigenvalues $3$ and $4$.
-By Example~\ref*{book-functions:ex:strong}(ii), $f$ is $m$-strongly
-convex exactly for $m\le3$; by
-Example~\ref*{book-functions:ex:smooth}(i), $f$ is $L$-smooth exactly
-for $L\ge4$. The largest $m$ is $3$, the smallest $L$ is $4$, and the
-condition number is $\kappa=\frac43$.
+A quadratic function is $m$-strongly convex exactly for $m$ at most the
+smallest eigenvalue of its Hessian matrix
+(Example~\ref*{book-functions:ex:strong}(ii)), and $L$-smooth exactly for
+$L$ at least the largest one (Example~\ref*{book-functions:ex:smooth}(i));
+so here $m\le3$ and $L\ge4$. The largest $m$ is $3$, the smallest $L$ is $4$,
+and the condition number is $\kappa=\frac43$.
 
 (ii) $f$ is convex and differentiable, so its minimizers are the
 points where the gradient vanishes
@@ -299,16 +300,17 @@ $A\xs-b=(\frac23+\frac34-1,\ \frac23-\frac34-1,\ \frac34-3)=
   =\frac{89}{24}\approx\functionsRidgeMin .
 \]
 
-(iii) Let $f$ be convex and $L$-smooth with a minimizer $\xs$. By
+(iii) Let $h:\R^n\to\R$ be convex and $L$-smooth with a minimizer $z$. By
 Theorem~\ref*{book-functions:thm:local-global}(iv),
-$\nabla f(\xs)=0$. The descent lemma
-(Lemma~\ref*{book-functions:lem:descent}) at the point $\xs$ gives,
+$\nabla h(z)=0$. The descent lemma
+(Lemma~\ref*{book-functions:lem:descent}) at the point $z$ gives,
 for every $x$,
 \[
-  f(x)\le f(\xs)+\inner{\nabla f(\xs)}{x-\xs}+\tfrac L2\norm{x-\xs}^2
-  =\fs+\tfrac L2\norm{x-\xs}^2 .
+  h(x)\le h(z)+\inner{\nabla h(z)}{x-z}+\tfrac L2\norm{x-z}^2
+  =h(z)+\tfrac L2\norm{x-z}^2 .
 \]
-For the function of the exercise at $x=0$: $f(0)=\frac12\norm b^2=
+For the function $f$ of the exercise, with $z=\xs$, $m=3$ and $L=4$, at
+$x=0$: $f(0)=\frac12\norm b^2=
 5.5$, so $f(0)-\fs=\frac{132}{24}-\frac{89}{24}=\frac{43}{24}\approx
 \functionsRidgeGap$, and $\norm{0-\xs}^2=\frac49+\frac9{16}=
 \frac{145}{144}$. The lower bound of
@@ -368,8 +370,10 @@ $x$ moved towards $0$ by $1$, and set to $0$ when $\abs x\le1$.
 Let $h(x)=f(x)-\frac m2\norm x^2$. It is differentiable, with
 $\nabla h(x)=\nabla f(x)-mx$.
 
-\emph{Step 1: $h$ is convex.} This is
-Proposition~\ref*{book-functions:prop:strong}.
+\emph{Step 1: $h$ is convex.} The function $f$ is $m$-strongly convex for
+the Euclidean norm; therefore, by
+Proposition~\ref*{book-functions:prop:strong}, $f-\frac m2\norm\cdot^2=h$ is
+convex.
 
 \emph{Step 2: a quadratic upper bound for $h$.} For all $x,y$,
 expanding $\frac m2\norm y^2-\frac m2\norm x^2-m\inner x{y-x}=
@@ -388,7 +392,8 @@ so that $\nabla h(x)-\nabla h(y)=G-md$.
 \emph{Step 3: the case $m<L$.} By Steps~1 and~2, $h$ is convex,
 differentiable, and satisfies statement (ii) of
 Theorem~\ref*{book-functions:thm:smooth} with the constant $L-m>0$;
-therefore $h$ satisfies statement (iv) with the same constant:
+therefore, by that theorem, $h$ satisfies statement (iv), cocoercivity,
+with the same constant $L-m$:
 \[
   \inner{G-md}d\ge\frac1{L-m}\norm{G-md}^2 .
 \]
@@ -408,7 +413,7 @@ Dividing by $m+L>0$ gives the inequality of the exercise.
 \inner{\nabla h(x)}{y-x}\le0$ for all $x,y$, and by Step~1 and the
 gradient inequality
 (Proposition~\ref*{book-functions:prop:differentiable}(ii)) this
-quantity is $\ge0$. So $h(y)=h(x)+\inner{\nabla h(x)}{y-x}$ for all
+difference is $\ge0$. So $h(y)=h(x)+\inner{\nabla h(x)}{y-x}$ for all
 $x,y$. Fixing $x$, this shows that $h$ is an affine function of $y$,
 so its gradient is the same at every point:
 $\nabla h(x)-\nabla h(y)=G-md=0$, that is, $G=md$. Then the left-hand
