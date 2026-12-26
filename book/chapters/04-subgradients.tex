@@ -79,8 +79,9 @@ $g\in\R^n$ is a \emph{subgradient} of $f$ at $x$ if
 \end{equation}
 The set of all subgradients of $f$ at $x$ is the \emph{subdifferential}
 of $f$ at $x$, written $\subd f(x)$. For $x\notin\dom f$ we set
-$\subd f(x)=\varnothing$. The function $f$ is \emph{subdifferentiable} at
-$x$ if $\subd f(x)\ne\varnothing$.
+$\subd f(x)=\varnothing$; so for the function that is $+\infty$
+everywhere the subdifferential is empty at every $x$. The function $f$ is
+\emph{subdifferentiable} at $x$ if $\subd f(x)\ne\varnothing$.
 \end{definition}
 
 \begin{intuition}
@@ -133,7 +134,7 @@ $-\frac12$ and $\frac32$ is a subgradient
 In $\R^n\times\R$, inequality~\eqref{subgradients:eq:subgradient} says
 that the epigraph $\epi f$ (\cref{functions:def:epigraph}) lies on one
 side of the hyperplane $\{(y,s):s=f(x)+\inner g{y-x}\}$, which contains
-the point $(x,f(x))$ of the epigraph. A subgradient is therefore a
+the point $(x,f(x))$ of the epigraph. A subgradient therefore gives a
 non-vertical hyperplane that supports the epigraph at $(x,f(x))$.
 
 \begin{example}[The absolute value]
@@ -313,7 +314,7 @@ point.}
 \begin{remark}[Subgradients and convexity]
 \label{subgradients:rem:convexity}
 \Cref{subgradients:def:subgradient} makes sense for any proper function,
-but it is useful only for convex ones. For the non-convex function
+but it is useful mainly for convex ones. For the non-convex function
 $f(x)=-\abs x$ on $\R$, a subgradient $g$ at a point $x$ would give
 $-\abs y\ge-\abs x+g(y-x)$ for all $y$; dividing by $\abs y$ and letting
 $y\to+\infty$ gives $-1\ge g$, and letting $y\to-\infty$ gives
@@ -321,7 +322,8 @@ $-1\ge-g$, so $g\le-1$ and $g\ge1$ at once, which is impossible: $f$ has
 no subgradient anywhere. In the other direction, a function that has a
 subgradient at every point of a convex domain is convex
 (\cref{subgradients:exr:convexity}). From now on the functions are
-convex.
+convex, except in the few statements that ask only for a proper
+function.
 \end{remark}
 
 The first family of examples comes from sets. Recall that the
@@ -436,8 +438,11 @@ $f'(x;-1)=-f'(x;1)$.
 For a convex function the limit always exists, because the quotient is
 monotone in $t$: the slope of the chord from $(x,f(x))$ to
 $(x+td,f(x+td))$ can only decrease when $t$ decreases
-(\cref{subgradients:fig:chords}). The next definition names the two
-properties that the function $d\mapsto f'(x;d)$ will have.
+(\cref{subgradients:fig:chords}). Without convexity the limit may not
+exist: for $f(y)=y\sin\frac1y$ if $y\ne0$ and $f(0)=0$, at $x=0$ with
+$d=1$ the quotient is $\sin\frac1t$, which has no limit as
+$t\downarrow0$. The next definition names the two properties that the function
+$d\mapsto f'(x;d)$ will have.
 
 \begin{figure}[H]
 \centering
@@ -607,9 +612,11 @@ $\dom f=[0,+\infty)$, and part (iii) of
 \cref{subgradients:prop:directional} does not apply.
 \end{example}
 
-Subgradients and directional derivatives determine each other. The
-first half of this statement is the next lemma; the second half is the
-max formula of the next section.
+At an interior point of the domain, subgradients and directional
+derivatives determine each other. The first half of this statement, from
+the directional derivatives to the subgradients, is the next lemma,
+which holds at every point of the domain; the second half is the max
+formula of the next section, which needs an interior point.
 
 \begin{lemma}[Subgradients through directional derivatives]
 \label{subgradients:lem:directional}
@@ -714,8 +721,9 @@ point of this segment.
 
 \Cref{subgradients:ex:abs} had subgradients at every point, the function
 $-\sqrt{\,\cdot\,}$ had none at $0$, an end of its domain. The general
-rule is that subgradients exist away from the boundary of the domain,
-and that they form a bounded set exactly at the interior points. Recall
+rule is that subgradients exist at every point of the relative interior
+of the domain, and that they form a non-empty bounded set exactly at the
+interior points. Recall
 that $\ri\dom f$ is the relative interior of the convex set $\dom f$
 (\cref{sets:def:relative-interior}); it is never empty
 (\cref{sets:thm:ri-nonempty}).
@@ -1093,7 +1101,17 @@ Part (i) contains the gradient
 inequality~\eqref{subgradients:eq:gradient-inequality}: the gradient is
 a subgradient. Part (ii) is a strong statement: for a convex function,
 the directional derivatives being linear in $d$ is enough for
-differentiability in the sense of the differential.
+differentiability in the sense of the differential. To see this, let
+$f'(x;d)=\inner gd$ for all $d$. If $\tilde g\in\subd f(x)$, then
+$\inner{\tilde g-g}d\le0$ for all $d$ by
+\cref{subgradients:lem:directional}, and $d=\tilde g-g$ gives
+$\norm{\tilde g-g}^2\le0$, so $\tilde g=g$. Since $\subd f(x)$ is not
+empty (\cref{subgradients:thm:existence}), $\subd f(x)=\{g\}$;
+therefore, by (ii), $f$ is differentiable at $x$. Convexity cannot be
+dropped: let $f(y)=1$ at the points $y=(a,a^2)$ with $a\ne0$, and
+$f(y)=0$ at all other points of $\R^2$. A line through $0$ contains at
+most one point $(a,a^2)$ with $a\ne0$, so $f(td)=0$ for all small $t>0$,
+and $f'(0;d)=0$ for every $d$; but $f$ is not even continuous at $0$.
 
 \begin{example}[The Euclidean norm]
 \label{subgradients:ex:euclidean}
@@ -1190,10 +1208,10 @@ when $\norm x_2\le1$, with equality for $x=g/\norm g_2$ (if $g\ne0$).
 
 (b) \emph{The dual of $\norm\cdot_1$ is $\norm\cdot_\infty$.} If
 $\norm x_1\le1$, then $\inner gx=\sum_ig_ix_i\le\max_j\abs{g_j}
-\sum_i\abs{x_i}\le\norm g_\infty$. Equality holds for
-$x=\sign(g_j)e_j$, where $j$ is an index with
-$\abs{g_j}=\norm g_\infty$: then $\norm x_1=1$ and
-$\inner gx=\abs{g_j}$.
+\sum_i\abs{x_i}\le\norm g_\infty$. For $g\ne0$, equality holds for
+$x=\sign(g_j)e_j$, where $e_j$ is the $j$-th vector of the standard
+basis and $j$ is an index with $\abs{g_j}=\norm g_\infty$: then
+$\norm x_1=1$ and $\inner gx=\abs{g_j}$. For $g=0$ both norms are $0$.
 
 (c) \emph{The dual of $\norm\cdot_\infty$ is $\norm\cdot_1$.} If
 $\norm x_\infty\le1$, then $\inner gx\le\sum_i\abs{g_i}\abs{x_i}\le
@@ -1569,7 +1587,9 @@ gives the quadratic minorant $\frac14+\frac14(y-1)^2$ (green).}
 
 Algorithms produce sequences $x_k\to x$ with subgradients
 $g_k\in\subd f(x_k)$. If the $g_k$ converge, is the limit a subgradient
-at $x$? Yes, as soon as $f$ does not jump down at $x$.
+at $x$? Yes, as soon as the value $f(x)$ is not larger than the limits
+of the values $f(x_k)$, that is, as soon as $f$ is lower semicontinuous
+at $x$.
 
 \begin{proposition}[Closed graph]
 \label{subgradients:prop:closed-graph}
@@ -1640,8 +1660,8 @@ dual of the norm in which the points are measured.
 
 \begin{proposition}[Lipschitz functions have bounded subgradients]
 \label{subgradients:prop:lipschitz}
-Let $f:\R^n\to\Rx$ be a proper convex function, $U\subset\dom f$ a
-non-empty open convex set, $\norm\cdot$ a norm on $\R^n$ with dual norm
+Let $f:\R^n\to\Rx$ be a proper convex function, $U\subset\dom f$ an
+open set, $\norm\cdot$ a norm on $\R^n$ with dual norm
 $\dnorm\cdot$, and $G\ge0$. The following are equivalent:
 \begin{enumerate}
   \item $\abs{f(x)-f(y)}\le G\norm{x-y}$ for all $x,y\in U$;
@@ -1675,8 +1695,16 @@ Exchanging the roles of $x$ and $y$ gives $f(y)-f(x)\le G\norm{x-y}$.
 The two bounds together are (i).
 \end{proof}
 
-For example, let $f(x)=3\abs{x_1}+4\abs{x_2}$ on $\R^2$. If
-$g\in\subd f(x)$, the subgradient inequality at $y=x+se_1$, $s\in\R$, gives
+The set $U$ does not have to be convex, because the subgradient
+inequality compares $f(x)$ and $f(y)$ directly, also when the segment
+from $x$ to $y$ leaves $U$. But $U$ must be open for (i) to imply (ii):
+the indicator function $\chf{[0,1]}$ on $\R$ is constant on $[0,1]$, so
+(i) holds on $[0,1]$ with $G=0$, while $\subd\chf{[0,1]}(0)=(-\infty,0]$
+is unbounded (p.~\pageref{subgradients:ex:three-cases}).
+
+For an example with numbers, let $f(x)=3\abs{x_1}+4\abs{x_2}$ on
+$\R^2$. If $g\in\subd f(x)$, the subgradient inequality at $y=x+se_1$,
+$s\in\R$, gives
 $g_1s\le f(x+se_1)-f(x)\le3\abs s$, so $\abs{g_1}\le3$; in the same way,
 with $e_2$, $\abs{g_2}\le4$. So $\norm g_2\le\sqrt{9+16}=5$, and $f$ is
 $5$-Lipschitz for the Euclidean norm. The constant $5$ cannot be lowered:
@@ -1695,12 +1723,18 @@ $g_k\in\subd f(x_k)$ with $\norm{g_k}>k$ for every $k\ge1$. Since $K$
 is compact, a subsequence $(x_{k_j})$ converges to a point $x\in K$
 (\acml{Theorem~4.17}), and $x\in\intr\dom f$. Let
 $(r,G_0)$ be a local Lipschitz pair of $f$ at $x$. The ball $B(x,r)$ is
-a non-empty open convex subset of $\dom f$ on which $f$ is
+an open subset of $\dom f$ on which $f$ is
 $G_0$-Lipschitz; therefore, by \cref{subgradients:prop:lipschitz},
 $\norm g\le G_0$ for every subgradient $g$ at a point of $B(x,r)$. For
 $j$ large, $x_{k_j}\in B(x,r)$, so $\norm{g_{k_j}}\le G_0$, while
 $\norm{g_{k_j}}>k_j\to+\infty$: a contradiction.
 \end{proof}
+
+It is not enough that $K$ is a compact subset of $\dom f$. Let
+$f(y)=-\sqrt y$ for $y\ge0$ and $f(y)=+\infty$ for $y<0$, and
+$K=[0,1]\subset\dom f$. At $y=1/k^2$, $k\ge1$, the only subgradient is
+the derivative $-\frac1{2\sqrt y}=-\frac k2$, and these numbers are not
+bounded; the point $0$ of $K$ is not in $\intr\dom f$.
 
 \begin{example}[The $\ell^1$ norm is Lipschitz, with two constants]
 \label{subgradients:ex:lipschitz}
@@ -1912,12 +1946,12 @@ $0\ge\gamma_1-\inner vx$ and $0\le\gamma_1-\inner vx$, so
 $\gamma_1=\inner vx$, and $\gamma_1-\inner vy=-\inner v{y-x}$. The
 second inequality of~\eqref{subgradients:eq:sum-sandwich} becomes
 $-(h(y)-h(x))\le-\inner v{y-x}$, that is
-$h(y)\ge h(x)+\inner v{y-x}$, for $y\in\dom h$, and this holds
-trivially for $y\notin\dom h$; therefore $v\in\subd h(x)$. The first
+$h(y)\ge h(x)+\inner v{y-x}$, for $y\in\dom h$, and this also holds
+for $y\notin\dom h$, where $h(y)=+\infty$; therefore $v\in\subd h(x)$. The first
 one becomes $f(y)-f(x)-\inner g{y-x}\ge-\inner v{y-x}$ for
-$y\in\dom f$, that is $f(y)\ge f(x)+\inner{g-v}{y-x}$, also trivially
-true for $y\notin\dom f$; therefore $u=g-v\in\subd f(x)$. So
-$g=u+v\in\subd f(x)+\subd h(x)$. With (i), this proves (ii).
+$y\in\dom f$, that is $f(y)\ge f(x)+\inner{g-v}{y-x}$, which is also
+true for $y\notin\dom f$, where $f(y)=+\infty$; therefore $u=g-v\in\subd
+f(x)$. So $g=u+v\in\subd f(x)+\subd h(x)$. With (i), this proves (ii).
 \end{proof}
 
 When one of the two functions is finite everywhere, the hypothesis of
@@ -1941,8 +1975,8 @@ By induction on $k$ we prove the formula together with the equality
 \label{subgradients:eq:ri-domain-sum}
   \ri\dom(f_1+\dots+f_k)=\ri\dom f_1\cap\dots\cap\ri\dom f_k .
 \end{equation}
-For $k=1$ both statements are trivial. Let $k\ge2$ and assume both
-statements for $k-1$ functions (the first $k-1$ relative interiors
+For $k=1$ each statement says that a set is equal to itself. Let $k\ge2$ and
+assume both statements for $k-1$ functions (the first $k-1$ relative interiors
 have a common point, since all $k$ have one). Put
 $F=f_1+\dots+f_{k-1}$, a convex function
 (\cref{functions:prop:operations}), which is proper because
@@ -2333,6 +2367,7 @@ $u=\sum_j\lambda_ju_j$ is a convex combination of points $u_j\in S$
   \inner wd=\sup_{w\in S}\inner wd .
 \end{equation}
 
+\bookroom{12\baselineskip}
 \subsection{The maximum of finitely many functions}
 
 \begin{theorem}[Max rule]
@@ -2614,7 +2649,12 @@ Then $f(y)=\sup_kf_k(y)=y$, and $\subd f(x)=\{1\}$ at every $x$. But
 $f_k(x)<f(x)$ for all $k$: the set of active indices is empty, and the
 hull of the active subdifferentials is empty. Danskin's theorem below
 excludes this by taking the supremum over a \emph{compact} set of
-indices, on which the functions depend continuously.
+indices, on which the functions depend continuously. Compactness alone
+is not enough: with the index $\theta$ in the compact set
+$\{0\}\cup\{1,\frac12,\frac13,\dots\}$ and the functions
+$\varphi(y,\theta)=y-\theta$ for $\theta\ne0$, $\varphi(y,0)=y-1$, the
+supremum is again $y$ and no function is active; here
+$\varphi(y,\theta)$ is not continuous in $\theta$ at $\theta=0$.
 \end{pitfall}
 
 \subsection{The maximum over a compact set}
@@ -2779,17 +2819,19 @@ $\nabla f(x)=g$.
 
 \begin{proof}
 By \cref{subgradients:prop:differentiable}(i),
-$\subd\varphi_\theta(x)=\{\nabla\varphi_\theta(x)\}$ and
-$\varphi_\theta'(x;d)=\inner{\nabla\varphi_\theta(x)}d$ for
-$\theta\in\Theta(x)$; the two formulas are (iii) and (ii) of
-\cref{subgradients:thm:danskin}. If all these gradients are equal to
+$\subd\varphi_\theta(x)=\{\nabla\varphi_\theta(x)\}$ for
+$\theta\in\Theta(x)$, and so
+$\varphi_\theta'(x;d)=\inner{\nabla\varphi_\theta(x)}d$ by the max
+formula (\cref{subgradients:thm:max-formula}); the two formulas are (iii) and
+(ii) of \cref{subgradients:thm:danskin}. If all these gradients are equal to
 $g$, then $\subd f(x)=\conv\{g\}=\{g\}$; therefore, by
 \cref{subgradients:prop:differentiable}(ii), $f$ is differentiable at
 $x$ with $\nabla f(x)=g$.
 \end{proof}
 
 \begin{intuition}
-To differentiate $x\mapsto\max_\theta\varphi(x,\theta)$ at $x$: find a
+In the setting of \cref{subgradients:cor:danskin}, to differentiate
+$x\mapsto\max_\theta\varphi(x,\theta)$ at $x$: find a
 maximizer $\theta$ for this $x$, freeze it, and differentiate
 $\varphi(\,\cdot\,,\theta)$. The result is a subgradient of the
 maximum, and it is the gradient when the maximizer is unique. The
@@ -2936,8 +2978,9 @@ and $f'(x)$ is the maximizer: $f'(x)=x$ for $\abs x\le1$, $f'(x)=1$
 for $x>1$, $f'(x)=-1$ for $x<-1$. For instance $f(0.5)=0.125$ with
 $f'(0.5)=0.5$, and $f(3)=3-0.5=2.5$ with $f'(3)=1$. This $f$ is the
 \emph{Huber function} $H$ of \cref{functions:ex:huber}: quadratic near
-$0$, linear far from $0$. A maximum of differentiable functions is
-differentiable where the maximizer is unique.
+$0$, linear far from $0$. In the setting of Danskin's theorem, a
+maximum of differentiable functions is differentiable at the points
+where the maximizer is unique.
 \end{example}
 
 \bookroom{19\baselineskip}
@@ -3173,13 +3216,14 @@ $\ri\dom f=(0,+\infty)$ and $\ri C=(-\infty,0)$ are disjoint.
 
 % =====================================================================
 \begin{mlthread}[Subgradients in machine learning]
-\textbf{Sparsity.} The lasso minimizes a smooth loss plus
-$c\norm x_1$. By the sum rule and \cref{subgradients:ex:l1}, a point
-$x$ is optimal when $-\nabla\mathrm{loss}(x)\in c\,\subd\norm\cdot_1(x)$:
+\textbf{Sparsity.} The lasso minimizes a differentiable convex loss
+plus $c\norm x_1$, with $c>0$. By Fermat's rule, the sum rule and
+\cref{subgradients:ex:l1}, a point $x$ is optimal if and only if
+$-\nabla\mathrm{loss}(x)\in c\,\subd\norm\cdot_1(x)$:
 for each coordinate with $x_i=0$ the partial derivative of the loss
-only has to lie in $[-c,c]$, a condition satisfied on a set of data
-with non-empty interior. This is why the $\ell^1$ penalty produces
-coordinates that are exactly zero (\cref{subgradients:ex:soft}), and
+only has to lie in the interval $[-c,c]$, whereas a differentiable
+penalty would require one precise value. This is why the $\ell^1$ penalty
+produces coordinates that are exactly zero (\cref{subgradients:ex:soft}), and
 \cref{ch:models} builds on it.
 
 \textbf{Margins.} The hinge loss has the subgradient $0$ at points
@@ -3189,17 +3233,25 @@ support vectors, enter a subgradient of the total loss.
 
 \textbf{Worst-case training.} In adversarial training the loss at a
 data point is $\max_{\theta\in\Theta}\mathrm{loss}(x,\theta)$ over a
-compact set $\Theta$ of perturbations. When the loss is convex in the
-parameter $x$, Danskin's theorem justifies the practice: compute a
-worst perturbation, then take the gradient at this perturbation.
+compact set $\Theta$ of perturbations. When the loss is continuous in
+$(x,\theta)$, and convex and differentiable in the parameter $x$,
+Danskin's theorem justifies the practice: compute a worst perturbation,
+then take the gradient at this perturbation; this gradient is a
+subgradient of the worst-case loss.
 
 \textbf{Automatic differentiation at kinks.} Libraries return one
 number for the ``derivative'' of the ReLU at $0$, usually $0$, an
-element of $\subd r(0)=[0,1]$. For a convex model this is a legitimate
-subgradient. A network with several layers is not a convex function of
-its weights, and what the chain rule of the library returns is then not
-a subgradient in the sense of this chapter: the theorems of this
-chapter do not apply to it.
+element of $\subd r(0)=[0,1]$. For a sum, with positive weights, of
+ReLUs or hinges of affine functions of the parameters, the vector that
+the library returns is a subgradient, by the inclusions that need no
+hypothesis on the domains (\cref{subgradients:prop:scaling},
+\cref{subgradients:thm:sum}(i) and \cref{subgradients:thm:chain}(i)).
+For another formula it need not be one, even if the function is convex:
+$r(x)-r(-x)=x$ for every $x\in\R$, and with the value $0$ for the
+derivative of $r$ at $0$, the library returns $0+0=0$ at $x=0$, while
+the only subgradient is $1$. A network with several layers is in general
+not a convex function of its weights, and the theorems of this chapter
+do not apply to it.
 \end{mlthread}
 
 \begin{sources}
@@ -3221,10 +3273,9 @@ follows Rockafellar (sum and affine composition:
 Propositions~15.16 and~15.17, quoted there from Rockafellar's
 Theorems~23.8 and~23.9; the hypothesis of
 \cref{subgradients:thm:chain}(ii) is the one of Proposition~15.17).
-Rockafellar's book was not consulted for this chapter: its theorem
-numbers are given as Beck and Gallier--Quaintance cite them, and the
-proofs here do not rely on it. Boyd--Vandenberghe does not develop
-subgradients. The proof of the sum rule given here separates two
+The numbers of Rockafellar's theorems are given as Beck and
+Gallier--Quaintance cite them; the proofs here do not rely on his book.
+Boyd--Vandenberghe does not develop subgradients. The proof of the sum rule given here separates two
 convex sets of $\R^n\times\R$ with \cref{separation:thm:proper}; the
 proof of the chain rule reduces it to the sum rule on a product space;
 the proof of Danskin's theorem uses the monotone quotient of
@@ -3257,7 +3308,8 @@ subgradients:prop:lipschitz,subgradients:prop:strong}).
         =A\tp\subd f(Ax+b)$ if the image of the affine map meets
         $\ri\dom f$; the subdifferential of a maximum is the convex
         hull of the active subdifferentials, for finitely many
-        functions and over a compact set of parameters
+        functions that are finite near the point and over a compact set of
+        parameters
         (\cref{subgradients:thm:sum,subgradients:thm:chain,%
 subgradients:thm:max,subgradients:thm:danskin}).
   \item $\subd\chf C(x)=\ncone Cx$, and $x$ minimizes $f$ over $C$ if
