@@ -455,6 +455,10 @@ mac["mirLevelA"], mac["mirLevelB"], mac["mirLevelC"] = \
     ["%.2f" % c for c in LEVELS]
 mac["mirCentreX"] = "%.4f" % tri(YC)[0]
 mac["mirCentreY"] = "%.4f" % tri(YC)[1]
+# the mass 0.1 given to the first coordinate of YC, taken from the second or
+# from the third one
+mac["mirMoveSecond"] = "%.3f" % kl(np.array([0.8, 0.1, 0.1]), YC)
+mac["mirMoveThird"] = "%.3f" % kl(np.array([0.8, 0.2, 0.0]), YC)
 
 
 # =====================================================================
@@ -619,6 +623,14 @@ for n, name in [(2, "Two"), (3, "Three"), (4, "Four"), (100, "Hundred"),
                 (10000, "Myriad")]:
     mac["mirCmpEnt" + name] = "%.3f" % np.sqrt(2 * np.log(n))
     mac["mirCmpEu" + name] = "%.3f" % np.sqrt(n - 1.0)
+
+# the bound (R^2 + G^2 sum eta_i^2) / (2 sum eta_i) with R = G = 1 and the
+# steps 1/(i+1)^a, for k = 10000
+for pname, expo in (("Quarter", 0.25), ("Half", 0.5), ("ThreeQ", 0.75),
+                    ("One", 1.0)):
+    powst = np.arange(1, 10001.0) ** (-expo)
+    mac["mirPow" + pname] = "%.3f" % (
+        (1 + np.sum(powst ** 2)) / (2 * np.sum(powst)))
 mac["mirCmpEntThousand"] = "%.1f" % np.sqrt(2 * np.log(1000))
 mac["mirCmpEuThousand"] = "%.1f" % np.sqrt(999.0)
 mac["mirTwoLogThree"] = "%.3f" % (2 * np.log(3))
