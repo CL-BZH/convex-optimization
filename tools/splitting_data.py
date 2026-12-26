@@ -699,7 +699,7 @@ macro_text("TvJumps", str(len(tv_jumps(xt))))
 macro("TvNoisyValue", tv_obj(at), 3)
 # the four levels of the solution (the levels without noise are 1, 3, 2, 0.5)
 for name, idx in (("A", 0), ("B", 30), ("C", 60), ("D", 90)):
-    macro("TvLevel" + name, xt[idx], 3)
+    macro("TvLevel" + name, xt[idx], 4)
 # each level is the mean of the noisy samples of its piece, moved by
 # (y_before - y_after) / length, where y = +lam at a jump up, -lam at a
 # jump down and 0 at the two ends
@@ -710,7 +710,7 @@ for name, (lo, hi, ybefore, yafter) in zip("ABCD", pieces):
     mean = float(np.mean(at[lo:hi]))
     assert np.max(np.abs(xt[lo:hi] - xt[lo])) < 1e-9
     assert abs(xt[lo] - (mean - (ybefore - yafter) / (hi - lo))) < 1e-9
-    macro("TvMean" + name, mean, 3)
+    macro("TvMean" + name, mean, 4)
 # a smaller lambda keeps more of the noise
 lam_small = 0.5
 xt_small, _ = tv_reference(lam_small)
