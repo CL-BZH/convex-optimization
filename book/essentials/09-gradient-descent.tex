@@ -49,7 +49,6 @@ gap after the step is at most $\frac L2$ times the decrease of the squared
 distance to $\xs$.
 \end{essthm}
 
-\bookroom{13.5\baselineskip}
 \esssection{The gradient method and its rates}
 
 \begin{essmethod}[3]{gradient descent}
@@ -71,10 +70,13 @@ step size $\eta>0$ (\bk{descent:def:gradient-method}).
         2L\bigl(f(x_0)-\inf f\bigr)/k$;
   \item $f$ convex with a minimizer $\xs$: $f(x_k)-\fs\le\frac{LR^2}{2k}$;
   \item $f$ $m$-strongly convex: $\norm{x_k-\xs}\le(1-\frac1\kappa)^kR$, at most
-        $\eps R$ for $k\ge\kappa\log\frac1\eps$, $0<\eps<1$.
+        $\eps R$ for $k\ge\kappa\log\frac1\eps$, $0<\eps<1$; on some functions
+        at least $(\kappa-1)\log\frac1\eps$ steps are needed
+        (\bk{descent:prop:steps-gd}).
 \end{tight}
 \end{essmethod}
 
+\bookroom{2\baselineskip}
 \begin{essthm}[3]{Rate for smooth convex functions}{descent:thm:convex}
 Let $f\colon\R^n\to\R$ be convex and $L$-smooth, with a minimizer $\xs$; let
 $R=\norm{x_0-\xs}$, and let $(x_k)$ be the iterates of the gradient method
@@ -87,7 +89,9 @@ The sequence $(x_k)$ converges to a minimizer of $f$
 (\bk{descent:prop:iterates}), which depends on $x_0$ when there are several.
 For a step $0<\eta\le\frac1L$ the bound is $\frac{R^2}{2\eta k}$
 (\exr{descent:exr:small-steps}). There is no rate for the distance
-$\norm{x_k-\xs}$.
+$\norm{x_k-\xs}$. For one fixed $f$, $k(f(x_k)-\fs)\to0$
+(\bk{descent:prop:one-function}): the order $\frac1k$ is reached only by
+functions that change with $k$ (\bk{descent:ex:rate-attained}).
 \innumbers{for $f(x)=x_1^2+x_1x_2+x_2^2-x_1$, $L=3$, $\xs=(\frac23,-\frac13)$,
 $\fs=-\frac13$ and $x_0=(0,0)$: $x_1=(\frac13,0)$,
 $x_2=(\frac49,-\frac19)$; the gaps $\frac19$ and $\frac4{81}$ are below the
@@ -119,13 +123,15 @@ $\xs$. For all $x,y\in\R^n$:
         \frac1{m+L}\norm{\nabla f(x)-\nabla f(y)}^2$
         (\bk{descent:lem:coercive}).
 \end{tight}
+If $f$ is only convex, with a minimizer $\xs$, the gradient still bounds the
+gap: $f(x)-\fs\le\inner{\nabla f(x)}{x-\xs}\le\norm{\nabla f(x)}\norm{x-\xs}$
+(\bk{descent:prop:gap-gradient}).
 For an $L$-smooth $f$ bounded below, convex or not, the second inequality
 alone, with $\inf f$ in the place of $\fs$, already gives a linear rate for
 the values: the gradient method with $\eta=\frac1L$ satisfies
 $f(x_k)-\inf f\le(1-\frac mL)^k(f(x_0)-\inf f)$ (\exr{descent:exr:pl}).
 \end{essthm}
 
-\bookroom{16\baselineskip}
 \begin{essthm}[3]{Rate for smooth strongly convex functions}{descent:thm:strong}
 Let $f\colon\R^n\to\R$ be $m$-strongly convex and $L$-smooth,
 $\kappa=\frac Lm$, $\xs$ the minimizer of $f$ and $R=\norm{x_0-\xs}$. For the
@@ -150,6 +156,7 @@ $\eta=\frac19$ (factor $\frac89$) and $\descentQuadStepsB$ with
 $\eta=\frac15$ (factor $\frac45$) (\bk{descent:ex:quadratic}).}
 \end{essthm}
 
+\bookroom{2\baselineskip}
 \begin{essthm}[2]{Without convexity: small gradients}{descent:prop:nonconvex}
 Let $f\colon\R^n\to\R$ be $L$-smooth and bounded below, $0<\eta<\frac2L$ and
 $a_\eta=\eta(1-\frac{L\eta}2)$. The iterates of the gradient method satisfy
@@ -165,7 +172,6 @@ gradient met so far, not the last one, and says nothing on the distance to a
 minimizer: a small gradient can be that of a point near a saddle point.
 \end{essthm}
 
-\bookroom{14\baselineskip}
 \begin{essmethod}[2]{gradient descent with backtracking}
 \emph{Input:} a differentiable $f\colon\R^n\to\R$, $x_0\in\R^n$, a first
 trial step $s>0$, and $c,\beta\in(0,1)$, for instance $c=\beta=\frac12$. The
@@ -184,11 +190,10 @@ minimizer $\xs$ and $c\ge\frac12$, then
 $f(x_k)-\fs\le\frac{\norm{x_0-\xs}^2}{2\eta_{\min}k}$: for $c=\frac12$ and
 $s\ge\frac\beta L$, the bound $\frac{LR^2}{2k}$ of the step $\frac1L$ divided
 by $\beta$; for $c<\frac12$ the bound has an additional term with
-$f(x_0)-\fs$. If $f$ is $m$-strongly convex, then
-$f(x_k)-\fs\le(1-2mc\,\eta_{\min})^k(f(x_0)-\fs)$.
+$f(x_0)-\fs$, which is needed (\bk{descent:ex:backtracking-small}). If $f$ is
+$m$-strongly convex, then $f(x_k)-\fs\le(1-2mc\,\eta_{\min})^k(f(x_0)-\fs)$.
 \end{essmethod}
 
-\bookroom{15\baselineskip}
 \esssection{The limits of gradients, and the methods that reach them}
 
 \begin{essdef}[2]{First-order method}{descent:def:first-order}
@@ -200,10 +205,10 @@ $x_1,x_2,\dots$ with, for every $k\ge1$,
   z_k,\ x_k\in x_0+\spn\{\nabla f(z_0),\dots,\nabla f(z_{k-1})\} .
 \]
 So $x_k$ is the answer after $k$ gradients. The coefficients are free: the
-gradient method with any steps, backtracking, the accelerated methods and,
-for quadratic functions, the conjugate gradient method are first-order
-methods. Newton's method is not, because Newton's method multiplies the
-gradient by a matrix.
+gradient method with any steps, backtracking, the accelerated methods
+(\bk{descent:prop:extrapolated}) and, for quadratic functions, the conjugate
+gradient method are first-order methods. Newton's method is not, because
+Newton's method multiplies the gradient by a matrix.
 \end{essdef}
 
 \begin{essthm}[3]{Lower bound, smooth convex
@@ -224,6 +229,7 @@ $\frac{2LR^2}{(k+1)^2}$ of the accelerated method (next box) does, up to the
 factor $\frac{64}3\approx21$.
 \end{essthm}
 
+\bookroom{2\baselineskip}
 \begin{essmethod}[3]{accelerated gradient method (Nesterov), convex case}
 \emph{Input:} $f\colon\R^n\to\R$ convex and $L$-smooth with a minimizer $\xs$,
 the constant $L$, $x_0\in\R^n$. Start with $y_1=x_0$, $t_1=1$
@@ -266,12 +272,13 @@ and every $1\le k\le\frac n2$,
   \norm{x_k-\xs}^2\ge\frac12\varrho^{2k}\norm{x_0-\xs}^2\qquad\text{and}\qquad
   f(x_k)-\fs\ge\frac m4\varrho^{2k}\norm{x_0-\xs}^2 .
 \]
-In large dimension the number of gradients needed for a given accuracy
-therefore grows at least like $\sqrt\kappa$, against $\kappa$ for the gradient
-method. The next two methods reach $\sqrt\kappa$.
+So $\norm{x_k-\xs}^2\le\eps\norm{x_0-\xs}^2$ with $k\le\frac n2$ needs
+$k\ge\frac{\sqrt\kappa-1}4\log\frac1{2\eps}$ gradients
+(\bk{descent:prop:steps-lower}): in large dimension their number grows at least
+like $\sqrt\kappa$, against $\kappa$ for the gradient method. The next two
+methods reach $\sqrt\kappa$.
 \end{essthm}
 
-\bookroom{15\baselineskip}
 \begin{essproof}[2]{One new coordinate per gradient}{descent:thm:lower-convex}
 Take $x_0=0$ and the chain functions, for $1\le j\le n$,
 \[
@@ -294,6 +301,7 @@ $\frac m2\norm u^2$ is added and the last link is changed, so that the
 minimizer is $(\varrho,\varrho^2,\dots,\varrho^n)$.
 \end{essproof}
 
+\bookroom{5\baselineskip}
 \begin{essmethod}[2]{accelerated gradient method, strongly convex case}
 \emph{Input:} $f\colon\R^n\to\R$ $m$-strongly convex and $L$-smooth, both
 constants, $x_0\in\R^n$. Let $\kappa=\frac Lm$ and $y_0=x_0$
@@ -314,7 +322,6 @@ so $\sqrt\kappa\log\frac1\eps$ steps multiply the bound by at most $\eps$
 \bk{descent:thm:lower-strong}.
 \end{essmethod}
 
-\bookroom{22\baselineskip}
 \esssection{Quadratic functions: conjugate gradients}
 
 \begin{essmethod}[2]{conjugate gradient}
@@ -337,7 +344,9 @@ $\norm v_Q=\sqrt{v\tp Qv}$:
   f(x_k)-\fs\le4\varrho^{2k}\bigl(f(x_0)-\fs\bigr) ,
 \]
 the factor $\varrho^2$ per step of the lower bound
-\bk{descent:thm:lower-strong}. In exact arithmetic the method stops at $\xs$
+\bk{descent:thm:lower-strong}; the $Q$-norm of the error is at most $\eps$ times
+the first one for $k\ge\frac{\sqrt\kappa}2\log\frac2\eps$, $0<\eps<1$
+(\bk{descent:prop:steps-cg}). In exact arithmetic the method stops at $\xs$
 after at most $s$ steps, where $s\le n$ is the number of distinct eigenvalues
 of $Q$.
 \innumbers{to bring the guaranteed factor on the gap below $10^{-6}$ for
@@ -348,7 +357,6 @@ $\kappa=10^4$: $\descentStepsGdTenThousand$, $\descentStepsAccTenThousand$ and
 $\descentStepsCgTenThousand$.}
 \end{essmethod}
 
-\bookroom{12\baselineskip}
 \begin{essthm}[2]{Why conjugate gradient is optimal}{descent:thm:cg-finite}
 In the setting of the conjugate gradient method, let $K$ be the index where
 the method stops and $\mathcal K_k=\spn\{g_0,Qg_0,\dots,Q^{k-1}g_0\}$ (Krylov
@@ -361,7 +369,7 @@ subspace). Then $K\le n$, $x_K=\xs$, and for $1\le k\le K$:
 \end{tight}
 The iterate number $k$ of every first-order method started at $x_0$ lies in
 $x_0+\mathcal K_k$ (\bk{descent:lem:krylov}); therefore no first-order method
-has a smaller value of $f$ after $k$ gradients.
+has a smaller value of $f$ after $k$ gradients (\bk{descent:prop:cg-best}).
 \end{essthm}
 
 \begin{essproof}[1]{A small polynomial on the spectrum}{descent:thm:cg-rate}
@@ -374,7 +382,7 @@ value at $0$, gives $2\varrho^k$; a polynomial that vanishes at the $s$
 eigenvalues gives $K\le s$.
 \end{essproof}
 
-\bookroom{16\baselineskip}
+\bookroom{3\baselineskip}
 \esssection{Examples, pitfalls and exercises}
 
 \begin{essex}[2]{Functions to keep in mind}{}
@@ -400,7 +408,6 @@ eigenvalues gives $K\le s$.
 \end{tight}
 \end{essex}
 
-\bookroom{14\baselineskip}
 \begin{esspitfall}
 \begin{tight}
   \item A step above $\frac2L$ can diverge: for $f(x)=\frac L2x^2$ on $\R$,

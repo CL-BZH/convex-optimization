@@ -2,11 +2,11 @@
 \input{figures/proximal-data}%
 \esschapter{ch:proximal}{Proximal Methods}{The proximal operator of $f$
 decreases $f$ without going far from the current point; it exists for every
-proper closed convex function, smooth or not. It is a projection for an indicator
-function and a soft thresholding for the absolute value. For a sum of a smooth
-function and a function with a computable proximal operator, a gradient step
-followed by a proximal step has the rate $\frac{LR^2}{2k}$ of the smooth case,
-and the accelerated form, FISTA, has the rate $\frac{2LR^2}{(k+1)^2}$.}
+proper closed convex function, smooth or not. It is a projection for an
+indicator function and a soft thresholding for the absolute value. For a sum of
+a smooth function and a function with a computable proximal operator, a gradient
+step followed by a proximal step has the rate $\frac{LR^2}{2k}$ of the smooth
+case, and the accelerated form, FISTA, has the rate $\frac{2LR^2}{(k+1)^2}$.}
 
 In this chapter $\norm\cdot$ is the Euclidean norm, $\gamma>0$ is the
 parameter of a proximal operator and $\eta>0$ a step size. The function
@@ -72,7 +72,7 @@ So $\prox_{\cj f}$ is known as soon as $\prox_f$ is. Two consequences:
 $z=5$, $5=3+2\cdot1$ (\bk{proximal:ex:moreau-abs}).}
 \end{essthm}
 
-\bookroom{26\baselineskip}
+\bookroom{4\baselineskip}
 \begin{essthm}[2]{Proximal operators to know}{proximal:sec:table}
 In the table, $S_\gamma(t)=\sign(t)\max\{\abs t-\gamma,0\}$ is the \emph{soft
 thresholding} of $t\in\R$, applied to each coordinate of a vector.
@@ -134,7 +134,6 @@ There is no general rule for a sum $f+h$, nor for $f(Ax)$ with a general matrix
 $A$: these are the subject of the splitting methods (Chapter~\bk{ch:splitting}).
 \end{essthm}
 
-\bookroom{11\baselineskip}
 \begin{essmethod}[1]{project on the $\ell^1$ ball}
 \emph{Input:} $z\in\R^n$ and $r>0$ (\bk{proximal:prop:l1-ball}).
 \begin{steps}
@@ -154,10 +153,10 @@ $\tau_\star=1.5$; the projection is $(1.5,0,-0.5)$ and
 $\prox_{2\norm\cdot_\infty}(z)=(1.5,1,-1.5)$ (\bk{proximal:ex:linf}).}
 \end{essmethod}
 
-\bookroom{14\baselineskip}
+\bookroom{4\baselineskip}
 \begin{essthm}[2]{Moreau envelope}{proximal:thm:envelope}
 Let $f\colon\R^n\to\Rx$ be proper, closed and convex and $\gamma>0$. The
-Moreau envelope
+Moreau envelope (\bk{proximal:def:envelope})
 $\env\gamma f(z)=\min_x\bigl(f(x)+\frac1{2\gamma}\norm{x-z}^2\bigr)$ is finite
 on $\R^n$, and:
 \begin{tight}
@@ -180,7 +179,6 @@ $\frac1{2\gamma}\dist(z,C)^2$.
 
 \esssection{The proximal point method and the proximal gradient method}
 
-\bookroom{13\baselineskip}
 \begin{essmethod}[2]{proximal point method}
 \emph{Input:} $f\colon\R^n\to\Rx$ proper, closed and convex, with a minimizer
 $\xs$; $\gamma>0$; $x_0\in\R^n$ (\bk{proximal:def:proximal-point}).
@@ -204,10 +202,14 @@ $\R^n$ of $F=f+h$, with $f\colon\R^n\to\R$ convex and $L$-smooth and
 $h\colon\R^n\to\Rx$ proper, closed and convex. For $\eta>0$ let
 $T_\eta(x)=\prox_{\eta h}(x-\eta\nabla f(x))$. For $x\in\R^n$ the following
 are equivalent: $x$ is a minimizer of $F$; $-\nabla f(x)\in\subd h(x)$;
-$x=T_\eta(x)$.
+$x=T_\eta(x)$. The point $T_\eta(x)$ is the only minimizer of
+\[
+y\longmapsto f(x)+\inner{\nabla f(x)}{y-x}+\tfrac1{2\eta}\norm{y-x}^2+h(y) ,
+\]
+a model of $F$ that is equal to $F$ at $y=x$ and, for $\eta\le\frac1L$, lies
+above $F$ (\bk{proximal:prop:model}).
 \end{essthm}
 
-\bookroom{16\baselineskip}
 \begin{essmethod}[3]{proximal gradient method (ISTA for the lasso)}
 \emph{Input:} a composite problem $F=f+h$ (\bk{proximal:prop:stationary}) with
 a minimizer $\xs$, $L$ a smoothness constant of $f$, $\eta=\frac1L$ (or
@@ -233,28 +235,26 @@ S_{\eta\lambda}(x_k-\eta A\tp(Ax_k-b))$ with $L$ the largest eigenvalue of
 $A\tp A$.
 \end{essmethod}
 
-\bookroom{15\baselineskip}
+\bookroom{3\baselineskip}
 \begin{essthm}[3]{Rates of the proximal gradient method}{proximal:thm:proximal-gradient}
 Let $F=f+h$ be a composite problem (\bk{proximal:prop:stationary}) with a
 minimizer $\xs$, $0<\eta\le\frac1L$, $x_{k+1}=T_\eta(x_k)$ and
 $R=\norm{x_0-\xs}$.
 \begin{tight}
   \item The values $F(x_k)$ and the distances $\norm{x_k-\xs}$ do not
-        increase, and $(x_k)$ converges to a minimizer of $F$.
+        increase, and $(x_k)$ tends to a minimizer.
   \item $F(x_k)-F(\xs)\le\frac{R^2}{2\eta k}$ for $k\ge1$, that is,
         $\frac{LR^2}{2k}$ for $\eta=\frac1L$.
   \item If $f$ is $m$-strongly convex, $\xs$ is unique,
         $\norm{x_k-\xs}^2\le(1-\eta m)^kR^2$ for $k\ge0$ and
         $F(x_k)-F(\xs)\le\frac1{2\eta}(1-\eta m)^kR^2$ for $k\ge1$. For
         $\eta=\frac1L$ even $\norm{x_k-\xs}\le(1-\frac mL)^kR$
-        (Proposition~\bk{proximal:prop:factor} of the book).
+        (\bk{proximal:prop:factor}).
 \end{tight}
-The function $h$ costs nothing in the rate, provided its proximal operator is
-available: a subgradient method on $F$ would only guarantee the order
+So $h$ costs nothing in the rate; a subgradient method on $F$ has only the rate
 $\frac1{\sqrt k}$.
 \end{essthm}
 
-\bookroom{14\baselineskip}
 \begin{essproof}[2]{One inequality for every rate}{proximal:lem:prox-grad}
 Let $F=f+h$ be a composite problem, $0<\eta\le\frac1L$, $\hat x=T_\eta(x)$,
 and let $m\ge0$ be such that $f$ is $m$-strongly convex ($m=0$: convex only).
@@ -271,7 +271,6 @@ over the steps, give $\frac{R^2}{2\eta k}$; $y=\xs$ and $m>0$ give the factor
 $1-\eta m$.
 \end{essproof}
 
-\bookroom{19\baselineskip}
 \begin{essmethod}[3]{FISTA, the accelerated proximal gradient method}
 \emph{Input:} a composite problem $F=f+h$ (\bk{proximal:prop:stationary}) with
 a minimizer $\xs$, the constant $L$, $x_0\in\R^n$. Start with $y_1=x_0$,
@@ -288,12 +287,11 @@ method. \emph{Guarantee} (\bk{proximal:thm:fista}): for every $k\ge1$,
 \[
   F(x_k)-F(\xs)\le\frac{2L\norm{x_0-\xs}^2}{(k+1)^2} .
 \]
-\emph{Lower bound:} for $h=0$ the method is Nesterov's, so
-\bk{descent:thm:lower-convex} applies: no bound smaller than
+The order $\frac1{k^2}$ is optimal: no bound smaller than
 $\frac{3LR^2}{32(k+1)^2}$, $R=\norm{x_0-\xs}$, holds for all composite
-problems in all dimensions. The order $\frac1{k^2}$ is optimal.
-\innumbers{for $LR^2=100$ and the accuracy $10^{-2}$, the guarantees ask for
-$5000$ steps of the proximal gradient method and $141$ steps of FISTA.}
+problems in all dimensions (\bk{proximal:prop:fista-order}).
+\innumbers{for $LR^2=100$ and the accuracy $10^{-2}$, $5000$ proximal gradient
+steps, $141$ of FISTA.}
 \end{essmethod}
 
 \begin{essex}[2]{A lasso in the plane}{proximal:ex:plane}
@@ -303,11 +301,16 @@ $m=1$. The minimizer is $\xs=(2,0)$, since $c-Q\xs=(1,0)$ is in
 $\subd\norm\cdot_1(\xs)=\{1\}\times[-1,1]$; without the penalty it would be
 $Q^{-1}c=(\frac83,-\frac13)$. With $\eta=\frac13$ and $x_0=(0,2)$, the forward
 step gives $(1,\frac43)$ and $S_{1/3}$ gives $x_1=(\frac23,1)$. From $k=4$ on
-the second coordinate is \emph{exactly} $0$: here soft thresholding finds the
-zero of the solution in finitely many steps.
+the second coordinate is \emph{exactly} $0$: soft thresholding finds the zero
+in finitely many steps. For the lasso
+$\frac12\norm{Ax-b}^2+\lambda\norm x_1$ with a minimizer $\xs\ne0$, once the
+iterates have the signs of $\xs$, a step with $\eta=\frac1L$ multiplies the
+distance to $\xs$ by at most $1-\frac{m_J}L$, $m_J$ the smallest eigenvalue of
+$A_J\tp A_J$, $A_J$ the columns of $A$ where $\xs$ is not $0$
+(\bk{proximal:prop:signs}).
 \end{essex}
 
-\bookroom{48\baselineskip}
+\bookroom{3\baselineskip}
 \esssection{The methods of Chapters 9 to 11 compared}
 
 \begin{essthm}[2]{The rates and their hypotheses}{}
@@ -377,7 +380,7 @@ projected subgradient, $\eta_i=\frac2{m(i+1)}$ & $m$ & best and weighted
 proximal gradient, $\eta=\frac1L$ & $L$ & $F(x_k)-F(\xs)\le\frac{LR^2}{2k}$;
   for $f$ $m$-strongly convex, $\norm{x_k-\xs}\le(1-\frac1\kappa)^kR$
   & \bk{proximal:thm:proximal-gradient},
-  Proposition~\bk{proximal:prop:factor}\\
+    \bk{proximal:prop:factor}\\
 FISTA & $L$ & $F(x_k)-F(\xs)\le\frac{2LR^2}{(k+1)^2}$ \ (optimal order)
   & \bk{proximal:thm:fista}\\
 \midrule
@@ -391,7 +394,7 @@ proximal point & $\gamma$ free & $f(x_k)-\fs\le\frac{R^2}{2\gamma k}$
 \end{center}
 \end{essthm}
 
-\bookroom{24\baselineskip}
+\bookroom{8\baselineskip}
 \begin{essthm}[2]{One family of steps}{proximal:sec:pgm}
 Let $X$ be a non-empty closed convex constraint set. From the point $x$, with
 a step size $\eta>0$, a step minimizes a linear term, a term $h$ kept as it is,
@@ -429,7 +432,6 @@ at the arrival point and no positive term remains, so the step is constant
 (p.~\pageref*{book-proximal:rem:family} of the book).
 \end{essthm}
 
-\bookroom{18\baselineskip}
 \esssection{Pitfalls and exercises}
 
 \begin{esspitfall}
@@ -451,8 +453,8 @@ at the arrival point and no positive term remains, so the step is constant
         (p.~\pageref*{book-proximal:pit:step} of the book).
   \item A zero coordinate of $\xs$ may be reached only in the limit
         (Example~\bk{proximal:ex:limit-zero} of the book).
-  \item FISTA is not a descent method: values and distances to $\xs$ can increase
-        (p.~\pageref*{book-proximal:pit:monotone} of the book).
+  \item FISTA is not a descent method: values and distances to $\xs$ can
+        increase (p.~\pageref*{book-proximal:pit:monotone} of the book).
   \item The proximal point method can beat the lower bound for span methods in
         one step, but that step is as hard as the problem
         (Example~\bk{proximal:ex:span} of the book).

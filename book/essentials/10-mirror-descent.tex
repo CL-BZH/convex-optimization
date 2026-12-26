@@ -56,7 +56,7 @@ the errors $f(x_i)-f(y)$ is at least the smallest one, and at least
 $f(\hat x_k)-f(y)$ by Jensen's inequality.
 \end{essproof}
 
-\bookroom{10\baselineskip}
+\bookroom{7\baselineskip}
 \begin{essmethod}[3]{projected subgradient method}
 \emph{Input:} $(f,X)$ with the standing hypotheses \bk{mirror:def:setting},
 $x_0\in X$, a number of steps $k$, and numbers $R,G>0$ with
@@ -67,6 +67,9 @@ $\norm{x_0-\xs}\le R$ and $\norm{g_i}\le G$ for the subgradients used
         $x_{i+1}=\proj X(x_i-\eta g_i)$ with $\eta=\frac R{G\sqrt k}$.
   \item Keep the best value met and the running average of the points.
 \end{steps}
+On the ball of centre $0$ and radius $r$, $\proj X(z)=z$ if $\norm z\le r$, and
+$\proj X(z)=\frac r{\norm z}z$ if $\norm z>r$ (\bk{mirror:prop:ball}).
+
 \emph{Output:} the best iterate or $\bar x_k$, not the last iterate.
 \emph{Cost per step:} one subgradient and one projection on $X$.
 \emph{Guarantee:} an error at most $\frac{RG}{\sqrt k}$, whatever the
@@ -91,13 +94,18 @@ $\norm{x_0-\xs}\le R$ and $\norm{g_i}\le G$ for all the subgradients used.
         $f^{\mathrm{best}}_k\to\fs$ and $f(\hat x_k)\to\fs$
         (\bk{mirror:cor:convergence}).
 \end{tight}
+The bound cannot be improved by other steps: for given $k$, $R$ and $G$
+no choice of $\eta_0,\dots,\eta_{k-1}$ makes the bound of
+\bk{mirror:prop:master} smaller than $\frac{RG}{\sqrt k}$
+(\bk{mirror:rem:best-steps}); and among the steps $\frac c{(i+1)^a}$,
+$0<a\le1$, the bound has the best order in $k$ for $a=\frac12$
+(\bk{mirror:prop:powers}).
 \innumbers{for $f(y)=\abs{y_1}+3\abs{y_2}$, $x_0=(3,1)$ and $k=4$:
 $R=G=\sqrt{10}$, $\eta=\frac12$, the values are $6,4,5,3$, and
 $f^{\mathrm{best}}_4=f(\bar x_4)=3$ for the bound $5$
 (\bk{mirror:ex:planar}).}
 \end{essthm}
 
-\bookroom{12\baselineskip}
 \begin{essmethod}[2]{Polyak's step, when the minimum value is known}
 \emph{Input:} $(f,X)$ with the standing hypotheses \bk{mirror:def:setting},
 the number $\fs$ (for instance $\fs=0$ for a system known to be solvable), and
@@ -112,10 +120,10 @@ $x_0\in X$. Neither $R$ nor $G$ nor $k$ is needed.
 subgradient, one projection. \emph{Guarantee} (\bk{mirror:prop:polyak}): the
 distance to every minimizer does not increase; if $\norm{g_i}\le G$ for all
 $i$, then $f^{\mathrm{best}}_k-\fs\le\frac{G\norm{x_0-\xs}}{\sqrt k}$, and
-$(x_i)$ converges to a minimizer.
+$(x_i)$ converges to a minimizer. If $f$ is finite on $\R^n$, the convergence
+needs no bound on the subgradients (\bk{mirror:prop:polyak-finite}).
 \end{essmethod}
 
-\bookroom{14\baselineskip}
 \begin{essmethod}[2]{subgradient method, strongly convex case}
 \emph{Input:} $(f,X)$ with the standing hypotheses \bk{mirror:def:setting},
 $f$ $m$-strongly convex for the Euclidean norm, the constant $m>0$,
@@ -133,10 +141,12 @@ subgradient and one projection. \emph{Guarantee}
   \norm{x_{k+1}-\xs}^2\le\frac{4G^2}{m^2(k+1)} .
 \]
 The first bound holds for $\min_{1\le i\le k}f(x_i)-\fs$ too.
-A bound $G$ on all the subgradients over $X$ exists only if $X$ is bounded.
+A bound $G$ on subgradients at all the points of $X$ exists only if $X$ is
+bounded: then $\norm{x-y}\le\frac{2G}m$ for all $x,y\in X$
+(\bk{mirror:rem:strong-bounded}).
 \end{essmethod}
 
-\bookroom{21\baselineskip}
+\bookroom{2\baselineskip}
 \esssection{Why the rate cannot be improved}
 
 \begin{essthm}[3]{Lower bound for span methods}{mirror:thm:lower}
@@ -157,8 +167,8 @@ $\norm{x_0-\xs}=R$, and every span method has
 \]
 so also for $f^{\mathrm{best}}_k$ and the averages. The bound
 $\frac{RG}{\sqrt k}$ of the projected subgradient method, which is a span
-method on this ball, is therefore optimal up to the factor
-$\sqrt{k/(k+1)}\ge0.7$. For $m$-strongly convex functions, the rate
+method on this ball (\bk{mirror:prop:span}), is therefore optimal up to the
+factor $\sqrt{k/(k+1)}\ge0.7$. For $m$-strongly convex functions, the rate
 $\frac{2G^2}{m(k+1)}$ is matched, up to the factor $16$, by the lower bound
 $\frac{G^2}{8m(k+1)}$ (\exr{mirror:exr:strong-lower}).
 \end{essthm}
@@ -197,7 +207,7 @@ non-negative, $D_\Phi(y,y)=0$, and $D_\Phi$ is convex in its first argument
 \end{tight}
 \end{essdef}
 
-\bookroom{12\baselineskip}
+\bookroom{9\baselineskip}
 \begin{essthm}[2]{Two facts on Bregman divergences}{mirror:prop:three-points}
 Let $\Phi$, $U$ and $D_\Phi$ be as in \bk{mirror:def:bregman}.
 \begin{tight}
@@ -234,10 +244,9 @@ holds if $X\subset U$, or if the slope of $\Phi$ at each point of
 $X\setminus U$, towards every point of $X\cap U$, is $-\infty$
 (\bk{mirror:lem:steep}). The two cases to know: $\frac12\norm\cdot^2$ for
 every $X$ ($m=1$, Euclidean norm), and the entropy for $\simplex n$ ($m=1$,
-norm $\norm\cdot_1$).
+norm $\norm\cdot_1$, \bk{mirror:prop:entropy-step}).
 \end{essdef}
 
-\bookroom{17\baselineskip}
 \begin{essmethod}[2]{mirror descent}
 \emph{Input:} $(f,X)$ with the standing hypotheses \bk{mirror:def:setting}; a
 mirror map $\Phi$ for $X$, $m$-strongly convex for $\norm\cdot$ on $X$, with
@@ -280,7 +289,7 @@ over $X$ of $z\mapsto\eta_i\inner{g_i}z+D_\Phi(z,x_i)$.
 \end{tight}
 \end{essthm}
 
-\bookroom{12\baselineskip}
+\bookroom{3\baselineskip}
 \begin{essproof}[2]{The rate of mirror descent}{mirror:thm:rate}
 In the setting of mirror descent, for $y\in X$, write
 $f(x_i)-f(y)\le\inner{g_i}{x_i-x_{i+1}}+\inner{g_i}{x_{i+1}-y}$. The
@@ -356,7 +365,6 @@ weights, or Hedge), started at equal weights with this step, loses over $k$
 rounds at most $\sqrt{2k\log n}$ more than the best expert.
 \end{essthm}
 
-\bookroom{20\baselineskip}
 \esssection{Pitfalls and exercises}
 
 \begin{esspitfall}
@@ -373,6 +381,9 @@ rounds at most $\sqrt{2k\log n}$ more than the best expert.
         (p.~\pageref*{book-mirror:pit:constant} of the book). Steps whose sum
         is finite may stop too early: with $\eta_i=2^{-i}$ and $x_0=3$,
         $x_i\to1$ (\bk{mirror:ex:convergence}).
+  \item Polyak's step needs the exact minimum value: for $\abs y$ on $\R$ with
+        $-1$ in the place of $\fs=0$, the iterates from $\frac12$ are
+        $-1,1,-1,\dots$ (p.~\pageref*{book-mirror:pit:polyak} of the book).
   \item The lower bound needs $n\ge k+1$ and an oracle that answers badly; in
         dimension $1$, bisection halves the error bound at each step
         (p.~\pageref*{book-mirror:pit:lower} of the book).
@@ -386,8 +397,8 @@ rounds at most $\sqrt{2k\log n}$ more than the best expert.
   \item For exponentiated gradient, a coordinate that starts at $0$ stays at
         $0$: start with positive coordinates
         (p.~\pageref*{book-mirror:pit:boundary} of the book).
-  \item Comparing two upper bounds does not compare the errors on a given
-        function (p.~\pageref*{book-mirror:pit:upper} of the book).
+  \item Comparing two upper bounds is not comparing errors
+        (p.~\pageref*{book-mirror:pit:upper} of the book).
 \end{tight}
 \end{esspitfall}
 
