@@ -50,8 +50,9 @@ $p_\star-d_\star$ (for $p_\star$ finite); strong duality means
 $d_\star=p_\star$. A
 \emph{Lagrange multiplier} is a pair with $\lambda\ge0$ and
 $\varphi(\lambda,\nu)=p_\star$ finite: a dual solution of a problem without gap
-(\bk{lagrangian:def:gap}). Stopping test: for $x$ feasible,
-$f_0(x)-p_\star\le f_0(x)-\varphi(\lambda,\nu)$, a number that can be computed.
+(\bk{lagrangian:def:gap}, \bk{lagrangian:prop:multipliers-dual}). Stopping test:
+for $x$ feasible, $f_0(x)-p_\star\le f_0(x)-\varphi(\lambda,\nu)$, a number that
+can be computed.
 \innumbers{minimize $x_1^2+x_2^2$ subject to $x_1+x_2\ge2$:
 $\varphi(\lambda)=2\lambda-\frac12\lambda^2$; $\lambda=1$ proves
 $p_\star\ge\frac32$, and $\lambda=2$ gives $d_\star=2=p_\star$, with solution
@@ -84,6 +85,7 @@ $A=\begin{psmallmatrix}1&1&0\\0&1&1\end{psmallmatrix}$, $b=(3,3)$:
 $\nu_\star=(-1,-1)$, $\xs=(1,2,1)$, $p_\star=d_\star=3$.}
 \end{essmethod}
 
+\bookroom{2\baselineskip}
 \esssection{The value function and strong duality}
 
 \begin{essthm}[2]{The value function and the picture of
@@ -161,7 +163,7 @@ both
 sets, which proper separation excludes.
 \end{essproof}
 
-\bookroom{26\baselineskip}
+\bookroom{13\baselineskip}
 \begin{essex}[2]{Four convex problems where duality fails}{lagrangian:sec:value}
 None of them has a point as in Slater's condition (\bk{lagrangian:thm:slater}).
 \begin{center}
@@ -255,7 +257,7 @@ Lagrange
 multiplier, both ends are $p_\star$, so both inequalities are equalities.
 \end{essproof}
 
-\bookroom{14\baselineskip}
+\bookroom{3\baselineskip}
 \begin{essmethod}[2]{solve a convex problem with the KKT conditions}
 Input: a convex problem. Output: a solution with its multipliers.
 \begin{steps}
@@ -334,7 +336,7 @@ uniform
 allocation.}
 \end{essex}
 
-\bookroom{15\baselineskip}
+\bookroom{7\baselineskip}
 \begin{essthm}[2]{Largest entropy with a given mean}{lagrangian:prop:entropy}
 Let $a\in\R^n$ and $\min_ia_i<m<\max_ia_i$. Among the probability vectors $x$
 with
@@ -343,7 +345,8 @@ $\inner ax=m$, the entropy $-\sum_ix_i\log x_i$ is largest at the single point
   \xs=\softmax(-\nu_\star a),\qquad
   (\xs)_i=\frac{e^{-\nu_\star a_i}}{\sum_je^{-\nu_\star a_j}},
 \]
-where $\nu_\star\in\R$ maximizes the dual function
+where $\nu_\star\in\R$ is the only maximizer
+(\bk{lagrangian:prop:entropy-unique}) of the dual function
 $\varphi(\nu)=-\log\sum_ie^{-\nu a_i}-\nu m$ (one variable, whatever $n$ is),
 equivalently $\inner a\xs=m$. If $m=\max_ia_i$, there may be no multiplier
 (Example~\bk{lagrangian:ex:entropy-boundary} of the book).
@@ -380,14 +383,16 @@ interval $[1,2]$ (Example~\bk{lagrangian:ex:kink} of the book).}
 
 \begin{essthm}[2]{Saddle points of the Lagrangian}{lagrangian:thm:saddle}
 For any function $K\colon X\times Y\to\R$ on non-empty sets,
-$\sup_y\inf_xK\le\inf_x\sup_yK$ (\bk{linear:prop:order}): moving second is
-an
-advantage. For the convex problem of \bk{lagrangian:def:dual},
-$p_\star=\inf_{x\in\dom f_0}\sup_{\lambda\ge0,\nu}\Lag$ and
+$\sup_y\inf_xK\le\inf_x\sup_yK$ (\bk{linear:prop:order}): moving second is an
+advantage. A saddle point $(\xs,y_\star)$ of $K$ is a point with $K(\xs,y)\le
+K(\xs,y_\star)\le K(x,y_\star)$ for all $x,y$ (\bk{lagrangian:def:saddle}); the
+two sides are then equal to $K(\xs,y_\star)$, attained at $\xs$ and at $y_\star$
+(\bk{lagrangian:prop:saddle-values}). For the convex problem of
+\bk{lagrangian:def:dual}, $p_\star=\inf_{x\in\dom
+f_0}\sup_{\lambda\ge0,\nu}\Lag$ and
 $d_\star=\sup_{\lambda\ge0,\nu}\inf_{x\in\dom f_0}\Lag$
-(\bk{lagrangian:lem:penalty}).
-For $\xs\in\dom f_0$, $\lambda_\star\ge0$ and $\nu_\star\in\R^q$, the following
-are equivalent:
+(\bk{lagrangian:lem:penalty}). For $\xs\in\dom f_0$, $\lambda_\star\ge0$ and
+$\nu_\star\in\R^q$, the following are equivalent:
 \begin{tight}
   \item $\Lag(\xs,\lambda,\nu)\le\Lag(\xs,\lambda_\star,\nu_\star)\le
         \Lag(x,\lambda_\star,\nu_\star)$ for all $x\in\dom f_0$, $\lambda\ge0$,
@@ -399,7 +404,6 @@ are equivalent:
 \end{tight}
 \end{essthm}
 
-\bookroom{15\baselineskip}
 \begin{essthm}[2]{Minimax theorem}{lagrangian:thm:minimax}
 Let $X\subset\R^n$, $Y\subset\R^l$ be non-empty, compact and convex, and
 $K\colon X\times Y\to\R$ convex and continuous in $x\in X$ for every $y$,
@@ -420,7 +424,7 @@ of the multipliers is not compact: Slater's condition replaces compactness for
 the multipliers only, and says nothing on the primal solution.}
 \end{essthm}
 
-\bookroom{20\baselineskip}
+\bookroom{2\baselineskip}
 \esssection{Pitfalls and exercises}
 
 \begin{esspitfall}
@@ -446,7 +450,13 @@ the multipliers only, and says nothing on the primal solution.}
         (\bk{lagrangian:rem:form}).
   \item The multipliers need not be unique, even with one constraint: for
         $\abs x$ subject to $x\le0$ they form $[0,1]$
-        (Example~\bk{lagrangian:ex:several} of the book).
+        (Example~\bk{lagrangian:ex:several} of the book). If the functions are
+        differentiable and the gradients of the active constraints and the rows
+        of $A$ are linearly independent at the solution, there is at most one
+        pair of multipliers (\bk{lagrangian:prop:regular}).
+  \item A Slater point is not enough without convexity: $-x^2$ on $[0,2]$
+        subject to $x\le1$ has $p_\star=-1$ and $d_\star=-2$
+        (Example~\bk{lagrangian:ex:nonconvex} of the book).
 \end{tight}
 \end{esspitfall}
 

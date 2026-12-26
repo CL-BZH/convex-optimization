@@ -7,9 +7,9 @@ duality follow from it. A conic program is a linear program in which $x\ge0$ is
 replaced by $x\in K$, a closed convex cone; the dual uses the dual cone. Weak
 duality
 always holds; strong duality holds if one of the two programs is strictly
-feasible, and a semidefinite program without such a point can have a gap. Quadratic, second-order cone and
-semidefinite
-programs cover many of the convex problems met in practice.}
+feasible, and a semidefinite program without such a point can have a gap.
+Quadratic, second-order cone and semidefinite programs cover many of the convex
+problems met in practice.}
 
 \esssection{Fenchel duality}
 
@@ -30,8 +30,8 @@ $\cj f$, $\cj h$, and $M$ an $m\times n$ matrix. Put
         has $M\tilde x$ in the relative interior of $\dom h$, then
         $d_\star=p_\star$,
         and the \emph{dual} has a solution when this value is finite. The
-        condition
-        always holds when $h$ is finite on $\R^m$.
+        condition always holds when $h$ is finite on $\R^m$
+        (\bk{conic:prop:real-valued}).
   \item \emph{Primal solution} (\bk{conic:cor:fenchel-symmetric}): if $f$ and
         $h$ are
         closed and some $\tilde y$ has $M\tp\tilde y$ and $-\tilde y$ in the
@@ -42,9 +42,8 @@ $\cj f$, $\cj h$, and $M$ an $m\times n$ matrix. Put
 \end{tight}
 \innumbers{minimize $\frac12x^2+\abs{x-3}$ on $\R$, with $f(x)=\frac12x^2$,
 $h(z)=\abs{z-3}$, $M=1$. The dual maximizes $3y-\frac12y^2$ over $\abs y\le1$.
-Solutions $x=1$ and $y=1$, both values $\frac52$ (Section~\bk{conic:sec:fenchel}
-of
-the book).}
+Solutions $x=1$ and $y=1$, both values $\frac52$
+(\bk{conic:ex:square-absolute}).}
 \end{essthm}
 
 \begin{essproof}[2]{Two slopes that cancel}{conic:thm:fenchel}
@@ -84,7 +83,8 @@ $2y-y^2$; $x=y=1$, $f'(1)=1=y$ and $h'(1)=-1=-y$, both values $1$
 (\bk{conic:ex:fenchel-first}).}
 \end{essthm}
 
-\begin{essthm}[2]{Dual of a regularized risk}{conic:eq:erm-dual}
+\bookroom{2\baselineskip}
+\begin{essthm}[2]{Dual of a regularized risk}{conic:prop:erm}
 Let $a_1,\dots,a_N\in\R^n$ be the rows of $M$,
 $\ell_1,\dots,\ell_N\colon\R\to\R$
 convex losses, $R\colon\R^n\to\Rx$ proper and convex, $\lambda>0$. The dual of
@@ -167,16 +167,15 @@ feasible if the vector that must be in the cone ($x$ or $e-Gx$, $s$ or
 $\lambda$) is in
 the relative interior, $\ri K$ or $\ri\dcone K$. The dual of the dual is the
 primal
-(\bk{conic:prop:forms}). For $K=\R^n_+$ these are the linear programs and their
-duals,
-with $y=-\nu$, and $e$ for the right-hand side $h$ of Chapter~\bk{ch:linear}.
+(\bk{conic:prop:forms}). For $K=\R^n_+$ this is the duality of
+Chapter~\bk{ch:linear}, with $y=-\nu$ and $e$ for $h$.
 \innumbers{minimize $3u_1+4u_2$ subject to $t=1$, $\norm u\le t$: the dual is to
 maximize $y$ subject to $(3,4,-y)\in\mathcal Q_3$, that is, $5\le-y$. Solutions
 $(-\frac35,-\frac45,1)$ and $y=-5$, both values $-5$
 (\bk{conic:ex:soc-program}).}
 \end{essdef}
 
-\bookroom{34\baselineskip}
+\bookroom{2\baselineskip}
 \begin{essthm}[2]{Linear, Lagrangian and conic duality side by
 side}{conic:prop:conic-lagrangian}
 All problems are minimizations, with values $p_\star$ (primal) and $d_\star$
@@ -233,7 +232,9 @@ $\inner cx$ plus the indicator function of $K$, with $\nu$ renamed $-y$. The
 Fenchel
 dual (\bk{conic:thm:fenchel}) is a Lagrangian dual too, for the equality $z=Mx$
 written
-$Mx-z=0$, again with $y=-\nu$ (\bk{conic:prop:lagrange-fenchel}).
+$Mx-z=0$, again with $y=-\nu$ (\bk{conic:prop:lagrange-fenchel}); and Slater's
+condition with all the inequalities strict is the condition of the Fenchel
+theorem (\bk{conic:prop:slater-converse}).
 \innumbers{minimize $x_1+2x_2$ subject to $x_1+x_2=1$, $x\ge0$. With $\nu$:
 maximize
 $-\nu$ subject to $1+\nu\ge0$, $2+\nu\ge0$, so $\nu=-1$. With $y$: maximize $y$
@@ -247,14 +248,12 @@ $\inner sx=0$.}
 Consider ``minimize $\inner cx$ subject to $Ax=b$, $x\in K$'', with $K$ a
 non-empty
 closed convex cone, its dual ``maximize $\inner by$ subject to
-$c-A\tp y\in\dcone K$'', and their values $p_\star$, $d_\star$; $\ri$ is the
-relative
-interior.
+$c-A\tp y\in\dcone K$'', of values $p_\star$, $d_\star$ ($\ri$: relative
+interior).
 \begin{tight}
-  \item \emph{Weak duality} (\bk{conic:thm:weak}): for $x$ and $y$ feasible,
-        with
-        $s=c-A\tp y$, $\inner cx-\inner by=\inner sx\ge0$; so $d_\star\le
-        p_\star$.
+  \item \emph{Weak duality} (\bk{conic:thm:weak}): for feasible $x$, $y$ and
+        $s=c-A\tp y$, $\inner cx-\inner by=\inner sx\ge0$, so
+        $d_\star\le p_\star$.
   \item \emph{Primal strictly feasible} ($A\tilde x=b$, $\tilde x\in\ri K$):
         $d_\star=p_\star$, and the \emph{dual} has a solution if $p_\star$ is
         finite.
@@ -276,7 +275,7 @@ strict
 feasibility is the condition on the relative interiors.
 \end{essthm}
 
-\bookroom{22\baselineskip}
+\bookroom{3\baselineskip}
 \begin{essex}[2]{A gap, and a value that is not attained}{conic:sec:sdp}
 $\Sym_n^+$ is the cone of the positive semidefinite matrices, and $S\psd0$ means
 $S\in\Sym_n^+$.
@@ -289,10 +288,9 @@ $S\in\Sym_n^+$.
         $y_2$ subject to
         $\begin{psmallmatrix}0&-y_2&0\\-y_2&-y_1&0\\0&0&1-y_2\end{psmallmatrix}\psd0$,
         which forces $y_2=0$: $d_\star=0$. Both are attained, and neither
-        program is
-        strictly feasible. With $X_{22}=\eps>0$ in place of $X_{22}=0$ the value
-        drops
-        to $0$, at the price of $X_{11}=\frac1{4\eps}$.
+        program is strictly feasible. With $X_{22}=\eps>0$ in place of
+        $X_{22}=0$ the value drops to $0$, at the price of
+        $X_{11}=\frac1{4\eps}$.
   \item \emph{Value not attained} (Example~\bk{conic:ex:unattained} of the
         book).
         Minimize $X_{11}$ over $X\in\Sym_2^+$ with $X_{12}=1$. The matrices
@@ -317,7 +315,8 @@ be closed (Example~\bk{conic:ex:gap-origin} of the book).
 \esssection{Quadratic, second-order cone and semidefinite programs}
 
 \begin{essthm}[2]{Quadratic programs}{conic:prop:qp-dual}
-Minimize $\frac12\inner x{Qx}+\inner cx$ subject to $Gx\le e$, $Ax=b$, with $Q$
+Minimize $\frac12\inner x{Qx}+\inner cx$ subject to $Gx\le e$, $Ax=b$
+(\bk{conic:def:qp}), with $Q$
 symmetric
 positive definite and $g_i$ the rows of $G$. With $w=c+G\tp\lambda+A\tp\nu$, the
 Lagrangian is minimized at $x=-Q^{-1}w$, and the dual is
@@ -353,10 +352,9 @@ Strict inequalities at one primal point give $d_\star=p_\star$, and a dual
 solution if
 this value is finite. Robust constraint, for $a$ uncertain in an ellipsoid of
 centre
-$\bar a\in\R^n$, with $P$ a matrix with $n$ rows (\bk{conic:eq:robust}): $\inner
-ax\le\beta$ for all
-$a\in\{\bar a+Pu:\norm u\le1\}$ if and only if $\inner{\bar a}x+\norm{P\tp
-x}\le\beta$.
+$\bar a\in\R^n$, with $P$ a matrix with $n$ rows (\bk{conic:prop:robust}):
+$\inner ax\le\beta$ for all $a\in\{\bar a+Pu:\norm u\le1\}$ if and only if
+$\inner{\bar a}x+\norm{P\tp x}\le\beta$.
 \innumbers{maximize $13x_1+4x_2$ on $[0,1]^2$: value $17$ at $(1,1)$. If the
 constraint
 $x_1\le1$ becomes $x_1+\frac12\norm x\le1$ (normal uncertain in a disc of radius
@@ -364,7 +362,7 @@ $\frac12$), the solution is $(\frac6{11},\frac8{11})$, of value $10$
 (\bk{conic:ex:robust}).}
 \end{essthm}
 
-\bookroom{18\baselineskip}
+\bookroom{4\baselineskip}
 \begin{essthm}[2]{Semidefinite programs}{conic:prop:sdp-dual}
 Let $C,A_1,\dots,A_q\in\Sym_n$ and $b\in\R^q$; $X\psd0$ means positive
 semidefinite. The
@@ -429,7 +427,6 @@ the
 relaxation gives $\frac94$ (\bk{conic:ex:triangle}).}
 \end{essex}
 
-\bookroom{16\baselineskip}
 \esssection{Modelling with cones}
 
 \begin{essthm}[2]{Schur complement}{conic:prop:schur}
@@ -449,7 +446,7 @@ positive semidefinite for no $z$ (p.~\pageref*{book-conic:pit:schur} of the
 book).
 \end{essthm}
 
-\bookroom{30\baselineskip}
+\bookroom{5\baselineskip}
 \begin{essmethod}[2]{write a convex problem as a conic program}
 Input: ``minimize $F(x)$ over $x\in C$''. Output: a linear objective with linear
 and conic
@@ -497,7 +494,7 @@ the median $x=2$; the dual point $y=(-1,0,1)$ proves it (\bk{conic:ex:l1}).}
 
 \begin{essthm}[2]{From linear to semidefinite programs}{conic:prop:hierarchy}
 Each class can be written in the next one, with the same optimal value and
-corresponding solutions:
+corresponding solutions (\bk{conic:prop:representation}):
 \[
   \text{linear}\ \subset\ \text{quadratic}\ \subset\ \text{second-order
   cone}\ \subset\
@@ -516,7 +513,7 @@ gap, while a feasible semidefinite program can have one
 (p.~\pageref*{book-conic:pit:hierarchy} of the book).
 \end{essthm}
 
-\bookroom{18\baselineskip}
+\bookroom{15\baselineskip}
 \esssection{Pitfalls and exercises}
 
 \begin{esspitfall}

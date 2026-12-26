@@ -66,7 +66,7 @@ solutions give those of the first (\bk{linear:prop:forms}).
 \end{steps}
 \end{essmethod}
 
-\bookroom{15\baselineskip}
+\bookroom{7\baselineskip}
 \esssection{Corners of the standard form}
 
 \begin{essdef}[2]{Basis, basic feasible solution}{linear:def:basic}
@@ -149,13 +149,16 @@ subject
 to $A\tp y\le c$'', the form of most books (\bk{linear:rem:signs}).}
 \end{essdef}
 
+\bookroom{2\baselineskip}
 \begin{essmethod}[2]{write the dual of a linear program directly}
 Input: a \emph{minimization} with inequalities $\inner{g_i}x\le h_i$ (multiply
 the
 $\ge$ by $-1$), equalities $Ax=b$, and signs $x_j\ge0$ on some unknowns. Output:
 the dual, without multipliers for the signs (table of
 Section~\bk{linear:sec:dual}
-of the book).
+of the book). The multiplier of $x_j\ge0$ is then the number
+$(G\tp\lambda+A\tp\nu+c)_j$ itself, and its sign is a condition of the dual
+(\bk{linear:prop:signs}).
 \begin{center}
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{@{}l@{\qquad}l@{}}
@@ -195,8 +198,10 @@ $d_\star$.
         $(\lambda,\nu)$ dual feasible, the duality gap is
         $\inner cx-(-\inner h\lambda-\inner b\nu)=\inner\lambda{h-Gx}\ge0$. So
         $d_\star\le p_\star$ always, and two feasible points with equal values
-        are
-        both optimal: $(\lambda,\nu)$ is a certificate (\bk{linear:cor:weak}).
+        are both optimal: $(\lambda,\nu)$ is a certificate
+        (\bk{linear:cor:weak}). The gap of any feasible pair bounds both errors,
+        $\inner cx-p_\star$ and
+        $d_\star-(-\inner h\lambda-\inner b\nu)$ (\bk{linear:prop:gap}).
   \item \emph{Strong duality:} if both programs are feasible, both have optimal
         solutions and $p_\star=d_\star$. If one of the values is finite, both
         programs are feasible.
@@ -234,6 +239,7 @@ primal is infeasible, a theorem of the alternative gives a direction along which
 the dual objective tends to $+\infty$, provided the dual is feasible.
 \end{essproof}
 
+\bookroom{4\baselineskip}
 \begin{essthm}[3]{Complementary slackness and optimality
 conditions}{linear:thm:slackness}
 Consider ``minimize $\inner cx$ subject to $Gx\le h$, $Ax=b$'' (at least one
@@ -302,7 +308,7 @@ $x_1+2x_2\le7$ (labour), $x_2\le3$ (material), $x\ge0$.
 \end{tight}
 \end{essex}
 
-\bookroom{25\baselineskip}
+\bookroom{12\baselineskip}
 \esssection{The simplex method}
 
 \begin{essmethod}[2]{one step of the simplex method}
@@ -310,7 +316,7 @@ Input: ``minimize $\inner cx$ subject to $Ax=b$, $x\ge0$'', $A$ a $q\times n$
 matrix
 of rank $q$ with columns $a_j$, and a feasible basis $B$; $c_B$ is the vector of
 the
-$c_j$, $j\in B$ (\bk{linear:prop:simplex-step}).
+$c_j$, $j\in B$ (\bk{linear:prop:simplex-step}, \bk{linear:def:reduced}).
 \begin{steps}
   \item Solve $A_Bx_B=b$ (the corner $x$) and $A_B\tp\nu=-c_B$ (the
         multipliers);
@@ -348,7 +354,8 @@ $\binom nq-1$ changes of basis: at an optimal basic feasible solution with a
 dual
 optimal solution, or with a proof that $p_\star=-\infty$. The reason is that the
 cost decreases strictly, so no basis comes back. At a degenerate corner the step
-$t_\star$ can be $0$ and the method can cycle; Bland's rule (smallest index for
+$t_\star$ can be $0$ and the method can cycle (\bk{linear:ex:cycling});
+Bland's rule (smallest index for
 the
 entering and for the leaving variable) excludes this (quoted in the book,
 p.~\pageref*{book-linear:pit:degenerate-step}). In practice the number of steps
@@ -384,7 +391,7 @@ price in $[0,2]$ is dual optimal
 (Proposition~\bk{linear:prop:four-slopes} of the book).}
 \end{essthm}
 
-\bookroom{15\baselineskip}
+\bookroom{4\baselineskip}
 \begin{essthm}[2]{Minimax theorem for matrix games}{linear:thm:minimax}
 Let $M$ be a real $m\times n$ matrix and
 $\simplex k=\{z\in\R^k:z\ge0,\ \sum_iz_i=1\}$. Then
@@ -393,7 +400,10 @@ $\simplex k=\{z\in\R^k:z\ge0,\ \sum_iz_i=1\}$. Then
   =\max_{y\in\simplex n}\min_{x\in\simplex m}\inner x{My}=\theta ,
 \]
 all attained, and there are optimal strategies $\bar x,\bar y$ with
-$\inner{\bar x}{My}\le\theta\le\inner x{M\bar y}$ for all $x,y$. The two sides
+$\inner{\bar x}{My}\le\theta\le\inner x{M\bar y}$ for all $x,y$. One half
+needs no hypothesis: for non-empty sets $X,Y$ and any $K\colon X\times Y\to\R$,
+$\sup_{y\in Y}\inf_{x\in X}K(x,y)\le\inf_{x\in X}\sup_{y\in Y}K(x,y)$
+(\bk{linear:prop:order}): announcing first is never an advantage. The two sides
 are
 dual linear programs: minimize $\tau$ subject to $(M\tp x)_j\le\tau$ for all
 $j$,
@@ -406,7 +416,6 @@ random choices $\min_i\max_jM_{ij}=1$ and $\max_j\min_iM_{ij}=-1$
 (\bk{linear:ex:game}).}
 \end{essthm}
 
-\bookroom{18\baselineskip}
 \esssection{Pitfalls and exercises}
 
 \begin{esspitfall}
