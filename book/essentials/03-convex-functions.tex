@@ -69,7 +69,7 @@ not be closed: $f=0$ on $(0,\infty)$, $f(0)=1$, $f=+\infty$ on $(-\infty,0)$
 (\bk{functions:ex:not-closed}).
 \end{essdef}
 
-\bookroom{14\baselineskip}
+\bookroom{7\baselineskip}
 \begin{essthm}[2]{Inside the domain: continuity and affine minorants}{functions:thm:continuity}
 Let $f\colon\R^n\to\Rx$ be convex and $x_0\in\ri\dom f$.
 \begin{tight}
@@ -80,7 +80,7 @@ Let $f\colon\R^n\to\Rx$ be convex and $x_0\in\ri\dom f$.
   \item There is $g\in\R^n$ with $f(x)\ge f(x_0)+\inner g{x-x_0}$ for all
         $x\in\R^n$ (\bk{functions:prop:minorant}): a supporting hyperplane of
         the epigraph that is not vertical. So every proper convex function has
-        an affine minorant.
+        an affine minorant (\bk{functions:cor:minorant}).
 \end{tight}
 Both statements can fail at a relative boundary point: the function of
 \bk{functions:ex:not-closed}, $0$ on $(0,\infty)$ and $1$ at $0$, jumps at $0$;
@@ -123,6 +123,7 @@ coordinates.
 $P(2,\frac32)=\frac83\approx\functionsPerspMid\le2.75$.}
 \end{essthm}
 
+\bookroom{17\baselineskip}
 \begin{essmethod}[2]{decide whether a function is convex}
 Input: a formula for $f\colon\R^n\to\Rx$.
 \begin{steps}
@@ -140,7 +141,6 @@ norm of $(x,1)\in\R^{n+1}$, hence convex. For $x_1x_2$, the values at $(1,-1)$
 and $(-1,1)$ are $-1$, and the value at the midpoint is $0$: not convex.
 \end{essmethod}
 
-\bookroom{17\baselineskip}
 \esssection{Differentiable convex functions}
 
 \begin{essthm}[3]{Three tests of convexity}{functions:prop:differentiable}
@@ -155,7 +155,8 @@ Equivalent:
   \item if $f$ is $C^2$: $\nabla^2f(x)\psd0$ for every $x\in U$.
 \end{tight}
 If $f$ is $C^2$ and $h\tp\nabla^2f(x)h>0$ for all $x\in U$ and $h\ne0$, then $f$
-is strictly convex; the converse is false, by $x^4$ at $0$.
+is strictly convex; the converse is false, by $x^4$ at $0$
+(\bk{functions:ex:quartic}).
 \innumbers{for $\ell(z)=\log(1+e^z)$, $\ell'(z)=1/(1+e^{-z})$; the tangent at
 $0$ has at $z=2$ the value $\log2+1\approx\functionsEllTangent$, below
 $\ell(2)\approx\functionsEllTwo$ (\bk{functions:ex:logistic}).}
@@ -191,6 +192,7 @@ For a proper, closed, convex $f$, one non-empty bounded sublevel set is enough
 for coercivity (\exr{functions:exr:coercive}).
 \end{essthm}
 
+\bookroom{7\baselineskip}
 \begin{essproof}[2]{A minimizing sequence in a compact sublevel set}{functions:thm:existence}
 Let $f$ be proper, closed and coercive, $x_0\in\dom f$ and
 $S=\{f\le f(x_0)\}$. The set $S$ is closed ($f$ is closed) and bounded ($f$ is
@@ -199,7 +201,6 @@ subsequence $x_{k_j}\to\bar x\in S$. By lower semicontinuity,
 $f(\bar x)\le\lim_jf(x_{k_j})=\fs$, so $\bar x$ is a minimizer.
 \end{essproof}
 
-\bookroom{22\baselineskip}
 \esssection{Strong convexity}
 
 \begin{essdef}[3]{Strong convexity and its equivalent forms}{functions:def:strong}
@@ -208,6 +209,9 @@ if, for all $x,y\in\R^n$ and $t\in[0,1]$,
 \[
   f((1-t)x+ty)\le(1-t)f(x)+tf(y)-\tfrac m2\,t(1-t)N(x-y)^2 .
 \]
+It is enough to check $x,y\in\dom f$ and $t\in(0,1)$; such a function is
+strictly convex, and $c$-strongly convex for every $c$ with $0<c<m$
+(\bk{functions:prop:strong-first}).
 If $f$ is finite and differentiable on a convex open set $U$, and $+\infty$
 outside $U$, this is equivalent to
 $f(y)\ge f(x)+\inner{\nabla f(x)}{y-x}+\frac m2N(y-x)^2$ for all $x,y\in U$. For
@@ -258,6 +262,7 @@ where such a $g$ exists (\bk{functions:prop:minorant}), it gives coercivity, so
 $\xs$ exists if $f$ is closed.
 \end{essproof}
 
+\bookroom{7\baselineskip}
 \esssection{Smoothness and the condition number}
 
 \begin{essthm}[3]{Smooth function and descent lemma}{functions:lem:descent}
@@ -274,7 +279,6 @@ most $L$ (\bk{functions:cor:smooth-hessian}).
 \le0.5$.}
 \end{essthm}
 
-\bookroom{13\baselineskip}
 \begin{essthm}[2]{Smooth convex functions}{functions:thm:smooth}
 Let $f\colon\R^n\to\R$ be convex and differentiable and $L>0$. Equivalent, each
 for all $x,y\in\R^n$:
@@ -336,11 +340,12 @@ enter the inequality (\exr{functions:exr:strong-smooth})
 \end{tight}
 \end{essex}
 
-\bookroom{15\baselineskip}
+\bookroom{2\baselineskip}
 \begin{essmethod}[2]{find the constants of a regularized objective}
 Input: $F(w)=\frac1N\sum_{i=1}^N\ell_i(\inner{a_i}w)+\frac\lambda2\norm w^2$ on
 $\R^n$, with $\lambda\ge0$ and convex losses $\ell_i\colon\R\to\R$ of class
-$C^2$ with $\ell_i''(z)\le c$ for all $i$ and $z$; $A$ is the matrix with rows $a_i\tp$.
+$C^2$ with $\ell_i''(z)\le c$ for all $i$ and $z$; $A$ is the matrix with rows
+$a_i\tp$.
 \begin{steps}
   \item Convexity: each $\ell_i(\inner{a_i}\cdot)$ is convex (affine change of
         variable), and so is the sum.
@@ -359,7 +364,6 @@ $m=3$, $L=4$, $\kappa=\frac43$, $\xs=(\frac23,\frac34)$
 (\exr{functions:exr:ridge}).}
 \end{essmethod}
 
-\bookroom{18\baselineskip}
 \esssection{Pitfalls and exercises}
 
 \begin{esspitfall}
@@ -367,9 +371,13 @@ $m=3$, $L=4$, $\kappa=\frac43$, $\xs=(\frac23,\frac34)$
   \item Minima, differences and compositions with a function that is not
         monotone do not keep convexity: $\min\{(x+1)^2,(x-1)^2\}$, $0-x^2$,
         $(x^2-1)^2$ (Example~\bk{functions:ex:not-kept} of the book).
-  \item Partial minimization can lose closedness: for the indicator function of
-        $\{x>0,\ xy\ge1\}$, $\inf_y$ is the indicator function of $(0,\infty)$
-        (p.~\pageref*{book-functions:pit:partial-min} of the book).
+  \item Partial minimization needs convexity in the pair $(x,y)$, not only in
+        each variable: for $F(x,y)=xy$ if $\abs y\le1$ and $+\infty$
+        otherwise, $\inf_yF(x,y)=-\abs x$ is not convex. It can also lose
+        closedness: for the
+        indicator function of $\{x>0,\ xy\ge1\}$, $\inf_y$ is the indicator
+        function of $(0,\infty)$ (p.~\pageref*{book-functions:pit:partial-min}
+        of the book).
   \item A closed convex function need not be continuous on its domain: $x^2/u$
         for $u>0$, $0$ at the origin and $+\infty$ elsewhere, has the value $1$
         at the points $(\frac1k,\frac1{k^2})$, which tend to the origin

@@ -51,6 +51,7 @@ $-\frac12$ and $\frac32$ at $1$, and $\subd f(1)=[-\frac12,\frac32]$
 \end{tight}
 \end{essex}
 
+\bookroom{16\baselineskip}
 \begin{essthm}[2]{Existence and boundedness}{subgradients:thm:existence}
 Let $f\colon\R^n\to\Rx$ be proper and convex, and $x\in\dom f$.
 \begin{tight}
@@ -64,21 +65,21 @@ subgradient at $0$ (Example~\bk{subgradients:ex:sqrt} of the book); the
 indicator function of $[0,1]$ has $\subd\chf{[0,1]}(0)=(-\infty,0]$.
 \end{essthm}
 
-\bookroom{12\baselineskip}
 \esssection{Directional derivatives and norms}
 
 \begin{essthm}[2]{Directional derivatives and the max formula}{subgradients:thm:max-formula}
 Let $f\colon\R^n\to\Rx$ be proper and convex, $x\in\dom f$ and $d\in\R^n$. The
 quotient $\frac{f(x+td)-f(x)}t$ is non-decreasing in $t>0$, so the directional
-derivative
+derivative (\bk{subgradients:def:directional})
 \[
-  f'(x;d)=\lim_{t\downarrow0}\frac{f(x+td)-f(x)}t=
+f'(x;d)=\lim_{t\downarrow0}\frac{f(x+td)-f(x)}t=
   \inf_{t>0}\frac{f(x+td)-f(x)}t
 \]
 exists in $[-\infty,+\infty]$ (\bk{subgradients:prop:directional}), and
 $g\in\subd f(x)$ if and only if $\inner gd\le f'(x;d)$ for all $d$
 (\bk{subgradients:lem:directional}). If $x\in\intr\dom f$, then $f'(x;d)$ is
-finite and
+finite, sublinear in $d$ (that is, $f'(x;\lambda d)=\lambda f'(x;d)$ for
+$\lambda>0$ and $f'(x;d+e)\le f'(x;d)+f'(x;e)$), and
 \[
   f'(x;d)=\max_{g\in\subd f(x)}\inner gd .
 \]
@@ -115,6 +116,7 @@ $\norm g_\infty=4$ and that of $\norm\cdot_\infty$ is $\norm g_1=7$
 (\bk{subgradients:ex:dual-norms}).}
 \end{essthm}
 
+\bookroom{5\baselineskip}
 \esssection{Consequences of the subgradient inequality}
 
 \begin{essthm}[3]{Fermat's rule}{subgradients:prop:optimality}
@@ -127,7 +129,6 @@ needed; the work is in computing $\subd f(x)$.
 (\bk{subgradients:ex:fermat}).}
 \end{essthm}
 
-\bookroom{12\baselineskip}
 \begin{essthm}[2]{Monotonicity, strong convexity, limits}{subgradients:prop:strong}
 Let $f\colon\R^n\to\Rx$ be proper, $g_x\in\subd f(x)$ and $g_y\in\subd f(y)$.
 \begin{tight}
@@ -138,7 +139,8 @@ Let $f\colon\R^n\to\Rx$ be proper, $g_x\in\subd f(x)$ and $g_y\in\subd f(y)$.
         $z\in\R^n$, and $\inner{g_x-g_y}{x-y}\ge m\norm{x-y}^2$.
   \item Closed graph (\bk{subgradients:prop:closed-graph}): let $f$ be convex,
         $x_k\to x$, $g_k\to g$ and $g_k\in\subd f(x_k)$ for every $k$. If $f$ is
-        closed, or if $x\in\ri\dom f$, then $g\in\subd f(x)$.
+        closed, or if $x\in\ri\dom f$, then $g\in\subd f(x)$. One of the two
+        hypotheses is needed (\bk{subgradients:ex:not-closed}).
 \end{tight}
 Stability (\exr{subgradients:exr:stability}): if $f$ is closed and
 $m$-strongly convex for the Euclidean norm, the unique minimizer of
@@ -179,6 +181,7 @@ The hypotheses on the relative interiors hold when $f$ is finite on the whole
 space.
 \end{essthm}
 
+\bookroom{13\baselineskip}
 \begin{essproof}[2]{Separate an epigraph from the region under a graph}{subgradients:thm:sum}
 Let $f,h$ be proper and convex with $\ri\dom f\cap\ri\dom h\ne\varnothing$, and
 $g\in\subd(f+h)(x)$. Let $f_1(y)=f(y)-f(x)-\inner g{y-x}$ and
@@ -241,6 +244,7 @@ $(1-\frac c{\norm a})a$ if $\norm a>c$ and $0$ otherwise
 \innumbers{$S_1(2.5)=1.5$, $S_1(0.6)=0$, $S_1(-3)=-2$.}
 \end{essex}
 
+\bookroom{10\baselineskip}
 \begin{essex}[1]{Where the rules of calculus fail}{subgradients:sec:calculus}
 Let $D$ be the closed disc of $\R^2$ of centre $(0,1)$ and radius $1$, and
 $\tilde D$ the one of centre $(0,-1)$; the discs touch at $0$, and
@@ -276,7 +280,10 @@ convex, and $x\in C\cap\dom f$.
   \item If $\ri\dom f\cap\ri C\ne\varnothing$ (for instance if $f$ is finite on
         $\R^n$), the converse holds: $x$ minimizes $f$ over $C$ if and only if
         $0\in\subd f(x)+\ncone Cx$, where
-        $\ncone Cx=\{w:\inner w{y-x}\le0\text{ for all }y\in C\}$.
+        $\ncone Cx=\{w:\inner w{y-x}\le0\text{ for all }y\in C\}$. Without the
+        hypothesis the converse can fail: $-\sqrt y$ ($+\infty$ for $y<0$) over
+        $C=(-\infty,0]$ has the minimizer $0$, where the function has no
+        subgradient (\bk{subgradients:ex:constrained-fails}).
 \end{tight}
 For $f$ finite on $\R^n$ and differentiable at $x$, the condition is
 $\inner{\nabla f(x)}{y-x}\ge0$ for all $y\in C$. For
@@ -296,8 +303,8 @@ $\subd(f+\chf C)(x)=\subd f(x)+\ncone Cx$.
 \end{essproof}
 
 \begin{essmethod}[2]{minimize a non-smooth convex function by hand}
-Input: a proper convex function $f\colon\R^n\to\Rx$ and a non-empty convex set $C$
-(possibly $\R^n$, and then $\ncone Cx=\{0\}$).
+Input: a proper convex function $f\colon\R^n\to\Rx$ and a non-empty convex set
+$C$ (possibly $\R^n$, and then $\ncone Cx=\{0\}$).
 \begin{steps}
   \item Write $f$ with sums, affine changes of variable and maxima of simple
         functions, and check the hypotheses on the relative interiors,
@@ -315,6 +322,7 @@ $\nabla f(1,0)=(-4,0)$ and $(4,0)\in\ncone C{1,0}$: the minimizer is $(1,0)$,
 with the value $4.25$ (\exr{subgradients:exr:box}).}
 \end{essmethod}
 
+\bookroom{4\baselineskip}
 \esssection{Pitfalls and exercises}
 
 \begin{esspitfall}

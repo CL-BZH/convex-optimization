@@ -71,6 +71,7 @@ functions and under a condition on the domains (\bk{conjugates:thm:sum}).
 $x=b+tg=(3,1)$ (\bk{conjugates:ex:shifted}).}
 \end{essthm}
 
+\bookroom{2\baselineskip}
 \begin{essmethod}[2]{compute a conjugate}
 Input: a proper function $f$ on $\R^n$. Output: $\cj f(g)$ for every slope $g$,
 the value $+\infty$ included.
@@ -96,7 +97,6 @@ $Qx_g+b=g$ gives $x_g=(1,0)$ and $\cj f(g)=3-2=1$
 (\bk{conjugates:ex:quadratic}).}
 \end{essmethod}
 
-\bookroom{28\baselineskip}
 \begin{essex}[2]{Table of usual conjugate pairs}{conjugates:par:pairs}
 In each line $f$ is proper, closed and convex, so the line can be read in both
 directions; values that are not given are $+\infty$, and $0\log0=0$. On $\R^n$,
@@ -146,7 +146,7 @@ Know the first eight lines by heart. Half the squared Euclidean norm is the only
 function equal to its conjugate (\exr{conjugates:exr:self-conjugate}).
 \end{essex}
 
-\bookroom{17\baselineskip}
+\bookroom{9\baselineskip}
 \esssection{The biconjugate}
 
 \begin{essthm}[3]{Biconjugate theorem
@@ -161,6 +161,8 @@ $f$ is convex, and let $f^{**}=\cj{(\cj f)}$. Then:
         (Proposition~\bk{conjugates:prop:epi-biconjugate} of the book);
   \item $f^{**}=f$ if and only if $f$ is closed and convex.
 \end{tight}
+A proper convex function that is not closed still satisfies $f^{**}=f$ on
+$\ri\dom f$ (\exr{conjugates:exr:half-inverse}).
 Neither ``closed'' nor ``convex'' can be dropped. The double well $(x^2-1)^2$ is
 not convex:
 $f^{**}=0$ on $[-1,1]$, $f^{**}=f$ outside, and $f^{**}(0)=0<1=f(0)$
@@ -227,7 +229,7 @@ $\sqrt{4g_1^2+g_2^2}$, equal to $\sqrt5$ at $g=(1,1)$
 (\bk{conjugates:ex:support}).}
 \end{essthm}
 
-\bookroom{12\baselineskip}
+\bookroom{3\baselineskip}
 \begin{essthm}[2]{Norms, dual norms and dual balls}{conjugates:ex:norm}
 Let $\norm\cdot$ be a norm on $\R^n$ and $\dnorm g=\max_{\norm x\le1}\inner gx$
 its dual norm, so that $\inner gx\le\dnorm g\norm x$. The dual norm of
@@ -249,7 +251,8 @@ $\norm g_\infty=3$ and $\cj f(g)=\frac92$, attained at $x=(3,0)$.}
 On the simplex $\simplex n=\{p\in\R^n:p\ge0,\ \sum_ip_i=1\}$ let
 $\psi(p)=\sum_ip_i\log p_i$ ($0\log0=0$), and $\psi=+\infty$ outside; let
 $\lse(x)=\log\sum_ie^{x_i}$ and $\softmax(x)_i=e^{x_i}/\sum_je^{x_j}$. Then
-$\psi$ is closed and convex, $-\log n\le\psi\le0$ on $\simplex n$, and
+$\psi$ is closed and convex, $-\log n\le\psi\le0$ on $\simplex n$
+(\bk{conjugates:lem:entropy-closed}), and
 \[
   \cj\psi=\lse,\qquad\cj{\lse}=\psi,\qquad\nabla\lse=\softmax ;
 \]
@@ -276,7 +279,8 @@ For proper $f,h\colon\R^n\to\Rx$,
 $(f\infconv h)(x)=\inf_{y\in\R^n}\bigl(f(y)+h(x-y)\bigr)$: the best way to share
 $x$ between two costs (\bk{conjugates:def:infconv}). If
 $\dom\cj f\cap\dom\cj h\ne\varnothing$ (the two functions have affine minorants
-with a common slope), then $f\infconv h$ is proper with values in $\Rx$, and
+with a common slope, \bk{conjugates:par:common-slope}), then $f\infconv h$ is
+proper with values in $\Rx$, and
 \[
   \cj{(f\infconv h)}=\cj f+\cj h .
 \]
@@ -300,7 +304,10 @@ $g\in\R^n$,
   \cj{(f+h)}(g)=\inf_{u\in\R^n}\bigl(\cj f(u)+\cj h(g-u)\bigr)
   =(\cj f\infconv\cj h)(g),
 \]
-and the infimum is attained if $\cj{(f+h)}(g)<+\infty$. This theorem carries the
+and the infimum is attained if $\cj{(f+h)}(g)<+\infty$. Without the condition
+on the relative interiors, for $f$ and $h$ closed with a point common to their
+domains, only $\cj{(f+h)}=(\cj f\infconv\cj h)^{**}$ remains
+(\bk{conjugates:prop:sum-closure}). This theorem carries the
 Fenchel--Rockafellar theorem of Chapter~\bk{ch:conic}.
 \innumbers{for $f(x)=\frac12x^2$ and $h(x)=\abs x$ on $\R$,
 $\cj{(f+h)}(g)=\min\{\frac12u^2:\abs{g-u}\le1\}=\frac12(\max(\abs g-1,0))^2$;
@@ -340,7 +347,9 @@ dual norm $\dnorm\cdot$, and $m>0$. The following are equivalent:
         $\norm{\nabla\cj f(g)-\nabla\cj f(u)}\le\frac1m\dnorm{g-u}$ for all
         $g,u\in\R^n$.
 \end{tight}
-Then $\nabla\cj f(g)$ is the unique maximizer of $\inner g\cdot-f$. For the
+Then $\nabla\cj f(g)$ is the unique maximizer of $\inner g\cdot-f$. The first
+statement also reads: $f(y)\ge f(x)+\inner g{y-x}+\frac m2\norm{y-x}^2$ for all
+$x,y\in\R^n$ and $g\in\subd f(x)$ (\bk{conjugates:lem:strong}). For the
 Euclidean norm: $f$ is $m$-strongly convex if and only if $\cj f$ is
 $\frac1m$-smooth (its gradient is $\frac1m$-Lipschitz); a convex
 $\phi\colon\R^n\to\R$ is $L$-smooth, $L>0$, if and only if $\cj\phi$ is
@@ -353,6 +362,7 @@ conjugate is $\frac34\abs g^{4/3}$, whose derivative is not Lipschitz at $0$
 (Example~\bk{conjugates:ex:quartic} of the book).}
 \end{essthm}
 
+\bookroom{13\baselineskip}
 \begin{essproof}[2]{The maximizer moves by at most
 $\frac1m$}{conjugates:thm:strong-smooth}
 Let $f$ be proper, closed and $m$-strongly convex, and let $x_g$ be the
@@ -370,7 +380,6 @@ the converse, a quadratic upper bound of $\cj f$ becomes, by conjugation, a
 quadratic lower bound of $f$.
 \end{essproof}
 
-\bookroom{13\baselineskip}
 \begin{essthm}[2]{The entropy is strongly convex for $\norm\cdot_1$;
 Pinsker}{conjugates:ex:pinsker}
 On $\simplex n=\{p\ge0:\sum_ip_i=1\}$ the negative entropy $\sum_ip_i\log p_i$
@@ -390,7 +399,6 @@ $\KL pq\approx\conjPinskerKL$ and
 $\frac12\norm{p-q}_1^2=\frac12(\conjPinskerLone)^2=\conjPinskerBound$.}
 \end{essthm}
 
-\bookroom{16\baselineskip}
 \esssection{Pitfalls and exercises}
 
 \begin{esspitfall}
