@@ -3,7 +3,8 @@
 \esschapter{ch:interior}{Newton's Method and Interior Points}{Newton's method
 moves to the minimizer of the second-order model. Far from the minimizer the
 function decreases by at least a fixed amount at each step; close to the
-minimizer the error is squared at each step. For self-concordant functions both
+minimizer the error is, up to a constant factor, at most the square of the
+preceding one. For self-concordant functions both
 statements hold with absolute constants. A constraint $x\in C$ is replaced by a
 self-concordant barrier $F$ with a parameter $\theta$: the minimizers $x(t)$ of
 $t\inner cx+F(x)$ are at most $\frac\theta t$ above the optimal value, and one
@@ -96,7 +97,8 @@ $\sigma=\alpha\beta\rho^2\frac m{L^2}$.
           f(x_{k_0+l})-\fs\le\frac{2m^3}{H^2}\Bigl(\frac12\Bigr)^{2^{l+1}} .
         \]
 \end{tight}
-The number of correct digits doubles at each step of the second phase;
+The number of correct digits that these bounds guarantee doubles, up to a
+constant, at each step of the second phase;
 $(\frac12)^{2^5}<2.4\cdot10^{-10}$.
 \innumbers{on a logistic regression with $8$ points in $\R^2$, from $(6,5)$,
 one damped step and then full steps: the norms of the gradient are
@@ -271,7 +273,9 @@ centre of $C$, and $\{x(t):t>0\}$ is the central path.
 \begin{tight}
   \item For $t>0$: $0\le\inner c{x(t)}-p_\star\le\dfrac\theta t$. So
         $\inner c{x(t)}\to p_\star$ as $t\to+\infty$, and every limit of points
-        $x(t_k)$ with $t_k\to+\infty$ is a solution.
+        $x(t_k)$ with $t_k\to+\infty$ is a solution; if there is only one
+        solution $\xs$, then $x(t)\to\xs$
+        (p.~\pageref*{book-interior:prop:path-limit} of the book).
   \item The map $t\mapsto x(t)$ is of class $C^1$, with
         $x'(t)=-\nabla^2F(x(t))^{-1}c$; the cost $\inner c{x(t)}$ does not
         increase, and decreases strictly if $c\ne0$.
@@ -514,8 +518,9 @@ $p_\star$, together with a certificate.
   \item \exr{interior:exr:segment}: $-\log x-\log(1-x)$ is a barrier for
         $[0,1]$ with the parameter $1$, although the sum rule gives $2$
         (\stars{2}).
-  \item \exr{interior:exr:monotone}: along the central path the cost decreases
-        and the barrier increases, proved by adding two inequalities
+  \item \exr{interior:exr:monotone}: along the central path the cost does not
+        increase and the barrier does not decrease, proved by adding two
+        inequalities
         (\stars{2}).
   \item \exr{interior:exr:standard}: the central path for ``minimize
         $\inner cx$ subject to $Ax=b$, $x\ge0$'' in $n$ unknowns: $x>0$ and
