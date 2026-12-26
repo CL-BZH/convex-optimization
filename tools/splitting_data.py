@@ -417,6 +417,7 @@ for rho_try, tag in ((0.1, "Small"), (1.0, "Mid"), (10.0, "Large")):
     write_dat(f"splitting-lasso-rho-{tag.lower()}.dat", "k gapz",
               [(r[0], r[5]) for r in h[:150]], col=1)
     macro_text("LassoGap" + tag, sci(h[19][5]))
+    macro_text("LassoRes" + tag, sci(h[19][1]))
 
 # --- consensus by hand: f_i(x) = (x - t_i)^2 / 2, t = (1, 2, 6), rho = 1 ---
 tc = np.array([1.0, 2.0, 6.0])
@@ -772,7 +773,8 @@ for k in range(1, 3001):
     z = soft(Dt @ x + nu / rho, lam_t / rho)
     nu = nu + rho * (Dt @ x - z)
     if k <= 300:
-        rows.append((k, abs(tv_obj(x) - p_tv)))
+        assert tv_obj(x) >= p_tv            # every x is feasible
+        rows.append((k, tv_obj(x) - p_tv))
 assert np.linalg.norm(x - xt) < 1e-7
 write_dat("splitting-tv-admm.dat", "k gap", rows)
 

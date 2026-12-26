@@ -8,16 +8,16 @@ Many problems of machine learning minimize a sum of two functions of
 very different kinds: a loss that measures the fit to the data and a
 penalty that enforces a structure, or a cost that is a sum over many
 machines and a constraint that ties the machines together. Each
-function alone is easy to minimize; their sum is not. The proximal
+function alone is easy to minimize; their sum often is not. The proximal
 gradient method of \cref{ch:proximal} settles one case: one of the two
 functions is smooth, and the proximal operator of the other one is known.
 This chapter treats what is left out: two non-smooth functions, a
 function composed with a matrix, a constraint $Ax=b$. The interior-point
 methods of \cref{ch:interior} can solve many of these problems to high
 precision, but they solve at each step a new linear system in all the
-unknowns; the methods below have cheaper iterations, and need more of
-them for the same precision. A
-\emph{splitting method} never minimizes the sum. It gives each function
+unknowns; the methods below have, in general, cheaper iterations, and
+need more of them for the same precision. A
+\emph{splitting method} never minimizes the sum directly. It gives each function
 its own copy of the variable, asks the copies to agree through a linear
 constraint, and lets a vector of prices enforce the agreement little by
 little. Duality (\cref{ch:lagrangian}) is the tool. Recall its
@@ -38,8 +38,9 @@ You will learn:
         at least like a parabola, \cref{functions:def:strong}), the
         dual function is differentiable, its gradient does not vary
         faster than a fixed multiple of the distance, and gradient
-        ascent on the prices solves the problem, with an error of
-        order $1/k$ after $k$ iterations;
+        ascent on the prices solves the problem as soon as the dual
+        function has a maximizer, with an error at most equal to a
+        constant times $1/k$ after $k$ iterations;
   \item the \emph{augmented Lagrangian}, which is the Lagrangian plus
         a multiple of the squared violation of the constraint, and the
         \emph{method of multipliers}, which need no strong convexity.
@@ -56,7 +57,8 @@ You will learn:
         stopping criterion;
   \item the \emph{primal--dual method} of Chambolle and Pock, which
         uses only the proximal operators of the two functions and
-        multiplications by one matrix, with an error of order $1/k$;
+        multiplications by one matrix, with an error of the average of
+        the iterates at most equal to a constant times $1/k$;
   \item these methods at work on the \emph{lasso} (least squares with
         a penalty on the sum of the absolute values of the unknowns),
         on a \emph{consensus} problem (several machines must agree on
@@ -149,8 +151,9 @@ in the direction of its residual.
 
 This rule is not a heuristic. When the minimizer of the Lagrangian is
 unique, the residual $Ax-b$ is the gradient of the dual function, and the
-rule is gradient ascent on the dual problem. The hypothesis that makes
-everything work is strong convexity (\cref{functions:def:strong}).
+rule is gradient ascent on the dual problem. A hypothesis under which
+all this can be proved for every $\nu$ is strong convexity
+(\cref{functions:def:strong}).
 
 \begin{proposition}[The dual function of a strongly convex problem]
 \label{splitting:prop:dual-gradient}
@@ -281,7 +284,7 @@ $\frac{\norm A}m\abs{\nu-\tilde\nu}=\sqrt5\,\abs{\nu-\tilde\nu}
 $\abs{\varphi'(\nu)-\varphi'(\tilde\nu)}=4.5\,\abs{\nu-\tilde\nu}$,
 below the bound $\frac{\norm A^2}m\abs{\nu-\tilde\nu}
 =5\,\abs{\nu-\tilde\nu}$. For a cost that is not strongly convex, each
-of the four claims can fail: see the example ``Without strong
+of the four items can fail: see the example ``Without strong
 convexity, dual ascent can fail''
 (p.~\pageref{splitting:ex:not-strong}).
 \end{example}
@@ -447,22 +450,43 @@ far from the truth here, the second one is nearly attained.
 
 Two remarks on the speed. Since $-\varphi$ is convex and
 $\frac{\norm A^2}m$-smooth, the accelerated gradient method can be applied
-to $-\varphi$ instead of the gradient method: it uses the same minimizers
-$x(\nu)$, one per iteration, and by \cref{descent:thm:accelerated} the
-dual error after $k$ iterations is at most
+to $-\varphi$ instead of the gradient method: it also computes one
+minimizer $x(\nu)$ per iteration, at an extrapolated price $\nu$, and by
+\cref{descent:thm:accelerated} the
+dual error after $k\ge1$ iterations is at most
 $\frac{2\norm A^2\norm{\nu_0-\nu_\star}^2}{m(k+1)^2}$. One iteration costs
 one minimization of $f$ plus a linear function, and products by $A$ and
 $A\tp$.
 
-\begin{example*}[When to stop dual ascent]
-\pagelabel{splitting:ex:stop-dual}
-In the setting of \cref{splitting:thm:dual-ascent}, let
-$r_{k+1}=Ax_{k+1}-b$ be the residual computed at the iteration
-$k\ge0$. Its norm, a known number, controls $f(x_{k+1})-p_\star$, which can
-be negative because $x_{k+1}$ need not be feasible, and
-$\norm{x_{k+1}-\xs}$.
+When can one stop? The residual $Ax_{k+1}-b$, which the method computes at
+the iteration $k$, controls the two errors that matter: the error of the
+value, $f(x_{k+1})-p_\star$, which can be negative because $x_{k+1}$ need
+not be feasible, and the distance $\norm{x_{k+1}-\xs}$.
 
-\emph{The value.} The point $x_{k+1}$ minimizes
+\bookroom{11\baselineskip}
+\begin{proposition*}[The residual of dual ascent controls the errors]
+\pagelabel{splitting:prop:stop-dual}
+In the setting of \cref{splitting:thm:dual-ascent}(i), let $(x_k)$ and
+$(\nu_k)$ be computed by dual ascent \eqref{splitting:eq:dual-ascent} with
+a step $\eta>0$, and let $r_{k+1}=Ax_{k+1}-b$ for $k\ge0$.
+\begin{enumerate}
+  \item For every $k\ge0$,
+        \[
+          -\norm{\nu_\star}\norm{r_{k+1}}\le-\inner{\nu_\star}{r_{k+1}}
+          \le f(x_{k+1})-p_\star\le-\inner{\nu_k}{r_{k+1}}\le
+          \norm{\nu_k}\norm{r_{k+1}} .
+        \]
+  \item If $\eta=\dfrac m{\norm A^2}$, then for every $k\ge0$
+        \[
+          \norm{x_{k+1}-\xs}^2\le\frac2m\,\norm{\nu_0-\nu_\star}\,
+          \norm{r_{k+1}} ,
+        \]
+        and $r_k\to0$ as $k\to\infty$.
+\end{enumerate}
+\end{proposition*}
+
+\begin{proof}
+\emph{Step 1: (i).} The point $x_{k+1}$ minimizes
 $\Lag(\,\cdot\,,\nu_k)$, so
 $\varphi(\nu_k)=\Lag(x_{k+1},\nu_k)=f(x_{k+1})+\inner{\nu_k}{r_{k+1}}$,
 and $\varphi(\nu_k)\le p_\star$ by weak duality
@@ -479,24 +503,31 @@ inequality,
   \norm{\nu_k}\norm{r_{k+1}} .
 \]
 
-\emph{The point.} The function $-\varphi$ is convex and its gradient at
-$\nu_k$ is $-r_{k+1}$; the gradient inequality
+\emph{Step 2: the distance in (ii).} The function $-\varphi$ is convex and its
+gradient at $\nu_k$ is $-r_{k+1}$; the gradient inequality
 (\cref{functions:prop:differentiable}(ii)) gives
-$-\varphi(\nu_\star)\ge-\varphi(\nu_k)-\inner{r_{k+1}}{\nu_\star-\nu_k}$,
-that is, $d_\star-\varphi(\nu_k)\le\inner{r_{k+1}}{\nu_\star-\nu_k}
-\le\norm{r_{k+1}}\norm{\nu_k-\nu_\star}$. For the step
-$\eta=\frac m{\norm A^2}$, $\norm{\nu_k-\nu_\star}\le
-\norm{\nu_0-\nu_\star}$ (\cref{descent:thm:convex}(ii) for $-\varphi$);
-therefore, by \cref{splitting:thm:dual-ascent}(iii),
+$-\varphi(\nu_\star)\ge-\varphi(\nu_k)-\inner{r_{k+1}}{\nu_\star-\nu_k}$, that
+is, $d_\star-\varphi(\nu_k)\le\inner{r_{k+1}}{\nu_\star-\nu_k}
+\le\norm{r_{k+1}}\norm{\nu_k-\nu_\star}$. For the step $\eta=\frac m{\norm
+A^2}$, $\norm{\nu_k-\nu_\star}\le \norm{\nu_0-\nu_\star}$
+(\cref{descent:thm:convex}(ii) for $-\varphi$); therefore, by
+\cref{splitting:thm:dual-ascent}(iii),
 \[
-  \norm{x_{k+1}-\xs}^2\le\frac2m\,\norm{\nu_0-\nu_\star}\,
-  \norm{r_{k+1}} .
+  \norm{x_{k+1}-\xs}^2\le\frac2m\bigl(d_\star-\varphi(\nu_k)\bigr)
+  \le\frac2m\,\norm{\nu_0-\nu_\star}\,\norm{r_{k+1}} .
 \]
 
-\emph{The test.} Choose a tolerance $\eps>0$ and stop at the first $k$
-with $\norm{r_{k+1}}\le\eps$. Such a $k$ exists: since $A\xs=b$,
-$\norm{r_{k+1}}=\norm{A(x_{k+1}-\xs)}\le\norm A\norm{x_{k+1}-\xs}\to0$, by
-\cref{splitting:thm:dual-ascent}(iii). At this $k$ the value is above
+\emph{Step 3: the residuals tend to $0$.} Since $A\xs=b$,
+$\norm{r_{k+1}}=\norm{A(x_{k+1}-\xs)}\le\norm A\norm{x_{k+1}-\xs}$, and
+$\norm{x_{k+1}-\xs}\to0$ by \cref{splitting:thm:dual-ascent}(iii).
+\end{proof}
+
+\begin{example*}[When to stop dual ascent]
+\pagelabel{splitting:ex:stop-dual}
+\emph{The test.} With the step $\eta=\frac m{\norm A^2}$, choose a
+tolerance $\eps>0$ and stop at the first $k$
+with $\norm{r_{k+1}}\le\eps$; such a $k$ exists, because $r_k\to0$. At
+this $k$ the value is above
 $p_\star$ by at most $\norm{\nu_k}\eps$, a known number. The two other
 bounds contain the unknown $\nu_\star$: they only show that the errors are
 small when $\eps$ is small.
@@ -511,19 +542,37 @@ $\norm{x_2-\xs}^2=0.0189$ (rounded) is below
 $2\cdot\frac23\cdot0.3=0.4$.
 \end{example*}
 
+\begin{proposition*}[A feasible point in the relative interior]
+\pagelabel{splitting:prop:dual-solution}
+Let $f$, $A$, $b$ be as in \cref{splitting:prop:dual-gradient}. If some
+point $\tilde x\in\ri\dom f$ satisfies $A\tilde x=b$, then the dual
+function $\varphi$ of \eqref{splitting:eq:equality} has a maximizer.
+\end{proposition*}
+
+\begin{proof}
+The point $\tilde x$ is a Slater point (\cref{lagrangian:def:slater};
+there is no inequality constraint). The value $p_\star$ is finite:
+$p_\star\le f(\tilde x)<+\infty$, and $p_\star\ge\inf f>-\infty$ because
+a proper, closed, strongly convex function has a minimum
+(\cref{functions:thm:strong-min}). Therefore, by
+\cref{lagrangian:thm:slater}(i), there is $\nu_\star\in\R^q$ with
+$\varphi(\nu_\star)=p_\star=d_\star$: the point $\nu_\star$ is a
+maximizer of $\varphi$.
+\end{proof}
+
 \begin{remark}[When the dual function has a maximizer]
 \label{splitting:rem:dual-solution}
-The theorem assumes a maximizer of $\varphi$. One exists as soon as
-some point $\tilde x\in\ri\dom f$ satisfies $A\tilde x=b$. Indeed
-$\tilde x$ is then a Slater point (\cref{lagrangian:def:slater}; there
-is no inequality constraint), and $p_\star$ is finite: $p_\star\le
-f(\tilde x)<+\infty$, and $p_\star\ge\inf f>-\infty$ because a proper,
-closed, strongly convex function has a minimum
-(\cref{functions:thm:strong-min}). Therefore, by
-\cref{lagrangian:thm:slater}(i), there is $\nu_\star$ with
-$\varphi(\nu_\star)=p_\star=d_\star$: a maximizer of $\varphi$. Without
+\Cref{splitting:thm:dual-ascent} assumes a maximizer of $\varphi$. By the
+proposition above, it is enough that some $\tilde x\in\ri\dom f$
+satisfies $A\tilde x=b$; when $f$ is finite everywhere, this only asks
+that $Ax=b$ has a solution. Without
 such a point the dual function may have no maximizer even though the
-problem has a solution (\cref{splitting:exr:no-dual-solution}).
+problem has a solution (\cref{splitting:exr:no-dual-solution}). The
+condition is sufficient, not necessary: on $\R$, for
+$f(x)=\frac12x^2+\chf{[0,+\infty)}(x)$ and the constraint $x=0$, no
+feasible point is in $\ri\dom f=(0,+\infty)$, but
+$\varphi(\nu)=\inf_{x\ge0}(\frac12x^2+\nu x)$ is $0$ for $\nu\ge0$ and
+$-\frac12\nu^2$ for $\nu<0$, so every $\nu\ge0$ is a maximizer.
 \end{remark}
 
 \begin{example}[Sharing one unit between three users]
@@ -674,13 +723,12 @@ the same comparison for a larger problem.
 \cref{splitting:ex:dual-ascent} (blue) stays below $p_\star=0.205$
 (dashed red) and reaches this value at $\nu_\star=0.4$ (black dot); the
 orange dots are the points $(\nu_k,\varphi(\nu_k))$ for $k=0,1,2,3$;
-the inset magnifies the grey rectangle at the maximum. Right, with logarithmic scales: a
-problem of the same kind with $60$ users and a constraint
-$\sum_ia_i[x]_i=b$ with random weights $a_i$ (here
-$\norm A^2=\splitDaLargeNormSq$, $m=1$, $\nu_0=0$ and
-$\nu_\star=\splitDaLargeNu$, computed by bisection). The error
-$d_\star-\varphi(\nu_k)$ of dual ascent (blue, drawn as long as it is
-above $10^{-9}$) stays below the bound of
+the inset magnifies the grey rectangle at the maximum. Right, with logarithmic
+scales: a problem of the same kind with $60$ users and a constraint
+$\sum_ia_i[x]_i=b$ with random weights $a_i$ (here $\norm
+A^2=\splitDaLargeNormSq$, $m=1$, $\nu_0=0$ and $\nu_\star=\splitDaLargeNu$,
+computed by bisection). The error $d_\star-\varphi(\nu_k)$ of dual ascent
+(blue, drawn as long as it is above $10^{-9}$) stays below the bound of
 \cref{splitting:thm:dual-ascent}(ii) (dashed red).}
 \label{splitting:fig:dual-ascent}
 \end{figure}
@@ -722,17 +770,22 @@ $\Lag(x,\nu)=\abs x+\nu(x-1)$.
 Hence $\varphi(\nu)=-\nu$ on $[-1,1]$ and $-\infty$ elsewhere
 (\cref{splitting:fig:not-strong}, right): $d_\star=\varphi(-1)=1
 =p_\star$, and $\nu_\star=-1$ is the dual solution. But dual ascent
-cannot find it. From $\nu_0=0$ with a step $\eta>0$, the minimizer is
-$x_{k+1}=0$ as long as $\abs{\nu_k}<1$, the residual is $0-1=-1$, and
-$\nu_{k+1}=\nu_k-\eta$. If $\frac1\eta$ is not an integer, some
-$\nu_k$ jumps below $-1$, where the Lagrangian has no minimizer: the
-method stops. If $\frac1\eta$ is an integer, some $\nu_k$ is exactly
-$-1$; there the minimizers are all the points $x\ge0$, and nothing in
-the method selects the feasible one, $x=1$. Each claim of
-\cref{splitting:prop:dual-gradient} fails here: no unique minimizer,
-a dual function that is not finite everywhere, and no gradient at the
-maximizer.
+does not solve the problem. From $\nu_0=0$ with a step $\eta>0$, the minimizer
+is $x_{k+1}=0$ as long as $\abs{\nu_k}<1$, the residual is $0-1=-1$, and
+$\nu_{k+1}=\nu_k-\eta$. If $\frac1\eta$ is not an integer, some $\nu_k$ jumps
+below $-1$, where the Lagrangian has no minimizer: the method stops. If
+$\frac1\eta$ is an integer, some $\nu_k$ is exactly $-1$; there the minimizers
+are all the points $x\ge0$, and nothing in the method selects the feasible
+one, $x=1$: the price is right, but it does not give the solution. Of
+\cref{splitting:prop:dual-gradient}, only the formula $\varphi(\nu)=-\cj
+f(-A\tp\nu)-\inner b\nu$ remains, whose proof uses only the definition of the
+conjugate: here there is no unique minimizer for $\nu=\pm1$, the dual function
+is not finite everywhere, and $\varphi$ has no gradient at its maximizer.
 \end{example*}
+
+\bookroom{10cm}
+\Cref{splitting:fig:not-strong} shows three of the Lagrangians of this example
+and the dual function.
 
 \begin{figure}[H]
 \noindent
@@ -794,8 +847,9 @@ $\nu_\star=-1$ (black dot), where $\varphi$ has no gradient.}
 \label{splitting:sec:multipliers}
 % =====================================================================
 
-Dual ascent needs a strongly convex cost. For a cost that is only
-convex, such as a norm or a linear function, the remedy is to add the
+\Cref{splitting:thm:dual-ascent} assumes a strongly convex cost. For a
+cost that is only convex, such as a norm or a linear function, dual ascent
+can fail, and the remedy is to add the
 missing curvature without changing the problem. On the feasible points,
 $Ax-b=0$; so the problem \eqref{splitting:eq:equality} and the problem
 \[
@@ -963,9 +1017,11 @@ $\nu\mapsto F(\nu)+\frac1{2\gamma}\norm{\nu-w}^2$, and that
 \end{equation}
 The proximal point method minimizes $F$ by the iteration
 $w_{k+1}=\prox_{\gamma F}(w_k)$; its convergence is
-\cref{proximal:thm:proximal-point}. Parts (ii) to (iv) of the next
-theorem contain that theorem for $F=-\varphi$; they are proved again
-here, because the same computation also controls the residuals
+\cref{proximal:thm:proximal-point}. When every step has a minimizer,
+parts (ii) to (iv) of the next
+theorem contain that theorem for $F=-\varphi$ (for the decrease of the
+values of $F$, from the first computed point $\nu_1$ on); they are proved
+again here, because the same computation also controls the residuals
 $Ax_k-b$ and the values $f(x_k)$, which the general theorem does not
 see.
 
@@ -1160,12 +1216,14 @@ so $f(\bar x)\ge p_\star$: $\bar x$ is a solution.
 \begin{intuition}
 Dual ascent climbs the dual function with gradient steps, which
 requires a gradient. The method of multipliers climbs the same function
-with proximal steps, which require nothing: a proximal step of a closed
-convex function is always defined, and it can be as long as one likes.
+with proximal steps, which require no gradient: a proximal step of a
+proper closed convex function is always defined, for every parameter
+$\rho>0$.
 The price is paid in the first line of
 \eqref{splitting:eq:multipliers}: the proximal step on the dual is
-computed by minimizing the augmented Lagrangian, and the quadratic term
-couples all the coordinates of $x$, so the decomposition of
+computed by minimizing the augmented Lagrangian, which must have a
+minimizer (a hypothesis of the theorem), and the quadratic term
+in general couples the coordinates of $x$, so the decomposition of
 \cref{splitting:rem:decomposition} is lost. Note also what the theorem
 does not ask: no strong convexity, no differentiability, no condition
 on $\rho>0$.
@@ -1283,7 +1341,8 @@ see.
 % =====================================================================
 
 The method of multipliers has lost what made dual ascent attractive:
-its first step minimizes a function in which everything is coupled.
+its first step minimizes a function in which, in general, all the
+coordinates are coupled.
 The alternating direction method of multipliers, ADMM for short, gets
 the decomposition back for a cost with \emph{two} parts. The problem is
 \begin{equation}
@@ -1301,8 +1360,8 @@ $c\in\R^q$. Three situations lead to this form.
   \item \emph{A function of $Mx$.} To minimize $f(x)+h(Mx)$ with a
         matrix $M$, the problem of \cref{conic:def:fenchel}, put
         $z=Mx$: $A=M$, $B=-I$, $c=0$.
-  \item \emph{A constraint.} To minimize $f$ over a closed convex set
-        $X$, take $h=\chf X$ and $x-z=0$.
+  \item \emph{A constraint.} To minimize $f$ over a non-empty closed
+        convex set $X$, take $h=\chf X$ and $x-z=0$.
 \end{itemize}
 The problem \eqref{splitting:eq:two-blocks} is a convex problem in the
 sense of \cref{lagrangian:def:problem}: the variable is the pair
@@ -1578,20 +1637,33 @@ multiplier; in this case
   \Lag(\xs,z_\star,\nu_\star)=f(\xs)+h(z_\star)=p_\star .
 \end{equation}
 
+\begin{proposition*}[Existence of a saddle point]
+\pagelabel{splitting:prop:saddle-exists}
+Let $f$, $h$, $A$, $B$, $c$ be as in \eqref{splitting:eq:two-blocks}.
+Assume that the problem \eqref{splitting:eq:two-blocks} has a solution,
+and that there are $\tilde x\in\ri\dom f$ and $\tilde z\in\ri\dom h$ with
+$A\tilde x+B\tilde z=c$. Then there is a vector $\nu_\star\in\R^q$ such
+that, for every solution $(\xs,z_\star)$,
+$(\xs,z_\star,\nu_\star)$ is a saddle point of the Lagrangian.
+\end{proposition*}
+
+\begin{proof}
+By \cref{sets:prop:ri-operations}(ii),
+$\ri(\dom f\times\dom h)=\ri\dom f\times\ri\dom h$, so $(\tilde x,\tilde z)$
+is a Slater point (\cref{lagrangian:def:slater}); the value $p_\star$ is
+finite because the problem has a solution; therefore, by
+\cref{lagrangian:thm:slater}(i), the problem has a Lagrange multiplier
+$\nu_\star$, and by \cref{lagrangian:thm:saddle} every solution
+$(\xs,z_\star)$ gives the saddle point $(\xs,z_\star,\nu_\star)$.
+\end{proof}
+
 \begin{remark}[When a saddle point exists]
 \label{splitting:rem:saddle-exists}
-A saddle point exists if the problem \eqref{splitting:eq:two-blocks}
-has a solution and if there are $\tilde x\in\ri\dom f$ and
-$\tilde z\in\ri\dom h$ with $A\tilde x+B\tilde z=c$. Indeed
-$\ri(\dom f\times\dom h)=\ri\dom f\times\ri\dom h$
-(\cref{sets:prop:ri-operations}), so $(\tilde x,\tilde z)$ is a Slater
-point (\cref{lagrangian:def:slater}); the value $p_\star$ is finite
-because the problem has a solution; therefore, by
-\cref{lagrangian:thm:slater}(i), the problem has a Lagrange
-multiplier $\nu_\star$, and by \cref{lagrangian:thm:saddle} any
-solution $(\xs,z_\star)$ gives the saddle point
-$(\xs,z_\star,\nu_\star)$. When $f$ and $h$ are finite everywhere, the
-second condition only asks that $Ax+Bz=c$ has a solution.
+So a saddle point exists if the problem \eqref{splitting:eq:two-blocks}
+has a solution and if some $\tilde x\in\ri\dom f$ and
+$\tilde z\in\ri\dom h$ satisfy $A\tilde x+B\tilde z=c$. The second
+condition follows from the first one when $f$ and $h$ are finite
+everywhere: a solution $(\xs,z_\star)$ then satisfies it.
 \end{remark}
 
 \bookroom{10\baselineskip}
@@ -1879,6 +1951,11 @@ $\norm{\Delta_{k+1}}$ tend to $0$ by (ii) and the other factors are
 bounded; hence $F_k\to p_\star$.
 \end{proof}
 
+The proof does not use that $f$ and $h$ are closed. The hypothesis is kept
+because the two results that go with the theorem need it: the existence of
+the minimizers (\cref{splitting:lem:subproblem}) and the convergence of the
+iterates (\cref{splitting:cor:admm-iterates}).
+
 \begin{example*}[The theorem on two iterations]
 \pagelabel{splitting:ex:admm-two}
 In \cref{splitting:ex:admm-first}, the solution is $\xs=z_\star=1$;
@@ -2064,7 +2141,8 @@ bounds involve the unknown saddle point. The test of
 \cref{ch:lagrangian}, a small gap between the cost of a feasible point and
 a value of the dual function, cannot be used as it stands either: the pair
 $(x_{k+1},z_{k+1})$ is in general not feasible, and $\varphi(\nu_{k+1})$ is
-the infimum of a function that ADMM never minimizes. But
+the infimum of $\Lag(x,z,\nu_{k+1})$ over all pairs $(x,z)$, which in
+general is not attained at $(x_{k+1},z_{k+1})$. But
 \cref{splitting:lem:admm-step} shows that an iterate satisfies the
 optimality conditions of a saddle point up to two vectors that can be
 computed, $r_{k+1}$ and $s_{k+1}$.
@@ -2326,9 +2404,10 @@ vector. The smooth part and the part with kinks never meet.
 \emph{Compared with \cref{ch:proximal}.} The lasso is also a composite
 problem, and FISTA solves it with one product by $M$, one by $M\tp$ and one
 thresholding per iteration, about $2Nn$ multiplications, with the proved
-rate of \cref{proximal:thm:fista}. ADMM pays about $n^3$ multiplications
-once, to factorize $M\tp M+\rho I$, and then about $n^2$ per iteration (up
-to constant factors); no step size and no constant $L$ are needed. For the
+rate of \cref{proximal:thm:fista}. ADMM pays about $Nn^2+n^3$
+multiplications once, to compute and factorize $M\tp M+\rho I$, and then
+about $n^2$ per iteration (up to constant factors); no step size and no
+constant $L$ are needed, but $\rho$ has to be chosen. For the
 lasso both methods are used. The next problems of this chapter are less
 favourable to the proximal gradient method: the consensus problem below
 would need smooth losses, and the penalty $\lambda\norm{Dx}_1$ of
@@ -2353,12 +2432,17 @@ solution, computed by the accelerated proximal gradient method of
 coordinates and the value $p_\star=\splitLassoValue$.
 \end{example}
 
+\bookroom{15.5cm}
 The right panel of \cref{splitting:fig:lasso} is a warning: the
-theorem holds for every $\rho>0$, but the speed depends strongly on
-$\rho$, and the best value depends on the problem. A small $\rho$
-barely enforces the constraint and the residual decreases slowly; a
-large $\rho$ enforces the constraint first and the cost decreases
-slowly.
+theorem holds for every $\rho>0$, but the speed can depend strongly on
+$\rho$, and the theorem does not tell which value is good for a given
+problem. In this run the smallest parameter, $\rho=0.1$, barely enforces
+the constraint: after $20$ iterations the primal residual
+$\norm{x_k-z_k}$ is $\splitLassoResSmall$, against $\splitLassoResMid$ for
+$\rho=1$. The largest one, $\rho=10$, enforces the constraint first (the
+residual is $\splitLassoResLarge$) and the cost decreases slowly.
+\Cref{splitting:exr:consensus-rho} proves the same compromise in a case
+where the iterates can be computed.
 
 \begin{figure}[H]
 \noindent
@@ -2456,6 +2540,15 @@ towards the average, the average is recomputed, and each price
 $\nu^{(i)}$ accumulates the disagreement of the machine $i$. The data
 never leave the machines.
 
+\emph{Convergence.} Here $A=I$, and $Bz=0$ only for $z=0$: the two kernels
+are $\{0\}$, so ADMM is well defined (\cref{splitting:lem:subproblem}). If
+$\sum_if_i$ has a minimizer and the sets $\ri\dom f_i$ have a common
+point $\tilde x$ (any point, when the $f_i$ are finite everywhere), then a
+saddle point exists, by \cref{splitting:rem:saddle-exists} with the copies
+$\tilde x^{(i)}=\tilde x$ and $\tilde z=\tilde x$; therefore, by
+\cref{splitting:cor:admm-iterates}(ii), $z_k$ and all the copies
+converge to one minimizer of $\sum_if_i$.
+
 \emph{With numbers.} Take $n=1$, $N=3$ and
 $f_i(x)=\frac12(x-t_i)^2$ with $t=(1,2,6)$; the minimizer of
 $\sum_i\frac12(x-t_i)^2$ is the mean of the $t_i$, $\xs=3$. Take
@@ -2540,38 +2633,64 @@ $s\mapsto\norm{A_1s+A_2x^{(2)}_k+A_3x^{(3)}_k+u_k}^2$ over $s\in\R$,
 which gives $x^{(1)}_{k+1}=-\inner{A_1}{A_2x^{(2)}_k+A_3x^{(3)}_k+u_k}
 /\norm{A_1}^2$, and likewise for the two other steps. So the vector
 $(x^{(2)}_k,x^{(3)}_k,u_k)\in\R^5$ is multiplied at each iteration by
-a fixed $5\times5$ matrix $T$, which does not depend on $\rho$.
+a fixed $5\times5$ matrix $T$, which does not depend on $\rho$. The next
+proposition shows that some starting points give an unbounded sequence.
+\end{pitfall}
 
+\begin{proposition*}[Three blocks: an unbounded run]
+\pagelabel{splitting:prop:three-blocks}
+For the problem with three variables of the pitfall ``With three blocks,
+ADMM can diverge'' and for every $\rho>0$, there are starting points
+$(x^{(2)}_0,x^{(3)}_0,u_0)\in\R^5$ from which the sequence
+$\bigl((x^{(2)}_k,x^{(3)}_k,u_k)\bigr)$ is not bounded.
+\end{proposition*}
+
+\begin{proof}
+The idea: the sequence is $T^k$ times the starting point, so it is enough
+to find an eigenvalue of $T$ of modulus larger than $1$; the trace of one
+power of $T$ shows that there is one.
+
+\emph{Step 1: the computation.}
 The script \texttt{tools/splitting\_data.py} computes $T$ in exact
 rational arithmetic. Numerically, the largest modulus of its
-eigenvalues is $\splitThreeRadius$. To have a statement that does not
+eigenvalues is $\splitThreeRadius$. To have a proof that does not
 rest on rounded eigenvalues, the script also computes, exactly, the
 trace of $T^{\splitThreeCertK}$: it is $\splitThreeCertTrace$ (rounded),
 larger than $5$ (the trace of a square matrix is the sum of its
-diagonal entries). Now $T=PUP^{-1}$ for an invertible complex matrix
-$P$ and an upper triangular complex matrix $U$, whose diagonal entries
-$\lambda_1,\dots,\lambda_5$ are the eigenvalues of $T$, counted with
-multiplicity (\linalg{Theorem~7.3}). For every integer $K\ge1$,
-$T^K=PU^KP^{-1}$; the matrix $U^K$ is upper triangular with the
+diagonal entries).
+
+\emph{Step 2: an eigenvalue of modulus larger than $1$.} We have $T=PUP^{-1}$
+for an invertible complex matrix $P$ and an upper triangular complex matrix
+$U$, whose diagonal entries $\lambda_1,\dots,\lambda_5$ are the eigenvalues of
+$T$, counted with multiplicity (\linalg{Theorem~7.3}). For every integer
+$K\ge1$, $T^K=PU^KP^{-1}$; the matrix $U^K$ is upper triangular with the
 diagonal entries $\lambda_1^K,\dots,\lambda_5^K$ (a product of upper
-triangular matrices is upper triangular, and its diagonal entries are
-the products of the diagonal entries of the factors); and the matrices
-$T^K$ and $U^K$ have the same trace
-(\linalg{Proposition~8.16}(ii)). So the trace of $T^K$ is
-$\lambda_1^K+\dots+\lambda_5^K$. If all the eigenvalues had
-$\abs{\lambda_i}\le1$, this sum would have a modulus at most $5$ for
-every $K$, by the triangle inequality. Since the trace of
-$T^{\splitThreeCertK}$ is larger than $5$, the matrix
-$T$ has an eigenvalue $\lambda$ with $\abs\lambda>1$. For an
+triangular matrices is upper triangular, and its diagonal entries are the
+products of the diagonal entries of the factors); and the matrices $T^K$ and
+$U^K$ have the same trace (\linalg{Proposition~8.16}(ii)). So the trace of
+$T^K$ is $\lambda_1^K+\dots+\lambda_5^K$. If all the eigenvalues had
+$\abs{\lambda_i}\le1$, this sum would have a modulus at most $5$ for every
+$K$, by the triangle inequality. Since the trace of $T^{\splitThreeCertK}$ is
+larger than $5$, the matrix $T$ has an eigenvalue $\lambda$ with
+$\abs\lambda>1$.
+
+\emph{Step 3: a starting point.} For an
 eigenvector $v=v_1+\mathrm iv_2$ of $\lambda$, with $v_1,v_2\in\R^5$,
-$\norm{T^kv}=\abs\lambda^k\norm v\to\infty$; since
-$T^kv=T^kv_1+\mathrm iT^kv_2$, the method started at $v_1$ or at $v_2$
-is unbounded. If the
+$\norm{T^kv}=\abs\lambda^k\norm v\to\infty$. Since
+$T^kv=T^kv_1+\mathrm iT^kv_2$, $\norm{T^kv}\le\norm{T^kv_1}
++\norm{T^kv_2}$; so the two sequences $(T^kv_1)$ and $(T^kv_2)$ are not
+both bounded, and one of the two starting points $v_1$, $v_2$ gives an
+unbounded sequence.
+\end{proof}
+
+If the
 variables $x^{(2)}$ and $x^{(3)}$ are instead grouped into one block
 $z=(x^{(2)},x^{(3)})\in\R^2$, minimized jointly, the method is ADMM
-with two blocks, and it converges by
+with two blocks: the matrices of the blocks, with the columns $A_1$ on
+one side and $A_2$, $A_3$ on the other, have the kernel $\{0\}$, and
+$(0,0,0)$ is a saddle point; therefore the iterates converge, by
+\cref{splitting:lem:subproblem} and
 \cref{splitting:cor:admm-iterates}(ii).
-\end{pitfall}
 
 \bookroom{17\baselineskip}
 \Cref{splitting:fig:three-blocks} shows a run of the method with three
@@ -2621,18 +2740,18 @@ where $f:\R^n\to\Rx$ and $h:\R^d\to\Rx$ are proper, closed and convex,
 and $M$ is a real $d\times n$ matrix; its optimal value is
 $p_\star=\inf_x\bigl(f(x)+h(Mx)\bigr)$. ADMM applies after the
 substitution $z=Mx$, but its first step then minimizes
-$f(x)+\inner{\nu_k}{Mx}+\frac\rho2\norm{Mx-z_k}^2$, which requires at
-least the solution of a linear system with the matrix $M\tp M$, and
-may be as hard as the original problem. The proximal gradient method, for
-a smooth $f$, would need the proximal operator of $x\mapsto h(Mx)$, and no
-formula gives this operator from $\prox_h$ for a general matrix $M$ (the
-pitfall ``No rule for a sum, nor for a general linear map'',
-p.~\pageref{proximal:pit:sum}). When $M$ is large (in imaging,
-$M$ maps the pixels of an image to the differences of neighbouring
-pixels) one would like a method that uses $M$ only through products
-$Mx$ and $M\tp y$, and $f$, $h$ only through their proximal operators.
-Such a method exists. It does not work on the dual problem but on a
-saddle function, obtained by writing $h$ as a supremum.
+$f(x)+\inner{\nu_k}{Mx}+\frac\rho2\norm{Mx-z_k}^2$, which in general
+requires at least the solution of a linear system that contains the matrix
+$M\tp M$, and may be as hard as the original problem. The proximal gradient
+method, for a smooth $f$, would need the proximal operator of $x\mapsto
+h(Mx)$, and no formula gives this operator from $\prox_h$ for a general matrix
+$M$ (the pitfall ``No rule for a sum, nor for a general linear map'',
+p.~\pageref{proximal:pit:sum}). When $M$ is large (in imaging, $M$ maps the
+pixels of an image to the differences of neighbouring pixels) one would like a
+method that uses $M$ only through products $Mx$ and $M\tp y$, and $f$, $h$
+only through their proximal operators. Such a method exists. It does not work
+on the dual problem but on a saddle function, obtained by writing $h$ as a
+supremum.
 
 \paragraph{The saddle function.} Since $h$ is proper, closed and
 convex, its conjugate $\cj h$ is proper, closed and convex
@@ -2644,7 +2763,7 @@ $w\in\R^d$. Hence, for $x\in\dom f$,
   f(x)+h(Mx)=\sup_{y\in\dom\cj h}\bigl(f(x)+\inner{Mx}y-\cj h(y)\bigr),
 \]
 and the problem \eqref{splitting:eq:composite} is a minimization in
-$x$ of a maximum in $y$.
+$x$ of a supremum in $y$.
 
 \begin{definition}[Saddle function]
 \label{splitting:def:saddle-function}
@@ -2773,19 +2892,37 @@ is the soft-thresholding $S_1(3)$ of \cref{subgradients:ex:soft}.
 The variable $y$ of this section is thus the \emph{opposite} of the
 dual variable of \cref{ch:conic}; the sign is chosen so that the
 bilinear term of $\Phi$ is $+\inner{Mx}y$. With this sign, $y$ is the
-multiplier $\nu$ of the preceding sections. Write the problem as in
-\eqref{splitting:eq:two-blocks}: minimize $f(x)+h(z)$ subject to
-$Mx-z=0$. For $x\in\dom f$ and $\nu\in\dom\cj h$, the infimum over $z$ of the
-Lagrangian is
+multiplier $\nu$ of the preceding sections, by the following proposition.
+
+\begin{proposition*}[The saddle function and the Lagrangian]
+\pagelabel{splitting:prop:saddle-lagrangian}
+Let $f$, $h$, $M$, $\Phi$ be as in \cref{splitting:def:saddle-function},
+and let $\Lag(x,z,\nu)=f(x)+h(z)+\inner\nu{Mx-z}$ be the Lagrangian of the
+problem: minimize $f(x)+h(z)$ subject to $Mx-z=0$. For every $x\in\dom f$,
 \[
-  \inf_{z\in\dom h}\bigl(f(x)+h(z)+\inner\nu{Mx-z}\bigr)
-  =f(x)+\inner{Mx}\nu-\sup_{z\in\dom h}\bigl(\inner z\nu-h(z)\bigr)
-  =\Phi(x,\nu) :
+  \inf_{z\in\dom h}\Lag(x,z,\nu)=
+  \begin{cases}
+    \Phi(x,\nu)&\text{if }\nu\in\dom\cj h,\\
+    -\infty&\text{if }\nu\notin\dom\cj h .
+  \end{cases}
 \]
-the saddle function is the Lagrangian in which the minimization over $z$
-has been carried out. The numbers agree: for the lasso in one variable, ADMM
-found $\nu_\star=1$ (\cref{splitting:ex:scalar-lasso}), and the saddle point
-of $\Phi$ is $(2,1)$.
+\end{proposition*}
+
+\begin{proof}
+Since $\inner\nu{Mx-z}=\inner{Mx}\nu-\inner z\nu$,
+\begin{align*}
+  \inf_{z\in\dom h}\bigl(f(x)+h(z)+\inner\nu{Mx-z}\bigr)
+  &=f(x)+\inner{Mx}\nu-\sup_{z\in\dom h}\bigl(\inner z\nu-h(z)\bigr)\\
+  &=f(x)+\inner{Mx}\nu-\cj h(\nu) .
+\end{align*}
+The right side is $\Phi(x,\nu)$ if $\cj h(\nu)$ is finite, and $-\infty$
+if $\cj h(\nu)=+\infty$.
+\end{proof}
+
+In words, the saddle function is the Lagrangian in which the minimization
+over $z$ has been carried out. The numbers agree: for the lasso in one
+variable, ADMM found $\nu_\star=1$ (\cref{splitting:ex:scalar-lasso}), and the
+saddle point of $\Phi$ is $(2,1)$.
 
 \paragraph{The method.} Recall the proximal operator
 (\cref{proximal:def:prox,proximal:thm:prox}): for a proper closed
@@ -2825,8 +2962,8 @@ $\prox_{\sigma\cj h}(v)=v-\sigma\prox_{\sigma^{-1}h}(v/\sigma)$. The third
 line is an \emph{extrapolation}: the dual step uses
 $\bar x_k=x_k+(x_k-x_{k-1})$, a guess of the next point $x_{k+1}$,
 instead of $x_k$. The pitfall ``Without the extrapolation''
-(p.~\pageref{splitting:pit:extrapolation}) shows that this detail is
-essential.
+(p.~\pageref{splitting:pit:extrapolation}) shows that without this detail
+the iterates may not converge.
 
 \begin{example*}[Three iterations of the primal--dual method]
 \pagelabel{splitting:ex:pd-three}
@@ -2855,16 +2992,30 @@ The dual variable has reached $y_\star=1$, and $x_k$ approaches
 $\xs=2$: the errors $2-x_k$ are $1$, $\frac23$, $\frac49$.
 \end{example*}
 
-\begin{intuition}
-A pair $(x,y)$ is left unchanged by the method, with $\bar x=x$,
-exactly when $y=\prox_{\sigma\cj h}(y+\sigma Mx)$ and
-$x=\prox_{\tau f}(x-\tau M\tp y)$. By the characterization of the
-proximal operator, the first equation says
+Why these three lines? A method that converges should leave the solutions
+unchanged, and only them.
+
+\bookroom{8\baselineskip}
+\begin{proposition*}[The fixed points are the saddle points]
+\pagelabel{splitting:prop:fixed-points}
+Let $f$, $h$, $M$, $\tau$, $\sigma$ be as in
+\cref{splitting:def:primal-dual}. For $(x,y)\in\R^n\times\R^d$, one
+iteration of \eqref{splitting:eq:primal-dual} from $x_k=\bar x_k=x$ and
+$y_k=y$ gives $x_{k+1}=\bar x_{k+1}=x$ and $y_{k+1}=y$ if and only if
+$(x,y)$ is a saddle point of $\Phi$.
+\end{proposition*}
+
+\begin{proof}
+The iteration leaves $(x,y)$ unchanged if and only if
+$y=\prox_{\sigma\cj h}(y+\sigma Mx)$ and
+$x=\prox_{\tau f}(x-\tau M\tp y)$; then
+$\bar x_{k+1}=2x-x=x$ as well. By \eqref{splitting:eq:prox}, the first
+equation is equivalent to
 $\frac{(y+\sigma Mx)-y}\sigma=Mx\in\subd\cj h(y)$, and the second one
-says $\frac{(x-\tau M\tp y)-x}\tau=-M\tp y\in\subd f(x)$. By
-\cref{splitting:lem:saddle-function}(ii), the fixed points of the
-method are the saddle points of $\Phi$.
-\end{intuition}
+to $\frac{(x-\tau M\tp y)-x}\tau=-M\tp y\in\subd f(x)$. By
+\cref{splitting:lem:saddle-function}(ii), these two inclusions hold
+if and only if $(x,y)$ is a saddle point of $\Phi$.
+\end{proof}
 
 \bookroom{10\baselineskip}
 \begin{lemma}[One iteration of the primal--dual method]
@@ -2952,7 +3103,8 @@ $(x_1-\bar x_0)(y-y_1)=(1-0)(1-0)=1$. The right side is $3\ge\frac52$.
 If $\bar x_k$ were equal to $x_{k+1}$, the last term would vanish and
 the sum over $k$ of the right side would telescope. The extrapolation
 makes $\bar x_k$ close enough to $x_{k+1}$ for the same conclusion,
-provided the steps are small compared with $\norm M$.
+provided the product $\tau\sigma$ of the steps is at most
+$\frac1{\norm M^2}$ (any steps, if $M=0$).
 
 \bookroom{14\baselineskip}
 \begin{theorem}[Rate of the primal--dual method]
@@ -3360,19 +3512,44 @@ $(x_k,y_k)\to(2,1)$, with the error of $x_k$ multiplied by $\frac23$
 at each iteration.
 \end{example*}
 
-\begin{example*}[When to stop the primal--dual method]
-\pagelabel{splitting:ex:stop-pd}
+\paragraph{When to stop.} As for ADMM, two vectors that the method can
+compute measure how far an iterate is from satisfying the conditions of a
+saddle point.
+
+\bookroom{18\baselineskip}
+\begin{proposition*}[Two residuals of the primal--dual method]
+\pagelabel{splitting:prop:pd-residuals}
 Let $(x_k)$, $(y_k)$, $(\bar x_k)$ be computed by
 \eqref{splitting:eq:primal-dual} for the problem
-\eqref{splitting:eq:composite}.
-
-\emph{Two residuals.} For $k\ge0$ let
+\eqref{splitting:eq:composite}, with any $\tau,\sigma>0$. For $k\ge0$ let
 \[
   g_{k+1}=\tfrac1\tau(x_k-x_{k+1})\in\R^n,\qquad
   e_{k+1}=\tfrac1\sigma(y_k-y_{k+1})+M(\bar x_k-x_{k+1})\in\R^d .
 \]
-By the characterization \eqref{splitting:eq:prox} of the proximal
-operator, the line of \eqref{splitting:eq:primal-dual} that gives
+\begin{enumerate}
+  \item If $g_{k+1}=0$ and $e_{k+1}=0$, then $(x_{k+1},y_{k+1})$ is a
+        saddle point of $\Phi$.
+  \item For every $(x,y)\in\dom f\times\dom\cj h$,
+        \[
+          \Phi(x_{k+1},y)-\Phi(x,y_{k+1})\le\inner{g_{k+1}}{x_{k+1}-x}
+          +\inner{e_{k+1}}{y_{k+1}-y} .
+        \]
+  \item If $\xs$ is a solution of \eqref{splitting:eq:composite} and if
+        $\dom\cj h$ is bounded, with
+        $R=\sup\{\norm{y-y_0}:y\in\dom\cj h\}$, then
+        \[
+          f(x_{k+1})+h(Mx_{k+1})-p_\star\le
+          \norm{g_{k+1}}\norm{x_{k+1}-\xs}+2R\,\norm{e_{k+1}} .
+        \]
+  \item Under the hypotheses of
+        \cref{splitting:thm:primal-dual-iterates}, $g_k\to0$ and
+        $e_k\to0$ as $k\to\infty$.
+\end{enumerate}
+\end{proposition*}
+
+\begin{proof}
+\emph{Step 1: (i).} By the characterization \eqref{splitting:eq:prox} of the
+proximal operator, the line of \eqref{splitting:eq:primal-dual} that gives
 $x_{k+1}$ and the line that gives $y_{k+1}$ say that
 \begin{align*}
   \frac{(x_k-\tau M\tp y_{k+1})-x_{k+1}}\tau
@@ -3380,9 +3557,11 @@ $x_{k+1}$ and the line that gives $y_{k+1}$ say that
   \frac{(y_k+\sigma M\bar x_k)-y_{k+1}}\sigma
   &=e_{k+1}+Mx_{k+1}\in\subd\cj h(y_{k+1}) .
 \end{align*}
-If $g_{k+1}=0$ and $e_{k+1}=0$, then $(x_{k+1},y_{k+1})$ is a saddle
-point, by \cref{splitting:lem:saddle-function}(ii). If the two vectors
-are only small, write the two subgradient inequalities at the points
+If $g_{k+1}=0$ and $e_{k+1}=0$, these are the two conditions of
+\cref{splitting:lem:saddle-function}(ii); therefore $(x_{k+1},y_{k+1})$ is
+a saddle point.
+
+\emph{Step 2: (ii).} Write the two subgradient inequalities at the points
 $x\in\dom f$ and $y\in\dom\cj h$:
 \begin{align*}
   f(x)&\ge f(x_{k+1})+\inner{g_{k+1}}{x-x_{k+1}}
@@ -3390,19 +3569,22 @@ $x\in\dom f$ and $y\in\dom\cj h$:
   \cj h(y)&\ge\cj h(y_{k+1})+\inner{e_{k+1}}{y-y_{k+1}}
   +\inner{Mx_{k+1}}{y-y_{k+1}} .
 \end{align*}
-Add the two lines. The terms $\inner{y_{k+1}}{Mx_{k+1}}$ cancel, and the
-other terms without $g_{k+1}$ and $e_{k+1}$ are those of
+Add the two lines: the terms $\inner{y_{k+1}}{Mx_{k+1}}$ cancel. Moving
+$\inner{y_{k+1}}{Mx}$, $\inner{Mx_{k+1}}y$ and the values at the iterates
+to the left, the left side is the opposite of
 $\Phi(x_{k+1},y)-\Phi(x,y_{k+1})$:
-\[
-  \Phi(x_{k+1},y)-\Phi(x,y_{k+1})\le\inner{g_{k+1}}{x_{k+1}-x}
-  +\inner{e_{k+1}}{y_{k+1}-y} .
-\]
-Let $\xs$ be a solution, and suppose that $\dom\cj h$ is bounded, with
-$R=\sup\{\norm{y-y_0}:y\in\dom\cj h\}$ as in
-\cref{splitting:cor:primal-dual}. For $y\in\dom\cj h$, the points $y$ and
+\begin{align*}
+  &f(x)+\cj h(y)-f(x_{k+1})-\cj h(y_{k+1})
+  +\inner{y_{k+1}}{Mx}-\inner{Mx_{k+1}}y\\
+  &\qquad=-\bigl(\Phi(x_{k+1},y)-\Phi(x,y_{k+1})\bigr)
+  \ge\inner{g_{k+1}}{x-x_{k+1}}+\inner{e_{k+1}}{y-y_{k+1}} .
+\end{align*}
+Changing the signs gives (ii).
+
+\emph{Step 3: (iii).} For $y\in\dom\cj h$, the points $y$ and
 $y_{k+1}$ are both in $\dom\cj h$, so
 $\norm{y_{k+1}-y}\le\norm{y_{k+1}-y_0}+\norm{y_0-y}\le2R$. Take $x=\xs$ in
-the last inequality. By \cref{splitting:lem:saddle-function}(i),
+(ii). By \cref{splitting:lem:saddle-function}(i),
 $\Phi(\xs,y_{k+1})\le f(\xs)+h(M\xs)=p_\star$; with the Cauchy--Schwarz
 inequality,
 \[
@@ -3410,28 +3592,50 @@ inequality,
   +2R\,\norm{e_{k+1}}\qquad\text{for every }y\in\dom\cj h .
 \]
 The right side does not depend on $y$. Take the supremum over $y$ on the
-left and use \cref{splitting:lem:saddle-function}(i) at $x_{k+1}$:
-\[
-  f(x_{k+1})+h(Mx_{k+1})-p_\star\le\norm{g_{k+1}}\norm{x_{k+1}-\xs}
-  +2R\,\norm{e_{k+1}} .
-\]
-So one chooses two tolerances $\eps_1,\eps_2>0$ and stops when
-$\norm{g_{k+1}}\le\eps_1$ and $\norm{e_{k+1}}\le\eps_2$. Under the
-hypotheses of \cref{splitting:thm:primal-dual-iterates} this happens:
-$(x_k)$ and $(y_k)$ converge, so $x_k-x_{k+1}\to0$, $y_k-y_{k+1}\to0$ and
-$\bar x_k-x_{k+1}=(x_k-x_{k-1})-(x_{k+1}-x_k)\to0$; hence $g_k\to0$ and
-$e_k\to0$. The factor $\norm{x_{k+1}-\xs}$ is unknown, but it stays
-bounded.
+left and use \cref{splitting:lem:saddle-function}(i) at $x_{k+1}$: this gives
+(iii).
 
-\emph{The duality gap.} When $\cj f$ and $\cj h$ have formulas, there is
-a test without unknown numbers. By weak duality
-(\cref{conic:thm:fenchel}(i), at the dual point $-y$),
-$-\cj f(-M\tp y)-\cj h(y)\le p_\star$ for every $y\in\R^d$; hence, for all
+\emph{Step 4: (iv).} By \cref{splitting:thm:primal-dual-iterates},
+$(x_k)$ and $(y_k)$ converge, so $x_k-x_{k+1}\to0$, $y_k-y_{k+1}\to0$ and,
+for $k\ge1$,
+$\bar x_k-x_{k+1}=(x_k-x_{k-1})-(x_{k+1}-x_k)\to0$; hence $g_k\to0$ and
+$e_k\to0$.
+\end{proof}
+
+When $\cj f$ and $\cj h$ have formulas, there is a test without unknown
+numbers.
+
+\begin{proposition*}[The duality gap as a test]
+\pagelabel{splitting:prop:pd-gap}
+Let $f$, $h$, $M$ be as in \eqref{splitting:eq:composite}. For all
 $x\in\R^n$ and $y\in\R^d$ for which the right side is finite,
 \[
-  f(x)+h(Mx)-p_\star\le f(x)+h(Mx)+\cj f(-M\tp y)+\cj h(y) .
+  0\le f(x)+h(Mx)-p_\star\le f(x)+h(Mx)+\cj f(-M\tp y)+\cj h(y) .
 \]
-The right side is the \emph{duality gap} at $(x,y)$. Stop when the gap at
+The right side is the \emph{duality gap} at $(x,y)$.
+\end{proposition*}
+
+\begin{proof}
+By weak duality (\cref{conic:thm:fenchel}(i), at the dual point $-y$),
+$-\cj f(-M\tp y)-\cj h(y)\le f(\tilde x)+h(M\tilde x)$ for every
+$\tilde x\in\R^n$; hence $-\cj f(-M\tp y)-\cj h(y)\le p_\star$. Since
+$p_\star\le f(x)+h(Mx)$, the value $p_\star$ is finite when the right side
+is. Adding $f(x)+h(Mx)$ to $-p_\star\le\cj f(-M\tp y)+\cj h(y)$ gives the
+right inequality; the left one is the definition of $p_\star$.
+\end{proof}
+
+\begin{example*}[When to stop the primal--dual method]
+\pagelabel{splitting:ex:stop-pd}
+\emph{With the two residuals.} One chooses two tolerances
+$\eps_1,\eps_2>0$ and stops when
+$\norm{g_{k+1}}\le\eps_1$ and $\norm{e_{k+1}}\le\eps_2$. Under the
+hypotheses of \cref{splitting:thm:primal-dual-iterates} this happens,
+by part (iv) of the proposition on the two residuals. In the bound of its
+part (iii), the factor
+$\norm{x_{k+1}-\xs}$ is unknown, but it stays bounded, since $(x_k)$
+converges.
+
+\emph{With the duality gap.} Stop when the gap at
 $(x_{k+1},y_{k+1})$ is at most a tolerance $\eps>0$: the error of the
 value is then at most $\eps$. This test is of no use when the gap is
 $+\infty$ at every iteration, for example when $h=\chf{\{0\}}$ and
@@ -3512,7 +3716,7 @@ is $\splitGameCpLast$.}
 
 \begin{example}[Total-variation denoising of a signal]
 \label{splitting:ex:tv}
-A signal $a\in\R^n$ is a piecewise constant signal plus noise. To
+A signal $a\in\R^n$, $n\ge2$, is a piecewise constant signal plus noise. To
 remove the noise and keep the jumps, one minimizes
 \[
   \tfrac12\norm{x-a}^2+\lambda\sum_{i=1}^{n-1}\abs{[x]_{i+1}-[x]_i}
@@ -3520,8 +3724,10 @@ remove the noise and keep the jumps, one minimizes
 \]
 where $\lambda>0$ and $D$ is the $(n-1)\times n$ matrix of the
 differences, $[Dx]_i=[x]_{i+1}-[x]_i$. The second term, the
-\emph{total variation} of $x$, is small for a signal with few jumps;
-like the $\ell_1$ norm in the lasso, it makes many differences exactly
+\emph{total variation} of $x$, is the sum of the heights of all the jumps
+of $x$. It is large for a noisy signal, which moves up and down at every
+sample; and,
+like the $\ell_1$ norm in the lasso, it can make many differences exactly
 $0$. This is the problem \eqref{splitting:eq:composite} with
 $f(x)=\frac12\norm{x-a}^2$, $h=\lambda\norm\cdot_1$ on $\R^{n-1}$ and
 $M=D$.
@@ -3555,7 +3761,7 @@ the set, here coordinate by coordinate,
   x_{k+1}&=\frac{x_k-\tau D\tp y_{k+1}+\tau a}{1+\tau},\qquad
   \bar x_{k+1}=2x_{k+1}-x_k .
 \end{align*}
-Each iteration costs a few additions per sample: no linear system is
+Each iteration costs a few operations per sample: no linear system is
 solved. (ADMM with $z=Dx$ solves at each iteration a system with the
 matrix $I+\rho D\tp D$.)
 \end{example}
@@ -3595,6 +3801,43 @@ bound is $\frac{\splitTvDistSq+99\cdot16}k
 =\frac{\splitTvBoundConst}k$: the dashed line of
 \cref{splitting:fig:tv}.
 \end{example*}
+
+The conditions of a saddle point also give the values of the solution.
+
+\bookroom{13\baselineskip}
+\begin{proposition*}[The values of a total-variation solution]
+\pagelabel{splitting:prop:tv-levels}
+In \cref{splitting:ex:tv}, let $(\xs,y_\star)$ be a saddle point of
+$\Phi$, and put $[y_\star]_0=[y_\star]_n=0$.
+\begin{enumerate}
+  \item At a jump up ($[D\xs]_i>0$), $[y_\star]_i=\lambda$; at a jump down
+        ($[D\xs]_i<0$), $[y_\star]_i=-\lambda$.
+  \item If $\xs$ has the constant value $v$ at the samples
+        $j+1,\dots,l$, where $0\le j<l\le n$, then
+        \[
+          v=\frac1{l-j}\sum_{i=j+1}^{l}[a]_i
+          -\frac{[y_\star]_j-[y_\star]_l}{l-j} .
+        \]
+\end{enumerate}
+\end{proposition*}
+
+\begin{proof}
+By \cref{splitting:lem:saddle-function}(ii),
+$-D\tp y_\star\in\subd f(\xs)=\{\xs-a\}$, that is,
+$a-\xs=D\tp y_\star$; and $y_\star\in\subd h(D\xs)$, where
+$h=\lambda\norm\cdot_1$, so that, by \cref{subgradients:ex:l1} and
+\cref{subgradients:prop:scaling}, $[y_\star]_i=\lambda$ when
+$[D\xs]_i>0$ and $[y_\star]_i=-\lambda$ when $[D\xs]_i<0$: this is (i).
+With the
+convention $[y_\star]_0=[y_\star]_n=0$, the coordinate $i$ of
+$D\tp y_\star$ is $[y_\star]_{i-1}-[y_\star]_i$. Adding the
+coordinates $j+1,\dots,l$ of $a-\xs=D\tp y_\star$, the sum on the
+right telescopes:
+\[
+  \sum_{i=j+1}^{l}[a]_i-(l-j)\,v=[y_\star]_j-[y_\star]_l .
+\]
+Dividing by $l-j$ gives (ii).
+\end{proof}
 
 \bookroom{24\baselineskip}
 \paragraph{A run.} \Cref{splitting:fig:tv} shows the method of
@@ -3647,60 +3890,44 @@ iteration $k$: for the averages $X_k$ of the primal--dual method
 (thick blue), below the bound of \cref{splitting:cor:primal-dual}
 (dashed red); for the iterates $x_k$ themselves (teal); and, for
 comparison, for the points $x_k$ of ADMM with $z=Dx$ and $\rho=1$
-(orange; absolute value of the error, since these values may be
-below $p_\star$).}
+(orange). Every curve shows
+$\frac12\norm{x-a}^2+\lambda\norm{Dx}_1-p_\star\ge0$ at its points
+$x$.}
 \label{splitting:fig:tv}
 \end{figure}
 
-\emph{The left panel.} The noise of this figure was drawn so that the
-picture is as simple as possible; other draws often leave one or two
-small jumps next to a true one. The four values of the solution are
-$\splitTvLevelA$, $\splitTvLevelB$, $\splitTvLevelC$ and
-$\splitTvLevelD$, not $1$, $3$, $2$, $0.5$: the penalty charges the
-height of every jump, so the values on the two sides of a jump are
-pulled towards each other; the example below computes by how much. A
-smaller $\lambda$ pulls less and removes less noise: for $\lambda=0.5$
-the solution has $\splitTvJumpsSmall$ jumps.
+\emph{The left panel.} The noise of this figure was chosen so that the
+picture is as simple as possible: a solution with no other jumps than the
+true ones is an exception. For almost all other draws of the noise the
+solution has several more jumps, most of them small. The four values of the
+solution are $\splitTvLevelA$, $\splitTvLevelB$, $\splitTvLevelC$ and
+$\splitTvLevelD$, not $1$, $3$, $2$, $0.5$: the penalty charges the height of
+every jump, so the solution has lower jumps than the means of the noisy
+samples on the four pieces; the proposition above and
+the example below give by how much. A smaller $\lambda$ pulls less and removes
+less noise: for $\lambda=0.5$ the solution has $\splitTvJumpsSmall$ jumps.
 
 \emph{The right panel} shows a common situation: from the iteration
 $35$ on, the average $X_k$, for which the rate is proved, has a larger
 error than the last iterate $x_k$, for which
 \cref{splitting:thm:primal-dual-iterates} proves convergence without a
 rate (after $300$ iterations the errors are $\splitTvErgEnd$ and
-$\splitTvLastEnd$). Averaging is a tool of the proof; in practice one
-keeps the last iterate. The reference solution $\xs$ of this figure
-was computed by a third method (accelerated projected gradient on the
-dual problem); the primal and dual values of this reference agree to
+$\splitTvLastEnd$). Here averaging is a tool of the proof, and in
+practice one often keeps the last iterate. The reference solution $\xs$ of
+this figure was computed by a third method (accelerated projected gradient on
+the dual problem); the primal and dual values of this reference agree to
 $10^{-8}$.
 
 \begin{example*}[Total-variation denoising: the values of the solution]
 \pagelabel{splitting:ex:tv-levels}
-In \cref{splitting:ex:tv}, let $(\xs,y_\star)$ be a saddle
-point. By \cref{splitting:lem:saddle-function}(ii),
-$-D\tp y_\star\in\subd f(\xs)=\{\xs-a\}$, that is,
-$a-\xs=D\tp y_\star$; and $y_\star\in\subd h(D\xs)$, where
-$h=\lambda\norm\cdot_1$, so that, by \cref{subgradients:ex:l1} and
-\cref{subgradients:prop:scaling}, $[y_\star]_i=\lambda$ at a jump up
-($[D\xs]_i>0$) and $[y_\star]_i=-\lambda$ at a jump down
-($[D\xs]_i<0$). With the
-convention $[y_\star]_0=[y_\star]_n=0$, the coordinate $i$ of
-$D\tp y_\star$ is $[y_\star]_{i-1}-[y_\star]_i$. Consider a piece
-$i=j+1,\dots,l$ on which $\xs$ has the constant value $v$, between two
-jumps, or between a jump and an end of the signal. Adding the
-coordinates $j+1,\dots,l$ of $a-\xs=D\tp y_\star$, the sum on the
-right telescopes:
-\[
-  \sum_{i=j+1}^{l}[a]_i-(l-j)\,v=[y_\star]_j-[y_\star]_l,
-  \qquad\text{that is,}\qquad
-  v=\frac1{l-j}\sum_{i=j+1}^{l}[a]_i
-  -\frac{[y_\star]_j-[y_\star]_l}{l-j} .
-\]
-The value on a piece is the mean of the noisy samples of the piece,
-moved by $\frac{[y_\star]_j-[y_\star]_l}{l-j}$. In
-\cref{splitting:fig:tv}, the
-jumps are at $i=25$ (up), $55$ and $75$ (down), so
-$[y_\star]_{25}=4$ and $[y_\star]_{55}=[y_\star]_{75}=-4$, and (all
-numbers rounded):
+By the proposition ``The values of a total-variation solution''
+(p.~\pageref{splitting:prop:tv-levels}), on a piece between two jumps, or
+between a jump and an end of the signal, the solution is the mean of the noisy
+samples of the piece, moved by a number that depends only on $\lambda$, on the
+length of the piece and on the directions of the jumps at its two ends. In
+\cref{splitting:fig:tv}, the jumps are at $i=25$ (up), $55$ and $75$ (down),
+so $[y_\star]_{25}=4$ and $[y_\star]_{55}=[y_\star]_{75}=-4$, and (all numbers
+rounded):
 \begin{itemize}
   \item first piece ($25$ samples, mean $\splitTvMeanA$):
         $v=\splitTvMeanA-\frac{0-4}{25}=\splitTvMeanA+0.16
@@ -3762,8 +3989,9 @@ a formula, or a fast algorithm.
 (\cref{splitting:ex:consensus}), each machine minimizes its own loss
 plus a quadratic term, and only the copies of the parameters and
 their average are exchanged, never the data. Dual ascent has the same
-structure (\cref{splitting:rem:decomposition}) but needs strongly
-convex losses; ADMM does not. Averaging the parameters of models
+structure (\cref{splitting:rem:decomposition}), but
+\cref{splitting:thm:dual-ascent} asks for a strongly convex cost;
+\cref{splitting:thm:admm} does not. Averaging the parameters of models
 trained on separate data is also the basic step of federated
 learning.
 
@@ -3778,25 +4006,26 @@ and the projection on a simple set in the other.
 (\cref{splitting:ex:tv}) is the one-dimensional case of a standard
 model for images, where $D$ takes the differences between neighbouring
 pixels. With millions of pixels, a method that needs only products by
-$D$ and $D\tp$ is what makes the model usable; the primal--dual method
-was designed for these problems.
+$D$ and $D\tp$ makes the model practical; Chambolle and Pock presented the
+primal--dual method with such problems in imaging as applications.
 
 \textbf{Constraints during training.} The method of multipliers is
-the principled way to impose a constraint on a model: minimize the
+one way to impose a constraint on a model: minimize the
 loss plus a price times the violation plus a quadratic penalty, then
 raise the price in proportion to the violation
 (\cref{splitting:def:augmented}). With a fixed price and no update,
-this is the penalty method, which satisfies the constraint only
-approximately.
+this is the penalty method, which in general satisfies the constraint
+only approximately. (The theorems of this chapter cover a convex loss and
+a linear constraint.)
 
 \textbf{Saddle points.} Training a model against an adversary is the
 search for a saddle point. The example of the bilinear game
 (p.~\pageref{splitting:pit:extrapolation}) is the standard picture of
-what goes wrong with simultaneous or alternating gradient steps: the
-iterates rotate. The extrapolation of
-\eqref{splitting:eq:primal-dual} is the convex version of the
-corrections used there; for networks the function is not
-convex--concave and none of the theorems of this chapter applies.
+what can go wrong with alternating gradient steps: the
+iterates rotate around the saddle point. Corrections of the same kind as
+the extrapolation of \eqref{splitting:eq:primal-dual} are used there;
+for networks the function is in general not
+convex--concave, and then none of the theorems of this chapter applies.
 \end{mlthread}
 
 \begin{sources}
@@ -3850,7 +4079,8 @@ verification by the trace is ours.
         constraint $Ax=b$, the dual function is differentiable,
         $\nabla\varphi(\nu)=Ax(\nu)-b$, with a
         $\frac{\norm A^2}m$-Lipschitz gradient
-        (\cref{splitting:prop:dual-gradient}). Dual ascent with the
+        (\cref{splitting:prop:dual-gradient}). If $A\ne0$ and $\varphi$
+        has a maximizer $\nu_\star$, dual ascent with the
         step $\frac m{\norm A^2}$ satisfies
         $d_\star-\varphi(\nu_k)\le\frac{\norm A^2\norm{\nu_0
         -\nu_\star}^2}{2mk}$ and $\norm{x_{k+1}-\xs}^2\le\frac2m
@@ -3860,14 +4090,15 @@ verification by the trace is ours.
   \item The method of multipliers minimizes the augmented Lagrangian
         and moves the multiplier by $\rho$ times the residual. It is
         the proximal point method on the dual; if a Lagrange
-        multiplier exists, $p_\star-\varphi(\nu_k)\le
-        \frac{\norm{\nu_0-\nu_\star}^2}{2\rho k}$,
+        multiplier exists and each step has a minimizer,
+        $p_\star-\varphi(\nu_k)\le \frac{\norm{\nu_0-\nu_\star}^2}{2\rho k}$,
         $\norm{Ax_k-b}\le\frac{\norm{\nu_0-\nu_\star}}{\rho\sqrt k}$,
         $f(x_k)\to p_\star$ and $(\nu_k)$ converges
         (\cref{splitting:def:augmented,splitting:thm:multipliers}).
   \item ADMM minimizes the augmented Lagrangian of
         $f(x)+h(z)$, $Ax+Bz=c$, in $x$, then in $z$, then updates the
-        multiplier (\cref{splitting:def:admm}). If a saddle point
+        multiplier (\cref{splitting:def:admm}). If $f$ and $h$ are proper,
+        closed and convex, a saddle point
         exists and the steps have minimizers, the quantity
         $V_k=\frac1\rho\norm{\nu_k-\nu_\star}^2
         +\rho\norm{B(z_k-z_\star)}^2$ decreases, the residuals tend to
@@ -3880,13 +4111,13 @@ verification by the trace is ours.
         point when both vanish, and
         $F_{k+1}-p_\star\le\norm{\nu_{k+1}}\norm{r_{k+1}}
         +\norm{s_{k+1}}\norm{x_{k+1}-\xs}$
-        (\cref{splitting:prop:admm-stopping}). Dual ascent stops when
+        (\cref{splitting:prop:admm-stopping}). Dual ascent is stopped when
         the residual $r_{k+1}=Ax_{k+1}-b$ is small, since
         $f(x_{k+1})-p_\star\le\norm{\nu_k}\norm{r_{k+1}}$
-        (p.~\pageref{splitting:ex:stop-dual}); the primal--dual method,
+        (p.~\pageref{splitting:prop:stop-dual}); the primal--dual method,
         when two residuals are small or when the duality gap
         $f(x)+h(Mx)+\cj f(-M\tp y)+\cj h(y)$ is
-        (p.~\pageref{splitting:ex:stop-pd}).
+        (p.~\pageref{splitting:prop:pd-residuals}).
   \item With three blocks, the same scheme can diverge
         (p.~\pageref{splitting:pit:three-blocks}).
   \item The primal--dual method for $f(x)+h(Mx)$ uses
@@ -3922,8 +4153,8 @@ On $\R^2$, minimize $\frac12\norm x^2$ subject to $[x]_1+[x]_2=2$.
         $\nu_0$. Give $\nu_\star$, $\xs$, $p_\star$ and $d_\star$.
   \item For a general step $\eta>0$, express $\nu_{k+1}-\nu_\star$
         with $\nu_k-\nu_\star$. For which $\eta$ does the method
-        converge? Compare the largest such step with
-        $\frac m{\norm A^2}$.
+        converge from every $\nu_0$? Compare the upper limit of these
+        steps with $\frac m{\norm A^2}$.
 \end{enumerate}
 \end{exercise}
 
@@ -3939,7 +4170,9 @@ for $x<0$, and consider the constraint $x=0$ ($A=1$, $b=0$).
         +\frac1{32\nu^4}$, and that $\varphi(\nu)<0$ for every
         $\nu\in\R$. Deduce that $d_\star=p_\star$ and that $\varphi$
         has no maximizer.
-  \item Which hypothesis of \cref{splitting:rem:dual-solution} fails?
+  \item Which hypothesis of the proposition ``A feasible point in the
+        relative interior'' (p.~\pageref{splitting:prop:dual-solution},
+        \cref{splitting:rem:dual-solution}) fails?
   \item Let $(\nu_k)$, $(x_k)$ be computed by dual ascent with a step
         $\eta>0$. Show that $x(\nu)>0$ for every $\nu$, that $(\nu_k)$
         is increasing and tends to $+\infty$, and that

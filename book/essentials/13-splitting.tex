@@ -4,9 +4,9 @@
 easy one by one is minimized without ever minimizing the sum: each function
 has its own copy of the variable, a linear constraint asks the copies to agree,
 and a vector of prices enforces the agreement. Dual ascent moves the prices
-along the residual of the constraint and needs a strongly convex cost; the
-augmented Lagrangian does not; ADMM keeps the two functions apart; the
-primal--dual method needs no linear system.}
+along the residual of the constraint, with a proof for a strongly convex cost;
+the method of multipliers needs no strong convexity; ADMM keeps the two
+functions apart; the primal--dual method needs no linear system.}
 
 In this chapter $\norm A$ is the operator norm of a matrix $A$, that is,
 $\norm A^2$ is the largest eigenvalue of $A\tp A$; the coordinate $i$ of $x$ is
@@ -114,7 +114,7 @@ $r_{k+1}=Ax_{k+1}-b$, which tends to $0$, is small, since
 $-\norm{\nu_\star}\norm{r_{k+1}}\le f(x_{k+1})-p_\star\le
 \norm{\nu_k}\norm{r_{k+1}}$ and
 $\norm{x_{k+1}-\xs}^2\le\frac2m\norm{\nu_0-\nu_\star}\norm{r_{k+1}}$
-(p.~\pageref*{book-splitting:ex:stop-dual} of the book).
+(p.~\pageref*{book-splitting:prop:stop-dual} of the book).
 \end{essmethod}
 
 \bookroom{17\baselineskip}
@@ -211,7 +211,7 @@ $\gamma=\frac1\rho$ (\bk{splitting:rem:scaled}):
 minimization with $f$ alone and one with $h$ alone. \emph{Guarantee:} if the
 minimizers of the two steps and a saddle point of the Lagrangian exist, the
 residuals tend to $0$ and the values to $p_\star$ for every $\rho>0$ (next box);
-the speed depends strongly on $\rho$. \emph{Stopping test:}
+the speed can depend strongly on $\rho$. \emph{Stopping test:}
 $\norm{r_{k+1}}\le\eps_1$ and $\norm{s_{k+1}}\le\eps_2$, with the dual residual
 $s_{k+1}=\rho A\tp B(z_{k+1}-z_k)$; both are needed.
 \innumbers{$\frac12(x-3)^2+\frac12(z+1)^2$ subject to $x=z$, $\rho=1$, $z_0=-1$,
@@ -273,8 +273,8 @@ residuals $r_{k+1}=Ax_{k+1}+Bz_{k+1}-c$ and $s_{k+1}=\rho A\tp B(z_{k+1}-z_k)$.
   \item If moreover a Lagrange multiplier $\nu_\star$ exists,
         $f(x_{k+1})+h(z_{k+1})-p_\star\ge-\norm{\nu_\star}\norm{r_{k+1}}$.
 \end{tight}
-The duality gap cannot be used directly: the points are not feasible, and ADMM
-never computes a value of the dual function. If a number $R$ with
+The duality gap cannot be used directly: in general the points are not feasible,
+and ADMM does not compute a value of the dual function. If a number $R$ with
 $\norm{x_{k+1}-\xs}\le R$ is known and the method stops with
 $\norm{r_{k+1}}\le\eps_1$ and $\norm{s_{k+1}}\le\eps_2$, the value is above
 $p_\star$ by at most the known number $\norm{\nu_{k+1}}\eps_1+R\eps_2$.
@@ -336,8 +336,8 @@ problem is ``minimize $f(x)+h(Mx)$'' (\bk{splitting:def:primal-dual}).
 \emph{Output:} $x_k$, or the average $X_k=\frac1k\sum_{j=1}^kx_j$, for which the
 rate is proved. \emph{Cost per step:} two proximal operators, one product by
 $M$, one by $M\tp$; no linear system. \emph{Guarantee:} the next box.
-\emph{Stopping test} (p.~\pageref*{book-splitting:ex:stop-pd} of the book):
-$g_{k+1}=\frac1\tau(x_k-x_{k+1})$ and
+\emph{Stopping test} (p.~\pageref*{book-splitting:prop:pd-residuals} of the
+book): $g_{k+1}=\frac1\tau(x_k-x_{k+1})$ and
 $e_{k+1}=\frac1\sigma(y_k-y_{k+1})+M(\bar x_k-x_{k+1})$ are small; if both
 vanish, $(x_{k+1},y_{k+1})$ is a saddle point. If $\cj f$ and $\cj h$ have
 formulas and the duality gap $f(x)+h(Mx)+\cj f(-M\tp y)+\cj h(y)$ is finite at
@@ -352,7 +352,8 @@ $\frac8{81}$.}
 method}{splitting:thm:primal-dual}
 Let $f,h$ be proper, closed and convex, $\Phi$ the saddle function of
 $f(x)+h(Mx)$, and $X_k=\frac1k\sum_{j=1}^kx_j$, $Y_k=\frac1k\sum_{j=1}^ky_j$ the
-averages of the iterates of the primal--dual method.
+averages of the iterates of the primal--dual method with the steps
+$\tau,\sigma>0$.
 \begin{tight}
   \item If $\tau\sigma\norm M^2\le1$, then for every $k\ge1$ and every
         $(x,y)\in\dom f\times\dom\cj h$,
@@ -454,10 +455,9 @@ a
         $[z_{k+1}]_i=S_{\lambda/\rho}([x_{k+1}]_i+\frac1\rho[\nu_k]_i)$ with
         $S_\kappa(s)=\sign(s)\max\{\abs s-\kappa,0\}$,
         $\nu_{k+1}=\nu_k+\rho(x_{k+1}-z_{k+1})$. One factorization
-        (about $n^3$ multiplications), then about $n^2$ per iteration; FISTA
-        needs about $2Nn$. In the book ($N=30$, $n=60$), value errors after $20$
-        iterations:
-        $\splitLassoGapSmall$, $\splitLassoGapMid$,
+        (about $Nn^2+n^3$ multiplications), then about $n^2$ per iteration;
+        FISTA needs about $2Nn$. In the book ($N=30$, $n=60$), value errors
+        after $20$ iterations: $\splitLassoGapSmall$, $\splitLassoGapMid$,
         $\splitLassoGapLarge$ for $\rho=0.1$, $1$, $10$.
   \item \emph{Consensus} (\bk{splitting:ex:consensus}), $\sum_{i=1}^Nf_i(x)$
   with
