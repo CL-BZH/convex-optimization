@@ -62,8 +62,9 @@ Further sources, used for single topics, are listed in
 Results of the other books are cited by number and not proved again:
 `\acml{Theorem~11.9}`, `\linalg`, `\realan`, `\topo`, `\measure`,
 `\funcan`, `\diffgeo`, `\proba`. An unnumbered item of another book is
-cited by its title and chapter, never by a page. Every result used is
-listed in Appendix A with its statement.
+cited by its title and chapter, never by a page. Every result used in
+the book or in the solutions volume, even if only there, is listed in
+Appendix A with its statement.
 
 ## Environments
 
@@ -97,8 +98,8 @@ the pitfall ``Measurability'' (p.~\pageref{generalisation:pit:measurability})
 
 In the solutions and in the Essentials the same label is read through
 `xr`: `(p.~\pageref*{book-generalisation:pit:measurability} of the book)`.
-Worked examples with numbers are `example` or `example*` boxes, not
-`intuition` boxes or run-in paragraphs.
+Worked examples with numbers are `example` boxes, not `intuition` boxes
+or run-in paragraphs.
 
 An Essentials box that summarizes a section of the book carries the
 label of the section (`prefix:sec:name`); its corner then reads
@@ -142,10 +143,19 @@ left margin and the right one to the right margin
   iteration, `\eta` a step size.
 - Multipliers are `\lambda` (inequalities, `\lambda\ge0`) and `\nu`
   (equalities); the numbers of constraints are `p` and `q`. `\mu` is a
-  measure or a barrier parameter, never a constant of `f`.
+  measure, never a constant of `f`; the parameter of a barrier is
+  `\theta`.
 - Spelling: -ize (minimize, regularize), British otherwise (neighbourhood,
   behaviour, colour, centre; analyse).
 - `\log` is the natural logarithm; expectations are written `\E[X]`.
+- *Increasing* and *decreasing* are strict; otherwise *non-decreasing*,
+  *non-increasing* (Chapter 3, paragraph "Increasing and
+  non-decreasing").
+- The empty set is `\varnothing`. Integers of five digits or more have a
+  thin space: `10\,000`; the scripts write it into their macros.
+- The front matter has a list of notation (`book/frontmatter/notation.tex`):
+  a sign used in more than one chapter is entered there with the place of
+  its definition.
 - Primes are derivatives only; a second point is y or `\tilde x`.
 
 ## Proofs and figures
