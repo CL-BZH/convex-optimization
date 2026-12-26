@@ -7,11 +7,13 @@
 A closed convex function can be described in two ways: by its values
 $f(x)$, or by the affine functions that lie below its graph. The
 \emph{conjugate} $\cj f$ is the second description made into a function:
-to a slope $g$ it assigns the position of the highest affine function of
-slope $g$ below $f$. Passing from $f$ to $\cj f$ exchanges objects that
+to a slope $g$ it assigns the number that fixes the height of the highest
+affine function of slope $g$ below $f$. Passing from
+$f$ to $\cj f$ exchanges objects that
 look unrelated: a set and its support function, a norm and its dual
 norm, the entropy and the log-sum-exp function, addition and infimal
-convolution, strong convexity and smoothness, and, in Part~II, a
+convolution (the cheapest way of sharing a point between two functions),
+strong convexity and smoothness, and, in Part~II, a
 minimization problem and its dual. This chapter builds the dictionary.
 
 You will learn:
@@ -58,7 +60,11 @@ says $c\ge\inner gx-f(x)$ for every $x\in\dom f$, that is,
 $c\ge\sup_{x\in\dom f}\bigl(\inner gx-f(x)\bigr)$. So there is a
 smallest admissible $c$, the supremum on the right, unless this supremum
 is $+\infty$, in which case no affine function of slope $g$ lies below
-$f$. This smallest $c$, as a function of the slope, is the conjugate
+$f$. For example, for $f(x)=\frac12x^2$ on $\R$ and the slope $1$, the
+largest value of $x-\frac12x^2$ is $\frac12$, at $x=1$: the lines
+$x\mapsto x-c$ below the parabola are those with $c\ge\frac12$, and
+$x\mapsto x-\frac12$ is the highest of them. The smallest $c$, as a
+function of the slope, is the conjugate
 (\cref{conjugates:fig:conjugate}, left).
 
 \begin{definition}[Conjugate function]
@@ -230,8 +236,11 @@ $x\mapsto\inner gx-f(x)$.
 \end{example}
 
 The conjugate of $f$ is defined as a supremum of functions of $g$ that
-are affine. This alone gives $\cj f$ two properties that $f$ need not
-have.
+are affine, one for each point $x$ of $\dom f$. For $f(x)=\frac12x^2$ on
+$\R$, the points $x=0,1,2$ give the functions $g\mapsto0$,
+$g\mapsto g-\frac12$ and $g\mapsto2g-2$; all of them are below
+$\cj f(g)=\frac12g^2$, and they touch it at $g=0,1,2$. Being such a
+supremum gives $\cj f$ two properties that $f$ need not have.
 
 \begin{proposition}[A conjugate is closed and convex]
 \label{conjugates:prop:closed-convex}
@@ -533,22 +542,6 @@ $y\in\dom f_2$; therefore, by \cref{conjugates:lem:sup-sum}, the supremum
 over $(x,y)$ is $\cj{f_1}(g)+\cj{f_2}(u)$.
 \end{proof}
 
-\begin{pitfall}[The order is reversed, and $tf$ is not $f(t\,\cdot)$]
-\pagelabel{conjugates:pit:rules}
-Rule (vi) \emph{reverses} inequalities. If $f\le h$, every affine
-minorant of $f$ is also an affine minorant of $h$. So the larger function
-$h$ has more affine minorants: its conjugate has a larger domain,
-$\dom\cj f\subset\dom\cj h$, and smaller values, $\cj h\le\cj f$. For
-instance, for $f=0\le h=\abs\cdot$ on $\R$, $\cj f=\chf{\{0\}}$ and
-$\cj h=\chf{[-1,1]}\le\cj f$. Rules (iv) and (v) are different: for
-$f(x)=\frac12\norm x^2$ and $t>0$, the function $tf$ has conjugate
-$t\cdot\frac12\norm{g/t}^2=\frac1{2t}\norm g^2$ by (iv), while
-$x\mapsto f(tx)=\frac{t^2}2\norm x^2$ has conjugate
-$\frac12\norm{g/t}^2=\frac1{2t^2}\norm g^2$ by (v). The two agree with
-each other: $f(tx)=t^2f(x)$, and (iv) with the factor $t^2$ gives
-$t^2\cdot\frac12\norm{g/t^2}^2=\frac1{2t^2}\norm g^2$.
-\end{pitfall}
-
 \begin{example}[A shifted and scaled square]
 \label{conjugates:ex:shifted}
 Let $t>0$, $b\in\R^n$ and $h(x)=\frac1{2t}\norm{x-b}^2$. Start from
@@ -568,6 +561,61 @@ $x=b+tg=(3,1)$, where this concave function is largest; there,
 $\inner gx=3$ and $h(x)=\frac14\norm{(2,0)}^2=1$, so the value is
 $3-1=2$.
 \end{example}
+
+\bookroom{22\baselineskip}
+\begin{pitfall}[The order is reversed, and $tf$ is not $f(t\,\cdot)$]
+\pagelabel{conjugates:pit:rules}
+\emph{The order.} Rule (vi) \emph{reverses} inequalities: if $f\le h$,
+then $\cj h\le\cj f$. The picture shows why, for
+$f(x)=\frac12x^2\le h(x)=x^2$ and the slope $g=2$. A line below $f$ is
+also below $h$; so below $h$ a line of slope $2$ can be moved at least as
+high as below $f$, and a higher line $x\mapsto2x-c$ has a \emph{smaller}
+$c$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=9.4cm, height=5.6cm, xmin=-1.9, xmax=3.6, ymin=-2.9,
+    ymax=4.4, axis lines=middle, xlabel={$x$}, xtick={1,2},
+    ytick=\empty, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=81, clip=true]
+  \addplot[bookaccent, very thick, domain=-1.8:2.95] {0.5*x^2};
+  \addplot[bookexample, very thick, domain=-1.8:2.08] {x^2};
+  \addplot[bookaccent, thick, dashed, domain=-0.4:3.15] {2*x-2};
+  \addplot[bookexample, thick, dashed, domain=-0.9:2.65] {2*x-1};
+  \addplot[only marks, mark=*, mark size=1.6pt, black]
+    coordinates {(2,2) (1,1)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookexample]
+    coordinates {(0,-1)};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookaccent]
+    coordinates {(0,-2)};
+  \node[font=\scriptsize, bookexample, anchor=west] at
+    (axis cs:-1.55,2.75) {$h$};
+  \node[font=\scriptsize, bookaccent, anchor=north] at
+    (axis cs:-1.45,0.9) {$f$};
+  \node[font=\scriptsize, bookexample, anchor=south east] at
+    (axis cs:-0.04,-1.05) {$-\cj h(2)=-1$};
+  \node[font=\scriptsize, bookaccent, anchor=north west] at
+    (axis cs:0.04,-1.9) {$-\cj f(2)=-2$};
+  \node[font=\scriptsize, bookexample, anchor=east] at
+    (axis cs:-0.68,-2.2) {$2x-1$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at
+    (axis cs:0.55,-1.1) {$2x-2$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The highest line of slope $2$ is $x\mapsto2x-2$ below $f$ (blue) and
+$x\mapsto2x-1$ below $h$ (orange): $\cj f(2)=2$ and $\cj h(2)=1$. The
+larger function also has the larger domain of slopes,
+$\dom\cj f\subset\dom\cj h$: for $f=0\le h=\abs\cdot$ on $\R$,
+$\cj f=\chf{\{0\}}$ and $\cj h=\chf{[-1,1]}\le\cj f$.
+
+\emph{The factor $t$.} Rules (iv) and (v) are different: for
+$f(x)=\frac12\norm x^2$ and $t>0$, the function $tf$ has conjugate
+$t\cdot\frac12\norm{g/t}^2=\frac1{2t}\norm g^2$ by (iv), while
+$x\mapsto f(tx)=\frac{t^2}2\norm x^2$ has conjugate
+$\frac12\norm{g/t}^2=\frac1{2t^2}\norm g^2$ by (v). The two agree with
+each other: $f(tx)=t^2f(x)$, and (iv) with the factor $t^2$ gives
+$t^2\cdot\frac12\norm{g/t^2}^2=\frac1{2t^2}\norm g^2$.
+\end{pitfall}
 
 % =====================================================================
 \section{The biconjugate theorem}
@@ -823,6 +871,7 @@ $c=-\gamma/\omega$.
   \inner wx<\gamma\ \text{ for every }x\in\dom f,
   \qquad\text{and}\qquad\inner w{x_0}>\gamma .
 \]
+The first inequality fails at $x_0$, so $x_0\notin\dom f$, as announced.
 Since $f$ is proper and convex, $f$ has an affine minorant
 $a_0(x)=\inner{g_0}x-c_0$ (Step~4 of the proof of
 \cref{conjugates:prop:closed-convex}). For $t>0$
@@ -898,6 +947,12 @@ Conjugation is an involution on the set of proper closed convex
 functions: $f\mapsto\cj f$ maps this set to itself, and doing it twice
 gives back $f$. Outside this set, $f^{**}$ is what the affine minorants
 can see of $f$: the largest closed convex function below $f$.
+
+In practice, a pair computed once is read in both directions. For
+instance $f(x)=e^x$ is closed and convex; so, by
+\cref{conjugates:ex:first}(i), the conjugate of the function equal to
+$g\log g-g$ for $g\ge0$ and to $+\infty$ for $g<0$ is $e^x$, without any
+new computation.
 \end{intuition}
 
 \paragraph{What the affine minorant is for.}
@@ -930,6 +985,33 @@ dropped. In the first one $f$ is closed but not convex, and the
 biconjugate is computed from part (ii) of the theorem
 (\cref{conjugates:fig:biconjugate}); in the second one $f$ is convex but
 not closed.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5cm, xmin=-1.75, xmax=1.75, ymin=-0.3,
+    ymax=2.7, axis lines=middle, xlabel={$x$}, xtick={-1,1},
+    ytick={1,2}, yticklabels={,$2$}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=121, clip=true]
+  \addplot[bookaccent, thick, domain=-1.65:1.65] {(x^2-1)^2};
+  \addplot[bookexample, very thick, domain=-1.65:-1] {(x^2-1)^2};
+  \addplot[bookexample, very thick, domain=-1:1] {0};
+  \addplot[bookexample, very thick, domain=1:1.65] {(x^2-1)^2};
+  \addplot[only marks, mark=o, mark size=1.5pt, black]
+    table[x=x, y=fss] {figures/conjugates-biconjugate.dat};
+  \node[font=\scriptsize, anchor=south east] at (axis cs:-0.01,1.02) {$1$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:0.1,1.25)
+    {$f(x)=(x^2-1)^2$};
+  \node[font=\scriptsize, bookexample, anchor=south] at
+    (axis cs:0.2,0.1) {$f^{**}$};
+\end{axis}
+\end{tikzpicture}
+\caption{The double well $f(x)=(x^2-1)^2$ (blue) and its biconjugate
+$f^{**}$ (thick orange), which is $0$ on $[-1,1]$ and equal to $f$
+outside. The black circles are the values of $f^{**}$ computed
+numerically on a grid.}
+\label{conjugates:fig:biconjugate}
+\end{figure}
 
 \begin{example}[The biconjugate of a double well]
 \label{conjugates:ex:double-well}
@@ -974,33 +1056,6 @@ $f^{**}$ on a grid (script \texttt{tools/conjugates\_data.py}) agrees
 with $h$ to within $10^{-3}$ at the points marked in
 \cref{conjugates:fig:biconjugate}.
 \end{example}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=10cm, height=5cm, xmin=-1.75, xmax=1.75, ymin=-0.3,
-    ymax=2.7, axis lines=middle, xlabel={$x$}, xtick={-1,1},
-    ytick={1,2}, yticklabels={,$2$}, tick label style={font=\scriptsize},
-    label style={font=\small}, samples=121, clip=true]
-  \addplot[bookaccent, thick, domain=-1.65:1.65] {(x^2-1)^2};
-  \addplot[bookexample, very thick, domain=-1.65:-1] {(x^2-1)^2};
-  \addplot[bookexample, very thick, domain=-1:1] {0};
-  \addplot[bookexample, very thick, domain=1:1.65] {(x^2-1)^2};
-  \addplot[only marks, mark=o, mark size=1.5pt, black]
-    table[x=x, y=fss] {figures/conjugates-biconjugate.dat};
-  \node[font=\scriptsize, anchor=south east] at (axis cs:-0.01,1.02) {$1$};
-  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:0.1,1.25)
-    {$f(x)=(x^2-1)^2$};
-  \node[font=\scriptsize, bookexample, anchor=south] at
-    (axis cs:0.2,0.1) {$f^{**}$};
-\end{axis}
-\end{tikzpicture}
-\caption{The double well $f(x)=(x^2-1)^2$ (blue) and its biconjugate
-$f^{**}$ (thick orange), which is $0$ on $[-1,1]$ and equal to $f$
-outside. The black circles are the values of $f^{**}$ computed
-numerically on a grid.}
-\label{conjugates:fig:biconjugate}
-\end{figure}
 
 \begin{example*}[A convex function that is not closed]
 \pagelabel{conjugates:ex:not-closed}
@@ -1527,6 +1582,15 @@ By definition, $x\in C_\sigma$ means $\sigma(g)\ge\sigma(0)+\inner xg$
 for every $g$: the set $C_\sigma$ is the subdifferential
 $\subd\sigma(0)$.
 
+Part (iii) in $\R^2$, for $\sigma(g)=\max(g_1,g_2)$: four slopes are
+enough to find $C_\sigma$. The slopes $(1,1)$ and $(-1,-1)$ give
+$x_1+x_2\le1$ and $-x_1-x_2\le-1$, that is, $x_1+x_2=1$; the slopes
+$(-1,0)$ and $(0,-1)$ give $-x_1\le0$ and $-x_2\le0$. Conversely, if
+$x_1,x_2\ge0$ and $x_1+x_2=1$, then
+$g_1x_1+g_2x_2\le\max(g_1,g_2)$ for every $g$. So $C_\sigma$ is the
+segment from $(1,0)$ to $(0,1)$, the simplex $\simplex2$, and
+$\supf{\simplex2}=\sigma$ is \cref{conjugates:ex:support}(iv) again.
+
 Part (i) extends \cref{subgradients:lem:support} from compact convex
 sets to closed convex sets: a point $x$ with
 $\inner gx\le\supf C(g)$ for every $g$ belongs to $C$. For a set that is
@@ -1985,12 +2049,21 @@ $3+\frac12\log3\approx\conjColdBound$.
 nothing about the conjugate of a sum $f+h$ of two functions of the same
 variable, although sums are everywhere: a loss plus a regularizer, a
 function plus the indicator of a constraint. The conjugate of $f+h$ is
-not $\cj f+\cj h$. To find what it is, start from the other side: which
-operation on $f$ and $h$ has $\cj f+\cj h$ as its conjugate? An affine
-function of slope $g$ below $f$ and one of the same slope below $h$ add
-up to an affine function of slope $g$ below every function
-$x\mapsto f(y)+h(x-y)$\,---\,and so below their infimum over all the
-ways $y+(x-y)$ of splitting $x$ in two.
+not $\cj f+\cj h$: for $f(x)=h(x)=\frac12x^2$ on $\R$, the conjugate of
+$f+h=x^2$ is $\frac14g^2$, while $\cj f+\cj h=g^2$. To find the
+conjugate of $f+h$, start from the other side: which
+operation on $f$ and $h$ has $\cj f+\cj h$ as its conjugate? Take one
+affine minorant of $f$ and one of $h$, with the same slope $g$:
+$\inner gy-c_1\le f(y)$ and $\inner gz-c_2\le h(z)$ for all $y,z$.
+Adding the two inequalities with $z=x-y$ gives
+\[
+  \inner gx-(c_1+c_2)\le f(y)+h(x-y)\qquad\text{for all }x,y .
+\]
+The left side does not depend on $y$; so $x\mapsto\inner gx-(c_1+c_2)$
+lies below the infimum of the right side over all the ways $y+(x-y)$ of
+splitting $x$ in two. The slopes have not changed and the numbers
+$c_1,c_2$ have been added, as in $\cj f+\cj h$: this infimum is the
+operation we want.
 
 \begin{definition}[Infimal convolution]
 \label{conjugates:def:infconv}
@@ -2171,7 +2244,8 @@ not in $\dom(f\infconv h)$ and $0<t<1$, the right side of the convexity
 inequality is $+\infty$ and there is nothing to prove.
 \end{proof}
 
-For the two costs $f(y)=\frac12y^2$ and $h(z)=z^2$ of the last example,
+For the two costs $f(y)=\frac12y^2$ and $h(z)=z^2$ of
+\cref{conjugates:fig:sharing},
 \cref{conjugates:ex:quadratic} with $Q=1$ and $Q=2$ gives
 $\cj f(g)=\frac12g^2$ and $\cj h(g)=\frac14g^2$, and with $Q=\frac23$ it
 gives $\cj{(f\infconv h)}(g)=\frac12\cdot\frac32g^2=\frac34g^2$ for
@@ -2242,54 +2316,8 @@ In each case a slope common to $\dom\cj f$ and $\dom\cj h$ is named, so
 \end{enumerate}
 \end{example}
 
-
 A fourth infimal convolution smooths the kink of the absolute value
 (\cref{conjugates:fig:huber}).
-
-\begin{example}[The Huber function]
-\label{conjugates:ex:huber}
-On $\R$ let $f(y)=\abs y$ and $h(z)=\frac12z^2$, and $M=f\infconv h$:
-$M(x)=\inf_y\bigl(\abs y+\frac12(x-y)^2\bigr)$. The slope $0$ is in
-$\dom\cj f=[-1,1]$ and in $\dom\cj h=\R$
-(\cref{conjugates:ex:first}), so \cref{conjugates:prop:infconv}
-applies. Completing the square on each half-line,
-\[
-  \abs y+\tfrac12(x-y)^2=
-  \begin{cases}
-  \tfrac12\bigl(y-(x-1)\bigr)^2+x-\tfrac12&\text{if }y\ge0,\\[2pt]
-  \tfrac12\bigl(y-(x+1)\bigr)^2-x-\tfrac12&\text{if }y\le0
-  \end{cases}
-\]
-(expand: $\frac12(y-x+1)^2=\frac12(y-x)^2+(y-x)+\frac12$, and
-$\frac12(y-x-1)^2=\frac12(y-x)^2-(y-x)+\frac12$).
-
-If $x>1$: on $y\ge0$ the minimum is at $y=x-1>0$, with value
-$x-\frac12$; on $y\le0$ the parabola has its vertex at
-$x+1>0$, so its minimum over $y\le0$ is at $y=0$, with value
-$\frac12x^2$; and $\frac12x^2-(x-\frac12)=\frac12(x-1)^2\ge0$.
-So $M(x)=x-\frac12$.
-
-If $\abs x\le1$: on $y\ge0$ the vertex $x-1\le0$ is not
-positive, so the minimum is at $y=0$; on $y\le0$ the vertex
-$x+1\ge0$ is not negative, so the minimum is again at $y=0$.
-So $M(x)=\frac12x^2$.
-
-If $x<-1$: by the symmetry $y\mapsto-y$, $x\mapsto-x$,
-$M(x)=-x-\frac12$.
-
-Hence $M(x)=\frac12x^2$ for $\abs x\le1$ and
-$M(x)=\abs x-\frac12$ for $\abs x\ge1$: a parabola continued by
-its tangents (\cref{conjugates:fig:huber}). This is the Huber
-function, which was written $H$ in \cref{functions:ex:huber} and $f$ in
-\cref{subgradients:ex:huber}; it was obtained there as
-$\max_{\abs\theta\le1}(\theta x-\frac12\theta^2)$, that is,
-as the conjugate of $\frac12\theta^2+\chf{[-1,1]}(\theta)$.
-For $x=3$ the
-minimum is at $y=2$ and $M(3)=2+\frac12=\frac52$. By
-\cref{conjugates:prop:infconv}(ii) and
-\cref{conjugates:ex:first},
-$\cj M(g)=\chf{[-1,1]}(g)+\frac12g^2$.
-\end{example}
 
 \begin{figure}[H]
 \centering
@@ -2323,6 +2351,53 @@ $M(3)=\frac52$.}
 \label{conjugates:fig:huber}
 \end{figure}
 
+\begin{example}[The Huber function]
+\label{conjugates:ex:huber}
+On $\R$ let $f(y)=\abs y$ and $h(z)=\frac12z^2$, and $M=f\infconv h$:
+$M(x)=\inf_y\bigl(\abs y+\frac12(x-y)^2\bigr)$. The slope $0$ is in
+$\dom\cj f=[-1,1]$ and in $\dom\cj h=\R$
+(\cref{conjugates:ex:first}), so \cref{conjugates:prop:infconv}
+applies. Completing the square on each half-line,
+\[
+  \abs y+\tfrac12(x-y)^2=
+  \begin{cases}
+  \tfrac12\bigl(y-(x-1)\bigr)^2+x-\tfrac12&\text{if }y\ge0,\\[2pt]
+  \tfrac12\bigl(y-(x+1)\bigr)^2-x-\tfrac12&\text{if }y\le0
+  \end{cases}
+\]
+(expand: $\frac12(y-x+1)^2=\frac12(y-x)^2+(y-x)+\frac12$, and
+$\frac12(y-x-1)^2=\frac12(y-x)^2-(y-x)+\frac12$).
+
+If $x>1$: on $y\ge0$ the minimum is at $y=x-1>0$, with value
+$x-\frac12$; on $y\le0$ the parabola has its vertex at
+$x+1>0$, so its minimum over $y\le0$ is at $y=0$, with value
+$\frac12x^2$; and $\frac12x^2-(x-\frac12)=\frac12(x-1)^2\ge0$.
+So $M(x)=x-\frac12$.
+
+If $\abs x\le1$: on $y\ge0$ the vertex $x-1\le0$ is not
+positive, so the minimum is at $y=0$; on $y\le0$ the vertex
+$x+1\ge0$ is not negative, so the minimum is again at $y=0$.
+So $M(x)=\frac12x^2$.
+
+If $x<-1$: replacing $y$ by $-y$ in the infimum,
+$M(x)=\inf_y\bigl(\abs{-y}+\frac12(x+y)^2\bigr)
+=\inf_y\bigl(\abs y+\frac12(-x-y)^2\bigr)=M(-x)$, and $-x>1$; so
+$M(x)=M(-x)=-x-\frac12$.
+
+Hence $M(x)=\frac12x^2$ for $\abs x\le1$ and
+$M(x)=\abs x-\frac12$ for $\abs x\ge1$: a parabola continued by
+its tangents (\cref{conjugates:fig:huber}). This is the Huber
+function, which was written $H$ in \cref{functions:ex:huber} and $f$ in
+\cref{subgradients:ex:huber}; it was obtained there as
+$\max_{\abs\theta\le1}(\theta x-\frac12\theta^2)$, that is,
+as the conjugate of $\frac12\theta^2+\chf{[-1,1]}(\theta)$.
+For $x=3$ the
+minimum is at $y=2$ and $M(3)=2+\frac12=\frac52$. By
+\cref{conjugates:prop:infconv}(ii) and
+\cref{conjugates:ex:first},
+$\cj M(g)=\chf{[-1,1]}(g)+\frac12g^2$.
+\end{example}
+
 \begin{pitfall}[An infimal convolution need not be exact, nor closed]
 \pagelabel{conjugates:pit:infconv}
 \emph{Not exact.} On $\R$ let $f(y)=e^y$ and $h\equiv0$. Then
@@ -2332,12 +2407,16 @@ $\cj f+\cj h=\chf{\{0\}}$, which is indeed the conjugate of the zero
 function.)
 
 \emph{Not closed.} On $\R^2$ let
-$C=\{x:x_1>0,\ x_2\ge1/x_1\}$ and $D=\{x:x_1\le0,\ x_2=0\}$, two closed
-convex sets. Their sum is the open half-plane $\{x:x_2>0\}$: a sum
+$C=\{x:x_1>0,\ x_2\ge1/x_1\}$, the set above the hyperbola of
+\cref{sets:fig:closure-image}, and $D=\{x:x_1\le0,\ x_2=0\}$, two closed
+convex sets (for $C$, see p.~\pageref{sets:pit:closure-image}).
+Their sum is the open half-plane $\{x:x_2>0\}$: a sum
 $(y_1+z_1,x_2)$ with $y_1>0$, $x_2\ge\frac1{y_1}$, $z_1\le0$ has
 $x_2>0$, and
 conversely a point $(x_1,x_2)$ with $x_2>0$ is such a sum with
-$y_1=\max(\frac1{x_2},x_1)$ and $z_1=x_1-y_1\le0$. So
+$y_1=\max(\frac1{x_2},x_1)$ and $z_1=x_1-y_1$: since
+$y_1\ge\frac1{x_2}>0$, $\frac1{y_1}\le x_2$, and since $y_1\ge x_1$,
+$z_1\le0$. So
 $\chf C\infconv\chf D=\chf{C+D}$ is not a closed function, although
 $\chf C$ and $\chf D$ are closed.
 \end{pitfall}
@@ -2353,9 +2432,10 @@ gives $\cj{(\cj f\infconv\cj h)}=f+h$. Conjugating both sides,
 \]
 Now $\cj f\infconv\cj h$ is convex
 (\cref{conjugates:prop:infconv}(iii)); if it is also closed, it is equal
-to its biconjugate, and $\cj{(f+h)}=\cj f\infconv\cj h$. But the pitfall
-above shows that an infimal convolution can fail to be closed. With its
-two sets $C$ and $D$, take $f=\supf C$ and $h=\supf D$, so that
+to its biconjugate, and $\cj{(f+h)}=\cj f\infconv\cj h$. But an
+infimal convolution can fail to be closed: with the two sets $C$ and $D$
+of the pitfall ``An infimal convolution need not be exact, nor closed''
+(p.~\pageref{conjugates:pit:infconv}), take $f=\supf C$ and $h=\supf D$, so that
 $\cj f=\chf C$ and $\cj h=\chf D$ (\cref{conjugates:thm:support}(i)):
 then $\cj f\infconv\cj h=\chf{C+D}$ is the indicator function of the
 open half-plane $\{x:x_2>0\}$, while $\cj{(f+h)}$, its biconjugate, is
@@ -2442,7 +2522,10 @@ linear map $x\mapsto-x$, hence convex. Therefore, by
 $\ri D=\ri\dom h+\ri(-\dom f)=\ri\dom h-\ri\dom f$. If
 $\bar x\in\ri\dom f\cap\ri\dom h$, then $0=\bar x-\bar x\in\ri D$.
 
-\emph{Step 5: $v(z)>-\infty$ for every $z$.} For $z\notin D$,
+\emph{Step 5: $v(z)>-\infty$ for every $z$.} The idea: $0$ lies strictly
+between a point $z_1$ of $D$ and another point $z_2$ of $D$; by
+convexity, values tending to $-\infty$ at $z_1$ would pull the value at
+$0$ down to $-\infty$, but $v(0)=-r$ is a real number. For $z\notin D$,
 $v(z)=+\infty$. Let $z_1\in D$. Since $0\in\ri D$, there is $\delta>0$
 such that every point of $\aff D$ of Euclidean norm less than $\delta$
 is in $D$
@@ -2519,6 +2602,14 @@ $6-2-2=2$. The function $f+h$ is the function of
 $\subd\cj{(f+h)}$ found there is the derivative of
 $\frac12(\max(\abs g-1,0))^2$: $g-1$ for $g>1$, $0$ on $[-1,1]$, $g+1$
 for $g<-1$.
+
+\emph{The function $v$ of the proof.} For $g=3$,
+$v(z)=\inf_x\bigl(\frac12x^2-3x+\abs{x+z}\bigr)$. Let $z>-2$. Near
+$x=2$ we have $x+z>0$, and the derivative in $x$ is $x-3+1$, which is
+$0$ at $x=2$; the function of $x$ is convex, so $x=2$ is a minimizer, and
+$v(z)=2-6+(2+z)=z-2$. So $v(0)=-2=-\cj{(f+h)}(3)$, the slope of $v$ at
+$0$ is $w=1$, and the slope built in Step~8 is $u=g-w=2$, as found
+directly.
 \end{example}
 
 \begin{example*}[Without the condition on the relative interiors: the
@@ -2545,21 +2636,16 @@ otherwise, and $(\cj f\infconv\cj h)(g)=0$ for every $g$.
 Hence $\cj{(f+h)}(g)=-1<0=(\cj f\infconv\cj h)(g)$.
 \end{example*}
 
-The convexity of $f$ and $h$ is needed too: take on $\R$ the double well
-$f(x)=(x^2-1)^2$ of \cref{conjugates:ex:double-well}, which is not
-convex, and $h=\chf{\{0\}}$. The relative interiors of the domains $\R$
-and $\{0\}$ meet at $0$. Since $f+h$ is $f(0)=1$ at $0$ and $+\infty$
-elsewhere, $\cj{(f+h)}(g)=-1$ for every $g$; but $\cj h=0$, so
-$(\cj f\infconv\cj h)(g)=\inf_u\cj f(u)=-\sup_u(-\cj f(u))
-=-f^{**}(0)=0$.
-
-In the example ``Without the condition on the relative interiors: the
-formula fails'' the function $h$ is not closed. For closed functions
-the formula can fail too: for the functions $\supf C$ and $\supf D$
-above, the domains $\{g:g_1\le0,\ g_2\le0\}$ and $\{g:g_1\ge0\}$ meet,
-but their relative interiors do not. And even when the formula holds the
-infimum may not be attained; this second counterexample is drawn in
-\cref{conjugates:fig:sum-counter}.
+In this example the function $h$ is not closed. For closed functions
+the formula can fail too: we saw it before \cref{conjugates:thm:sum} for
+$f=\supf C$ and $h=\supf D$. On $C$, each of $x_1,x_2$ can be
+as large as we wish while the other stays at most $1$, and
+$\inner gx\le0$ when $g_1,g_2\le0$; so
+$\dom\supf C=\{g:g_1\le0,\ g_2\le0\}$; and
+$\supf D(g)=\sup_{x_1\le0}g_1x_1$, so $\dom\supf D=\{g:g_1\ge0\}$. The two
+domains meet, but their relative interiors do not. And even when the
+formula holds, the infimum may not be attained: this is the next example,
+drawn in \cref{conjugates:fig:sum-counter}.
 
 \begin{example*}[Without the condition on the relative interiors: the
 infimum is not attained]
@@ -2639,6 +2725,15 @@ $\conjGapOne$ at $u=1$ and $\conjGapTen$ at $u=10$.}
 \label{conjugates:fig:sum-counter}
 \end{figure}
 
+The convexity of $f$ and $h$ is needed too, even when the relative
+interiors of the domains meet. Take on $\R$ the double well
+$f(x)=(x^2-1)^2$ of \cref{conjugates:ex:double-well}, which is not
+convex, and $h=\chf{\{0\}}$; the relative interiors of the domains $\R$
+and $\{0\}$ meet at $0$. Since $f+h$ is $f(0)=1$ at $0$ and $+\infty$
+elsewhere, $\cj{(f+h)}(g)=-1$ for every $g$; but $\cj h=0$, so
+$(\cj f\infconv\cj h)(g)=\inf_u\cj f(u)=-\sup_u(-\cj f(u))
+=-f^{**}(0)=0$.
+
 % =====================================================================
 \section{Strong convexity and smoothness}
 \label{conjugates:sec:strong-smooth}
@@ -2649,7 +2744,9 @@ $\abs x+\frac12x^2$ has a kink, yet its conjugate is differentiable; and
 the conjugate is flat on $[-1,1]$, although $f$ is curved everywhere.
 \Cref{conjugates:ex:quadratic} shows the same exchange in numbers: the
 quadratic form of $Q$ becomes that of $Q^{-1}$, so a large curvature of
-$f$ is a small curvature of $\cj f$. The general statement is that
+$f$ is a small curvature of $\cj f$ (on $\R$, $f(x)=2x^2$ has the second
+derivative $4$, and $\cj f(g)=\frac18g^2$ has the second derivative
+$\frac14$). The general statement is that
 \emph{a lower bound $m$ on the curvature of $f$ is an upper bound
 $\frac1m$ on the curvature of $\cj f$}. This exchange is the reason why
 algorithms
@@ -2706,7 +2803,9 @@ which is \eqref{conjugates:eq:strong}.
 
 \emph{Step 3: (ii) implies (i) in general.} Let $x,y\in\dom f$,
 $t\in[0,1]$ and $z=(1-t)x+ty$; the point $z$ may be on the relative
-boundary of $\dom f$, where $\subd f(z)$ can be empty. Fix
+boundary of $\dom f$, where $\subd f(z)$ can be empty. We move the three
+points a little towards a point $x_0$ of $\ri\dom f$, use Step~2 there,
+and let them come back. Fix
 $x_0\in\ri\dom f$ (\cref{sets:thm:ri-nonempty}), and for $s\in(0,1]$ put
 \[
   x_s=(1-s)x+sx_0,\qquad y_s=(1-s)y+sx_0,\qquad
@@ -2928,63 +3027,6 @@ $\frac1L$-strongly convex if and only if its conjugate $\phi$ is
 $L$-smooth.
 \end{proof}
 
-For the Euclidean norm, the Lipschitz bound of (i) was met in
-\cref{subgradients:exr:stability}: the minimizer $x(v)$ of
-$y\mapsto f(y)-\inner vy$ of that exercise is the maximizer of
-$y\mapsto\inner vy-f(y)$, that is, $x(v)=\nabla\cj f(v)$, and the
-exercise shows $\norm{x(v)-x(w)}\le\frac1m\norm{v-w}$.
-
-\begin{example*}[Strong convexity and smoothness: $f$ must be closed]
-\pagelabel{conjugates:ex:strong-not-closed}
-\emph{In \cref{conjugates:lem:strong} and in part (ii) of
-\cref{conjugates:thm:strong-smooth}.} On $\R^2$, with the Euclidean norm,
-let
-\[
-  f(x)=\tfrac12\norm x^2\ \text{ if }x_2>0,\qquad
-  f(x)=1\ \text{ if }x_2=0\text{ and }\abs{x_1}\le1,\qquad
-  f(x)=+\infty\ \text{ otherwise.}
-\]
-At every $x\in\dom f$, $f(x)\ge\frac12\norm x^2$, since
-$\frac12x_1^2\le\frac12<1$ when $x_2=0$. The function $f$ is not closed:
-the points $(0,\frac1k)$ tend to $(0,0)$ and
-$f(0,\frac1k)=\frac1{2k^2}\to0<1=f(0,0)$, so $f$ is not lower
-semicontinuous (\cref{functions:prop:closed}).
-
-The function $f$ is convex. Let $x,y\in\dom f$, $t\in(0,1)$ and
-$z=(1-t)x+ty$. If $z_2>0$, then
-$f(z)=\frac12\norm z^2\le(1-t)\frac12\norm x^2+t\frac12\norm y^2
-\le(1-t)f(x)+tf(y)$. If $z_2=0$, then $x_2=y_2=0$ and
-$\abs{z_1}\le1$, so $f(z)=1=(1-t)f(x)+tf(y)$.
-
-Statement (ii) of the lemma holds with $m=1$. At a point $x$ with
-$x_2>0$, $\subd f(x)=\{\nabla f(x)\}=\{x\}$
-(\cref{subgradients:prop:differentiable}), and for every $y\in\dom f$,
-$f(y)\ge\frac12\norm y^2=f(x)+\inner x{y-x}+\frac12\norm{y-x}^2$. At a
-point $x\in\dom f$ with $x_2=0$ there is no subgradient: a subgradient
-$g$ would give $\frac12(x_1^2+s^2)=f(x_1,s)\ge1+g_2s$ for every $s>0$,
-and $s\to0$ would give $\frac12x_1^2\ge1$, which is false.
-
-But $f$ is not $m$-strongly convex, for any $m>0$: $f=1$ on the whole
-segment from $x=(-1,0)$ to $y=(1,0)$, while \eqref{conjugates:eq:strong}
-with $t=\frac12$ would give $1\le1-\frac m8\cdot4$.
-
-The conjugate does not see this defect. Let $h(x)=\frac12\norm x^2$ if
-$x_2\ge0$ and $h(x)=+\infty$ if $x_2<0$. The function $h$ is closed, and
-$1$-strongly convex because $h-\frac12\norm\cdot^2$ is the indicator
-function of a half-plane (\cref{functions:prop:strong}). Since $h\le f$,
-$\cj f\le\cj h$. Conversely, for $x_2\ge0$,
-$\inner gx-h(x)$ is the limit as $s\to0^+$ of the numbers
-$g_1x_1+g_2(x_2+s)-f(x_1,x_2+s)\le\cj f(g)$; so $\cj h\le\cj f$. Hence
-$\cj f=\cj h$, which is $1$-smooth by
-\cref{conjugates:thm:strong-smooth}(iii) applied to $h$, although $f$ is
-not strongly convex.
-
-\emph{In part (i).} On $\R$ let $f(x)=\frac12x^2$ for $0<x\le1$ and
-$f(x)=+\infty$ elsewhere: $f$ is $1$-strongly convex and not closed. For
-$g=0$, $\cj f(0)=\sup_{0<x\le1}(-\frac12x^2)=0$, and no $x$ attains this
-supremum: there is no maximizer to be the gradient of $\cj f$ at $0$.
-\end{example*}
-
 \begin{intuition}
 The maximizer $x_g$ of $\inner gx-f(x)$ is where the graph of $f$ has
 the slope $g$. If $f$ is strongly curved, a small change of the slope
@@ -2993,6 +3035,64 @@ That displacement is exactly the change of $\nabla\cj f$. A kink of $f$
 does no harm: there the slope changes without the point moving, which
 makes $\nabla\cj f$ constant, not discontinuous.
 \end{intuition}
+
+For the Euclidean norm, the Lipschitz bound of (i) was met in
+\cref{subgradients:exr:stability}: the minimizer $x(v)$ of
+$y\mapsto f(y)-\inner vy$ of that exercise is the maximizer of
+$y\mapsto\inner vy-f(y)$, that is, $x(v)=\nabla\cj f(v)$, and the
+exercise shows $\norm{x(v)-x(w)}\le\frac1m\norm{v-w}$.
+
+\Cref{conjugates:fig:strong-smooth} shows the two bounds of the proof on
+the function $f(y)=\abs y+\frac12y^2$, whose conjugate is
+$\cj f(u)=\frac12(\max(\abs u-1,0))^2$ (\cref{conjugates:ex:sum}): a
+parabola below $f$ and a parabola above $\cj f$.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=4.8cm, xmin=-2.3, xmax=2.3, ymin=-0.5,
+    ymax=3.6, axis lines=middle, xlabel={$y$}, xtick={-2,-1,1,2},
+    ytick={1,2}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=121]
+  \addplot[bookaccent, very thick, domain=-1.85:1.85]
+    {abs(x)+0.5*x^2};
+  \addplot[bookexample, thick, dashed, domain=-2.3:2.15]
+    {0.5*x+0.5*x^2};
+  \addplot[only marks, mark=*, mark size=1.6pt, black]
+    coordinates {(0,0)};
+  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:-1.2,3.3)
+    {$f$};
+  \node[font=\scriptsize, bookexample, anchor=north west, align=left] at
+    (axis cs:0.12,3.55) {lower\\parabola};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=4.8cm, xmin=-3.3, xmax=3.3, ymin=-0.5,
+    ymax=3.6, axis lines=middle, xlabel={$u$}, xtick={-3,-1,1,3},
+    ytick={1,2}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=121]
+  \addplot[bookaccent, very thick, domain=-3.3:3.3]
+    {0.5*(max(abs(x)-1,0))^2};
+  \addplot[bookexample, thick, dashed, domain=-2.15:3.15]
+    {0.5*(x-0.5)^2};
+  \addplot[only marks, mark=*, mark size=1.6pt, black]
+    coordinates {(0.5,0)};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:-3.2,3.3)
+    {$\cj f$};
+  \node[font=\scriptsize, bookexample, anchor=west] at
+    (axis cs:0.15,3.3) {upper parabola};
+\end{axis}
+\end{tikzpicture}
+\caption{\Cref{conjugates:ex:strong-smooth}(iii), with $m=1$. Left:
+$f(y)=\abs y+\frac12y^2$ (blue) lies above the dashed orange parabola
+$y\mapsto f(0)+gy+\frac12y^2$ with $g=\frac12\in\subd f(0)$, by
+\eqref{conjugates:eq:growth}; they touch at the kink (black dot). Right:
+$\cj f(u)=\frac12(\max(\abs u-1,0))^2$ (blue), which is flat on
+$[-1,1]$, lies below the dashed orange parabola
+$u\mapsto\cj f(g)+\frac12(u-g)^2$ with $g=\frac12$, by
+\eqref{conjugates:eq:descent}; they touch at $u=\frac12$ (black dot).}
+\label{conjugates:fig:strong-smooth}
+\end{figure}
 
 \begin{example}[Three checks of the theorem]
 \label{conjugates:ex:strong-smooth}
@@ -3031,53 +3131,6 @@ makes $\nabla\cj f$ constant, not discontinuous.
 \end{enumerate}
 \end{example}
 
-\begin{figure}[H]
-\noindent
-\begin{tikzpicture}
-\begin{axis}[width=7.4cm, height=5.6cm, xmin=-2.3, xmax=2.3, ymin=-0.5,
-    ymax=3.6, axis lines=middle, xlabel={$y$}, xtick={-2,-1,1,2},
-    ytick={1,2}, tick label style={font=\scriptsize},
-    label style={font=\small}, samples=121]
-  \addplot[bookaccent, very thick, domain=-1.85:1.85]
-    {abs(x)+0.5*x^2};
-  \addplot[bookexample, thick, dashed, domain=-2.3:2.15]
-    {0.5*x+0.5*x^2};
-  \addplot[only marks, mark=*, mark size=1.6pt, black]
-    coordinates {(0,0)};
-  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:-1.2,3.3)
-    {$f$};
-  \node[font=\scriptsize, bookexample, anchor=north west, align=left] at
-    (axis cs:0.12,3.55) {lower\\parabola};
-\end{axis}
-\end{tikzpicture}\hfill
-\begin{tikzpicture}
-\begin{axis}[width=7.4cm, height=5.6cm, xmin=-3.3, xmax=3.3, ymin=-0.5,
-    ymax=3.6, axis lines=middle, xlabel={$u$}, xtick={-3,-1,1,3},
-    ytick={1,2}, tick label style={font=\scriptsize},
-    label style={font=\small}, samples=121]
-  \addplot[bookaccent, very thick, domain=-3.3:3.3]
-    {0.5*(max(abs(x)-1,0))^2};
-  \addplot[bookexample, thick, dashed, domain=-2.15:3.15]
-    {0.5*(x-0.5)^2};
-  \addplot[only marks, mark=*, mark size=1.6pt, black]
-    coordinates {(0.5,0)};
-  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:-3.2,3.3)
-    {$\cj f$};
-  \node[font=\scriptsize, bookexample, anchor=west] at
-    (axis cs:0.15,3.3) {upper parabola};
-\end{axis}
-\end{tikzpicture}
-\caption{\Cref{conjugates:ex:strong-smooth}(iii), with $m=1$. Left:
-$f(y)=\abs y+\frac12y^2$ (blue) lies above the dashed orange parabola
-$y\mapsto f(0)+gy+\frac12y^2$ with $g=\frac12\in\subd f(0)$, by
-\eqref{conjugates:eq:growth}; they touch at the kink (black dot). Right:
-$\cj f(u)=\frac12(\max(\abs u-1,0))^2$ (blue), which is flat on
-$[-1,1]$, lies below the dashed orange parabola
-$u\mapsto\cj f(g)+\frac12(u-g)^2$ with $g=\frac12$, by
-\eqref{conjugates:eq:descent}; they touch at $u=\frac12$ (black dot).}
-\label{conjugates:fig:strong-smooth}
-\end{figure}
-
 \begin{example*}[Strictly convex is not enough]
 \pagelabel{conjugates:ex:quartic}
 Let $f(x)=\frac14x^4$ on $\R$, which is strictly convex. By
@@ -3094,6 +3147,129 @@ for $g=10^{-3}$ the ratio is $\conjQuarticRatio$. Therefore, by
 for any $m>0$: the curvature $f''(x)=3x^2$ vanishes at $0$. And without
 strict convexity $\cj f$ may fail to be finite or differentiable: for
 $f(x)=\abs x$, $\cj f=\chf{[-1,1]}$.
+\end{example*}
+
+\begin{example*}[Part (i) of the theorem: $f$ must be closed]
+On $\R$ let $f(x)=\frac12x^2$ for $0<x\le1$ and $f(x)=+\infty$ elsewhere:
+$f$ is $1$-strongly convex and not closed. For $g=0$,
+$\cj f(0)=\sup_{0<x\le1}(-\frac12x^2)=0$, and no $x$ attains this
+supremum: there is no maximizer to be the gradient of $\cj f$ at $0$.
+\end{example*}
+
+\bookroom{16\baselineskip}
+Part (ii) of \cref{conjugates:thm:strong-smooth} and
+\cref{conjugates:lem:strong} also need a closed function. The idea of the
+counterexample: raise the values of a strongly convex function on
+the edge of its domain, where neither the subgradients nor
+the conjugate see the change. On $\R$ this does no harm: the edge is
+at most two end points, and a larger value at an end point keeps
+\eqref{conjugates:eq:strong} true. In $\R^2$ the edge can contain a
+segment, and there the new values can be constant
+(\cref{conjugates:fig:strong-not-closed}).
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[x=1.45cm,y=1.05cm]
+  \fill[bookaccent!12] (-2.1,0) rectangle (2.1,1.9);
+  \draw[->] (-2.3,0) -- (2.45,0) node[right, font=\scriptsize] {$x_1$};
+  \draw[->] (0,-0.35) -- (0,2.2) node[right, font=\scriptsize] {$x_2$};
+  \draw[bookpitfall, line width=2pt] (-1,0) -- (1,0);
+  \fill[bookpitfall] (-1,0) circle (1.8pt) (1,0) circle (1.8pt);
+  \node[font=\scriptsize, below] at (-1,-0.05) {$-1$};
+  \node[font=\scriptsize, below] at (1,-0.05) {$1$};
+  \node[font=\scriptsize, bookpitfall, anchor=south west] at (0.3,0.04)
+    {$f=1$};
+  \node[font=\scriptsize, bookaccent] at (1.15,1.25)
+    {$f(x)=\frac12\norm x^2$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=4cm, xmin=-1.8, xmax=1.9, ymin=-0.2,
+    ymax=1.6, axis lines=middle, xlabel={$x_1$}, xtick={-1,1},
+    ytick={0.5}, yticklabels={$\frac12$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=81, clip=true]
+  \addplot[bookaccent, thick, dashed, domain=-1.7:1.7] {0.5*x^2};
+  \addplot[bookpitfall, very thick, domain=-1:1] {1};
+  \addplot[only marks, mark=*, mark size=1.6pt, black]
+    coordinates {(-1,1) (0,1) (1,1)};
+  \node[font=\scriptsize, bookpitfall, anchor=south west] at
+    (axis cs:0.25,1.03) {$f(x_1,0)=1$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at
+    (axis cs:1.0,0.27) {$\frac12x_1^2$};
+\end{axis}
+\end{tikzpicture}
+\caption{Left: the domain of the function $f$ of
+p.~\pageref{conjugates:ex:strong-not-closed}, the open half-plane $x_2>0$
+(blue), where $f(x)=\frac12\norm x^2$, and the segment
+$[-1,1]\times\{0\}$ of its
+edge (red), where $f=1$. Right: above this segment, the values
+$f(x_1,s)$ tend to $\frac12x_1^2$ as $s\to0^+$ (dashed blue), but on the
+segment itself $f=1$ (red), at the two end points and at the midpoint
+(black dots).}
+\label{conjugates:fig:strong-not-closed}
+\end{figure}
+
+\begin{example*}[Part (ii) of the theorem: $f$ must be closed]
+\pagelabel{conjugates:ex:strong-not-closed}
+On $\R^2$, with the Euclidean norm, let
+\[
+  f(x)=\tfrac12\norm x^2\ \text{ if }x_2>0,\qquad
+  f(x)=1\ \text{ if }x_2=0\text{ and }\abs{x_1}\le1,\qquad
+  f(x)=+\infty\ \text{ otherwise.}
+\]
+When $x_2=0$ and $\abs{x_1}\le1$, $\frac12\norm x^2=\frac12x_1^2\le\frac12
+<1$; so $f(x)\ge\frac12\norm x^2$ for every $x\in\R^2$. The function $f$
+is not closed: $f(0,\frac1k)=\frac1{2k^2}\to0$ as $k\to\infty$, but
+$f(0,0)=1$, so $f$ is not lower semicontinuous
+(\cref{functions:prop:closed}).
+
+\emph{Step 1: $f$ is convex.} Let $x,y\in\dom f$, $t\in(0,1)$ and
+$z=(1-t)x+ty$. If $z_2>0$, then, by the convexity of
+$\frac12\norm\cdot^2$,
+$f(z)=\frac12\norm z^2\le(1-t)\frac12\norm x^2+t\frac12\norm y^2
+\le(1-t)f(x)+tf(y)$. If $z_2=0$, then $x_2=y_2=0$ (both are at least
+$0$), so $x,y,z$ are on the segment where $f=1$, and
+$f(z)=1=(1-t)f(x)+tf(y)$.
+
+\emph{Step 2: $f$ is not $m$-strongly convex, for any $m>0$.} At
+$x=(-1,0)$, $y=(1,0)$ and their midpoint $(0,0)$ the value of $f$ is $1$,
+while \eqref{conjugates:eq:strong} with $t=\frac12$ and $\norm{x-y}=2$
+would give $1\le1-\frac m2\cdot\frac14\cdot4=1-\frac m2$.
+
+\emph{Step 3: statement (ii) of \cref{conjugates:lem:strong} holds with
+$m=1$.} At a point $x$ with $x_2>0$, $\subd f(x)=\{\nabla f(x)\}=\{x\}$
+(\cref{subgradients:prop:differentiable}), and for every $y$, writing
+$y=x+(y-x)$,
+\[
+  f(y)\ge\tfrac12\norm y^2
+  =\tfrac12\norm x^2+\inner x{y-x}+\tfrac12\norm{y-x}^2 .
+\]
+At a point $x\in\dom f$ with $x_2=0$ there is no subgradient, so there is
+nothing to ask: a subgradient $g$ would give, at the points $(x_1,s)$
+with $s>0$, $\frac12(x_1^2+s^2)=f(x_1,s)\ge1+g_2s$, and $s\to0$ would give
+$\frac12x_1^2\ge1$, which is false.
+
+\emph{Step 4: $\cj f$ is $1$-smooth.} A point $x\in\dom f$ with $x_2=0$
+does not count in the supremum $\cj f(g)$, because
+\[
+  \inner gx-f(x)\le\inner gx-\tfrac12\norm x^2
+  =\lim_{s\to0^+}\bigl(\inner g{(x_1,s)}-\tfrac12\norm{(x_1,s)}^2\bigr)
+\]
+is a limit of numbers given by points with $x_2>0$. Hence, by
+\cref{conjugates:lem:sup-sum},
+\[
+  \cj f(g)=\sup_{x_1\in\R}\bigl(g_1x_1-\tfrac12x_1^2\bigr)
+  +\sup_{x_2>0}\bigl(g_2x_2-\tfrac12x_2^2\bigr)
+  =\tfrac12g_1^2+\tfrac12\max(g_2,0)^2 :
+\]
+the second supremum is attained at $x_2=g_2$ if $g_2>0$, and it is the
+limit $0$ as $x_2\to0^+$ if $g_2\le0$. So
+$\nabla\cj f(g)=(g_1,\max(g_2,0))$, a $1$-Lipschitz map because
+$\abs{\max(a,0)-\max(b,0)}\le\abs{a-b}$ for real $a,b$.
+
+By Steps 2, 3 and 4, neither statement (ii) of
+\cref{conjugates:lem:strong} nor the smoothness of $\cj f$ gives strong
+convexity when $f$ is not closed.
 \end{example*}
 
 \begin{example}[The entropy is strongly convex for $\norm\cdot_1$;
@@ -3177,7 +3353,7 @@ $s\to0$ (for $s=10^{-3}$ the ratio is $\conjSoftmaxSmall$ to four
 decimals).
 \end{example}
 
-\bookroom{9\baselineskip}
+\bookroom{32\baselineskip}
 \paragraph{A table of conjugate pairs.}
 \pagelabel{conjugates:par:pairs}
 \Cref{conjugates:tab:pairs}
@@ -3239,7 +3415,7 @@ a vector of scores $x\in\R^n$ and predicts the probabilities
 $\softmax(x)=\nabla\lse(x)$. The cross-entropy loss for the true class
 $j$ is $\lse(x)-x_j$: by the Fenchel--Young inequality for the pair
 $\lse$, $\psi$ at the vertex $e_j$ of the simplex, where $\psi(e_j)=0$,
-this loss is $\lse(x)+\psi(e_j)-\inner{e_j}x\ge0$, and it measures how
+this loss is $\lse(x)+\psi(e_j)-\inner{e_j}x\ge0$, and this gap measures how
 far $e_j$ is from being $\nabla\lse(x)$. The function $\lse$ is the
 log-partition function of the categorical family
 (\proba{Proposition~9.4}). A low temperature $\tau>0$ turns the softmax
@@ -3316,8 +3492,8 @@ conjugating the quadratic upper bound, a route different from Beck's.
 \begin{chaptersummary}
 \begin{itemize}
   \item $\cj f(g)=\sup_x(\inner gx-f(x))$ is the smallest $c$ such that
-        $x\mapsto\inner gx-c$ lies below $f$. It is always closed and
-        convex (\cref{conjugates:prop:closed-convex}).
+        $x\mapsto\inner gx-c$ lies below $f$. The function $\cj f$ is
+        always closed and convex (\cref{conjugates:prop:closed-convex}).
   \item Fenchel--Young: $f(x)+\cj f(g)\ge\inner gx$, with equality if
         and only if $g\in\subd f(x)$
         (\cref{conjugates:prop:fenchel-young}).
@@ -3361,7 +3537,8 @@ which slopes the supremum is attained.
   \item The hinge loss $f(x)=\max(0,1-x)$; deduce the result from (iii)
         and the rules of \cref{conjugates:prop:calculus}.
 \end{enumerate}
-\hint{For (iv), write the hinge loss as $\kappa(x-1)$ with
+\hint{For (ii), treat $\abs g<1$, $\abs g=1$ and $\abs g>1$ separately.
+For (iv), write the hinge loss as $\kappa(x-1)$ with
 $\kappa(x)=\max(0,-x)$.}
 \end{exercise}
 
@@ -3399,6 +3576,8 @@ draw $f$ and $f^{**}$.
         points.
   \item $f(x)=\sqrt{\abs x}$.
 \end{enumerate}
+\hint{For (ii), find first which lines $x\mapsto gx-c$ lie below the graph
+of $\sqrt{\abs x}$.}
 \end{exercise}
 
 \begin{exercise}[What holds without closedness or convexity]
@@ -3412,6 +3591,9 @@ Let $f\colon\R^n\to\Rx$ be proper.
         every proper convex function $f$ satisfies $f^{**}=f$ on
         $\ri\dom f$.
 \end{enumerate}
+\hint{For (i) and (ii), write $\cj f(g)=\inner gx-f(x)$
+(\cref{conjugates:prop:fenchel-young}); then bound $\cj f(u)$ from below
+with the point $x$, and $f^{**}(x)$ from below with the slope $g$.}
 \end{exercise}
 
 \begin{exercise}[The dual of the norm $\norm\cdot_\alpha$; Hölder and
@@ -3450,6 +3632,9 @@ with the convention $0\log0=0$.
 Deduce the conjugate of the logistic loss $x\mapsto\log(1+e^{-x})$, and
 the inequality
 $\log(1+e^x)\ge gx-g\log g-(1-g)\log(1-g)$ for $x\in\R$, $g\in[0,1]$.
+\hint{For $0<g<1$, find where the derivative of $x\mapsto gx-f(x)$
+vanishes; for $g=0$ and $g=1$, look at the limits at $\pm\infty$. The
+logistic loss is $f(-x)$.}
 \end{exercise}
 
 \begin{exercise}[The projection as a gradient]
@@ -3469,6 +3654,9 @@ $f=\frac12\norm\cdot^2+\chf C$.
   \item For $C=[-1,1]\subset\R$, write $\cj f$ and its derivative
         explicitly.
 \end{enumerate}
+\hint{For (i), use the identity
+$\inner gx-\frac12\norm x^2=\frac12\norm g^2-\frac12\norm{x-g}^2$ of
+\cref{conjugates:ex:first}(iv).}
 \end{exercise}
 
 \begin{exercise}[Lipschitz functions have conjugates with bounded
