@@ -36,7 +36,7 @@ You will learn:
         promised in \cref{ch:subgradients};
   \item multipliers as sensitivities, saddle points of the Lagrangian,
         and a minimax theorem;
-  \item four problems solved by these conditions: the least-norm
+  \item four problems solved with these tools: the least-norm
         solution of a linear system, the projection on the simplex,
         water-filling, and entropy maximization.
 \end{itemize}
@@ -194,8 +194,8 @@ search on a grid of the feasible set, in
 \centering
 \begin{tikzpicture}[scale=1.5]
   \clip (-2.75,-0.85) rectangle (3.6,3.05);
-  \fill[bookaccent!12] (-1,3) -- (3.2,-1.2) -- (3.6,-1.2) -- (3.6,3.2)
-    -- (-1,3.2) -- cycle;
+  \fill[bookaccent!12] (-1.2,3.2) -- (3.2,-1.2) -- (3.6,-1.2)
+    -- (3.6,3.2) -- cycle;
   \draw[bookaccent, thick] (-1.05,3.05) -- (2.85,-0.85);
   \draw[->, black!60] (-2.6,0) -- (3.45,0) node[above left, font=\small]
     {$x_1$};
@@ -205,11 +205,9 @@ search on a grid of the feasible set, in
   \draw[black, thick] (0,0) circle (1.4142);
   \draw[black!45] (0,0) circle (2.1213);
   \fill (1,1) circle (1.3pt);
-  \node[font=\scriptsize, anchor=west] at (1.22,1.3)
-    {$\xs=(1,1)$};
-  \draw[black!60, very thin] (1.04,1.04) -- (1.22,1.26);
+  \node[font=\scriptsize, anchor=west] at (1.02,1.08) {$\xs$};
   \node[bookaccent, font=\small] at (2.9,2.5) {$C$};
-  \node[black!55, font=\scriptsize, anchor=south] at (-0.38,0.6)
+  \node[black!55, font=\scriptsize] at (-0.74,0.74)
     {$f_0=\frac12$};
   \node[font=\scriptsize, anchor=east] at (-1.02,1.05) {$f_0=2$};
   \node[black!55, font=\scriptsize, anchor=east] at (-1.55,1.55)
@@ -224,8 +222,9 @@ $\xs=(1,1)$ (black dot).}
 \label{lagrangian:fig:running}
 \end{figure}
 
-\paragraph{Prices.} Here is the idea of the chapter on this example.
-Allow every point $x\in\R^2$, but charge $\lambda\ge0$ for each unit of
+\paragraph{Prices.} Here is the idea of the chapter on the problem of
+\cref{lagrangian:fig:running}. Allow every point $x\in\R^2$, but charge
+$\lambda\ge0$ for each unit of
 violation of the constraint: the cost of $x$ becomes
 $f_0(x)+\lambda f_1(x)$. A point that satisfies the constraint has
 $f_1(x)\le0$ and pays at most $f_0(x)$; so the smallest cost over all
@@ -533,7 +532,7 @@ the lower bounds $\varphi(\lambda)$ as a function of the price.
   \addplot[only marks, mark=*, mark size=1.5pt] coordinates {(2,2)};
   \node[font=\scriptsize, bookpitfall, anchor=south west]
     at (axis cs:0.05,2) {$p_\star=2$};
-  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:3.3,0.55)
+  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:3.62,0.55)
     {$\varphi$};
   \node[font=\scriptsize, anchor=north] at (axis cs:2,1.93)
     {$d_\star=\varphi(2)$};
@@ -1267,10 +1266,10 @@ below the origin, closer and closer as they become steeper.
     yticklabels={$-1$,$-\frac12$,$-\frac14$,$0$},
     tick label style={font=\scriptsize}, label style={font=\small},
     samples=201, axis on top]
-  \addplot[draw=none, fill=bookaccent!12, domain=0:1.75]
-    {-sqrt(x)} -- (axis cs:1.75,0.35) -- (axis cs:0,0.35) -- cycle;
+  \addplot[draw=none, fill=bookaccent!12, domain=0:1.3229]
+    ({x^2},{-x}) -- (axis cs:1.75,0.35) -- (axis cs:0,0.35) -- cycle;
   \draw[black!50, thin] (axis cs:0,-1.55) -- (axis cs:0,0.35);
-  \addplot[black, very thick, domain=0:1.75] {-sqrt(x)};
+  \addplot[black, very thick, domain=0:1.3229] ({x^2},{-x});
   \addplot[bookexample, thick, domain=-0.45:1.75] {-0.5-0.5*x};
   \addplot[bookpitfall, thick, domain=-0.3:1.3] {-0.25-x};
   \addplot[bookkey, thick, domain=-0.12:0.7125] {-0.125-2*x};
@@ -1289,7 +1288,7 @@ below the origin, closer and closer as they become steeper.
   \node[font=\scriptsize, bookexample, anchor=east]
     at (axis cs:1.58,-1.42) {$\lambda=\frac12$};
   \node[font=\scriptsize, bookpitfall, anchor=east]
-    at (axis cs:1.12,-1.44) {$\lambda=1$};
+    at (axis cs:0.97,-1.33) {$\lambda=1$};
   \node[font=\scriptsize, bookkey, anchor=east]
     at (axis cs:0.6,-1.44) {$\lambda=2$};
 \end{axis}
@@ -1422,9 +1421,9 @@ shows that it is not vertical (\cref{lagrangian:fig:slater}).
     ymax=0.45, xlabel={$u$}, ylabel={$s$}, xtick={0,1},
     ytick={-1,0}, tick label style={font=\scriptsize},
     label style={font=\small}, samples=201, axis on top]
-  \addplot[draw=none, fill=bookaccent!12, domain=0:1.75]
-    {-sqrt(x)} -- (axis cs:1.75,0.45) -- (axis cs:0,0.45) -- cycle;
-  \addplot[black, thick, domain=0:1.75] {-sqrt(x)};
+  \addplot[draw=none, fill=bookaccent!12, domain=0:1.3229]
+    ({x^2},{-x}) -- (axis cs:1.75,0.45) -- (axis cs:0,0.45) -- cycle;
+  \addplot[black, thick, domain=0:1.3229] ({x^2},{-x});
   \addplot[bookpitfall, thick] coordinates {(0,-1.45) (0,0.45)};
   \addplot[bookkey, line width=1.8pt] coordinates {(0,-1.45) (0,0)};
   \addplot[only marks, mark=*, mark size=1.6pt] coordinates {(0,0)};
@@ -1725,8 +1724,8 @@ problems in general both statements are false. The problem ``minimize
 $e^{-x}$ subject to $-x\le0$'', seen just above, has the finite value
 $0$ and no solution. The problem ``minimize $0$ subject to $e^{-x}\le0$''
 is infeasible, so $p_\star=+\infty$, while
-$\varphi(\lambda)=\inf_x\lambda e^{-x}=0$ for every $\lambda\ge0$: every $\lambda\ge0$ is dual feasible, and
-$d_\star=0$.
+$\varphi(\lambda)=\inf_x\lambda e^{-x}=0$ for every $\lambda\ge0$:
+every $\lambda\ge0$ is dual feasible, and $d_\star=0$.
 
 Part (i) of \cref{lagrangian:thm:slater}, without the refined
 condition of part (ii), would not give even the common statement: the
@@ -2137,7 +2136,7 @@ constraints that are not active.
   \fill[bookexample!22] (0,1) -- (-1.3,2.3) -- (1.3,2.3) -- cycle;
   \draw[bookexample, thick, -{Stealth}] (0,1) -- (-1,2);
   \draw[bookexample, thick, -{Stealth}] (0,1) -- (1,2);
-  \draw[bookpitfall, thick, -{Stealth}] (0,1) -- (0,1.95);
+  \draw[bookpitfall, thick, -{Stealth}] (0,1) -- (0,2);
   \fill (0,1) circle (1.4pt);
   \fill (1,0) circle (0.9pt);
   \fill (-1,0) circle (0.9pt);
@@ -2158,9 +2157,10 @@ constraints that are not active.
   \draw[bookaccent, thick] (-1,0) circle (1);
   \draw[bookexample, thick, -{Stealth}] (0,0) -- (-1,0);
   \draw[bookexample, thick, -{Stealth}] (0,0) -- (1,0);
-  \draw[bookpitfall, thick, -{Stealth}] (0,0) -- (0,0.95);
+  \draw[bookpitfall, thick, -{Stealth}] (0,0) -- (0,1);
   \fill (0,0) circle (1.4pt);
-  \node[font=\scriptsize, anchor=north west] at (0.02,-0.05) {$C=\{0\}$};
+  \draw[black!60, very thin] (0,-0.07) -- (0,-1.1);
+  \node[font=\scriptsize, anchor=north] at (0,-1.08) {$C=\{0\}$};
   \node[bookexample, font=\scriptsize, anchor=south] at (-0.62,0.03)
     {$\frac12\nabla f_1(0)$};
   \node[bookexample, font=\scriptsize, anchor=south] at (0.62,0.03)
@@ -2460,7 +2460,7 @@ $z$. \Cref{lagrangian:fig:simplex} shows both for the point $z$ of
     {$S(\nu)$};
   \node[font=\scriptsize, bookpitfall, anchor=south east]
     at (axis cs:0.98,1) {level $1$};
-  \node[font=\scriptsize, anchor=south west] at (axis cs:0.16,0.02)
+  \node[font=\scriptsize, anchor=south west] at (axis cs:0.155,-0.1)
     {$\nu_\star=0.15$};
 \end{axis}
 \end{tikzpicture}\hfill
@@ -2471,8 +2471,8 @@ $z$. \Cref{lagrangian:fig:simplex} shows both for the point $z$ of
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[ybar, bar width=14pt, draw=black!60, fill=black!12]
     coordinates {(1,0.8) (2,0.5) (3,0.1) (4,-0.2)};
-  \fill[bookexample!55] (axis cs:0.78,0.15) rectangle (axis cs:1.22,0.8);
-  \fill[bookexample!55] (axis cs:1.78,0.15) rectangle (axis cs:2.22,0.5);
+  \fill[bookexample!55] (axis cs:0.82,0.15) rectangle (axis cs:1.18,0.8);
+  \fill[bookexample!55] (axis cs:1.82,0.15) rectangle (axis cs:2.18,0.5);
   \addplot[bookpitfall, thick, dashed] coordinates {(0.4,0.15) (4.6,0.15)};
   \draw[black!60] (axis cs:0.4,0) -- (axis cs:4.6,0);
   \node[font=\scriptsize, bookpitfall, anchor=south east]
@@ -2777,6 +2777,8 @@ The script solves $\varphi'(\nu)=0$ by bisection and finds
   \lagdiepe,\ \lagdiepf),
 \]
 with mean $\lagdiemean$ and entropy $-\psi(\xs)\approx\lagdieentropy$.
+(Each coordinate is rounded to four decimals: the printed values add up to
+$1.0001$, those of $\xs$ to $1$.)
 The multiplier is negative because the mean must be raised above
 $3.5$: each face is $e^{-\nu_\star}\approx\lagdieratio$ times as likely as
 the previous one. The dual value is
@@ -2821,7 +2823,7 @@ dual function whose maximizer gives it.
   \addplot[only marks, mark=*, mark size=1.4pt, bookaccent] coordinates
     {(0,\lagdieneguniform)};
   \node[font=\scriptsize, bookaccent, anchor=east]
-    at (axis cs:0.18,-2.25) {$\varphi$};
+    at (axis cs:0.27,-2.25) {$\varphi$};
 \end{axis}
 \end{tikzpicture}
 \caption{The die of \cref{lagrangian:ex:die}. Left: the distribution of
@@ -3009,7 +3011,7 @@ $t$ costs $v(-t)-v(0)=2t$, the largest multiplier times $t$
 \caption{A value function with a kink at the origin,
 $v(u)=\max\{-u,-2u\}$ (black), and the set $\mathcal E$ (blue). Every
 line through the origin (black dot) with a slope between $-2$ and $-1$
-stays below the graph: the lines of slopes $-1$ (orange, which
+is nowhere above the graph: the lines of slopes $-1$ (orange, which
 coincides with the graph for $u\ge0$), $-\frac32$ (purple) and $-2$
 (red, which coincides with the graph for $u\le0$) are drawn. The
 Lagrange multipliers are all the numbers of $[1,2]$.}
@@ -3585,9 +3587,25 @@ statement of \cref{lagrangian:thm:minimax} (his Theorem~6.1, for a
 continuous function; he presents it as Sion's version of von Neumann's
 theorem, with a proof due to Kindler). Moklyachuk, Section~6.6, calls the
 Lagrange multipliers Kuhn--Tucker vectors and discusses the value function
-(Section~6.6.4) and its economic interpretation (Section~6.6.5). The proofs
-given here are organized differently: the value function comes first; strong
-duality is proved with the proper separation theorem of
+(Section~6.6.4) and its economic interpretation (Section~6.6.5).
+R.~T.~Rockafellar, \emph{Convex Analysis} (Princeton, 1970), treats the
+problem \eqref{lagrangian:eq:problem} in Sections~28 and~29, under the name
+``ordinary convex program''; his constraint functions may take the value
+$+\infty$ outside the domain of the cost, and his Kuhn--Tucker vectors are the
+Lagrange multipliers of this chapter. His Theorem~28.2 is
+\cref{lagrangian:thm:slater}(ii), deduced there from a theorem of the
+alternative (Theorem~21.2). His Theorem~28.3 is the equivalence of the three
+statements of \cref{lagrangian:thm:saddle}, which contains parts (i) and (ii)
+of \cref{lagrangian:thm:kkt}; part (iii) is his Corollary~28.3.1. That the
+multipliers are the subgradients of the value function at the origin, with
+the sign changed (for a finite optimal value), is his Theorem~29.1, and
+that the multiplier is unique exactly when the value function is
+differentiable there is his
+Corollary~29.1.3. His Corollary~37.6.2 is \cref{lagrangian:thm:minimax} for a
+continuous function.
+
+The proofs given here are organized differently: the value function comes
+first; strong duality is proved with the proper separation theorem of
 \cref{ch:separation}, which avoids the assumptions on the interior of the
 domain and on the rank of $A$; the refinement for affine constraints is
 proved by induction on their number; the KKT conditions are obtained from
