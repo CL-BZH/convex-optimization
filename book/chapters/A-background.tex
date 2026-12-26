@@ -7,18 +7,30 @@
 This appendix lists, without proofs, the results of the other books of
 the series that are used in this one. Each is stated in the form in which
 this book uses it, for $\R^n$ even when the original statement is more
-general. After each statement come the book and the number where it is
-proved, and the chapters of this book that quote it.
+general, and in the notation of this book. After each statement come the
+book and the number where it is proved, and the chapters of this book that
+quote it, in their text or in the solutions of their exercises. A small
+example follows a statement that is abstract, or shows why a hypothesis is
+there.
 \prerequisites{none.}
 \end{chapterintro}
+
+As in the whole book, $\inner xy=\sum_ix_iy_i$, $\norm x$ is the Euclidean
+norm unless another norm is named, vectors are columns, and $\log$ is the
+natural logarithm.
 
 % =====================================================================
 \section{Open, closed and compact sets; continuity}
 \label{background:sec:topology}
 % =====================================================================
 
-All sets are subsets of $\R^n$ with the Euclidean norm, and $B(x,r)$ is an
-open ball.
+All sets are subsets of $\R^n$ with the Euclidean norm, and
+$B(x,r)=\{y:\norm{y-x}<r\}$, $r>0$, is an open ball. A set is \emph{open}
+if it contains, with each of its points, a ball centred at this point; it
+is \emph{closed} if its complement is open. The \emph{closure} $\cl S$ is
+the smallest closed set that contains $S$, and the \emph{interior}
+$\intr S$ is the largest open set contained in $S$. For $S=[0,1)$ in $\R$:
+$\cl S=[0,1]$ and $\intr S=(0,1)$.
 \begin{itemize}
   \item \textbf{Closure and interior by balls.} $x\in\cl S$ if and only if
         every ball $B(x,r)$, $r>0$, meets $S$; $x\in\intr S$ if and only if
@@ -26,52 +38,81 @@ open ball.
         (\topo{Proposition~4.2}; \cref{ch:sets}.)
   \item \textbf{Unions and intersections.} A union of open sets and a finite
         intersection of open sets are open; an intersection of closed sets
-        and a finite union of closed sets are closed. (\topo{Theorem~4.8};
-        \cref{ch:sets,ch:lagrangian}.)
+        and a finite union of closed sets are closed. The word ``finite''
+        is needed: the intersection of the open intervals
+        $(-\frac1k,\frac1k)$, $k\ge1$, is $\{0\}$, which is not open.
+        (\topo{Theorem~4.8}; \cref{ch:sets,ch:lagrangian}.)
   \item \textbf{Closed sets by sequences.} $x\in\cl S$ if and only if some
         sequence of points of $S$ converges to $x$. A set is closed if and
-        only if it contains the limit of each of its convergent sequences.
-        (\topo{Theorem~5.13}; \acml{Proposition~4.8};
+        only if it contains the limit of every sequence of its points that
+        converges in $\R^n$. (\topo{Theorem~5.13}; \acml{Proposition~4.8};
         \cref{ch:sets,ch:functions}.)
   \item \textbf{Continuity.} For a map $F\colon\R^n\to\R^m$ the following
         are equivalent: $F$ is continuous; the preimage of every open set is
-        open; the preimage of every closed set is closed; $F(x_k)\to F(x)$
-        whenever $x_k\to x$. (\topo{Theorem~7.6}; \acml{Proposition~4.11};
+        open; the preimage of every closed set is closed; $F(\cl
+        S)\subset\cl F(S)$ for every set $S$; $F(x_k)\to F(x)$ whenever
+        $x_k\to x$. The last property also characterizes the continuity of
+        a map defined on a subset of $\R^n$ only, the points $x_k$ and $x$
+        being taken in this subset. A composition of continuous maps is
+        continuous. (\topo{Theorem~7.6}; \acml{Proposition~4.11};
         \cref{ch:sets,ch:functions,ch:lagrangian}.)
   \item \textbf{Linear maps are continuous.} For a linear map
         $T\colon\R^n\to\R^m$ there is $C\ge0$ with $\norm{Tx}\le C\norm x$
         for every $x$; so $T$ is continuous. (\topo{Theorems~7.13
-        and~11.16}; \acml{Corollary~4.23}; \cref{ch:sets,ch:functions}.)
-  \item \textbf{Compact sets.} A subset of $\R^n$ is compact if and only if
-        it is closed and bounded, and if and only if each of its sequences
-        has a subsequence that converges to a point of the set. In
-        particular every bounded sequence of $\R^n$ has a convergent
-        subsequence. (\topo{Theorems~11.3 and~11.7}; \acml{Theorem~4.17} and
-        Corollary~4.23;
-        \cref{ch:sets,ch:separation,ch:functions,ch:subgradients,ch:lagrangian,ch:descent,ch:mirror,ch:proximal,ch:interior,ch:splitting,ch:models,ch:transport}.)
+        and~11.16}; \acml{Corollary~4.23}; \cref{ch:sets}.)
+  \item \textbf{Compact sets.} A set $S$ is \emph{compact} if from every
+        family of open sets whose union contains $S$ one can extract a
+        finite family whose union contains $S$. For a subset of $\R^n$ this
+        holds if and only if the set is closed and bounded, and if and only
+        if each sequence of its points has a subsequence that converges to a
+        point of the set. In particular every bounded sequence of $\R^n$ has
+        a convergent subsequence (Bolzano--Weierstrass theorem). The
+        interval $[0,1)$ is bounded but not closed: the sequence
+        $1-\frac1k$ tends to $1\notin[0,1)$, and so do all its
+        subsequences. (\topo{Theorems~5.19, 11.3 and~11.7};
+        \acml{Theorem~4.17 and Corollary~4.23}; \cref{ch:sets,ch:separation,%
+        ch:functions,ch:subgradients,ch:lagrangian,ch:descent,ch:mirror,%
+        ch:proximal,ch:interior,ch:splitting,ch:models,ch:transport}.)
+  \item \textbf{Finite intersections.} In a compact set, consider a family
+        of closed subsets. If every finite subfamily has a common point,
+        the whole family has a common point. Compactness is needed: any
+        finitely many of the closed sets $[k,+\infty)$, $k\ge1$, have a
+        common point, and all of them together have none.
+        (\topo{Theorem~11.3}; \cref{ch:lagrangian}.)
   \item \textbf{Continuous functions on a compact set.} The image of a
         compact set by a continuous map is compact. A continuous function
         with real values on a non-empty compact set attains a largest and a
-        smallest value. (\topo{Theorem~11.8 and Corollary~11.9};
-        \acml{Theorem~4.15};
-        \cref{ch:sets,ch:separation,ch:functions,ch:subgradients,ch:lagrangian,ch:interior,ch:splitting,ch:models,ch:transport}.)
+        smallest value. On $(0,1)$, which is not compact, the function
+        $x\mapsto x$ attains neither. (\topo{Theorem~11.8 and
+        Corollary~11.9}; \acml{Theorem~4.15}; \cref{ch:sets,ch:separation,%
+        ch:functions,ch:subgradients,ch:lagrangian,ch:mirror,ch:interior,%
+        ch:splitting,ch:models,ch:transport}.)
   \item \textbf{Equivalence of norms.} For two norms $\norm\cdot$ and
         $\norm\cdot_\bullet$ on $\R^n$ there are $c,C>0$ with $c\norm
         x\le\norm x_\bullet\le C\norm x$ for every $x$. So convergence,
         closed sets, bounded sets and continuity do not depend on the norm.
-        Every linear subspace of $\R^n$ is closed. (\topo{Theorem~11.16};
-        \acml{Theorem~4.21};
-        \cref{ch:sets,ch:functions,ch:subgradients,ch:conjugates,ch:conic,ch:interior}.)
+        Every linear subspace of $\R^n$ is closed. For instance, with $\norm
+        x_\infty=\max_i\abs{x_i}$, $\norm x_\infty\le\norm x\le\sqrt
+        n\,\norm x_\infty$. (\topo{Theorem~11.16}; \acml{Theorem~4.21 and
+        Corollary~4.23}; \cref{ch:sets,ch:functions,ch:subgradients,%
+        ch:conjugates,ch:conic,ch:interior}.)
+  \item \textbf{Completeness.} A sequence $(x_k)$ is a \emph{Cauchy
+        sequence} if for every $\eps>0$ there is an index $K$ with
+        $\norm{x_j-x_k}\le\eps$ for all $j,k\ge K$. Every Cauchy sequence of
+        $\R^n$ converges. (\acml{Corollary~4.23}; \cref{ch:descent}.)
   \item \textbf{Distance.} A function $d\colon X\times X\to\R$ is a distance
-        on the set $X$ if $d(a,b)\ge0$ with equality if and only if $a=b$,
-        $d(a,b)=d(b,a)$, and $d(a,b)\le d(a,c)+d(c,b)$.
-        (\topo{Definition~1.1}; \cref{ch:transport}.)
+        on the set $X$ if, for all $a,b,c\in X$, $d(a,b)\ge0$ with equality
+        if and only if $a=b$, $d(a,b)=d(b,a)$, and $d(a,b)\le
+        d(a,c)+d(c,b)$. (\topo{Definition~1.1}; \cref{ch:transport}.)
   \item \textbf{Contraction mapping principle.} Let $X\subset\R^n$ be
         non-empty and closed, and $F\colon X\to X$ with $\norm{F(x)-F(y)}\le
-        c\norm{x-y}$ for all $x,y\in X$, where $c<1$. Then $F$ has exactly
-        one fixed point $\bar x$, and the iterates $x_{k+1}=F(x_k)$ satisfy
-        $\norm{x_k-\bar x}\le c^k\norm{x_0-\bar x}$. (\acml{Theorem~4.36};
-        \cref{ch:proximal}.)
+        c\norm{x-y}$ for all $x,y\in X$, where $0\le c<1$. Then $F$ has
+        exactly one fixed point $\bar x$, that is, one point with $F(\bar
+        x)=\bar x$; and for every $x_0\in X$ the iterates $x_{k+1}=F(x_k)$
+        satisfy $\norm{x_k-\bar x}\le c^k\norm{x_0-\bar x}$. For
+        $F(x)=\frac x2+1$ on $\R$: $c=\frac12$, $\bar x=2$, and from $x_0=0$
+        the iterates are $1$, $1.5$, $1.75$, at the distances $1$, $0.5$,
+        $0.25$ from $2$. (\acml{Theorem~4.36}; \cref{ch:proximal}.)
 \end{itemize}
 
 % =====================================================================
@@ -79,23 +120,40 @@ open ball.
 \label{background:sec:affine}
 % =====================================================================
 
+An \emph{affine combination} of points is a combination
+$\sum_i\lambda_ix_i$ whose coefficients have the sum $1$; it is a
+\emph{convex combination} if moreover $\lambda_i\ge0$ for every $i$.
 \begin{itemize}
   \item \textbf{Affine subspaces.} An affine subspace of $\R^n$ is a set
-        $b+W$ with $W$ a linear subspace, its \emph{direction}; $b$ can be
-        any point of the affine subspace. A non-empty set is an affine
-        subspace if and only if it contains every affine combination of its
-        points (a combination whose coefficients have the sum $1$).
-        (\acml{Definition~1.13, Propositions~1.14 and~1.15};
+        $E=b+W=\{b+w:w\in W\}$ with $W$ a linear subspace. The subspace $W$
+        is determined by $E$: $W=\{x-y:x\in E\}$ for every $y\in E$; it is
+        the \emph{direction} of $E$. The point $b$ can be any point of $E$.
+        A non-empty set is an affine subspace if and only if it contains
+        every affine combination of its points. For instance the line
+        $\{x\in\R^2:x_1+x_2=1\}$ is $(1,0)+\spn\{(1,-1)\}$.
+        (\acml{Definition~1.13, Propositions~1.14 and~1.15}; \cref{ch:sets}.)
+  \item \textbf{Affine and convex hulls.} The affine hull $\aff S$ of a
+        non-empty set $S$ is the set of the affine combinations of points of
+        $S$, and the convex hull $\conv S$ is the set of the convex
+        combinations of points of $S$. The set $\aff S$ is the smallest
+        affine subspace that contains $S$, and $\conv S$ is the smallest
+        convex set that contains $S$. For two points $x\ne y$, $\aff\{x,y\}$
+        is a line and $\conv\{x,y\}$ is the segment from $x$ to $y$.
+        (\acml{Definition~1.17} and the two paragraphs that follow it;
         \cref{ch:sets}.)
-  \item \textbf{Affine maps.} A map $F\colon\R^n\to\R^m$ is affine if
-        $F(x+v)=F(x)+Tv$ for a linear map $T$, that is, $F(x)=Tx+\beta$.
-        This holds if and only if $F$ sends each affine combination of
-        points to the same combination of their images.
-        (\acml{Definition~1.18 and Proposition~1.20}; \cref{ch:sets}.)
-  \item \textbf{Homogeneous coordinates.} If the point $x\in\R^n$ is written
-        $(x,1)\in\R^{n+1}$, the last coordinate of $\sum_i\lambda_i(x_i,1)$
-        is $\sum_i\lambda_i$: the sum is again a point exactly when the
-        weights have the sum $1$. (\acml{Proposition~1.28}; \cref{ch:sets}.)
+  \item \textbf{Affine maps.} A map $F\colon\R^n\to\R^m$ is affine if there
+        is a linear map $T$ with $F(x+v)=F(x)+Tv$ for all $x$ and $v$; that
+        is, $F(x)=Tx+\beta$ with $\beta=F(0)$. This holds if and only if $F$
+        sends each affine combination of points to the same combination of
+        their images. (\acml{Definition~1.18 and Proposition~1.20};
+        \cref{ch:sets}.)
+  \item \textbf{Homogeneous coordinates.} Write the point $x\in\R^n$ as the
+        vector $(x,1)\in\R^{n+1}$. The last coordinate of
+        $\sum_i\lambda_i(x_i,1)$ is $\sum_i\lambda_i$: the sum represents a
+        point exactly when the weights have the sum $1$. So
+        $\frac12(x,1)+\frac12(y,1)$ represents the midpoint of $x$ and $y$,
+        while $(x,1)-(y,1)=(x-y,0)$ represents no point, but the vector
+        $x-y$. (\acml{Proposition~1.28}; \cref{ch:sets}.)
 \end{itemize}
 
 % =====================================================================
@@ -104,69 +162,112 @@ open ball.
 % =====================================================================
 
 \begin{itemize}
-  \item \textbf{Bases and dimension.} Let $V$ be a vector space of dimension
+  \item \textbf{Bases and dimension.} Let $E$ be a vector space of dimension
         $n$. All its bases have $n$ elements. A finite spanning family
         contains a basis, and an independent family can be completed into a
         basis. An independent family has at most $n$ elements and a spanning
         family at least $n$; with exactly $n$ elements, each is a basis. A
-        subspace $U$ of $V$ has $\dim U\le n$, with equality only for $U=V$.
+        subspace $W$ of $E$ has $\dim W\le n$, with equality only for $W=E$.
         (\linalg{Propositions~2.12, 2.17, 2.19 and Theorem~2.13};
         \cref{ch:sets,ch:separation,ch:linear,ch:interior}.)
-  \item \textbf{Invertible matrices.} For a square matrix $A$, invertible,
-        injective and surjective are the same property, and $AB=I$ implies
-        $BA=I$. (\linalg{Theorem~3.25 and Proposition~3.27};
-        \cref{ch:linear}.)
-  \item \textbf{Rank.} The dimension of the span of the rows of a matrix is
-        equal to the dimension of the span of its columns:
-        $\operatorname{rank}A=\operatorname{rank}A\tp$.
-        (\linalg{Theorem~3.34}; \cref{ch:linear,ch:interior,ch:transport}.)
-  \item \textbf{Determinant.} $\det(AB)=\det A\,\det B$, and $A$ is
-        invertible if and only if $\det A\ne0$. (\linalg{Theorem~5.11};
-        \cref{ch:interior}.)
-  \item \textbf{Triangular form and trace.} Every complex square matrix is
-        similar to an upper triangular matrix. For matrices of suitable
-        sizes $\tr(AB)=\tr(BA)$; so similar matrices have the same trace.
-        (\linalg{Theorem~7.3 and Proposition~8.16}; \cref{ch:splitting}.)
+  \item \textbf{Rank--nullity theorem.} For an $m\times n$ matrix $A$, the
+        dimensions of the kernel $\Ker A=\{x\in\R^n:Ax=0\}$ and of the
+        image $\Img A=\{Ax:x\in\R^n\}$ have the sum $n$. For $A=(1\ 1\ 1)$:
+        the image is $\R$, of dimension $1$, and the kernel is the plane
+        $x_1+x_2+x_3=0$, of dimension $2$. (\linalg{Theorem~3.10};
+        \cref{ch:conjugates,ch:interior}.)
+  \item \textbf{Invertible matrices.} For a square matrix $A$, the three
+        properties ``$A$ is invertible'', ``$x\mapsto Ax$ is injective'' and
+        ``$x\mapsto Ax$ is surjective'' are equivalent, and for square
+        matrices $AB=I$ implies $BA=I$. Both fail for other matrices: with
+        $A=(1\ 0)$, the map $x\mapsto Ax=x_1$ is surjective and not
+        injective; and with $B=\binom10$, $AB=1$ but
+        $BA=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}\ne I$.
+        (\linalg{Theorem~3.25 and Proposition~3.27}; \cref{ch:linear}.)
+  \item \textbf{Rank.} The dimension of the span of the rows of a matrix $A$
+        is equal to the dimension of the span of its columns. This number is
+        the rank of $A$; so $\rank A=\rank A\tp$. (\linalg{Theorem~3.34};
+        \cref{ch:linear,ch:interior,ch:transport}.)
+  \item \textbf{Determinant.} For square matrices of the same size
+        $\det(AB)=\det A\,\det B$, and $A$ is invertible if and only if
+        $\det A\ne0$. (\linalg{Theorem~5.11}; \cref{ch:interior}.)
+  \item \textbf{Triangular form and trace.} Every complex square matrix $A$
+        is similar to an upper triangular matrix: $A=PUP^{-1}$ with $P$
+        invertible and $U$ upper triangular. The diagonal entries of $U$ are
+        the eigenvalues of $A$. The trace of a square matrix is the sum of
+        its diagonal entries. For $A$ of size $m\times n$ and $B$ of size
+        $n\times m$, $\tr(AB)=\tr(BA)$; so similar matrices have the same
+        trace. Complex numbers are needed:
+        $\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$ has the
+        eigenvalues $i$ and $-i$ (with $i^2=-1$), whose sum is its trace $0$.
+        (\linalg{Lemma~7.2, Theorem~7.3 and Proposition~8.16};
+        \cref{ch:splitting}.)
   \item \textbf{Cauchy--Schwarz inequality.} $\abs{\inner xy}\le\norm x\norm
         y$, with equality if and only if one of the two vectors is a
         multiple of the other. (\linalg{Theorem~9.6}; \acml{Theorem~3.3};
         \cref{ch:sets,ch:functions,ch:subgradients,ch:conic,ch:interior}.)
   \item \textbf{Orthonormal bases and orthogonal complements.} If
-        $e_1,\dots,e_n$ is an orthonormal basis, then $x=\sum_i\inner
-        x{e_i}e_i$ and $\norm x^2=\sum_i\inner x{e_i}^2$. For a linear
-        subspace $U$ of $\R^n$: $\R^n=U\oplus U^\perp$, $\dim U^\perp=n-\dim
-        U$ and $(U^\perp)^\perp=U$. (\linalg{Proposition~9.10 and
-        Theorem~9.17}; \cref{ch:sets,ch:separation,ch:interior,ch:models}.)
+        $e_1,\dots,e_n$ is an orthonormal basis of $\R^n$, then
+        $x=\sum_i\inner x{e_i}e_i$ and $\norm x^2=\sum_i\inner x{e_i}^2$
+        (Parseval's identity). The \emph{orthogonal complement} of a linear
+        subspace $W$ of $\R^n$ is $W^\perp=\{v:\inner vw=0\text{ for all
+        }w\in W\}$. Every $x\in\R^n$ is $w+v$ with $w\in W$ and $v\in
+        W^\perp$ in exactly one way, that is, $\R^n=W\oplus W^\perp$;
+        moreover $\dim W^\perp=n-\dim W$ and $(W^\perp)^\perp=W$. In $\R^3$,
+        the complement of the line spanned by $(1,1,1)$ is the plane
+        $x_1+x_2+x_3=0$. (\linalg{Proposition~9.10 and Theorem~9.17};
+        \cref{ch:sets,ch:separation,ch:interior,ch:models}.)
   \item \textbf{Spectral theorem.} A real matrix $S$ is symmetric if and
         only if $\R^n$ has an orthonormal basis $q_1,\dots,q_n$ of
         eigenvectors of $S$. Then $S=\sum_i\lambda_iq_iq_i\tp$, where
         $\lambda_i$ is the eigenvalue of $q_i$; in matrix form,
-        $S=Q\diag(\lambda_1,\dots,\lambda_n)Q\tp$ with $Q\tp Q=I$.
+        $S=Q\diag(\lambda_1,\dots,\lambda_n)Q\tp$ with $Q\tp Q=I$, the
+        columns of $Q$ being $q_1,\dots,q_n$. For
+        $S=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$:
+        $q_1=\frac1{\sqrt2}(1,1)$ with $\lambda_1=3$ and
+        $q_2=\frac1{\sqrt2}(1,-1)$ with $\lambda_2=1$.
         (\linalg{Theorem~10.8 and Corollary~10.9}; \acml{Theorem~5.9 and
-        Corollary~5.11};
-        \cref{ch:sets,ch:subgradients,ch:descent,ch:proximal,ch:interior}.)
-  \item \textbf{Positive semidefinite matrices.} For a symmetric matrix $S$
-        the following are equivalent: $v\tp Sv\ge0$ for every $v$; all the
-        eigenvalues of $S$ are $\ge0$; $S=R^2$ for a positive semidefinite
-        $R$, and this $R=S^{1/2}$ is unique; $S=B\tp B$ for some matrix $B$.
-        (\linalg{Definition~10.10 and Theorem~10.11};
+        Corollary~5.11}; \cref{ch:sets,ch:subgradients,ch:descent,%
+        ch:proximal,ch:interior}.)
+  \item \textbf{Positive semidefinite matrices.} A symmetric matrix $S$ is
+        \emph{positive semidefinite} if $v\tp Sv\ge0$ for every $v$, and
+        \emph{positive definite} if $v\tp Sv>0$ for every $v\ne0$. For a
+        symmetric $S$ the following are equivalent: $S$ is positive
+        semidefinite; all the eigenvalues of $S$ are $\ge0$; $S=R^2$ for a
+        positive semidefinite $R$; $S=B\tp B$ for some matrix $B$. The
+        matrix $R$ is unique and is written $S^{1/2}$. For a positive
+        semidefinite $S$ the following are equivalent: $S$ is positive
+        definite; all the eigenvalues of $S$ are $>0$; $S$ is invertible.
+        Then $S^{1/2}$ is positive definite too. For instance
+        $\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$, with the
+        eigenvalues $2$ and $0$, is positive semidefinite and not positive
+        definite. (\linalg{Definition~10.10, Theorem~10.11} and the
+        paragraph ``Positive definite operators'' of its Chapter~10;
         \cref{ch:sets,ch:conic,ch:interior,ch:models}.)
   \item \textbf{Extreme eigenvalues.} For a symmetric $S$ with smallest and
         largest eigenvalues $\lambda_{\min}$ and $\lambda_{\max}$,
         $\lambda_{\min}\norm v^2\le v\tp Sv\le\lambda_{\max}\norm v^2$ for
-        every $v$, and both bounds are attained. (\acml{Theorem~5.12};
-        \cref{ch:functions}.)
+        every $v$, and each bound is attained at a corresponding
+        eigenvector. So $\lambda_{\max}=\max_{\norm v=1}v\tp Sv$.
+        (\acml{Theorem~5.12}; \cref{ch:functions}.)
   \item \textbf{Singular values.} The singular values
         $\sigma_1\ge\dots\ge\sigma_n\ge0$ of an $m\times n$ matrix $A$ are
         the square roots of the eigenvalues of $A\tp A$. There are
-        orthogonal matrices $U$, $V$ with $A=U\Sigma V\tp$, where $\Sigma$
-        is zero except for the entries $\Sigma_{kk}=\sigma_k$; and in every
-        such factorization with $\Sigma_{kk}\ge0$ the numbers $\Sigma_{kk}$
-        are the singular values, up to the order and to zeros. Moreover
-        $\max_{\norm v=1}\norm{Av}=\sigma_1$, the operator norm of $A$, and
-        $\sum_{i,j}A_{ij}^2=\sum_k\sigma_k^2$. (\linalg{Definitions~11.1
-        and~11.5, Theorems~11.2 and~11.6, Proposition~11.3};
-        \cref{ch:proximal,ch:splitting}.)
+        orthogonal matrices $U$ of size $m$ and $V$ of size $n$ with
+        $A=U\Sigma V\tp$, where the $m\times n$ matrix $\Sigma$ is zero
+        except for the entries $\Sigma_{kk}=\sigma_k$, $k\le\min(m,n)$.
+        Conversely, in every such factorization with $\Sigma_{kk}\ge0$ the
+        singular values of $A$ are the numbers $\Sigma_{kk}$ in decreasing
+        order, completed by $n-m$ zeros if $m<n$. The \emph{operator norm}
+        $\norm A=\max_{\norm v=1}\norm{Av}$ is $\sigma_1$, so $\norm A^2$ is
+        the largest eigenvalue of $A\tp A$; and
+        $\sum_{i,j}A_{ij}^2=\sum_k\sigma_k^2$, the square of the
+        \emph{Frobenius norm}. For
+        $A=\begin{psmallmatrix}0&2\\1&0\end{psmallmatrix}$, $A\tp
+        A=\diag(1,4)$: the singular values are $2$ and $1$, and
+        $0^2+2^2+1^2+0^2=5=2^2+1^2$. (\linalg{Definitions~11.1 and~11.5,
+        Theorems~11.2 and~11.6, Proposition~11.3}; \cref{ch:proximal,%
+        ch:splitting}.)
 \end{itemize}
 
 % =====================================================================
@@ -174,34 +275,51 @@ open ball.
 \label{background:sec:one-variable}
 % =====================================================================
 
+An \emph{interval} is a subset of $\R$ that contains every number between
+two of its points (\topo{Chapter~19}; \cref{ch:sets}). A function $f$ is
+\emph{non-decreasing} if $f(x)\le f(y)$ for $x<y$, and \emph{strictly
+increasing} if $f(x)<f(y)$ for $x<y$. (The companion books, and some proofs
+of this one, say \emph{increasing} for non-decreasing.)
 \begin{itemize}
   \item \textbf{Monotone sequences.} A non-decreasing sequence that is
         bounded above converges to its supremum; one that is not bounded
-        above tends to $+\infty$. (\realan{Theorem~3.15};
+        above tends to $+\infty$. A non-increasing sequence that is bounded
+        below converges to its infimum. So a series of non-negative terms
+        whose partial sums are bounded converges. (\realan{Theorem~3.15};
         \cref{ch:splitting}.)
   \item \textbf{Lower limit.} For a bounded real sequence,
-        $\liminf_{k\to\infty}a_k=\sup_k\inf_{j\ge k}a_j$.
-        (\realan{Definition~3.27}; \cref{ch:functions}.)
-  \item \textbf{Term test.} If $\sum_ka_k$ converges, then $a_k\to0$.
-        (\realan{Theorem~4.4}; \cref{ch:splitting}.)
-  \item \textbf{Intermediate value theorem.} A continuous function on
-        $[a,b]$ takes every value between $f(a)$ and $f(b)$.
-        (\realan{Theorem~6.21}; \cref{ch:lagrangian,ch:descent}.)
+        $\liminf_{k\to\infty}a_k=\sup_k\inf_{j\ge k}a_j$. For $0,1,0,1,\dots$
+        every infimum is $0$, so the lower limit is $0$, although the
+        sequence has no limit. (\realan{Definition~3.27}; \cref{ch:functions}.)
+  \item \textbf{Term test.} If the series $\sum_ka_k$ converges, then
+        $a_k\to0$. The converse is false: $\frac1k\to0$, but
+        $\sum_k\frac1k=+\infty$. (\realan{Theorem~4.4}; \cref{ch:splitting}.)
+  \item \textbf{Intermediate value theorem.} Let $f$ be continuous on
+        $[a,b]$. For every number $\ell$ strictly between $f(a)$ and $f(b)$
+        there is $c\in(a,b)$ with $f(c)=\ell$. (\realan{Theorem~6.21};
+        \cref{ch:lagrangian,ch:descent}.)
+  \item \textbf{Limits of monotone functions.} A non-decreasing function on
+        $(a,b)$, where $a=-\infty$ and $b=+\infty$ are allowed, tends to its
+        infimum at $a$ and to its supremum at $b$, finite or infinite.
+        (\realan{Proposition~6.26}; \cref{ch:functions}.)
   \item \textbf{Mean value theorem.} If $f$ is continuous on $[a,b]$ and
         differentiable on $(a,b)$, then $f(b)-f(a)=f'(c)(b-a)$ for some
-        $c\in(a,b)$. Hence $f'\ge0$ on an interval implies that $f$ is
-        non-decreasing there, and $\abs{f'}\le M$ implies
-        $\abs{f(x)-f(y)}\le M\abs{x-y}$. (\realan{Theorem~7.11 and
+        $c\in(a,b)$. Consequences on an interval: $f'=0$ implies that $f$ is
+        constant; $f'\ge0$, that $f$ is non-decreasing; $f'>0$, that $f$ is
+        strictly increasing; and $\abs{f'}\le M$, that
+        $\abs{f(x)-f(y)}\le M\abs{x-y}$. For $f(x)=x^2$ on $[0,2]$:
+        $f(2)-f(0)=4=f'(1)\cdot2$, so $c=1$. (\realan{Theorem~7.11 and
         Corollary~7.12}; \cref{ch:functions,ch:interior,ch:transport}.)
   \item \textbf{Interior extremum.} If a function on an interval has a
         largest or smallest value at an interior point $c$ and is
-        differentiable at $c$, then $f'(c)=0$. (\realan{Theorem~7.9};
-        \cref{ch:transport}.)
+        differentiable at $c$, then $f'(c)=0$. At an end point this can
+        fail: on $[0,1]$ the function $x\mapsto x$ is largest at $1$, where
+        its derivative is $1$. (\realan{Theorem~7.9}; \cref{ch:transport}.)
   \item \textbf{Convexity and derivatives.} A differentiable function on an
         open interval is convex if and only if its derivative is
         non-decreasing; a twice differentiable one is convex if and only if
-        $f''\ge0$. (\realan{Theorem~7.24};
-        \cref{ch:functions,ch:descent,ch:transport}.)
+        $f''\ge0$. (\realan{Theorem~7.24}; \cref{ch:functions,ch:descent,%
+        ch:transport}.)
   \item \textbf{Fundamental theorem of calculus.} If $f$ is differentiable
         on $[a,b]$ with a continuous derivative, then
         $f(b)-f(a)=\int_a^bf'(t)\dd t$. (\realan{Theorem~8.16};
@@ -220,37 +338,57 @@ Here $U\subset\R^n$ is an open set.
         $\nabla f(x)$, its gradient, with $\frac1{\norm
         h}\abs{f(x+h)-f(x)-\inner{\nabla f(x)}h}\to0$ as $h\to0$. Then
         $\frac1t(f(x+tv)-f(x))\to\inner{\nabla f(x)}v$ as $t\to0$, for every
-        $v$. (\acml{Definitions~6.3 and~8.1, Corollary~6.14};
-        \cref{ch:functions,ch:subgradients}.)
+        $v$; with the vectors of the canonical basis for $v$, the
+        coordinates of $\nabla f(x)$ are the partial derivatives. For
+        $f(x)=x_1^2+3x_1x_2$: $\nabla f(x)=(2x_1+3x_2,3x_1)$, and at
+        $x=(1,1)$ the derivative in the direction $v=(1,2)$ is
+        $\inner{(5,3)}{(1,2)}=11$. (\acml{Definitions~6.3 and~8.1,
+        Corollary~6.14}; \cref{ch:functions,ch:subgradients}.)
   \item \textbf{Chain rule.} A composition of differentiable maps is
         differentiable, and its differential is the composition of the
         differentials. In particular, along a differentiable curve $c$,
         $(f\circ c)'(t)=\inner{\nabla f(c(t))}{c'(t)}$. For
-        $g(x)=f(Ax+\beta)$ with $f$ twice differentiable: $\nabla
-        g(x)=A\tp\nabla f(Ax+\beta)$ and
-        $\nabla^2g(x)=A\tp\nabla^2f(Ax+\beta)A$. (\acml{Theorems~6.11
-        and~7.1, Proposition~8.11};
-        \cref{ch:functions,ch:interior,ch:splitting}.)
-  \item \textbf{Hessian matrix, class $C^k$.} If $f$ is of class $C^2$, the
-        Hessian matrix $\nabla^2f(x)$ of the second partial derivatives is
-        symmetric. Sums, products and compositions of functions of class
-        $C^k$ are of class $C^k$. (\acml{Propositions~8.5 and~8.7,
-        Theorem~8.9}; \cref{ch:functions,ch:interior}.)
-  \item \textbf{Taylor's formula.} If $f$ is of class $C^2$ on $U$ and
-        $[x,x+h]\subset U$, there is $\theta\in(0,1)$ with
-        $f(x+h)=f(x)+\inner{\nabla f(x)}h+\frac12h\tp\nabla^2f(x+\theta
-        h)h$. (\acml{Theorem~8.14}; \cref{ch:functions,ch:interior}.)
+        $g(x)=f(Ax+\beta)$: $\nabla g(x)=A\tp\nabla f(Ax+\beta)$ if $f$ is
+        differentiable, and $\nabla^2g(x)=A\tp\nabla^2f(Ax+\beta)A$ if $f$
+        is twice differentiable. (\acml{Theorems~6.11 and~7.1,
+        Proposition~8.11}; \cref{ch:functions,ch:interior,ch:splitting}.)
+  \item \textbf{Hessian matrix, class $C^k$.} A function is of class $C^k$ if
+        its partial derivatives up to the order $k$ exist and are
+        continuous. If $f$ is of class $C^2$, the matrix $\nabla^2f(x)$ of
+        the second partial derivatives, the \emph{Hessian matrix}, is
+        symmetric, and $h\tp\nabla^2f(x)h$ is the second derivative of
+        $t\mapsto f(x+th)$ at $t=0$. Sums, products and compositions of
+        functions of class $C^k$ are of class $C^k$. For the function
+        $x_1^2+3x_1x_2$ the Hessian matrix is
+        $\begin{psmallmatrix}2&3\\3&0\end{psmallmatrix}$ at every point.
+        (\acml{Propositions~8.5 and~8.7, Theorem~8.9}; \cref{ch:functions,%
+        ch:interior}.)
+  \item \textbf{Taylor's formula.} If $f$ is of class $C^2$ on $U$ and the
+        segment from $x$ to $x+h$ is contained in $U$, there is
+        $\theta\in(0,1)$ with $f(x+h)=f(x)+\inner{\nabla
+        f(x)}h+\frac12h\tp\nabla^2f(x+\theta h)h$. Consequently
+        $f(x+h)=f(x)+\inner{\nabla f(x)}h+\frac12h\tp\nabla^2f(x)h+\rho(h)$
+        with $\rho(h)/\norm h^2\to0$ as $h\to0$. (\acml{Theorem~8.14};
+        \cref{ch:functions,ch:interior}.)
   \item \textbf{Second-order conditions.} Let $f$ be of class $C^2$ on $U$.
         At a local minimum $x$, $\nabla f(x)=0$ and $\nabla^2f(x)\psd0$. If
         $\nabla f(x)=0$ and $\nabla^2f(x)$ is positive definite, then $x$ is
-        a strict local minimum. (\acml{Theorem~8.15}; \cref{ch:functions}.)
+        a strict local minimum. Positive semidefinite is not enough: $x^3$
+        has $f'(0)=f''(0)=0$ and no local minimum at $0$.
+        (\acml{Theorem~8.15}; \cref{ch:functions}.)
   \item \textbf{Implicit function theorem.} Let $G$ be of class $C^1$ on an
         open subset of $\R^p\times\R^n$ with values in $\R^n$, $G(a,b)=0$,
-        and suppose that the matrix $D_2G(a,b)$ of the partial derivatives
-        in the second variable is invertible. Near $(a,b)$, the equation
-        $G(x,y)=0$ is equivalent to $y=\varphi(x)$ for a function $\varphi$
-        of class $C^1$, and
-        $D\varphi(x)=-D_2G(x,\varphi(x))^{-1}D_1G(x,\varphi(x))$.
+        and suppose that the $n\times n$ matrix $D_2G(a,b)$ of the partial
+        derivatives in the second variable is invertible. Then there are
+        open sets $U_0\ni a$ and $W_0\ni b$ and a function
+        $\varphi\colon U_0\to W_0$ of class $C^1$ such that, for $x\in U_0$
+        and $y\in W_0$, $G(x,y)=0$ if and only if $y=\varphi(x)$; and
+        $D\varphi(x)=-D_2G(x,\varphi(x))^{-1}D_1G(x,\varphi(x))$, where
+        $D_1G$ is the matrix of the partial derivatives in the first
+        variable. For $G(x,y)=x^2+y^2-1$ near $(0,1)$:
+        $\varphi(x)=\sqrt{1-x^2}$ and $\varphi'(x)=-\frac x{\varphi(x)}$.
+        Near $(1,0)$ the theorem does not apply, since $D_2G=2y=0$ there,
+        and the circle is not the graph of a function of $x$.
         (\acml{Theorem~10.6}; \cref{ch:interior}.)
 \end{itemize}
 
@@ -261,12 +399,17 @@ Here $U\subset\R^n$ is an open set.
 
 These results are for differentiable functions, most of them of class
 $C^2$. The chapters named here recall them and prove more general forms, or
-compare their own result with them.
+compare their own result with them. The function
+$f(x)=\frac12(x_1^2+9x_2^2)$ on $\R^2$, with
+$\nabla^2f(x)=\diag(1,9)$, serves as the example of several items.
 \begin{itemize}
-  \item \textbf{Convex sets and functions.} The definitions of
-        \cref{sets:def:convex,sets:def:combination}, and of a convex
-        function with real values on a convex set. (\acml{Definitions~1.12
-        and~1.17}; \cref{ch:sets,ch:functions}.)
+  \item \textbf{Convex sets and functions.} Convex sets and convex
+        combinations are defined as in
+        \cref{sets:def:convex,sets:def:combination}. A
+        function $f$ with real values on a convex set $C$ is convex if
+        $f((1-t)x+ty)\le(1-t)f(x)+tf(y)$ for all $x,y\in C$ and
+        $t\in[0,1]$.
+        (\acml{Definitions~1.12 and~1.17}; \cref{ch:sets,ch:functions}.)
   \item \textbf{Convex differentiable functions.} Let $f$ be differentiable
         on a convex open set $U$. Then $f$ is convex if and only if $f(y)\ge
         f(x)+\inner{\nabla f(x)}{y-x}$ for all $x,y\in U$; if $f$ is of
@@ -277,61 +420,112 @@ compare their own result with them.
         non-empty, closed and convex. Every $z\in\R^n$ has a unique closest
         point $\proj C(z)$ in $C$. A point $p$ is $\proj C(z)$ if and only
         if $p\in C$ and $\inner{z-p}{x-p}\le0$ for every $x\in C$. Moreover
-        $\norm{\proj C(z)-\proj C(w)}\le\norm{z-w}$. For the box $[0,1]^2$
-        the projection clips each coordinate. (\acml{Proposition~11.11 and
-        Example~11.12};
-        \cref{ch:separation,ch:subgradients,ch:conjugates,ch:mirror,ch:proximal,ch:stochastic,ch:models}.)
-  \item \textbf{Smooth and strongly convex functions of class $C^2$.} There,
-        $f$ is $L$-smooth if $\abs{h\tp\nabla^2f(x)h}\le L\norm h^2$ and
-        $m$-strongly convex if $h\tp\nabla^2f(x)h\ge m\norm h^2$, for all
-        $x$ and $h$. On a convex open set, $f$ is $L$-smooth if and only if
-        its gradient is $L$-Lipschitz; and $f(y)$ is at most
-        $f(x)+\inner{\nabla f(x)}{y-x}+\frac L2\norm{y-x}^2$, or at least
-        the same expression with $m$ in the place of $L$.
-        (\acml{Definition~8.22, Propositions~8.23 and~9.6};
-        \cref{ch:functions}.)
-  \item \textbf{Gradient descent.} For $f$ of class $C^2$ and $L$-smooth,
-        one step $x_+=x-\eta\nabla f(x)$ gives $f(x_+)\le
-        f(x)-\eta(1-\frac{L\eta}2)\norm{\nabla f(x)}^2$. For $\eta=\frac1L$
-        and $f$ bounded below by $f_\star$, $\min_{k<K}\norm{\nabla
-        f(x_k)}^2\le\frac{2L}K(f(x_0)-f_\star)$. If $f$ is moreover
-        $m$-strongly convex: $f(x_k)-f_\star\le(1-\frac
-        mL)^k(f(x_0)-f_\star)$ for $\eta=\frac1L$; and, for
-        $0<\eta<\frac2L$, $\norm{x_k-\xs}\le\kappa(\eta)^k\norm{x_0-\xs}$
-        with $\kappa(\eta)=\max(\abs{1-\eta m},\abs{1-\eta L})$.
-        (\acml{Theorem~5.16 (quadratic functions), Corollary~8.25,
-        Theorems~8.26 and~9.11};
-        \cref{ch:functions,ch:descent,ch:proximal,ch:interior}.)
-  \item \textbf{Projected gradient descent.} Under the same hypotheses, with
-        a non-empty closed convex set $C$ and $0<\eta<\frac2L$, the iterates
-        $x_{k+1}=\proj C(x_k-\eta\nabla f(x_k))$ converge to the minimizer
-        of $f$ on $C$, at the rate $\kappa(\eta)^k$ for the distance.
-        (\acml{Theorem~11.15}; \cref{ch:descent,ch:proximal}.)
-  \item \textbf{Newton's method.} The Newton step at $x$ is
-        $-\nabla^2f(x)^{-1}\nabla f(x)$. When $\nabla^2f(x)$ is positive
-        definite, the step minimizes the second-order model of $f$ at $x$.
-        The method commutes with affine changes of variable. Near a critical
-        point where the Hessian matrix is invertible and around which the
-        Hessian is Lipschitz, $\norm{x_{k+1}-\xs}\le C\norm{x_k-\xs}^2$.
-        (\acml{Definition~8.27, Proposition~8.28, Corollary~9.16};
+        $\norm{\proj C(z)-\proj C(w)}\le\norm{z-w}$ for all $z,w\in\R^n$.
+        For the box $[0,1]^2$ the projection clips each coordinate:
+        $\proj C(2,0.5)=(1,0.5)$. (\acml{Proposition~11.11 and
+        Example~11.12}; \cref{ch:separation,ch:subgradients,ch:conjugates,%
+        ch:conic,ch:mirror,ch:proximal,ch:splitting,ch:stochastic,ch:models}.)
+  \item \textbf{Smooth and strongly convex functions of class $C^2$.} Let
+        $f$ be of class $C^2$ on a convex open set $U$, and $L\ge m>0$. In
+        that book, $f$ is $L$-smooth if $\abs{h\tp\nabla^2f(x)h}\le L\norm
+        h^2$, and $m$-strongly convex if $h\tp\nabla^2f(x)h\ge m\norm h^2$,
+        for all $x\in U$ and $h\in\R^n$. The function $f$ is $L$-smooth if
+        and only if $\norm{\nabla f(x)-\nabla f(y)}\le L\norm{x-y}$ for all
+        $x,y\in U$. If $f$ is $L$-smooth, then
+        $f(y)\le f(x)+\inner{\nabla f(x)}{y-x}+\frac L2\norm{y-x}^2$ for all
+        $x,y\in U$; if $f$ is $m$-strongly convex, then
+        $f(y)\ge f(x)+\inner{\nabla f(x)}{y-x}+\frac m2\norm{y-x}^2$. In the
+        example $m=1$ and $L=9$. (\acml{Definition~8.22,
+        Propositions~8.23 and~9.6}; \cref{ch:functions}.)
+  \item \textbf{Gradient descent.} Let $f\colon\R^n\to\R$ be of class $C^2$
+        and $L$-smooth, and $x_{k+1}=x_k-\eta\nabla f(x_k)$ with $\eta>0$.
+        One step gives $f(x_{k+1})\le
+        f(x_k)-\eta(1-\frac{L\eta}2)\norm{\nabla f(x_k)}^2$. If
+        $\eta=\frac1L$ and $\fs=\inf f$ is finite, then
+        $\min_{k<K}\norm{\nabla f(x_k)}^2\le\frac{2L}K(f(x_0)-\fs)$ for
+        every $K\ge1$. If $f$ is moreover $m$-strongly convex, then $f$ has
+        a unique minimizer $\xs$; for $\eta=\frac1L$, $f(x_k)-\fs\le(1-\frac
+        mL)^k(f(x_0)-\fs)$; and for $0<\eta<\frac2L$,
+        $\norm{x_k-\xs}\le\kappa(\eta)^k\norm{x_0-\xs}$ with
+        $\kappa(\eta)=\max(\abs{1-\eta m},\abs{1-\eta L})<1$. For a
+        quadratic function with $m$ and $L$ the extreme eigenvalues of its
+        Hessian matrix, this last factor cannot be improved. In the
+        example with $\eta=\frac19$: $\kappa(\eta)=\frac89$; from
+        $x_0=(9,1)$, $\nabla f(x_0)=(9,9)$ and $x_1=(8,0)$, and
+        $\norm{x_1}=8\le\frac89\sqrt{82}\approx8.05$. (\acml{Theorem~5.16
+        (quadratic functions), Corollary~8.25, Theorems~8.26 and~9.11};
+        \cref{ch:functions,ch:descent,ch:interior}.)
+  \item \textbf{Projected gradient descent.} Let $f\colon\R^n\to\R$ be of
+        class $C^2$, $L$-smooth and $m$-strongly convex, $C$ a non-empty
+        closed convex set and $0<\eta<\frac2L$. The iterates
+        $x_{k+1}=\proj C(x_k-\eta\nabla f(x_k))$ converge to the unique
+        minimizer $\xs$ of $f$ on $C$, with
+        $\norm{x_k-\xs}\le\kappa(\eta)^k\norm{x_0-\xs}$ and the factor
+        $\kappa(\eta)$ of the preceding item. (\acml{Theorem~11.15};
+        \cref{ch:descent,ch:proximal}.)
+  \item \textbf{Newton's method.} Let $f$ be of class $C^2$ and
+        $\nabla^2f(x)$ invertible. The Newton step at $x$ is
+        $d_f(x)=-\nabla^2f(x)^{-1}\nabla f(x)$, and the method is
+        $x_{k+1}=x_k+d_f(x_k)$. The step is the only critical point of the
+        second-order model
+        $u\mapsto f(x)+\inner{\nabla f(x)}u+\frac12u\tp\nabla^2f(x)u$, and
+        its minimizer if $\nabla^2f(x)$ is positive definite. The method
+        commutes with affine changes of variable: for $g(y)=f(Ty+a)$ with
+        $T$ invertible, $T\,d_g(y)=d_f(Ty+a)$. If $\nabla f(\bar x)=0$,
+        $\nabla^2f(\bar x)$ is invertible and the Hessian matrix is
+        Lipschitz near $\bar x$, then the method started close enough to
+        $\bar x$ converges to $\bar x$, with $\norm{x_{k+1}-\bar x}\le
+        C\norm{x_k-\bar x}^2$ for a constant $C$. In the example the model
+        is $f$ itself, and one step from any point reaches the minimizer
+        $0$. (\acml{Definition~8.27, Proposition~8.28, Corollary~9.16};
         \cref{ch:descent,ch:interior}.)
-  \item \textbf{Karush--Kuhn--Tucker conditions.} At a local minimum that is
-        a regular point of the constraints, there are multipliers satisfying
-        stationarity, sign and complementary slackness. When the cost and
-        the inequality constraints are convex and the equalities affine,
-        these conditions at a feasible point imply that the point is a
-        global minimum. (\acml{Theorems~11.9 and~11.10};
-        \cref{ch:lagrangian}.)
-  \item \textbf{Mirror descent.} The Bregman divergence of a smooth function
-        $\psi$ with a positive definite Hessian is
-        $D_\psi(a,b)=\psi(a)-\psi(b)-\inner{\nabla\psi(b)}{a-b}$; a step of
-        mirror descent satisfies
-        $\nabla\psi(x_{k+1})=\nabla\psi(x_k)-\eta\nabla f(x_k)$. For
-        $\psi=\frac12\norm\cdot^2$ this is gradient descent; for
-        $\psi(p)=\sum_ip_i\log p_i$ the step is multiplicative. Mirror
-        descent is a gradient step for the Riemannian metric $\nabla^2\psi$.
+  \item \textbf{Karush--Kuhn--Tucker conditions.} Let
+        $f_0,\dots,f_p,h_1,\dots,h_q$ be functions of class $C^1$ on an open
+        set $U$. The problem is to minimize $f_0(x)$ subject to
+        $f_i(x)\le0$, $i\le p$, and $h_j(x)=0$, $j\le q$. A point $\bar x$
+        that satisfies the constraints is \emph{regular} if the vectors
+        $\nabla h_j(\bar x)$, $j\le q$, and the vectors $\nabla f_i(\bar x)$
+        with $f_i(\bar x)=0$ are linearly independent. If such a regular
+        point is a local minimum of the problem, there are multipliers
+        $\lambda\in\R^p$ and $\nu\in\R^q$ with
+        \begin{gather*}
+          \nabla f_0(\bar x)+\sum_{i=1}^p\lambda_i\nabla f_i(\bar x)
+          +\sum_{j=1}^q\nu_j\nabla h_j(\bar x)=0
+          \quad\text{(stationarity)},\\
+          \lambda_i\ge0\quad\text{(sign)},\qquad
+          \lambda_if_i(\bar x)=0\quad\text{(complementary slackness)},
+          \qquad i=1,\dots,p .
+        \end{gather*}
+        Conversely, let $U$ be convex, $f_0,\dots,f_p$ convex and
+        differentiable and $h_1,\dots,h_q$ affine. If a point $\bar x$ that
+        satisfies the constraints fulfils these conditions for some
+        $\lambda$ and $\nu$, then $\bar x$ is a global minimum. Example:
+        minimize $x^2$ subject to $1-x\le0$. At $\bar x=1$ stationarity is
+        $2-\lambda_1=0$, so $\lambda_1=2\ge0$, and the constraint is active.
+        (That book writes $\mu$ for the multipliers of the inequalities and
+        $\lambda$ for those of the equalities.) (\acml{Theorems~11.9
+        and~11.10}; \cref{ch:lagrangian}.)
+  \item \textbf{Mirror descent.} Let $U$ be a convex open set and
+        $\Phi\colon U\to\R$ a smooth function with a positive definite
+        Hessian matrix. Its Bregman divergence is
+        $D_\Phi(x,y)=\Phi(x)-\Phi(y)-\inner{\nabla\Phi(y)}{x-y}$. For a
+        differentiable $f\colon U\to\R$, a step of mirror descent from $x_k$
+        is a minimizer over $U$ of $x\mapsto\inner{\nabla
+        f(x_k)}{x-x_k}+\frac1\eta D_\Phi(x,x_k)$. A point $x_{k+1}\in U$ is
+        such a minimizer if and only if
+        $\nabla\Phi(x_{k+1})=\nabla\Phi(x_k)-\eta\nabla f(x_k)$. For
+        $\Phi=\frac12\norm\cdot^2$ on $\R^n$ this is gradient descent. For
+        $\Phi(x)=\sum_ix_i\log x_i$ on the vectors with positive entries,
+        the step multiplies:
+        $(x_{k+1})_i=(x_k)_i\exp(-\eta\,\partial_if(x_k))$;
+        if the minimization is restricted to the points of the simplex
+        with positive entries, the same products are divided by their sum.
+        Finally, $\nabla^2\Phi(x)$ defines an inner product
+        $\inner v{\nabla^2\Phi(x)w}$ that changes with the point $x$ (a
+        \emph{Riemannian metric}); written in the variable $\nabla\Phi(x)$,
+        a step of mirror descent is a gradient step for this metric.
         (\acml{Definition~15.23, Proposition~15.24, Example~15.25,
-        Theorem~15.26}; \cref{ch:mirror,ch:interior}.)
+        Theorem~15.26}; \cref{ch:mirror}.)
 \end{itemize}
 
 % =====================================================================
@@ -339,53 +533,113 @@ compare their own result with them.
 \label{background:sec:probability}
 % =====================================================================
 
-Here $(\Omega,\mathcal F,\Prob)$ is a probability space, and $\mathcal G$ a
-$\sigma$-algebra contained in $\mathcal F$: the events whose occurrence is
-known.
+A \emph{$\sigma$-algebra} on a set $\Omega$ is a family of subsets of
+$\Omega$ that contains $\Omega$ and is stable under complements and
+countable unions. A \emph{probability space} $(\Omega,\mathcal F,\Prob)$ is
+a set $\Omega$ with a $\sigma$-algebra $\mathcal F$, whose elements are the
+\emph{events}, and a measure $\Prob$ on $\mathcal F$ with $\Prob(\Omega)=1$
+(\measure{Section~13.1}; \cref{ch:stochastic}). The \emph{Borel sets} of
+$\R^n$ are the elements of the smallest $\sigma$-algebra that contains the
+open sets. A \emph{random variable} is a function $X\colon\Omega\to\R$ for
+which $\{X\in B\}=\{\omega:X(\omega)\in B\}$ is an event for every Borel set
+$B$; a property holds \emph{almost surely} if it holds outside an event of
+probability $0$. In this section $\mathcal G$ is a $\sigma$-algebra
+contained in $\mathcal F$: it models partial information, the events of
+$\mathcal G$ being those of which one knows whether they occur. A random
+variable is \emph{$\mathcal G$-measurable} if all the events $\{X\in B\}$
+belong to $\mathcal G$.
+
+The running example is the throw of a fair die: $\Omega=\{1,\dots,6\}$, all
+subsets are events, $\Prob(\{\omega\})=\frac16$, $X(\omega)=\omega$, and
+$\mathcal G=\{\varnothing,\{2,4,6\},\{1,3,5\},\Omega\}$, which tells whether
+the result is even.
 \begin{itemize}
   \item \textbf{Generated $\sigma$-algebras, random vectors.} The
         $\sigma$-algebra generated by random variables is the smallest one
         for which they are all measurable. A vector $X=(X_1,\dots,X_n)$ of
-        random variables is a random vector, measurable for every
-        $\sigma$-algebra that makes each $X_i$ measurable.
-        (\measure{Definition~13.1 and Lemma~13.3}; \cref{ch:stochastic}.)
+        random variables is a random vector: $\{X\in B\}$ is an event for
+        every Borel set $B$ of $\R^n$, and $X$ is measurable for every
+        $\sigma$-algebra that makes each $X_i$ measurable. The
+        $\sigma$-algebra generated by $X_1,\dots,X_n$ consists of the events
+        $\{X\in B\}$. In the example, $\mathcal G$ is generated by the
+        random variable equal to $1$ if the result is even and to $0$ if it
+        is odd. (\measure{Definition~13.1 and Lemma~13.3};
+        \cref{ch:stochastic}.)
   \item \textbf{Independence.} Random variables are independent if
         $\Prob(X_1\in B_1,\dots,X_k\in B_k)=\prod_i\Prob(X_i\in B_i)$ for
         all Borel sets $B_i$; $\sigma$-algebras are independent if the same
         product rule holds for events chosen one in each. Disjoint groups of
         independent $\sigma$-algebras generate independent
-        $\sigma$-algebras. Two random vectors are independent if and only if
-        the law of the pair is the product of their laws.
-        (\measure{Definition~13.4 and Proposition~13.8};
+        $\sigma$-algebras; so, if $X_1,\dots,X_{k+l}$ are independent, a
+        Borel function of $X_1,\dots,X_k$ and a Borel function of the others
+        are independent. The \emph{law} $\Prob_X$ of a random vector $X$ is
+        the measure $\Prob_X(B)=\Prob(X\in B)$; two random vectors are
+        independent if and only if the law of the pair is the product of
+        their laws. (\measure{Definition~13.4 and Proposition~13.8};
         \proba{Proposition~1.4}; \cref{ch:stochastic}.)
-  \item \textbf{Expectation and variance.} $\E[X]=\int_\Omega X\dd\Prob$ for
-        $X\ge0$ or $X$ integrable; $X$ is square-integrable if
-        $\E[X^2]<\infty$, and its variance is $\E[(X-\E[X])^2]$. If $X$ has
-        the law $\Prob_X$, then $\E[g(X)]=\int g\dd\Prob_X$ for a Borel
-        function $g\ge0$. For $t>0$, $\Prob(\abs X\ge t)\le\frac1t\E[\abs
-        X]$. If $X$ and $Y$ are independent and integrable,
-        $\E[XY]=\E[X]\E[Y]$. (\measure{Definition~14.1, Propositions~14.3
-        and~14.5, Theorem~14.13}; \cref{ch:stochastic}.)
+  \item \textbf{Expectation and variance.} $\E[X]=\int_\Omega X\dd\Prob$ is
+        defined for $X\ge0$, possibly infinite, and for $X$
+        \emph{integrable}, that is, $\E[\abs X]<\infty$. If
+        $\E[X^2]<\infty$, the variance is $\Var(X)=\E[(X-\E[X])^2]$. For a
+        random vector $X$ with the law $\Prob_X$ and a Borel function
+        $g\ge0$, $\E[g(X)]=\int g\dd\Prob_X$ (transfer formula). For $t>0$,
+        $\Prob(\abs X\ge t)\le\frac1t\E[\abs X]$ (Markov's inequality). If
+        $X$ and $Y$ are independent and integrable, $XY$ is integrable and
+        $\E[XY]=\E[X]\E[Y]$; if moreover $\E[X^2]$ and $\E[Y^2]$ are finite,
+        $\Var(X+Y)=\Var(X)+\Var(Y)$. For the die, $\E[X]=3.5$ and Markov's
+        inequality gives $\Prob(X\ge6)\le\frac{3.5}6\approx0.58$, a bound
+        that is correct and far from the value $\frac16$.
+        (\measure{Definition~14.1, Propositions~14.3 and~14.5,
+        Theorem~14.13}; \cref{ch:stochastic}.)
   \item \textbf{Tonelli's theorem.} The integral of a measurable function
-        $g\ge0$ for a product of two $\sigma$-finite measures can be
-        computed by integrating in one variable and then in the other, in
-        either order. (\measure{Theorem~8.5}; \cref{ch:stochastic}.)
+        $g\ge0$ for a product of two $\sigma$-finite measures (probabilities
+        for instance) can be computed by integrating in one variable and
+        then in the other, in either order. (\measure{Theorem~8.5};
+        \cref{ch:stochastic}.)
+  \item \textbf{H\"older's and Minkowski's inequalities.} Let $\mu$ be a
+        measure, $\alpha,\beta\in(1,\infty)$ with
+        $\frac1\alpha+\frac1\beta=1$, and
+        $\norm f_\alpha=(\int\abs f^\alpha\dd\mu)^{1/\alpha}$. For
+        measurable functions $f$ and $g$, $\int\abs{fg}\dd\mu\le\norm
+        f_\alpha\norm g_\beta$; and, when $\norm f_\alpha$ and $\norm
+        g_\alpha$ are finite, $\norm{f+g}_\alpha\le\norm f_\alpha+\norm
+        g_\alpha$. For $\alpha=\beta=2$ the first is the Cauchy--Schwarz
+        inequality for integrals. (\measure{Theorems~12.6 and~12.8};
+        \cref{ch:conjugates}.)
   \item \textbf{Conditional expectation.} For an integrable $X$ there is an
         integrable, $\mathcal G$-measurable random variable
-        $Y=\E[X\mid\mathcal G]$ with $\E[Y\mathbf 1_\Lambda]=\E[X\mathbf
-        1_\Lambda]$ for every $\Lambda\in\mathcal G$, and two such variables
-        are equal almost surely. It is linear and monotone in $X$;
-        $\E[\E[X\mid\mathcal G]]=\E[X]$; $\E[ZX\mid\mathcal
-        G]=Z\,\E[X\mid\mathcal G]$ if $Z$ is $\mathcal G$-measurable and
-        $ZX$ integrable; $\E[\E[X\mid\mathcal G]\mid\mathcal
-        H]=\E[X\mid\mathcal H]$ if $\mathcal H\subset\mathcal G$; and
-        $\E[X\mid\mathcal G]=\E[X]$ if $X$ is independent of $\mathcal G$.
-        (\measure{Definition~15.1, Theorems~15.2 and~15.5};
+        $Y=\E[X\cond\mathcal G]$ with $\E[Y\mathbf 1_\Lambda]=\E[X\mathbf
+        1_\Lambda]$ for every $\Lambda\in\mathcal G$ ($\mathbf 1_\Lambda$ is
+        $1$ on $\Lambda$ and $0$ outside), and two such variables are equal
+        almost surely. If $\mathcal G$ is generated by a partition of
+        $\Omega$ into finitely many events of positive probability,
+        $\E[X\cond\mathcal G]$ is, on each of these events, the average of
+        $X$ over the event: $\frac{\E[X\mathbf
+        1_\Lambda]}{\Prob(\Lambda)}$ on $\Lambda$. For the die,
+        $\E[X\cond\mathcal G]$ is $\frac13(2+4+6)=4$ if the result is even
+        and $\frac13(1+3+5)=3$ if it is odd.
+        (\measure{Definition~15.1, equation~(15.1) and Theorem~15.2};
         \cref{ch:stochastic}.)
+  \item \textbf{Rules for conditional expectations.} For integrable $X$,
+        the following equalities and inequalities hold almost surely.
+        $\E[X\cond\mathcal G]$ is linear and monotone in $X$;
+        $\E[\E[X\cond\mathcal G]]=\E[X]$; $\E[X\cond\mathcal G]=X$ if $X$ is
+        $\mathcal G$-measurable; $\E[ZX\cond\mathcal
+        G]=Z\,\E[X\cond\mathcal G]$ if $Z$ is $\mathcal G$-measurable and
+        $ZX$ integrable; $\E[\E[X\cond\mathcal G]\cond\mathcal
+        H]=\E[X\cond\mathcal H]$ if $\mathcal H\subset\mathcal G$; and
+        $\E[X\cond\mathcal G]=\E[X]$ if $X$ is independent of $\mathcal G$,
+        that is, if the $\sigma$-algebra generated by $X$ is. For the die,
+        the second rule reads $\frac12\cdot4+\frac12\cdot3=3.5$.
+        (\measure{Theorem~15.5}; \cref{ch:stochastic}.)
   \item \textbf{Integrating out.} If $Y$ and $W$ are independent random
-        vectors and $g(Y,W)$ is integrable, then $\E[g(Y,W)\mid Y]=h(Y)$
-        almost surely, where $h(y)=\E[g(y,W)]$. (\proba{Lemma~5.3};
-        \cref{ch:stochastic}.)
+        vectors and $g$ is a Borel function with $g(Y,W)$ integrable, then
+        $\E[g(Y,W)\cond Y]=h(Y)$ almost surely, where $h(y)=\E[g(y,W)]$
+        (this expectation exists for almost all the values $y$ of $Y$; put
+        $h(y)=0$ for the others). Here $\E[\,\cdot\cond Y]$ is the
+        conditional expectation given the $\sigma$-algebra generated by $Y$.
+        In words: fix the known variable, and average over the other one.
+        (\proba{Lemma~5.3}; \cref{ch:stochastic}.)
   \item \textbf{Filtration.} A filtration is an increasing sequence
         $\mathcal F_0\subset\mathcal F_1\subset\dots\subset\mathcal F$ of
         $\sigma$-algebras: $\mathcal F_i$ is the information available at
@@ -393,32 +647,51 @@ known.
         F_i$-measurable. (\measure{Definition~16.1}; \cref{ch:stochastic}.)
   \item \textbf{Jensen's inequality.} If $\varphi$ is convex on an open
         interval $I$ and $X$ is an integrable random variable with values in
-        $I$, then $\varphi(\E[X])\le\E[\varphi(X)]$. If $\varphi$ is convex
-        on $\R$ and $\varphi(X)$ is integrable, $\varphi(\E[X\mid\mathcal
-        G])\le\E[\varphi(X)\mid\mathcal G]$ almost surely.
-        (\measure{Theorems~14.8 and~15.7};
-        \cref{ch:functions,ch:stochastic}.)
-  \item \textbf{Relative entropy.} For two probability mass functions $p,q$:
-        $\sum_ip_i\log\frac{p_i}{q_i}\ge0$, with equality if and only if
-        $p=q$; and
-        $\frac12\sum_i\abs{p_i-q_i}\le\sqrt{\frac12\sum_ip_i\log\frac{p_i}{q_i}}$
-        (Pinsker's inequality). (\proba{Theorems~8.4 and~8.15};
-        \cref{ch:conjugates,ch:mirror}.)
-  \item \textbf{Log-partition function.} For an exponential family with the
-        statistic $T$, the log-partition function is convex on the set of
-        the parameters, and in the interior of this set its gradient is
-        $\E_\theta[T(X)]$ and its Hessian matrix is the covariance matrix of
-        $T(X)$. (\proba{Proposition~9.4}; \cref{ch:conjugates}.)
-  \item \textbf{Discrete measures and the distance $W_1$.}
-        $\mu=\sum_ka_k\delta_{x_k}$ is the measure that gives the weight
-        $a_k\ge0$ to the point $x_k$. For probabilities $\mu,\nu$ on $\R^n$
-        with a finite mean of the norm, $W_1(\mu,\nu)$ is defined there as
-        the supremum of $\abs{\int g\dd\mu-\int g\dd\nu}$ over the
-        $1$-Lipschitz functions $g$;
-        \cref{transport:thm:kantorovich-rubinstein} proves that, for finite
-        sets of points, this is the least cost of transport.
-        (\measure{Example~4.7}; \proba{Definition~16.14};
-        \cref{ch:transport}.)
+        $I$, then $\varphi(\E[X])\le\E[\varphi(X)]$, where the right-hand
+        side can be $+\infty$. If $\varphi$ is convex on $\R$ and $X$ and
+        $\varphi(X)$ are integrable, $\varphi(\E[X\cond\mathcal
+        G])\le\E[\varphi(X)\cond\mathcal G]$ almost surely. For the die and
+        $\varphi(x)=x^2$: $3.5^2=12.25\le\E[X^2]=\frac{91}6\approx15.17$.
+        (\measure{Theorems~14.8 and~15.7}; \cref{ch:functions,ch:stochastic}.)
+  \item \textbf{Relative entropy.} Let $p$ and $q$ be two probability
+        vectors: non-negative entries of sum $1$. In
+        $\KL pq=\sum_ip_i\log\frac{p_i}{q_i}$, a term with $p_i=0$ is $0$,
+        and a term with $p_i>0=q_i$ is $+\infty$. Then $\KL pq\ge0$, with
+        equality if and only if $p=q$ (Gibbs' inequality), and
+        $\frac12\sum_i\abs{p_i-q_i}\le\sqrt{\frac12\KL pq}$ (Pinsker's
+        inequality). For $p=(\frac12,\frac12)$ and $q=(\frac14,\frac34)$:
+        $\KL pq=\frac12\log\frac43\approx0.144$, and $0.25\le0.268$.
+        (\proba{Theorems~8.4 and~8.15}; \cref{ch:conjugates,ch:mirror}.)
+  \item \textbf{Log-partition function.} Let $\varrho$ be a measure on a set
+        $\mathcal X$ and $T\colon\mathcal X\to\R^n$ a measurable map. The
+        \emph{exponential family} with the statistic $T$ is the family of
+        the laws with the densities
+        $p_\theta(x)=\exp(\inner\theta{T(x)}-A(\theta))$ with respect to
+        $\varrho$, where $A(\theta)=\log\int
+        e^{\inner\theta{T(x)}}\dd\varrho(x)$, the \emph{log-partition
+        function}, makes the total mass $1$; the parameter $\theta$ is taken
+        in the set $\Theta$ where $A$ is finite. The set $\Theta$ and the
+        function $A$ are convex, and in the interior of $\Theta$ the
+        gradient of $A$ is $\E_\theta[T(X)]$ and its Hessian matrix is the
+        covariance matrix of $T(X)$, for $X$ of density $p_\theta$. On
+        $\mathcal X=\{1,\dots,n\}$ with the mass $1$ at each point and
+        $T(i)=e_i$, the $i$-th vector of the canonical basis (the
+        \emph{categorical family}), $A(\theta)=\log\sum_ie^{\theta_i}$ and
+        $\nabla A(\theta)$ is the vector of the probabilities
+        $e^{\theta_i}/\sum_je^{\theta_j}$. (\proba{Proposition~9.4};
+        \cref{ch:conjugates}.)
+  \item \textbf{Discrete measures and the distance $W_1$.} The Dirac measure
+        $\delta_x$ gives the mass $1$ to a set that contains $x$ and $0$ to
+        the others; $\mu=\sum_ka_k\delta_{x_k}$ is the measure that gives
+        the weight $a_k\ge0$ to the point $x_k$. For probabilities $\mu,\nu$
+        on $\R^n$ with $\int\norm x\dd\mu$ and $\int\norm x\dd\nu$ finite,
+        $W_1(\mu,\nu)$ is defined in \probabook{} as the supremum of
+        $\abs{\int g\dd\mu-\int g\dd\nu}$ over the $1$-Lipschitz functions
+        $g$; \cref{transport:thm:kantorovich-rubinstein} proves that, for
+        finite sets of points, this is the least cost of transport. For
+        example $W_1(\delta_x,\delta_y)=\norm{x-y}$: the supremum is attained
+        by $g(z)=\norm{z-y}$. (\measure{Example~4.7};
+        \proba{Definition~16.14}; \cref{ch:transport}.)
 \end{itemize}
 
 % =====================================================================
@@ -426,33 +699,60 @@ known.
 \label{background:sec:functional}
 % =====================================================================
 
+These results are used in remarks, in one step of \cref{ch:transport}
+(Minkowski's inequality) and in the last section of \cref{ch:models}.
 \begin{itemize}
   \item \textbf{Hilbert space.} A Hilbert space is a vector space with an
-        inner product, complete for its norm; for example the space $\ell^2$
-        of the square-summable sequences. If $M$ is a closed subspace, every
-        $x$ is $p+q$ in exactly one way with $p\in M$ and $q\in M^\perp$;
+        inner product that is complete for its norm $\norm x=\inner
+        xx^{1/2}$: every Cauchy sequence converges. Examples are $\R^n$ and
+        the space $\ell^2$ of the square-summable sequences, with $\inner
+        xy=\sum_{i\ge1}x_iy_i$. If $M$ is a closed subspace, every $x$ is
+        $p+q$ in exactly one way with $p\in M$ and $q$ orthogonal to $M$;
         and every subspace of finite dimension is closed.
-        (\funcan{Definition~6.3, Theorems~6.10 and~1.20};
-        \cref{ch:descent,ch:models}.)
-  \item \textbf{Minkowski's inequality.} For $p\ge1$,
-        $\bigl(\sum_i\abs{x_i+y_i}^p\bigr)^{1/p}\le\bigl(\sum_i\abs{x_i}^p\bigr)^{1/p}+\bigl(\sum_i\abs{y_i}^p\bigr)^{1/p}$.
+        (\funcan{Definition~6.3, Theorems~6.10 and~1.20}; \cref{ch:descent,%
+        ch:models}.)
+  \item \textbf{Minkowski's inequality.} For $p\ge1$ and finite or infinite
+        sequences of real numbers,
+        \[
+          \Bigl(\sum_i\abs{x_i+y_i}^p\Bigr)^{1/p}
+          \le\Bigl(\sum_i\abs{x_i}^p\Bigr)^{1/p}
+          +\Bigl(\sum_i\abs{y_i}^p\Bigr)^{1/p} .
+        \]
+        This is the triangle inequality of the norm $\norm\cdot_p$.
         (\funcan{Theorem~1.6}; \cref{ch:transport}.)
   \item \textbf{Extreme points in infinite dimension.} A non-empty compact
         convex subset of a normed space is the closure of the convex hull of
         its extreme points (the Krein--Milman theorem, itself quoted in that
         book). (\funcan{Theorem~5.18}; \cref{ch:separation}.)
-  \item \textbf{Kernels.} A symmetric function $k\colon E\times E\to\R$ is a
-        positive definite kernel if all the matrices $(k(x_i,x_j))_{i,j}$
-        are positive semidefinite; examples on $\R^d$ are $\inner xy$,
-        $(c+\inner xy)^r$ with $c\ge0$, and $\exp(-\norm{x-y}^2/2\sigma^2)$.
-        For each such kernel there is exactly one Hilbert space $H$ of
-        functions on $E$ that contains the functions $k_x=k(x,\cdot)$ and in
-        which $f(x)=\inner f{k_x}$ for every $f\in H$.
-        (\funcan{Definitions~9.1 and~9.5, Example~9.4, Theorem~9.7};
+  \item \textbf{Kernels.} A symmetric function $k\colon\mathcal
+        X\times\mathcal X\to\R$ on a non-empty set $\mathcal X$ is a
+        positive definite kernel if for all points $a_1,\dots,a_N$ of
+        $\mathcal X$ the matrix $(k(a_i,a_j))_{i,j}$ is positive
+        semidefinite; examples on $\R^n$ are $\inner st$, $(c+\inner st)^r$
+        with $c\ge0$ and an integer $r\ge1$, and
+        $\exp(-\norm{s-t}^2/2\sigma^2)$ with $\sigma>0$. For $k(s,t)=st$ on
+        $\R$ and the points $1$ and $2$ the matrix is
+        $\begin{psmallmatrix}1&2\\2&4\end{psmallmatrix}$, with the
+        eigenvalues $5$ and $0$. (\funcan{Definition~9.1 and Example~9.4};
         \cref{ch:models}.)
-  \item \textbf{Representer theorem.} In this space, a function that
-        minimizes $L(f(x_1),\dots,f(x_N))+\omega(\norm f_H)$, with $\omega$
-        strictly increasing and $L$ arbitrary, has the form
-        $\sum_i\alpha_ik_{x_i}$ (if the quantity is finite for at least one
-        function). (\funcan{Theorem~9.10}; \cref{ch:models}.)
+  \item \textbf{Reproducing kernel Hilbert space.} This is a Hilbert space
+        $\mathcal H$ of functions on $\mathcal X$ in which $f\mapsto f(t)$
+        is continuous for every $t\in\mathcal X$. There is then, for each
+        $t$, exactly one $k_t\in\mathcal H$ with $f(t)=\inner f{k_t}$ for
+        every $f\in\mathcal H$, and $k(s,t)=\inner{k_s}{k_t}$ is a positive
+        definite kernel. Conversely, for each positive definite kernel $k$
+        on $\mathcal X$ there is exactly one such space, and in this space
+        $k_t=k(t,\cdot)$ (Moore--Aronszajn theorem). For $k(s,t)=st$ on
+        $\R$, it is the space of the functions $f_a(t)=at$, $a\in\R$, with
+        $\inner{f_a}{f_b}=ab$. (\funcan{Definition~9.5, Section~9.2 and
+        Theorem~9.7}; \cref{ch:models}.)
+  \item \textbf{Representer theorem.} Let $\mathcal H$ be the space of the
+        kernel $k$, $a_1,\dots,a_N\in\mathcal X$, $\Lambda\colon\R^N\to\Rx$
+        any function and $\omega\colon[0,\infty)\to\R$ strictly increasing.
+        If the quantity
+        $\Lambda(f(a_1),\dots,f(a_N))+\omega(\norm f_{\mathcal H})$ is finite
+        for at least one $f\in\mathcal H$, every $f$ that minimizes it over
+        $\mathcal H$ has the form $\sum_ic_ik_{a_i}$. (The existence of a
+        minimizer is not part of the statement.) (\funcan{Theorem~9.10};
+        \cref{ch:models}.)
 \end{itemize}
