@@ -116,7 +116,9 @@ def main():
     }
     for nm, i in zip(names, left):
         macros["setsCaraIndex" + nm] = "%d" % (i + 1)
-        macros["setsCaraWeight" + nm] = "%.3f" % wr[i]
+        macros["setsCaraWeight" + nm] = "%.2f" % wr[i]
+    # the printed weights add up to 1 as printed
+    assert sum(round(100 * v) for v in wr[left]) == 100
     write_macros("sets-cara.tex", macros)
     # labels of the points: outside the hull for its vertices, towards
     # the centroid of the seven points for the others
