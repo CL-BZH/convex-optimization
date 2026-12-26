@@ -156,6 +156,10 @@ statement applies to $a$, $b$ and to $-a$, $b$, and gives $a(s)\le b(s)$
 and $-a(s)\le b(s)$, that is, $\abs{a(s)}\le b(s)$.
 \end{proof}
 
+For example, for $a(s)=\sin s$ and $b(s)=s$ the hypothesis is
+$\abs{\cos s}\le1$, which holds for every $s$; therefore
+$\abs{\sin s}\le s$ for every $s\ge0$.
+
 % =====================================================================
 \section{Newton's method}
 \label{interior:sec:newton}
@@ -226,6 +230,68 @@ So $\frac12\delta(x)^2$ is the decrease that the model predicts for the
 step $d(x)$, and $-\delta(x)^2$ is the slope of $s\mapsto f(x+sd)$ at
 $s=0$, by \eqref{interior:eq:line}.
 
+\begin{example*}[The step and the decrement on a line]
+\pagelabel{interior:ex:step-line}
+For $n=1$ and $f''(x)>0$ the two formulas of
+\cref{interior:def:newton-step} are
+\[
+  d(x)=-\frac{f'(x)}{f''(x)},\qquad
+  \delta(x)=\frac{\abs{f'(x)}}{\sqrt{f''(x)}} .
+\]
+Take $f(x)=\frac12x^2+\frac14x^4$, with minimizer $0$, at the point $1$:
+$f(1)=\frac34$, $f'(1)=1+1=2$ and $f''(1)=1+3=4$. So
+$d(1)=-\frac24=-\frac12$ and $\delta(1)=\frac2{\sqrt4}=1$: the step leads
+from $1$ to $\frac12$. The tangent line at $1$ falls by $\delta(1)^2=1$
+over this step, and the model by half as much,
+$\frac12\delta(1)^2=\frac12$. The function itself falls by
+$f(1)-f(\frac12)=\frac34-\frac9{64}=\frac{39}{64}\approx0.61$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=10.4cm, height=5.9cm, xmin=-0.45, xmax=1.62,
+    ymin=-0.42, ymax=1.55, axis lines=middle, xlabel={$x$},
+    xtick={0.5,1}, xticklabels={,$1$}, ytick=\empty,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=81, clip=true]
+  \draw[black!45, thin] (axis cs:1,0.75) -- (axis cs:1.52,0.75);
+  \draw[black!45, thin] (axis cs:0.5,0.25) -- (axis cs:1.24,0.25);
+  \draw[black!45, thin] (axis cs:0.5,-0.25) -- (axis cs:1.52,-0.25);
+  \draw[black!45, thin, densely dotted] (axis cs:0.5,-0.25) --
+    (axis cs:0.5,0.25);
+  \addplot[bookaccent, very thick, domain=-0.45:1.3]
+    {0.5*x^2+0.25*x^4};
+  \addplot[bookpitfall, thick, dashed, domain=-0.35:1.36]
+    {0.75+2*(x-1)+2*(x-1)^2};
+  \addplot[black!60, thick, densely dotted, domain=0.42:1.38]
+    {0.75+2*(x-1)};
+  \fill[black] (axis cs:1,0.75) circle (1.7pt);
+  \fill[bookpitfall] (axis cs:0.5,0.25) circle (1.7pt);
+  \fill[bookaccent] (axis cs:0.5,0.140625) circle (1.7pt);
+  \fill[black!60] (axis cs:0.5,-0.25) circle (1.7pt);
+  \draw[{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}]
+    (axis cs:1.2,0.25) -- (axis cs:1.2,0.75);
+  \draw[{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}]
+    (axis cs:1.46,-0.25) -- (axis cs:1.46,0.75);
+  \node[font=\scriptsize, anchor=east, inner sep=2pt] at
+    (axis cs:1.2,0.44) {$\frac12\delta^2$};
+  \node[font=\scriptsize, anchor=east, inner sep=2pt] at
+    (axis cs:1.46,0.44) {$\delta^2$};
+  \node[font=\scriptsize, bookpitfall, anchor=west] at
+    (axis cs:0.03,1.36) {model $q_1$};
+  \node[font=\scriptsize, anchor=north east, inner sep=2pt] at
+    (axis cs:0.5,-0.01) {$\frac12$};
+  \node[font=\scriptsize, bookaccent, anchor=north] at
+    (axis cs:-0.24,-0.02) {$f$};
+  \node[font=\scriptsize, black!70, anchor=east] at
+    (axis cs:0.44,-0.25) {tangent line};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The model $q_1$ (dashed red) is drawn as a function of the point $1+u$.
+The Newton step goes from $1$ to its lowest point (red dot); the blue
+dot is $f(\frac12)$, and the grey dot is on the tangent line. The two
+arrows are the decreases $\frac12\delta(1)^2$ and $\delta(1)^2$.
+\end{example*}
+
 \begin{example}[A Newton step by hand]
 \label{interior:ex:step}
 Let $f(x)=\frac12x_1^2+50x_2^2$ on $\R^2$ and $x=(10,1)$. Then
@@ -290,6 +356,9 @@ $v,g\in\R^n$ put
 The norm $\norm\cdot_{Q,*}$ is the dual norm of $\norm\cdot_Q$ in the
 sense of \cref{ch:subgradients}: this is the formula with the maximum in
 (i). For $Q=I$ both are the Euclidean norm.
+Part (ii) passes from equal vectors to different ones; part (iii) says
+that a larger matrix has a smaller dual norm; part (iv) compares both
+norms with the Euclidean one.
 
 \begin{example*}[The two norms for a diagonal matrix]
 \pagelabel{interior:ex:forms}
@@ -461,6 +530,10 @@ $x-\eta\nabla f(x)$ if and only if
 $\eta\,(TT\tp\nabla f(x)-\nabla f(x))=0$.
 \end{proof}
 
+\Cref{interior:prop:affine-invariance} is about one step. The next
+statement is about a whole run: the points correspond as soon as the step
+size, too, is chosen from numbers that do not depend on the coordinates.
+
 \begin{proposition*}[Two runs of one method]
 \pagelabel{interior:prop:runs}
 In the setting of \cref{interior:prop:affine-invariance}, consider a
@@ -539,8 +612,12 @@ runs of gradient descent are not. After $12$ steps, gradient descent is
 at the distance $\intinvgdtwelvef$ of the minimum value for $f$ and
 $\intinvgdtwelveg$ for $g$: the change of unit has made the method much
 slower. Newton's method is at $\intinvnewtonfive$ after $5$ steps, for
-$f$ and for $g$. \Cref{interior:fig:invariance} shows the four runs.
+$f$ and for $g$.
 \end{example}
+
+\bookroom{9.6cm}
+\Cref{interior:fig:invariance} shows the four runs of
+\cref{interior:ex:invariance}.
 
 \begin{figure}[H]
 \noindent
@@ -627,6 +704,10 @@ below ($\alpha=\frac14$, $\beta=\frac12$), the first step from $1.1$ is
 taken with $\eta=\intsqrtbtstep$ and leads to $\intsqrtbta$; the next
 one is a full step, to $\intsqrtbtb$.
 \end{pitfall}
+
+\bookroom{9.2cm}
+\Cref{interior:fig:diverge} shows the first full step from $0.5$ and the
+first one from $1.1$.
 
 \begin{figure}[H]
 \noindent
@@ -735,7 +816,8 @@ coordinates.
 
 \begin{example*}[One backtracking search]
 \pagelabel{interior:ex:backtracking}
-For $f(x)=\sqrt{1+x^2}$ and $x_0=1.1$, as in the pitfall above, with
+For $f(x)=\sqrt{1+x^2}$ and $x_0=1.1$, as in the pitfall ``The full
+Newton step can diverge'' (p.~\pageref{interior:pit:diverge}), with
 $\alpha=\frac14$ and $\beta=\frac12$: $d_0=-1.1\cdot2.21=-2.431$,
 $\delta_0^2=f'(x_0)^2/f''(x_0)=\intsqrtdec$ and
 $f(x_0)=\intsqrtfzero$. The first candidate is $\eta=1$:
@@ -769,6 +851,14 @@ So the condition fails at every $x\ne0$, however close to the minimizer
 $0$: no step is ever full, although the full step would be excellent
 (from $0.5$ to $-0.125$).
 \end{example*}
+
+The next theorem follows a whole run. As long as the gradient is not
+small, each step decreases $f$ by at least a fixed number $\sigma$; this
+can happen only finitely many times, because $f$ is bounded below. Once
+the norm of the gradient is below a threshold $\rho$, the full step is
+accepted and a multiple of this norm is at most squared at each step: a
+number at most $\frac1{10}$ is followed by numbers at most $10^{-2}$,
+$10^{-4}$, $10^{-8}$.
 
 \bookroom{14\baselineskip}
 \begin{theorem}[Newton's method with backtracking: two phases]
@@ -1366,6 +1456,9 @@ $\nabla^2f(x)$ is positive definite for every $x\in D$.
 By \cref{functions:prop:differentiable}(iv), convexity in (a) means
 $v\tp\nabla^2f(x)v\ge0$, so the power $\frac32$ in (b) makes sense.
 
+Condition (b) involves one direction $v$ at a time; so condition (b) can
+be checked on functions of one variable.
+
 \begin{proposition*}[Condition (b) on the lines]
 \pagelabel{interior:prop:sc-line}
 Let $D\subset\R^n$ be a non-empty open convex set and $f:D\to\R$ convex
@@ -1433,6 +1526,54 @@ state closedness separately.
         $1\notin D$ and $f(x_k)\to-\log1=0$: (c) fails.
 \end{enumerate}
 \end{example}
+
+\begin{example*}[Condition (b) as a slope at most $1$]
+\pagelabel{interior:ex:unit-length}
+Let $f$ be of class $C^3$ on an open interval, with $f''>0$. The number
+$\psi(x)=f''(x)^{-1/2}$ is the displacement $v>0$ with $f''(x)v^2=1$: a
+unit of length that $f$ supplies at the point $x$, long where the graph
+of $f$ is almost a line and short where this graph is strongly curved.
+Its derivative is $\psi'(x)=-\frac12f''(x)^{-3/2}f'''(x)$. So condition
+(b), which for $v=1$ is $\abs{f'''(x)}\le2f''(x)^{3/2}$ (another $v$
+multiplies both sides by $\abs v^3$), reads
+\[
+  \abs{\psi'(x)}\le1 :
+\]
+the unit of length changes at most as fast as the point moves. For three
+functions of \cref{interior:ex:first}:
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=10.4cm, height=5.5cm, xmin=-2.6, xmax=2.9, ymin=0,
+    ymax=3.35, axis lines=middle, xlabel={$x$}, ylabel={$\psi(x)$},
+    xtick={-2,-1,1,2}, ytick={2,3},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=81]
+  \addplot[black!50, thick, densely dotted, domain=-2.6:0.5]
+    {2-(x+1.386294)};
+  \addplot[black!65, thick, dashed, domain=-2.6:2.45] {1};
+  \addplot[bookpitfall, very thick, domain=-2.4:2.45] {exp(-x/2)};
+  \addplot[bookaccent, very thick, domain=0:2.45] {x};
+  \fill[bookpitfall] (axis cs:-1.386294,2) circle (1.8pt);
+  \node[font=\scriptsize, bookaccent, anchor=south east] at
+    (axis cs:2.05,2.0) {$-\log x$};
+  \node[font=\scriptsize, black!75, anchor=north] at
+    (axis cs:-1.75,0.97) {$\frac12x^2$};
+  \node[font=\scriptsize, bookpitfall, anchor=south] at
+    (axis cs:2.2,0.36) {$e^x$};
+  \node[font=\scriptsize, black!70, anchor=south west] at
+    (axis cs:-1.36,2.0) {slope $-1$};
+  \node[font=\scriptsize, anchor=south west, inner sep=2pt] at
+    (axis cs:0,1) {$1$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+For $-\log x$ (blue), $\psi(x)=x$, of slope $1$: the unit is the distance
+to the end $0$ of the domain. For $\frac12x^2$ (dashed), $\psi(x)=1$: the
+same unit everywhere. For $e^x$ (red), $\psi(x)=e^{-x/2}$, of slope
+$-\frac12e^{-x/2}$, which is $-1$ at $x=-2\log2\approx-1.39$ (red dot,
+with the tangent line dotted) and smaller than $-1$ to the left of this
+point: condition (b) fails there.
+\end{example*}
 
 \begin{proposition}[Operations that keep self-concordance]
 \label{interior:prop:operations}
@@ -1589,7 +1730,11 @@ $r=\sqrt{\varphi''(0)}$.
 
 \begin{proof}
 The idea: where $\varphi''>0$, the function
-$\psi=(\varphi'')^{-1/2}$ has a derivative between $-1$ and $1$.
+$\psi=(\varphi'')^{-1/2}$, the unit of length of the example ``Condition
+(b) as a slope at most $1$'' (p.~\pageref{interior:ex:unit-length}), has a
+derivative between $-1$ and $1$. So $\psi(s)$ stays between
+$\frac1r-\abs s$ and $\frac1r+\abs s$, and $\varphi''=\psi^{-2}$ between
+the two bounds of (ii).
 
 \emph{Step 1: the function $\psi$.} Let $J\subset I$ be an interval on
 which $\varphi''>0$. On $J$ the function $\psi=(\varphi'')^{-1/2}$ is
@@ -1740,8 +1885,24 @@ $c=-1$, then $\norm{u+v}^2=2+2c=0$, so $u=-v$ and
 $\bar M=T[-v,v,v]=-T[v,v,v]\le M$.
 
 \emph{Step 5: the case $-1<c<1$ is impossible.} Then
-$\norm{u+v}^2=2+2c>0$; let $\tilde v=(u+v)/\norm{u+v}\in\Sigma$. By
-linearity and symmetry,
+$\norm{u+v}^2=2+2c>0$; let $\tilde v=(u+v)/\norm{u+v}\in\Sigma$, the
+unit vector on the bisector of $u$ and $v$. In the plane of $u$ and $v$:
+\begin{center}
+\begin{tikzpicture}[scale=1.55]
+  \draw[black!45] (-12:1) arc (-12:122:1);
+  \draw[thick, -{Stealth[length=2mm]}] (0,0) -- (100:1);
+  \draw[thick, -{Stealth[length=2mm]}] (0,0) -- (10:1);
+  \draw[thick, bookpitfall, -{Stealth[length=2mm]}] (0,0) -- (55:1);
+  \draw[black!60] (10:0.34) arc (10:55:0.34);
+  \draw[black!60] (55:0.40) arc (55:100:0.40);
+  \node[font=\small, anchor=south] at (100:1.02) {$u$};
+  \node[font=\small, anchor=west] at (10:1.02) {$v$};
+  \node[font=\small, bookpitfall, anchor=south west] at (55:0.99)
+    {$\tilde v$};
+  \node[font=\small, anchor=west] at (-10:1.03) {$\Sigma$};
+\end{tikzpicture}
+\end{center}
+By linearity and symmetry,
 \[
   T[v,u+v,u+v]=T[v,u,u]+2\,T[v,u,v]+T[v,v,v]
   =T[u,v,u]+2\,T[u,v,v]+T[v,v,v] .
@@ -1867,18 +2028,86 @@ is the \emph{dual local norm} of $g$ at $x$. For $r>0$, the
 These are the norms $\norm\cdot_Q$ and $\norm\cdot_{Q,*}$ of
 \cref{interior:lem:forms} for $Q=\nabla^2f(x)$; when $\nabla^2f(x)$ is
 only positive semidefinite, $\norm\cdot_x$ may vanish at non-zero
-vectors, and $W(x,r)$ is then unbounded. The index $x$ is a point, and
-which function $f$ is meant is clear from the context. By
+vectors, and $W(x,r)$ is then unbounded. When $\nabla^2f(x)$ is positive
+definite, let $q_1,\dots,q_n>0$ be its eigenvalues and $z_1,\dots,z_n$ the
+coordinates of $y-x$ in an orthonormal basis of eigenvectors
+(\linalg{Theorem~10.8}). Then $\norm{y-x}_x^2=\sum_iq_iz_i^2$, and $W(x,r)$
+is the inside of an ellipsoid with centre $x$ and half-axes
+$r/\sqrt{q_i}$: short in the directions in which $f$ is strongly curved.
+
+The index $x$ is a point, and which function $f$ is meant is clear from
+the context. By
 \eqref{interior:eq:decrement-norms}, the Newton decrement is
 $\delta(x)=\norm{\nabla f(x)}_{x,*}=\norm{d(x)}_x$: the length of the
 Newton step in the local norm.
 
-For example, let $f(x)=-\log x$ on $D=(0,+\infty)$. Here
+\begin{example*}[Dikin ellipsoids of a half-line, a quadrant and the whole
+space]
+\pagelabel{interior:ex:local-norm}
+\emph{A half-line.} Let $f(x)=-\log x$ on $D=(0,+\infty)$. Here
 $f''(x)=\frac1{x^2}$, so $\norm v_x=\frac{\abs v}x$: at $x=2$ the number
 $v=1$ has the local norm $\frac12$, and at $x=\frac1{10}$ the local norm
 $10$. The length is measured against the distance to the end of the
 domain. The Dikin ellipsoid of radius $1$ is
 $W(x,1)=\{y:\abs{y-x}<x\}=(0,2x)$, which stays in $D$.
+
+\emph{A quadrant.} Let $f(x)=-\log x_1-\log x_2$ on
+$D=\{x\in\R^2:x_1>0,\ x_2>0\}$. The Hessian is
+$\diag\bigl(\frac1{x_1^2},\frac1{x_2^2}\bigr)$, so
+\[
+  W(x,1)=\Bigl\{y\in\R^2:\ \frac{(y_1-x_1)^2}{x_1^2}
+  +\frac{(y_2-x_2)^2}{x_2^2}<1\Bigr\} :
+\]
+the inside of an ellipse with the half-axes $x_1$ and $x_2$, which
+touches both sides of the quadrant without crossing them. The drawings
+show some of these sets.
+
+\smallskip
+\noindent
+\begin{tikzpicture}[x=1.25cm, y=1cm]
+  \draw[-{Stealth[length=2mm]}] (-0.3,0) -- (4.75,0);
+  \foreach \t in {1,2,3,4} {
+    \draw (\t,0.06) -- (\t,-0.06) node[below, font=\scriptsize] {$\t$};}
+  \draw[black!60, densely dotted] (0,0) -- (0,2.75);
+  \draw (0,0.06) -- (0,-0.06) node[below, font=\scriptsize] {$0$};
+  \foreach \c/\h/\n in {0.25/0.6/{\frac14}, 1/1.35/1, 2/2.1/2} {
+    \draw[bookpitfall, very thick] (0,\h) -- (2*\c,\h);
+    \fill (\c,\h) circle (1.7pt);
+    \draw[bookpitfall, thick, fill=white] (0,\h) circle (1.7pt);
+    \draw[bookpitfall, thick, fill=white] (2*\c,\h) circle (1.7pt);
+    \node[font=\scriptsize, anchor=west] at (2*\c+0.1,\h) {$x=\n$};}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[x=1.05cm, y=1.05cm]
+  \fill[bookaccent!12] (0,0) rectangle (4.5,2.7);
+  \draw[-{Stealth[length=2mm]}] (-0.3,0) -- (4.8,0)
+    node[below, font=\scriptsize] {$y_1$};
+  \draw[-{Stealth[length=2mm]}] (0,-0.3) -- (0,3)
+    node[left, font=\scriptsize] {$y_2$};
+  \foreach \t in {1,2,3,4} {
+    \draw (\t,0.05) -- (\t,-0.05) node[below, font=\scriptsize] {$\t$};}
+  \foreach \t in {1,2} {
+    \draw (0.05,\t) -- (-0.05,\t) node[left, font=\scriptsize] {$\t$};}
+  \draw[bookpitfall, thick] (1,1) ellipse [x radius=1, y radius=1];
+  \draw[bookpitfall, thick] (0.3,1.25)
+    ellipse [x radius=0.3, y radius=1.25];
+  \draw[bookpitfall, thick] (2.2,0.4)
+    ellipse [x radius=2.2, y radius=0.4];
+  \fill (1,1) circle (1.6pt) (0.3,1.25) circle (1.6pt)
+    (2.2,0.4) circle (1.6pt);
+\end{tikzpicture}
+
+\smallskip
+\noindent
+Left: the intervals $W(x,1)=(0,2x)$ of $-\log x$ for $x=\frac14$, $1$, $2$
+(black dots), drawn at three heights. Right: the ellipses for the points
+$(1,1)$, $(0.3,1.25)$ and $(2.2,0.4)$ (black dots) of the quadrant; the
+one of $(1,1)$ is a circle.
+
+\emph{The whole space.} For $f(x)=\frac12\norm x^2$ on $\R^n$, the
+Hessian is $I$ at every point: every local norm is the Euclidean norm,
+and $W(x,r)$ is the ball $B(x,r)$, the same at every point up to a
+translation.
+\end{example*}
 
 \begin{theorem}[Dikin ellipsoid and comparison of Hessians]
 \label{interior:thm:dikin}
@@ -2066,10 +2295,9 @@ existence of a minimizer in \cref{interior:thm:newton}(iii) (Step~4 of
 its proof) and for the existence of the central points
 (\cref{interior:prop:central-path}, Step~1). Every other use goes
 through \cref{interior:thm:dikin}(i). On $D=(0,+\infty)$, where $-\log$ is
-closed,
-the same computation gives $W(x,1)=(0,2x)$ for every $x>0$: the Dikin
-ellipsoid touches the boundary point $0$, so the radius $1$ of
-\cref{interior:thm:dikin}(i) cannot be replaced by a larger one.
+closed, $W(x,1)=(0,2x)$ for every $x>0$: the Dikin ellipsoid touches the
+boundary point $0$, so the radius $1$ of \cref{interior:thm:dikin}(i)
+cannot be replaced by a larger one.
 \end{example*}
 
 \begin{corollary}[When the Hessian is positive definite]
@@ -2127,6 +2355,7 @@ $\frac12r^2$, the comparison rule \eqref{interior:eq:comparison} gives
 the two last inequalities.
 \end{proof}
 
+\bookroom{8.4cm}
 \Cref{interior:fig:omega} shows the three functions: for small $r$ both
 $\omega$ and $\Omega$ are close to $\frac12r^2$; $\frac{\omega(r)}r\to1$
 as $r\to+\infty$, and $\Omega(r)\to+\infty$ as $r\to1$.
@@ -2297,7 +2526,21 @@ The idea: the bounds of \cref{interior:prop:bounds} play the role of
 \eqref{interior:eq:quadratic-bounds}, and the comparison of Hessians
 (\cref{interior:thm:dikin}) the role of the Lipschitz constant $H$.
 
-\emph{Step 1: (i).} Let $\eta=\frac1{1+\delta}$ and $y=x+\eta d$. Then
+\emph{Step 1: (i).} First, where the step size comes from. For $\eta\ge0$
+with $\eta\delta<1$, the point $x+\eta d$ is at the local distance
+$\eta\delta$ from $x$, and \cref{interior:prop:bounds}(ii) gives the bound
+$f(x)-\eta\delta^2+\Omega(\eta\delta)$ for $f(x+\eta d)$. Since
+$\Omega'(r)=\frac r{1-r}$, the derivative of this bound with respect to
+$\eta$ is
+\[
+  -\delta^2+\delta\cdot\frac{\eta\delta}{1-\eta\delta}
+  =\delta^2\,\frac{\eta(1+\delta)-1}{1-\eta\delta} ,
+\]
+which, for $\delta>0$, is negative for $\eta<\frac1{1+\delta}$ and
+positive for $\eta>\frac1{1+\delta}$: the step size of (i) is the one that
+makes the bound smallest.
+
+Now let $\eta=\frac1{1+\delta}$ and $y=x+\eta d$. Then
 $r=\norm{y-x}_x=\eta\norm d_x=\frac\delta{1+\delta}<1$; therefore, by
 \cref{interior:thm:dikin}(i), $y\in D$. By
 \cref{interior:prop:bounds}(ii),
@@ -2612,8 +2855,8 @@ $\frac9{16}(\frac49)^{2^l}$, $l=k-k_0$ (dashed red).}
 \label{interior:ex:centre}
 The logarithmic barrier $F$ of the production polygon $P$
 (\cref{interior:ex:barriers}) is self-concordant, and non-degenerate
-because $P$ is bounded (\cref{interior:cor:nondegenerate}). It is
-bounded below: on $P$ the five slacks are at most $8$, $7$, $3$, $4$
+because $P$ is bounded (\cref{interior:cor:nondegenerate}). The function
+$F$ is bounded below: on $P$ the five slacks are at most $8$, $7$, $3$, $4$
 and $3$ (\cref{linear:ex:production}), so each is at most $8$ and
 $F\ge-5\log8$. Its minimizer is the point of $P$ where the product
 of the five slacks is largest; it is called the \emph{analytic centre}
@@ -2664,7 +2907,12 @@ against $F$. A minimizer is automatically in the interior. For Newton's
 method to work well, $F$ should be self-concordant. One more number
 is needed: how fast $F$ is allowed to grow. The function $-\log x$ on
 $(0,+\infty)$ satisfies $F'(x)^2=\frac1{x^2}=F''(x)$; the definition
-asks for an inequality of this kind.
+asks for an inequality of this kind. The number $\theta$ in this inequality
+will appear twice: a minimizer for the weight $t$ has a cost at most
+$\theta/t$ above the optimal value (\cref{interior:prop:central-path}), and
+$t$ can be multiplied by $1+\frac1{8\sqrt\theta}$ at each step of the
+method (\cref{interior:def:short-step}). A small $\theta$ is good for
+both.
 
 \begin{definition}[Self-concordant barrier]
 \label{interior:def:barrier}
@@ -2693,6 +2941,9 @@ tends to a point of the boundary of $C$: this is the word ``barrier''.
 A barrier with the parameter $\theta$ is also a barrier with any larger
 parameter, so the requirement $\theta\ge1$ costs nothing; the proofs
 below use it to simplify constants.
+
+Where the Hessian is positive definite, condition
+\eqref{interior:eq:barrier} bounds one number, the Newton decrement of $F$.
 
 \begin{proposition*}[The barrier condition bounds the decrement]
 \pagelabel{interior:prop:barrier-decrement}
@@ -2735,6 +2986,86 @@ $F''(x)=\frac1{x^2}$; the quotient $F'(x)^2/F''(x)=(x-1)^2$ is not
 bounded on $(0,+\infty)$. This function is not a barrier for
 $[0,+\infty)$, whatever $\theta$ is: a self-concordant function need
 not be a barrier.
+\end{example*}
+
+The barrier condition can also be seen on a graph, not of $F$ but of
+$e^{-F/\theta}$: a function that is positive in the interior of $C$ and
+tends to $0$ at the boundary, where $F$ tends to $+\infty$.
+
+\begin{proposition*}[The barrier condition as a concavity]
+\pagelabel{interior:prop:concave-form}
+Let $D\subset\R^n$ be a non-empty open convex set, $F:D\to\R$ of class
+$C^2$ and $\theta>0$. Condition \eqref{interior:eq:barrier} holds for
+every $x\in D$ and every $v\in\R^n$ if and only if the function
+$\Psi(x)=e^{-F(x)/\theta}$ is concave on $D$, that is, $-\Psi$ is convex.
+\end{proposition*}
+
+\begin{proof}
+Let $x\in D$, $v\in\R^n$, $\varphi(s)=F(x+sv)$ and
+$\chi(s)=\Psi(x+sv)=e^{-\varphi(s)/\theta}$. Then
+$\chi'=-\frac1\theta\varphi'\chi$ and
+\[
+  \chi''=-\frac1\theta\varphi''\chi-\frac1\theta\varphi'\chi'
+  =-\frac1\theta\varphi''\chi+\frac1{\theta^2}\varphi'^2\chi
+  =\frac\chi{\theta^2}\bigl(\varphi'^2-\theta\,\varphi''\bigr).
+\]
+At $s=0$, by \eqref{interior:eq:line} for $\Psi$ and for $F$,
+\[
+  v\tp\nabla^2\Psi(x)\,v=\frac{\Psi(x)}{\theta^2}
+  \Bigl(\inner{\nabla F(x)}v^2-\theta\;v\tp\nabla^2F(x)\,v\Bigr).
+\]
+Since $\Psi(x)>0$, the left side is $\le0$ for all $x$ and $v$ if and only
+if \eqref{interior:eq:barrier} holds for all $x$ and $v$. By
+\cref{functions:prop:differentiable}(iv) for $-\Psi$, the left side is
+$\le0$ for all $x$ and $v$ if and only if $-\Psi$ is convex.
+\end{proof}
+
+\begin{example*}[Three graphs of $e^{-F/\theta}$]
+\pagelabel{interior:ex:concave-form}
+For three functions of one variable, (1), (2) and (3), described under the
+drawings:
+
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5.0cm, xmin=0, xmax=1.35, ymin=0,
+    ymax=1.25, axis lines=left, xlabel={$x$}, xtick={0.5,1},
+    xticklabels={$\frac12$,$1$}, ytick={0.5,1},
+    yticklabels={$\frac12$,$1$}, tick label style={font=\scriptsize},
+    label style={font=\small}]
+  \addplot[bookaccent, very thick, domain=0:1.2, samples=3] {x};
+  \addplot[bookdef, very thick, domain=0:180, samples=91]
+    ({0.5-0.5*cos(x)},{0.5*sin(x)});
+  \node[font=\scriptsize, bookaccent, anchor=south east] at
+    (axis cs:0.94,0.94) {(1)};
+  \node[font=\scriptsize, bookdef, anchor=north] at
+    (axis cs:0.6,0.47) {(2)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5.0cm, xmin=0, xmax=5.4, ymin=0,
+    ymax=0.46, axis lines=left, xlabel={$x$}, xtick={1,2,3,4,5},
+    ytick={0.2,0.4}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=101]
+  \addplot[bookpitfall, very thick, domain=0:5.2] {x*exp(-x)};
+  \node[font=\scriptsize, bookpitfall, anchor=south west] at
+    (axis cs:2.0,0.27) {(3)};
+\end{axis}
+\end{tikzpicture}
+
+\noindent
+\emph{(1)} For $F(x)=-\log x$ and $\theta=1$, $\Psi(x)=x$ (blue): a
+straight line, the limit case of a concave function. \emph{(2)} For
+$F(x)=-\log x-\log(1-x)$ on $(0,1)$ and $\theta=2$,
+$\Psi(x)=\sqrt{x(1-x)}$ (green): since
+$(x-\frac12)^2+\Psi(x)^2=\frac14$, the graph is a half-circle, and $\Psi$
+is concave. \emph{(3)} For $F(x)=x-\log x$ and any $\theta>0$,
+$\Psi(x)=(xe^{-x})^{1/\theta}$ (red, for $\theta=1$) increases on
+$(0,1]$, then decreases, and stays positive. If $\Psi$ were concave, then
+$\Psi(x)\le\Psi(2)+\Psi'(2)(x-2)$ for every $x>0$, with $\Psi'(2)<0$; the
+right side is negative for large $x$, and $\Psi(x)>0$, a contradiction.
+Therefore $\Psi$ is concave for no $\theta$, in agreement with the example
+``Barriers of a half-line, and a function that is none''
+(p.~\pageref{interior:ex:half-line}).
 \end{example*}
 
 The three cones of \cref{ch:linear,ch:conic} have barriers given by
@@ -2939,7 +3270,13 @@ $v=(w,a)=(1,0)$: $\pi(x)=1$, $\pi(x,v)=0$, $\pi(v)=-1$, so
 $\beta_1=0$, $\beta_2=-1$, $c_1=1$, $c_2=-1$, and indeed
 $\pi(x+sv)=1-s^2=(1+s)(1-s)$. With $v=x=(0,1)$: $\pi(x,v)=1$,
 $\pi(v)=1$, $c_1=c_2=1$, $\varphi'(0)^2=4=2\varphi''(0)$: the
-parameter $2$ is attained.
+parameter $2$ is attained. In fact, for $k=1$ the number $z$ is real and
+$\pi(x)=(\tau-z)(\tau+z)$, so
+\[
+  F(z,\tau)=-\log(\tau-z)-\log(\tau+z) :
+\]
+the cone $\abs z\le\tau$ of the plane is a quadrant, and $F$ is the
+barrier of the orthant $\R^2_+$ in the coordinates $\tau-z$, $\tau+z$.
 
 \emph{Positive semidefinite cone.} At
 $X=\begin{psmallmatrix}2&0\\0&1\end{psmallmatrix}$ and
@@ -2947,14 +3284,18 @@ $V=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$:
 $\det(X+sV)=2-s^2=2(1-\frac{s^2}2)=2(1+\frac s{\sqrt2})
 (1-\frac s{\sqrt2})$, so $c_{1,2}=\pm\frac1{\sqrt2}$, the eigenvalues
 of $S^{-1}VS^{-1}=\begin{psmallmatrix}0&1/\sqrt2\\1/\sqrt2&0
-\end{psmallmatrix}$.
+\end{psmallmatrix}$. This barrier contains the two others: on diagonal
+matrices, $-\log\det\diag(x_1,\dots,x_n)=-\sum_i\log x_i$ is the barrier
+of the orthant; and for $n=2$, in the coordinates $(p,q,w)$ of
+\cref{sets:ex:psd2}, $\det X=w^2-p^2-q^2$, so that $-\log\det X$ is the
+barrier of the second-order cone $\mathcal Q_3$.
 \end{example}
 
 \begin{pitfall}[A barrier that is not self-concordant]
 \pagelabel{interior:pit:inverse}
 The function $F(x)=\frac1x$ on $(0,+\infty)$ is convex, of class
-$C^3$, and tends to $+\infty$ at the boundary point $0$. It is not
-self-concordant: $F''(x)=\frac2{x^3}$, $\abs{F'''(x)}=\frac6{x^4}$ and
+$C^3$, and tends to $+\infty$ at the boundary point $0$. This function is
+not self-concordant: $F''(x)=\frac2{x^3}$, $\abs{F'''(x)}=\frac6{x^4}$ and
 $2F''(x)^{3/2}=\frac{2\cdot2^{3/2}}{x^{9/2}}$, so
 \eqref{interior:eq:sc} reads $6\sqrt x\le2^{5/2}\approx5.66$, which
 fails for $x>\frac{32}{36}$. Growing to $+\infty$ at the boundary is
@@ -3079,10 +3420,9 @@ $v\tp\nabla^2\Phi(y)v=(Av)\tp\nabla^2F(Ay+b)(Av)$. So
 \end{enumerate}
 \end{example}
 
-The next inequality is the reason for condition
-\eqref{interior:eq:barrier}: it bounds the slope of a barrier in the
-direction of any other point of the set by the parameter, however
-close to the boundary the point $x$ is.
+The next proposition shows what condition \eqref{interior:eq:barrier} is
+for: the slope of a barrier at $x$ towards any other point of the set is at
+most the parameter, however close to the boundary the point $x$ is.
 
 \begin{proposition}[The slope of a barrier towards a point of the set]
 \label{interior:prop:barrier-gradient}
@@ -3131,6 +3471,21 @@ $\inner{\nabla F(x)}{y_\eps-x}<\theta$; as $\eps\to0$,
 $y_\eps\to y$ and the inequality becomes
 $\inner{\nabla F(x)}{y-x}\le\theta$.
 \end{proof}
+
+The first inequality can also be read on the graph of
+$\Psi=e^{-F/\theta}$, which is positive and concave on $\intr C$ (``The
+barrier condition as a concavity'',
+p.~\pageref{interior:prop:concave-form}). Its gradient is
+$\nabla\Psi(x)=-\frac1\theta\Psi(x)\nabla F(x)$, and the gradient inequality
+(\cref{functions:prop:differentiable}(ii)) for the convex function $-\Psi$
+gives, for $x,y\in\intr C$,
+\[
+  0<\Psi(y)\le\Psi(x)+\inner{\nabla\Psi(x)}{y-x}
+  =\Psi(x)\Bigl(1-\frac1\theta\inner{\nabla F(x)}{y-x}\Bigr).
+\]
+Dividing by $\Psi(x)>0$ gives $\inner{\nabla F(x)}{y-x}<\theta$: a positive
+concave function cannot fall too fast towards a point where this function
+is still positive.
 
 \begin{example*}[The slope on two barriers]
 \pagelabel{interior:ex:slope}
@@ -3382,14 +3737,46 @@ point $\bar x\in C$, and $\norm{\bar x-\xs}\ge\eps$. By
 $\bar x=\xs$, a contradiction.
 \end{proof}
 
-With several solutions the barrier chooses. Minimize $x_1$ over the
-square $C=[0,1]^2$, with the barrier
+\begin{example*}[Several solutions: the barrier chooses one]
+\pagelabel{interior:ex:several-solutions}
+Minimize $x_1$ over the square $C=[0,1]^2$, with the barrier
 $F(x)=-\sum_{i=1}^2\bigl(\log x_i+\log(1-x_i)\bigr)$: every point
 $(0,x_2)$ of the left side is a solution. The function $F_t$ is a sum of
-a function of $x_1$ and a function of $x_2$, so its two coordinates are
+a function of $x_1$ and a function of $x_2$, so the two coordinates are
 minimized separately: $x_1(t)$ is the point of \cref{interior:ex:segment}
 and $x_2(t)=\frac12$ for every $t$. The path tends to $(0,\frac12)$, the
 middle of the side of the solutions.
+
+The path depends on the inequalities, not only on the set. Write the
+inequality $x_2\ge0$ twice: the set $C$ is the same, and the logarithmic
+barrier contains $-2\log x_2-\log(1-x_2)$, whose derivative
+$-\frac2{x_2}+\frac1{1-x_2}$ vanishes at $x_2=\frac23$. The new path goes
+to $(0,\frac23)$.
+\begin{center}
+\begin{tikzpicture}[scale=2.7]
+  \fill[bookaccent!12] (0,0) rectangle (1,1);
+  \draw[bookaccent, thick] (0,0) rectangle (1,1);
+  \draw[bookpitfall, line width=2pt] (0,0) -- (0,1);
+  \draw[bookdef, very thick, -{Stealth[length=2mm]}] (0.5,0.5) --
+    (0.02,0.5);
+  \draw[bookkey, very thick, densely dashed, -{Stealth[length=2mm]}]
+    (0.5,0.6667) -- (0.02,0.6667);
+  \fill (0.5,0.5) circle (0.6pt) (0.5,0.6667) circle (0.6pt);
+  \node[font=\scriptsize, anchor=east] at (-0.03,0.5)
+    {$(0,\frac12)$};
+  \node[font=\scriptsize, anchor=east] at (-0.03,0.70)
+    {$(0,\frac23)$};
+  \node[font=\scriptsize, bookpitfall, anchor=east] at (-0.03,0.14)
+    {solutions};
+  \node[font=\scriptsize, bookdef, anchor=west] at (1.03,0.49)
+    {$x_2\ge0$ written once};
+  \node[font=\scriptsize, bookkey, anchor=west] at (1.03,0.68)
+    {$x_2\ge0$ written twice};
+\end{tikzpicture}
+\end{center}
+The black dots are the analytic centres $(\frac12,\frac12)$ and
+$(\frac12,\frac23)$, where the two paths start.
+\end{example*}
 
 \begin{example*}[Without compactness there may be no central point]
 \pagelabel{interior:ex:no-centre}
@@ -3809,6 +4196,12 @@ $\delta_{t_{k+1}}\le\frac19$ (dashed blue curve), with the decrement
 $\intonedecc$.}
 \label{interior:fig:one-step}
 \end{figure}
+
+The constants of the method fit together. The increase of $t$ takes the
+decrement from at most $\frac19$ to at most $\frac14$ (Step~1 of the proof
+of the next theorem), and by \cref{interior:thm:newton}(ii) the full Newton
+step brings the decrement back to at most
+$\bigl(\frac{1/4}{1-1/4}\bigr)^2=\frac19$.
 
 For a square, with four linear inequalities and $\theta=4$, each step
 multiplies $t$ by $1+\frac1{16}$; to multiply $t$ by $10$ one needs $38$
@@ -4474,7 +4867,9 @@ invariance, local quadratic convergence, Kantorovich's theorem).
         $(f(x_0)-\fs)/\omega(\frac14)$ damped steps, then quadratic
         convergence (\cref{interior:cor:newton-steps}).
   \item A barrier with the parameter $\theta$ satisfies
-        $\inner{\nabla F}v^2\le\theta\,v\tp\nabla^2Fv$. The orthant,
+        $\inner{\nabla F}v^2\le\theta\,v\tp\nabla^2Fv$; in other words,
+        $e^{-F/\theta}$ is concave
+        (p.~\pageref{interior:prop:concave-form}). The orthant,
         the second-order cone and the positive semidefinite cone have
         the barriers $-\sum\log x_i$, $-\log(\tau^2-\norm z^2)$,
         $-\log\det X$ with $\theta=n,2,n$
@@ -4568,6 +4963,9 @@ on $D$.
   \item For $f(x)=x-\frac14\log x$ on $(0,+\infty)$, find $\kappa$ and
         the set of the points where (iii) applies.
 \end{enumerate}
+\hint{For (i), $\kappa^2\cdot\kappa\,q^{3/2}=(\kappa^2q)^{3/2}$ for
+$q\ge0$. For (iii), apply \cref{interior:thm:newton}(ii) to the function
+$\kappa^2f$.}
 \end{exercise}
 
 \begin{exercise}[The comparison of Hessians for a logarithmic barrier]
@@ -4602,6 +5000,8 @@ Let $F(x)=-\log x-\log(1-x)$ on $(0,1)$, as in
         (\cref{interior:def:short-step}) allow the pair
         $(x_0,t_0)=(\frac12,t)$ as a start?
 \end{enumerate}
+\hint{For (i), write $F'(x)$ and $F''(x)$ with the common denominators
+$x(1-x)$ and $x^2(1-x)^2$. For (iii), $F'(\frac12)=0$.}
 \end{exercise}
 
 \begin{exercise}[Monotonicity along the central path]
