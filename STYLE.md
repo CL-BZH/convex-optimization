@@ -49,7 +49,7 @@ the book are written `Theorem~\ref*{book-prefix:thm:name}`, not with
 | Bubeck | S. Bubeck, *Convex Optimization: Algorithms and Complexity*, Found. Trends Mach. Learn. 8, 2015 |
 | Gallier–Quaintance | J. Gallier, J. Quaintance, *Linear Algebra and Optimization with Applications to Machine Learning*, volume II, World Scientific |
 | Peyré–Cuturi | G. Peyré, M. Cuturi, *Computational Optimal Transport*, Found. Trends Mach. Learn. 11, 2019 |
-| Krantz | S. G. Krantz, *Convex Analysis*, CRC Press |
+| Krantz | S. G. Krantz, *Convex Analysis*, first edition, CRC Press, 2015 |
 | Moklyachuk | M. Moklyachuk, *Convex Optimization: Introductory Course*, Wiley |
 | Shalev-Shwartz–Ben-David | S. Shalev-Shwartz, S. Ben-David, *Understanding Machine Learning*, Cambridge |
 | Mohri et al. | M. Mohri, A. Rostamizadeh, A. Talwalkar, *Foundations of Machine Learning*, 2nd edition, MIT Press |

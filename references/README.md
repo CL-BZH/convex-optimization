@@ -8,7 +8,7 @@
 | Y. Nesterov, *Lectures on Convex Optimization*, 2nd ed., Springer, 2018 | acceleration, lower bounds, self-concordance |
 | S. Bubeck, *Convex Optimization: Algorithms and Complexity*, 2015 (arXiv 1405.4980) | lower bounds, mirror descent, Ch. 14 |
 | G. Peyré, M. Cuturi, *Computational Optimal Transport*, 2019 (arXiv 1803.00567) | Ch. 16 |
-| S. G. Krantz, *Convex Analysis*, CRC Press | Part I |
+| S. G. Krantz, *Convex Analysis*, CRC Press, 2015 (first edition; in the second, 2026, the sections of Chapter 1 are shifted by one) | Part I |
 | R. T. Rockafellar, *Convex Analysis*, Princeton University Press, 1970 | Ch. 1: relative interiors (Section 6, Theorems 6.1 to 6.5) |
 | M. Moklyachuk, *Convex Optimization: Introductory Course*, Wiley | Parts I, II |
 | S. Shalev-Shwartz, S. Ben-David, *Understanding Machine Learning* | Ch. 14-15 |
