@@ -30,8 +30,9 @@ definite. The Newton step and the Newton decrement of $f$ at $x$ are
 The step $d(x)$ minimizes the second-order model
 $u\mapsto f(x)+\inner{\nabla f(x)}u+\frac12u\tp Qu$. The model predicts the
 decrease $\frac12\delta(x)^2$, and the slope of $s\mapsto f(x+s\,d(x))$ at
-$s=0$ is $-\delta(x)^2$. For a quadratic function the model is $f$ itself,
-and one step reaches the minimizer.
+$s=0$ is $-\delta(x)^2$; $\delta(x)=0$ if and only if $\nabla f(x)=0$
+(\bk{interior:prop:decrement}). For a quadratic function the model is $f$
+itself, and one step reaches the minimizer.
 \innumbers{for $f(x)=\frac12x_1^2+50x_2^2$ and $x=(10,1)$: $d(x)=(-10,-1)$,
 $\delta(x)^2=200$ and $f(x)-\frac12\delta(x)^2=100-100=0=f(0,0)$. The gradient
 step of size $\frac1{100}$ leads to $(9.9,0)$ (\bk{interior:ex:step}).}
@@ -43,7 +44,8 @@ $D$, $T$ an invertible $n\times n$ matrix, $a\in\R^n$, and $g(y)=f(Ty+a)$ where
 $Ty+a\in D$. At $x=Ty+a$: $T\,d_g(y)=d_f(x)$ and $\delta_g(y)=\delta_f(x)$. So
 Newton's method on $g$ from $y_0$ and on $f$ from $x_0=Ty_0+a$ gives the same
 points, $x_k=Ty_k+a$, when both runs choose the step size by the same rule from
-the decrement and the values of the function along the step. Gradient descent
+the decrement and the values of the function along the step
+(\bk{interior:prop:runs}). Gradient descent
 has no such property: the step $-\eta\nabla g(y)$ moves $x$ by
 $-\eta\,TT\tp\nabla f(x)$, not by $-\eta\nabla f(x)$.
 \innumbers{for $f(x)=e^{x_1+2x_2}+e^{x_1-2x_2}+e^{-x_1}$ from $(1,0.75)$ and
@@ -53,7 +55,7 @@ $\intinvgdtwelveg$ for $g$; after $5$ Newton steps, by $\intinvnewtonfive$ for
 both (\bk{interior:ex:invariance}).}
 \end{essthm}
 
-\bookroom{12\baselineskip}
+\bookroom{11\baselineskip}
 \begin{essmethod}[2]{Newton's method with backtracking}
 \emph{Input:} $f\colon\R^n\to\R$ of class $C^2$ with $\nabla^2f$ positive
 definite everywhere, $x_0\in\R^n$, $\alpha\in(0,\frac12)$, $\beta\in(0,1)$
@@ -128,7 +130,7 @@ this is automatic when $D$ contains no line, in particular when $D$ is bounded
 itself.}
 \end{essdef}
 
-\bookroom{15\baselineskip}
+\bookroom{8\baselineskip}
 \begin{essthm}[2]{Examples and operations}{interior:prop:operations}
 Self-concordant: convex quadratic and affine functions on $\R^n$; $-\log x$ on
 $(0,+\infty)$, with equality in the inequality on $\varphi'''$
@@ -226,15 +228,14 @@ self-concordant function $F\colon\intr C\to\R$ with
   x\in\intr C,\ v\in\R^n .
 \]
 Where $\nabla^2F(x)$ is positive definite this says
-$\norm{\nabla F(x)}_{x,*}\le\sqrt\theta$. The same inequality on a graph:
-$e^{-F/\theta}$ is concave on $\intr C$
-(Proposition~\bk{interior:prop:concave-form} of the book). The
-consequence used everywhere (\bk{interior:prop:barrier-gradient}):
-$\inner{\nabla F(x)}{y-x}\le\theta$ for all $x\in\intr C$ and $y\in C$, however
-close $x$ is to the boundary. The
-parameter belongs to the function, not to the set: $-\log x$ has the parameter
-$1$ for $[0,+\infty)$, and $-3\log x$ the parameter $3$ and no smaller one
-(Example~\bk{interior:ex:half-line} of the book).
+$\norm{\nabla F(x)}_{x,*}\le\sqrt\theta$ (\bk{interior:prop:barrier-decrement}).
+The same inequality on a graph: $e^{-F/\theta}$ is concave on $\intr C$
+(Proposition~\bk{interior:prop:concave-form} of the book). The consequence used
+everywhere (\bk{interior:prop:barrier-gradient}): $\inner{\nabla
+F(x)}{y-x}\le\theta$ for all $x\in\intr C$ and $y\in C$, however close $x$ is to
+the boundary. The parameter belongs to the function, not to the set: $-\log x$
+has the parameter $1$ for $[0,+\infty)$, and $-3\log x$ the parameter $3$ and no
+smaller one (Example~\bk{interior:ex:half-line} of the book).
 \end{essdef}
 
 \begin{essthm}[2]{The barriers to know}{interior:prop:barriers}
@@ -265,7 +266,7 @@ parameter, not always the smallest one: they give $2$ for the ball
 (\bk{interior:ex:barrier-sets}).
 \end{essthm}
 
-\bookroom{13\baselineskip}
+\bookroom{9\baselineskip}
 \begin{essthm}[3]{The central path}{interior:prop:central-path}
 Let $C\subset\R^n$ be compact and convex with non-empty interior, $F$ a barrier
 with the parameter $\theta$ for $C$, $c\in\R^n$ and
@@ -278,7 +279,10 @@ centre of $C$, and $\{x(t):t>0\}$ is the central path.
         $\inner c{x(t)}\to p_\star$ as $t\to+\infty$, and every limit of points
         $x(t_k)$ with $t_k\to+\infty$ is a solution; if there is only one
         solution $\xs$, then $x(t)\to\xs$
-        (Proposition~\bk{interior:prop:path-limit} of the book).
+        (Proposition~\bk{interior:prop:path-limit} of the book). With several
+        solutions the limit depends on the barrier: for $x_1$ on $[0,1]^2$ the
+        path ends at $(0,\frac12)$, and at $(0,\frac23)$ if the inequality
+        $x_2\ge0$ is written twice (\bk{interior:ex:several-solutions}).
   \item The map $t\mapsto x(t)$ is of class $C^1$, with
         $x'(t)=-\nabla^2F(x(t))^{-1}c$; the cost $\inner c{x(t)}$ does not
         increase, and decreases strictly if $c\ne0$.
@@ -306,7 +310,6 @@ $\inner{\nabla F(x)}{y-x}=\varphi'(0)<\theta$; for $y\in C$ take a limit.
 \]
 \end{essproof}
 
-\bookroom{17\baselineskip}
 \begin{essthm}[3]{Linear programs: the path is a perturbed KKT
 system}{interior:prop:lp-path}
 Consider ``minimize $\inner cx$ subject to $Gx\le h$'' with $p$ inequalities,
@@ -335,7 +338,7 @@ $\lambda(t)=(2.037,0.960,0.095,0.033,0.051)$
 (\bk{interior:ex:production-path}).}
 \end{essthm}
 
-\bookroom{22\baselineskip}
+\bookroom{9\baselineskip}
 \esssection{The barrier method}
 
 \begin{essmethod}[2]{short-step barrier method}
@@ -389,7 +392,6 @@ increase can start. With a much larger factor the first bound exceeds $1$, and
 nothing is guaranteed.
 \end{essproof}
 
-\bookroom{14\baselineskip}
 \begin{essmethod}[2]{barrier method with long steps (the practical version)}
 \emph{Input:} $C$ compact and convex with non-empty interior, a barrier $F$ for
 $C$ with the parameter $\theta$, a cost $c$, a point of $\intr C$, a precision
@@ -418,9 +420,9 @@ at most $\intlongworst$ steps per centring, where the bound allows
 $\intlongdamped$.}
 \end{essmethod}
 
-\bookroom{13\baselineskip}
+\bookroom{5\baselineskip}
 \begin{essthm}[1]{What is proved, compared with the simplex
-method}{interior:rem:klee-minty}
+method}{interior:prop:lp-count}
 Consider a linear program ``minimize $\inner cx$ subject to $Gx\le h$'' in $n$
 unknowns, with $p$ inequalities, a bounded feasible set, $c\ne0$, and $\hat x$
 with $G\hat x<h$. Newton's method on the logarithmic barrier $F$ from $\hat x$,
@@ -434,11 +436,12 @@ Newton steps, where $x_0$ is the last point of the first part. The second part
 grows like $\sqrt p$ times a logarithm; the first one depends on how close
 $\hat x$ is to the boundary. On deformed cubes in $\R^N$ of the kind used by
 Klee and Minty, from the point $(\frac12,\dots,\frac12)$, the total is at most
-$79N+3+(8\sqrt{2N}+1)\log\frac{41N}\eps$, whereas the simplex method, with the
-rule of the most negative reduced cost, takes $2^N-1$ steps on the cubes of Klee
-and Minty. The simplex method returns an
-exact corner, the barrier method a point whose cost is within $\eps$ of
-$p_\star$, together with a certificate.
+$79N+3+(8\sqrt{2N}+1)\log\frac{41N}\eps$ (\bk{interior:prop:cube-count}),
+whereas the simplex method, with the rule of the most negative reduced cost,
+takes $2^N-1$ steps on the cubes of Klee and Minty (quoted,
+\bk{interior:rem:klee-minty}). The simplex method returns an exact corner, the
+barrier method a point whose cost is within $\eps$ of $p_\star$, together with a
+certificate.
 \end{essthm}
 
 \esssection{Examples, pitfalls and exercises}
@@ -497,6 +500,7 @@ $p_\star$, together with a certificate.
 \end{tight}
 \end{esspitfall}
 
+\bookroom{4\baselineskip}
 \begin{essexercises}
 \begin{tight}
   \item \exr{interior:exr:step}: the Newton step by hand; for

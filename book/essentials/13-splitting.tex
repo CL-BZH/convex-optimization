@@ -60,6 +60,7 @@ $-1$ and
 that of $\abs\cdot$ is $1$.}
 \end{essdef}
 
+\bookroom{15\baselineskip}
 \esssection{Dual ascent and the method of multipliers}
 
 \begin{essthm}[3]{The gradient of the dual function is the
@@ -85,7 +86,6 @@ $\varphi(\nu)=-\frac94\nu^2-3\nu$, and
 $\varphi'(\nu)=-\frac92\nu-3=Ax(\nu)-3$ (\bk{splitting:ex:dual-function}).}
 \end{essthm}
 
-\bookroom{18\baselineskip}
 \begin{essmethod}[2]{dual ascent}
 \emph{Input:} $f\colon\R^n\to\Rx$ proper, closed and $m$-strongly convex,
 a $q\times n$ matrix $A\ne0$, $b\in\R^q$, $\nu_0\in\R^q$, step $\eta=\frac
@@ -109,7 +109,7 @@ for every $k\ge1$
   \frac{\norm A^2\norm{\nu_0-\nu_\star}^2}{m^2k} .
 \]
 A maximizer exists if $A\tilde x=b$ for some $\tilde x\in\ri\dom f$
-(\bk{splitting:rem:dual-solution}). \emph{Stopping test:} the residual
+(\bk{splitting:prop:dual-solution}). \emph{Stopping test:} the residual
 $r_{k+1}=Ax_{k+1}-b$, which tends to $0$, is small, since
 $-\norm{\nu_\star}\norm{r_{k+1}}\le f(x_{k+1})-p_\star\le
 \norm{\nu_k}\norm{r_{k+1}}$ and
@@ -117,7 +117,6 @@ $\norm{x_{k+1}-\xs}^2\le\frac2m\norm{\nu_0-\nu_\star}\norm{r_{k+1}}$
 (Proposition~\bk{splitting:prop:stop-dual} of the book).
 \end{essmethod}
 
-\bookroom{17\baselineskip}
 \begin{essmethod}[2]{method of multipliers (augmented Lagrangian)}
 \emph{Input:} $f\colon\R^n\to\Rx$ proper and convex, a $q\times n$ matrix $A$,
 $b\in\R^q$, any $\rho>0$, $\nu_0\in\R^q$; the problem is ``minimize $f(x)$
@@ -144,6 +143,7 @@ $(1,-1)$ is exact. Dual ascent fails on this problem
 (\bk{splitting:ex:multipliers}).}
 \end{essmethod}
 
+\bookroom{5\baselineskip}
 \begin{essthm}[2]{Multipliers are proximal steps on the
 dual}{splitting:thm:multipliers}
 Let $f\colon\R^n\to\Rx$ be proper and convex, $\rho>0$, and assume that
@@ -165,13 +165,13 @@ not converge; if $f$ is closed, the limit of every convergent subsequence is a
 solution. No strong convexity and no condition on $\rho$ are needed.
 \end{essthm}
 
-\bookroom{11\baselineskip}
 \begin{essproof}[2]{From one step to the rate}{splitting:thm:multipliers}
 Setting of the box above, with $r_{k+1}=Ax_{k+1}-b$. Since $x_{k+1}$ minimizes
 $\Lag_\rho(\,\cdot\,,\nu_k)$, Fermat's rule gives
 $0\in\subd f(x_{k+1})+A\tp(\nu_k+\rho r_{k+1})$, that is,
 $-A\tp\nu_{k+1}\in\subd f(x_{k+1})$: $x_{k+1}$ minimizes the Lagrangian
-\emph{without} penalty for the new multiplier. So
+\emph{without} penalty for the new multiplier
+(\bk{splitting:lem:multiplier-step}). So
 $\varphi(\nu)\le\varphi(\nu_{k+1})+\inner{r_{k+1}}{\nu-\nu_{k+1}}$ for every
 $\nu$, that is,
 $-r_{k+1}=\frac1\rho(\nu_k-\nu_{k+1})\in\subd(-\varphi)(\nu_{k+1})$, which
@@ -186,7 +186,6 @@ residuals do not increase, so the last of the $k$ terms is at most their mean.
 
 \esssection{ADMM}
 
-\bookroom{24\baselineskip}
 \begin{essmethod}[3]{ADMM (alternating direction method of multipliers)}
 \emph{Input:} $f\colon\R^n\to\Rx$ and $h\colon\R^d\to\Rx$ proper, closed and
 convex, matrices $A$ ($q\times n$) and $B$ ($q\times d$), $c\in\R^q$, any
@@ -219,11 +218,17 @@ $\nu_0=0$: for $k\ge1$, $x_k=1$, $z_k=1-2^{-(k-1)}$, $\nu_k=2-2^{-(k-1)}$; the
 limit is $(1,1,2)$ and $p_\star=4$ (\bk{splitting:ex:admm-first}).}
 \end{essmethod}
 
+\bookroom{5\baselineskip}
 \begin{essthm}[3]{Convergence of ADMM}{splitting:thm:admm}
 For ``minimize $f(x)+h(z)$ subject to $Ax+Bz=c$'', let $f\colon\R^n\to\Rx$ and
 $h\colon\R^d\to\Rx$ be proper, closed and convex, and $\rho>0$. Assume that the
 Lagrangian $f(x)+h(z)+\inner\nu{Ax+Bz-c}$ has a saddle point
-$(\xs,z_\star,\nu_\star)$ and that every step of ADMM has a minimizer. Let
+$(\xs,z_\star,\nu_\star)$, that is (\bk{splitting:prop:saddle-conditions}),
+\[
+A\xs+Bz_\star=c,\qquad-A\tp\nu_\star\in\subd f(\xs),\qquad
+-B\tp\nu_\star\in\subd h(z_\star) ,
+\]
+and that every step of ADMM has a minimizer. Let
 $r_k=Ax_k+Bz_k-c$ and
 $V_k=\frac1\rho\norm{\nu_k-\nu_\star}^2+\rho\norm{B(z_k-z_\star)}^2$.
 \begin{tight}
@@ -246,19 +251,18 @@ values $2.5$ and $3.125$ for $k=1,2$ are below $p_\star=4$, because the points
 are not feasible (Example~\bk{splitting:ex:admm-two} of the book).}
 \end{essthm}
 
-\bookroom{10\baselineskip}
 \begin{essproof}[2]{Two bounds whose values cancel}{splitting:thm:admm}
 Setting of the box above, with $F_{k+1}=f(x_{k+1})+h(z_{k+1})$ and
 $\Delta=B(z_{k+1}-z_k)$. The saddle point gives
 $p_\star\le F_{k+1}+\inner{\nu_\star}{r_{k+1}}$. The two minimizations give
 $-A\tp\nu_{k+1}+\rho A\tp\Delta\in\subd f(x_{k+1})$ and
-$-B\tp\nu_{k+1}\in\subd h(z_{k+1})$, and their subgradient inequalities at $\xs$
-and $z_\star$ an upper bound of $F_{k+1}-p_\star$. Adding the two bounds, the
-values cancel; with $2\inner{a-\tilde a}{a-e}=\norm{a-e}^2-\norm{\tilde a-e}^2+
-\norm{a-\tilde a}^2$, what remains is
-$V_{k+1}\le V_k-\rho\norm{r_{k+1}-\Delta}^2$. For $k\ge1$, $z_k$ and $z_{k+1}$
-both satisfy the condition on $\subd h$, a monotone operator, so
-$\inner{r_{k+1}}\Delta\le0$ and
+$-B\tp\nu_{k+1}\in\subd h(z_{k+1})$ (\bk{splitting:lem:admm-step}), and their
+subgradient inequalities at $\xs$ and $z_\star$ an upper bound of
+$F_{k+1}-p_\star$. Adding the two bounds, the values cancel; with
+$2\inner{a-\tilde a}{a-e}=\norm{a-e}^2-\norm{\tilde a-e}^2+ \norm{a-\tilde
+a}^2$, what remains is $V_{k+1}\le V_k-\rho\norm{r_{k+1}-\Delta}^2$. For
+$k\ge1$, $z_k$ and $z_{k+1}$ both satisfy the condition on $\subd h$, a monotone
+operator, so $\inner{r_{k+1}}\Delta\le0$ and
 $\norm{r_{k+1}-\Delta}^2\ge\norm{r_{k+1}}^2+\norm\Delta^2$. Sum over $k$.
 \end{essproof}
 
@@ -281,6 +285,7 @@ $\norm{r_{k+1}}\le\eps_1$ and $\norm{s_{k+1}}\le\eps_2$, the value is above
 $p_\star$ by at most the known number $\norm{\nu_{k+1}}\eps_1+R\eps_2$.
 \end{essthm}
 
+\bookroom{11\baselineskip}
 \begin{essthm}[2]{Hypotheses to check, and convergence of the
 points}{splitting:cor:admm-iterates}
 Consider ADMM for ``minimize $f(x)+h(z)$ subject to $Ax+Bz=c$'' with $f,h$
@@ -291,7 +296,7 @@ proper, closed and convex, and any $\rho>0$.
         (\bk{splitting:lem:subproblem}).
   \item \emph{A saddle point exists} if the problem has a solution and
         $A\tilde x+B\tilde z=c$ for some $\tilde x\in\ri\dom f$ and
-        $\tilde z\in\ri\dom h$ (\bk{splitting:rem:saddle-exists}).
+        $\tilde z\in\ri\dom h$ (\bk{splitting:prop:saddle-exists}).
   \item \emph{The points converge:} if a saddle point exists and
         $\Ker A=\{0\}$, $\Ker B=\{0\}$, then $(x_k,z_k,\nu_k)$ converges to a
         saddle point.
@@ -315,13 +320,13 @@ $(x,y)\in\dom f\times\dom\cj h$, if and only if
 Then $\xs$ is a solution and $\Phi(\xs,y_\star)=p_\star$. Conversely, a solution
 $\xs$ belongs to a saddle point if $M\tilde x\in\ri\dom h$ for some
 $\tilde x\in\ri\dom f$. The function $\Phi$ is the Lagrangian of ``minimize
-$f(x)+h(z)$ subject to $Mx-z=0$'' after the minimization over $z$.
+$f(x)+h(z)$ subject to $Mx-z=0$'' after the minimization over $z$
+(\bk{splitting:prop:saddle-lagrangian}).
 \innumbers{for $\frac12(x-3)^2+\abs x$: $\Phi(x,y)=\frac12(x-3)^2+xy$ with
 $\abs y\le1$, and the saddle point is $(2,1)$
 (\bk{splitting:ex:saddle-scalar}).}
 \end{essdef}
 
-\bookroom{21\baselineskip}
 \begin{essmethod}[2]{primal--dual method of Chambolle and Pock}
 \emph{Input:} $f\colon\R^n\to\Rx$, $h\colon\R^d\to\Rx$ proper, closed and convex
 with known proximal operators, a $d\times n$ matrix $M$, steps $\tau,\sigma>0$
@@ -340,15 +345,19 @@ $M$, one by $M\tp$; no linear system. \emph{Guarantee:} the next box.
 \emph{Stopping test} (Proposition~\bk{splitting:prop:pd-residuals} of the
 book): $g_{k+1}=\frac1\tau(x_k-x_{k+1})$ and
 $e_{k+1}=\frac1\sigma(y_k-y_{k+1})+M(\bar x_k-x_{k+1})$ are small; if both
-vanish, $(x_{k+1},y_{k+1})$ is a saddle point. If $\cj f$ and $\cj h$ have
+vanish, $(x_{k+1},y_{k+1})$ is a saddle point. The points that one iteration
+leaves unchanged are exactly the saddle points
+(\bk{splitting:prop:fixed-points}). If $\cj f$ and $\cj h$ have
 formulas and the duality gap $f(x)+h(Mx)+\cj f(-M\tp y)+\cj h(y)$ is finite at
-$(x_k,y_k)$, use this gap: it is at least $f(x_k)+h(Mx_k)-p_\star$.
+$(x_k,y_k)$, use this gap: it is at least $f(x_k)+h(Mx_k)-p_\star$
+(\bk{splitting:prop:pd-gap}).
 \innumbers{for $\frac12(x-3)^2+\abs x$, $\tau=\sigma=\frac12$, $x_0=y_0=0$:
 $y_k=0,1,1$ and $x_k=1,\frac43,\frac{14}9$ for $k=1,2,3$; then $2-x_k$ is
 multiplied by $\frac23$ at each step. At $k=3$ the duality gap is
 $\frac8{81}$.}
 \end{essmethod}
 
+\bookroom{5\baselineskip}
 \begin{essthm}[2]{Rate and convergence of the primal--dual
 method}{splitting:thm:primal-dual}
 Let $f,h$ be proper, closed and convex, $\Phi$ the saddle function of
@@ -384,7 +393,6 @@ the two negative squares absorb because $\norm M\,ab\le\frac{a^2}{2\tau}+
 $k$, and apply Jensen's inequality to the averages.
 \end{essproof}
 
-\bookroom{38\baselineskip}
 \esssection{Choosing a method}
 
 \begin{essmethod}[2]{which method for which problem}
@@ -472,7 +480,11 @@ a
         $[Dx]_i=[x]_{i+1}-[x]_i$. Primal--dual method: clip the coordinates of
         $y_k+\sigma D\bar x_k$ to $[-\lambda,\lambda]$: this is $y_{k+1}$. Then
         $x_{k+1}=\frac{x_k-\tau D\tp y_{k+1}+\tau a}{1+\tau}$. Allowed steps:
-        $\tau=\sigma=\frac12$, as $\norm D<2$.
+        $\tau=\sigma=\frac12$, as $\norm D<2$. Where the solution is constant,
+        on the samples $j+1,\dots,l$, its value is the mean of $[a]_{j+1},\dots,
+        [a]_l$ minus $\frac{[y_\star]_j-[y_\star]_l}{l-j}$, with
+        $[y_\star]_i=\lambda$ at a jump up, $-\lambda$ at a jump down and $0$
+        for $i=0$ and $i=n$ (\bk{splitting:prop:tv-levels}).
 \end{tight}
 \end{essex}
 
@@ -486,9 +498,9 @@ a
   \item \emph{Three blocks:} for the costs $0$, the columns $(1,1,1)$,
   $(1,1,2)$,
         $(1,2,2)$ and $c=0$, the sweep over three variables followed by the
-        update of the multiplier can diverge: its matrix has the spectral radius
-        $\splitThreeRadius$. With two of the variables in one block, ADMM
-        converges (Chen, He, Ye and Yuan;
+        update of the multiplier can diverge (\bk{splitting:prop:three-blocks}):
+        its matrix has the spectral radius $\splitThreeRadius$. With two of the
+        variables in one block, ADMM converges (Chen, He, Ye and Yuan;
         p.~\pageref*{book-splitting:pit:three-blocks} of the book).
   \item \emph{No extrapolation:} $\Phi(x,y)=xy$, $\tau=\sigma=1$, from $(1,0)$.
         With $x_k$ for $\bar x_k$ the points turn around $(0,0)$ with period
@@ -504,6 +516,7 @@ a
 \end{tight}
 \end{essex}
 
+\bookroom{12\baselineskip}
 \begin{esspitfall}
 \begin{tight}
   \item A small value $f(x_k)+h(z_k)$ means nothing while the residual is not
