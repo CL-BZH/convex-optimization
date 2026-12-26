@@ -83,7 +83,8 @@ $C\in\R^{m\times n}$, a plan $P\in\Pi(a,b)$.
         $\mathrm{OT}(a,b)=\inner a\alpha+\inner b\beta$. Every optimal plan is
         then $0$ on the routes with a strict inequality, which often proves
         uniqueness.
-  \item If the prices are determined and the check fails, $P$ is not optimal.
+  \item If the equations of step 1 have no solution, or if the prices are
+        determined and the check fails, $P$ is not optimal.
 \end{steps}
 \innumbers{for the bakeries above, whose optimal plan uses the routes $(1,j)$,
 $j=1,2,3$, $(2,2)$ and $(3,3)$: $\alpha=(0,-3,-3)$ and $\beta=(2,4,5)$ are
@@ -159,12 +160,13 @@ points $y_j$), and $\int g\dd\mu=\sum_ia_ig(x_i)$. Then
   \Bigr\} .
 \]
 If $(\alpha,\beta)$ are optimal prices for the costs $\norm{x_i-y_j}$, then
-$g(z)=\min_j(\norm{z-y_j}-\beta_j)$ attains the maximum. The formula is
-special to $p=1$. It is the basis of Wasserstein GANs, where a network plays
-the role of $g$.
+$g(z)=\min_j(\norm{z-y_j}-\beta_j)$ attains the maximum. There is no such
+formula for $W_p$, $p>1$: the proof needs a cost that is a distance. The
+formula for $W_1$ is the basis of Wasserstein GANs, where a network plays the
+role of $g$.
 \inwords{a function with slopes at most $1$ changes along a trip by at most
-the length of the trip; the optimal $g$ goes down with slope $1$ along every
-route used.}
+the length of the trip; an optimal $g$ goes down with slope $1$ along every
+route of an optimal plan.}
 \innumbers{$\mu=\frac12\delta_0+\frac14\delta_1+\frac14\delta_5$,
 $\nu=\frac12\delta_2+\frac12\delta_4$: $W_1=2$, attained at
 $g(z)=\min(\abs{z-2},\abs{z-4}-2)$ (\bk{transport:ex:kr}).}
@@ -258,7 +260,8 @@ coordinate by coordinate.
   \item The current matrix $P=\diag(u)K\diag(v)$ has the column sums $b$; let
         $\rho$ be the vector of its row sums. Repeat step 2 until
         $\sum_i\abs{\rho_i-a_i}$ is below the tolerance.
-  \item \emph{Small $\eps$:} the entries of $K$ underflow and $u,v$ overflow.
+  \item \emph{$\eps$ small compared with the costs:} the entries of $K$
+        underflow and $u,v$ can overflow.
         Iterate on the prices instead,
         \[
           \alpha_i=-\eps\log\sum_jb_je^{(\beta_j-C_{ij})/\eps},\qquad
@@ -315,7 +318,7 @@ With $\delta_0=d_H(\mathbf1,v_\star)$, for every $k\ge1$ and all $i,j$,
 \emph{Stopping test:} with $\rho^{(k)}$ the row sums of $P^{(k)}$,
 $d_H(u^{(k)},u_\star)\le d_H(\rho^{(k)},a)/(1-\tau^2)$, a computable bound.
 \innumbers{for the bakeries and $\eps=1$, the guaranteed factor per iteration
-is $\tau^2\approx\trSinkLamSqB$ and the observed one about $\trSinkObsB$
+is $\tau^2\approx\trSinkLamSqB$, the observed one $\trSinkObsB$ on average
 (\bk{transport:ex:sinkhorn-bakery}).}
 \end{essthm}
 
@@ -350,7 +353,8 @@ cost matrix $C$,
   \abs{\inner C{P^{\mathrm{rd}}}-\inner CP}\le
   \max_{i,j}\abs{C_{ij}}\,\sum_i\abs{\rho_i-a_i} .
 \]
-Only a plan gives an upper bound of $\mathrm{OT}(a,b)$: for the bakeries
+The cost of a plan is at least $\mathrm{OT}(a,b)$, the cost of an iterate
+may be below: for the bakeries
 ($\mathrm{OT}=2.5$, $\eps=1$) the first iterate costs $\trRoundCostBefore$ and
 the rounded plan $\trRoundCostAfter$ (\bk{transport:ex:rounding}).
 \end{essthm}

@@ -316,6 +316,27 @@ a3s = a3 + np.array([-0.05, 0.05, 0.0])
 _, vs = solve_lp(a3s, b3, C3)
 assert abs(vs[0] - (OT3 + 0.05 * (alpha3[1] - alpha3[0]))) < 1e-12
 macro("BakSens", vs[0], 2)
+# moving the mass s: the bound 2.5 - 3 s is attained for s <= 0.1 only
+for s in (0.02, 0.1):
+    _, vs = solve_lp(a3 + np.array([-s, s, 0.0]), b3, C3)
+    assert abs(vs[0] - (OT3 - 3 * s)) < 1e-12
+_, vs = solve_lp(a3 + np.array([-0.2, 0.2, 0.0]), b3, C3)
+assert vs[0] > OT3 - 3 * 0.2 + 0.1
+macro("BakSensFar", vs[0], 1)
+
+
+def is_monge(C):
+    """C_il + C_kj <= C_ij + C_kl for all i < k, l < j."""
+    m, n = C.shape
+    return all(C[i, l] + C[k, j] <= C[i, j] + C[k, l] + 1e-12
+               for i in range(m) for k in range(i + 1, m)
+               for l in range(n) for j in range(l + 1, n))
+
+
+# the bakeries are on a line for no numbering of the rows and columns
+assert not any(is_monge(C3[np.ix_(pr, pc)])
+               for pr in itertools.permutations(range(3))
+               for pc in itertools.permutations(range(3)))
 
 # weak duality and slackness on random problems (vertex enumeration)
 rng = np.random.default_rng(1601)
@@ -648,6 +669,7 @@ macro("BirkTests", ntests)
 macro("BirkMatrices", len(rows))
 macro("BirkWorstMin", np.floor(1e4 * min(r[2] / r[0] for r in rows)) / 1e4,
       4)
+macro("BirkTauMin", min(r[0] for r in rows), 3)
 macro("BirkRandomMean", np.mean([r[1] / r[0] for r in rows]), 2)
 # the worked example of the lemma: K = [[2, 1], [1, 3]]
 Kex = np.array([[2.0, 1.0], [1.0, 3.0]])
@@ -737,6 +759,12 @@ for idx, eps in enumerate(sink_eps):
     obs = (rows[-1][1] / rows[2][1]) ** (1.0 / (len(rows) - 3))
     macro("SinkLast" + tag, rows[-1][0])
     macro("SinkObs" + tag, obs, 4)
+    # the first and the last of the ratios of which obs is the mean
+    quot = [rows[q + 1][1] / rows[q][1] for q in range(2, len(rows) - 1)]
+    macro("SinkFirst" + tag, quot[0], 4)
+    macro("SinkFinal" + tag, quot[-1], 4)
+    if tag == "B":
+        assert all(p < q for p, q in zip(quot, quot[1:]))
     macro("SinkDzero" + tag, d0, 4)
     assert obs <= lam ** 2
 # eta for the bakeries: exp of the largest C_ik + C_jl - C_jk - C_il
@@ -1013,6 +1041,10 @@ assert abs(valsk[0] - 2.0) < 1e-12
 Pk = northwest(ak, bk)
 assert np.allclose(Pk, [[0.5, 0.0], [0.0, 0.25], [0.0, 0.25]])
 assert abs(np.sum(Ck * Pk) - 2.0) < 1e-12
+# a second optimal plan
+Pk2 = np.array([[0.25, 0.25], [0.25, 0.0], [0.0, 0.25]])
+assert np.allclose(Pk2.sum(1), ak) and np.allclose(Pk2.sum(0), bk)
+assert abs(np.sum(Ck * Pk2) - 2.0) < 1e-12
 # the potential of the proof for the optimal prices beta = (0, 2):
 # g(z) = min_j (|z - y_j| - beta_j)
 bek = np.array([0.0, 2.0])
@@ -1092,6 +1124,10 @@ VE, valsE = solve_lp(aE, bE, CE)
 PE = northwest(aE, bE)
 assert np.allclose(PE, [[0.3, 0.1, 0.0], [0.0, 0.2, 0.4]])
 assert np.allclose(VE[0], PE) and abs(valsE[0] - 1.5) < 1e-12
+# the costs are h(x_i - y_j), x = (0, 1), y = (0, 1, 2), h convex and
+# piecewise affine with h(-2) = 4, h(-1) = 2, h(0) = 1, h(1) = 3
+hE = {-2: 4.0, -1: 2.0, 0: 1.0, 1: 3.0}
+assert all(CE[i, j] == hE[i - j] for i in range(2) for j in range(3))
 assert valsE[1] > 1.5 + 0.05                       # unique optimal vertex
 macro("ExAIndep", np.sum(CE * np.outer(aE, bE)), 2)
 alE, beE = np.array([0.0, -1.0]), np.array([1.0, 2.0, 3.0])

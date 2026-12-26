@@ -20,8 +20,9 @@ ends.
 The chapter brings together the two halves of the book. The problem is
 a linear program, and everything \cref{ch:linear} proves applies to
 it: an optimal plan exists and can be chosen with few routes, the dual
-variables are prices, and a plan is optimal exactly when mass travels
-only on the routes that the prices make worthwhile. For large problems
+variables are prices, and a plan is optimal exactly when, for some
+feasible prices, mass travels only on the routes that these prices make
+worthwhile. For large problems
 the linear program is replaced by a smoothed one, in which a multiple
 of the divergence of the entropy (\cref{mirror:def:bregman}) is added
 to the cost; its solution is computed by an iteration that only
@@ -46,14 +47,15 @@ You will learn:
         at most $1$;
   \item the \emph{entropic regularization}: the cost plus $\eps$ times
         the Kullback--Leibler divergence between the plan and the plan
-        that ignores the costs; its unique solution, which is a matrix
-        with positive entries of the form
+        that ignores the costs; its unique solution when all the masses
+        are positive, a matrix with positive entries of the form
         $\diag(u)\,K\,\diag(v)$, its dual, and what happens as
         $\eps\to0$;
   \item \emph{Sinkhorn's algorithm}, which finds the two vectors $u$
         and $v$ by correcting the row sums and the column sums in
-        turn, and the proof of its linear convergence (the error is
-        multiplied at each step by a constant smaller than $1$) with
+        turn, and the proof of its linear convergence (a bound of the
+        error is multiplied at each step by a constant smaller than
+        $1$) with
         \emph{Hilbert's metric}, a distance between positive vectors
         that does not change when a vector is multiplied by a positive
         number.
@@ -714,7 +716,10 @@ work oneself: on every route that carries mass, the two prices add up
 to the cost of the route. A route whose cost is strictly larger than
 the sum of the prices at its two ends is not used by any optimal
 plan. To certify that a plan is optimal it is enough to exhibit
-prices that are feasible and that satisfy (iii) with the plan.
+prices that are feasible and that satisfy (iii) with the plan. Such
+prices exist for every optimal plan: any optimal solution of the dual
+will do, by (i)~$\Rightarrow$~(iii). So if no feasible prices satisfy
+(iii) with a plan, this plan is not optimal.
 \end{intuition}
 
 \bookroom{9cm}
@@ -815,13 +820,18 @@ production of bakery~$1$, the bound is
 $2.5+0.05(\alpha_2-\alpha_1)=2.5-0.15=2.35$, and the enumeration of
 the basic feasible solutions for $\tilde a=(0.45,0.35,0.2)$ gives
 $\mathrm{OT}(\tilde a,b)=\trBakSens$: here the bound is an equality.
-Each unit of production moved from bakery~$1$ to bakery~$2$ lowers the
-least cost by $\alpha_1-\alpha_2=3$.
+If the mass $s\in[0,0.1]$ moves in this way, the bound $2.5-3s$ is
+attained by the plan $P_\star$ with the mass $s$ taken from the route
+$(1,2)$ and added to the route $(2,2)$, because the cost changes by
+$s(C_{22}-C_{12})=-3s$. So the least cost goes down by
+$\alpha_1-\alpha_2=3$ per unit of production moved, but only until the
+route $(1,2)$ is empty: for $s=0.2$ the bound is $1.9$ and the least cost
+is $\trBakSensFar$.
 
 \begin{example*}[Prices need not be unique up to a constant]
 \pagelabel{transport:ex:prices-not-unique}
 In \cref{transport:ex:bakery-dual} the five equations determine the
-prices once $\alpha_1$ is chosen. This fails when the optimal plan
+prices once $\alpha_1$ is chosen. This can fail when an optimal plan
 uses fewer than $m+n-1$ routes. Let $a=b=(0.5,0.5)$ and
 $C=\begin{pmatrix}0&1\\1&0\end{pmatrix}$. The plan
 $P=\begin{pmatrix}0.5&0\\0&0.5\end{pmatrix}$ has cost $0$, and no plan
@@ -1165,6 +1175,56 @@ $\omega$ would be $1>\frac14+\frac14$. Minkowski's inequality, used
 in Step~4, holds only for $p\ge1$.
 \end{example*}
 
+What makes the triangle inequality true in \cref{transport:thm:metric}
+is a property of the length of a route, not the norm itself.
+
+\begin{proposition*}[A distance between points gives a distance between
+measures]
+\pagelabel{transport:prop:ground}
+Let $\varrho:\R^r\times\R^r\to\R$ be a distance on $\R^r$
+(\topo{Definition~1.1}). For discrete probability measures
+$\mu=\sum_ia_i\delta_{x_i}$ and $\nu=\sum_jb_j\delta_{y_j}$ let
+$W_\varrho(\mu,\nu)$ be the least cost $\mathrm{OT}(a,b)$ for the cost
+matrix $C_{ij}=\varrho(x_i,y_j)$, without any root. Then $W_\varrho$ is
+a distance on the discrete probability measures. In particular, for
+$0<p\le1$ this holds for the cost $\norm{x-y}^p$.
+\end{proposition*}
+
+\begin{proof}
+\emph{Step 1: $W_\varrho$ is a distance.} \Cref{transport:rem:support}
+holds for any cost matrix, so three measures can be written with the
+same points $z_1,\dots,z_N$, as in the proof of
+\cref{transport:thm:metric}. Take that proof with the exponent $1$ and
+with $D_{ij}=\varrho(z_i,z_j)$. The only properties of $D$ used there are
+$D_{ii}=0$, $D_{ij}>0$ for $i\ne j$, $D_{ij}=D_{ji}$ and
+$D_{ik}\le D_{ij}+D_{jk}$; they hold because $\varrho$ is a distance. So
+Steps~1 and~2 give the first two properties of a distance, and with the
+glued plan $S$ of Step~3 the computation of Step~4 reads
+\[
+  W_\varrho(\mu,\omega)\le\sum_{i,k}D_{ik}S_{ik}
+  \le\sum_{i,k}\sum_{j\in J}(D_{ij}+D_{jk})T_{ijk}
+  =\sum_{i,j}D_{ij}P_{ij}+\sum_{j,k}D_{jk}Q_{jk}
+  =W_\varrho(\mu,\nu)+W_\varrho(\nu,\omega) .
+\]
+
+\emph{Step 2: $\norm{x-y}^p$ is a distance for $0<p\le1$.} It is
+$\ge0$, it vanishes only for $x=y$, and it is symmetric. For the
+triangle inequality, let $s,t\ge0$ with $s+t>0$. The numbers
+$\frac s{s+t}$ and $\frac t{s+t}$ are in $[0,1]$, and a number of
+$[0,1]$ is at most its power $p\le1$; so
+\[
+  1=\frac s{s+t}+\frac t{s+t}\le\frac{s^p+t^p}{(s+t)^p},
+  \qquad\text{that is,}\qquad(s+t)^p\le s^p+t^p ,
+\]
+an inequality that also holds for $s=t=0$. With $s=\norm{x-z}$ and
+$t=\norm{z-y}$, and since $\norm{x-y}\le s+t$,
+$\norm{x-y}^p\le(s+t)^p\le\norm{x-z}^p+\norm{z-y}^p$.
+\end{proof}
+
+So for $p<1$ the least cost is a distance without the root $1/p$, and
+in the example above it is the root that destroys the triangle
+inequality: without it, $1\le\frac12+\frac12$.
+
 \subsection{On the line: sorting}
 
 On the line the transport problem is solved without any optimization
@@ -1211,7 +1271,8 @@ $\mu$ are laid side by side on $[0,1]$ in the order of the points,
 and those of $\nu$ likewise, the piece of mass at position
 $s\in[0,1]$ goes from the source whose interval contains $s$ to the
 destination whose interval contains $s$
-(\cref{transport:fig:monotone}, left).
+(\cref{transport:fig:monotone}, left; the end points of the intervals,
+which belong to two of them, are finitely many and carry no mass).
 
 \begin{proof}
 The plan of the proof: two routes \emph{cross} if one starts to the
@@ -1335,10 +1396,10 @@ $\le0$ otherwise. So $P^{\mathrm{mon}}=\frac1nI$, and its cost is
 $\frac1n\sum_ih(x_i-y_i)$. The formula for $W_p$ is the case
 $h(t)=\abs t^p$, which is a convex function for $p\ge1$: for $p=1$
 it is the absolute value, a norm on $\R$; for $p>1$ the function
-$\varrho(s)=\max(s,0)^p$ is differentiable on $\R$ with the
-increasing derivative $p\max(s,0)^{p-1}$, so it is convex
+$\varsigma(s)=\max(s,0)^p$ is differentiable on $\R$ with the
+non-decreasing derivative $p\max(s,0)^{p-1}\ge0$, so it is convex
 (\realan{Theorem~7.24}(i)) and non-decreasing, and
-$\abs t^p=\varrho(\abs t)$ is convex by
+$\abs t^p=\varsigma(\abs t)$ is convex by
 \cref{functions:prop:operations}(iv).
 \end{proof}
 
@@ -1429,6 +1490,16 @@ the form $h(x_i-y_j)$ with $h$ convex and the points numbered in
 increasing order, since it
 violates \eqref{transport:eq:monge} for $i=1$, $k=2$, $l=2$, $j=3$:
 $C_{12}+C_{23}=8>C_{13}+C_{22}=6$.
+
+No other numbering helps. Write \eqref{transport:eq:monge} as
+$C_{il}-C_{kl}\le C_{ij}-C_{kj}$ for $l<j$: when the destinations are
+taken from left to right, the difference of the row $i$ and the row $k$
+never decreases if the source $i$ is to the left of the source $k$, and
+never increases if it is to the right. For the bakeries the row $1$
+minus the row $2$ is $(-1,3,1)$, which is monotone only if the caf\'es
+come in the order $1,3,2$ or in the reverse order $2,3,1$. The row $1$
+minus the row $3$ is $(-3,1,3)$, which is monotone only in the order
+$1,2,3$ or in its reverse. No order satisfies both.
 \end{example*}
 
 \begin{example*}[A concave cost prefers crossings]
@@ -1449,16 +1520,65 @@ only optimal plan; uniqueness can fail when $h$ is convex without
 being strictly convex.
 \end{example*}
 
-So on the line the distance between two samples of the same size is
-obtained by sorting them, which takes of the order of $n\log n$
-operations, where the linear program has $n^2$ unknowns. For general
-weights the monotone plan has at most $m+n-1$ positive entries, in
-agreement with \cref{transport:prop:lp}(iv): the numbers $\hat a_i$
-and $\hat b_j$ cut $[0,1]$ into at most $m+n-1$ intervals (there are
-at most $m+n-1$ distinct cutting points after $0$, because
-$\hat a_m=\hat b_n=1$), each
-positive entry is the length of one of them, and two different
-entries give two different intervals.
+So on the line the distance between two samples of $n$ distinct points
+each is obtained by sorting them, which takes of the order of $n\log n$
+operations, where the linear program has $n^2$ unknowns. In real data a
+value can be repeated; the sorted samples still give the answer.
+
+\begin{proposition*}[Samples on the line with repeated values]
+\pagelabel{transport:prop:ties}
+Let $s_1\le\dots\le s_n$ and $t_1\le\dots\le t_n$ be real numbers,
+$\mu=\frac1n\sum_k\delta_{s_k}$ and $\nu=\frac1n\sum_k\delta_{t_k}$ (a
+value repeated $q$ times has the weight $\frac qn$), and let $h:\R\to\R$
+be convex. The least cost of the transport of $\mu$ onto $\nu$ for the
+cost $h(x-y)$ is $\frac1n\sum_{k=1}^nh(s_k-t_k)$.
+\end{proposition*}
+
+\begin{proof}
+Let $x_1<\dots<x_m$ be the distinct values among the $s_k$, with the
+weights $a_i=\frac1n\#\{k:s_k=x_i\}$, and $y_1<y_2<\dots$ those among
+the $t_k$, with the weights $b_j=\frac1n\#\{k:t_k=y_j\}$, where $\#$ is
+the number of elements of a set. Cut $[0,1]$ into the $n$ intervals
+$I_k=[\frac{k-1}n,\frac kn]$. Since the $s_k$ are sorted, the indices
+$k$ with $s_k=x_i$ are consecutive, and $[\hat a_{i-1},\hat a_i]$ is
+the union of the $I_k$ with $s_k=x_i$; in the same way
+$[\hat b_{j-1},\hat b_j]$ is the union of the $I_k$ with $t_k=y_j$. The
+number $P^{\mathrm{mon}}_{ij}$ of \eqref{transport:eq:monotone} is the
+length of the intersection of these two unions, that is,
+$\frac1n\#\{k:s_k=x_i,\ t_k=y_j\}$. Therefore, by
+\cref{transport:prop:line}(i), the least cost is
+\[
+  \sum_{i,j}h(x_i-y_j)P^{\mathrm{mon}}_{ij}
+  =\frac1n\sum_{i,j}\ \sum_{k:\,s_k=x_i,\,t_k=y_j}h(s_k-t_k)
+  =\frac1n\sum_{k=1}^nh(s_k-t_k) ,
+\]
+because each index $k$ belongs to exactly one pair $(i,j)$.
+\end{proof}
+
+For general weights the monotone plan is one of the sparse optimal plans
+that \cref{transport:prop:lp}(iv) announces.
+
+\begin{proposition*}[The monotone plan is sparse]
+\pagelabel{transport:prop:mon-sparse}
+For $a\in\simplex m$ and $b\in\simplex n$, the monotone plan
+\eqref{transport:eq:monotone} has at most $m+n-1$ positive entries.
+\end{proposition*}
+
+\begin{proof}
+The numbers $\hat a_1,\dots,\hat a_m,\hat b_1,\dots,\hat b_n$ are in
+$[0,1]$, and $\hat a_m=\hat b_n=1$; so they take at most $m+n-1$
+distinct values, and together with $0$ they cut $[0,1]$ into at most
+$m+n-1$ intervals of positive length without cutting point inside. Let
+$P^{\mathrm{mon}}_{ij}>0$. The intersection of
+$[\hat a_{i-1},\hat a_i]$ and $[\hat b_{j-1},\hat b_j]$ is an interval
+of length $P^{\mathrm{mon}}_{ij}$, whose ends are cutting points. There
+is no cutting point inside it, because no $\hat a_k$ is strictly between
+$\hat a_{i-1}$ and $\hat a_i$ and no $\hat b_l$ strictly between
+$\hat b_{j-1}$ and $\hat b_j$. So the intersection is one of the
+intervals of the cut. Two different pairs $(i,j)$ give two intervals
+without common interior point, hence two different intervals of the cut.
+So there are at most $m+n-1$ positive entries.
+\end{proof}
 
 \subsection{\texorpdfstring{$W_1$}{W1} and Lipschitz functions}
 
@@ -1476,7 +1596,8 @@ of $g$ with respect to the measure $\mu$ of
 mass is carried from $x$ to $y$, a $1$-Lipschitz function changes by
 at most the length of the trip; so the averages of $g$ under $\mu$ and
 under $\nu$ cannot differ by more than the average length of the
-trips. The theorem says that this bound is attained.
+trips, for any plan. The theorem says that for the best plan and the
+best function there is equality.
 
 \begin{theorem}[Kantorovich--Rubinstein]
 \label{transport:thm:kantorovich-rubinstein}
@@ -1596,11 +1717,16 @@ drawn in \cref{transport:fig:kr}. Its slopes are $-1$ and $+1$, and
   =\tfrac12(2)+\tfrac14(1)+\tfrac14(-1)-\tfrac12(0)-\tfrac12(-2)
   =1+1=2=W_1(\mu,\nu) .
 \]
-Every route of the optimal plan goes \emph{down} the graph of $g$
+Every route of the monotone plan goes \emph{down} the graph of $g$
 with the slope $1$: $g(0)-g(2)=2$, $g(1)-g(4)=3$ and $g(5)-g(4)=1$
-are the lengths of the three trips. Another $1$-Lipschitz function
-gives a smaller number: for $g(z)=-z$,
-$\int g\dd\mu-\int g\dd\nu=-\frac14-\frac54+1+2=1.5$.
+are the lengths of the three trips. This is so for every optimal plan:
+the inequality of Step~1 of the proof is then an equality, and each of
+its terms with $P_{ij}>0$ must be one. The optimal plan is not unique
+here: sending the mass $\frac14$ on each of the routes from $0$ to $2$,
+from $0$ to $4$, from $1$ to $2$ and from $5$ to $4$ costs
+$\frac14(2+4+1+1)=2$ too, and $g(0)-g(4)=4$, $g(1)-g(2)=1$. Not every
+$1$-Lipschitz function attains the maximum: for $z\mapsto-z$ the
+difference of the averages is $-\frac14-\frac54+1+2=1.5$.
 \end{example}
 
 \begin{figure}[H]
@@ -1636,7 +1762,7 @@ $\int g\dd\mu-\int g\dd\nu=-\frac14-\frac54+1+2=1.5$.
 (black). The blue dots are the points of $\mu$ and the orange squares
 the points of $\nu$, placed on the graph. The red arrows, drawn next
 to the graph with the mass they carry, are the three routes of the
-optimal plan (from $0$ to $2$, from $1$ to $4$ and from $5$ to $4$):
+monotone plan (from $0$ to $2$, from $1$ to $4$ and from $5$ to $4$):
 each goes down a piece of the graph of slope $\pm1$.}
 \label{transport:fig:kr}
 \end{figure}
@@ -1644,8 +1770,15 @@ each goes down a piece of the graph of slope $\pm1$.}
 
 \begin{pitfall}[Only for $p=1$]
 \pagelabel{transport:pit:kr}
-The formula with Lipschitz functions is special to the cost
-$\norm{x-y}$. In \cref{transport:ex:two-points},
+The formula with Lipschitz functions needs a cost that is a distance:
+the proof uses that the cost from $y_j$ to $y_j$ is $0$ (Step~3) and the
+triangle inequality (Step~2), which $\norm{x-y}^p$ does not satisfy for
+$p>1$. (For a distance $\varrho$ as cost, as in the proposition ``A
+distance between points gives a distance between measures'',
+p.~\pageref{transport:prop:ground}, the same proof gives the same
+formula, with the functions such that
+$\abs{g(z)-g(\tilde z)}\le\varrho(z,\tilde z)$.)
+In \cref{transport:ex:two-points},
 $W_2(\mu,\nu)=\sqrt5>2=W_1(\mu,\nu)$, and no $1$-Lipschitz function
 separates the averages by more than $W_1=2$ (Step~1). For $p>1$ the
 dual problem \eqref{transport:eq:dual} keeps two families of prices,
@@ -1658,11 +1791,11 @@ tied by $\alpha_i+\beta_j\le\norm{x_i-y_j}^p$.
 \subsection{Why smooth the problem, and with what}
 
 The linear program \eqref{transport:eq:problem} has $mn$ unknowns: a
-million for two histograms with a thousand bins each. Its solutions
-sit at extreme points of $\Pi(a,b)$, they may jump from one extreme
-point to another when the data change slightly, and there may be
-several of them. A classical remedy is to add to the cost a strictly
-convex function, multiplied by a small number $\eps>0$: the solution
+million for two histograms with a thousand bins each. It always has a
+solution at an extreme point of $\Pi(a,b)$, but this solution may jump
+from one extreme point to another when the data change slightly, and
+there may be several solutions. A classical remedy is to add to the cost
+a strictly convex function, multiplied by a small number $\eps>0$: the solution
 becomes unique and, for a well-chosen function, can be computed by a
 very simple iteration.
 
@@ -1839,8 +1972,9 @@ $\log3\approx\trLogThree$.
 In the language of probability, $\KL P{ab\tp}$ is the \emph{mutual
 information} between the source and the destination of a piece of
 mass drawn according to $P$: it is $0$ when knowing the source says
-nothing about the destination, and largest when the destination is
-determined by the source. The entropic problem trades cost against
+nothing about the destination, and it reaches its upper bound $H(b)$
+of \cref{transport:lem:kl}(iii) when the destination is determined by
+the source. The entropic problem trades cost against
 information: with a large $\eps$ the plan stays close to the
 independent plan, which spreads the mass of each source over all the
 destinations; with a small $\eps$ it approaches an optimal plan of the
@@ -2232,7 +2366,7 @@ strictly inside the segment: the entries of $P_\eps$ are positive.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=11cm, height=6cm, xmin=0.08, xmax=0.59,
+\begin{axis}[width=11cm, height=4.6cm, xmin=0.08, xmax=0.59,
     ymin=-0.3, ymax=2.75, xlabel={$t=P_{11}$}, xtick={0.1,0.3,0.5},
     ytick={0,1,2}, tick label style={font=\scriptsize},
     label style={font=\small}]
@@ -2246,12 +2380,12 @@ strictly inside the segment: the entries of $P_\eps$ are positive.
     {figures/transport-seg-curves.dat};
   \addplot[only marks, mark=*, mark size=2.3pt, bookpitfall]
     table[x=t, y=val] {figures/transport-seg-min.dat};
-  \node[font=\scriptsize, anchor=west] at (axis cs:0.505,-0.05)
+  \node[font=\scriptsize, anchor=west] at (axis cs:0.505,-0.14)
     {cost};
   \node[font=\scriptsize, bookaccent, anchor=west]
-    at (axis cs:0.505,0.24) {$\eps=0.25$};
+    at (axis cs:0.505,0.22) {$\eps=0.25$};
   \node[font=\scriptsize, bookdef, anchor=west]
-    at (axis cs:0.505,0.54) {$\eps=1$};
+    at (axis cs:0.505,0.62) {$\eps=1$};
   \node[font=\scriptsize, bookexample, anchor=west]
     at (axis cs:0.505,1.79) {$\eps=4$};
 \end{axis}
@@ -2464,12 +2598,39 @@ bound tends to $0$ as $\eps\to+\infty$; hence every entry of
 $P_\eps-ab\tp$ tends to $0$.
 \end{proof}
 
+The bound of (i) is of order $\eps$. For the value $\mathrm{OT}_\eps$
+this order is the right one.
+
+\begin{proposition*}[The excess value is of order $\eps$]
+\pagelabel{transport:prop:excess}
+In the setting of \cref{transport:prop:limit}, for every $\eps>0$,
+\[
+  \KL{P_\eps}{ab\tp}\ \le\ \frac{\mathrm{OT}_\eps(a,b)
+  -\mathrm{OT}(a,b)}\eps\ \le\ \KL{P_0}{ab\tp} ,
+\]
+and the quotient tends to $\KL{P_0}{ab\tp}$ as $\eps\to0$. This limit is
+positive, unless $ab\tp$ is an optimal plan of the transport problem; in
+that case $\mathrm{OT}_\eps(a,b)=\mathrm{OT}(a,b)$ for every $\eps>0$.
+\end{proposition*}
+
+\begin{proof}
+Since $\mathrm{OT}_\eps(a,b)=\inner C{P_\eps}+\eps\KL{P_\eps}{ab\tp}$
+and $\inner C{P_\eps}\ge\mathrm{OT}(a,b)$, the first inequality holds;
+the second one is \cref{transport:prop:limit}(i) with $P_\star=P_0$. As
+$\eps\to0$, $P_\eps\to P_0$ (\cref{transport:prop:limit}(iii)), and the
+divergence is continuous (\cref{transport:lem:kl}(ii)); so the left-hand
+side tends to the right-hand side, and the quotient between them has the
+same limit. By \cref{transport:lem:kl}(i), $\KL{P_0}{ab\tp}=0$ if and
+only if $P_0=ab\tp$. If $ab\tp$ is not optimal, then $P_0\ne ab\tp$
+because $P_0\in\Pi_\star$, and the limit is positive. If $ab\tp$ is
+optimal, it is the point of $\Pi_\star$ where the divergence is
+smallest, so $P_0=ab\tp$, and the two bounds are $0$.
+\end{proof}
+
 \begin{remark}[The true speed]
 \label{transport:rem:exponential}
-The bound of order $\eps$ in (i) is what the proof gives for the cost,
-and it is the right order for the value $\mathrm{OT}_\eps$, which
-contains the term $\eps\KL{P_\eps}{ab\tp}$. For the cost and for the
-plan, the examples show a much faster convergence. In
+For the cost and for the plan, the examples show a much faster
+convergence than the order $\eps$ of (i). In
 \cref{transport:ex:entropic-hand} it can be read on the formula:
 there
 \[
@@ -2488,8 +2649,7 @@ According to J.~Weed (\emph{An explicit analysis of the entropic
 penalty in linear programming}, Conference on Learning Theory, 2018,
 \S1.1), they show, under mild conditions, that the regularized solution
 approaches its limit exponentially fast in $1/\eps$; Weed's article
-gives a proof with explicit constants. We have not used these two
-articles.
+gives a proof with explicit constants.
 \end{remark}
 
 \paragraph{The entropy as a barrier.}
@@ -2502,8 +2662,11 @@ $\theta$ is the parameter of the barrier
 (\cref{interior:prop:central-path}). Here the entries of $P_\eps$ are
 positive, its cost does not increase when $\eps$ decreases
 (\cref{transport:prop:limit}(ii)), and this cost exceeds the
-optimal value by at most $\eps\log\min(m,n)$. The difference is in the
-computation: a central point is reached by Newton steps, that is, by
+optimal value by at most $\eps\log\min(m,n)$. But the divergence is not
+a barrier: it stays finite on the boundary of the set $P\ge0$, where
+$0\log0=0$, and only its slope is infinite there (the derivative
+$\log\frac pq$ of $p\log\frac pq-p$ tends to $-\infty$ as $p\to0$). The
+computation differs too: a central point is reached by Newton steps, that is, by
 solving linear systems; $P_\eps$ is reached by the row and column
 corrections of \cref{transport:sec:sinkhorn}.
 
@@ -2546,9 +2709,10 @@ $\eps\log3$ is $\trGapBoundHalf$. \Cref{transport:fig:gap} shows the
 excess cost and the excess value
 $\mathrm{OT}_\eps(a,b)-\mathrm{OT}(a,b)$ as functions of $\eps$. The
 excess value follows the bound $\eps\KL{P_\star}{ab\tp}$ closely for
-small $\eps$: it is then almost entirely the term
-$\eps\KL{P_\eps}{ab\tp}$. The excess cost is much smaller than the
-bound: for $\eps=0.1$ it is about $\trGapCostTenthSci$.
+small $\eps$, as the proposition ``The excess value is of order
+$\eps$'' (p.~\pageref{transport:prop:excess}) says: it is then almost
+entirely the term $\eps\KL{P_\eps}{ab\tp}$. The excess cost is much
+smaller than the bound: for $\eps=0.1$ it is about $\trGapCostTenthSci$.
 
 Statement (ii) is read in \cref{transport:ex:bakery-entropic}: as
 $\eps$ decreases through $2$, $0.5$ and $0.1$, the costs
@@ -2577,8 +2741,10 @@ $\Pi_\star=\Pi(a,b)$. On $\Pi(a,b)$ the function $F_\eps$ is a
 constant plus $\eps\KL P{ab\tp}$, whose only minimizer is $ab\tp$
 (\cref{transport:lem:kl}(i)). So $P_\eps=ab\tp$ for every $\eps>0$,
 and $P_0=ab\tp$: the limit is the optimal plan with the largest
-entropy, a plan with $mn$ positive entries, and not one of the
-sparse plans of \cref{transport:prop:lp}(iv). The script checks this
+entropy. It has $mn$ positive entries. For $m,n\ge2$ this is more than
+$m+n-1$, because $mn-(m+n-1)=(m-1)(n-1)\ge1$; so the limit is not one of
+the sparse plans of \cref{transport:prop:lp}(iv), and not an extreme
+point of $\Pi(a,b)$. The script checks this
 for the weights of the bakeries with $\phi=(1,2,4)$ and
 $\theta=(0,3,1)$.
 \end{example*}
@@ -2680,9 +2846,9 @@ and in the same way the second half is
 $\beta_j=-\eps\log\sum_ia_ie^{-(C_{ij}-\alpha_i)/\eps}$. The
 right-hand side of \eqref{transport:eq:softmin} is a smooth version
 of the best response $\min_j(C_{ij}-\beta_j)$ of
-\cref{transport:rem:best-response}: the largest of the exponentials
-is the one of the smallest $C_{ij}-\beta_j$, and it dominates the sum
-when $\eps$ is small. Precisely,
+\cref{transport:rem:best-response}: the largest exponentials are those
+of the smallest $C_{ij}-\beta_j$, and they dominate the sum when $\eps$
+is small compared with the gaps between these numbers. Precisely,
 \begin{equation}
 \label{transport:eq:softmin-bounds}
   \min_j(C_{ij}-\beta_j)\ \le\ \alpha_i\ \le\
@@ -2726,10 +2892,10 @@ $d_H\bigl((1,4),(2,1)\bigr)=\log\frac{4/1}{1/2}=\log8\approx\trBirkExD$,
 and $d_H\bigl((1,4),(3,12)\bigr)=0$.
 
 The main fact about this metric is due to G.~Birkhoff: a matrix with
-positive entries brings any two positive vectors closer together, by
-a factor that depends only on the matrix. The factor is computed from
-the $2\times2$ blocks of the matrix: for $K\in\R^{m\times n}$ with
-positive entries we put
+positive entries multiplies the distance of any two positive vectors by
+at most a factor smaller than $1$ that depends only on the matrix. The
+factor is computed from the $2\times2$ blocks of the matrix: for
+$K\in\R^{m\times n}$ with positive entries we put
 \begin{equation}
 \label{transport:eq:gamma}
   \gamma(K)=\max_{1\le i,j\le m}\ \max_{1\le s,t\le n}\
@@ -2930,7 +3096,7 @@ so $\frac z{(qz+1)(q+z)}\le\frac1{(q+1)^2}$, and since $q^2-1\ge0$,
 \]
 The function $\delta\mapsto\tau(K)\delta-\ell(\delta)$ vanishes at
 $0$ and has a non-negative derivative on $[0,+\infty)$; therefore, by
-\realan{Corollary~7.12}(ii), it is increasing, hence non-negative
+\realan{Corollary~7.12}(ii), it is non-decreasing, hence non-negative
 there. With \eqref{transport:eq:ell},
 $d_H(Kx,Ky)\le\ell(\delta)\le\tau(K)\delta=\tau(K)d_H(x,y)$.
 
@@ -3021,7 +3187,7 @@ The script draws $\trBirkMatrices$ matrices with positive entries, of
 sizes $2\times2$, $3\times3$, $3\times5$, $6\times4$ and
 $10\times10$, whose entries are $e^Z$ with $Z$ Gaussian of standard
 deviation between $0.2$ and $4$, so that $\tau(K)$ ranges from about
-$0.1$ to almost $1$. For each matrix it computes the ratio
+$\trBirkTauMin$ to almost $1$. For each matrix it computes the ratio
 $d_H(Kx,Ky)/d_H(x,y)$ for $300$ pairs: random pairs, pairs with $y$
 very close to $x$, and pairs that differ in one coordinate only. Of
 the $\trBirkTests$ ratios computed in all, none exceeds $\tau(K)$.
@@ -3033,8 +3199,8 @@ columns $s$ and $t$ of a quotient that attains $\gamma(K)$, when
 $\theta_j=1/\sqrt{R\gamma}$, and when $\delta$ is small. For the pair
 built in this way with $\delta=10^{-3}$, the ratio is at least
 $\trBirkWorstMin\,\tau(K)$ for every one of the matrices
-(\cref{transport:fig:hilbert}, right). So the constant $\tau(K)$
-cannot be replaced by a smaller one in these examples.
+(\cref{transport:fig:hilbert}, right). So for these matrices no constant
+smaller than $\trBirkWorstMin\,\tau(K)$ satisfies the lemma.
 (The contraction is due to G.~Birkhoff, \emph{Extensions of Jentzsch's
 theorem}, Transactions of the American Mathematical Society 85, 1957,
 219--227; Peyr\'e--Cuturi quote it as their Theorem~4.1. We proved and
@@ -3136,8 +3302,10 @@ $\delta_0=d_H(\mathbf 1_n,v_\star)$.
 The first inequality of (iii) is a stopping criterion: the vector
 $\rho^{(k)}$ is known during the computation, while $u_\star$ is not,
 and the inequality bounds the unknown distance to the solution by a
-computable number. The second one says that this number decreases
-like $\tau^{2k}$ too.
+computable number. The second one, with (i), says that this number is at
+most $(1+\tau^2)\tau^{2k-1}\delta_0$, so that it tends to $0$ at least as
+fast as $\tau^{2k}$ and the criterion is met after finitely many
+iterations.
 
 \begin{proof}
 Each half of an iteration is a multiplication by $K$ or by $K\tp$,
@@ -3282,8 +3450,9 @@ $\eps$; the example that follows gives the numbers.
 distance $d_H(u^{(k)},u_\star)$ for $\eps=2$ (blue), $\eps=1$ (green)
 and $\eps=0.5$ (orange). Dashed lines of the same colours: the bounds
 $\tau^{2k-1}\delta_0$ of \cref{transport:thm:sinkhorn}(i). Every
-solid line is below its dashed line; the convergence is linear (a
-straight line on this scale), and faster than the bound.}
+solid line is below its dashed line; after the first iterations the
+solid lines are almost straight (linear convergence, on this scale), and
+they fall faster than the bounds.}
 \label{transport:fig:sinkhorn}
 \end{figure}
 
@@ -3309,8 +3478,11 @@ The distances are below the bounds, and they decrease much faster:
 from the iteration $3$ to the iteration $\trSinkLastB$, the last one
 shown in \cref{transport:fig:sinkhorn}, the distance is multiplied at
 each iteration by about $\trSinkObsB$ on average, where the theorem
-guarantees $\tau^2\approx\trSinkLamSqB$.
-The figure shows the same comparison for $\eps=2$ (observed factor
+guarantees $\tau^2\approx\trSinkLamSqB$. This is an average, not a
+constant: the factor is $\trSinkFirstB$ from the iteration $3$ to the
+iteration $4$, then it increases, and it is $\trSinkFinalB$ for the last
+one shown.
+The figure shows the same comparison for $\eps=2$ (observed average
 $\trSinkObsA$, guaranteed $\trSinkLamSqA$) and for $\eps=0.5$
 (observed $\trSinkObsC$, guaranteed $\trSinkLamSqC$). The script checks all the
 inequalities of \cref{transport:thm:sinkhorn} along these runs and on
@@ -3320,8 +3492,10 @@ forty random problems.
 
 \begin{pitfall}[A small $\eps$ makes the guarantee useless]
 \pagelabel{transport:pit:small-eps}
-By \eqref{transport:eq:gamma-gibbs}, $\gamma(K)$ grows like an
-exponential of $\frac1\eps$, and
+By \eqref{transport:eq:gamma-gibbs}, $\gamma(K)=e^{M/\eps}$, where
+$M\ge0$ is the maximum in the exponent. If $M=0$, then $\tau=0$ for every
+$\eps$ (\cref{transport:exr:rank-one}). In all the other cases
+$\gamma(K)$ grows like an exponential of $\frac1\eps$ as $\eps\to0$, and
 $1-\tau^2=\frac{4\sqrt\gamma}{(\sqrt\gamma+1)^2}$ is then of the
 order of $4/\sqrt{\gamma}$. For the bakeries,
 $1-\tau^2\approx\trGapOne$ for $\eps=1$ but
@@ -3332,10 +3506,11 @@ the error $\sum_i\abs{\rho^{(k)}_i-a_i}$ below $10^{-8}$ in
 $\trItersOne$ iterations for $\eps=1$ and in $\trItersSixteenth$ for
 $\eps=\frac1{16}$), but not on every example: in
 \cref{transport:ex:histograms} the number of iterations is multiplied
-by $\trHistItersRatio$ when $\eps$ is divided by $10$. The bound of
-\cref{transport:thm:sinkhorn} is a worst case over all the cost
-matrices with the same $\gamma(K)$; the number of iterations that a
-given problem needs for a small $\eps$ is not predicted by it. One
+by $\trHistItersRatio$ when $\eps$ is divided by $10$. The factor of
+\cref{transport:thm:sinkhorn} depends on the costs only through
+$\gamma(K)$, so it must be valid for all the problems with the same
+$\gamma(K)$; the number of iterations that a given problem needs for a
+small $\eps$ is not predicted by it. One
 should not conclude that Sinkhorn's algorithm solves the linear
 program \eqref{transport:eq:problem} quickly by taking $\eps$ very
 small.
@@ -3343,9 +3518,10 @@ small.
 
 \subsection{From an iterate to a plan}
 
-The matrix $P^{(k)}$ is not a transport plan: its rows do not sum to
-$a$. When a plan is needed (for instance to obtain an upper bound of
-the optimal cost, which only a plan gives), $P^{(k)}$ is corrected.
+In general the matrix $P^{(k)}$ is not a transport plan: its rows do not
+sum to $a$. When a plan is needed (for instance to obtain an upper bound
+of the optimal cost: the cost of a plan is one, the cost of $P^{(k)}$ may
+not be), $P^{(k)}$ is corrected.
 The correction below first removes the excess of the rows that are
 too heavy, then adds the missing mass.
 
@@ -3444,8 +3620,8 @@ $\trExpUnder$: of the $1600$ entries of the computed kernel,
 $\trHistZerosC$ are exactly $0$. The iteration
 \eqref{transport:eq:sinkhorn} applied to this matrix still runs for
 a while, because every row and every column keeps some non-zero
-entries; but the coordinates of $u^{(k)}$ grow at each iteration,
-and at the iteration $\trHistFailIter$ one of them overflows. From
+entries; but the largest coordinate of $u^{(k)}$ grows at each
+iteration, and at the iteration $\trHistFailIter$ it overflows. From
 then on the computed vectors contain infinite values and the
 iteration produces nothing usable.
 \end{pitfall}
@@ -3669,14 +3845,16 @@ iterations are needed.
 \emph{A loss between distributions.} A model that produces samples
 (a generative model) is trained by making the distribution of its
 samples close to the distribution of the data. The two are often
-carried by different points, so that divergences that compare weights
-point by point are infinite or constant, and give no direction in
-which to move the samples; a Wasserstein distance decreases when the
-samples move towards the data. The \emph{Wasserstein GAN} uses the
+carried by different points. When they have no common point, divergences
+that compare weights point by point are infinite or constant, and give no
+direction in which to move the samples; a Wasserstein distance decreases
+when the mass of each sample moves along the routes of an optimal plan
+towards the data. The \emph{Wasserstein GAN} uses the
 formula of \cref{transport:thm:kantorovich-rubinstein}: a second
-network plays the role of the $1$-Lipschitz function $g$ and is
-trained to make $\int g\dd\mu-\int g\dd\nu$ large, and the generator
-is trained to make this number small.
+network, whose slopes are kept bounded, plays the role of the
+$1$-Lipschitz function $g$ and is trained to make
+$\int g\dd\mu-\int g\dd\nu$ large, and the generator is trained to make
+this number small.
 
 \emph{Entropic transport as a differentiable layer.} The value
 $\mathrm{OT}_\eps(a,b)$ is the maximum of the smooth function
@@ -3685,19 +3863,20 @@ sums, operations that automatic differentiation handles
 (\acml{Chapter~7}). So an approximate transport cost can be put at
 the end of a network and differentiated with respect to the weights
 or to the positions of the points. The linear convergence of
-\cref{transport:thm:sinkhorn} bounds the number of iterations to
-unroll for a fixed $\eps$, and the pitfall ``A small $\eps$ makes the
-guarantee useless'' (p.~\pageref{transport:pit:small-eps}) explains
-why $\eps$ is not taken too small in practice.
+\cref{transport:thm:sinkhorn} gives, for a fixed $\eps$, a number of
+iterations that is enough for a given accuracy, and the pitfall ``A small
+$\eps$ makes the guarantee useless''
+(p.~\pageref{transport:pit:small-eps}) gives one reason why $\eps$ is not
+taken too small in practice.
 
 \emph{Matching and alignment.} The plan itself is the object of
 interest when two sets must be put in correspondence: words of two
 documents, points of two shapes, samples of a source and of a target
 domain. \Cref{transport:ex:clouds} is the smallest instance: the
 entropic plan is a soft matching, each row of which says where a
-point is likely to go, and it hardens into a matching as $\eps$
-decreases (\cref{transport:prop:limit}(iii),
-\cref{transport:exr:matching}).
+point is likely to go. When the optimal plan is unique and the masses are
+equal, the entropic plan hardens into a matching as $\eps\to0$
+(\cref{transport:prop:limit}(iii), \cref{transport:exr:matching}).
 
 \emph{The same mathematics as before.} Sinkhorn's half-step
 \eqref{transport:eq:softmin} is a log-sum-exp, the conjugate of the
@@ -3742,7 +3921,7 @@ domain). That text regularizes with $-\eps H(P)$;
 \emph{Sinkhorn's algorithm.} \S4.2: the iteration, Remark~4.12
 (Hilbert's metric), Theorem~4.1 (Birkhoff's contraction, stated
 there without proof), Theorem~4.2 (linear convergence, after Franklin
-and Lorenz) and Remark~4.15 (why the global rate is pessimistic);
+and Lorenz) and Remark~4.15 (the global rate is often pessimistic);
 Remark~4.6 describes the rounding of J.~Altschuler, J.~Weed and
 P.~Rigollet (\emph{Near-linear time approximation algorithms for
 optimal transport via Sinkhorn iteration}, Advances in Neural
@@ -3777,9 +3956,9 @@ are already exact.
         $W_1(\mu,\nu)=\max\{\int g\dd\mu-\int g\dd\nu:
         g\text{ $1$-Lipschitz}\}$
         (\cref{transport:thm:kantorovich-rubinstein}).
-  \item \emph{Entropic transport.} Minimizing
-        $\inner CP+\eps\KL P{ab\tp}$ over the plans has a unique
-        solution $P_\eps=\diag(u)K\diag(v)$, with
+  \item \emph{Entropic transport.} When all the masses are positive,
+        minimizing $\inner CP+\eps\KL P{ab\tp}$ over the plans has a
+        unique solution $P_\eps=\diag(u)K\diag(v)$, with
         $K_{ij}=e^{-C_{ij}/\eps}$; the gap between the primal and the
         dual functions is $\eps$ times a Kullback--Leibler divergence
         (\cref{transport:thm:entropic}). The cost of $P_\eps$ exceeds
@@ -3791,8 +3970,10 @@ are already exact.
         contracts Hilbert's metric by the factor
         $\tau(K)=\frac{\sqrt{\gamma(K)}-1}{\sqrt{\gamma(K)}+1}<1$
         (\cref{transport:lem:hilbert}), so the iterates converge
-        linearly, with the factor $\tau(K)^2$ per iteration, and the
-        error on the row sums bounds the distance to the solution
+        linearly, with at most the factor $\tau(K)^2$ per iteration,
+        and the distance to the solution is at most
+        $\frac1{1-\tau(K)^2}$ times the error on the row sums, both
+        measured with Hilbert's metric
         (\cref{transport:thm:sinkhorn}). For small $\eps$ the
         guaranteed factor is close to $1$ and the iteration must be
         written on the prices to avoid underflow.
@@ -3932,9 +4113,9 @@ $S_\eps(c)=-\eps\log\sum_{j=1}^nb_je^{-c_j/\eps}$.
 In the setting of \cref{transport:thm:entropic}, fix
 $\beta\in\R^n$.
 \begin{enumerate}
-  \item Show that $\alpha\mapsto J_\eps(\alpha,\beta)$ is a sum of
-        $m$ functions, the $i$-th of which depends on $\alpha_i$
-        only, and that each of them has a unique maximizer, given by
+  \item Show that $\alpha\mapsto J_\eps(\alpha,\beta)$ is a constant
+        plus a sum of $m$ functions, the $i$-th of which depends on
+        $\alpha_i$ only, and that each of them has a unique maximizer, given by
         \eqref{transport:eq:softmin}.
   \item Deduce that along the iteration
         \eqref{transport:eq:log-sinkhorn} the numbers
