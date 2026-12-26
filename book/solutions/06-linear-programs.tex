@@ -38,8 +38,9 @@ $x_2=1$. The optimal solution is $\bar x=(2,1)$, the largest value of
 $x_1+x_2$ is $3$, and $p_\star=-3$.
 
 \emph{The dual.} At $\bar x$, $h-G\bar x=(4-4,\ 0+2)=(0,2)$: the second
-inequality is inactive, so complementary slackness
-(Theorem~\ref*{book-linear:thm:slackness}(iii)) requires
+inequality is inactive. Complementary slackness
+(Theorem~\ref*{book-linear:thm:slackness}(iii): for each inequality, the
+multiplier is zero or the constraint is active) requires
 $\lambda_2=0$. The dual constraints become
 \[
   \lambda_1+\nu=1,\qquad2\lambda_1-\nu=1 .
@@ -50,8 +51,9 @@ $\nu=\frac13$ is dual feasible ($\lambda\ge0$), and its value is
 \[
   -4\cdot\tfrac23-\tfrac13=-\tfrac83-\tfrac13=-3=\inner c{\bar x}.
 \]
-By Corollary~\ref*{book-linear:cor:weak}(iii), $\bar x$ is optimal,
-$(\lambda,\nu)$ is dual optimal, and $p_\star=d_\star=-3$.
+Two feasible points with equal values are optimal
+(Corollary~\ref*{book-linear:cor:weak}(iii)); therefore $\bar x$ is
+optimal, $(\lambda,\nu)$ is dual optimal, and $p_\star=d_\star=-3$.
 
 % ---------------------------------------------------------------------
 \solution{linear:exr:graphical}
@@ -60,10 +62,11 @@ points of the feasible set $P$ are $(0,0)$, $(4,0)$, $(3,1)$ and
 $(0,2)$. The problem is ``minimize $-2x_1-3x_2$ subject to $Gx\le h$,
 $x\ge0$'' with $G=\begin{pmatrix}1&1\\1&3\end{pmatrix}$, $h=(4,6)$. Its
 feasible set is not empty, and on it $x_1\le4$ and $3x_2\le6$, so
-$2x_1+3x_2\le8+6$: the optimal value is finite. By
-Corollary~\ref*{book-linear:cor:vertex-inequality}, an optimal solution
-is an extreme point. The values of $2x_1+3x_2$ at the four extreme
-points are
+$2x_1+3x_2\le8+6$: the optimal value is finite. A program with the
+constraints $Gx\le h$, $x\ge0$ and a finite value has an optimal solution
+that is an extreme point
+(Corollary~\ref*{book-linear:cor:vertex-inequality}). The values of
+$2x_1+3x_2$ at the four extreme points are
 \[
   0,\qquad 2\cdot4=8,\qquad 2\cdot3+3\cdot1=9,\qquad 3\cdot2=6 .
 \]
@@ -120,9 +123,10 @@ feasible and its reduced costs do not depend on the right-hand side:
 the multiplier vector solves $\nu_1+\nu_2=2$, $\nu_1+3\nu_2=3$ (the
 columns of $x_1$ and $x_2$ are $(1,1)$ and $(1,3)$, and
 $-c_B=(2,3)$), so $\nu=(\frac32,\frac12)$, and the reduced costs of
-$s_1$ and $s_2$ are $\nu_1=\frac32\ge0$ and $\nu_2=\frac12\ge0$. By
-Proposition~\ref*{book-linear:prop:simplex-step}(ii) the basic
-solution is optimal, with value
+$s_1$ and $s_2$ are $\nu_1=\frac32\ge0$ and $\nu_2=\frac12\ge0$. A basic
+feasible solution whose reduced costs are all $\ge0$ is optimal
+(Proposition~\ref*{book-linear:prop:simplex-step}(ii)); therefore the
+basic solution is optimal, with value
 \[
   2x_1+3x_2=6+3w+3-\tfrac{3w}2=9+\tfrac32w .
 \]
@@ -345,9 +349,10 @@ $\inner0x\ge-\inner by$, that is, $\inner by\ge0$. So $\inner by<0$ is
 impossible.
 
 \emph{If (i) fails, (ii) holds.} If (i) fails, (P) is infeasible, and
-(D) is feasible. By Theorem~\ref*{book-linear:thm:strong}(iii),
-$d_\star=+\infty$. In particular some dual feasible $\nu$ has a value
-$-\inner b\nu>0$: then $A\tp\nu\ge0$ and $\inner b\nu<0$, which is
+(D) is feasible. An infeasible primal with a feasible dual has
+$d_\star=+\infty$ (Theorem~\ref*{book-linear:thm:strong}(iii)). In
+particular some dual feasible $\nu$ has a value $-\inner b\nu>0$: then
+$A\tp\nu\ge0$ and $\inner b\nu<0$, which is
 (ii) with $y=\nu$.
 
 So exactly one of the two statements holds. (In the book
@@ -359,8 +364,9 @@ lines.)
 % ---------------------------------------------------------------------
 \solution{linear:exr:sparse}
 \emph{(i).} The set $P=\{x:Ax=b,\ x\ge0\}$ is not empty and
-$\rank A=q$. By Theorem~\ref*{book-linear:thm:vertices}(ii), $P$ has a
-basic feasible solution $x$, with a basis $B$ of $q$ indices. By
+$\rank A=q$. A non-empty feasible set in standard form has a basic
+feasible solution (Theorem~\ref*{book-linear:thm:vertices}(ii)); let $x$
+be one, with a basis $B$ of $q$ indices. By
 Definition~\ref*{book-linear:def:basic}, $x_j=0$ for $j\notin B$; so
 $x$ has at most $q$ positive coordinates.
 
@@ -453,7 +459,9 @@ value $0$. The two values are equal; by
 Corollary~\ref*{book-linear:cor:weak}(iii) both are optimal, and the
 value of the game is $\theta=0$. Then
 $\max_j(M\tp\bar x)_j=0=\theta$ and $\min_i(M\bar y)_i=0=\theta$:
-$\bar x$ and $\bar y$ are optimal strategies.
+$\bar x$ and $\bar y$ are optimal strategies. In words: against a player
+who draws one of the three choices with equal probabilities, every answer
+gives the average payment $0$.
 
 \emph{Pure strategies.} Each row of $M$ contains the entry $1$, and no
 entry is larger, so $\max_jM_{ij}=1$ for every $i$ and
@@ -522,8 +530,11 @@ $(\lambda^+,\lambda^-)$ is dual feasible, let $y=\lambda^--\lambda^+$.
 Then $A\tp y=0$,
 $\norm y_1=\sum_i\abs{\lambda^-_i-\lambda^+_i}
 \le\sum_i(\lambda^-_i+\lambda^+_i)=1$, so $y\in Y$, and the dual value
-is $\inner by$. Conversely let $y\in Y$, and
-$\gamma=\frac1{2q}(1-\norm y_1)\ge0$. Define
+is $\inner by$. Conversely let $y\in Y$. The positive and negative parts
+of $y$ have the difference $y$, but the sum of all their coordinates is
+$\norm y_1$, which can be smaller than $1$. Adding the same number
+$\gamma=\frac1{2q}(1-\norm y_1)\ge0$ to the $2q$ coordinates keeps the
+difference and raises the sum to $1$. Define
 \[
   \lambda^-_i=\max(y_i,0)+\gamma,\qquad
   \lambda^+_i=\max(-y_i,0)+\gamma .
@@ -567,6 +578,16 @@ give the bound
 for every feasible plan (this is weak duality). For each $h_2$ we
 exhibit a feasible plan and multipliers for which the two sides are
 equal; the plan is then optimal.
+
+The candidates are found as in
+Example~\ref*{book-linear:ex:slackness}. When $h_2$ grows, the line
+$x_1+2x_2=h_2$ of the labour constraint moves away from the origin, and
+the best corner is first on the axis $x_2=0$, then on the line of the
+machine hours, then at the point where the material is used up too. At
+each candidate, complementary slackness gives the multipliers. For the
+plan $(h_2,0)$ with $0<h_2<4$, for example, machine hours and material
+are left, so $\lambda_1=\lambda_3=0$, and $x_1>0$ makes the first
+inequality an equality, $2\lambda_1+\lambda_2=5$: $\lambda=(0,5,0)$.
 
 \emph{Case $0\le h_2\le4$.} Plan $x=(h_2,0)$: machine hours
 $2h_2\le8$, labour $h_2$, material $0\le3$; profit $5h_2$. Multipliers

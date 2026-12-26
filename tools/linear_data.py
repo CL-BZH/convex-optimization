@@ -349,6 +349,8 @@ for _ in range(6):
     al = solve_exact(AB, [row[k] for row in Abe])
     t, leave = min((xB[i] / al[i], B[i]) for i in range(3) if al[i] > 0)
     assert t == 0
+    if len(path) == 1:                   # the first step, x1 for s1
+        assert (k, leave, al) == (0, 4, [F(1, 4), F(1, 2), 0])
     B = sorted([j for j in B if j != leave] + [k])
     path.append(tuple(B))
 assert path == [(4, 5, 6), (0, 5, 6), (0, 1, 6), (1, 2, 6), (2, 3, 6),
@@ -363,6 +365,11 @@ assert [cbe[j] + sum(Abe[i][j] * nube[i] for i in range(3))
 # with 1/4 in the place of 1/2: the points (240 t, t, 0, 0), cost -30 t
 assert F(1, 4) * 240 - 60 == 0 and F(1, 4) * 240 - 90 == -30
 assert F(-3, 4) * 240 + 150 == -30
+
+# the dual on the triangle: 3x1 + x2 + 2x3 on the simplex, nu = -1
+assert np.array([3, 1, 2]) @ [0, 1, 0] == 1 == -max(-3, -1, -2)
+# the fair coin against M = (3 -1; -2 1)
+assert ([0.5, 0.5] @ np.array([[3, -1], [-2, 1]]) == [0.5, 0]).all()
 
 # ---------------------------------------------------------------------
 # 5. The four possible states of a primal-dual pair
