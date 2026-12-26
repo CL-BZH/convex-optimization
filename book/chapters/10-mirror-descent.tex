@@ -12,13 +12,14 @@ of $f$ at $x$: a vector $g$ with $f(y)\ge f(x)+\inner g{y-x}$ for all
 $y$ (\cref{subgradients:def:subgradient}). This chapter does the same
 in gradient descent: \emph{move against a subgradient}. The price is a slower
 method. A
-subgradient step can increase the function, the step sizes must go to
-zero, and after $k$ steps the guaranteed error is of the order of
+subgradient step can increase the function, a step size that is kept
+fixed leaves in general an error that does not vanish, and after $k$
+steps the guaranteed error is of the order of
 $1/\sqrt k$ instead of the $1/k$ of gradient descent for smooth
 functions. This rate is not a weakness of the analysis: no method whose
 points are linear combinations of the subgradients received so far (a
-\emph{span method}) does better on all convex functions, as an
-explicit hard function shows.
+\emph{span method}) has a better rate on all convex functions of more
+than $k$ variables, as an explicit hard function shows.
 
 What can be improved is the constant in front of $1/\sqrt k$. The
 analysis of the subgradient method measures points with the Euclidean
@@ -29,7 +30,8 @@ set, and one of its tangent planes. On the probability simplex of
 $\R^n$, the set $\simplex n$ of the vectors with non-negative
 coordinates of sum $1$ (\cref{sets:def:weights}), the function
 $\Phi(x)=\sum_jx_j\log x_j$ (the negative of the entropy) gives the
-\emph{exponentiated gradient} method, whose guaranteed error grows
+\emph{exponentiated gradient} method: for subgradients whose
+coordinates stay between $-1$ and $1$, its guaranteed error grows
 like $\sqrt{\log n}$ with the dimension where the Euclidean guarantee
 grows like $\sqrt n$.
 
@@ -38,7 +40,8 @@ You will learn:
   \item the projected subgradient method and the inequality on which
         all its rates rest;
   \item the rate $1/\sqrt k$ after $k$ steps, for the best and for the
-        averaged iterate, with a constant and with a decreasing step;
+        averaged iterate, with a constant step, and with a decreasing
+        step at the price of a factor of the order of $\log k$;
   \item Polyak's step, for a known minimum value, and the rate $1/k$
         for strongly convex functions (\cref{functions:def:strong});
   \item a lower bound of the order of $1/\sqrt k$ for all span methods
@@ -317,31 +320,59 @@ dot). The red dot is the minimizer $\xs=(\sqrt2,\sqrt2)$.}
 \pagelabel{mirror:pit:increase}
 In \cref{mirror:ex:planar} the value goes from $f(x_1)=4$ up to
 $f(x_2)=5$, and from $f(x_3)=3$ up to $f(x_4)=4$: the subgradient
-method is \emph{not} a descent method. The reason was seen in the
-pitfall ``A negative subgradient need not be a descent direction''
-(p.~\pageref{subgradients:pit:descent}). Two consequences follow.
+method is \emph{not} a descent method. Two things can happen.
+
+\emph{The step crosses a kink.} At $x_1=(2.5,-0.5)$ the function is
+differentiable, with the gradient $g_1=(1,-3)$, and $f$ does decrease
+when one leaves $x_1$ in the direction $-g_1$: for $0\le t\le\frac16$,
+$f(x_1-tg_1)=(2.5-t)+3(0.5-3t)=4-10t$. At $t=\frac16$ the point is
+$(\frac73,0)$, on the kink, with the value $\frac73$; beyond the kink
+$f$ increases, up to the value $5$ at $t=\eta_1=\frac12$.
+
+\emph{The step starts on a kink.} At the point $(\frac73,0)$ the
+subgradient received can be $(1,3)$, and
+$f\bigl((\frac73,0)-t(1,3)\bigr)=(\frac73-t)+9t=\frac73+8t$ for
+$0\le t\le\frac73$: even a short step increases $f$, although
+$(\frac73,0)$ is not a minimizer (pitfall
+``A negative subgradient need not be a descent direction'',
+p.~\pageref{subgradients:pit:descent}).
+
+Two consequences follow.
 First, the last iterate is not the natural output of the method: after
 four steps the last point $x_4$ has the value $4$, while the best
 value met is $3$. This is why the theorems below speak of
 $f^{\mathrm{best}}_k$ and of the averages $\bar x_k$, $\hat x_k$.
 Second, one cannot choose the step by asking that $f$ decrease, as a
 line search does for a differentiable function
-(\cref{descent:prop:backtracking}): the step sizes of this chapter are
+(\cref{descent:prop:backtracking}): at $(\frac73,0)$, with the
+subgradient $(1,3)$, no step does it. The step sizes of this chapter are
 fixed in advance, or computed from known constants.
 \end{pitfall}
 
 \subsection*{The basic inequality}
 
-What decreases, when the step is small enough, is not the value of
-$f$ but the distance to a minimizer. Here is the reason
-(\cref{mirror:fig:step}). The subgradient inequality
+What decreases, when $x_i$ is not a minimizer and the step is small
+enough, is not the value of
+$f$ but the distance to a minimizer. Here is the reason. The
+subgradient inequality
 $f(y)\ge f(x_i)+\inner{g_i}{y-x_i}$ says that every point $y$ with
 $f(y)\le f(x_i)$ satisfies $\inner{g_i}{y-x_i}\le0$: all the points
 that are at least as good as $x_i$, and among them every minimizer,
 lie in the half-space behind $x_i$ when one looks in the direction
-$g_i$. Moving from $x_i$ in the direction $-g_i$ is moving towards
-this half-space, so for a short step the distance to each of these
-points decreases. The next lemma makes this quantitative; all the
+$g_i$. If $y$ is strictly better, $f(y)<f(x_i)$, then
+$\inner{g_i}{y-x_i}<0$: the direction $-g_i$ makes an acute angle with
+the direction from $x_i$ to $y$, so for a short step the distance to
+$y$ decreases. When $x_i$ is not a minimizer, every minimizer is such a
+point $y$. (For a point $y$ with $f(y)=f(x_i)$ this can fail: for
+$f(y)=\abs{y_1}$ on $\R^2$, $x_i=(1,0)$, $g_i=(1,0)$ and $y=(1,1)$, a
+step $\eta$ changes the distance to $y$ from $1$ to
+$\sqrt{1+\eta^2}$.)
+
+\bookroom{10cm}
+\Cref{mirror:fig:step} shows this on the first step of
+\cref{mirror:ex:planar}: the minimizer is in the half-plane behind
+$x_i$, and a step that is not too long brings the point closer to $\xs$.
+The next lemma makes this quantitative; all the
 rates of the Euclidean part of the chapter come from it.
 
 \begin{figure}[H]
@@ -427,6 +458,12 @@ $-2\eta_i\inner{g_i}{x_i-y}\le-2\eta_i(f(x_i)-f(y))$. Inserting this
 in Step~2 gives~\eqref{mirror:eq:step}.
 \end{proof}
 
+The hypothesis $y\in X$ is used in Step~1 and cannot be dropped: a
+projection can move away from a point outside $X$. For $f(y)=-y$ on
+$X=(-\infty,0]$, $x_i=0$, $g_i=-1$ and $\eta_i=1$, the new point is
+$\proj X(1)=0$; for $y=2$ the left side of~\eqref{mirror:eq:step} is
+$4$ and the right side is $4-2(0-(-2))+1=1$.
+
 \begin{example}[The basic inequality on the first step]
 \label{mirror:ex:step}
 In \cref{mirror:ex:planar}, take $i=0$ and $y=\xs=(0,0)$:
@@ -442,8 +479,9 @@ $0<\eta<\frac65$: this is the dashed segment of
 \cref{mirror:fig:step}.
 \end{example}
 
-Inequality~\eqref{mirror:eq:step} has a good term,
-$-2\eta_i(f(x_i)-f(y))$, proportional to the step and to the error,
+Let $y$ be a minimizer. Inequality~\eqref{mirror:eq:step} has a good
+term, $-2\eta_i(f(x_i)-f(y))\le0$, proportional to the step and to the
+error,
 and a bad term, $\eta_i^2\norm{g_i}^2$, proportional to the square of
 the step. Summing over the steps, the squared distances cancel in
 pairs:
@@ -692,7 +730,7 @@ step needs $R$ and $G$, or estimates of them.
 \end{intuition}
 
 \bookroom{9.5cm}
-\begin{pitfall}[A constant step that does not depend on $k$ does not
+\begin{pitfall}[A constant step that does not depend on $k$ need not
 converge]
 \pagelabel{mirror:pit:constant}
 Let $f(y)=\abs y$ on $X=\R$, with $\xs=0$, and use the same step
@@ -700,16 +738,29 @@ $\eta>0$ at every iteration, from $x_0=\frac\eta2$. Then
 $g_0=1$ and $x_1=\frac\eta2-\eta=-\frac\eta2$; then $g_1=-1$ and
 $x_2=-\frac\eta2+\eta=\frac\eta2=x_0$. The iterates jump for ever
 between $\frac\eta2$ and $-\frac\eta2$ (\cref{mirror:fig:constant}),
-and $f(x_i)=\frac\eta2$ for all $i$: the method does not converge,
-however many steps are made. This agrees
+and $f(x_i)=\frac\eta2$ for all $i$: the iterates do not converge, and
+the best value stays equal to $\frac\eta2$, however many steps are made.
+This agrees
 with~\eqref{mirror:eq:two-terms}: here $R=\frac\eta2$, $G=1$, and the
 bound $\frac{R^2}{2k\eta}+\frac{G^2\eta}2=\frac\eta{8k}+\frac\eta2$
 tends to $\frac\eta2$, not to $0$. The term $\frac{G^2\eta}2$ can only
 be made small by a small step: in \cref{mirror:thm:subgradient}(i) the
 step $R/(G\sqrt k)$ is small because $k$ is large, and in (ii) the
-steps tend to $0$. For a smooth function a constant step $\frac1L$
+steps tend to $0$. For a smooth function on $\R^n$ a constant step
+$\frac1L$
 works (\cref{descent:thm:convex}), because the gradient itself becomes
 small near a minimizer; the subgradients $\pm1$ of $\abs y$ do not.
+
+\emph{Averaging is not a remedy.} For $\abs y$, by symmetry, the average
+$\bar x_k$ of an even number of these iterates is $0=\xs$; this is an
+accident. Let $f(y)=\max\{-y,2y\}$ on $\R$, with $\xs=0$ and $\fs=0$;
+the slope is $2$ for $y>0$ and $-1$ for $y<0$. From
+$x_0=\frac\eta2$ with the constant step $\eta$:
+$x_1=\frac\eta2-2\eta=-\frac{3\eta}2$, $x_2=-\frac{3\eta}2+\eta
+=-\frac\eta2$, $x_3=-\frac\eta2+\eta=\frac\eta2=x_0$. The iterates
+repeat these three points, whose mean is $-\frac\eta2$. So
+$\bar x_k\to-\frac\eta2$ and $f(\bar x_k)\to\frac\eta2$, and the best
+value is $f(-\frac\eta2)=\frac\eta2$ for every $k\ge3$.
 \end{pitfall}
 
 \begin{figure}[H]
@@ -862,9 +913,14 @@ are in $[0,\eps]$; since $\eps>0$ was arbitrary, both tend to $0$.
 \end{proof}
 
 For instance $\eta_i=c/(i+1)^a$ with $c>0$ and $0<a\le1$ satisfies the
-two conditions. The corollary gives no rate; the choice $a=\frac12$ of
-\cref{mirror:thm:subgradient}(ii) is the one that balances the two
-terms of~\eqref{mirror:eq:two-terms}.
+two conditions. The corollary gives no rate. When the sums
+in~\eqref{mirror:eq:two-terms} are compared with integrals, as in the
+proof of \cref{mirror:thm:subgradient}, the bound is of the order of
+$k^{-a}$ for $0<a<\frac12$, of $k^{-(1-a)}$ for $\frac12<a<1$, of
+$\frac1{\log k}$ for $a=1$, and of $\frac{\log k}{\sqrt k}$ for
+$a=\frac12$: the choice of
+\cref{mirror:thm:subgradient}(ii) is the one for which the bound
+decreases fastest.
 
 \begin{remark}[No other $k$ steps give a smaller bound]
 \label{mirror:rem:best-steps}
@@ -914,6 +970,21 @@ $x_i=3-(1+\frac12+\dots+2^{-(i-1)})=3-(2-2^{1-i})=1+2^{1-i}$, which is
 positive for every $i$. So $x_i\to1$ and $f(x_i)\to1\ne\fs=0$: the
 total length of the steps is $2$, and the method cannot travel the
 distance $3$ to the minimizer.
+
+(c) \emph{Subgradients that are not bounded.} The corollary also uses
+the bound $\norm{g_i}\le G$. Let $f(y)=y^4$ on $\R$, with $\xs=0$ and
+$\fs=0$, let $x_0=1$ and $\eta_i=\frac1{i+1}$, as in (a). Then
+$x_1=1-4=-3$ and $x_2=-3+\frac12\cdot4\cdot27=51$. In general
+$\abs{x_i}\ge i+1$ for every $i$, by induction: this holds for $i=0$,
+and if $\abs{x_i}\ge i+1$, then $\frac{4x_i^2}{i+1}\ge4(i+1)$ and
+\[
+  \abs{x_{i+1}}=\Bigl|x_i-\frac{4x_i^3}{i+1}\Bigr|
+  =\abs{x_i}\Bigl(\frac{4x_i^2}{i+1}-1\Bigr)
+  \ge(i+1)(4i+3)\ge i+2 .
+\]
+So $f(x_i)\ge(i+1)^4$, and $f^{\mathrm{best}}_k=f(x_0)=1$ for every
+$k$. On a bounded set such as $X=[-3,3]$ the subgradients of $y^4$ are
+bounded, and the corollary applies.
 \end{example}
 
 % =====================================================================
@@ -928,7 +999,8 @@ steps: the minimum value $\fs$, and a strong-convexity constant.
 \subsection*{When the minimum value is known: Polyak's step}
 
 \paragraph{Motivation.} In some problems $\fs$ is known although no
-minimizer is: finding a point in the intersection of convex sets by
+minimizer is: finding a point in the intersection of finitely many
+closed convex sets by
 minimizing the largest distance to the sets ($\fs=0$ when the
 intersection is not empty), or solving a system that is known to be
 consistent, as in \cref{mirror:ex:rates}. The basic
@@ -1045,7 +1117,12 @@ $x_i\to x_\infty$.
 Polyak's step needs neither $R$ nor $G$, only $\fs$, and its bound has
 the exact distance $\norm{x_0-\xs}$ in the place of $R$; the bound is
 the same $RG/\sqrt k$ as in \cref{mirror:thm:subgradient}(i), without
-fixing $k$ in advance.
+fixing $k$ in advance. The constant $G$ of (iii) and (iv) exists as soon
+as $X\subset\intr\dom f$, in particular when $f$ is finite on $\R^n$: by
+(ii) all the iterates are in the intersection of $X$ with the closed ball
+of centre $\xs$ and radius $\norm{x_0-\xs}$, a compact subset of
+$\intr\dom f$, on which the subgradients are bounded by
+\cref{subgradients:cor:bounded}.
 
 \begin{example}[Polyak's step on the planar example]
 \label{mirror:ex:polyak}
@@ -1082,7 +1159,8 @@ $(f(x_i)-\tilde f)/\norm{g_i}^2$ no longer tends to $0$ near the
 minimizer. For $f(y)=\abs y$ on $\R$ with $\tilde f=-1$ (instead of
 $\fs=0$), the step at $x_i\ne0$ is $\abs{x_i}+1$ and
 $x_{i+1}=x_i-(\abs{x_i}+1)\sign(x_i)=-\sign(x_i)$: from $x_0=\frac12$
-the iterates are $-1,1,-1,\dots$, and the error stays equal to $1$.
+the iterates are $x_1=-1$, $x_2=1$, $x_3=-1,\dots$: the error is $1$ for
+every $i\ge1$, larger than the error $\frac12$ of the start.
 \end{pitfall}
 
 \subsection*{Strongly convex functions: the rate $1/k$}
@@ -1093,10 +1171,12 @@ additional quadratic term (\cref{subgradients:prop:strong}(i)):
 \[
   f(\xs)\ge f(x_i)+\inner{g_i}{\xs-x_i}+\frac m2\norm{\xs-x_i}^2 .
 \]
-In the proof of the basic inequality, this term makes the distance to
-$\xs$ contract at each step, by the factor $1-m\eta_i$. The steps can
-then be taken larger, of the order of $\frac1{mi}$ instead of
-$\frac1{\sqrt i}$, and the error is of the order of $\frac1k$.
+In the proof of the basic inequality, this term multiplies the squared
+distance $\norm{x_i-\xs}^2$ by the factor $1-m\eta_i$: the distance to
+$\xs$ contracts, up to the term $\eta_i^2\norm{g_i}^2$. Thanks to this
+contraction the steps can decrease faster, like $\frac1{mi}$ instead of
+$\frac1{\sqrt i}$; the term $\eta_i^2\norm{g_i}^2$ is then
+smaller, and the error is of the order of $\frac1k$.
 
 \bookroom{9cm}
 \begin{theorem}[Strongly convex case]
@@ -1303,6 +1383,32 @@ the subgradients over $X$: in \cref{mirror:ex:strong}, $X=[-2,2]$ has
 the diameter $4\le\frac{2G}m=6$.
 \end{remark}
 
+\begin{example*}[A strong-convexity constant that is too large]
+\pagelabel{mirror:ex:strong-constant}
+The steps of \cref{mirror:thm:subgradient-strong} use the number $m$,
+and the rate is lost if $f$ is not $m$-strongly convex for this $m$. Let
+$f(y)=\frac1{20}y^2$ on $X=[-1,1]$, with $\xs=0$ and $\fs=0$; this
+function is $\frac1{10}$-strongly convex, and not $m$-strongly convex
+for any $m>\frac1{10}$ (\cref{functions:prop:strong}). Take
+$\eta_i=\frac2{i+1}$, the steps for $m=1$, and $x_0=1$. Then
+$g_i=\frac{x_i}{10}$ and $x_{i+1}=x_i\bigl(1-\frac1{5(i+1)}\bigr)$, so
+$x_1=\frac45$ and, with $1-\frac1{5j}\ge\bigl(1-\frac1j\bigr)^{1/5}$ (the
+graph of the concave function $s\mapsto(1-s)^{1/5}$ on $[0,1]$ is below
+its tangent at $0$),
+\[
+  x_k=\frac45\prod_{j=2}^k\Bigl(1-\frac1{5j}\Bigr)
+  \ge\frac45\prod_{j=2}^k\Bigl(\frac{j-1}j\Bigr)^{1/5}
+  =\frac45\,k^{-1/5}\qquad(k\ge1) .
+\]
+The iterates $x_1,\dots,x_k$ decrease and are positive, so
+$\tilde x_k\ge x_k$, and both errors of (i) are at least
+$f(x_k)\ge\frac1{20}\cdot\frac{16}{25}k^{-2/5}=0.032\,k^{-2/5}$. This is
+not of the order of $\frac1k$; with $\abs{g_i}\le G=0.08$ for $i\ge1$,
+the bound (i) for $m=1$ would be $\frac{0.0128}{k+1}$, which is smaller
+for every $k\ge1$. For $m=\frac1{10}$, the
+right constant, the steps are $\frac{20}{i+1}$ and the theorem applies.
+\end{example*}
+
 % =====================================================================
 \section{Why the rate cannot be improved}
 \label{mirror:sec:lower}
@@ -1315,7 +1421,7 @@ $1/k^2$ instead of $1/k$. For non-smooth functions there is no such
 gain. To state this, we must say which methods are allowed.
 
 The subgradient method started at $x_0=0$ produces points that are
-linear combinations of the subgradients received: without projection,
+linear combinations of the subgradients received: for $X=\R^n$,
 $x_i=-\eta_0g_0-\dots-\eta_{i-1}g_{i-1}$. We allow every method with
 this property, whatever its coefficients, and whatever point of the
 span it outputs at the end; this is the analogue of the first-order
@@ -1378,8 +1484,8 @@ oracle may answer with the subgradient $Ge_1$, which says nothing
 about the other coordinates. The method can then only move along
 $e_1$. If it lowers the first coordinate, the maximum is attained by
 the other coordinates, which are still $0$, and the oracle answers
-$Ge_2$. And so on: each call to the oracle reveals one new coordinate.
-After $k$ calls the method has only moved in the first $k$
+$Ge_2$. And so on: each call to the oracle reveals at most one new
+coordinate. After $k$ calls the method has only moved in the first $k$
 coordinates; if there is a coordinate number $k+1$, this coordinate is
 still $0$ and $f\ge0$, while the minimum of $f$ over the ball is
 negative (\cref{mirror:fig:lower}).
@@ -1584,10 +1690,13 @@ at least $RG/\sqrt{k+1}$ after $k$ steps, while
 \cref{mirror:thm:subgradient}(i) guarantees an error
 at most $RG/\sqrt k$ on every problem. The ratio of the two bounds is
 $\sqrt{k/(k+1)}$, between $0.7$ and $1$. So no span method has a
-guarantee of the form $c\,RG/\sqrt k$ for all problems and all $k$
+guarantee of the form $c\,RG/\sqrt k$ for all problems, in all
+dimensions, and all $k$
 with a constant $c<1$, and none has a guarantee that decreases faster
 than $1/\sqrt k$: averaging differently, changing the step sizes or
-adding momentum cannot help in general. Faster rates need more
+adding momentum cannot give a better rate for all problems. Faster rates
+need a fixed dimension (pitfall ``What the lower bound does not say'',
+p.~\pageref{mirror:pit:lower}), more
 hypotheses (strong convexity, \cref{mirror:thm:subgradient-strong};
 smoothness, \cref{ch:descent}; a structure $f=$ smooth $+$ simple,
 \cref{ch:proximal}), or a step that uses more of $f$ than one
@@ -1599,12 +1708,18 @@ subgradient at the current point: the proximal step of
 
 \begin{pitfall}[What the lower bound does not say]
 \pagelabel{mirror:pit:lower}
-Two hypotheses of \cref{mirror:thm:lower} matter first.
+Three hypotheses of \cref{mirror:thm:lower} matter first.
+
+\emph{The class of methods.} The theorem is about span methods. It says
+nothing about the others, in any dimension: the proximal step is one
+example, and mirror descent (\cref{mirror:sec:mirror}) is in general
+not a span method either, since its new point need not be a linear
+combination of subgradients.
 
 \emph{The dimension.} The theorem needs $n\ge k+1$: the hard function
-uses one new coordinate per step. In a fixed dimension $n$, methods
-that are not span methods converge much faster once $k$ is larger than
-$n$. In dimension $1$, bisection divides the error bound by $2$ at each
+uses one new coordinate per step. In a fixed dimension $n$, some methods
+that are not span methods converge much faster once $k$ is large compared
+with $n$. In dimension $1$, bisection divides the error bound by $2$ at each
 step (\cref{mirror:exr:bisection}). In dimension $n$, Bubeck,
 Theorem~2.1, proves that the centre of gravity method has an error at
 most $2B(1-\frac1e)^{k/n}$ at the best of the first $k$ points where
@@ -1651,13 +1766,16 @@ points of the span that are outside $X$ as well.
 % =====================================================================
 
 \paragraph{Motivation: the Euclidean step is a choice.} The lower bound
-closes the question of the rate; what remains is the constant $RG$.
+closes the question of the rate for span methods in large dimension.
+The methods of the rest of the chapter have the order $1/\sqrt k$ too;
+what they change is the constant $RG$.
 Both $R$ and $G$ are measured with the Euclidean norm, and for some
 problems this is a poor choice. Let $f$ be convex on the simplex
 $\simplex n$ with subgradients whose coordinates are all between $-1$
-and $1$ (losses between $-1$ and $1$, say). Such a subgradient can be
-the vector $(1,\dots,1)$, whose Euclidean norm is $\sqrt n$: the best
-Euclidean constant is $G=\sqrt n$, although $\norm g_\infty\le1$
+and $1$ (losses between $-1$ and $1$, say). All the coordinates of such
+a subgradient can be $1$ or $-1$, and then its Euclidean norm is
+$\sqrt n$: the best Euclidean constant for all these functions is
+$G=\sqrt n$, although $\norm g_\infty\le1$
 (\cref{subgradients:ex:lipschitz} met the same factor). To use the
 bound $\norm g_\infty\le1$ we need a method whose analysis measures the
 subgradients with $\norm\cdot_\infty$, and therefore the points with
@@ -1740,12 +1858,13 @@ $\Phi$ is the function
 \]
 \end{definition}
 
-\bookroom{10.8cm}
-So $D_\Phi(x,y)$ is the vertical gap at $x$ between the graph of
-$\Phi$ and its tangent plane at $y$ (\cref{mirror:fig:bregman}). The
-two arguments play different roles: the gradient is taken at the
-second one, which must be in the open set $U$; the first one may be
-any point of the domain, on its boundary too.
+The two arguments of $D_\Phi$ play different roles: the gradient is
+taken at the second one, which must be in the open set $U$; the first
+one may be any point of the domain, on its boundary too.
+
+\bookroom{10.3cm}
+The number $D_\Phi(x,y)$ is the vertical gap at $x$ between the graph of
+$\Phi$ and its tangent plane at $y$ (\cref{mirror:fig:bregman}).
 
 \begin{figure}[H]
 \noindent
@@ -1912,7 +2031,7 @@ $\tilde\Phi(2)=2\log2+7$ and $\tilde\Phi'(2)=\log2+1+5$, so
 \begin{pitfall}[A Bregman divergence is not a distance]
 \pagelabel{mirror:pit:distance}
 $D_\Phi$ is non-negative and vanishes when its two arguments are
-equal, but two properties of a distance fail in general. Take
+equal, but the other properties of a distance fail in general. Take
 $\Phi(t)=t\log t$ in dimension $1$ (\cref{mirror:ex:bregman}(c),
 \cref{mirror:fig:bregman}), for which
 $D_\Phi(x,y)=x\log\frac xy-x+y$.
@@ -1928,6 +2047,12 @@ The Euclidean case $\frac12\norm{x-y}^2$ is symmetric, but it does not
 satisfy the triangle inequality either: on $\R$,
 $\frac12(2-0)^2=2>\frac12+\frac12$. What replaces the triangle
 inequality in the proofs is an identity.
+
+\emph{The value $0$ for different points.} If $\Phi$ is affine on a
+segment, $D_\Phi$ vanishes there. Let $\Phi(t)=\max\{t,0\}^2$ on $\R$, a
+convex differentiable function with $\Phi=0$ on $(-\infty,0]$:
+$D_\Phi(-2,-1)=0-0-0\cdot(-1)=0$, although $-2\ne-1$. Strong convexity
+excludes this (\cref{mirror:prop:bregman-strong}).
 \end{pitfall}
 
 \begin{proposition}[Three-point identity]
@@ -2170,7 +2295,8 @@ We now replace $\frac12\norm{z-x_i}^2$ by $D_\Phi(z,x_i)$ in the
 minimization of \cref{mirror:lem:prox-form}. For the new step to make
 sense, the minimum must be attained at exactly one point, and this
 point must be in the open set $U$, where the next gradient of $\Phi$
-is taken. The first requirement follows from strong convexity; the
+is taken. The first requirement follows from strong convexity and
+closedness; the
 second one is a hypothesis on the pair $(\Phi,X)$.
 
 \begin{definition}[Mirror map]
@@ -2204,8 +2330,8 @@ $1$-strongly convex for the Euclidean norm.
 (b) \emph{Entropy.} The function~\eqref{mirror:eq:entropy} is a mirror
 map for the simplex $\simplex n$, $1$-strongly convex for
 $\norm\cdot_1$; this is proved in \cref{mirror:prop:entropy-step}. Here
-$U$ is the open orthant, and the simplex has points outside $U$ (those
-with a coordinate equal to $0$).
+$U$ is the open orthant, and for $n\ge2$ the simplex has points outside
+$U$ (those with a coordinate equal to $0$).
 
 (c) \emph{Not a mirror map.} Let $\Phi(t)=t^4$ on $\R$ and $X=[-1,1]$.
 (M1) and (M2) hold, with $U=\R$. But
@@ -2313,8 +2439,10 @@ $x_{i+1}\in X\cap U$ by (M4), so the next step can be made.
 \label{mirror:rem:hypotheses}
 \emph{(M1).} Convexity and differentiability on $U$ define $D_\Phi$
 and give $D_\Phi\ge0$ (\cref{mirror:prop:bregman-basic}). Closedness is
-used once, in \cref{mirror:lem:prox}, for the existence of the
-minimizer, and it cannot be dropped: let $\Phi(t)=\frac12t^2$ for
+used in \cref{mirror:lem:prox}, for the existence of the
+minimizer, and in the dual form of the step
+(\cref{mirror:prop:step}(ii)); it cannot be dropped: let
+$\Phi(t)=\frac12t^2$ for
 $t>0$, $\Phi(0)=1$ and $\Phi(t)=+\infty$ for $t<0$, a convex function
 that is not closed (its epigraph does not contain the limit $(0,0)$ of
 its points $(t,\frac12t^2)$, $t\to0^+$), and $X=[0,1]$, $a=\frac12$,
@@ -2330,13 +2458,17 @@ infimum $\frac18$ of $h$ over $X$ is not attained.
 every $y\in X$, in particular for $y=\xs$ in the rate; and
 $X\cap U\ne\varnothing$ provides a starting point $x_0$.
 
-\emph{(M3).} Strong convexity is used twice: for the existence and the
-uniqueness of the minimizer (\cref{mirror:lem:prox}), and for the
+\emph{(M3).} Strong convexity is used for the existence and the
+uniqueness of the minimizer (\cref{mirror:lem:prox}), for the dual form
+of the step (\cref{mirror:prop:step}(ii)), and for the
 inequality $D_\Phi(x_{i+1},x_i)\ge\frac m2\norm{x_{i+1}-x_i}^2$
 (\cref{mirror:prop:bregman-strong}), which pays for the term in
 $\eta_i^2$ in the proof of the rate (\cref{mirror:thm:rate}). The norm
 of (M3) is the one whose dual norm measures the subgradients.
-\Cref{mirror:ex:mirror-map}(c) shows a function without (M3).
+\Cref{mirror:ex:mirror-map}(c) shows a function without (M3). Without
+(M3) a step may not exist: $\Phi(t)=e^t$ on $X=\R$ satisfies (M1) and
+(M2), and for $a=0$ and $v=1$ the function to minimize is
+$h(z)=z+(e^z-1-z)=e^z-1$, whose infimum $-1$ is not attained.
 
 \emph{(M4).} The new point must be in $U$ so that $\nabla\Phi(x_{i+1})$
 exists: this gradient appears in the next step and in the optimality
@@ -2345,8 +2477,9 @@ condition of \cref{mirror:prop:step}(i), on which the rate rests.
 and without (M4).
 \end{remark}
 
-When is (M4) satisfied? Trivially when $X\subset U$, in particular
-when $\Phi$ is finite on $\R^n$. Otherwise $X$ has points on the
+When is (M4) satisfied? If $X\subset U$, in particular
+if $\Phi$ is finite on $\R^n$, it is, because the minimizer is a point of
+$X$. Otherwise $X$ has points on the
 boundary of $\dom\Phi$, and (M4) says that the minimization never
 selects them. This happens when $\Phi$ becomes infinitely steep at
 these points:
@@ -2398,7 +2531,8 @@ $b+t(c-b)=(\frac t2,1-\frac t2)$, $\Phi(b)=0\log0+1\log1=0$, and
 As $t\to0^+$ the first term tends to $-\infty$ and the second one to
 $-\frac12$ (since $\log(1-s)/s\to-1$ as $s\to0$): the limit is
 $-\infty$, as (ii) asks. Near a face of the simplex the entropy is
-infinitely steep, and a minimizer never sits on a face.
+infinitely steep, and the minimizer that defines a step never sits on a
+face.
 
 (b) \emph{A flat boundary.} Let $\Phi(t)=\frac12t^2$ for $t\ge0$,
 $\Phi(t)=+\infty$ for $t<0$, and $X=[0,1]$. Then $U=(0,+\infty)$, and
@@ -2411,7 +2545,7 @@ $\frac{t^2/2}t=\frac t2\to0$, not $-\infty$. The remedy here is to
 use $\frac12t^2$ on all of $\R$, for which $U=\R$ and (i) applies.
 \end{example}
 
-\bookroom{6cm}
+\bookroom{8.6cm}
 The next proposition gives the three ways of writing a step that are
 used in practice and in the proofs. \Cref{mirror:fig:diagram} shows
 the third one.
@@ -2756,7 +2890,8 @@ subgradient $g_i\in\subd f_i(x_i)$, then for every $y\in X$,
 \]
 With the constant step of (ii), where now $B\ge D_\Phi(y,x_0)$, this
 gives $\sum_{i=0}^{k-1}(f_i(x_i)-f_i(y))\le G\sqrt{2Bk/m}$: the total
-loss of the method exceeds the total loss of any fixed point $y$ by at
+loss of the method exceeds the total loss of any fixed point $y$ with
+$D_\Phi(y,x_0)\le B$ by at
 most a multiple of $\sqrt k$, although the functions $f_i$ may be
 chosen after $x_i$ is known. This is the setting of \emph{online
 learning}; see the box on machine learning at the end of the chapter.
@@ -3051,9 +3186,10 @@ $\sqrt{2\log n}$ and $\sqrt{n-1}$
 are $\mirCmpEntTwo$ and $\mirCmpEuTwo$ for $n=2$, $\mirCmpEntThree$
 and $\mirCmpEuThree$ for $n=3$, $\mirCmpEntFour$ and $\mirCmpEuFour$
 for $n=4$, $\mirCmpEntHundred$ and $\mirCmpEuHundred$ for $n=100$,
-$\mirCmpEntMyriad$ and $\mirCmpEuMyriad$ for $n=10\,000$. In a small
-dimension the Euclidean guarantee is as good or better; in a large
-one the entropy wins by a factor that grows almost like $\sqrt n$. The
+$\mirCmpEntMyriad$ and $\mirCmpEuMyriad$ for $n=10\,000$. For $n=2$ and
+$n=3$ the Euclidean guarantee is the better one; from $n=4$ on the
+entropy wins, by the factor $\sqrt{(n-1)/(2\log n)}$, which grows almost
+like $\sqrt n$. The
 gain comes from two places: the entropy is strongly convex for
 $\norm\cdot_1$, the norm that fits bounds on the largest coordinate of
 a subgradient, and its divergence from the uniform vector to any point
@@ -3148,7 +3284,7 @@ errors of the averages is $\mirSimplexRatioRuns$.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{loglogaxis}[width=11cm, height=6.4cm, xmin=1, xmax=3000,
+\begin{loglogaxis}[width=11cm, height=5.7cm, xmin=1, xmax=3000,
     ymin=3e-3, ymax=60, xlabel={number of steps $j$},
     ylabel={$f(\bar x_j)-\fs$},
     tick label style={font=\scriptsize}, label style={font=\small}]
@@ -3205,9 +3341,13 @@ learning]
 \textbf{Losses with kinks.} The hinge loss of support vector machines,
 the absolute loss of robust regression, the $\ell^1$ penalty and the
 ReLU have subgradients and no gradient at some points
-(\cref{ch:subgradients}). When the model is convex in its parameters,
+(\cref{ch:subgradients}). When the training objective is convex in the
+parameters,
 a training method that follows the ``gradient'' returned by a library
-is a subgradient method, and
+is a subgradient method, as long as the returned vector is a
+subgradient. This is so for a sum, with positive weights, of ReLUs or
+hinges of affine functions of the parameters, but not for every formula
+(box on machine learning of \cref{ch:subgradients}). Then
 \cref{mirror:thm:subgradient,mirror:thm:lower} say what can be
 expected of it: an error of the order of $1/\sqrt k$, values that go
 up and down, and an answer that is the best or the averaged iterate
@@ -3215,8 +3355,10 @@ rather than the last one. Adding the penalty $\frac m2\norm x^2$ to a convex
 loss makes
 the objective $m$-strongly convex (\cref{functions:prop:strong}), and
 \cref{mirror:thm:subgradient-strong} then gives the rate $1/k$ with
-steps proportional to $1/i$; the hinge loss with this penalty is the
-support vector machine, one of the models of \cref{ch:models}.
+steps proportional to $1/i$, as long as the subgradients used stay
+bounded, for instance on a ball; the hinge loss with this penalty is the
+support vector machine without offset, one of the models of
+\cref{ch:models}.
 
 \textbf{Stochastic gradients.} The proof of the basic inequality uses
 $g_i$ only through $\inner{g_i}{x_i-y}\ge f(x_i)-f(y)$. If $g_i$ is a
@@ -3237,7 +3379,9 @@ $\inner{\ell_i}{x_i}$. The update~\eqref{mirror:eq:eg} with
 $g_i=\ell_i$ multiplies the weight of each expert by
 $e^{-\eta(\ell_i)_j}$: it is the \emph{multiplicative weights} or
 \emph{Hedge} update. By \cref{mirror:rem:online} with
-$f_i=\inner{\ell_i}\cdot$, $G=1$, $m=1$ and $B=\log n$, after $k$
+$f_i=\inner{\ell_i}\cdot$, $G=1$, $m=1$ and $B=\log n$, for the learner
+who starts with equal weights and uses the step
+$\eta=\sqrt{2\log n/k}$, after $k$
 rounds the total loss of the learner exceeds the total loss of the
 best expert by at most $\sqrt{2k\log n}$: with a thousand experts the
 constant $\sqrt{2\log n}$ is about $\mirCmpEntThousand$, where the
@@ -3311,15 +3455,18 @@ multiplier used in \acml{Example~15.25}.
   \item \emph{Rate.} If $\norm{x_0-\xs}\le R$ and $\norm{g_i}\le G$:
         with $\eta_i=R/(G\sqrt k)$, the best of the first $k$ iterates
         and their average have an error at most $RG/\sqrt k$; with
-        $\eta_i=R/(G\sqrt{i+1})$, at most
-        $RG(2+\log k)/(4(\sqrt{k+1}-1))$; steps that tend to $0$ with
-        a divergent sum give convergence
+        $\eta_i=R/(G\sqrt{i+1})$, the best iterate and the average
+        weighted by the steps have an error at most
+        $RG(2+\log k)/(4(\sqrt{k+1}-1))$; for steps that tend to $0$ with
+        a divergent sum, these two errors tend to $0$
         (\cref{mirror:thm:subgradient,mirror:cor:convergence}).
   \item \emph{Polyak's step} $(f(x_i)-\fs)/\norm{g_i}^2$, when $\fs$
-        is known: the distances to the minimizers do not increase, and
+        is known: the distances to the minimizers do not increase, and,
+        if $\norm{g_i}\le G$,
         the best error is at most $G\norm{x_0-\xs}/\sqrt k$
         (\cref{mirror:prop:polyak}).
-  \item \emph{Strongly convex case.} With $\eta_i=2/(m(i+1))$, the
+  \item \emph{Strongly convex case.} With $\eta_i=2/(m(i+1))$ and
+        $\norm{g_i}\le G$, the
         weighted average $\tilde x_k$ has an error at most
         $2G^2/(m(k+1))$, and
         $\norm{x_{k+1}-\xs}^2\le4G^2/(m^2(k+1))$
