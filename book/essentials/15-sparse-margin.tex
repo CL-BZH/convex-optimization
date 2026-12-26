@@ -5,7 +5,7 @@ solutions can be read from their optimality conditions and duals. Lasso: a
 coefficient is zero unless the correlation of its feature with the residual
 reaches $\lambda$. Logistic regression: smooth and convex, with a minimizer
 exactly when the data are not weakly separable. Support vector machine: the
-separating hyperplane farthest from the data, a combination of the few data
+separating hyperplane farthest from the data, a combination of the data
 points whose dual multiplier is not zero; the dual uses only inner products,
 which a kernel can replace.}
 
@@ -28,10 +28,10 @@ problem of minimizing over $x\in\R^n$
 \]
 A solution always exists. The vector $b-Ax$ is the residual and
 $\inner{A_j}{b-Ax}$ the correlation of the feature $j$ with the residual.
-Solutions are sparse because $\abs\cdot$ has a kink at $0$: a solution $\xs$
-minimizes the least-squares cost over the ball
+Solutions are often sparse because $\abs\cdot$ has a kink at $0$: a solution
+$\xs$ minimizes the least-squares cost over the ball
 $\{x:\norm x_1\le\norm{\xs}_1\}$, whose corners are on the axes
-(p.~\pageref*{book-models:ex:corner} of the book).
+(p.~\pageref*{book-models:prop:ball} of the book).
 \innumbers{$n=N=1$, $A=(1)$, $b=2$: the solution is $1.5$ for
 $\lambda=\frac12$ and exactly $0$ for $\lambda=3$.}
 \end{essdef}
@@ -103,16 +103,18 @@ $N\times n$ matrix of columns $A_j$, $b\in\R^N$, $\lambda>0$):
   \item If $A\tp A=I_n$, the solution is unique, with
         $x_j=S_\lambda(\inner{A_j}b)$, $S_\lambda(t)=\sign(t)\max(\abs
         t-\lambda,0)$. Ridge, with the penalty $\frac\lambda2\norm x^2$, gives
-        $\frac1{1+\lambda}A\tp b$ and creates no $0$: for $A\tp b=(3,0.5)$ and
-        $\lambda=1$, $(1.5,0.25)$ against $(2,0)$ for the lasso
-        (p.~\pageref*{book-models:ex:orthonormal} of the book).
-  \item In general the path is made of straight pieces. Let $E$ be a
-        non-empty set of indices with linearly independent columns, $A_E$ the
-        matrix of these columns, and $s\in\{-1,1\}^E$ a choice of signs. The
-        point with $x_E=(A_E\tp A_E)^{-1}(A_E\tp b-\lambda s)$ and $x_j=0$ for
-        $j\notin E$ is a solution if and only if $s_jx_j\ge0$ for $j\in E$ and
-        $\abs{\inner{A_j}{b-Ax}}\le\lambda$ for $j\notin E$. The $\lambda$ for
-        which this holds form an interval (possibly empty), on which $x$ is
+        $\frac1{1+\lambda}A\tp b$ and creates no new $0$:
+        for $A\tp b=(3,0.5)$ and $\lambda=1$, $(1.5,0.25)$ against $(2,0)$ for
+        the lasso (p.~\pageref*{book-models:ex:orthonormal} of the book).
+  \item If the solution is unique for every $\lambda>0$ (for instance if
+        $\rank A=n$), it is continuous in $\lambda$, with finitely many affine
+        pieces (p.~\pageref*{book-models:prop:pieces}). One piece: let $E$
+        be a non-empty set of indices with linearly independent columns, $A_E$
+        the matrix of these columns, and $s\in\{-1,1\}^E$ a choice of signs.
+        The point with $x_E=(A_E\tp A_E)^{-1}(A_E\tp b-\lambda s)$ and $x_j=0$
+        for $j\notin E$ is a solution if and only if $s_jx_j\ge0$ for $j\in E$
+        and $\abs{\inner{A_j}{b-Ax}}\le\lambda$ for $j\notin E$. The $\lambda$
+        for which this holds form an interval (possibly empty), on which $x$ is
         affine in $\lambda$.
 \end{tight}
 \innumbers{$A_1=(1,0)$, $A_2=(1,1)$, $b=(2,1)$: $\lambda_{\max}=3$; the
@@ -134,9 +136,8 @@ $E=\{j:\abs{\inner{A_j}{y_\star}}=\lambda\}$.
         $\rank A=n$), the solution is unique.
   \item Some solution has at most $\rank A\le\min(N,n)$ non-zero coordinates.
 \end{tight}
-\innumbers{two equal features, $A=(1\ \ 1)$, $b=2$, $\lambda=1$: the solutions
-form the segment from $(1,0)$ to $(0,1)$
-(p.~\pageref*{book-models:ex:duplicate} of the book).}
+\innumbers{$A=(1\ \ 1)$, $b=2$, $\lambda=1$: the solutions are $(s,1-s)$,
+$0\le s\le1$ (p.~\pageref*{book-models:ex:duplicate} of the book).}
 \end{essthm}
 
 \begin{essthm}[1]{A safe screening rule}{models:thm:screening}
@@ -432,7 +433,7 @@ product of the two coordinates of $a$ (\bk{models:ex:xor}).}
         (p.~\pageref*{book-models:pit:unsafe} of the book).
   \item On separable data, the gradient method for logistic regression does
         not converge: the norms of the iterates tend to infinity while $J$
-        tends to $0$ (p.~\pageref*{book-models:ex:logistic-run} of the book).
+        tends to $0$ (p.~\pageref*{book-models:prop:no-minimizer} of the book).
         Add a penalty.
   \item One mislabelled point can leave the hard-margin problem without a
         feasible point (p.~\pageref*{book-models:pit:infeasible} of the book).
@@ -443,7 +444,7 @@ product of the two coordinates of $a$ (\bk{models:ex:xor}).}
         need not be unique; $\xs$ is.
   \item A kernel machine needs the $N\times N$ Gram matrix, and one kernel
         evaluation per support vector to classify a point; and
-        $-\norm{s-t}^2$ is not a positive definite kernel
+        $\norm{s-t}^2$ is not a positive definite kernel
         (p.~\pageref*{book-models:pit:kernel-cost} of the book).
 \end{tight}
 \end{esspitfall}

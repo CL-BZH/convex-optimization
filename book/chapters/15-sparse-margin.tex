@@ -6,24 +6,24 @@ and their duals}
 
 \begin{chapterintro}
 This chapter applies the book to three models of statistical learning.
-Each of them is a convex problem, and each has a solution with a
-structure that can be read from the optimality conditions of
+Each of them is a convex problem, and the structure of its solutions,
+when it has any, can be read from the optimality conditions of
 \cref{ch:subgradients,ch:lagrangian} before any algorithm is run. The
 \emph{lasso} is least squares with a penalty proportional to the
-$\ell^1$ norm $\norm x_1=\sum_j\abs{x_j}$; its solutions are
+$\ell^1$ norm $\norm x_1=\sum_j\abs{x_j}$; its solutions are often
 \emph{sparse}, meaning that many of their coordinates are exactly $0$,
 and the optimality conditions say which ones. \emph{Logistic
 regression} fits the probability of a label in $\{-1,1\}$; its
-objective is smooth and convex, but it has a minimizer only when the
-two classes overlap. The \emph{support vector machine} separates two
-classes by the hyperplane that stays as far as possible from both, the
-distance from the hyperplane to the nearest point being the
-\emph{margin}; its dual is a quadratic problem in which most
-multipliers vanish, and the classifier is determined by the few data
-points whose multiplier does not, the \emph{support vectors}. This dual
-involves the data only through inner products, which can be replaced by
-a \emph{kernel}, a function of two points that behaves like an inner
-product.
+objective is smooth and convex, but it has no minimizer when a
+hyperplane through the origin separates the two classes. The \emph{support
+vector machine} separates two classes by the hyperplane that stays as far
+as possible from both, the distance from the hyperplane to the nearest
+point being the \emph{margin}; its dual is a quadratic problem with one
+multiplier per data point, often $0$ for most of them, and the hyperplane
+is determined by the data points whose multiplier is not $0$, the
+\emph{support vectors}. This dual involves the data only through inner
+products, which can be replaced by a \emph{kernel}, a function of two
+points that behaves like an inner product.
 
 You will learn:
 \begin{itemize}
@@ -38,9 +38,10 @@ You will learn:
         with an explicit constant, and has a minimizer exactly when no
         hyperplane through the origin has all the points of one class
         on one side and all the points of the other class on the other
-        side;
+        side, points on the hyperplane being allowed as long as not all
+        the points are on it;
   \item the maximum-margin classifier, the hyperplane halfway between
-        the closest points of the convex hulls of the two classes, and
+        two closest points of the convex hulls of the two classes, and
         the \emph{soft-margin} problem, which accepts violations at a
         price;
   \item the dual of the support vector machine and what complementary
@@ -121,12 +122,13 @@ $\inner{a_i}x$, and least squares chooses $x$ by minimizing
 $\frac12\norm{Ax-b}^2$. When there are many features, two things go
 wrong. If $n>N$, the columns of $A$ are linearly dependent, the
 minimizers of $\frac12\norm{Ax-b}^2$ form an affine subspace of positive
-dimension, and nothing in the problem prefers one of them. And a
-least-squares solution uses every feature, including those that have
-nothing to do with the response: with random data, no coefficient is
-exactly $0$. One would like a model that explains the responses with
+dimension, and nothing in the problem prefers one of them. And when the
+least-squares solution is unique, it uses in general every feature,
+including those that have nothing to do with the response: if the
+responses contain Gaussian noise, each coefficient is different from $0$
+with probability $1$. One would like a model that explains the responses with
 \emph{few} features. Adding to the least-squares cost a multiple of
-$\norm x_1$ does this while keeping the problem convex. The reason has
+$\norm x_1$ favours such models while keeping the problem convex. The reason has
 been met twice: the absolute value has a kink at $0$, so that $0$ can
 be a minimizer for a whole interval of data
 (\cref{subgradients:ex:soft}); and the ball of the norm $\norm\cdot_1$
@@ -155,28 +157,30 @@ $S_{1/2}(2)=1.5$ (\cref{subgradients:ex:soft}): the penalty has moved
 the least-squares solution $2$ towards $0$ by $\lambda$. With
 $\lambda=3$ the minimizer is $S_3(2)=0$.
 
+\begin{proposition*}[The lasso and the ball of $\norm\cdot_1$]
+\pagelabel{models:prop:ball}
+Let $x_\star$ be a solution of the lasso. Then $\norm{Ax_\star-b}\le\norm{Ax-b}$ for every $x\in\R^n$ with
+$\norm x_1\le\norm{x_\star}_1$.
+\end{proposition*}
+
+\begin{proof}
+Since $F(x)\ge F(x_\star)$, $\lambda>0$ and
+$\norm x_1\le\norm{x_\star}_1$,
+$\frac12\norm{Ax-b}^2=F(x)-\lambda\norm x_1
+\ge F(x_\star)-\lambda\norm{x_\star}_1=\frac12\norm{Ax_\star-b}^2$.
+\end{proof}
+
 \begin{example*}[A corner of the $\ell^1$ ball]
 \pagelabel{models:ex:corner}
-Let $x_\star$ be a solution of a lasso. Every $x$ with
-$\norm x_1\le\norm{x_\star}_1$ satisfies
-\[
-  \tfrac12\norm{Ax-b}^2=F(x)-\lambda\norm x_1
-  \ge F(x_\star)-\lambda\norm{x_\star}_1=\tfrac12\norm{Ax_\star-b}^2 ,
-\]
-because $F(x)\ge F(x_\star)$ and
-$-\lambda\norm x_1\ge-\lambda\norm{x_\star}_1$. So $x_\star$
-minimizes the least-squares cost over the ball
-$\{x:\norm x_1\le\norm{x_\star}_1\}$ of the norm $\norm\cdot_1$.
-
 Take $n=N=2$, $A=I$, $b=(2,\frac12)$ and $\lambda=1$. Here
 $F(x)=\bigl(\frac12(x_1-2)^2+\abs{x_1}\bigr)
 +\bigl(\frac12(x_2-\frac12)^2+\abs{x_2}\bigr)$ is a sum of a function
 of $x_1$ and a function of $x_2$, each minimized by a soft-thresholding
 (\cref{subgradients:ex:soft}): $x_\star=(S_1(2),S_1(\frac12))=(1,0)$,
 and $\norm{x_\star}_1=1$. Since $A=I$, the least-squares cost is
-$\frac12\norm{x-b}^2$; so, by the first paragraph, $(1,0)$ is the
-point of the ball $B_1=\{x:\norm x_1\le1\}$ nearest to $b$: a corner of
-the square $B_1$
+$\frac12\norm{x-b}^2$; so, by the proposition ``The lasso and the ball of
+$\norm\cdot_1$'' (p.~\pageref{models:prop:ball}), $(1,0)$ is the point of the ball
+$B_1=\{x:\norm x_1\le1\}$ nearest to $b$: a corner of the square $B_1$
 (\cref{models:fig:corner}, left).
 
 This is not a coincidence of the numbers. By
@@ -198,7 +202,7 @@ half-line $\{(1+t,0):t\ge0\}$ only (\cref{models:fig:corner}, right).
 
 \begin{figure}[H]
 \noindent
-\begin{tikzpicture}[scale=1.26]
+\begin{tikzpicture}[scale=1.0]
   \clip (-1.35,-1.45) rectangle (3.25,1.75);
   \fill[bookexample!18] (1,0) -- (3.3,2.3) -- (3.3,-2.3) -- cycle;
   \draw[gray!60, ->] (-1.3,0) -- (3.2,0);
@@ -215,7 +219,7 @@ half-line $\{(1+t,0):t\ge0\}$ only (\cref{models:fig:corner}, right).
     {$x_\star$};
   \node[bookaccent] at (-0.3,0.25) {$B_1$};
 \end{tikzpicture}\hfill
-\begin{tikzpicture}[scale=1.26]
+\begin{tikzpicture}[scale=1.0]
   \clip (-1.35,-1.45) rectangle (3.25,1.75);
   \draw[gray!60, ->] (-1.3,0) -- (3.2,0);
   \draw[gray!60, ->] (0,-1.4) -- (0,1.7);
@@ -362,11 +366,13 @@ $S_2(\frac32,\frac52)=(0,\frac12)=x_\star$.
 \subsection{The dual problem}
 
 \paragraph{Motivation.} The conditions of
-\cref{models:thm:lasso-optimality} involve the solution only through
-the residual $b-Ax$. The dual problem has the residual as its unknown:
+\cref{models:thm:lasso-optimality} involve the solution $x$ only through
+the residual $b-Ax$ and the signs of the coordinates $x_j$. The dual
+problem has the residual as its unknown:
 it asks for the point nearest to $b$ in a polyhedron of $\R^N$
 defined by the $n$ features, and the faces of the polyhedron on which
-this nearest point lies say which features are used. The dual also
+this nearest point lies say which features can be used: the other
+features have the coefficient $0$. The dual also
 gives, for any pair of a point $x$ and a dual feasible point $y$, a
 computable bound $F(x)-D(y)$ on the error $F(x)-\min F$; the screening
 rule of \cref{models:sec:screening} is built on this bound.
@@ -407,12 +413,12 @@ of $Y_\lambda$ is called \emph{dual feasible}.
 \end{proposition}
 
 \begin{proof}
-The idea: the identity (i) is a computation; it shows that the
-number $F(x)-D(y)$ is a sum of two non-negative terms, and
-everything else follows by asking when both terms vanish. In this
-chapter this number is called the \emph{duality gap} of the pair
-$(x,y)$; it is the gap of a pair of \cref{ch:lagrangian}, and not the
-difference of the two optimal values, which is $0$ by (ii).
+The idea: the identity (i) is a computation; it shows that, for a dual
+feasible $y$, the number $F(x)-D(y)$ is a sum of two non-negative terms,
+and everything else follows by asking when both terms vanish. In this
+chapter this number is called the \emph{duality gap} of the pair $(x,y)$;
+it is the gap of a pair of \cref{ch:lagrangian}, and not the difference of
+the two optimal values, which is $0$ by (ii).
 
 \emph{Step 1: (i).} Expanding the square,
 $\frac12\norm{(Ax-b)+y}^2=\frac12\norm{Ax-b}^2+\inner{Ax-b}y
@@ -733,7 +739,7 @@ $y_\star=b=1$ (since $b\in Y_1=[-1,1]$), both correlations
 $A_jy_\star=1$ equal $\lambda$, so $E=\{1,2\}$ with the linearly
 dependent columns $A_1=A_2$; yet (ii) reads $x_1\ge0$, $x_2\ge0$,
 $x_1+x_2=b-y_\star=0$, and $0$ is the only solution. Part~(iv)
-is the reason why the lasso is used when $n$ is much larger than $N$:
+is one reason why the lasso is used when $n$ is much larger than $N$:
 with $N=50$ observations and $n=200$ features there is a solution with
 at most $50$ non-zero coefficients, whatever the data.
 
@@ -807,10 +813,11 @@ used in this book: the runs of this chapter check
 
 For $\lambda\ge\lambda_{\max}$ the solution is $0$
 (\cref{models:prop:lambda-max}), and as $\lambda$ decreases to $0$ the
-penalty disappears. In between, the solution describes a curve in
-$\R^n$, called the \emph{path}. Two cases have a closed form, and in
-general the path is made of straight pieces that can be computed one
-after the other.
+penalty disappears. In between, when the solution is unique for every
+$\lambda$, it describes a curve in $\R^n$, called the \emph{path}. Two
+special cases have a closed form, and in general the path is made of
+finitely many straight pieces, which can be computed one after the
+other.
 
 \bookroom{25\baselineskip}
 \begin{proposition}[The path of the lasso]
@@ -915,6 +922,69 @@ intersection of finitely many intervals with $(0,+\infty)$ is an
 interval, which may be empty.
 \end{proof}
 
+Part~(iii) describes one piece. The next statement says that the pieces
+cover every $\lambda$ between $0$ and $\lambda_{\max}$, that there are
+finitely many of them, and that they fit together.
+
+\begin{proposition*}[The path is continuous and has finitely many pieces]
+\pagelabel{models:prop:pieces}
+Let $A$ be a real $N\times n$ matrix and $b\in\R^N$ with
+$\lambda_{\max}=\norm{A\tp b}_\infty>0$. Suppose that for every
+$\lambda>0$ the lasso with the data $(A,b,\lambda)$ has exactly one
+solution, written $x(\lambda)$; this is the case, for instance, when
+$\rank A=n$. Then there are finitely many numbers
+$0=\lambda_0<\lambda_1<\dots<\lambda_K=\lambda_{\max}$ such that the
+function $\lambda\mapsto x(\lambda)$ is affine on $(0,\lambda_1]$ and on
+each interval $[\lambda_{i-1},\lambda_i]$, $i=2,\dots,K$; and
+$x(\lambda)=0$ for $\lambda\ge\lambda_{\max}$. In particular
+$\lambda\mapsto x(\lambda)$ is continuous on $(0,+\infty)$.
+\end{proposition*}
+
+\begin{proof}
+For a pair $(E,s)$ as in \cref{models:prop:path}(iii), let $I_{E,s}$ be
+the interval of the $\lambda>0$ for which the point of that statement is
+a solution. By uniqueness this point is then $x(\lambda)$; therefore
+$\lambda\mapsto x(\lambda)$ is affine on $I_{E,s}$.
+
+\emph{Step 1: the intervals $I_{E,s}$ cover $(0,\lambda_{\max})$.} Let
+$0<\lambda<\lambda_{\max}$, let $E$ be the support of $x(\lambda)$ and
+$s_j=\sign(x_j(\lambda))$ for $j\in E$. By
+\cref{models:prop:lambda-max}(ii), $x(\lambda)\ne0$, so
+$E\ne\varnothing$. The columns $A_j$, $j\in E$, are linearly
+independent: by \cref{models:prop:lasso-uniqueness}(iv) some solution
+has this property, and $x(\lambda)$ is the only solution. By
+\cref{models:thm:lasso-optimality}(ii),
+$\inner{A_j}{b-Ax(\lambda)}=\lambda s_j$ for $j\in E$, that is,
+$A_E\tp\bigl(b-A_Ex_E(\lambda)\bigr)=\lambda s$. Hence
+$x_E(\lambda)=(A_E\tp A_E)^{-1}(A_E\tp b-\lambda s)$: the solution
+$x(\lambda)$ is the point of \cref{models:prop:path}(iii) for the pair
+$(E,s)$, and $\lambda\in I_{E,s}$.
+
+\emph{Step 2: the numbers $\lambda_i$.} There are finitely many pairs
+$(E,s)$. Let $\lambda_1<\dots<\lambda_{K-1}$ be the end points of the
+non-empty intervals $I_{E,s}$ that lie in $(0,\lambda_{\max})$, and put
+$\lambda_0=0$ and $\lambda_K=\lambda_{\max}$. Let $1\le i\le K$. By
+Step~1 the midpoint of $(\lambda_{i-1},\lambda_i)$ belongs to some
+$I_{E,s}$. This interval has no end point in
+$(\lambda_{i-1},\lambda_i)$, so it contains the whole of
+$(\lambda_{i-1},\lambda_i)$. The conditions that define $I_{E,s}$ are
+finitely many non-strict inequalities between affine functions of
+$\lambda$, so the limit of a sequence of points of $I_{E,s}$ belongs to
+$I_{E,s}$ if this limit is positive. Thus $I_{E,s}$ contains
+$\lambda_i$, and also $\lambda_{i-1}$ if $i\ge2$; therefore
+$\lambda\mapsto x(\lambda)$ is affine on $(0,\lambda_1]$ if $i=1$ and on
+$[\lambda_{i-1},\lambda_i]$ if $i\ge2$.
+
+\emph{Step 3: continuity.} For $\lambda\ge\lambda_{\max}$,
+$x(\lambda)=0$ (\cref{models:prop:lambda-max}(i)). So
+$\lambda\mapsto x(\lambda)$ is affine, hence continuous, on each of the
+intervals $(0,\lambda_1]$, $[\lambda_1,\lambda_2]$, \dots,
+$[\lambda_{K-1},\lambda_K]$, $[\lambda_K,+\infty)$. Two consecutive
+intervals share an end point, at which the limits from the left and from
+the right are both the value of the function; therefore
+$\lambda\mapsto x(\lambda)$ is continuous on $(0,+\infty)$.
+\end{proof}
+
 \begin{example}[The path of \cref{models:ex:two}]
 \label{models:ex:path-two}
 For $A_1=(1,0)$, $A_2=(1,1)$, $b=(2,1)$:
@@ -952,10 +1022,11 @@ two conditions say whether the candidate is a solution.
 
 The path (\cref{models:fig:path}, left) is $0$ for $\lambda\ge3$,
 then $(0,\frac{3-\lambda}2)$, then $(1-\lambda,1)$, and tends to the
-least-squares solution $(1,1)$ as $\lambda\to0$. It is continuous, and
-it has a \emph{kink}, a point where its direction changes, at
-$\lambda=3$ and at $\lambda=1$, the values at which a feature enters
-the support.
+least-squares solution $(1,1)$ as $\lambda\to0$. It is continuous, with the
+$K=2$ pieces $(0,1]$ and $[1,3]$ between $0$ and $\lambda_{\max}=3$, and it
+has a \emph{kink}, a point where its direction changes, at $\lambda=3$ and
+at $\lambda=1$, the values at which, when $\lambda$ decreases, a feature
+enters the support.
 \end{example}
 
 \begin{example*}[A path with eight features]
@@ -975,8 +1046,8 @@ result is drawn in \cref{models:fig:path} (right). Here
 $\lambda_{\max}\approx\modelsPathLamMax$; the features enter in the
 order \modelsPathOrder{} at $\lambda\approx\modelsPathLamMax$,
 $\modelsPathSecond$ and $\modelsPathThird$, and the next one only at
-$\lambda\approx\modelsPathFourth$: for every $\lambda$ between
-$\modelsPathFourth$ and $\modelsPathThird$ the support is exactly the
+$\lambda\approx\modelsPathFourth$: for every $\lambda$ strictly between
+these last two values the support is exactly the
 set $\{1,4,6\}$ of the features used to build $b$. There are
 $\modelsPathKinks$ kinks strictly between $\lambda_{\max}$ and $0$,
 and at
@@ -1048,9 +1119,9 @@ gradient $x-c+\lambda x$ and the solution $x=\frac c{1+\lambda}$. The
 lasso gives $S_\lambda(c)$ (\cref{models:prop:path}(i)). For $c=(3,0.5)$
 and $\lambda=1$: least squares $(3,0.5)$, ridge $(1.5,0.25)$, lasso
 $(2,0)$. Ridge multiplies every coefficient by the same factor
-$\frac1{1+\lambda}$ and never produces a $0$; the lasso subtracts the
-same amount $\lambda$ from the absolute value of every coefficient and
-sets to $0$ those that were below $\lambda$.
+$\frac1{1+\lambda}$ and gives a $0$ only where $c_j=0$ already; the
+lasso subtracts the same amount $\lambda$ from the absolute value of
+every coefficient with $\abs{c_j}>\lambda$ and sets the others to $0$.
 \end{example*}
 
 
@@ -1214,55 +1285,6 @@ and $\sqrt{2G}=\frac52$: the test reads $0+\frac52<\frac12$, which is
 false, and nothing is eliminated.
 \end{pitfall}
 
-\begin{pitfall}[Rounding errors: a computed gap of $0$ proves nothing]
-\pagelabel{models:pit:rounding}
-\Cref{models:thm:screening} is a statement about real numbers. A
-program computes $F(x)$ and $D(y)$ in floating-point arithmetic, each
-with a relative error of the order of $10^{-16}$ in double precision,
-and $G$ is their difference. Once the true gap is below about
-$10^{-16}F(x)$, the computed gap is rounding noise: it can be $0$ or
-negative. The test of (ii) can then eliminate a feature of the
-support, whose correlation $\inner{A_j}y$ equals $\pm\lambda$ up to
-rounding.
-
-Take $N=n=1$, $A=(1)$, $b=2$, $\lambda=0.9$ and $x=1.1$. With these
-decimal numbers, $x=S_{0.9}(2)$ is the solution
-(\cref{models:prop:path}(ii)), and it is not $0$. In double precision
-neither $0.9$ nor $1.1$ is stored exactly, and the computed residual
-is $r=2-1.1=\modelsRoundResidual$, below the stored $\lambda$ by
-$\modelsRoundSlack$. So $t=\abs r\le\lambda$, $\theta=1$ and $y=r$ in
-\cref{models:thm:screening}(iv); the computed values of
-$F(x)=\frac12r^2+\lambda x$ and of $D(y)=by-\frac12y^2$ are the same
-number $1.395$, the computed gap is exactly $0$, and the test
-\[
-  \abs{\inner{A_1}y}+\norm{A_1}\sqrt{2\cdot0}=\modelsRoundResidual
-  <0.9
-\]
-eliminates the only feature, whose coefficient is $1.1$. In exact
-arithmetic on the stored numbers, the identity of
-\cref{models:prop:lasso-dual}(i) gives
-$G=\frac12(x-b+y)^2+(\lambda x-yx)=0+(\lambda-r)\,x
-\approx\modelsRoundGapExact>0$, hence
-$\sqrt{2G}\approx\modelsRoundRadiusExact$, much more than
-$\lambda-r$: the test fails and the rule does not decide, as it
-should. The true gap is positive, but smaller than the spacing
-$2.2\times10^{-16}$ of the double-precision numbers near $1.395$, and
-the subtraction $F(x)-D(y)$ cannot see it.
-
-A simple precaution is to replace $G$ in the test by
-$G+\eps\,(\abs{F(x)}+\abs{D(y)})$ with $\eps$ well above the rounding
-level, for instance $\eps=10^{-12}$: the added term is then much larger
-than the rounding errors made on $F(x)$ and $D(y)$, which are of the
-order of $10^{-16}\abs{F(x)}$ and $10^{-16}\abs{D(y)}$. In the example
-the radius
-becomes $\modelsRoundRadiusSafe$ and the feature is kept. This is a
-precaution, not a theorem: the script checks it on $\modelsRoundTests$
-random lassos, at their solutions and at points whose distance to the
-solution goes from $10^{-16}$ to $10^{-7}$, where it never eliminates a
-feature of the support. In the run of p.~\pageref{models:ex:run} the
-gap stays above $\modelsRunGapMin$, far from this regime.
-\end{pitfall}
-
 \bookroom{0.72\textheight}
 \begin{example}[The rule by hand]
 \label{models:ex:screening-hand}
@@ -1355,6 +1377,56 @@ side $y_1+y_2=2$: the feature $2$ is kept.}
 \label{models:fig:screening}
 \end{figure}
 
+\begin{pitfall}[Rounding errors: a computed gap of $0$ proves nothing]
+\pagelabel{models:pit:rounding}
+\Cref{models:thm:screening} is a statement about real numbers. A
+program computes $F(x)$ and $D(y)$ in floating-point arithmetic, each
+with a relative error of the order of $10^{-16}$ in double precision, or
+more when the sums have many terms, and $G$ is their difference. Once the
+true gap is below about $10^{-16}F(x)$, the computed gap is rounding noise:
+it can be $0$ or negative. The test of (ii) can then eliminate a feature of
+the support, whose correlation $\inner{A_j}y$ equals $\pm\lambda$ up to
+rounding.
+
+Take $N=n=1$, $A=(1)$, $b=2$, $\lambda=0.9$ and $x=1.1$. With these
+decimal numbers, $x=S_{0.9}(2)$ is the solution
+(\cref{models:prop:path}(ii)), and it is not $0$. In double precision
+neither $0.9$ nor $1.1$ is stored exactly, and the computed residual
+is $r=2-1.1=\modelsRoundResidual$, below the stored $\lambda$ by
+$\modelsRoundSlack$. So $t=\abs r\le\lambda$, $\theta=1$ and $y=r$ in
+\cref{models:thm:screening}(iv); the computed values of
+$F(x)=\frac12r^2+\lambda x$ and of $D(y)=by-\frac12y^2$ are the same
+number $1.395$, the computed gap is exactly $0$, and the test
+\[
+  \abs{\inner{A_1}y}+\norm{A_1}\sqrt{2\cdot0}=\modelsRoundResidual
+  <0.9
+\]
+eliminates the only feature, whose coefficient is $1.1$. In exact
+arithmetic on the stored numbers, the identity of
+\cref{models:prop:lasso-dual}(i) gives
+$G=\frac12(x-b+y)^2+(\lambda x-yx)=0+(\lambda-r)\,x
+\approx\modelsRoundGapExact>0$, hence
+$\sqrt{2G}\approx\modelsRoundRadiusExact$, much more than
+$\lambda-r$: the test fails and the rule does not decide, as it
+should. The true gap is positive, but smaller than the spacing
+$2.2\times10^{-16}$ of the double-precision numbers near $1.395$, and
+the subtraction $F(x)-D(y)$ cannot see it.
+
+A simple precaution is to replace $G$ in the test by
+$G+\eps\,(\abs{F(x)}+\abs{D(y)})$ with $\eps$ well above the rounding
+level, for instance $\eps=10^{-12}$: the added term is then much larger
+than the rounding errors made on $F(x)$ and $D(y)$, as long as these
+are not far above $10^{-16}\abs{F(x)}$ and $10^{-16}\abs{D(y)}$. In the example
+the radius
+becomes $\modelsRoundRadiusSafe$ and the feature is kept. This is a
+precaution, not a theorem: the script checks it on $\modelsRoundTests$
+random lassos, at their solutions and at points whose distance to the
+solution is of an order between $10^{-16}$ and $10^{-7}$, where it never
+eliminates a feature of the support. In the run of
+p.~\pageref{models:ex:run} the gap stays above $\modelsRunGapMin$, far from
+this regime.
+\end{pitfall}
+
 \begin{example*}[A run: FISTA, the duality gap and the safe rule]
 \pagelabel{models:ex:run}
 The script builds a lasso with $N=\modelsRunN$ observations and
@@ -1387,12 +1459,16 @@ $\modelsRunGapTen$ and $\modelsRunGapHundred$
 (\cref{models:fig:run}, left). The number of features that the rule
 keeps is $\modelsRunKeptTen$ at $k=10$, $\modelsRunKeptThirty$ at
 $k=30$ and $\modelsRunKeptHundred$ at $k=100$. The gap of FISTA is not
-monotone, so this number goes up again at a few iterations; from
+monotone, so this number goes up again at some iterations; from
 $k=\modelsRunAllFrom$ to the last iteration, $k=400$, it is
 $\modelsRunSupport$ at every iteration: the rule has eliminated every
-feature outside the support (\cref{models:fig:run}, right), as
-\cref{models:thm:screening}(v) predicts. At no iteration does the rule
-eliminate a feature of the support (the script checks this).
+feature outside the support (\cref{models:fig:run}, right).
+\Cref{models:thm:screening}(v) predicts this for all large $k$, because
+$x^{(k)}\to x_\star$: the values $F(x^{(k)})$ tend to $\min F$, so the
+sequence $(x^{(k)})$ is bounded ($F$ is coercive), and the limit of every
+convergent subsequence is a minimizer of the continuous function $F$, that
+is, $x_\star$. At no iteration does the rule eliminate a feature of the
+support (the script checks this).
 
 After the elimination the problem has $\modelsRunKeptHundred$ columns
 instead of $\modelsRunDim$, and its constant $L$ is
@@ -1566,9 +1642,9 @@ $z_i=b_ia_i$ (black). Left: separable; the open blue half-plane
 $\inner zx>0$ of the red vector $x$ contains the three points. Middle:
 weakly separable and not separable; the closed orange half-plane
 $\inner zx\ge0$ contains the three points, $z_1$ and $z_2$ are on its
-boundary, on two sides of the origin, and no open half-plane contains
-both. Right: not weakly separable; the origin (green dot) is inside the
-triangle of the three points.}
+boundary, on two sides of the origin, and no open half-plane of the
+form $\inner zx>0$ contains both. Right: not weakly separable; the origin
+(green dot) is inside the triangle of the three points.}
 \label{models:fig:separable}
 \end{figure}
 
@@ -1720,8 +1796,8 @@ $\Ker A=\{0\}$ if and only if $\rank A=n$.
 Adding $\frac\lambda2\norm x^2$ with $\lambda>0$ to $J$ gives a
 $\lambda$-strongly convex continuous function, which has exactly one
 minimizer whatever the data (\cref{functions:thm:strong-min}); this
-is how the absence of a minimizer for separable data is avoided in
-practice. Adding $\lambda\norm x_1$ instead gives a coercive function
+is a common way to avoid the absence of a minimizer for separable
+data. Adding $\lambda\norm x_1$ instead gives a coercive function
 ($J\ge0$, so the sum is at least $\lambda\norm x$ by
 \eqref{models:eq:holder}), which has a minimizer by
 \cref{functions:thm:existence}. As in Step~2 of the proof of
@@ -1731,8 +1807,9 @@ this sum. By Fermat's rule, $x$ is a minimizer if and only if
 $-\frac1\lambda\nabla J(x)\in\subd\norm\cdot_1(x)$; by
 \cref{subgradients:ex:l1}, this means that, for every $j$, the partial
 derivative $\partial_jJ(x)$ equals $-\lambda\,\sign(x_j)$ when
-$x_j\ne0$ and lies in $[-\lambda,\lambda]$ when $x_j=0$. The solutions
-are sparse for the same reason as those of the lasso, and the proximal
+$x_j\ne0$ and lies in $[-\lambda,\lambda]$ when $x_j=0$. As for the
+lasso, $x_j=0$ is compatible with a whole interval of values of
+$\partial_jJ(x)$, which is why solutions can be sparse; and the proximal
 gradient method of \cref{proximal:def:proximal-gradient} applies with
 the soft-thresholding as proximal step.
 \end{remark}
@@ -1802,6 +1879,70 @@ is no minimizer.}
 \end{figure}
 
 
+\bookroom{13\baselineskip}
+What does the gradient method do when there is no minimizer? Its iterates
+go to infinity, and the values of $J$ along them tend to $\inf J$.
+
+\begin{proposition*}[The gradient method without a minimizer]
+\pagelabel{models:prop:no-minimizer}
+Suppose that the data of \cref{models:def:logistic} are weakly
+separable. Then $A\ne0$, so that $L=\frac1{4N}\lambda_{\max}(A\tp A)>0$.
+Let $x^{(0)}\in\R^n$ and
+$x^{(k+1)}=x^{(k)}-\frac1L\nabla J(x^{(k)})$ for $k=0,1,2,\dots$ Then
+\begin{enumerate}
+  \item $\norm{x^{(k)}}\to+\infty$;
+  \item for every $\tilde x\in\R^n$ and every $k\ge1$,
+        \[
+          J(x^{(k)})-J(\tilde x)\le
+          \frac{L\norm{x^{(0)}-\tilde x}^2}{2k} ,
+        \]
+        and $J(x^{(k)})\to\inf J$. If the data are separable, this limit
+        is $0$.
+\end{enumerate}
+\end{proposition*}
+
+\begin{proof}
+Some $d\in\R^n$ has $\inner{z_i}d>0$ for at least one $i$, so $z_i\ne0$
+and $a_i=b_iz_i\ne0$: $A\ne0$. By \cref{models:thm:logistic}(i), $J$ is
+convex and $L$-smooth, and it is bounded below by $0$.
+
+\emph{Step 1: (i).} By \cref{descent:prop:nonconvex}(ii),
+$\nabla J(x^{(k)})\to0$. Suppose that $\norm{x^{(k)}}$ does not tend to
+$+\infty$. Then infinitely many of the points $x^{(k)}$ lie in one ball,
+and by the Bolzano--Weierstrass theorem (\acml{Theorem~4.17}) a
+subsequence of $(x^{(k)})$ converges to a point $\bar x$. Since
+$\nabla J$ is continuous, $\nabla J(\bar x)=0$, and $\bar x$ is a
+minimizer of the convex function $J$
+(\cref{functions:thm:local-global}(iv)). This contradicts
+\cref{models:thm:logistic}(ii). Hence $\norm{x^{(k)}}\to+\infty$.
+
+\emph{Step 2: the inequality of (ii).} Let $\tilde x\in\R^n$. By
+\cref{descent:lem:three-point}, applied to the point $x^{(i)}$, from
+which one gradient step with the step $\frac1L$ leads to $x^{(i+1)}$, and
+to the comparison point $\tilde x$,
+\[
+  J(x^{(i+1)})-J(\tilde x)\le\frac L2\Bigl(\norm{x^{(i)}-\tilde x}^2
+  -\norm{x^{(i+1)}-\tilde x}^2\Bigr)\qquad(i=0,1,2,\dots).
+\]
+Add these inequalities for $i=0,\dots,k-1$. The right-hand sides
+telescope to
+$\frac L2\bigl(\norm{x^{(0)}-\tilde x}^2-\norm{x^{(k)}-\tilde x}^2\bigr)
+\le\frac L2\norm{x^{(0)}-\tilde x}^2$. Each of the $k$ left-hand sides
+is at least $J(x^{(k)})-J(\tilde x)$, because the values $J(x^{(i)})$
+do not increase with $i$ (\cref{descent:prop:nonconvex}(i)); so their
+sum is at least $k\bigl(J(x^{(k)})-J(\tilde x)\bigr)$. Dividing by $k$
+gives the inequality of (ii). It is the bound of
+\cref{descent:thm:convex}(iii), with any point $\tilde x$ in the place of
+a minimizer.
+
+\emph{Step 3: the limit.} The sequence $(J(x^{(k)}))$ is non-increasing
+and bounded below by $\inf J$, so it has a limit $J_\infty\ge\inf J$.
+Letting $k\to\infty$ in the inequality of (ii),
+$J_\infty\le J(\tilde x)$ for every $\tilde x\in\R^n$, that is,
+$J_\infty\le\inf J$. Therefore $J_\infty=\inf J$, which is $0$ for
+separable data (\cref{models:thm:logistic}(iv)).
+\end{proof}
+
 \begin{example*}[A run: the gradient method with and without a
 minimizer]
 \pagelabel{models:ex:logistic-run}
@@ -1823,44 +1964,11 @@ $k=100$ and to $\modelsLogSepValLast$ at $k=10^5$, and the iterates do
 not converge: $\norm{x^{(k)}}$ is $\modelsLogSepNormHundred$ at
 $k=100$, $\modelsLogSepNormTenK$ at $k=10^4$ and
 $\modelsLogSepNormLast$ at $k=10^5$. \Cref{descent:thm:convex} does not
-apply, since its hypothesis that a minimizer exists fails. That the
-iterates go to infinity is not an accident of the run. The function
-$J$ is $L$-smooth and bounded below by $0$; therefore, by
-\cref{descent:prop:nonconvex}(ii), $\nabla J(x^{(k)})\to0$. If a
-subsequence of $(x^{(k)})$ were bounded, a further subsequence would
-converge to a point $\bar x$ (Bolzano--Weierstrass theorem,
-\acml{Theorem~4.17}), with $\nabla J(\bar x)=0$ because $\nabla J$ is
-continuous; then $\bar x$ would be a minimizer of the convex function
-$J$ (\cref{functions:thm:local-global}(iv)), and there is none
-(\cref{models:thm:logistic}(ii)). Hence $\norm{x^{(k)}}\to+\infty$
-whenever the data are weakly separable.
-
-The values nevertheless tend to the infimum. Let $\tilde x$ be any
-point of $\R^2$. By \cref{descent:lem:three-point}, applied to the
-point $x^{(i)}$, from which one gradient step with the step $\frac1L$
-leads to $x^{(i+1)}$, and to the comparison point $\tilde x$,
-\[
-  J(x^{(i+1)})-J(\tilde x)\le\frac L2\Bigl(\norm{x^{(i)}-\tilde x}^2
-  -\norm{x^{(i+1)}-\tilde x}^2\Bigr)\qquad(i=0,1,2,\dots).
-\]
-Add these inequalities for $i=0,\dots,k-1$. The right-hand sides
-telescope to
-$\frac L2\bigl(\norm{x^{(0)}-\tilde x}^2-\norm{x^{(k)}-\tilde x}^2\bigr)
-\le\frac L2\norm{x^{(0)}-\tilde x}^2$. Each of the $k$ left-hand sides
-is at least $J(x^{(k)})-J(\tilde x)$, because the values $J(x^{(i)})$
-do not increase with $i$ (\cref{descent:prop:nonconvex}(i)); so their
-sum is at least $k\bigl(J(x^{(k)})-J(\tilde x)\bigr)$. Dividing by
-$k$,
-\[
-  J(x^{(k)})-J(\tilde x)\le\frac{L\norm{x^{(0)}-\tilde x}^2}{2k}
-  \qquad\text{for every }\tilde x\in\R^2\text{ and every }k\ge1 :
-\]
-this is the bound of \cref{descent:thm:convex}(iii), with any point
-$\tilde x$ in the place of a minimizer. The non-increasing sequence
-$(J(x^{(k)}))$ therefore has a limit, which is at most $J(\tilde x)$
-for every $\tilde x$ and at least $\inf J$: the limit is $\inf J$,
-which is $0$ for these separable data
-(\cref{models:thm:logistic}(iv)).
+apply, since its hypothesis that a minimizer exists fails. By the
+proposition ``The gradient method without a minimizer''
+(p.~\pageref{models:prop:no-minimizer}), neither the growth
+of $\norm{x^{(k)}}$ nor the decrease of the values to $0$ is an accident
+of the run: $\norm{x^{(k)}}\to+\infty$ and $J(x^{(k)})\to\inf J=0$.
 
 \emph{With a minimizer.} On the second data set the iterates converge:
 $\norm{x^{(k)}}$ is $\modelsLogMixNormHundred$ at $k=100$ and
@@ -1921,8 +2029,9 @@ and to $\min J\approx\modelsLogMixVal$ in the second.}
 \paragraph{Motivation.} Logistic regression has no minimizer on
 separable data, because it tries to make every $b_i\inner{a_i}x$ as
 large as possible. A support vector machine asks a different question,
-which has an answer exactly in that case: among all the hyperplanes
-that separate the two classes, which one stays farthest from the data?
+which makes sense for two classes that a hyperplane separates: among all
+the hyperplanes that separate them, which one stays farthest from the
+data?
 In this section and the next one the classifier has a constant term:
 a point $a\in\R^n$ is classified by the sign of $\inner xa+\beta$, with
 $x\in\R^n$ and an \emph{offset} $\beta\in\R$. The labels are
@@ -1967,14 +2076,16 @@ that is, $p=(1.9,-0.2)$, and indeed $1.9+2\cdot(-0.2)=\frac32$.
 
 \begin{definition}[Separating pair, margin]
 \label{models:def:margin}
-Let $a_1,\dots,a_N\in\R^n$ with labels $b_1,\dots,b_N\in\{-1,1\}$.
+Let $a_1,\dots,a_N\in\R^n$ with labels $b_1,\dots,b_N\in\{-1,1\}$, both
+labels occurring.
 \begin{enumerate}
   \item A pair $(x,\beta)\in\R^n\times\R$ \emph{separates} the data if
         $b_i(\inner x{a_i}+\beta)>0$ for every $i$: the classifier
         $a\mapsto\sign(\inner xa+\beta)$ gives its label to every data
         point. The data are \emph{linearly separable} if a separating
         pair exists.
-  \item The \emph{margin} of a separating pair $(x,\beta)$ is
+  \item The \emph{margin} of a separating pair $(x,\beta)$, for which
+        $x\ne0$ as shown after this definition, is
         \[
           \gamma(x,\beta)=\min_{1\le i\le N}
           \frac{b_i(\inner x{a_i}+\beta)}{\norm x}>0 ,
@@ -2108,7 +2219,9 @@ Let $a_1,\dots,a_N\in\R^n$ with labels $b_1,\dots,b_N\in\{-1,1\}$.
 \end{enumerate}
 In both cases the classifier is $a\mapsto\sign(\inner xa+\beta)$, and
 the two hyperplanes $\{a:\inner xa+\beta=1\}$ and
-$\{a:\inner xa+\beta=-1\}$ are called the \emph{margin hyperplanes}.
+$\{a:\inner xa+\beta=-1\}$ are called the \emph{margin hyperplanes} (when
+$x\ne0$; the soft-margin problem can have a solution with $x=0$, for which
+the classifier is constant).
 \end{definition}
 
 For the four points of p.~\pageref{models:ex:four}, the pair
@@ -2245,9 +2358,9 @@ and by \cref{separation:prop:separable} no pair separates the data.
 The hard-margin problem then has no feasible point: adding the
 constraints of $a_1$ and $a_2$ gives
 $\inner{a_1+a_2}x+2\beta\ge2$, that is, $\inner{a_5}x+\beta\ge1$,
-while the constraint of $a_5$ is $\inner{a_5}x+\beta\le-1$. One
-mislabelled point is enough. The soft-margin problem always has
-feasible points, for example $x=0$, $\beta=0$, $\xi_i=1$ for every $i$.
+while the constraint of $a_5$ is $\inner{a_5}x+\beta\le-1$. One mislabelled
+point can be enough. The soft-margin problem always has feasible points,
+for example $x=0$, $\beta=0$, $\xi_i=1$ for every $i$.
 \end{pitfall}
 
 \subsection{The soft-margin problem as a penalized loss}
@@ -2531,8 +2644,9 @@ primal solution of \cref{conic:rem:recover}.
 Each multiplier $\alpha_i$ belongs to one data point, and complementary
 slackness ties its value to the position of the point relative to the
 two margin hyperplanes. This sorts the data points into three kinds,
-gives a test of optimality that needs no algorithm, and shows which
-points can be deleted without changing the classifier.
+gives a test of optimality that needs no algorithm, and shows that
+$(x_\star,\beta_\star)$ remains a solution when the points with
+$\alpha_i=0$ are deleted.
 
 \begin{theorem}[Support vectors]
 \label{models:thm:support-vectors}
@@ -2672,7 +2786,8 @@ data of $\tilde I$ is unique (\cref{models:prop:max-margin}(i)).
 Each data point pushes the hyperplane away with a force $\alpha_i$.
 The points that are classified with room to spare ($t_i>1$) do not
 push at all: they could be deleted, or moved anywhere on their side
-beyond the margin hyperplane, without changing the classifier. The
+beyond the margin hyperplane, and $(x_\star,\beta_\star)$ would remain a
+solution. The
 points on a margin hyperplane push as much as needed, between $0$ and
 $C$. The points inside the margin or on the wrong side push with the
 largest force allowed, $C$: the parameter $C$ limits the influence
@@ -2707,8 +2822,9 @@ $W(\alpha)=6-\frac12\cdot2=5$ as well. The hyperplane is the one of
 \cref{models:ex:hard-hand}: the mislabelled point $a_5$ is on the
 wrong side, at the price $C\xi_5=4$, and its multiplier is at the
 bound $C$ (\cref{models:fig:soft}, left). The support vectors are
-$a_1,a_2,a_4,a_5$; by part~(iii), deleting $a_3$ changes nothing, and
-$\beta_\star=b_1-\inner{a_1}x=1-2=-1$.
+$a_1,a_2,a_4,a_5$; by part~(iii), $\beta_\star=b_1-\inner{a_1}x=1-2=-1$, and the
+solution remains the same when $a_3$ is deleted: $x_\star$ is unique, and
+$0<\alpha_1<C$ gives the same offset for the four remaining points.
 \end{example}
 
 \begin{figure}[H]
@@ -2805,6 +2921,16 @@ $(-\beta,-\beta,0,1+\beta,2+\beta)$, with the sum $3$, and the value
 is $\frac12\cdot\frac12+\frac12\cdot3=\frac74=W(\alpha)$
 (\cref{models:fig:soft}, right). A program that returns ``the''
 offset has made a choice.
+
+Deleting points with the multiplier $0$ can enlarge the set of the
+offsets. Without $a_3$, the condition $\beta\ge-\frac32$ disappears;
+here it was implied by the others, and nothing changes. The
+situation is different for the points $-1$ (label $-1$), $1$ and $3$ (label $1$) of
+the line and $C=\frac18$: by \cref{models:exr:svm-hand}(iii) the offsets
+are the numbers of $[\frac14,\frac34]$; without the point $3$, whose
+multiplier is $0$, they are those of $[-\frac34,\frac34]$.
+\Cref{models:thm:support-vectors}(iii) says that every offset of the full
+problem remains valid, not that no other one appears.
 \end{pitfall}
 
 \bookroom{0.5\textheight}
@@ -2999,7 +3125,7 @@ $\alpha_1,\alpha_2$ divided by their sum, and
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=1.38]
+\begin{tikzpicture}[scale=1.2]
   \clip (-1.25,-1.2) rectangle (3.7,3.0);
   \draw[gray!60, ->] (-1.2,0) -- (3.6,0);
   \draw[gray!60, ->] (0,-1.15) -- (0,2.9);
@@ -3059,28 +3185,46 @@ The step in $u$ is the projection of $\alpha+\frac1\rho\nu$ on the
 box, which replaces each coordinate $t$ by $\min(\max(t,0),C)$. Then
 $\nu$ is replaced by $\nu+\rho(\alpha-u)$. A
 quadratic problem in one block, a projection on a simple set in the
-other: this is the splitting announced in \cref{ch:splitting}. The
-hypotheses of \cref{splitting:thm:admm} hold. The functions $f$ and
+other: this is the splitting announced in \cref{ch:splitting}.
+
+\begin{proposition*}[ADMM converges to a solution of the dual]
+\pagelabel{models:prop:admm}
+Let $C>0$ and $\rho>0$, and let both labels occur. For all starting
+points $u^{(0)},\nu^{(0)}\in\R^N$, the iteration just described is well
+defined, its iterates $\alpha^{(k)}$ and $u^{(k)}$ converge to the same
+solution of \eqref{models:eq:soft-dual}, and
+$Z\tp u^{(k)}\to x_\star$, the vector of \cref{models:thm:svm-dual}(ii).
+\end{proposition*}
+
+\begin{proof}
+\emph{Step 1: the hypotheses of \cref{splitting:thm:admm} on the
+functions.} The functions $f$ and
 $h$ are proper, convex and closed: $h$ is the indicator function of a
 non-empty closed convex set, and $f$ is the sum of the convex
 continuous function $\alpha\mapsto\frac12\norm{Z\tp\alpha}^2
 -\sum_i\alpha_i$ and of the indicator function of the hyperplane
 $\{\alpha:\inner b\alpha=0\}$, which is a non-empty closed convex set
-(\cref{functions:prop:operations}(i)). The dual has a solution
+(\cref{functions:prop:operations}(i)).
+
+\emph{Step 2: a saddle point.} The dual has a solution
 $\alpha$ (\cref{models:thm:svm-dual}(ii)), and then $(\alpha,\alpha)$
 is a solution of the problem with two blocks. The vector $\tilde\alpha$ with
 $\tilde\alpha_i=\frac C{2N_+}$ for the $N_+$ indices with $b_i=1$ and
 $\tilde\alpha_i=\frac C{2N_-}$ for the $N_-$ indices with $b_i=-1$
 satisfies $\sum_i\tilde\alpha_ib_i=0$ and $0<\tilde\alpha_i<C$, so it
-belongs to $\ri\dom f\cap\ri\dom h$, and a saddle point exists
-(\cref{splitting:rem:saddle-exists}). The two matrices of the
+belongs to $\ri\dom f\cap\ri\dom h$; therefore a saddle point exists
+(\cref{splitting:rem:saddle-exists}).
+
+\emph{Step 3: convergence.} The two matrices of the
 constraint are $I$ and $-I$, with the kernel $\{0\}$; therefore, by
 \cref{splitting:lem:subproblem,splitting:cor:admm-iterates}(ii), the
-method is well defined and its iterates $u^{(k)}$ converge to a
-solution of \eqref{models:eq:soft-dual}, so that
-$Z\tp u^{(k)}\to x_\star$.
+method is well defined and $(\alpha^{(k)},u^{(k)})$ converges to a
+solution of the problem with two blocks, that is, to $(\alpha,\alpha)$
+with $\alpha$ a solution of \eqref{models:eq:soft-dual}. Hence
+$Z\tp u^{(k)}\to Z\tp\alpha=x_\star$.
+\end{proof}
 
-\bookroom{0.66\textheight}
+\bookroom{0.63\textheight}
 \begin{example*}[A run: forty points]
 \pagelabel{models:ex:svm-run}
 The script draws $N=\modelsSvmN$ points in the plane, twenty around
@@ -3113,7 +3257,7 @@ as \cref{models:thm:support-vectors}(iii) says.
 \begin{figure}[H]
 \noindent
 \begin{tikzpicture}
-\begin{axis}[width=7.6cm, height=7.0cm, xmin=-3.6, xmax=3.6,
+\begin{axis}[width=7.6cm, height=6.0cm, xmin=-3.6, xmax=3.6,
     ymin=-3.3, ymax=3.3, 
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[bookpitfall, thick] coordinates
@@ -3134,7 +3278,7 @@ as \cref{models:thm:support-vectors}(iii) says.
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
-\begin{axis}[width=7.2cm, height=7.0cm, ymode=log, xmin=0, xmax=600,
+\begin{axis}[width=7.2cm, height=6.0cm, ymode=log, xmin=0, xmax=600,
     ymin=1e-9, ymax=10, xlabel={iteration $k$},
     tick label style={font=\scriptsize}, label style={font=\small},
     ytick={1e-9,1e-7,1e-5,1e-3,1e-1,10}]
@@ -3183,7 +3327,7 @@ $\Phi(a)=a_{(1)}a_{(2)}$ the two classes are separated by the sign. A
 classifier that is linear in well-chosen functions of the data point,
 called \emph{features} as before, can do what no hyperplane can.
 
-Computing with many features looks expensive. It is not, because of
+Computing with many features looks expensive. It need not be, because of
 what \cref{models:thm:svm-dual} shows: the dual of the support vector
 machine uses the data only through the inner products
 $\inner{a_i}{a_j}$, and the classifier only through the inner products
@@ -3627,20 +3771,23 @@ number of data points. The dual \eqref{models:eq:kernel-dual} has $N$
 unknowns and needs the $N\times N$ Gram matrix, that is, $N^2$ kernel
 evaluations and as many stored numbers; and classifying one new point
 costs one kernel evaluation per support vector. For the linear kernel
-on $\R^n$ with $n$ much smaller than $N$ it is cheaper to solve the
+on $\R^n$ with $n$ much smaller than $N$ it is usually cheaper to solve the
 problem in the $n+1$ unknowns $(x,\beta)$ and to keep the single
 vector $x_\star$. Also, not every symmetric function of two points is
-a kernel: $k(s,t)=-\norm{s-t}^2$ gives, for two distinct points, the
+a kernel: $k(s,t)=\norm{s-t}^2$ gives, for two distinct points, the
 Gram matrix
-$\bigl(\begin{smallmatrix}0&-d\\-d&0\end{smallmatrix}\bigr)$ with
-$d>0$, which has the eigenvalue $-d<0$; then $W_K$ is not concave and
-\cref{models:prop:kernel-svm} does not apply.
+$\bigl(\begin{smallmatrix}0&d\\d&0\end{smallmatrix}\bigr)$ with
+$d>0$, which has the eigenvalue $-d<0$, so
+\cref{models:prop:kernel-svm} does not apply. If the two points have the
+labels $1$ and $-1$, the vectors $\alpha$ with $\sum_i\alpha_ib_i=0$ are
+the $(\tau,\tau)$, and $W_K(\tau,\tau)=2\tau+d\tau^2$ is not concave: the
+problem \eqref{models:eq:kernel-dual} is no longer a convex problem.
 \end{pitfall}
 
 % =====================================================================
 \begin{mlthread}[Two kinds of sparsity, and how the models are solved]
 \textbf{Sparse in the features, sparse in the data.} The lasso and the
-support vector machine are sparse in two different ways, and for the
+support vector machine can be sparse in two different ways, and for the
 same reason. In the lasso, each feature $j$ puts a constraint
 $\abs{\inner{A_j}y}\le\lambda$ on the dual variable, and a coefficient
 is non-zero only if its constraint is active at the dual solution
@@ -3657,24 +3804,33 @@ predictions on data kept aside. For the lasso the values go from
 $\lambda_{\max}$ (\cref{models:prop:lambda-max}) down, each problem is
 started at the solution of the previous one, and the safe rule of
 \cref{models:thm:screening} is applied with the previous solution as
-the point $x$, so that most columns are never touched. The
+the point $x$, which often deletes many columns before the first
+iteration. The
 \emph{elastic net} adds $\frac c2\norm x^2$ to the lasso
-(\cref{models:exr:elastic}): the solution becomes unique and correlated
-features are kept together instead of one of them being chosen: two
-equal features receive equal coefficients (\cref{models:exr:elastic};
-\emph{Gallier--Quaintance}, §19.6).
+(\cref{models:exr:elastic}): the solution becomes unique, and two
+equal features receive equal coefficients, because exchanging these two
+coefficients does not change the cost, whose minimizer is unique; the
+lasso leaves the distribution between them undetermined
+(p.~\pageref{models:ex:duplicate}; see also \emph{Gallier--Quaintance},
+§19.6).
 
-\textbf{Losses.} The hinge loss and the logistic loss are convex
-functions above the function that counts the errors (it is $1$ for
-$t<0$ and $0$ for $t\ge0$, and it is not convex): minimizing them is a
-convex substitute for minimizing the number of errors. The logistic
+\textbf{Losses.} The hinge loss $\max(0,1-t)$ and the logistic loss
+divided by $\log2$, $\ell(t)/\log2$, are convex functions above the
+function that counts the errors (it is $1$ for $t<0$ and $0$ for
+$t\ge0$, and it is not convex): both are non-negative, non-increasing
+and equal to $1$ at $t=0$. Minimizing them is a convex substitute for
+minimizing the number of errors. (The division matters for the
+comparison only: $\ell(0)=\log2<1$, so $\ell(t)<1$ for the $t<0$ close to
+$0$.) The logistic
 loss is smooth, never $0$, and gives probabilities; it is the loss of
 the last layer of a neural network that classifies in two classes, and
 its extension to several classes is the cross-entropy of the softmax
-(\cref{ch:conjugates}). On separable data it has no minimizer
-(\cref{models:thm:logistic}), which is why the weights of a network
-that fits its training set perfectly keep growing during training
-unless a penalty or an early stop prevents it. The hinge loss is
+(\cref{ch:conjugates}). On separable data the objective $J$ has no minimizer
+(\cref{models:thm:logistic}), and the iterates of the gradient method go
+to infinity (p.~\pageref{models:prop:no-minimizer}); for the same reason
+the weights of the last layer of a network that classifies its training
+set perfectly can grow during training, unless a penalty or an early
+stop prevents it. The hinge loss is
 exactly $0$ beyond the margin, which is what produces support vectors.
 
 \textbf{Solvers.} The lasso is the standard test problem of the
@@ -3685,20 +3841,20 @@ solved to high precision by an interior-point method
 (\cref{ch:interior}) or by ADMM
 (p.~\pageref{models:par:admm}). For very large data sets one works on
 the primal function $\Psi$ instead: without offset it is $1$-strongly
-convex, and the subgradient method with the steps of
-\cref{mirror:thm:subgradient-strong} has an error of the order of
-$\frac1k$ after $k$ iterations, as long as the subgradients met stay
-bounded. Each iteration can use a single data point:
-\cref{stochastic:exr:svm} does this for the function
-$\frac1{CN}\Psi(\cdot,0)$, whose penalty parameter is
-$\lambda=\frac1{CN}$, and finds a number of steps that does not depend
-on $N$.
+convex, and the error of the subgradient method with the steps of
+\cref{mirror:thm:subgradient-strong}, measured at a weighted average of
+the iterates, is at most a constant times $\frac1k$ after $k$
+iterations, as long as the subgradients met stay bounded. Each iteration
+can use a single data point: \cref{stochastic:exr:svm} does this for the
+function $\frac1{CN}\Psi(\cdot,0)$, whose penalty parameter is
+$\lambda=\frac1{CN}$, and finds, for data points of norm at most $1$ and a
+given $\lambda$, a number of steps that does not depend on $N$.
 
 \textbf{Kernels.} A kernel machine is a linear method in a feature
 space that is never built. The Gaussian kernel corresponds to a
 feature space of infinite dimension, and yet
 \cref{models:thm:representer} reduces the training to a problem with
-$N$ unknowns. The price is the $N\times N$ Gram matrix
+$N$ unknowns, or $N+1$ with the offset. The price is the $N\times N$ Gram matrix
 (p.~\pageref{models:pit:kernel-cost}).
 \end{mlthread}
 
@@ -3765,7 +3921,9 @@ statements and the proofs of this chapter are self-contained.
   \item Path: $x_j=S_\lambda(\inner{A_j}b)$ for orthonormal features;
         in general straight pieces
         $x_E=(A_E\tp A_E)^{-1}(A_E\tp b-\lambda s)$
-        (\cref{models:prop:path}).
+        (\cref{models:prop:path}), finitely many, which form a
+        continuous path when the solution is unique for every $\lambda$
+        (p.~\pageref{models:prop:pieces}).
   \item Safe rule: for $x\in\R^n$, $y\in Y_\lambda$ and
         $G=F(x)-D(y)$, $\norm{y-y_\star}\le\sqrt{2G}$, and
         $\abs{\inner{A_j}y}+\norm{A_j}\sqrt{2G}<\lambda$ proves that
@@ -3781,7 +3939,7 @@ statements and the proofs of this chapter are self-contained.
         $b_i(\inner{a_i}x+\beta)\ge1$. For separable data the solution
         is unique, has the largest margin $\frac1{\norm{x_\star}}$
         (\cref{models:prop:max-margin}), and its hyperplane cuts the
-        segment between the closest points of the two convex hulls in
+        segment between two closest points of the two convex hulls in
         the middle at a right angle (\cref{models:prop:hulls}).
   \item Soft margin: minimize
         $\frac12\norm x^2+C\sum_i\max(0,1-b_i(\inner{a_i}x+\beta))$; a
@@ -3795,13 +3953,13 @@ statements and the proofs of this chapter are self-contained.
   \item With $t_i=b_i(\inner{a_i}{x_\star}+\beta_\star)$:
         $\alpha_i=0\Rightarrow t_i\ge1$,
         $0<\alpha_i<C\Rightarrow t_i=1$,
-        $\alpha_i=C\Rightarrow t_i\le1$. The classifier is unchanged
-        when the points with $\alpha_i=0$ are deleted
+        $\alpha_i=C\Rightarrow t_i\le1$. The pair $(x_\star,\beta_\star)$
+        remains a solution when the points with $\alpha_i=0$ are deleted
         (\cref{models:thm:support-vectors}); deleting a point with
-        $\alpha_i>0$ can change it
-        (p.~\pageref{models:ex:delete}).
-  \item Kernels: a minimizer of a cost that depends on $f$ through the
-        values $f(a_i)$ and through $\norm f_{\mathcal H}$ lies in
+        $\alpha_i>0$ can change it (p.~\pageref{models:ex:delete}).
+  \item Kernels: a minimizer, with a finite value, of a cost that is the
+        sum of a function of the values $f(a_i)$ and of a strictly
+        increasing function of $\norm f_{\mathcal H}$ lies in
         $\spn\{k_{a_i}\}$ (\cref{models:thm:representer}); the kernel
         support vector machine has the same dual with $K_{ij}$ in the
         place of $\inner{a_i}{a_j}$, and
