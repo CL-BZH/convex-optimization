@@ -434,7 +434,7 @@ xc = DIK[0]
 s0 = slack(xc)
 Q0 = HFb(xc)
 mac["intdikslack"] = ",\\ ".join("%g" % v for v in s0)
-mac["intdikhess"] = ("\\begin{pmatrix}%.4f&%.4f\\\\%.4f&%.4f\\end{pmatrix}"
+mac["intdikhess"] = ("\\begin{bmatrix}%.4f&%.4f\\\\%.4f&%.4f\\end{bmatrix}"
                      % (Q0[0, 0], Q0[0, 1], Q0[1, 0], Q0[1, 1]))
 vv = np.array([1.0, 0.0])
 mac["intdiknormone"] = "%.4f" % np.sqrt(vv @ Q0 @ vv)
