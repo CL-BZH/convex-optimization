@@ -749,7 +749,7 @@ most $1$.
 \label{conic:ex:norm-plane}
 In \cref{conic:ex:norm-min} take the Euclidean norm, whose dual norm is
 the Euclidean norm (\cref{subgradients:ex:dual-norms}), $m=2$, $n=1$,
-$M=\begin{psmallmatrix}2\\1\end{psmallmatrix}$ and $b=(1,3)$
+$M=\begin{bsmallmatrix}2\\1\end{bsmallmatrix}$ and $b=(1,3)$
 (\cref{conic:fig:norm-min}). The
 function $x\mapsto\norm{Mx-b}^2=(2x-1)^2+(x-3)^2$ has the derivative
 $4(2x-1)+2(x-3)=10x-10$, negative for $x<1$ and positive for $x>1$; so
@@ -794,7 +794,7 @@ orthogonal to the line on the side of $b$, and $\inner by=\sqrt5$.}
 
 \paragraph{Regularized risks.} The second family of examples is the one
 announced in \cref{ch:conjugates}. Let $a_1,\dots,a_N\in\R^n$ be data
-points, the rows of an $N\times n$ matrix $M$; let
+points and $M$ the $N\times n$ matrix with the rows $a_i\tp$; let
 $\ell_1,\dots,\ell_N\colon\R\to\R$ be convex loss functions with real
 values, $R\colon\R^n\to\Rx$ a proper convex penalty and $\lambda>0$.
 The regularized empirical risk problem is
@@ -1641,7 +1641,7 @@ called the \emph{slack} of $y$.
 
 \begin{example}[The smallest of two costs]
 \label{conic:ex:smallest-cost}
-Let $K=\R^2_+$, $A=(1\ \ 1)$, $b=1$ and $c=(1,2)$. The standard form
+Let $K=\R^2_+$, $A=\begin{bmatrix}1&1\end{bmatrix}$, $b=1$ and $c=(1,2)$. The standard form
 program is to minimize $x_1+2x_2$ subject to $x_1+x_2=1$ and $x\ge0$:
 since $x_1+2x_2=1+x_2\ge1$, $p_\star=1$, attained at $x=(1,0)$. The dual
 is to maximize $y$ subject to $c-A\tp y=(1-y,\,2-y)\ge0$, that is,
@@ -1722,8 +1722,8 @@ program:
   \item \emph{Standard form as inequality form.} A point $x$ is
         feasible for ``$Ax=b$, $x\in K$'' if and only if
         $\tilde e-\tilde Gx\in\{0\}\times K$, where
-        $\tilde G=\begin{psmallmatrix}A\\-I\end{psmallmatrix}$ and
-        $\tilde e=\begin{psmallmatrix}b\\0\end{psmallmatrix}$; and
+        $\tilde G=\begin{bsmallmatrix}A\\-I\end{bsmallmatrix}$ and
+        $\tilde e=(b,0)$; and
         $\{0\}\times K\subset\R^q\times\R^n$ is a closed convex cone.
   \item \emph{Inequality form as standard form.} A point $x$ is
         feasible for ``$e-Gx\in K$'' if and only if the pair
@@ -1756,7 +1756,7 @@ of two closed convex cones, hence a closed convex cone.
 $(x,s)\in\R^n\times K$; conversely, if $Gx+s=e$ and $s\in K$, then
 $e-Gx=s\in K$. The objective $\inner cx+\inner0s=\inner cx$ is the
 same. The constraint matrix of the standard form program is the
-$k\times(n+k)$ matrix $(G\ \ I)$, with transpose
+$k\times(n+k)$ matrix $\begin{bmatrix}G&I\end{bmatrix}$, with transpose
 $y\mapsto(G\tp y,y)$, the cost vector is $(c,0)$ and the right-hand
 side is $e$. By \cref{conic:lem:dual-cone}(iii) and (iv),
 $\dcone{(\R^n\times K)}=\{0\}\times\dcone K$. So the dual of
@@ -1836,7 +1836,7 @@ $c=-G\tp\lambda$ and $\inner{G\tp\lambda}x=\inner\lambda{Gx}$,
 \begin{example}[A conic program on the second-order cone]
 \label{conic:ex:soc-program}
 In $\R^3$, with points written $x=(u_1,u_2,t)$, take
-$K=\mathcal Q_3$, $c=(3,4,0)$, $A=(0\ \ 0\ \ 1)$ and $b=1$:
+$K=\mathcal Q_3$, $c=(3,4,0)$, $A=\begin{bmatrix}0&0&1\end{bmatrix}$ and $b=1$:
 \[
   \text{minimize}\quad3u_1+4u_2\quad\text{subject to}\quad t=1,\quad
   \sqrt{u_1^2+u_2^2}\le t .
@@ -2069,7 +2069,7 @@ feasible set.}
 \begin{example}[A conic program whose value is not attained]
 \label{conic:ex:soc-unattained}
 In $\R^3$, with $x=(u_1,u_2,t)$ and $K=\mathcal Q_3$, take
-$c=(-1,0,1)$, $A=(0\ \ 1\ \ 0)$ and $b=1$:
+$c=(-1,0,1)$, $A=\begin{bmatrix}0&1&0\end{bmatrix}$ and $b=1$:
 \[
   \text{minimize}\quad t-u_1\quad\text{subject to}\quad u_2=1,\quad
   \sqrt{u_1^2+u_2^2}\le t .
@@ -2196,15 +2196,15 @@ A \emph{(convex) quadratic program} is a problem
   \text{subject to}\quad Gx\le e,\quad Ax=b ,
 \]
 where $Q\in\Sym_n^+$ is a positive semidefinite matrix, $c\in\R^n$, $G$
-is a $p\times n$ matrix with rows $g_1,\dots,g_p$, $e\in\R^p$, $A$ is a
-$q\times n$ matrix with rows $a_1,\dots,a_q$ and $b\in\R^q$. The
+is a $p\times n$ matrix with the rows $g_1\tp,\dots,g_p\tp$, $e\in\R^p$, $A$ is a
+$q\times n$ matrix with the rows $a_1\tp,\dots,a_q\tp$ and $b\in\R^q$. The
 constraints read $\inner{g_i}x\le e_i$ ($i=1,\dots,p$) and
 $\inner{a_j}x=b_j$ ($j=1,\dots,q$).
 \end{definition}
 
 For example, ``minimize $x_1^2+x_2^2$ subject to $x_1+x_2\ge2$'', the
 problem of \cref{lagrangian:ex:running}, is the quadratic program with
-$Q=2I$, $c=0$, $G=(-1\ \ {-1})$, $e=-2$ and no equality.
+$Q=2I$, $c=0$, $G=\begin{bmatrix}-1&-1\end{bmatrix}$, $e=-2$ and no equality.
 
 The objective is convex because its Hessian matrix $Q$ is positive
 semidefinite (\cref{functions:ex:hessians}), and the feasible set is a
@@ -2270,9 +2270,9 @@ $\frac12\xs^2=\frac12$.
 \begin{proof}
 The idea. For fixed multipliers the Lagrangian is a quadratic function of
 $x$ whose minimum is known: this is (i). For (iii), the optimality
-condition at $\xs$ writes $-\nabla f_0(\xs)$ as a combination of the rows
+condition at $\xs$ writes $-\nabla f_0(\xs)$ as a combination of the vectors
 $g_i$ of the active inequalities, with non-negative coefficients, and of
-the rows $a_j$; these coefficients are the multipliers.
+the vectors $a_j$; these coefficients are the multipliers.
 
 Write $f_0(x)=\frac12\inner x{Qx}+\inner cx$ and
 $w=w(\lambda,\nu)$.
@@ -2440,7 +2440,7 @@ $d_\star\le p_\star=-\infty$.
 
 For example, on $\R^2$ minimize $\frac12x_1^2-x_2$ subject to $x_2\le1$,
 a program with the singular matrix
-$Q=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$. A feasible point has
+$Q=\begin{bsmallmatrix}1&0\\0&0\end{bsmallmatrix}$. A feasible point has
 $\frac12x_1^2-x_2\ge-1$, with equality at $(0,1)$; so $p_\star=-1$. The
 Lagrangian $\frac12x_1^2-x_2+\lambda(x_2-1)$ is bounded below in $x_2$
 only for $\lambda=1$, and then the infimum is $-1$: $d_\star=-1$, attained
@@ -2493,7 +2493,7 @@ red arrow; the three arrows are drawn at one quarter of their length.}
 
 \begin{example}[A quadratic program in the plane]
 \label{conic:ex:qp}
-Take $n=2$, $Q=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$,
+Take $n=2$, $Q=\begin{bsmallmatrix}2&1\\1&2\end{bsmallmatrix}$,
 $c=(-8,-4)$, no equality, and the three inequalities
 \[
   x_1+x_2\le2,\qquad-x_2\le0,\qquad-x_1\le0 ,
@@ -2502,7 +2502,7 @@ that is, $g_1=(1,1)$, $g_2=(0,-1)$, $g_3=(-1,0)$ and $e=(2,0,0)$. The
 feasible set is the triangle with vertices $(0,0)$, $(2,0)$, $(0,2)$
 (\cref{conic:fig:qp}). The eigenvalues of $Q$ are $1$ and $3$, so $Q$
 is positive definite, and
-$Q^{-1}=\frac13\begin{psmallmatrix}2&-1\\-1&2\end{psmallmatrix}$.
+$Q^{-1}=\frac13\begin{bsmallmatrix}2&-1\\-1&2\end{bsmallmatrix}$.
 Without constraints the minimizer of the objective would be
 $-Q^{-1}c=\frac13(16-4,\,-8+8)=(4,0)$, which is not in the triangle.
 
@@ -2574,7 +2574,7 @@ in inequality form (\cref{conic:def:program}(ii)): put $k=\sum_i(k_i+1)$,
   e-Gx=\bigl(B_ix+d_i,\ \inner{a_i}x+\beta_i\bigr)_{i=1,\dots,r},
 \end{equation}
 that is, $e=(d_i,\beta_i)_i$ and $G$ is the matrix whose block $i$ is
-$\begin{psmallmatrix}-B_i\\-a_i\tp\end{psmallmatrix}$.
+$\begin{bsmallmatrix}-B_i\\-a_i\tp\end{bsmallmatrix}$.
 
 \begin{proposition}[Dual of a second-order cone program]
 \label{conic:prop:socp-dual}
@@ -2853,14 +2853,14 @@ The matrix $S=C-\sum_iy_iA_i$ is the \emph{slack matrix} of $y$.
 
 \begin{example}[Diagonal data in $\Sym_2$]
 \label{conic:ex:diagonal-data}
-Let $n=2$, $q=1$, $C=\begin{psmallmatrix}1&0\\0&2\end{psmallmatrix}$,
+Let $n=2$, $q=1$, $C=\begin{bsmallmatrix}1&0\\0&2\end{bsmallmatrix}$,
 $A_1=I$ and $b=1$. The standard form is to minimize
 $\inner CX=X_{11}+2X_{22}$ over the matrices $X\psd0$ with
 $X_{11}+X_{22}=1$. The diagonal entries of $X\psd0$ are non-negative, so
 $\inner CX=1+X_{22}\ge1$, with equality for
-$X=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$. The inequality form is
+$X=\begin{bsmallmatrix}1&0\\0&0\end{bsmallmatrix}$. The inequality form is
 to maximize $y$ subject to
-$\begin{psmallmatrix}1-y&0\\0&2-y\end{psmallmatrix}\psd0$, that is,
+$\begin{bsmallmatrix}1-y&0\\0&2-y\end{bsmallmatrix}\psd0$, that is,
 $y\le1$: the value is $1$ as well, the smallest eigenvalue of $C$.
 \end{example}
 
@@ -2922,11 +2922,11 @@ $\inner XS=\tr(XS)=0$. With Step~2 the three statements are
 equivalent.
 \end{proof}
 
-For example, $X=\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$ and
-$S=\begin{psmallmatrix}1&-1\\-1&1\end{psmallmatrix}$ are positive
+For example, $X=\begin{bsmallmatrix}1&1\\1&1\end{bsmallmatrix}$ and
+$S=\begin{bsmallmatrix}1&-1\\-1&1\end{bsmallmatrix}$ are positive
 semidefinite; $\inner XS=1-1-1+1=0$, and the product $XS$ is the zero
 matrix. The hypothesis $X\psd0$ is needed: for
-$X=\begin{psmallmatrix}1&0\\0&-1\end{psmallmatrix}$ and $S=I$,
+$X=\begin{bsmallmatrix}1&0\\0&-1\end{bsmallmatrix}$ and $S=I$,
 $\inner XS=1-1=0$ but $XS=X\ne0$.
 
 \begin{proposition}[Duality for semidefinite programs]
@@ -3018,13 +3018,13 @@ $b=(3,4)$, drawn with length $0.6$.}
 \begin{example}[A semidefinite program on a disc]
 \label{conic:ex:sdp-disc}
 Let $n=2$, $q=2$, $C=I$,
-$A_1=\begin{psmallmatrix}-1&0\\0&1\end{psmallmatrix}$,
-$A_2=\begin{psmallmatrix}0&-1\\-1&0\end{psmallmatrix}$ and $b=(3,4)$.
+$A_1=\begin{bsmallmatrix}-1&0\\0&1\end{bsmallmatrix}$,
+$A_2=\begin{bsmallmatrix}0&-1\\-1&0\end{bsmallmatrix}$ and $b=(3,4)$.
 
 \emph{Inequality form.} The slack matrix of $y\in\R^2$ is
 \[
   S=I-y_1A_1-y_2A_2
-  =\begin{pmatrix}1+y_1&y_2\\y_2&1-y_1\end{pmatrix},
+  =\begin{bmatrix}1+y_1&y_2\\y_2&1-y_1\end{bmatrix},
 \]
 the matrix of the last paragraph of \cref{sets:ex:psd2}: $S\psd0$ if
 and only if $\sqrt{y_1^2+y_2^2}\le1$. The program is: maximize
@@ -3032,7 +3032,7 @@ $3y_1+4y_2$ over the closed unit disc
 (\cref{conic:fig:sdp-disc}). By the Cauchy--Schwarz inequality,
 $3y_1+4y_2\le5\norm y\le5$, with equality at $y=\frac15(3,4)$. So
 $d_\star=5$, attained at $y=(0.6,0.8)$, with slack matrix
-$S=\begin{psmallmatrix}1.6&0.8\\0.8&0.4\end{psmallmatrix}$.
+$S=\begin{bsmallmatrix}1.6&0.8\\0.8&0.4\end{bsmallmatrix}$.
 
 \emph{Standard form.} $\inner{A_1}X=X_{22}-X_{11}$ and
 $\inner{A_2}X=-2X_{12}$, so the program is: minimize $X_{11}+X_{22}$
@@ -3046,18 +3046,18 @@ and $2\xi+3\ge0$ excludes $\xi\le-4$. So the feasible matrices are
 those with $\xi\ge1$, the objective is $2\xi+3$, and
 \[
   p_\star=5,\qquad\text{attained at}\quad
-  X=\begin{pmatrix}1&-2\\-2&4\end{pmatrix}.
+  X=\begin{bmatrix}1&-2\\-2&4\end{bmatrix}.
 \]
 \emph{Check.} $p_\star=d_\star=5$, as
 \cref{conic:prop:sdp-dual}(iii) and (iv) predict: $\tilde y=0$ has the
 slack matrix $I$, and $\tilde X=
-\begin{psmallmatrix}2&-2\\-2&5\end{psmallmatrix}$ is feasible and
+\begin{bsmallmatrix}2&-2\\-2&5\end{bsmallmatrix}$ is feasible and
 positive definite (trace $7$, determinant $6$). Complementary
 slackness:
 \[
-  XS=\begin{pmatrix}1&-2\\-2&4\end{pmatrix}
-  \begin{pmatrix}1.6&0.8\\0.8&0.4\end{pmatrix}
-  =\begin{pmatrix}1.6-1.6&0.8-0.8\\-3.2+3.2&-1.6+1.6\end{pmatrix}=0 .
+  XS=\begin{bmatrix}1&-2\\-2&4\end{bmatrix}
+  \begin{bmatrix}1.6&0.8\\0.8&0.4\end{bmatrix}
+  =\begin{bmatrix}1.6-1.6&0.8-0.8\\-3.2+3.2&-1.6+1.6\end{bmatrix}=0 .
 \]
 Both optimal matrices have rank one, and each is positive semidefinite
 without being positive definite.
@@ -3102,12 +3102,12 @@ $\inner\Sigma{u_1u_1\tp}=u_1\tp\Sigma u_1=\lambda_1$ by
 \eqref{sets:eq:quadratic-form}.
 
 \emph{With numbers.} For
-$\Sigma=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$:
+$\Sigma=\begin{bsmallmatrix}2&1\\1&2\end{bsmallmatrix}$:
 $\lambda_1=3$, $u_1=\frac1{\sqrt2}(1,1)$,
-$X=u_1u_1\tp=\frac12\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$, and
+$X=u_1u_1\tp=\frac12\begin{bsmallmatrix}1&1\\1&1\end{bsmallmatrix}$, and
 $\inner\Sigma X=\frac12(2+1+1+2)=3$. The slack matrix at $t=3$ is
-$S=3I-\Sigma=\begin{psmallmatrix}1&-1\\-1&1\end{psmallmatrix}$, and
-$SX=\frac12\begin{psmallmatrix}1-1&1-1\\-1+1&-1+1\end{psmallmatrix}=0$.
+$S=3I-\Sigma=\begin{bsmallmatrix}1&-1\\-1&1\end{bsmallmatrix}$, and
+$SX=\frac12\begin{bsmallmatrix}1-1&1-1\\-1+1&-1+1\end{bsmallmatrix}=0$.
 The feasible matrix $X=\frac12I$ gives only
 $\inner\Sigma X=\frac12(2+2)=2$.
 \end{example}
@@ -3124,15 +3124,15 @@ counterexamples announced in \cref{conic:sec:strong}.
 \label{conic:ex:gap}
 Let $n=3$, $q=2$, $b=(0,1)$ and
 \[
-  C=\begin{pmatrix}0&0&0\\0&0&0\\0&0&1\end{pmatrix},\qquad
-  A_1=\begin{pmatrix}0&0&0\\0&1&0\\0&0&0\end{pmatrix},\qquad
-  A_2=\begin{pmatrix}0&1&0\\1&0&0\\0&0&1\end{pmatrix}.
+  C=\begin{bmatrix}0&0&0\\0&0&0\\0&0&1\end{bmatrix},\qquad
+  A_1=\begin{bmatrix}0&0&0\\0&1&0\\0&0&0\end{bmatrix},\qquad
+  A_2=\begin{bmatrix}0&1&0\\1&0&0\\0&0&1\end{bmatrix}.
 \]
 \emph{Standard form:} minimize $X_{33}$ subject to $X_{22}=0$,
 $2X_{12}+X_{33}=1$, $X\psd0$. Let $X$ be feasible. For
 $v=(v_1,v_2,0)$, the number $v\tp Xv\ge0$ is the quadratic form of the
-block $\begin{psmallmatrix}X_{11}&X_{12}\\X_{12}&X_{22}
-\end{psmallmatrix}$, which is therefore positive semidefinite; by
+block $\begin{bsmallmatrix}X_{11}&X_{12}\\X_{12}&X_{22}
+\end{bsmallmatrix}$, which is therefore positive semidefinite; by
 \cref{sets:ex:psd2}, $X_{12}^2\le X_{11}X_{22}=0$, so $X_{12}=0$, and
 the second constraint gives $X_{33}=1$. Every feasible matrix has the
 value $1$, and $X=C$ is feasible. So
@@ -3141,8 +3141,8 @@ value $1$, and $X=C$ is feasible. So
 \]
 \emph{Inequality form:} maximize $y_2$ subject to
 \[
-  S=C-y_1A_1-y_2A_2=\begin{pmatrix}0&-y_2&0\\-y_2&-y_1&0\\
-  0&0&1-y_2\end{pmatrix}\psd0 .
+  S=C-y_1A_1-y_2A_2=\begin{bmatrix}0&-y_2&0\\-y_2&-y_1&0\\
+  0&0&1-y_2\end{bmatrix}\psd0 .
 \]
 The same argument on the upper left block of $S$ gives
 $y_2^2\le0\cdot(-y_1)=0$, so $y_2=0$; then $S$ is the diagonal matrix
@@ -3177,8 +3177,8 @@ form with the constraint $X_{22}=\eps$. For $\eps<0$ there is no
 feasible point (a diagonal entry of a positive semidefinite matrix is
 non-negative), so $v(\eps)=+\infty$. For $\eps>0$ the matrix
 \[
-  X_\eps=\begin{pmatrix}\frac1{4\eps}&\frac12&0\\[2pt]
-  \frac12&\eps&0\\0&0&0\end{pmatrix}
+  X_\eps=\begin{bmatrix}\frac1{4\eps}&\frac12&0\\[2pt]
+  \frac12&\eps&0\\0&0&0\end{bmatrix}
 \]
 is feasible: its upper left block has the trace
 $\frac1{4\eps}+\eps>0$ and the determinant
@@ -3238,28 +3238,28 @@ $0=d_\star$, although $v(0)=1$.
 
 \begin{example}[A semidefinite program whose value is not attained]
 \label{conic:ex:unattained}
-Let $n=2$, $q=1$, $C=E_{11}=\begin{psmallmatrix}1&0\\0&0
-\end{psmallmatrix}$, $A_1=\begin{psmallmatrix}0&1/2\\1/2&0
-\end{psmallmatrix}$ and $b_1=1$, so that $\inner CX=X_{11}$ and
+Let $n=2$, $q=1$, $C=E_{11}=\begin{bsmallmatrix}1&0\\0&0
+\end{bsmallmatrix}$, $A_1=\begin{bsmallmatrix}0&1/2\\1/2&0
+\end{bsmallmatrix}$ and $b_1=1$, so that $\inner CX=X_{11}$ and
 $\inner{A_1}X=X_{12}$.
 
 \emph{Standard form:} minimize $X_{11}$ subject to $X_{12}=1$,
 $X\psd0$. By \cref{sets:ex:psd2}, a feasible $X$ has
 $X_{11}X_{22}\ge X_{12}^2=1$ and $X_{11}\ge0$, hence $X_{11}>0$. For
 every $\eps>0$ the matrix
-$X_\eps=\begin{psmallmatrix}\eps&1\\1&1/\eps\end{psmallmatrix}$ is
+$X_\eps=\begin{bsmallmatrix}\eps&1\\1&1/\eps\end{bsmallmatrix}$ is
 feasible (trace $\eps+\frac1\eps>0$, determinant $0$), with value
 $\eps$. So $p_\star=0$, and no feasible matrix has the value $0$: the
 standard form has no solution.
 
 \emph{Inequality form:} maximize $y$ subject to
-$S=\begin{psmallmatrix}1&-y/2\\-y/2&0\end{psmallmatrix}\psd0$. The
+$S=\begin{bsmallmatrix}1&-y/2\\-y/2&0\end{bsmallmatrix}\psd0$. The
 determinant $-\frac{y^2}4$ must be non-negative, so $y=0$, and then
 $S=E_{11}\psd0$. So $d_\star=0$, attained at $y=0$.
 
 Here $p_\star=d_\star$ and the inequality form has a solution, as
 \cref{conic:prop:sdp-dual}(iii) guarantees: the matrix
-$\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ is feasible and
+$\begin{bsmallmatrix}2&1\\1&2\end{bsmallmatrix}$ is feasible and
 positive definite. Part (iv) does not apply, because the only slack
 matrix $E_{11}$ is not positive definite; and its conclusion fails.
 
@@ -3281,7 +3281,7 @@ minimize $t-u_1$ subject to $u_2=1$. This is
 \begin{example}[The maximum cut of a graph and its semidefinite
 relaxation]
 \label{conic:ex:maxcut}
-Let $W=(w_{ij})\in\Sym_n$ be the matrix of the weights of a graph on
+Let $W=[w_{ij}]\in\Sym_n$ be the matrix of the weights of a graph on
 the vertices $1,\dots,n$: $w_{ij}=w_{ji}\ge0$ is the weight of the edge
 between $i$ and $j$ ($0$ if there is none), and $w_{ii}=0$. A
 \emph{cut} is a partition of the vertices into two groups, described by
@@ -3347,8 +3347,8 @@ $\frac14\sum_{i,j}w_{ij}=\frac64=\frac32$. A cut puts one vertex
 against the two others (weight $2$) or all three together (weight $0$);
 so $\operatorname{mc}_\star=2$. For the relaxation, let
 \[
-  X=\tfrac32I-\tfrac12J=\begin{pmatrix}1&-\frac12&-\frac12\\[1pt]
-  -\frac12&1&-\frac12\\[1pt]-\frac12&-\frac12&1\end{pmatrix},
+  X=\tfrac32I-\tfrac12J=\begin{bmatrix}1&-\frac12&-\frac12\\[1pt]
+  -\frac12&1&-\frac12\\[1pt]-\frac12&-\frac12&1\end{bmatrix},
   \qquad y=\bigl(-\tfrac14,-\tfrac14,-\tfrac14\bigr).
 \]
 Since $v\tp Jv=(v_1+v_2+v_3)^2$ and, by the Cauchy--Schwarz inequality,
@@ -3467,11 +3467,11 @@ semidefinite matrices is the following criterion.
 Let $T\in\Sym_k$ be positive definite, $N$ a $k\times l$ real matrix
 and $Z\in\Sym_l$. The matrix $Z-N\tp T^{-1}N\in\Sym_l$ is called the
 \emph{Schur complement} of $T$ in the symmetric matrix
-$\begin{psmallmatrix}T&N\\N\tp&Z\end{psmallmatrix}$. Then
+$\begin{bsmallmatrix}T&N\\N\tp&Z\end{bsmallmatrix}$. Then
 \[
-  \begin{pmatrix}T&N\\N\tp&Z\end{pmatrix}\psd0
+  \begin{bmatrix}T&N\\N\tp&Z\end{bmatrix}\psd0
   \iff Z-N\tp T^{-1}N\psd0 ,\qquad
-  \begin{pmatrix}T&N\\N\tp&Z\end{pmatrix}\succ0
+  \begin{bmatrix}T&N\\N\tp&Z\end{bmatrix}\succ0
   \iff Z-N\tp T^{-1}N\succ0 .
 \]
 \end{proposition}
@@ -3483,7 +3483,7 @@ of the symmetric matrix $T$ is symmetric, so $\Theta$ is symmetric.
 
 \emph{Step 1: an identity.} For $u\in\R^k$ and $v\in\R^l$,
 \[
-  \begin{pmatrix}u\\v\end{pmatrix}\tp Y\begin{pmatrix}u\\v\end{pmatrix}
+  \begin{bmatrix}u\\v\end{bmatrix}\tp Y\begin{bmatrix}u\\v\end{bmatrix}
   =u\tp Tu+2u\tp Nv+v\tp Zv .
 \]
 On the other hand, with $\tilde u=u+T^{-1}Nv$,
@@ -3495,7 +3495,7 @@ On the other hand, with $\tilde u=u+T^{-1}Nv$,
 Subtracting,
 \begin{equation}
 \label{conic:eq:schur}
-  \begin{pmatrix}u\\v\end{pmatrix}\tp Y\begin{pmatrix}u\\v\end{pmatrix}
+  \begin{bmatrix}u\\v\end{bmatrix}\tp Y\begin{bmatrix}u\\v\end{bmatrix}
   =\tilde u\tp T\tilde u+v\tp\Theta v,\qquad\tilde u=u+T^{-1}Nv .
 \end{equation}
 
@@ -3520,7 +3520,7 @@ Boyd--Vandenberghe.
 \begin{example}[Two uses of the Schur complement]
 \label{conic:ex:schur}
 \emph{A $2\times2$ matrix.} For
-$\begin{psmallmatrix}2&1\\1&z\end{psmallmatrix}$: $T=2$, $N=1$, and the
+$\begin{bsmallmatrix}2&1\\1&z\end{bsmallmatrix}$: $T=2$, $N=1$, and the
 Schur complement is $z-1\cdot\frac12\cdot1=z-\frac12$. The matrix is
 positive semidefinite if and only if $z\ge\frac12$. This agrees with
 \cref{sets:ex:psd2}: the trace $2+z$ and the determinant $2z-1$ are
@@ -3531,11 +3531,11 @@ $x\in\R^k$ and $t\in\R$. With $T=I_k$, $N=x$ (a $k\times1$ matrix) and
 $Z=t$, the Schur complement is $t-x\tp x$; so
 \[
   \norm x^2\le t\iff
-  \begin{pmatrix}I_k&x\\x\tp&t\end{pmatrix}\psd0 .
+  \begin{bmatrix}I_k&x\\x\tp&t\end{bmatrix}\psd0 .
 \]
 The left side is quadratic in $x$; the matrix on the right depends on
 $(x,t)$ in an affine way. For $k=1$, $x=2$: the matrix
-$\begin{psmallmatrix}1&2\\2&t\end{psmallmatrix}$ has the determinant
+$\begin{bsmallmatrix}1&2\\2&t\end{bsmallmatrix}$ has the determinant
 $t-4$ and is positive semidefinite exactly when $t\ge4=x^2$.
 \end{example}
 
@@ -3543,7 +3543,7 @@ $t-4$ and is positive semidefinite exactly when $t\ge4=x^2$.
 \pagelabel{conic:pit:schur}
 For $T=0$ the formula $Z-N\tp T^{-1}N$ has no meaning, and no condition
 on $Z$ alone can replace it: the matrix
-$\begin{psmallmatrix}0&1\\1&z\end{psmallmatrix}$ has the determinant
+$\begin{bsmallmatrix}0&1\\1&z\end{bsmallmatrix}$ has the determinant
 $-1$ for every $z$, so it is never positive semidefinite
 (\cref{sets:ex:psd2}), although its block $T=0$ is positive
 semidefinite. When $T$ is positive semidefinite and singular, an
@@ -3593,11 +3593,11 @@ a second-order cone, or linear matrix inequalities.
         $t\in\R$:
         \[
           \norm x\le t\iff
-          \begin{pmatrix}tI_k&x\\x\tp&t\end{pmatrix}\psd0 .
+          \begin{bmatrix}tI_k&x\\x\tp&t\end{bmatrix}\psd0 .
         \]
   \item \emph{Inverse.} For $x,t\in\R$:\quad
         $x>0$ and $\frac1x\le t\iff
-        \begin{psmallmatrix}x&1\\1&t\end{psmallmatrix}\psd0$.
+        \begin{bsmallmatrix}x&1\\1&t\end{bsmallmatrix}\psd0$.
 \end{enumerate}
 \end{proposition}
 
@@ -3658,8 +3658,8 @@ $t-x\tp(tI_k)^{-1}x=t-\frac{\norm x^2}t$; therefore, by
 \cref{conic:prop:schur}, $Y_t\psd0$ if and only if
 $t-\frac{\norm x^2}t\ge0$, that is, $\norm x^2\le t^2$, that is,
 $\norm x\le t$. If $t=0$: $\norm x\le0$ means $x=0$, and then
-$Y_0=0\psd0$; if $x\ne0$, the vector $(x,-1)\in\R^k\times\R$ gives
-$(x,-1)\tp Y_0(x,-1)=2\cdot(-1)\cdot x\tp x=-2\norm x^2<0$, so $Y_0$ is
+$Y_0=0\psd0$; if $x\ne0$, the vector $z=(x,-1)\in\R^k\times\R$ gives
+$z\tp Y_0z=2\cdot(-1)\cdot x\tp x=-2\norm x^2<0$, so $Y_0$ is
 not positive semidefinite. If $t<0$: $\norm x\le t$ is false, and
 $Y_t$ is not positive semidefinite, because the vector
 $v=(0,1)\in\R^k\times\R$ gives $v\tp Y_tv=t<0$.
@@ -3700,10 +3700,10 @@ $\frac12\inner x{Qx}+\inner cx\le t$ &
   second-order cone\\
 $\lambda_{\max}(X)\le t$ & $tI-X\psd0$ & matrix inequality\\
 $\norm x\le t$ &
-  $\begin{psmallmatrix}tI&x\\x\tp&t\end{psmallmatrix}\psd0$ &
+  $\begin{bsmallmatrix}tI&x\\x\tp&t\end{bsmallmatrix}\psd0$ &
   matrix inequality\\[2pt]
 $x>0$,\ \ $\frac1x\le t$ &
-  $\begin{psmallmatrix}x&1\\1&t\end{psmallmatrix}\psd0$ &
+  $\begin{bsmallmatrix}x&1\\1&t\end{bsmallmatrix}\psd0$ &
   matrix inequality\\
 \bottomrule
 \end{tabular}
@@ -3730,7 +3730,7 @@ variables $(x,r,t)\in\R\times\R^N\times\R$
 \emph{With numbers.} For $b=(1,2,6)$: the point $x=2$, $r=(1,0,4)$,
 $t=5$ is feasible, with value $5$. Is this value optimal? The problem
 is also the norm minimization of \cref{conic:ex:norm-min} with
-the norm $\norm\cdot_1$, $M=(1,1,1)\tp$ and the vector $b$, whose dual
+the norm $\norm\cdot_1$, $M=\begin{bsmallmatrix}1\\1\\1\end{bsmallmatrix}$ and the vector $b$, whose dual
 uses the dual norm $\norm\cdot_\infty$
 (\cref{subgradients:ex:dual-norms}): maximize $\inner by$ subject to
 $y_1+y_2+y_3=0$ and $\abs{y_i}\le1$. The point $y=(-1,0,1)$ is feasible
@@ -3864,8 +3864,8 @@ feasible with a smaller value.
 \cref{conic:prop:epigraph}(viii), the constraint
 $\norm{B_ix+d_i}\le\inner{a_i}x+\beta_i$ holds if and only if
 \[
-  Y^{(i)}(x)=\begin{pmatrix}(\inner{a_i}x+\beta_i)I_{k_i}&B_ix+d_i\\
-  (B_ix+d_i)\tp&\inner{a_i}x+\beta_i\end{pmatrix}\psd0 .
+  Y^{(i)}(x)=\begin{bmatrix}(\inner{a_i}x+\beta_i)I_{k_i}&B_ix+d_i\\
+  (B_ix+d_i)\tp&\inner{a_i}x+\beta_i\end{bmatrix}\psd0 .
 \]
 Every entry of $Y^{(i)}(x)$ is an affine function of $x$; so
 $Y^{(i)}(x)=Y^{(i)}_0+\sum_{j=1}^nx_jY^{(i)}_j$ with symmetric
@@ -3895,9 +3895,9 @@ $y=x$, $b=-c$, $C=Y_0$ and $A_j=-Y_j$.
 For example, the constraint $\norm x\le1$ on $\R^2$ is the linear matrix
 inequality
 \[
-  \begin{pmatrix}1&0&x_1\\0&1&x_2\\x_1&x_2&1\end{pmatrix}
-  =I+x_1\begin{pmatrix}0&0&1\\0&0&0\\1&0&0\end{pmatrix}
-  +x_2\begin{pmatrix}0&0&0\\0&0&1\\0&1&0\end{pmatrix}\psd0 .
+  \begin{bmatrix}1&0&x_1\\0&1&x_2\\x_1&x_2&1\end{bmatrix}
+  =I+x_1\begin{bmatrix}0&0&1\\0&0&0\\1&0&0\end{bmatrix}
+  +x_2\begin{bmatrix}0&0&0\\0&0&1\\0&1&0\end{bmatrix}\psd0 .
 \]
 
 \begin{pitfall}[A larger class is not a better formulation]
@@ -4120,7 +4120,7 @@ program: minimize $\frac12\norm{x-a}^2$ subject to $\inner gx\le e$.
         $a=(3,1)$, $g=(1,1)$, $e=2$.
 \end{enumerate}
 \hint{For (i), the data of \cref{conic:def:qp} are $Q=I$, $c=-a$ and one
-inequality, with the row $g$. For (ii), $D$ is a polynomial of degree two
+inequality, with the row $g\tp$. For (ii), $D$ is a polynomial of degree two
 in $\lambda$: compare the point where $D'$ vanishes with $0$.}
 \end{exercise}
 
@@ -4150,8 +4150,8 @@ $w(\lambda,\nu)=c+G\tp\lambda+A\tp\nu$.
 
 \begin{exercise}[A semidefinite program solved by hand]
 \label{conic:exr:sdp-hand}
-Let $n=2$, $q=1$, $C=I$, $A_1=\begin{psmallmatrix}0&1/2\\1/2&0
-\end{psmallmatrix}$ and $b_1=1$.
+Let $n=2$, $q=1$, $C=I$, $A_1=\begin{bsmallmatrix}0&1/2\\1/2&0
+\end{bsmallmatrix}$ and $b_1=1$.
 \begin{enumerate}
   \item Solve the standard form program: minimize $X_{11}+X_{22}$
         subject to $X_{12}=1$, $X\psd0$.
@@ -4171,7 +4171,7 @@ $\alpha+\beta\ge2\sqrt{\alpha\beta}$ for $\alpha,\beta\ge0$.}
 Let $T\in\Sym_k$ be positive definite, $x\in\R^k$, $t\in\R$.
 \begin{enumerate}
   \item Show that $x\tp T^{-1}x\le t$ if and only if
-        $\begin{psmallmatrix}T&x\\x\tp&t\end{psmallmatrix}\psd0$.
+        $\begin{bsmallmatrix}T&x\\x\tp&t\end{bsmallmatrix}\psd0$.
   \item Deduce that the set
         $\{(x,T,t)\in\R^k\times\Sym_k\times\R:T\succ0,\ x\tp
         T^{-1}x\le t\}$ is convex, and that the function
@@ -4179,7 +4179,7 @@ Let $T\in\Sym_k$ be positive definite, $x\in\R^k$, $t\in\R$.
         $\R^k\times\Sym_k^{++}$.
   \item Let $N$ be a $k\times l$ matrix and $t>0$. Show that
         $\norm{Nv}\le t\norm v$ for all $v\in\R^l$ if and only if
-        $\begin{psmallmatrix}tI_k&N\\N\tp&tI_l\end{psmallmatrix}\psd0$.
+        $\begin{bsmallmatrix}tI_k&N\\N\tp&tI_l\end{bsmallmatrix}\psd0$.
 \end{enumerate}
 \hint{For (ii), the matrix of (i) depends on $(x,T,t)$ in a linear way;
 use \cref{sets:prop:operations} and \cref{functions:prop:epigraph}.}

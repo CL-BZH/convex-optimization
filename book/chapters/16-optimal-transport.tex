@@ -117,7 +117,7 @@ Carrying one unit of mass from bakery $i$ to caf\'e $j$ costs
 $C_{ij}$, where
 \begin{equation}
 \label{transport:eq:bakery-cost}
-  C=\begin{pmatrix}2&4&5\\3&1&4\\5&3&2\end{pmatrix}
+  C=\begin{bmatrix}2&4&5\\3&1&4\\5&3&2\end{bmatrix}
 \end{equation}
 (bakery~$1$ is near caf\'e~$1$, bakery~$2$ next to caf\'e~$2$, and
 bakery~$3$ near caf\'e~$3$). A way of supplying the caf\'es is a table
@@ -133,9 +133,9 @@ $P_{ij}=a_ib_j$. In the second, the bakeries are served in order:
 bakery~$1$ supplies caf\'e~$1$ fully, then caf\'e~$2$ with what is
 left, and so on. They are
 \[
-  ab\tp=\begin{pmatrix}0.10&0.20&0.20\\0.06&0.12&0.12\\
-  0.04&0.08&0.08\end{pmatrix},\qquad
-  \begin{pmatrix}0.2&0.3&0\\0&0.1&0.2\\0&0&0.2\end{pmatrix},
+  ab\tp=\begin{bmatrix}0.10&0.20&0.20\\0.06&0.12&0.12\\
+  0.04&0.08&0.08\end{bmatrix},\qquad
+  \begin{bmatrix}0.2&0.3&0\\0&0.1&0.2\\0&0&0.2\end{bmatrix},
 \]
 with costs
 $\inner C{ab\tp}=0.2+0.8+1.0+0.18+0.12+0.48+0.2+0.24+0.16=\trBakIndep$
@@ -277,7 +277,7 @@ the masses written next to them.}
 A transport plan may split the mass of a source between several
 destinations, and sometimes must. With one source and two
 destinations, $a=(1)$ and $b=(0.5,0.5)$, the only matrix with
-$P_{11}+P_{12}=1$, $P_{11}=0.5$, $P_{12}=0.5$ is $P=(0.5\ \ 0.5)$: the
+$P_{11}+P_{12}=1$, $P_{11}=0.5$, $P_{12}=0.5$ is $P=\begin{bmatrix}0.5&0.5\end{bmatrix}$: the
 source sends half of its mass to each destination, and no rule
 ``source $i$ goes to destination $\sigma(i)$'' describes this plan.
 The problem in which each source must go to a single destination
@@ -308,9 +308,9 @@ and in the row $m+j$ (the equation of destination $j$), and $0$
 elsewhere. For two sources and three destinations, with the columns
 in the order $(1,1),(1,2),(1,3),(2,1),(2,2),(2,3)$,
 \[
-  A_{2,3}=\begin{pmatrix}
+  A_{2,3}=\begin{bmatrix}
   1&1&1&0&0&0\\0&0&0&1&1&1\\ \hline
-  1&0&0&1&0&0\\0&1&0&0&1&0\\0&0&1&0&0&1\end{pmatrix}.
+  1&0&0&1&0&0\\0&1&0&0&1&0\\0&0&1&0&0&1\end{bmatrix}.
 \]
 The first two rows give the row sums $P_{11}+P_{12}+P_{13}$ and
 $P_{21}+P_{22}+P_{23}$, the last three the column sums $P_{11}+P_{21}$,
@@ -395,8 +395,8 @@ $(1-t)\inner CP+t\inner C{\tilde P}=\mathrm{OT}(a,b)$; so $\Pi_\star$
 is convex.
 
 \emph{Step 3: the rank is at most $m+n-1$.} Let
-$\rho_1,\dots,\rho_m$ be the first $m$ rows of $A_{m,n}$ and
-$\sigma_1,\dots,\sigma_n$ the last $n$ rows, as vectors of $\R^{mn}$.
+$\rho_1\tp,\dots,\rho_m\tp$ be the first $m$ rows of $A_{m,n}$ and
+$\sigma_1\tp,\dots,\sigma_n\tp$ the last $n$ rows, with $\rho_k,\sigma_l\in\R^{mn}$.
 The coordinate $(i,j)$ of $\rho_k$ is $1$ if $k=i$ and $0$ otherwise;
 the coordinate $(i,j)$ of $\sigma_l$ is $1$ if $l=j$ and $0$
 otherwise. Hence the coordinate $(i,j)$ of
@@ -406,10 +406,9 @@ $\sigma_1+\dots+\sigma_n$:
 \label{transport:eq:relation}
   \rho_1+\dots+\rho_m=\sigma_1+\dots+\sigma_n .
 \end{equation}
-So $\sigma_n$ is a linear combination of the $m+n-1$ other rows, and
-the span of the rows of $A_{m,n}$ is the span of
-$\rho_1,\dots,\rho_m,\sigma_1,\dots,\sigma_{n-1}$, the rows of
-$\bar A_{m,n}$. The rank of a matrix is the dimension of the span of
+So $\sigma_n$ is a linear combination of the $m+n-1$ other vectors: the last
+row of $A_{m,n}$ is a combination of the others, which are the rows of
+$\bar A_{m,n}$, and the rows of the two matrices have the same span. The rank of a matrix is the dimension of the span of
 its rows (\linalg{Theorem~3.34}); so
 $\rank A_{m,n}=\rank\bar A_{m,n}\le m+n-1$.
 
@@ -417,7 +416,7 @@ $\rank A_{m,n}=\rank\bar A_{m,n}\le m+n-1$.
 Let $s_1,\dots,s_m$ and $t_1,\dots,t_{n-1}$ be real numbers with
 $\sum_{k=1}^ms_k\rho_k+\sum_{l=1}^{n-1}t_l\sigma_l=0$. The coordinate
 $(i,n)$ of this vector is $s_i$, because $\rho_i$ is the only one of
-these rows with a non-zero coordinate $(i,n)$ (the row $\sigma_n$ is
+these vectors with a non-zero coordinate $(i,n)$ (the vector $\sigma_n$ is
 absent). So $s_i=0$ for every $i$. The coordinate $(1,j)$, for
 $j\le n-1$, is then $s_1+t_j=t_j$; so $t_j=0$ for every $j\le n-1$.
 The $m+n-1$ rows are linearly independent, and
@@ -462,7 +461,7 @@ by \cref{linear:thm:vertices}(iii) the smallest of these costs is
 $\mathrm{OT}(a,b)$. It is attained by one of them only,
 \begin{equation}
 \label{transport:eq:bakery-plan}
-  P_\star=\begin{pmatrix}0.2&0.1&0.2\\0&0.3&0\\0&0&0.2\end{pmatrix},
+  P_\star=\begin{bmatrix}0.2&0.1&0.2\\0&0.3&0\\0&0&0.2\end{bmatrix},
   \qquad
   \inner C{P_\star}=2(0.2)+4(0.1)+5(0.2)+1(0.3)+2(0.2)=2.5 ,
 \end{equation}
@@ -505,18 +504,18 @@ $P_{11}+P_{12}=0.6$, $P_{11}+P_{21}=0.5$, $P_{21}+P_{22}=0.4$ give
 $P_{12}=0.6-t$, $P_{21}=0.5-t$ and $P_{22}=0.4-(0.5-t)=t-0.1$, that is,
 \begin{equation}
 \label{transport:eq:segment}
-  P(t)=\begin{pmatrix}t&0.6-t\\0.5-t&t-0.1\end{pmatrix},
+  P(t)=\begin{bmatrix}t&0.6-t\\0.5-t&t-0.1\end{bmatrix},
 \end{equation}
 and the four entries are non-negative exactly when $0.1\le t\le0.5$.
 So $\Pi(a,b)=\{P(t):0.1\le t\le0.5\}$ is a segment. Its two ends
 \[
-  P(0.1)=\begin{pmatrix}0.1&0.5\\0.4&0\end{pmatrix},\qquad
-  P(0.5)=\begin{pmatrix}0.5&0.1\\0&0.4\end{pmatrix}
+  P(0.1)=\begin{bmatrix}0.1&0.5\\0.4&0\end{bmatrix},\qquad
+  P(0.5)=\begin{bmatrix}0.5&0.1\\0&0.4\end{bmatrix}
 \]
 are its extreme points, and each has $3=m+n-1$ positive entries, as
 \cref{transport:prop:lp}(iv) announces; the independent plan, with
 $P_{11}=a_1b_1=0.3$, is $ab\tp=P(\trSegIndep)$. For the cost matrix
-$C=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ (staying in place is free,
+$C=\begin{bmatrix}0&1\\1&0\end{bmatrix}$ (staying in place is free,
 changing place costs $1$),
 \[
   \inner C{P(t)}=(0.6-t)+(0.5-t)=1.1-2t ,
@@ -723,8 +722,8 @@ $\nu$ in \cref{ch:linear}) and reads
   \text{maximize}\quad-\inner{(a,b)}w\qquad\text{subject to}\quad
   A_{m,n}\tp w+\operatorname{vec}(C)\ge0 .
 \]
-The coordinate $(i,j)$ of $A_{m,n}\tp w$ is the inner product of $w$
-with the column $(i,j)$ of $A_{m,n}$, which has a $1$ in the rows $i$
+The coordinate $(i,j)$ of $A_{m,n}\tp w$ is the product of the transposed column $(i,j)$ of $A_{m,n}$ and of $w$; this
+column has a $1$ in the rows $i$
 and $m+j$ and $0$ elsewhere: it is $w_i+w_{m+j}$. Put
 $\alpha_i=-w_i$ and $\beta_j=-w_{m+j}$. The constraint becomes
 $-\alpha_i-\beta_j+C_{ij}\ge0$ for all $i,j$, and the objective
@@ -937,8 +936,8 @@ $\trBakSensFar$.
 In \cref{transport:ex:bakery-dual} the five equations determine the
 prices once $\alpha_1$ is chosen. This can fail when an optimal plan
 uses fewer than $m+n-1$ routes. Let $a=b=(0.5,0.5)$ and
-$C=\begin{pmatrix}0&1\\1&0\end{pmatrix}$. The plan
-$P=\begin{pmatrix}0.5&0\\0&0.5\end{pmatrix}$ has cost $0$, and no plan
+$C=\begin{bmatrix}0&1\\1&0\end{bmatrix}$. The plan
+$P=\begin{bmatrix}0.5&0\\0&0.5\end{bmatrix}$ has cost $0$, and no plan
 has a negative cost, so $P$ is optimal; it uses $2<3$ routes. For
 every $s\in[-1,1]$ the prices $\alpha=(0,s)$, $\beta=(0,-s)$ are
 feasible ($\alpha_1+\beta_2=-s\le1$, $\alpha_2+\beta_1=s\le1$, and
@@ -1079,7 +1078,7 @@ weights $(\frac12,0,\frac12,0)$ and $(0,\frac12,0,\frac12)$.
 On the line ($r=1$), let $\mu=\frac12\delta_0+\frac12\delta_2$ and
 $\nu=\frac12\delta_1+\frac12\delta_5$. As in
 \cref{transport:ex:segment}, the plans form a segment:
-$P(t)=\begin{pmatrix}t&0.5-t\\0.5-t&t\end{pmatrix}$ with
+$P(t)=\begin{bmatrix}t&0.5-t\\0.5-t&t\end{bmatrix}$ with
 $0\le t\le0.5$. The cost is an affine function of $t$, so its minimum
 over the segment is attained at an end. The end $t=0.5$ sends $0$ to
 $1$ and $2$ to $5$; the end $t=0$ sends $0$ to $5$ and $2$ to $1$
@@ -1383,7 +1382,7 @@ productions $a=(0.6,0.4)$, and two caf\'es at $y_1<y_2$, with the needs
 $b=(0.5,0.5)$. Serve in order: caf\'e~$1$ takes its $0.5$ from
 bakery~$1$; caf\'e~$2$ takes the $0.1$ that is left there, then the $0.4$
 of bakery~$2$. This is the plan
-$\begin{pmatrix}0.5&0.1\\0&0.4\end{pmatrix}$, the plan $P(0.5)$ of
+$\begin{bmatrix}0.5&0.1\\0&0.4\end{bmatrix}$, the plan $P(0.5)$ of
 \cref{transport:ex:segment}. To read the three masses on one drawing, lay
 the productions side by side on the interval $[0,1]$, and the needs below
 them (\cref{transport:fig:filling}).
@@ -1664,8 +1663,8 @@ $P^{\mathrm{mon}}_{12}=\min(0.5,0.6)-\max(0,0.2)=0.3$ and
 $P^{\mathrm{mon}}_{13}=(\min(0.5,1)-\max(0,0.6))_+=(-0.1)_+=0$, and
 in all
 \[
-  P^{\mathrm{mon}}=\begin{pmatrix}0.2&0.3&0\\0&0.1&0.2\\0&0&0.2
-  \end{pmatrix},
+  P^{\mathrm{mon}}=\begin{bmatrix}0.2&0.3&0\\0&0.1&0.2\\0&0&0.2
+  \end{bmatrix},
 \]
 whose cost is
 \[
@@ -1811,7 +1810,7 @@ The sorted samples $0,1,1$ and $1,2,4$ give the pairs $(0,1)$, $(1,2)$,
 $(1,4)$; so $W_1(\mu,\nu)=\frac13(1+1+3)=\frac53$. Here
 $\mu=\frac13\delta_0+\frac23\delta_1$ has two points only, and the
 monotone plan is
-$\begin{pmatrix}\frac13&0&0\\0&\frac13&\frac13\end{pmatrix}$: the mass
+$\begin{bmatrix}\frac13&0&0\\0&\frac13&\frac13\end{bmatrix}$: the mass
 $\frac23$ at the point $1$ is split.
 \end{example}
 
@@ -2245,7 +2244,7 @@ entropy $-H$ on the simplex.
 \label{transport:ex:kl}
 For $a=b=(\frac12,\frac12)$, the independent plan has all its entries
 equal to $\frac14$, and $H(a)=H(b)=\log2$. The plan
-$P=\frac12I=\begin{pmatrix}0.5&0\\0&0.5\end{pmatrix}$ has
+$P=\frac12I=\begin{bmatrix}0.5&0\\0&0.5\end{bmatrix}$ has
 \[
   \KL P{ab\tp}=2\cdot\tfrac12\log\frac{1/2}{1/4}=\log2\approx0.6931 ,
 \]
@@ -2332,11 +2331,11 @@ $\diag(u)K\diag(v)$ is $P^{\alpha,\beta}$ for the prices
 \label{transport:ex:gibbs}
 For the cost matrix \eqref{transport:eq:bakery-cost} and $\eps=1$,
 \[
-  K=\begin{pmatrix}e^{-2}&e^{-4}&e^{-5}\\e^{-3}&e^{-1}&e^{-4}\\
-  e^{-5}&e^{-3}&e^{-2}\end{pmatrix}\approx
-  \begin{pmatrix}\trExpMtwo&\trExpMfour&\trExpMfive\\
+  K=\begin{bmatrix}e^{-2}&e^{-4}&e^{-5}\\e^{-3}&e^{-1}&e^{-4}\\
+  e^{-5}&e^{-3}&e^{-2}\end{bmatrix}\approx
+  \begin{bmatrix}\trExpMtwo&\trExpMfour&\trExpMfive\\
   \trExpMthree&\trSymK&\trExpMfour\\
-  \trExpMfive&\trExpMthree&\trExpMtwo\end{pmatrix} :
+  \trExpMfive&\trExpMthree&\trExpMtwo\end{bmatrix} :
 \]
 the cheap routes have the large entries. A route that costs $1$ more
 has its entry divided by $e^{1/\eps}$, that is, by $e\approx2.72$ for
@@ -2618,12 +2617,12 @@ $t=e^{s/\eps}>0$.
 \begin{example}[The entropic problem solved by hand]
 \label{transport:ex:entropic-hand}
 Let $a=b=(\frac12,\frac12)$ and
-$C=\begin{pmatrix}0&1\\1&0\end{pmatrix}$, so that
-$K=\begin{pmatrix}1&e^{-1/\eps}\\e^{-1/\eps}&1\end{pmatrix}$. By the
+$C=\begin{bmatrix}0&1\\1&0\end{bmatrix}$, so that
+$K=\begin{bmatrix}1&e^{-1/\eps}\\e^{-1/\eps}&1\end{bmatrix}$. By the
 symmetry of the data we try $u=v=(u_0,u_0)$ with $u_0>0$:
 \[
   \diag(u)K\diag(v)=u_0^2
-  \begin{pmatrix}1&e^{-1/\eps}\\e^{-1/\eps}&1\end{pmatrix},
+  \begin{bmatrix}1&e^{-1/\eps}\\e^{-1/\eps}&1\end{bmatrix},
 \]
 whose rows and columns all sum to $u_0^2(1+e^{-1/\eps})$. This is
 $\frac12$ for $u_0^2=\frac1{2(1+e^{-1/\eps})}$; the matrix is then a
@@ -2631,7 +2630,7 @@ plan of $\Pi(a,b)$. Therefore, by
 \cref{transport:thm:entropic}(iii),
 \[
   P_\eps=\frac1{2(1+e^{-1/\eps})}
-  \begin{pmatrix}1&e^{-1/\eps}\\e^{-1/\eps}&1\end{pmatrix},
+  \begin{bmatrix}1&e^{-1/\eps}\\e^{-1/\eps}&1\end{bmatrix},
   \qquad\inner C{P_\eps}=\frac{e^{-1/\eps}}{1+e^{-1/\eps}} .
 \]
 For $\eps=1$ the diagonal entries are $\trSymDiagOne$, the others
@@ -3047,7 +3046,7 @@ $m+n-1$, because $mn-(m+n-1)=(m-1)(n-1)\ge1$; so the limit is not one of
 the sparse plans of \cref{transport:prop:lp}(iv), and not an extreme
 point of $\Pi(a,b)$. For two sources and two destinations with
 $\phi=(1,2)$ and $\theta=(0,3)$ the cost matrix is
-$\begin{pmatrix}1&4\\2&5\end{pmatrix}$, and
+$\begin{bmatrix}1&4\\2&5\end{bmatrix}$, and
 $C_{11}+C_{22}-C_{12}-C_{21}=1+5-4-2=0$: the cost is constant on the
 segment of plans.
 \end{example}
@@ -3129,8 +3128,8 @@ $P^{(k)}=P_\eps$ by \cref{transport:thm:entropic}(iii).
 \begin{example}[Two iterations by hand]
 \label{transport:ex:sinkhorn-hand}
 Take the data of \cref{transport:ex:segment}: $a=(0.6,0.4)$,
-$b=(0.5,0.5)$, $C=\begin{pmatrix}0&1\\1&0\end{pmatrix}$, with
-$\eps=1$, so that $K=\begin{pmatrix}1&e^{-1}\\e^{-1}&1\end{pmatrix}$
+$b=(0.5,0.5)$, $C=\begin{bmatrix}0&1\\1&0\end{bmatrix}$, with
+$\eps=1$, so that $K=\begin{bmatrix}1&e^{-1}\\e^{-1}&1\end{bmatrix}$
 with $e^{-1}\approx\trSymK$. From $v^{(0)}=(1,1)$:
 \begin{align*}
   Kv^{(0)}&\approx(\trHandKv,\ \trHandKv),&
@@ -3145,13 +3144,13 @@ tables, the first half of the iteration multiplies the rows of $K$ by
 $u^{(1)}_1$ and $u^{(1)}_2$, and the second half multiplies the columns
 of the result by $v^{(1)}_1$ and $v^{(1)}_2$:
 \[
-  \begin{pmatrix}1&\trSymK\\\trSymK&1\end{pmatrix}
+  \begin{bmatrix}1&\trSymK\\\trSymK&1\end{bmatrix}
   \ \xrightarrow{\text{ rows }}\
-  \begin{pmatrix}\trHandHoneone&\trHandHonetwo\\
-  \trHandHtwoone&\trHandHtwotwo\end{pmatrix}
+  \begin{bmatrix}\trHandHoneone&\trHandHonetwo\\
+  \trHandHtwoone&\trHandHtwotwo\end{bmatrix}
   \ \xrightarrow{\text{ columns }}\
-  \begin{pmatrix}\trHandPoneone&\trHandPonetwo\\
-  \trHandPtwoone&\trHandPtwotwo\end{pmatrix}=P^{(1)} .
+  \begin{bmatrix}\trHandPoneone&\trHandPonetwo\\
+  \trHandPtwoone&\trHandPtwotwo\end{bmatrix}=P^{(1)} .
 \]
 The second table has the row sums $(0.6,0.4)=a$, but its column sums are
 $(\trHandKTuA,\trHandKTuB)$; the third one has the column sums
@@ -3489,7 +3488,7 @@ $\tau(K\tp)=\tau(K)$.
 
 \begin{example}[The contraction on a $2\times2$ matrix]
 \label{transport:ex:birkhoff}
-Let $K=\begin{pmatrix}2&1\\1&3\end{pmatrix}$. The quotients of
+Let $K=\begin{bmatrix}2&1\\1&3\end{bmatrix}$. The quotients of
 \eqref{transport:eq:gamma} with $i\ne j$ and $s\ne t$ are
 $\frac{K_{11}K_{22}}{K_{21}K_{12}}=6$ and its inverse $\frac16$, and
 the others are $1$; so $\gamma(K)=6$ and
@@ -3500,7 +3499,7 @@ $d_H(Kx,Ky)=\log\frac{13/5}{6/5}=\log\frac{13}6\approx\trBirkExDK$.
 \Cref{transport:lem:hilbert}(iii) promises at most
 $\tau(K)\,d_H(x,y)\approx\trBirkExBound$. In
 \cref{transport:fig:hilbert} (left), the images $Kx$ and $Ky$ lie in
-the cone spanned by the two columns $(2,1)$ and $(1,3)$ of $K$, which
+the cone generated by $(2,1)$ and $(1,3)$, whose columns form $K$. This cone
 is narrower than the quarter plane: this is why $K$ brings directions
 closer. The distance between the two columns is
 $\log\frac{2/1}{1/3}=\log6=\log\gamma(K)$.
@@ -3560,8 +3559,7 @@ The two values of $\Psi$ are the quotients $\frac{(Kx)_i}{(Ky)_i}$, as
 \end{axis}
 \end{tikzpicture}
 \caption{Left: \cref{transport:ex:birkhoff}. The matrix $K$ sends the
-quarter plane into the blue cone spanned by its columns $(2,1)$ and
-$(1,3)$; the black points $x$, $y$ go to the red points $Kx$, $Ky$,
+quarter plane into the blue cone generated by $(2,1)$ and $(1,3)$, whose columns form $K$; the black points $x$, $y$ go to the red points $Kx$, $Ky$,
 whose half-lines (dashed red) are closer to each other than those of
 $x$ and $y$ (thin grey; the half-line of $y$ is the lower edge of the
 cone). Right: the test of \cref{transport:ex:birkhoff-test}. For each
@@ -3610,7 +3608,7 @@ $d_H(Ix,Iy)=d_H(x,y)$: no factor smaller than $1$ works. (For $I$
 the quotient $\frac{K_{11}K_{22}}{K_{21}K_{12}}$ has a zero
 denominator: $\gamma$ is not defined.) A matrix with a zero entry can
 even send a positive vector to a vector for which $d_H$ is not
-defined: $\begin{pmatrix}1&0\\0&0\end{pmatrix}$ sends $(1,1)$ to
+defined: $\begin{bmatrix}1&0\\0&0\end{bmatrix}$ sends $(1,1)$ to
 $(1,0)$.
 \end{example}
 
@@ -3987,16 +3985,16 @@ Finally $\abs{\inner C{P^{\mathrm{rd}}-P}}\le\sum_{i,j}\abs{C_{ij}}\,
 \begin{example}[A rounding by hand]
 \label{transport:ex:rounding-hand}
 Let $a=(0.6,0.4)$, $b=(0.5,0.5)$ and
-$P=\begin{pmatrix}0.4&0.1\\0.1&0.4\end{pmatrix}$, with the right column
+$P=\begin{bmatrix}0.4&0.1\\0.1&0.4\end{bmatrix}$, with the right column
 sums but the row sums $\rho=(0.5,0.5)$. The first row is too light and
 the second one too heavy: $t=(1,0.8)$, and
 \[
-  \check P=\begin{pmatrix}0.4&0.1\\0.08&0.32\end{pmatrix},\quad\
+  \check P=\begin{bmatrix}0.4&0.1\\0.08&0.32\end{bmatrix},\quad\
   e=(0.1,0),\quad\ f=(0.02,0.08),\quad\ s=0.1,\quad\
-  \tfrac1sef\tp=\begin{pmatrix}0.02&0.08\\0&0\end{pmatrix} .
+  \tfrac1sef\tp=\begin{bmatrix}0.02&0.08\\0&0\end{bmatrix} .
 \]
 The sum is $P^{\mathrm{rd}}
-=\begin{pmatrix}0.42&0.18\\0.08&0.32\end{pmatrix}$, a plan. The entries
+=\begin{bmatrix}0.42&0.18\\0.08&0.32\end{bmatrix}$, a plan. The entries
 have moved by $0.02+0.08+0.02+0.08=0.2$ in all, and
 $\sum_i\abs{\rho_i-a_i}=0.1+0.1=0.2$: the first bound is an equality here.
 \end{example}
@@ -4408,7 +4406,7 @@ are already exact.
 \begin{exercise}[A problem with two sources and three destinations]
 \label{transport:exr:two-three}
 Let $a=(0.4,0.6)$, $b=(0.3,0.3,0.4)$ and
-$C=\begin{pmatrix}1&2&4\\3&1&2\end{pmatrix}$.
+$C=\begin{bmatrix}1&2&4\\3&1&2\end{bmatrix}$.
 \begin{enumerate}
   \item Compute the cost of the independent plan and the cost of the
         monotone plan of \eqref{transport:eq:monotone}.
@@ -4580,7 +4578,7 @@ only, and of $e^{-\theta_j/\eps}$, which depends on $j$ only.}
 \begin{exercise}[The contraction constant cannot be improved]
 \label{transport:exr:sharp}
 Let $0<c<1$ and
-$K=\begin{pmatrix}1&c\\c&1\end{pmatrix}$.
+$K=\begin{bmatrix}1&c\\c&1\end{bmatrix}$.
 \begin{enumerate}
   \item Show that $\gamma(K)=c^{-2}$ and
         $\tau(K)=\frac{1-c}{1+c}$.

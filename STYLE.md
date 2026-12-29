@@ -186,4 +186,8 @@ left margin and the right one to the right margin
 - Nothing is copied from the textbooks: statements, proofs and exercises
   are written in our own words, and a textbook is cited where it is
   followed.
+- A tuple (vector or point given by numbers) has round brackets and
+  commas; a matrix, rows included, has square brackets (`bmatrix`) and no
+  commas. A vector has a column, it is not one: no transposed tuple, a
+  column of numbers only in a product of matrices, rows written `a_i\tp`.
 - LaTeX sources are wrapped at 80 columns.

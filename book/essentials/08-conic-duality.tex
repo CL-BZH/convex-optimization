@@ -85,7 +85,7 @@ $2y-y^2$; $x=y=1$, $f'(1)=1=y$ and $h'(1)=-1=-y$, both values $1$
 
 \bookroom{2\baselineskip}
 \begin{essthm}[2]{Dual of a regularized risk}{conic:prop:erm}
-Let $a_1,\dots,a_N\in\R^n$ be the rows of $M$,
+Let $a_1,\dots,a_N\in\R^n$, $M$ the matrix with the rows $a_i\tp$,
 $\ell_1,\dots,\ell_N\colon\R\to\R$
 convex losses, $R\colon\R^n\to\Rx$ proper and convex, $\lambda>0$. The dual of
 ``minimize $\sum_i\ell_i(\inner{a_i}x)+\lambda R(x)$ over $x\in\R^n$'' is
@@ -100,7 +100,7 @@ $\frac{M\tp y}\lambda\in\subd R(x)$ and $-y_i\in\subd\ell_i(\inner{a_i}x)$.
 \innumbers{ridge regression, $\ell_i(z)=\frac12(z-b_i)^2$ and
 $R=\frac12\norm\cdot^2$: $x=\frac1\lambda M\tp y$ and $y=b-Mx$, the residuals.
 For
-$M=(1,2)\tp$, $b=(1,3)$, $\lambda=1$: $x=\frac76$, $y=(-\frac16,\frac23)$, both
+$M=\begin{bsmallmatrix}1\\2\end{bsmallmatrix}$, $b=(1,3)$, $\lambda=1$: $x=\frac76$, $y=(-\frac16,\frac23)$, both
 values
 $\frac{11}{12}$ (\bk{conic:ex:ridge}). Lasso (same losses, $R=\norm\cdot_1$):
 the dual solution is the
@@ -114,7 +114,7 @@ $m\times n$ matrix and $b\in\R^m$. Then
 \[
   \min_{x\in\R^n}\norm{Mx-b}=\max\{\inner by:M\tp y=0,\ \dnorm y\le1\}.
 \]
-\innumbers{Euclidean norm, $M=(2,1)\tp$, $b=(1,3)$: $x=1$,
+\innumbers{Euclidean norm, $M=\begin{bsmallmatrix}2\\1\end{bsmallmatrix}$, $b=(1,3)$: $x=1$,
 $y=\frac1{\sqrt5}(-1,2)$,
 the unit normal to the line on the side of $b$; both values $\sqrt5$
 (\bk{conic:ex:norm-plane}).}
@@ -181,7 +181,7 @@ side}{conic:prop:conic-lagrangian}
 All problems are minimizations, with values $p_\star$ (primal) and $d_\star$
 (dual), and
 $d_\star\le p_\star$ always. The linear program has at least one
-constraint, $g_i$ are the rows of $G$, $f_0$ is proper and convex
+constraint, $g_i\tp$ are the rows of $G$, $f_0$ is proper and convex
 with values in $\Rx$, the $f_i$ are convex with real values, $K$ is a non-empty
 closed
 convex cone and $\dcone K$ its dual cone.
@@ -286,7 +286,7 @@ $S\in\Sym_n^+$.
         $X_{12}^2\le X_{11}X_{22}=0$, $X_{33}=1$: $p_\star=1$. The dual is to
         maximize
         $y_2$ subject to
-        $\begin{psmallmatrix}0&-y_2&0\\-y_2&-y_1&0\\0&0&1-y_2\end{psmallmatrix}\psd0$,
+        $\begin{bsmallmatrix}0&-y_2&0\\-y_2&-y_1&0\\0&0&1-y_2\end{bsmallmatrix}\psd0$,
         which forces $y_2=0$: $d_\star=0$. Both are attained, and neither
         program is strictly feasible. With $X_{22}=\eps>0$ in place of
         $X_{22}=0$ the value drops to $0$, at the price of
@@ -294,7 +294,7 @@ $S\in\Sym_n^+$.
   \item \emph{Value not attained} (Example~\bk{conic:ex:unattained} of the
         book).
         Minimize $X_{11}$ over $X\in\Sym_2^+$ with $X_{12}=1$. The matrices
-        $\begin{psmallmatrix}\eps&1\\1&1/\eps\end{psmallmatrix}$ give
+        $\begin{bsmallmatrix}\eps&1\\1&1/\eps\end{bsmallmatrix}$ give
         $p_\star=0$, but
         $X_{11}X_{22}\ge1$ excludes $X_{11}=0$. The dual has the solution $y=0$
         and
@@ -318,7 +318,7 @@ be closed (Example~\bk{conic:ex:gap-origin} of the book).
 Minimize $\frac12\inner x{Qx}+\inner cx$ subject to $Gx\le e$, $Ax=b$
 (\bk{conic:def:qp}), with $Q$
 symmetric
-positive definite and $g_i$ the rows of $G$. With $w=c+G\tp\lambda+A\tp\nu$, the
+positive definite and $g_i\tp$ the rows of $G$. With $w=c+G\tp\lambda+A\tp\nu$, the
 Lagrangian is minimized at $x=-Q^{-1}w$, and the dual is
 \[
   \text{maximize}\quad-\tfrac12\inner w{Q^{-1}w}-\inner e\lambda-\inner b\nu
@@ -331,7 +331,7 @@ $\lambda_i(\inner{g_i}\xs-e_i)=0$. For $Q$ only positive semidefinite, a
 feasible point
 still gives $d_\star=p_\star$ and a dual solution if $p_\star$ is finite
 (\bk{conic:rem:qp-semidefinite}), but not uniqueness, nor the formula.
-\innumbers{$Q=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, $c=(-8,-4)$,
+\innumbers{$Q=\begin{bsmallmatrix}2&1\\1&2\end{bsmallmatrix}$, $c=(-8,-4)$,
 $x_1+x_2\le2$, $x\ge0$: at $(2,0)$ the gradient is $(-4,-2)=-4(1,1)-2(0,-1)$, so
 $\lambda=(4,2,0)\ge0$ for the constraints $x_1+x_2\le2$, $-x_2\le0$, $-x_1\le0$,
 and $(2,0)$ is the solution; both values are $-12$
@@ -382,10 +382,10 @@ $d_\star=p_\star$, and a solution
 $y$ if this value is finite; a feasible $y$ with $S$ positive definite gives
 $d_\star=p_\star$, and a solution $X$ if this value is finite.
 \innumbers{maximize $3y_1+4y_2$ subject to
-$\begin{psmallmatrix}1+y_1&y_2\\y_2&1-y_1\end{psmallmatrix}\psd0$, the unit
+$\begin{bsmallmatrix}1+y_1&y_2\\y_2&1-y_1\end{bsmallmatrix}\psd0$, the unit
 disc:
 $y=(0.6,0.8)$, value $5$, and
-$X=\begin{psmallmatrix}1&-2\\-2&4\end{psmallmatrix}$ has $XS=0$
+$X=\begin{bsmallmatrix}1&-2\\-2&4\end{bsmallmatrix}$ has $XS=0$
 (\bk{conic:ex:sdp-disc}).}
 \end{essthm}
 
@@ -401,14 +401,14 @@ at
 $X=u_1u_1\tp$. Maximizing $u\tp\Sigma u$ on the sphere, which is not convex, has
 become a
 linear problem on a convex set, with the same value.
-\innumbers{for $\Sigma=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$,
+\innumbers{for $\Sigma=\begin{bsmallmatrix}2&1\\1&2\end{bsmallmatrix}$,
 $\lambda_1=3$ and
-$X=\frac12\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$.}
+$X=\frac12\begin{bsmallmatrix}1&1\\1&1\end{bsmallmatrix}$.}
 \end{essex}
 
 \begin{essex}[1]{The maximum cut of a graph}{conic:ex:maxcut}
 Let $w_{ij}=w_{ji}\ge0$ be the weights of the edges of a graph with $n$
-vertices, $w_{ii}=0$ and $W=(w_{ij})$. A cut splits the vertices into two
+vertices, $w_{ii}=0$ and $W=[w_{ij}]$. A cut splits the vertices into two
 groups, $x_i=1$ and $x_i=-1$; its weight is the sum of the weights of the edges
 between the groups. The largest weight $\operatorname{mc}_\star$ is the maximum
 of
@@ -433,14 +433,14 @@ relaxation gives $\frac94$ (\bk{conic:ex:triangle}).}
 Let $T\in\Sym_k$ be positive definite, $N$ a $k\times l$ matrix and
 $Z\in\Sym_l$. Then
 \[
-  \begin{pmatrix}T&N\\N\tp&Z\end{pmatrix}\psd0\iff Z-N\tp T^{-1}N\psd0 ,
+  \begin{bmatrix}T&N\\N\tp&Z\end{bmatrix}\psd0\iff Z-N\tp T^{-1}N\psd0 ,
 \]
 and the same with ``positive definite'' on both sides. In particular
 $x\tp T^{-1}x\le t$ is a linear matrix inequality in $(x,T,t)$
 (\exr{conic:exr:schur-apps}), and $\norm x^2\le t$ is
-$\begin{psmallmatrix}I&x\\x\tp&t\end{psmallmatrix}\psd0$ (\bk{conic:ex:schur}).
+$\begin{bsmallmatrix}I&x\\x\tp&t\end{bsmallmatrix}\psd0$ (\bk{conic:ex:schur}).
 The block
-$T$ must be positive definite: $\begin{psmallmatrix}0&1\\1&z\end{psmallmatrix}$
+$T$ must be positive definite: $\begin{bsmallmatrix}0&1\\1&z\end{bsmallmatrix}$
 is
 positive semidefinite for no $z$ (p.~\pageref*{book-conic:pit:schur} of the
 book).
@@ -477,7 +477,7 @@ $\frac12\inner x{Qx}+\inner cx\le t$ & $\norm{(2Rx,1-\tau)}_2\le1+\tau$,
   $\ \tau=2(t-\inner cx)$, $R\tp R=Q$ & second-order cone\\
 $\lambda_{\max}(X)\le t$, $\ X\in\Sym_n$ & $tI-X\psd0$ & matrix inequality\\
 $x>0$, $\frac1x\le t$ $\quad(k=1)$ &
-  $\begin{psmallmatrix}x&1\\1&t\end{psmallmatrix}\psd0$ & matrix inequality\\
+  $\begin{bsmallmatrix}x&1\\1&t\end{bsmallmatrix}\psd0$ & matrix inequality\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -502,7 +502,7 @@ corresponding solutions (\bk{conic:prop:representation}):
 \]
 A quadratic program with $Q=R\tp R$ becomes ``minimize $t+\inner cx$ subject to
 $\norm{(2Rx,1-2t)}\le1+2t$'' with the same linear constraints; the constraint
-$\norm x\le t$ is $\begin{psmallmatrix}tI&x\\x\tp&t\end{psmallmatrix}\psd0$. The
+$\norm x\le t$ is $\begin{bsmallmatrix}tI&x\\x\tp&t\end{bsmallmatrix}\psd0$. The
 larger
 class is not a better formulation: a cone of dimension $k+1$ becomes a symmetric
 matrix with
@@ -561,12 +561,12 @@ gap, while a feasible semidefinite program can have one
   \item \exr{conic:exr:sdp-hand}: a semidefinite program by hand, and the role
         of strict
         feasibility; value $2$,
-        $X=\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$, $y=2$
+        $X=\begin{bsmallmatrix}1&1\\1&1\end{bsmallmatrix}$, $y=2$
         (\stars{2}).
   \item \exr{conic:exr:schur-apps}: three uses of the Schur complement; for
         $t>0$,
         $\norm{Nv}\le t\norm v$ for all $v$ if and only if
-        $\begin{psmallmatrix}tI&N\\N\tp&tI\end{psmallmatrix}\psd0$
+        $\begin{bsmallmatrix}tI&N\\N\tp&tI\end{bsmallmatrix}\psd0$
         (\stars{2}).
   \item \exr{conic:exr:soc-slack}: slackness in the second-order cone: if
         $x=(u,t)$ and $s=(v,\tau)$ are in $\mathcal Q_{k+1}$ and

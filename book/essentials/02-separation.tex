@@ -175,7 +175,7 @@ $135^\circ$.}
 \esssection{Farkas' lemma}
 
 \begin{essthm}[3]{Farkas' lemma, three forms}{separation:thm:farkas}
-Let $A$ be a $p\times n$ matrix with rows $a_1,\dots,a_p$, $b\in\R^p$ and
+Let $A$ be a $p\times n$ matrix with the rows $a_1\tp,\dots,a_p\tp$, $b\in\R^p$ and
 $c\in\R^n$.
 \begin{tight}
   \item Exactly one of the following holds: there is $x\ge0$ with $Ax=b$; or
@@ -189,8 +189,8 @@ $c\in\R^n$.
 \end{tight}
 \inwords{either a linear system has a solution, or a vector $y$ proves that
 there is none; and every inequality $\inner cx\le0$ that follows from a system
-$Ax\le0$ is a non-negative combination of the rows.}
-\innumbers{for $A=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$ and
+$Ax\le0$ is a non-negative combination of the inequalities $\inner{a_i}x\le0$.}
+\innumbers{for $A=\begin{bsmallmatrix}1&1\\0&1\end{bsmallmatrix}$ and
 $b=(1,2)$, the only solution of $Ax=b$ is $(-1,2)\not\ge0$; the certificate
 $y=(1,-1)$ has $A\tp y=(1,0)\ge0$ and $\inner by=-1<0$
 (\bk{separation:ex:farkas}).}
@@ -260,9 +260,9 @@ two points of $\conv(\ext C)$.
 A polyhedron is a set $P=\{x\in\R^n:\inner{a_i}x\le b_i,\ i=1,\dots,p\}$; the
 active set at $x\in P$ is $I(x)=\{i:\inner{a_i}x=b_i\}$
 (\bk{separation:def:polyhedron}). A point $x\in P$ is extreme if and only if
-$n$ of the active rows $a_i$, $i\in I(x)$, are linearly independent. So $P$ has
+$n$ of the active vectors $a_i$, $i\in I(x)$, are linearly independent. So $P$ has
 at most $\binom pn$ extreme points. A non-empty $P$ has an extreme point if and
-only if $P$ contains no line, if and only if the rows $a_1,\dots,a_p$ span
+only if $P$ contains no line, if and only if the vectors $a_1,\dots,a_p$ span
 $\R^n$ (\exr{separation:exr:no-line}). Standard form: a point $x$ of
 $\{x\in\R^n:Mx=h,\ x\ge0\}$, with $M$ a $q\times n$ matrix, is extreme if and
 only if the columns $m_j$ of $M$ with $x_j>0$ are linearly independent; an
@@ -276,10 +276,10 @@ $I(\bar x)=\{i:\inner{a_i}{\bar x}=b_i\}$. Then
 $\ncone P{\bar x}=\bigl\{\sum_{i\in I(\bar x)}\lambda_ia_i:\lambda_i\ge0
 \bigr\}$, which is $\{0\}$ if no constraint is active. So $\bar x$ maximizes
 $\inner c\cdot$ over $P$ if and only if $c$ is a non-negative combination of
-the active rows: this is the multiplier rule for linear constraints, a form of
+the active vectors: this is the multiplier rule for linear constraints, a form of
 Farkas' lemma.
 \innumbers{let $P\subset\R^2$ be defined by $x\ge0$, $x_1+x_2\le4$ and
-$x_1+3x_2\le6$. At $(3,1)$ the active rows are $(1,1)$ and $(1,3)$; as
+$x_1+3x_2\le6$. At $(3,1)$ the active vectors are $(1,1)$ and $(1,3)$; as
 $(1,2)=\frac12(1,1)+\frac12(1,3)$, the maximum of $x_1+2x_2$ over $P$ is $5$,
 at $(3,1)$ (\bk{separation:ex:polygon-normal}).}
 \end{essthm}
@@ -313,13 +313,13 @@ signs and cancels.
 Input: $c\in\R^n$ and a bounded non-empty
 $P=\{x\in\R^n:\inner{a_i}x\le b_i,\ i=1,\dots,p\}$.
 \begin{steps}
-  \item For each choice of $n$ linearly independent rows, solve the
-        $n\times n$ system $\inner{a_i}x=b_i$ for these rows.
+  \item For each choice of $n$ linearly independent vectors $a_i$, solve the
+        $n\times n$ system of the equations $\inner{a_i}x=b_i$.
   \item Keep the solution if it satisfies the other inequalities: the points
         kept are the extreme points of $P$.
   \item Compare the values $\inner cx$ at these points; the largest is the
         maximum over $P$ (\bk{separation:cor:linear-extreme}).
-  \item Check: at the maximizer, $c=\sum_i\lambda_ia_i$ over the active rows
+  \item Check: at the maximizer, $c=\sum_i\lambda_ia_i$ over the active vectors
         with $\lambda_i\ge0$ (\bk{separation:prop:polyhedron-normal}).
 \end{steps}
 Cost: at most $\binom pn$ systems, so only small problems.
@@ -377,7 +377,7 @@ and $(6,0)$; the values of $x_1+2x_2$ are $0,4,5,4$
   \item \exr{separation:exr:gordan}: use Farkas' lemma for strict inequalities.
         Exactly one holds: some $x$ has $(Ax)_i<0$ for all $i$; or some $y\ge0$,
         $y\ne0$, has $A\tp y=0$ (\stars{2}).
-  \item \exr{separation:exr:l1-ball}: find extreme points by active rows; the
+  \item \exr{separation:exr:l1-ball}: find extreme points by active vectors; the
         $\ell^1$ ball of $\R^n$ has $2^n$ inequalities and $2n$ extreme points
         (\stars{3}).
   \item \exr{separation:exr:no-line} and \exr{separation:exr:standard-form}:

@@ -164,8 +164,9 @@ objective.
 
 \begin{definition}[Linear program, optimal value, optimal solution]
 \label{linear:def:program}
-Let $n\ge1$ and $p,q\ge0$ be integers, $c\in\R^n$, $G$ a $p\times n$
-matrix with rows $g_1,\dots,g_p\in\R^n$, $h\in\R^p$, $A$ a $q\times n$
+Let $n\ge1$ and $p,q\ge0$ be integers, $c\in\R^n$, $G$ the $p\times n$
+matrix with the rows $g_1\tp,\dots,g_p\tp$ for vectors $g_1,\dots,g_p\in\R^n$,
+$h\in\R^p$, $A$ a $q\times n$
 matrix and $b\in\R^q$.
 \begin{enumerate}
   \item The \emph{linear program in general form} with these data is
@@ -233,8 +234,8 @@ inequalities $Ax\le b$, $-Ax\le-b$, so
 \begin{equation}
 \label{linear:eq:stacked}
   P=\{x\in\R^n:\tilde Gx\le\tilde h\},\qquad
-  \tilde G=\begin{pmatrix}G\\A\\-A\end{pmatrix},\qquad
-  \tilde h=\begin{pmatrix}h\\b\\-b\end{pmatrix},
+  \tilde G=\begin{bmatrix}G\\A\\-A\end{bmatrix},\qquad
+  \tilde h=(h,b,-b),
 \end{equation}
 a system of $p+2q$ inequalities. (If $p=q=0$ there is no constraint
 and $P=\R^n$, which is also a polyhedron:
@@ -250,9 +251,9 @@ Problem \eqref{linear:eq:production} is a maximization; as a
 minimization in inequality form \eqref{linear:eq:inequality} it has
 $n=2$, $p=5$ and
 \[
-  c=\begin{pmatrix}-5\\-4\end{pmatrix},\qquad
-  G=\begin{pmatrix}2&1\\1&2\\0&1\\-1&0\\0&-1\end{pmatrix},\qquad
-  h=\begin{pmatrix}8\\7\\3\\0\\0\end{pmatrix}.
+  c=(-5,-4),\qquad
+  G=\begin{bmatrix}2&1\\1&2\\0&1\\-1&0\\0&-1\end{bmatrix},\qquad
+  h=(8,7,3,0,0).
 \]
 Rows $1$ to $3$ are the three resources; rows $4$ and $5$ are
 $-x_1\le0$ and $-x_2\le0$. The cost $\inner cx=-5x_1-4x_2$ is minus the
@@ -265,8 +266,8 @@ is bounded.
 
 \emph{The extreme points.} By
 \cref{separation:thm:polyhedron-extreme}, a point of $P$ is extreme if
-and only if two linearly independent rows of $G$ are active at this
-point (the row $i$ is active at $x$ if $\inner{g_i}x=h_i$). Following
+and only if two linearly independent vectors $g_i$ are active at this
+point ($g_i$ is active at $x$ if $\inner{g_i}x=h_i$). Following
 the method of \cref{separation:ex:polygon}, we solve the $2\times2$
 system of each of the $\binom52=10$ pairs of rows and keep the solutions
 that satisfy the other three inequalities:
@@ -289,7 +290,7 @@ $2,4$ & $x_1+2x_2=7$, $x_1=0$ & $(0,\frac72)$ & $\frac72>3$: not in
 $2,5$ & $x_1+2x_2=7$, $x_2=0$ & $(7,0)$ & $14>8$: not in $P$\\
 $3,4$ & $x_2=3$, $x_1=0$ & $(0,3)$ & $3\le8$, $6\le7$, $3\ge0$: in
   $P$\\
-$3,5$ & $x_2=3$, $x_2=0$ & none & rows $(0,1)$, $(0,-1)$ are
+$3,5$ & $x_2=3$, $x_2=0$ & none & $g_3=(0,1)$, $g_5=(0,-1)$ are
   dependent\\
 $4,5$ & $x_1=0$, $x_2=0$ & $(0,0)$ & $0\le8$, $0\le7$, $0\le3$: in
   $P$\\
@@ -675,7 +676,7 @@ In the production problem the optimal plan is a corner of the feasible
 polygon. To prove that this is the rule in standard form, and to compute
 with corners, we need an algebraic description of the extreme points of a
 feasible set. In inequality form \cref{separation:thm:polyhedron-extreme} gives
-one: $n$ linearly independent active rows. In standard form the
+one: $n$ linearly independent active vectors. In standard form the
 description is even simpler, and it is the one that the simplex method
 uses: an extreme point is obtained by choosing some columns of $A$,
 setting the other variables to zero, and solving a square system.
@@ -810,7 +811,7 @@ either.}
 
 \begin{example}[A triangle in $\R^3$]
 \label{linear:ex:triangle}
-Let $n=3$, $q=1$, $A=\begin{pmatrix}1&1&1\end{pmatrix}$ and $b=1$. The
+Let $n=3$, $q=1$, $A=\begin{bmatrix}1&1&1\end{bmatrix}$ and $b=1$. The
 feasible set $P=\{x\in\R^3:x_1+x_2+x_3=1,\ x\ge0\}$ is the probability
 simplex $\simplex3$ (\cref{sets:def:weights}), a triangle with
 corners $(1,0,0)$, $(0,1,0)$, $(0,0,1)$.
@@ -844,7 +845,7 @@ To \emph{produce} extreme points one goes the other way: choose the
 columns first. For a set of indices $B\subset\{1,\dots,n\}$ with $q$
 elements $j_1<\dots<j_q$, write
 \[
-  A_B=\begin{pmatrix}a_{j_1}&\cdots&a_{j_q}\end{pmatrix}
+  A_B=\begin{bmatrix}a_{j_1}&\cdots&a_{j_q}\end{bmatrix}
   \quad(\text{a }q\times q\text{ matrix}),\qquad
   x_B=(x_{j_1},\dots,x_{j_q})\in\R^q\quad\text{for }x\in\R^n .
 \]
@@ -904,7 +905,7 @@ $a_1,\dots,a_n$, and let $b\in\R^q$.
 \end{definition}
 
 In the triangle of \cref{linear:ex:triangle}, where
-$A=\begin{pmatrix}1&1&1\end{pmatrix}$, $q=1$ and $b=1$, a basis is a
+$A=\begin{bmatrix}1&1&1\end{bmatrix}$, $q=1$ and $b=1$, a basis is a
 single index and $A_B$ is the number $1$. The basic solutions of the
 bases $\{1\}$, $\{2\}$, $\{3\}$ are the three corners $(1,0,0)$,
 $(0,1,0)$, $(0,0,1)$, all feasible and non-degenerate. If the
@@ -935,13 +936,13 @@ the span of the rows, and also of the span of the columns).
 
 \begin{remark}[The rank condition costs nothing]
 \label{linear:rem:rank}
-Let $\rho_1,\dots,\rho_q\in\R^n$ be the rows of $A$, so that $Ax=b$ is
+Let $\rho_1\tp,\dots,\rho_q\tp$ be the rows of $A$, with $\rho_i\in\R^n$, so that $Ax=b$ is
 the system $\inner{\rho_i}x=b_i$, $i=1,\dots,q$, and suppose that
 $\rank A=r<q$. If the system has no solution, the program is
 infeasible and there is nothing to compute. If it has a solution
-$x_0$, choose $r$ rows that form a basis of the span of the rows
+$x_0$, choose $r$ vectors $\rho_i$ that form a basis of the span of all of them
 (\linalg{Proposition~2.12}); let $R$ be the set of their indices. Each
-other row is a combination $\rho_i=\sum_{k\in R}\gamma_{ik}\rho_k$, and
+other vector is a combination $\rho_i=\sum_{k\in R}\gamma_{ik}\rho_k$, and
 then
 \[
   b_i=\inner{\rho_i}{x_0}=\sum_{k\in R}\gamma_{ik}\inner{\rho_k}{x_0}
@@ -952,7 +953,7 @@ others:
 $\inner{\rho_i}x=\sum_{k\in R}\gamma_{ik}\inner{\rho_k}x
 =\sum_{k\in R}\gamma_{ik}b_k=b_i$. Deleting the equations outside $R$
 does not change the feasible set, and leaves a matrix with $r$ rows and
-rank $r$. (If $r=0$, all the rows are $0$ and no equation is left: the
+rank $r$. (If $r=0$, all the $\rho_i$ are $0$ and no equation is left: the
 feasible set is $\{x\in\R^n:x\ge0\}$, whose only extreme point is $0$,
 by \cref{linear:lem:support} for the matrix $A=0$, since a non-empty
 family of zero columns is dependent.)
@@ -961,7 +962,7 @@ family of zero columns is dependent.)
 \begin{example}[Without the rank condition there may be no basis]
 \label{linear:ex:rank}
 The system $x_1+x_2=1$, $x_1+x_2=1$ (the same equation written twice,
-$q=2$) has the matrix $\begin{pmatrix}1&1\\1&1\end{pmatrix}$ of rank
+$q=2$) has the matrix $\begin{bmatrix}1&1\\1&1\end{bmatrix}$ of rank
 $1$: its two columns are equal, so no set of $q=2$ columns is linearly
 independent, and there is no basis in the sense of
 \cref{linear:def:basic}. Yet the feasible set $\{x\ge0:x_1+x_2=1\}$ is
@@ -976,11 +977,10 @@ two points.
 In the standard form \eqref{linear:eq:production-standard}, number the
 unknowns $(x_1,x_2,s_1,s_2,s_3)$ from $1$ to $5$. Then $n=5$, $q=3$,
 \[
-  A=\begin{pmatrix}2&1&1&0&0\\1&2&0&1&0\\0&1&0&0&1\end{pmatrix},\qquad
-  b=\begin{pmatrix}8\\7\\3\end{pmatrix},
+  A=\begin{bmatrix}2&1&1&0&0\\1&2&0&1&0\\0&1&0&0&1\end{bmatrix},\qquad
+  b=(8,7,3),
 \]
-and $\rank A=3$, because the last three columns are the canonical basis
-of $\R^3$. There are $\binom53=10$ sets of three columns. For
+and $\rank A=3$, because the last three columns form the identity matrix. There are $\binom53=10$ sets of three columns. For
 $B=\{1,2,5\}$, the non-basic variables are $s_1=s_2=0$, and the system
 $A_Bx_B=b$ is
 \[
@@ -1008,7 +1008,7 @@ $\{3,4,5\}$ & $s_1,s_2,s_3$ & $(0,0,8,7,3)$ & feasible\\
 \bottomrule
 \end{tabular}
 \end{center}
-The set $\{1,3,4\}$ is not a basis: the columns $a_1=(2,1,0)$,
+The set $\{1,3,4\}$ is not a basis: the vectors $a_1=(2,1,0)$,
 $a_3=(1,0,0)$, $a_4=(0,1,0)$ all have third coordinate $0$, so they
 span at most a plane of $\R^3$ and are linearly dependent. There are
 nine basic solutions, of which five are feasible. Their first two
@@ -1226,7 +1226,7 @@ extreme point of its feasible set.
 \begin{proof}
 This is the program (I) of \cref{linear:prop:forms}(ii). The program
 (S) has the same optimal value, which is finite. It is in standard form
-with the $p\times(n+p)$ matrix $\begin{pmatrix}G&I\end{pmatrix}$, whose
+with the $p\times(n+p)$ matrix $\begin{bmatrix}G&I\end{bmatrix}$, whose
 last $p$ columns are the canonical basis of $\R^p$; so this matrix has
 rank $p$, its number of rows. Therefore, by
 \cref{linear:thm:vertices}(iii) and~(i), (S) has an optimal solution
@@ -1260,7 +1260,7 @@ $(3,2,0,0,1)$. No picture was used.
 case (b) of \cref{linear:ex:strip} the program is solvable, and the
 strip $S=\{x\in\R^2:x_1-x_2\le1,\ -x_1+x_2\le2\}$ has no extreme point
 at all: by \cref{separation:thm:polyhedron-extreme} an extreme point
-needs two linearly independent active rows, and the two rows $(1,-1)$
+needs two linearly independent active vectors, and the two vectors $(1,-1)$
 and $(-1,1)$ of this system are dependent. The strip contains whole
 lines; a set $\{x:Ax=b,\ x\ge0\}$ contains none, because along a line
 $\{x+t\delta:t\in\R\}$ with $\delta\ne0$ some coordinate
@@ -1478,7 +1478,7 @@ problems: items (i) and (iii) of \cref{linear:def:dual} agree.
 The constraint $-x_j\le0$ is $\inner{-e_j}x\le0$, where $e_j$ is the
 $j$-th vector of the canonical basis of $\R^n$. Its right-hand side is
 $0$, so $\mu_j$ contributes $-0\cdot\mu_j=0$ to the objective; and its
-row $-e_j$ contributes $-\mu_j$ to the $j$-th equality of the dual, and
+row $-e_j\tp$ contributes $-\mu_j$ to the $j$-th equality of the dual, and
 nothing to the others. So the equalities of the dual are $r_j=0$ for
 $j\notin T$ and $r_j-\mu_j=0$ for $j\in T$. The second kind determines
 $\mu_j=r_j$, and then $\mu_j\ge0$ says $r_j\ge0$.
@@ -1572,8 +1572,8 @@ $8\lambda_1+7\lambda_2+3\lambda_3$ smallest.
 \label{linear:rem:dual-forms}
 The programs (I) and (S) of \cref{linear:prop:forms}(ii) have the same
 dual. Program (I) is in inequality form with the matrix
-$\begin{pmatrix}G\\-I\end{pmatrix}$ and the right-hand side
-$\begin{pmatrix}h\\0\end{pmatrix}$; with multipliers $\lambda\in\R^p$
+$\begin{bmatrix}G\\-I\end{bmatrix}$ and the right-hand side
+$(h,0)$; with multipliers $\lambda\in\R^p$
 and $\mu\in\R^n$, its dual \eqref{linear:eq:dual-inequality} is
 ``maximize $-\inner h\lambda$ subject to $G\tp\lambda-\mu+c=0$,
 $\lambda\ge0$, $\mu\ge0$'', that is, after eliminating
@@ -1583,11 +1583,10 @@ $\mu=G\tp\lambda+c$,
   G\tp\lambda+c\ge0,\ \lambda\ge0 .
 \]
 Program (S) is in standard form with the matrix
-$\begin{pmatrix}G&I\end{pmatrix}$, the right-hand side $h$ and the cost
+$\begin{bmatrix}G&I\end{bmatrix}$, the right-hand side $h$ and the cost
 $(c,0)\in\R^n\times\R^p$; its dual \eqref{linear:eq:dual-standard} is
 ``maximize $-\inner h\nu$ subject to
-$\begin{pmatrix}G\tp\\I\end{pmatrix}\nu
-+\begin{pmatrix}c\\0\end{pmatrix}\ge0$'', that is, $G\tp\nu+c\ge0$ and
+$\begin{bmatrix}G\tp\\I\end{bmatrix}\nu+(c,0)\ge0$'', that is, $G\tp\nu+c\ge0$ and
 $\nu\ge0$: the same problem, with $\nu$ in the place of $\lambda$.
 \end{remark}
 
@@ -1742,8 +1741,8 @@ proof looks at an optimal solution
 $\bar x$. Minimizing $\inner c\cdot$ over the polyhedron $P$ means that
 $-c$ belongs to the normal cone of $P$ at $\bar x$, and Farkas' lemma,
 in the form of \cref{separation:prop:polyhedron-normal}, says that this
-cone is generated by the rows of the active constraints. The
-coefficients of $-c$ on these rows are the dual solution.
+cone is generated by the vectors of the active constraints. The
+coefficients of $-c$ on these vectors are the dual solution.
 
 \bookroom{10.5cm}
 \Cref{linear:fig:multipliers} shows these coefficients for the
@@ -1782,7 +1781,7 @@ production problem.
 \end{tikzpicture}
 \caption{The multipliers of the production problem at the optimal
 corner $\bar x=(3,2)$ of the blue polygon $P$; all the arrows are drawn
-with half their length. The rows $g_1=(2,1)$ (solid green arrow) and
+with half their length. The vectors $g_1=(2,1)$ (solid green arrow) and
 $g_2=(1,2)$ (solid orange arrow) of the two active constraints generate
 the normal cone of $P$ at $\bar x$, the light red wedge drawn from
 $\bar x$. The vector
@@ -1817,8 +1816,8 @@ which case $p_\star=+\infty$ and $d_\star=-\infty$.
 Let $P$ be the feasible set of the primal, written with inequalities
 only as in \eqref{linear:eq:stacked}:
 $P=\{x:\tilde Gx\le\tilde h\}$, where the rows of $\tilde G$ are the
-rows $g_1,\dots,g_p$ of $G$, the rows $\rho_1,\dots,\rho_q$ of $A$, and
-their opposites $-\rho_1,\dots,-\rho_q$. Three steps: Step~1 builds a
+rows $g_1\tp,\dots,g_p\tp$ of $G$, the rows $\rho_1\tp,\dots,\rho_q\tp$ of $A$, and
+their opposites $-\rho_1\tp,\dots,-\rho_q\tp$. Three steps: Step~1 builds a
 dual optimal solution from a primal optimal solution; Steps~2 and~3
 show that when one program is infeasible, Farkas' lemma provides a
 direction along which the other one, if feasible, is unbounded. The
@@ -1830,9 +1829,9 @@ optimal solution $\bar x\in P$. It minimizes $\inner c\cdot$ over $P$,
 so it maximizes $\inner{-c}\cdot$ over the convex set $P$; therefore,
 by \cref{separation:prop:normal-cone}(iv),
 $-c\in\ncone P{\bar x}$. The constraints of
-$\tilde Gx\le\tilde h$ that are active at $\bar x$ are: the rows $g_i$
-with $i\in I=\{i:\inner{g_i}{\bar x}=h_i\}$, and all the rows $\rho_k$
-and $-\rho_k$, because $A\bar x=b$ gives
+$\tilde Gx\le\tilde h$ that are active at $\bar x$ are those of the vectors $g_i$
+with $i\in I=\{i:\inner{g_i}{\bar x}=h_i\}$, and of all the vectors
+$\rho_k$ and $-\rho_k$, because $A\bar x=b$ gives
 $\inner{\rho_k}{\bar x}=b_k$ and $\inner{-\rho_k}{\bar x}=-b_k$.
 Therefore, by \cref{separation:prop:polyhedron-normal}, there are
 numbers $\lambda_i\ge0$ ($i\in I$), $\nu^+_k\ge0$ and $\nu^-_k\ge0$
@@ -1865,7 +1864,7 @@ Therefore, by \cref{separation:cor:gale}, there is a vector
 $(\mu,\omega^+,\omega^-)\in\R^p\times\R^q\times\R^q$ with
 $(\mu,\omega^+,\omega^-)\ge0$,
 \begin{align*}
-  \tilde G\tp\begin{pmatrix}\mu\\\omega^+\\\omega^-\end{pmatrix}
+  \tilde G\tp(\mu,\omega^+,\omega^-)
   &=G\tp\mu+A\tp\omega^+-A\tp\omega^-=0,\\
   \inner{\tilde h}{(\mu,\omega^+,\omega^-)}
   &=\inner h\mu+\inner b{\omega^+}-\inner b{\omega^-}<0 .
@@ -1886,7 +1885,7 @@ $t\to\infty$, because $\inner h\mu+\inner b\omega<0$. So
 $d_\star=+\infty$.
 
 \emph{Step 3: if the dual is infeasible and the primal feasible, then
-$p_\star=-\infty$.} Let $M=\begin{pmatrix}G\tp&A\tp&-A\tp\end{pmatrix}$,
+$p_\star=-\infty$.} Let $M=\begin{bmatrix}G\tp&A\tp&-A\tp\end{bmatrix}$,
 a matrix with $n$ rows and $p+2q$ columns. We claim that the dual is
 feasible if and only if there is $w\in\R^{p+2q}$ with $Mw=-c$ and
 $w\ge0$. If $(\lambda,\nu)$ is dual feasible, let
@@ -1904,7 +1903,7 @@ solution. Therefore, by \cref{separation:thm:farkas} (for the matrix
 $M$ and the vector $-c$), there is $y\in\R^n$ with $M\tp y\ge0$ and
 $\inner{-c}y<0$. Now
 \[
-  M\tp y=\begin{pmatrix}Gy\\Ay\\-Ay\end{pmatrix},
+  M\tp y=(Gy,\,Ay,\,-Ay),
 \]
 so $Gy\ge0$, $Ay\ge0$ and $-Ay\ge0$, that is, $Ay=0$. Let $\delta=-y$:
 \[
@@ -1977,7 +1976,7 @@ are checked in the same way when $p=q=0$ (of the four cases of
 
 \begin{example}[Step~1 on the production problem]
 \label{linear:ex:strong}
-At $\bar x=(3,2)$ the active rows are $g_1=(2,1)$ and $g_2=(1,2)$
+At $\bar x=(3,2)$ the active vectors are $g_1=(2,1)$ and $g_2=(1,2)$
 (\cref{linear:ex:certificate}: the first two coordinates of
 $h-G\bar x$ are $0$, the others are not). Step~1 asks to write
 $-c=(5,4)$ as $\lambda_1g_1+\lambda_2g_2$ with
@@ -1989,7 +1988,7 @@ Subtracting twice the second equation from the first gives
 $-3\lambda_2=-3$, so $\lambda_2=1$ and $\lambda_1=4-2=2$: both are
 $\ge0$, as the theorem promises (\cref{linear:fig:multipliers},
 p.~\pageref{linear:fig:multipliers}). With
-zeros for the inactive rows, $\lambda=(2,1,0,0,0)$, the certificate of
+zeros for the inactive constraints, $\lambda=(2,1,0,0,0)$, the certificate of
 \cref{linear:ex:certificate}.
 \end{example}
 
@@ -1999,7 +1998,7 @@ zeros for the inactive rows, $\lambda=(2,1,0,0,0)$, the certificate of
 proof used in every step that the constraints are finitely many linear
 inequalities: in Step~1 for the existence of $\bar x$
 (\cref{linear:thm:existence}) and for the description of the normal
-cone by the active rows (\cref{separation:prop:polyhedron-normal},
+cone by the active vectors (\cref{separation:prop:polyhedron-normal},
 which rests on Farkas' lemma), in Steps~2 and~3 for Farkas' lemma
 itself. For general convex constraints these tools can fail:
 \cref{linear:ex:not-attained} has a finite value and no
@@ -2071,7 +2070,7 @@ cell.
 
 \emph{(b)} Case (a) of \cref{linear:ex:strip}: minimize $-x_1-x_2$
 subject to $x_1-x_2\le1$, $-x_1+x_2\le2$, with $p_\star=-\infty$. Here
-$G=\begin{pmatrix}1&-1\\-1&1\end{pmatrix}$ and $c=(-1,-1)$, and the
+$G=\begin{bmatrix}1&-1\\-1&1\end{bmatrix}$ and $c=(-1,-1)$, and the
 dual constraints $G\tp\lambda+c=0$ are
 \[
   \lambda_1-\lambda_2-1=0,\qquad-\lambda_1+\lambda_2-1=0 .
@@ -2081,7 +2080,7 @@ infeasible.
 
 \emph{(c)} Case (c) of \cref{linear:ex:strip}: minimize $x$ subject to
 $x\le-1$, $-x\le0$, which is infeasible. Here
-$G=\begin{pmatrix}1\\-1\end{pmatrix}$, $h=(-1,0)$, $c=1$, and the dual
+$G=\begin{bmatrix}1\\-1\end{bmatrix}$, $h=(-1,0)$, $c=1$, and the dual
 is ``maximize $-\inner h\lambda=\lambda_1$ subject to
 $\lambda_1-\lambda_2+1=0$, $\lambda\ge0$''. For every $t\ge0$ the point
 $\lambda=(t,1+t)$ is dual feasible ($t-(1+t)+1=0$) with value $t$; so
@@ -2089,7 +2088,7 @@ $d_\star=+\infty$.
 
 \emph{(d)} Minimize $x_2$ subject to $x_1\le-1$, $-x_1\le0$, with
 $x\in\R^2$. The primal is infeasible, as in (c). Here
-$G=\begin{pmatrix}1&0\\-1&0\end{pmatrix}$ and $c=(0,1)$; the second
+$G=\begin{bmatrix}1&0\\-1&0\end{bmatrix}$ and $c=(0,1)$; the second
 coordinate of $G\tp\lambda+c$ is $0\cdot\lambda_1+0\cdot\lambda_2+1=1$
 for every $\lambda$, so $G\tp\lambda+c=0$ is impossible and the dual
 is infeasible.
@@ -2137,10 +2136,10 @@ Problem \eqref{linear:eq:dual-min} has the same feasible set as
 \eqref{linear:eq:general} with the following data: the unknown
 $(\lambda,\nu)\in\R^{p+q}$; the cost vector $(h,b)$; the $p$
 inequalities $-\lambda\le0$, with matrix
-$\begin{pmatrix}-I&0\end{pmatrix}$ ($p$ rows, $p+q$ columns) and
+$\begin{bmatrix}-I&0\end{bmatrix}$ ($p$ rows, $p+q$ columns) and
 right-hand side $0\in\R^p$; the $n$ equalities
 $G\tp\lambda+A\tp\nu=-c$, with matrix
-$\begin{pmatrix}G\tp&A\tp\end{pmatrix}$ ($n$ rows, $p+q$ columns) and
+$\begin{bmatrix}G\tp&A\tp\end{bmatrix}$ ($n$ rows, $p+q$ columns) and
 right-hand side $-c\in\R^n$.
 
 By \cref{linear:def:dual}(i), its dual has a multiplier
@@ -2150,16 +2149,15 @@ products of the right-hand sides with the multipliers,
 $-\inner0\mu-\inner{-c}\omega=\inner c\omega$; and its equality
 constraint is
 \[
-  \begin{pmatrix}-I\\0\end{pmatrix}\mu
-  +\begin{pmatrix}G\\A\end{pmatrix}\omega
-  +\begin{pmatrix}h\\b\end{pmatrix}=0,
+  \begin{bmatrix}-I\\0\end{bmatrix}\mu
+  +\begin{bmatrix}G\\A\end{bmatrix}\omega+(h,b)=0,
   \qquad\text{that is,}\qquad
   -\mu+G\omega+h=0\quad\text{and}\quad A\omega+b=0 .
 \]
-(The transposes of $\begin{pmatrix}-I&0\end{pmatrix}$ and
-$\begin{pmatrix}G\tp&A\tp\end{pmatrix}$ are
-$\begin{pmatrix}-I\\0\end{pmatrix}$ and
-$\begin{pmatrix}G\\A\end{pmatrix}$.) So the dual of
+(The transposes of $\begin{bmatrix}-I&0\end{bmatrix}$ and
+$\begin{bmatrix}G\tp&A\tp\end{bmatrix}$ are
+$\begin{bmatrix}-I\\0\end{bmatrix}$ and
+$\begin{bmatrix}G\\A\end{bmatrix}$.) So the dual of
 \eqref{linear:eq:dual-min} is
 \[
   \text{maximize}\quad\inner c\omega\qquad\text{subject to}\quad
@@ -2187,7 +2185,7 @@ $-2\lambda_1-\lambda_2\le-5$,
 $-\lambda_1-2\lambda_2-\lambda_3\le-4$, $\lambda\ge0$''. It has the
 shape (I) of \cref{linear:prop:forms}(ii), with the unknown
 $\lambda\in\R^3$, the cost vector $(8,7,3)$, the matrix
-$\begin{pmatrix}-2&-1&0\\-1&-2&-1\end{pmatrix}$ and the right-hand
+$\begin{bmatrix}-2&-1&0\\-1&-2&-1\end{bmatrix}$ and the right-hand
 side $(-5,-4)$. By \cref{linear:rem:dual-forms}, the dual of a program
 (I) with data $c$, $G$, $h$ is ``maximize $-\inner h\lambda$ subject to
 $G\tp\lambda+c\ge0$, $\lambda\ge0$''. Here the multipliers are two
@@ -2779,8 +2777,8 @@ The standard form \eqref{linear:eq:production-standard} has the
 unknowns $(x_1,x_2,s_1,s_2,s_3)$, numbered $1$ to $5$, the cost
 $c=(-5,-4,0,0,0)$ and
 \[
-  A=\begin{pmatrix}2&1&1&0&0\\1&2&0&1&0\\0&1&0&0&1\end{pmatrix},\qquad
-  b=\begin{pmatrix}8\\7\\3\end{pmatrix}.
+  A=\begin{bmatrix}2&1&1&0&0\\1&2&0&1&0\\0&1&0&0&1\end{bmatrix},\qquad
+  b=(8,7,3).
 \]
 All its basic feasible solutions are non-degenerate
 (\cref{linear:ex:production-bases}), so \cref{linear:thm:simplex}
@@ -2806,7 +2804,7 @@ $s_1=8-4\cdot2=0$, $s_2=7-4\cdot1=3$, $s_3=3-4\cdot0=3$:
 
 \emph{Second pass: the basis $\{x_1,s_2,s_3\}$.} $B=\{1,4,5\}$,
 \[
-  A_B=\begin{pmatrix}2&0&0\\1&1&0\\0&0&1\end{pmatrix},\qquad
+  A_B=\begin{bmatrix}2&0&0\\1&1&0\\0&0&1\end{bmatrix},\qquad
   c_B=(-5,0,0).
 \]
 The system $A_B\tp\nu=-c_B$ is $2\nu_1+\nu_2=5$, $\nu_2=0$, $\nu_3=0$:
@@ -2831,7 +2829,7 @@ $x_1=4-2\cdot\frac12=3$, $s_2=3-2\cdot\frac32=0$, $s_3=3-2\cdot1=1$:
 
 \emph{Third pass: the basis $\{x_1,x_2,s_3\}$.} $B=\{1,2,5\}$,
 \[
-  A_B=\begin{pmatrix}2&1&0\\1&2&0\\0&1&1\end{pmatrix},\qquad
+  A_B=\begin{bmatrix}2&1&0\\1&2&0\\0&1&1\end{bmatrix},\qquad
   c_B=(-5,-4,0).
 \]
 The system $A_B\tp\nu=-c_B$ is $2\nu_1+\nu_2=5$,
@@ -2940,8 +2938,8 @@ $x\ge0$: the strip of \cref{linear:ex:strip}, cut by the quadrant. In
 standard form, with slacks $s_1,s_2$ and the unknowns
 $(x_1,x_2,s_1,s_2)$ numbered $1$ to $4$,
 \[
-  A=\begin{pmatrix}1&-1&1&0\\-1&1&0&1\end{pmatrix},\qquad
-  b=\begin{pmatrix}1\\2\end{pmatrix},\qquad c=(-1,-1,0,0).
+  A=\begin{bmatrix}1&-1&1&0\\-1&1&0&1\end{bmatrix},\qquad
+  b=(1,2),\qquad c=(-1,-1,0,0).
 \]
 \emph{First pass.} $B=\{3,4\}$, $A_B=I$, $x=(0,0,1,2)$, $\nu=0$,
 $r=c=(-1,-1,0,0)$. Take $k=1$: $\alpha=a_1=(1,-1)$. Only
@@ -2950,7 +2948,7 @@ point: $x_1=1$, $s_1=1-1=0$, $s_2=2-1\cdot(-1)=3$, that is,
 $x=(1,0,0,3)$, of cost $-1$.
 
 \emph{Second pass.} $B=\{1,4\}$,
-$A_B=\begin{pmatrix}1&0\\-1&1\end{pmatrix}$, $c_B=(-1,0)$. The system
+$A_B=\begin{bmatrix}1&0\\-1&1\end{bmatrix}$, $c_B=(-1,0)$. The system
 $A_B\tp\nu=-c_B$ is $\nu_1-\nu_2=1$, $\nu_2=0$: $\nu=(1,0)$. Then
 $r_2=c_2+\inner{a_2}\nu=-1+(-1)\cdot1=-2$ and $r_3=0+1\cdot1=1$. Take
 $k=2$. The system $A_B\alpha=a_2=(-1,1)$ is $\alpha_1=-1$,
@@ -3073,7 +3071,7 @@ minimum, let the variable that comes first in this list leave.
 
 \emph{The first step.} At the corner $x=(0,0,0,0)$ the slacks are
 $(0,0,1)$ and $r=c$; the most negative reduced cost is $-\frac34$, so
-$x_1$ enters. The column of $x_1$ is $(\frac14,\frac12,0)$, and the
+$x_1$ enters. The entries of the column of $x_1$ are $\frac14,\frac12,0$, and the
 ratios of $s_1$ and $s_2$ are both $0$. So $s_1$ leaves, and
 $t_\star=0$.
 
@@ -3282,7 +3280,7 @@ $(\bar\lambda,\bar\nu)$ with $\bar\lambda=A\tp\bar\nu+c$, by
 \cref{linear:prop:signs}.)
 
 \emph{Step 3: the basis stays feasible for small $w$.} Let
-$\pi_j\in\R^q$ ($j\in B$) be the rows of $A_B^{-1}$, so that the
+$\pi_j\tp$ ($j\in B$) be the rows of $A_B^{-1}$, with $\pi_j\in\R^q$, so that the
 $j$-th coordinate of $A_B^{-1}w$ is $\inner{\pi_j}w$. The number
 $\max_{j\in B}\norm{\pi_j}$ is positive, because an
 invertible matrix has no zero row. Let
@@ -3507,7 +3505,7 @@ pays the amount $M_{ij}$ to the second (a negative $M_{ij}$ means that
 the second pays). The row player wants a small entry, the column
 player a large one. If a player always makes the same choice, the
 other can often exploit it. Take
-$M=\begin{pmatrix}3&-1\\-2&1\end{pmatrix}$. Against a row player who
+$M=\begin{bmatrix}3&-1\\-2&1\end{bmatrix}$. Against a row player who
 always chooses the first row, the column player chooses the first column
 and receives $3$; against the second row, the second column brings $1$.
 Suppose now that the row player tosses a fair coin to choose the row. The
@@ -3628,17 +3626,17 @@ form \eqref{linear:eq:general} in the unknown
 $(x,\tau)\in\R^{m+1}$, with the cost vector $(0,1)$ ($0\in\R^m$),
 $n+m$ inequalities and one equality:
 \[
-  G=\begin{pmatrix}M\tp&-\mathbf 1\\-I&0\end{pmatrix},\qquad
+  G=\begin{bmatrix}M\tp&-\mathbf 1\\-I&0\end{bmatrix},\qquad
   h=0,\qquad
-  A=\begin{pmatrix}\mathbf 1\tp&0\end{pmatrix},\qquad b=1 .
+  A=\begin{bmatrix}\mathbf 1\tp&0\end{bmatrix},\qquad b=1 .
 \]
 Its dual \eqref{linear:eq:dual} has the multipliers $y\in\R^n$ (for
 the first $n$ inequalities), $\mu\in\R^m$ (for $-x\le0$) and
 $\nu\in\R$ (for the equality); the objective is
 $-\inner h{(y,\mu)}-b\nu=-\nu$. Since
 \[
-  G\tp=\begin{pmatrix}M&-I\\-\mathbf 1\tp&0\end{pmatrix},\qquad
-  A\tp=\begin{pmatrix}\mathbf 1\\0\end{pmatrix},
+  G\tp=\begin{bmatrix}M&-I\\-\mathbf 1\tp&0\end{bmatrix},\qquad
+  A\tp=\begin{bmatrix}\mathbf 1\\0\end{bmatrix},
 \]
 the constraint $G\tp(y,\mu)+A\tp\nu+(0,1)=0$ reads, for the first $m$
 coordinates and for the last one,
@@ -3766,7 +3764,7 @@ $y_1=\frac27$.}
 
 \begin{example}[A $2\times2$ game]
 \label{linear:ex:game}
-Let $M=\begin{pmatrix}3&-1\\-2&1\end{pmatrix}$, the matrix of the
+Let $M=\begin{bmatrix}3&-1\\-2&1\end{bmatrix}$, the matrix of the
 beginning of the section. A fair coin limits the expected loss of the row
 player to $\frac12$; here are the best proportions.
 
@@ -3781,8 +3779,7 @@ differ: whoever announces first loses $1$.
 
 \emph{The row player.} With $x=(x_1,1-x_1)$, $0\le x_1\le1$,
 \[
-  M\tp x=\begin{pmatrix}3x_1-2(1-x_1)\\-x_1+(1-x_1)\end{pmatrix}
-  =\begin{pmatrix}5x_1-2\\1-2x_1\end{pmatrix}.
+  M\tp x=\bigl(3x_1-2(1-x_1),\,-x_1+(1-x_1)\bigr)=(5x_1-2,\,1-2x_1).
 \]
 The row player minimizes $\max(5x_1-2,\ 1-2x_1)$. The first function
 increases and the second decreases; they are equal when $7x_1=3$. For
@@ -3792,8 +3789,7 @@ $\frac17$, at $\bar x=(\frac37,\frac47)$.
 
 \emph{The column player.} With $y=(y_1,1-y_1)$,
 \[
-  My=\begin{pmatrix}3y_1-(1-y_1)\\-2y_1+(1-y_1)\end{pmatrix}
-  =\begin{pmatrix}4y_1-1\\1-3y_1\end{pmatrix}.
+  My=\bigl(3y_1-(1-y_1),\,-2y_1+(1-y_1)\bigr)=(4y_1-1,\,1-3y_1).
 \]
 The column player maximizes $\min(4y_1-1,\ 1-3y_1)$; the two functions
 are equal when $7y_1=2$. For $y_1<\frac27$ the minimum is
@@ -4071,7 +4067,7 @@ Let $A$ be a $q\times n$ matrix of rank $q$ and $b\in\R^q$.
   \item Show that if the system $Ax=b$, $x\ge0$ has a solution, then
         it has a solution with at most $q$ positive coordinates.
   \item For
-        $A=\begin{pmatrix}1&1&1&1\\1&2&3&4\end{pmatrix}$ and
+        $A=\begin{bmatrix}1&1&1&1\\1&2&3&4\end{bmatrix}$ and
         $b=(4,10)$, the point $(1,1,1,1)$ is a solution. Following
         Step~3 of the proof of \cref{linear:thm:vertices} (with the
         cost $c=0$), compute from it a solution with at most two
@@ -4090,7 +4086,7 @@ Let $A$ be a $q\times n$ matrix of rank $q$ and $b\in\R^q$.
 \hint{For (i), use a basic feasible solution. For (iii), pass from $x$ to
 $(\xi,\zeta)$ and back as in \cref{linear:prop:forms}(iii), then apply
 \cref{linear:thm:vertices}(iii) to the matrix
-$\begin{pmatrix}A&-A\end{pmatrix}$.}
+$\begin{bmatrix}A&-A\end{bmatrix}$.}
 \end{exercise}
 
 \bookroom{6cm}
@@ -4102,7 +4098,7 @@ $\begin{pmatrix}A&-A\end{pmatrix}$.}
         choices in the order (rock, paper, scissors) for both players,
         the matrix of payments of the row player is
         \[
-          M=\begin{pmatrix}0&1&-1\\-1&0&1\\1&-1&0\end{pmatrix}.
+          M=\begin{bmatrix}0&1&-1\\-1&0&1\\1&-1&0\end{bmatrix}.
         \]
         Show that the value of the game is $0$ and that
         $(\frac13,\frac13,\frac13)$ is an optimal strategy for both
@@ -4119,7 +4115,7 @@ $\bar x=\bar y=(\frac13,\frac13,\frac13)$, and look for feasible points of
 
 \begin{exercise}[The best fit in the maximum norm]
 \label{linear:exr:chebyshev}
-Let $A$ be a $q\times n$ matrix with rows $\rho_1,\dots,\rho_q$ and
+Let $A$ be a $q\times n$ matrix with the rows $\rho_1\tp,\dots,\rho_q\tp$ and
 $b\in\R^q$. For $u\in\R^q$ write
 $\norm u_\infty=\max_i\abs{u_i}$ and $\norm u_1=\sum_i\abs{u_i}$.
 \begin{enumerate}
@@ -4139,7 +4135,7 @@ $\norm u_\infty=\max_i\abs{u_i}$ and $\norm u_1=\sum_i\abs{u_i}$.
           \norm y_1\le1\bigr\}.
         \]
   \item Check the formula on the fit of three numbers by a constant:
-        $n=1$, $A=(1,1,1)\tp$, $b=(0,2,1)$.
+        $n=1$, $A=\begin{bsmallmatrix}1\\1\\1\end{bsmallmatrix}$, $b=(0,2,1)$.
 \end{enumerate}
 \hint{For (ii), the dual has two vectors of multipliers
 $\lambda^+,\lambda^-\ge0$ in $\R^q$; consider $y=\lambda^--\lambda^+$.}

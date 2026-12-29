@@ -129,7 +129,7 @@ For example, for $f(x)=x_1x_2$, $x=(1,2)$ and $v=(1,1)$:
 $\varphi(s)=(1+s)(2+s)=2+3s+s^2$, so $\varphi'(0)=3$ and
 $\varphi''(0)=2$; and indeed $\nabla f(x)=(x_2,x_1)=(2,1)$,
 $\inner{(2,1)}{(1,1)}=3$ and
-$v\tp\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}v=2v_1v_2=2$.
+$v\tp\begin{bsmallmatrix}0&1\\1&0\end{bsmallmatrix}v=2v_1v_2=2$.
 
 \begin{proposition}[The comparison rule]
 \label{interior:prop:comparison}
@@ -294,11 +294,10 @@ arrows are the decreases $\frac12\delta(1)^2$ and $\delta(1)^2$.
 \label{interior:ex:step}
 Let $f(x)=\frac12x_1^2+50x_2^2$ on $\R^2$ and $x=(10,1)$. Then
 \begin{gather*}
-  \nabla f(x)=\begin{pmatrix}x_1\\100x_2\end{pmatrix}
-  =\begin{pmatrix}10\\100\end{pmatrix},\qquad
-  \nabla^2f(x)=\begin{pmatrix}1&0\\0&100\end{pmatrix},\\
-  d(x)=-\begin{pmatrix}1&0\\0&\frac1{100}\end{pmatrix}
-  \begin{pmatrix}10\\100\end{pmatrix}=\begin{pmatrix}-10\\-1\end{pmatrix}.
+  \nabla f(x)=(x_1,\,100x_2)=(10,100),\qquad
+  \nabla^2f(x)=\begin{bmatrix}1&0\\0&100\end{bmatrix},\\
+  d(x)=-\nabla^2f(x)^{-1}\nabla f(x)
+  =-\begin{bmatrix}1&0\\0&\frac1{100}\end{bmatrix}(10,100)=(-10,-1).
 \end{gather*}
 So $x+d(x)=(0,0)$, the minimizer: for a quadratic function the model
 $q_x$ is the function itself, and one Newton step solves the problem.
@@ -360,9 +359,9 @@ norms with the Euclidean one.
 
 \begin{example}[The two norms for a diagonal matrix]
 \label{interior:ex:forms}
-Let $Q=\begin{psmallmatrix}1&0\\0&100\end{psmallmatrix}$, the Hessian
+Let $Q=\begin{bsmallmatrix}1&0\\0&100\end{bsmallmatrix}$, the Hessian
 of \cref{interior:ex:step}, so that
-$Q^{-1}=\begin{psmallmatrix}1&0\\0&0.01\end{psmallmatrix}$. For
+$Q^{-1}=\begin{bsmallmatrix}1&0\\0&0.01\end{bsmallmatrix}$. For
 $v=(3,0.4)$ and $g=(10,100)$,
 \[
   \norm v_Q=\sqrt{9+100\cdot0.16}=\sqrt{25}=5,\qquad
@@ -561,7 +560,7 @@ $x_{k+1}=x_k+\eta_k\,d_f(x_k)=T(y_k+\eta_k\,d_g(y_k))+a=Ty_{k+1}+a$.
 Let
 \begin{gather*}
   f(x)=e^{x_1+2x_2}+e^{x_1-2x_2}+e^{-x_1}\quad(x\in\R^2),\qquad
-  T=\begin{pmatrix}1&0\\0&\frac14\end{pmatrix},\\
+  T=\begin{bmatrix}1&0\\0&\frac14\end{bmatrix},\\
   g(y)=f(Ty)=e^{y_1+y_2/2}+e^{y_1-y_2/2}+e^{-y_1}\quad(y\in\R^2).
 \end{gather*}
 The function $g$ is $f$ with the second unknown measured in a unit four
@@ -1659,7 +1658,7 @@ $A\bar y+b\notin D$, so $g(y_k)=f(Ay_k+b)\to+\infty$.
 
 \begin{example}[The logarithmic barrier of a polyhedron]
 \label{interior:ex:barriers}
-Let $G$ be a $p\times n$ matrix with rows $g_1,\dots,g_p$ and
+Let $G$ be a $p\times n$ matrix with the rows $g_1\tp,\dots,g_p\tp$ and
 $h\in\R^p$, as in \cref{linear:def:program}, and assume that
 $D=\{x\in\R^n:Gx<h\}$ (all $p$ inequalities strict) is not empty. For
 $x\in D$ the numbers $s_i(x)=h_i-\inner{g_i}x$ are positive; they are
@@ -1692,11 +1691,11 @@ are $8-2x_1-x_2$, $7-x_1-2x_2$, $3-x_2$, $x_1$, $x_2$, that is,
 $\intdikslack$. So $F(x)=-\log(3.8\cdot3.1\cdot1.8\cdot1.5\cdot1.2)
 =-\log38.1672\approx-3.642$, and
 \begin{align*}
-  \nabla^2F(x)&=\frac1{3.8^2}\begin{pmatrix}4&2\\2&1\end{pmatrix}
-  +\frac1{3.1^2}\begin{pmatrix}1&2\\2&4\end{pmatrix}
-  +\frac1{1.8^2}\begin{pmatrix}0&0\\0&1\end{pmatrix}
-  +\frac1{1.5^2}\begin{pmatrix}1&0\\0&0\end{pmatrix}
-  +\frac1{1.2^2}\begin{pmatrix}0&0\\0&1\end{pmatrix}\\
+  \nabla^2F(x)&=\frac1{3.8^2}\begin{bmatrix}4&2\\2&1\end{bmatrix}
+  +\frac1{3.1^2}\begin{bmatrix}1&2\\2&4\end{bmatrix}
+  +\frac1{1.8^2}\begin{bmatrix}0&0\\0&1\end{bmatrix}
+  +\frac1{1.5^2}\begin{bmatrix}1&0\\0&0\end{bmatrix}
+  +\frac1{1.2^2}\begin{bmatrix}0&0\\0&1\end{bmatrix}\\
   &\approx\intdikhess .
 \end{align*}
 \end{example}
@@ -2317,7 +2316,7 @@ $v\tp\nabla^2f(x)v>0$ for every $v\ne0$.
 
 The hypothesis cannot be dropped: $f(x)=\frac12x_1^2$ on $D=\R^2$ is
 self-concordant (\cref{interior:ex:first}(i)), its Hessian
-$\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$ is not positive
+$\begin{bsmallmatrix}1&0\\0&0\end{bsmallmatrix}$ is not positive
 definite, and $D$ contains the line $\{(0,s):s\in\R\}$. The condition is
 sufficient, not necessary: $\frac12\norm x^2$ on $\R^2$ is
 non-degenerate, and $\R^2$ contains lines.
@@ -3278,12 +3277,12 @@ the cone $\abs z\le\tau$ of the plane is a quadrant, and $F$ is the
 barrier of the orthant $\R^2_+$ in the coordinates $\tau-z$, $\tau+z$.
 
 \emph{Positive semidefinite cone.} At
-$X=\begin{psmallmatrix}2&0\\0&1\end{psmallmatrix}$ and
-$V=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$:
+$X=\begin{bsmallmatrix}2&0\\0&1\end{bsmallmatrix}$ and
+$V=\begin{bsmallmatrix}0&1\\1&0\end{bsmallmatrix}$:
 $\det(X+sV)=2-s^2=2(1-\frac{s^2}2)=2(1+\frac s{\sqrt2})
 (1-\frac s{\sqrt2})$, so $c_{1,2}=\pm\frac1{\sqrt2}$, the eigenvalues
-of $S^{-1}VS^{-1}=\begin{psmallmatrix}0&1/\sqrt2\\1/\sqrt2&0
-\end{psmallmatrix}$. This barrier contains the two others: on diagonal
+of $S^{-1}VS^{-1}=\begin{bsmallmatrix}0&1/\sqrt2\\1/\sqrt2&0
+\end{bsmallmatrix}$. This barrier contains the two others: on diagonal
 matrices, $-\log\det\diag(x_1,\dots,x_n)=-\sum_i\log x_i$ is the barrier
 of the orthant; and for $n=2$, with
 $z=(\frac{X_{11}-X_{22}}2,X_{12})$ and $\tau=\frac{X_{11}+X_{22}}2$, the
