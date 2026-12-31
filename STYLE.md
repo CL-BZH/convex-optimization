@@ -60,7 +60,7 @@ Further sources, used for single topics, are listed in
 ## Cross-references to the other books of the series
 
 Results of the other books are cited by number and not proved again:
-`\acml{Theorem~11.9}`, `\linalg`, `\realan`, `\topo`, `\measure`,
+`\acml{Theorem~11.15}`, `\linalg`, `\realan`, `\topo`, `\measure`,
 `\funcan`, `\diffgeo`, `\proba`. An unnumbered item of another book is
 cited by its title and chapter, never by a page. Every result used in
 the book or in the solutions volume, even if only there, is listed in

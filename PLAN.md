@@ -17,11 +17,11 @@ matching lower bounds, and the algorithms built on them.
 
 | Result | Where |
 |---|---|
-| Convexity through first and second derivatives | Advanced Calculus, Theorem 8.19 |
-| Gradient descent, strongly convex case | Advanced Calculus, Theorems 8.26 and 9.11 |
-| Newton step and Newton's method for minimization | Advanced Calculus, Prop. 8.28, Cor. 9.16 |
-| Lagrange multipliers; KKT for a regular point; the convex case | Advanced Calculus, Theorems 11.3, 11.9, 11.10 |
-| Projection on a closed convex set; projected gradient descent | Advanced Calculus, Prop. 11.11, Theorem 11.15 |
+| Convexity through first and second derivatives | Advanced Calculus, Theorem 8.21 |
+| Gradient descent, strongly convex case | Advanced Calculus, Theorems 8.28 and 9.13 |
+| Newton step and Newton's method for minimization | Advanced Calculus, Prop. 8.32, Cor. 9.19 |
+| Lagrange multipliers; KKT for a regular point; the convex case | Advanced Calculus, Theorems 11.6, 11.15, 11.16 |
+| Projection on a closed convex set; projected gradient descent | Advanced Calculus, Prop. 11.19, Theorem 11.24 |
 | Separation theorems in normed spaces (Hahn-Banach) | Functional Analysis, Theorem 5.2 |
 | Minimization over a convex set in a Hilbert space | Functional Analysis, Prop. 15.3 |
 | Jensen's inequality | Measure Theory, Theorem 14.8 |
