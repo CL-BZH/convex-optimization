@@ -23,7 +23,7 @@ matching lower bounds, and the algorithms built on them.
 | Lagrange multipliers; KKT for a regular point; the convex case | Advanced Calculus, Theorems 11.6, 11.15, 11.16 |
 | Projection on a closed convex set; projected gradient descent | Advanced Calculus, Prop. 11.19, Theorem 11.24 |
 | Separation theorems in normed spaces (Hahn-Banach) | Functional Analysis, Theorem 5.2 |
-| Minimization over a convex set in a Hilbert space | Functional Analysis, Prop. 15.3 |
+| Minimization over a convex set in a Hilbert space | Functional Analysis, Prop. 15.10 |
 | Jensen's inequality | Measure Theory, Theorem 14.8 |
 | Log-partition function; Wasserstein distance W1 | Probability, Prop. 9.4, Def. 16.14 |
 
